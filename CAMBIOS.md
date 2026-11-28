@@ -1,51 +1,62 @@
-# Revisión con la skill "design-taste-frontend" (28-11-2026)
-
-La skill está hecha para páginas de empresas, con fotos, efectos 3D y animaciones al hacer
-scroll. Para Rumbo usé solo las reglas que sirven en una app de estudio que tiene que funcionar
-sin internet y en una compu modesta. No agregué fotos, efectos ni nada que pese.
+# Bienvenida animada y nuevo lema (28-11-2026)
 
 ## Qué subir a tu repositorio
 - `app.js` (reemplaza)
 - `style.css` (reemplaza)
 
-Ya incluyen las materias bloqueadas, así que si no subiste `rumbo-bloqueo`, sube estos y listo.
-**No tienes que tocar `index.html`.**
+Ya incluyen las materias bloqueadas y la revisión de diseño, así que si no subiste esos zips,
+con este basta.
+
+## Cambios en `index.html` (los haces tú)
+Busca estas dos líneas y cambia solo el texto:
+
+1. En `<head>`:
+   - Antes: `<title>Rumbo · Preuniversitario USFQ + EPN</title>`
+   - Después: `<title>Rumbo · Tu preparación para la universidad</title>`
+2. En el menú (`<div class="logo">`):
+   - Antes: `<div class="logo">Rumbo<small>Preuniversitario USFQ + EPN</small></div>`
+   - Después: `<div class="logo">Rumbo<small>Tu preparación para la universidad</small></div>`
+
+Si tu `README.md` también dice "Preuniversitario", cámbialo ahí. En `app.js` ya no aparece.
 
 ## Qué cambió
 
-### 1. "Saltar al contenido" (teclado)
-- El primer Tab de la página muestra arriba a la izquierda un botón "Saltar al contenido".
-  Con Enter vas directo a la pantalla sin pasar por los 8 botones del menú.
-- Al cambiar de sección, el teclado sigue en la pantalla nueva en vez de perderse.
-- Se agrega desde `app.js`, por eso no hay que tocar `index.html`.
+### 1. Bienvenida en tres pasos
+La primera vez que se abre Rumbo sale una pantalla completa, sin el menú, con fondo azul y
+una tarjeta:
 
-### 2. Una sola escala de esquinas
-Había 7 tamaños distintos de esquinas redondeadas. Ahora hay 5, como variables al inicio de
-`style.css`:
+1. **Tu nombre.** Mientras escribes aparece "Mucho gusto, Stefano." Sin nombre no avanza.
+2. **Qué es Rumbo.** Un programa gratis para prepararte para la universidad, en cuatro puntos:
+   diagnóstico y materias que se desbloquean, la misión de cada día, los repasos y los
+   simulacros.
+3. **Elige tu curso.** Por ahora solo está el **Curso mixto USFQ + EPN**, con sus materias.
+   El botón "Empezar" se activa cuando lo eliges.
 
-| Variable | Tamaño | Dónde |
-|---|---|---|
-| `--r-xs` | 3px | cuadritos de nivel y de materia |
-| `--r-sm` | 8px | letras de las opciones, números del examen, aviso del mouse |
-| `--r-md` | 12px | botones, opciones, avisos, campos |
-| `--r-lg` | 16px | tarjetas |
-| `--r-pill` | redondo | etiquetas y barras |
+Al tocar "Empezar", la bienvenida se desvanece y entras a Hoy. Hasta elegir un curso no se
+puede entrar a ninguna otra pantalla.
 
-Si quieres Rumbo más cuadrado o más redondo, cambias esos 5 valores y cambia toda la app.
+- Hay botón **Atrás** en los pasos 2 y 3.
+- Funciona igual en el celular, con el teclado (Tab, Enter y Espacio) y en modo oscuro.
+- **Ya tenías nombre de antes:** verás la bienvenida una vez, con tu nombre ya puesto, para
+  elegir el curso. Tu progreso no cambia.
+- **Ajustes > Perfil** muestra tu curso y tiene un botón "Ver la bienvenida otra vez".
 
-### 3. Una sola escala de espacios
-Los márgenes y rellenos usan solo 4, 8, 12, 16, 24, 32, 48 y 64 px. Antes había valores
-sueltos como 6, 10, 14, 18, 20 y 22. Se nota poco: las tarjetas y las opciones respiran un poco
-más y todo queda alineado igual en todas las pantallas.
+### 2. Animaciones
+- La tarjeta y el logo suben y aparecen suavemente al abrir.
+- En cada paso el texto entra escalonado, un bloque tras otro.
+- Al avanzar, el paso sale hacia la izquierda y el nuevo entra desde la derecha. Al ir hacia
+  atrás es al revés.
+- La tarjeta cambia de alto con una transición, sin saltos.
+- Detrás hay un brillo grande que se mueve muy despacio. Solo usa `transform`, así que no pone
+  lenta la compu.
+- Si tu sistema tiene activado "reducir movimiento", todo aparece con un fundido corto, sin
+  desplazamientos.
 
-### 4. Detalles
-- Las palabras largas de los títulos se cortan con guion en pantallas angostas (en los
-  navegadores que lo permiten), en vez de partirse en cualquier letra.
-- "Hoy llevas 1 ejercicio" (antes decía "1 ejercicios").
+`vista-bienvenida-animada.gif` muestra el recorrido completo.
 
-## Lo que no usé de la skill, y por qué
-- Fotos reales en cada sección: pesan y necesitan internet.
-- Efectos 3D y escenas animadas: tu compu se pondría lenta y no ayudan a estudiar.
-- "Una sección por pantalla": es para páginas de presentación, no para una app con listas y
-  ejercicios.
-- Su revisor de textos: solo entiende inglés.
+## Dónde está en el código
+- `app.js`, sección **Bienvenida**: `COURSES` (la lista de cursos, para agregar otros después)
+  y `routes.bienvenida` (los tres pasos, `goStep` para cambiar de paso y `finish` para entrar).
+- `app.js`, `render()`: si no hay curso elegido, muestra la bienvenida.
+- `style.css`, sección **Bienvenida**: el fondo, la tarjeta, los pasos y las animaciones
+  (`@keyframes intro-in`, `intro-drift`, `app-in`).

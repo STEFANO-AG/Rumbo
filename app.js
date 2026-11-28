@@ -144,6 +144,8 @@
     unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 7.6-1.7"/><path d="M12 14.5v2"/>'
   };
   const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
+  // true si el sistema pide menos movimiento (las animaciones se acortan o se quitan).
+  const reduceMotion = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   // Enlace para volver a la pantalla anterior.
   const backLink = (href, label) => `<a class="back" href="${href}">${icon('left')}${label}</a>`;
   // Marca de color de una materia (va junto a su nombre).
@@ -296,7 +298,8 @@
     if (cleanup) { cleanup(); cleanup = null; }
     const parts = (location.hash.replace(/^#\/?/, '') || 'hoy').split('/');
     const view = routes[parts[0]] || routes.hoy;
-    if (!S.profile.name && parts[0] !== 'bienvenida') { routes.bienvenida(); renderNav('bienvenida'); return; }
+    // Hasta elegir un curso en la bienvenida no se entra a la app.
+    if (!S.profile.course && parts[0] !== 'bienvenida') { routes.bienvenida(); renderNav('bienvenida'); return; }
     if (S.active && parts[0] !== 'examen' && parts[0] !== 'bienvenida') { /* examen pendiente: se avisa en Hoy */ }
     view.apply(null, parts.slice(1));
     renderNav(parts[0]);
@@ -351,21 +354,115 @@
   }
 
   // ---------- Vistas ----------
+  // ---------- Bienvenida ----------
+  // Se muestra al abrir Rumbo por primera vez, en tres pasos animados: tu nombre, qué es Rumbo y
+  // elegir el curso. Hasta que eliges un curso no se entra a la app. Desde Ajustes se puede ver otra vez.
+  const COURSES = [
+    { id: 'mixto', name: 'Curso mixto USFQ + EPN', desc: 'Prepara a la vez la PAA de la USFQ y el examen de admisión de la Escuela Politécnica Nacional.' }
+  ];
+  const courseName = id => (COURSES.find(c => c.id === id) || {}).name || '';
   routes.bienvenida = function () {
-    setView(`
-      <div class="card hero" style="max-width:680px">
-        <h1>Bienvenido a Rumbo</h1>
-        <p class="muted">Tu preuniversitario personal para la USFQ y la Escuela Politécnica Nacional. Funciona sin internet y tu progreso se guarda en este navegador.</p>
-        <p>Cada materia empieza con candado, como un nivel de videojuego: se abre cuando haces su diagnóstico, que sirve para saber desde dónde partir. Después, cada día te propongo qué estudiar y por qué.</p>
-      </div>
-      <div class="card" style="max-width:680px;margin-top:16px">
-        <label for="nm">¿Cómo te llamas?</label>
-        <div class="row" style="margin-top:8px"><input type="text" id="nm" maxlength="40" placeholder="Tu nombre" autocomplete="given-name"><button class="btn primary" id="go">Empezar</button></div>
-        <p class="small muted" style="margin-top:16px">Consejo: guarda una copia de seguridad cada semana desde Ajustes, porque si borras los datos del navegador se pierde el progreso.</p>
-      </div>`);
-    const f = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.profile.name = v; save(); go('#/hoy'); render(); };
-    $('#go').onclick = f; $('#nm').onkeydown = e => { if (e.key === 'Enter') f(); };
-    $('#nm').focus();
+    let step = 0, dir = 0, busy = false, name = S.profile.name || '', course = S.profile.course || null;
+    document.body.classList.add('onboarding');
+    cleanup = () => document.body.classList.remove('onboarding');
+    // --i ordena la entrada escalonada de cada bloque del paso.
+    const at = i => ` style="--i:${i}"`;
+    const steps = [
+      () => `<h1 tabindex="-1"${at(0)}>Hola. ¿Cómo te llamas?</h1>
+        <p class="muted"${at(1)}>Así te saludo cada día. Puedes cambiarlo después en Ajustes.</p>
+        <div${at(2)}><label class="vh" for="inm">Tu nombre</label><input type="text" id="inm" maxlength="40" placeholder="Tu nombre" autocomplete="given-name" value="${esc(name)}">
+        <p class="ihello" aria-hidden="true">${name ? 'Mucho gusto, ' + esc(name) + '.' : '&nbsp;'}</p><p class="ierr" id="ierr" role="alert"></p></div>
+        <div class="iacts"${at(3)}><span></span><button class="btn primary" id="inext">Continuar${icon('right')}</button></div>`,
+      () => `<h1 tabindex="-1"${at(0)}>Mucho gusto, ${esc(name)}. Esto es Rumbo.</h1>
+        <p class="muted"${at(1)}>Un programa gratis para prepararte para la universidad. Cada día te dice qué estudiar, a tu ritmo y desde tu nivel.</p>
+        <ul class="ifeat">${[
+          ['lock', 'Empiezas con un diagnóstico por materia. Cada materia se desbloquea al hacerlo y arranca en tu nivel.'],
+          ['hoy', 'Cada día te propone una misión y te explica por qué es la que más te conviene.'],
+          ['repasos', 'Lo que fallas vuelve como repaso justo antes de que lo olvides.'],
+          ['simulacros', 'Simulacros con el formato y los tiempos de los exámenes de admisión.']
+        ].map(([ic, t], i) => `<li${at(2 + i)}><span class="ific">${icon(ic)}</span><span>${t}</span></li>`).join('')}</ul>
+        <p class="small muted"${at(6)}>Tu avance se guarda en este navegador: no necesitas crear una cuenta.</p>
+        <div class="iacts"${at(7)}><button class="btn" id="iback">${icon('left')}Atrás</button><button class="btn primary" id="inext">Continuar${icon('right')}</button></div>`,
+      () => `<h1 tabindex="-1"${at(0)}>Elige tu curso</h1>
+        <p class="muted"${at(1)}>Por ahora hay un solo curso. Más adelante habrá otros.</p>
+        <div class="courses" role="radiogroup" aria-label="Cursos"${at(2)}>${COURSES.map(c => `
+          <button class="course" role="radio" aria-checked="${course === c.id}" data-course="${c.id}">
+            <span class="ccheck" aria-hidden="true">${icon('check')}</span>
+            <span class="cbody"><b>${c.name}</b><span class="small muted">${c.desc}</span>
+            <span class="csubj">${SUBJECTS.map(s => `<span>${sw(s)}${s.name}</span>`).join('')}</span></span>
+          </button>`).join('')}</div>
+        <div class="iacts"${at(3)}><button class="btn" id="iback">${icon('left')}Atrás</button><button class="btn primary" id="istart" ${course ? '' : 'disabled'}>Empezar</button></div>`
+    ];
+    // El fondo, el logo y la tarjeta se dibujan una sola vez; al cambiar de paso solo cambia el
+    // contenido de la tarjeta, y la tarjeta ajusta su alto con una transición.
+    function draw() {
+      let card = app().querySelector('.intro-card');
+      if (!card) {
+        setView(`<div class="intro"><div class="intro-brand"><b>Rumbo</b><span>Tu preparación para la universidad</span></div>
+          <div class="intro-card"><div class="isteps" role="img">${steps.map(() => '<i></i>').join('')}</div><div class="istep"></div></div></div>`);
+        card = app().querySelector('.intro-card');
+      }
+      const bar = card.querySelector('.isteps');
+      bar.setAttribute('aria-label', `Paso ${step + 1} de ${steps.length}`);
+      bar.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i <= step));
+      const h0 = card.offsetHeight, old = card.querySelector('.istep'), fresh = document.createElement('div');
+      fresh.className = 'istep'; fresh.style.setProperty('--dx', dir * 16 + 'px'); fresh.innerHTML = steps[step]();
+      old.replaceWith(fresh);
+      if (dir && !reduceMotion()) {
+        const h1 = card.offsetHeight;
+        card.style.height = h0 + 'px'; card.offsetHeight; // fija el alto anterior antes de animar
+        card.classList.add('resizing'); card.style.height = h1 + 'px';
+        setTimeout(() => { card.classList.remove('resizing'); card.style.height = ''; }, 260);
+      }
+      bind();
+    }
+    // Cambio de paso: el contenido sale hacia un lado y el nuevo entra desde el otro.
+    function goStep(n) {
+      if (busy || n === step) return;
+      busy = true; dir = n > step ? 1 : -1;
+      const el = app().querySelector('.istep');
+      el.style.setProperty('--dx-out', (-dir * 16) + 'px'); el.classList.add('leaving');
+      setTimeout(() => { busy = false; step = n; draw(); focusStep(); }, reduceMotion() ? 0 : 140);
+    }
+    function focusStep() {
+      const el = step === 0 ? $('#inm') : step === 2 ? app().querySelector('.course') : app().querySelector('.istep h1');
+      if (el) el.focus({ preventScroll: true });
+    }
+    function saveName() {
+      const v = $('#inm').value.trim();
+      if (!v) { $('#ierr').textContent = 'Escribe tu nombre para seguir.'; $('#inm').focus(); return false; }
+      name = v; S.profile.name = v; save(); return true;
+    }
+    function bind() {
+      const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
+      on('inext', () => { if (step === 0 && !saveName()) return; goStep(step + 1); });
+      on('iback', () => goStep(step - 1));
+      on('istart', finish);
+      const inm = $('#inm');
+      if (inm) {
+        inm.oninput = () => { const v = inm.value.trim(); app().querySelector('.ihello').innerHTML = v ? 'Mucho gusto, ' + esc(v) + '.' : '&nbsp;'; $('#ierr').textContent = ''; };
+        inm.onkeydown = e => { if (e.key === 'Enter') $('#inext').click(); };
+      }
+      app().querySelectorAll('[data-course]').forEach(b => b.onclick = () => {
+        course = b.dataset.course;
+        app().querySelectorAll('[data-course]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+        $('#istart').disabled = false;
+      });
+    }
+    // Empezar: guarda el curso, la bienvenida se desvanece y entra la app.
+    function finish() {
+      if (!course || busy) return;
+      busy = true;
+      S.profile.name = name; S.profile.course = course; save();
+      app().querySelector('.intro').classList.add('done');
+      setTimeout(() => {
+        document.body.classList.remove('onboarding');
+        app().classList.add('enter');
+        setTimeout(() => app().classList.remove('enter'), 400);
+        if (location.hash === '#/hoy') render(true); else go('#/hoy');
+      }, reduceMotion() ? 0 : 220);
+    }
+    draw(); focusStep();
   };
 
   routes.hoy = function () {
@@ -1052,7 +1149,9 @@
       <div class="grid g2">
         <div class="card"><h3>Perfil</h3><label for="nm">Nombre</label><div class="row" style="margin:8px 0 16px"><input type="text" id="nm" maxlength="40" value="${esc(S.profile.name)}"><button class="btn" id="svn">Guardar</button></div>
           <p id="thl" style="font-weight:600;margin:0">Tema visual</p><div class="row" role="group" aria-labelledby="thl" style="margin-top:8px">${[['light', 'Claro'], ['dark', 'Oscuro'], ['auto', 'Según el sistema']].map(([v, l]) => `<button class="btn small ${S.profile.theme === v ? 'primary' : ''}" data-th="${v}" aria-pressed="${S.profile.theme === v}">${l}</button>`).join('')}</div>
-          <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p></div>
+          <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p>
+          <p style="font-weight:600;margin:24px 0 0">Curso</p><p class="small" style="margin:4px 0 12px">${esc(courseName(S.profile.course))}</p>
+          <a class="btn small" href="#/bienvenida">Ver la bienvenida otra vez</a></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
           <div class="row"><button class="btn primary" id="exp">Descargar copia</button><button class="btn" id="impbtn">Restaurar copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
           <p class="small muted" id="impmsg" role="status"></p></div>

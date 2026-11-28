@@ -156,6 +156,61 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
 .notice.info{background:var(--accent-soft);color:var(--text)}
 .empty{text-align:center;padding:32px 24px;color:var(--muted)}
 
+/* ---------- Bienvenida (primera vez) ---------- */
+/* Pantalla completa sin menú. El logo queda fijo arriba aunque la tarjeta cambie de alto. Cada bloque entra escalonado (--i) y al cambiar de paso el contenido
+   sale hacia un lado (--dx-out) y el nuevo entra desde el otro (--dx). */
+body.onboarding .topbar,body.onboarding .sidebar{display:none}
+body.onboarding main{max-width:none;padding:0}
+.intro{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:24px;padding:max(48px,10vh) 16px 48px;
+  background:linear-gradient(160deg,var(--brand),var(--brand2));animation:intro-fade 400ms var(--ease-out) both}
+[data-theme="dark"] .intro{background:linear-gradient(160deg,#0b1117,#1d3f57)}
+/* Un brillo grande que se mueve muy despacio detrás de la tarjeta (solo transform: barato para la compu). */
+.intro::before{content:"";position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;border-radius:var(--r-pill);pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,.14),rgba(255,255,255,0));animation:intro-drift 18s ease-in-out infinite alternate}
+.intro.done{opacity:0;transform:scale(.98);transition:opacity 220ms ease-in,transform 220ms ease-in}
+.intro-brand{position:relative;text-align:center;color:#fff;animation:intro-in 480ms var(--ease-out) both}
+.intro-brand b{display:block;font-size:2rem;font-weight:800;letter-spacing:.3px;line-height:1.2}
+.intro-brand span{font-size:.9375rem;color:#d3e3ee}
+.intro-card{position:relative;width:min(560px,100%);background:var(--surface);color:var(--text);border-radius:var(--r-lg);padding:32px;box-shadow:0 24px 64px rgba(5,15,25,.35);
+  animation:intro-in 480ms var(--ease-out) 80ms both}
+.intro-card h1{font-size:1.5rem;outline:none}
+.intro-card.resizing{overflow:hidden;transition:height 240ms var(--ease-out)}
+.isteps{display:flex;gap:8px;margin-bottom:24px}
+.isteps i{width:32px;height:4px;border-radius:var(--r-pill);background:var(--line);transition:background-color var(--dur-panel) var(--ease-out)}
+.isteps i.on{background:var(--accent)}
+.istep>*{animation:intro-in 360ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 50ms + 60ms)}
+.istep.leaving{opacity:0;transform:translateX(var(--dx-out,0));transition:opacity 140ms ease-in,transform 140ms ease-in}
+.istep input{width:100%;margin-top:8px}
+.ihello{min-height:1.5em;margin:12px 0 0;font-weight:600;color:var(--accent)}
+.ierr{margin:4px 0 0;font-size:.875rem;color:var(--bad)}
+.ierr:empty{display:none}
+.iacts{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px}
+.iacts .btn .i{width:18px;height:18px}
+.ifeat{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
+.ifeat li{display:flex;gap:12px;align-items:flex-start;animation:intro-in 360ms var(--ease-out) both;animation-delay:calc(var(--i,0) * 60ms + 60ms)}
+.ific{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--r-md);background:var(--accent-soft);color:var(--accent);flex-shrink:0}
+.ific .i{width:20px;height:20px}
+.ifeat li>span:last-child{padding-top:6px}
+.courses{display:grid;gap:12px;margin-top:16px}
+.course{display:flex;gap:16px;align-items:flex-start;width:100%;text-align:left;padding:16px;border-radius:var(--r-md);border:2px solid var(--line);background:var(--surface);color:var(--text);
+  transition:border-color var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out),transform var(--dur) var(--ease-out)}
+.course:active{transform:scale(.99)}
+.course[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.ccheck{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--r-pill);border:2px solid var(--input);flex-shrink:0;margin-top:2px;color:transparent;
+  transition:background-color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),color var(--dur) var(--ease-out)}
+.ccheck .i{width:14px;height:14px;stroke-width:3;transform:scale(.5);opacity:0;transition:transform 200ms var(--ease-out),opacity 200ms var(--ease-out)}
+.course[aria-checked="true"] .ccheck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.course[aria-checked="true"] .ccheck .i{transform:none;opacity:1}
+.cbody{display:flex;flex-direction:column;gap:4px}
+.cbody b{font-size:1.0625rem}
+.csubj{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.8125rem;color:var(--muted)}
+.csubj .sw{margin-right:6px;vertical-align:.02em}
+main.enter{animation:app-in 360ms var(--ease-out) both}
+@keyframes intro-in{from{opacity:0;transform:translate(var(--dx,0px),8px)}to{opacity:1;transform:none}}
+@keyframes intro-fade{from{opacity:0}to{opacity:1}}
+@keyframes intro-drift{from{transform:translate(-18%,-12%)}to{transform:translate(18%,14%)}}
+@keyframes app-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 /* ---------- Materias bloqueadas (se abren con su diagnóstico) ---------- */
 /* Gris y con candado, como un nivel de videojuego. El texto se mantiene legible (contraste 4.5:1 o más). */
 .card.locked{position:relative;display:flex;flex-direction:column;background:var(--surface2);border-style:dashed;border-color:var(--line-strong);box-shadow:none}
@@ -263,6 +318,7 @@ label{font-weight:600}
   .back:hover{text-decoration:underline}
   .card.link:hover{border-color:var(--accent)}
   .card.link.locked:hover{border-color:var(--input)}
+  .course:hover{border-color:var(--accent)}
   .btn.locked:hover:not(:disabled){border-color:var(--input)}
   /* El aviso espera un instante antes de salir, para no parpadear al mover el mouse por encima. */
   [data-tip]:hover::before,[data-tip]:hover::after{opacity:1;transform:translate(-50%,0);transition-delay:120ms}
@@ -303,6 +359,9 @@ label{font-weight:600}
   .srow .bar{grid-column:2}
   .opt .res{font-size:.75rem}
   .lockcard{flex-direction:column;gap:12px}
+  .intro{padding:32px 16px}
+  .intro-card{padding:24px 16px}
+  .intro-card h1{font-size:1.375rem}
   .lockcard h3{margin-top:0}
 }
 
@@ -312,4 +371,9 @@ label{font-weight:600}
   .btn:active,.opt:active,.chip:active,.card.link:active,.qnav button:active{transform:none!important}
   [data-tip]::before,[data-tip]::after{transform:translate(-50%,0)!important}
   .card.unlocked .lockicon{animation:none}
+  /* Bienvenida: sin desplazamientos ni brillo en movimiento; solo aparece con un fundido corto. */
+  .intro::before{animation:none}
+  .intro-brand,.intro-card,.istep>*,.ifeat li,main.enter{animation-name:intro-fade!important;animation-duration:200ms!important;animation-delay:0ms!important}
+  .istep.leaving,.intro.done{transform:none!important}
+  .course:active{transform:none!important}
 }

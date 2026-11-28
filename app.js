@@ -74,7 +74,11 @@
     let sd = seed == null ? 1 : seed;
     for (let k = 0; k < 30; k++, sd = (sd * 31 + 7) % 2147483647) {
       const out = base.gen(makeR(sd));
-      if (out && new Set(out[1]).size === out[1].length) return Object.assign({}, base, { q: out[0], o: out[1], s: out[2], h: out[3], c: 0, seed });
+      if (out && new Set(out[1]).size === out[1].length) {
+        // Los negativos se muestran con el signo menos tipográfico (−5), igual que en las preguntas fijas.
+        const m = t => String(t).replace(/(^|[\s(\[,=:;/])-(?=\d)/g, '$1−');
+        return Object.assign({}, base, { q: m(out[0]), o: out[1].map(m), s: m(out[2]), h: m(out[3]), c: 0, seed });
+      }
     }
     throw new Error('Generador sin opciones distintas: ' + qid);
   }
@@ -86,6 +90,8 @@
       version: 1, created: Date.now(),
       profile: { name: '', theme: 'auto' },
       attempts: [], lessons: {}, errors: {}, exams: [], active: null,
+      // placement: ubicación de cada tema según el último diagnóstico. diag: diagnóstico a medias.
+      placement: {}, diag: null,
       settings: { epn: JSON.parse(JSON.stringify(DEFAULT_EPN)) }
     };
   }
@@ -133,7 +139,9 @@
     x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     minus: '<path d="M6.5 12h11"/>',
     left: '<path d="m14.5 6-6 6 6 6"/>',
-    right: '<path d="m9.5 6 6 6-6 6"/>'
+    right: '<path d="m9.5 6 6 6-6 6"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/>',
+    unlock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 7.6-1.7"/><path d="M12 14.5v2"/>'
   };
   const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
   // Enlace para volver a la pantalla anterior.
@@ -172,7 +180,8 @@
     return { level, acc, n, total: all.length, provisional, stale, status };
   }
   function subjectMastery(sid) {
-    const ts = SUBJ[sid].topics.map(t => mastery(t.id));
+    // Los temas de base (nivelación) no cuentan para el nivel de la materia.
+    const ts = SUBJ[sid].topics.filter(t => !t.base).map(t => mastery(t.id));
     const avg = ts.reduce((a, m) => a + m.level, 0) / ts.length;
     return { avg, dominated: ts.filter(m => m.level >= 4).length, started: ts.filter(m => m.total).length, count: ts.length };
   }
@@ -227,14 +236,41 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
+  // ---------- Ubicación según el diagnóstico ----------
+  // Por cada tema, el diagnóstico deja una de tres ubicaciones:
+  //   'rapida' = acertó la pregunta media y la difícil: puede ir directo a practicar.
+  //   'normal' = lección normal.
+  //   'base'   = falló la media y la fácil: conviene empezar por un tema de base.
+  // La práctica manda sobre el diagnóstico: con nivel 3 o más en el tema, la ubicación ya no se usa.
+  function placement(tid) {
+    const p = S.placement && S.placement[tid];
+    return p && mastery(tid).level < 3 ? p.p : null;
+  }
+  // Tema de base que conviene hacer antes de tid (o null si no hace falta).
+  function pendingBase(tid) {
+    if (placement(tid) !== 'base') return null;
+    return (TOPIC[tid].bases || []).find(b => TOPIC[b] && mastery(b).level < 3) || null;
+  }
+
+  // ---------- Materias bloqueadas ----------
+  // Cada materia empieza bloqueada, como un nivel de videojuego, y se abre al terminar su diagnóstico.
+  // Cuentan también los diagnósticos hechos antes de esta versión. Los simulacros completos siguen libres.
+  const isUnlocked = sid => S.exams.some(e => e.kind === 'diag' && e.subj === sid && e.finished);
+  const diagSize = sid => diagTopics(sid).length * 2;
+  const lockTip = s => `Primero haz el diagnóstico de ${s.name}`;
+
   // ---------- Recomendación ("siguiente misión") ----------
   function recommendations() {
     const today = startOfDay(Date.now());
     const todayBySubj = {};
     S.attempts.forEach(a => { if (a.ts >= today) todayBySubj[a.subj] = (todayBySubj[a.subj] || 0) + 1; });
-    const cands = SUBJECTS.map(s => {
-      const t = s.topics.find(t => mastery(t.id).level < 4) || null;
+    // Solo materias desbloqueadas: las bloqueadas aparecen en Hoy como misión de diagnóstico.
+    const cands = SUBJECTS.filter(s => isUnlocked(s.id)).map(s => {
+      const main = s.topics.filter(t => !t.base);
+      // Primero los temas pendientes que no están en ruta rápida; los de ruta rápida quedan para el final.
+      const t = main.find(t => mastery(t.id).level < 4 && placement(t.id) !== 'rapida') || main.find(t => mastery(t.id).level < 4) || null;
       if (!t) return null;
+      const b = pendingBase(t.id), target = b ? TOPIC[b] : t;
       const m = mastery(t.id);
       let score = s.weight * (1 - m.level / 5);
       if (todayBySubj[s.id] >= 10) score *= 0.5;
@@ -242,10 +278,12 @@
       if (s.why) why.push(s.why);
       else if (s.id === 'mat') why.push('Matemática vale 40% en la EPN, es habilitante y es la base de la PAA');
       else why.push(s.name + ' vale 20% en la EPN');
-      why.push(m.total ? 'vas en nivel ' + m.level + ' de 5 en este tema' : 'es el siguiente tema que no has empezado');
-      const wp = weakPrereqs(t.id);
+      if (b) why.push('en el diagnóstico te costó ' + t.title + ', así que empiezas por esta base y después sigues con ese tema');
+      else if (placement(t.id) === 'rapida') why.push('en el diagnóstico acertaste este tema: puedes ir directo a practicar');
+      else why.push(m.total ? 'vas en nivel ' + m.level + ' de 5 en este tema' : 'es el siguiente tema que no has empezado');
+      const wp = b ? [] : weakPrereqs(t.id);
       if (wp.length) why.push('ojo: conviene reforzar antes ' + wp.map(p => TOPIC[p].title).join(', '));
-      return { topic: t, m, score, why: why.join('; ') + '.' };
+      return { topic: target, m: mastery(target.id), score, why: why.join('; ') + '.', fast: !b && placement(t.id) === 'rapida' };
     }).filter(Boolean).sort((a, b) => b.score - a.score);
     return cands;
   }
@@ -272,7 +310,7 @@
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
       ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -315,7 +353,7 @@
       <div class="card hero" style="max-width:680px">
         <h1>Bienvenido a Rumbo</h1>
         <p class="muted">Tu preuniversitario personal para la USFQ y la Escuela Politécnica Nacional. Funciona sin internet y tu progreso se guarda en este navegador.</p>
-        <p>Empezaremos por Matemática, Física y Química. Primero un diagnóstico corto por materia para saber desde dónde partir; después, cada día te propongo qué estudiar y por qué.</p>
+        <p>Cada materia empieza con candado, como un nivel de videojuego: se abre cuando haces su diagnóstico, que sirve para saber desde dónde partir. Después, cada día te propongo qué estudiar y por qué.</p>
       </div>
       <div class="card" style="max-width:680px;margin-top:16px">
         <label for="nm">¿Cómo te llamas?</label>
@@ -332,79 +370,139 @@
     const recs = recommendations();
     const today = startOfDay(Date.now());
     const todayAtt = S.attempts.filter(a => a.ts >= today);
-    const diagDone = SUBJECTS.filter(s => S.exams.some(e => e.kind === 'diag' && e.subj === s.id && e.finished));
-    const diagPending = SUBJECTS.filter(s => !diagDone.includes(s));
+    const locked = SUBJECTS.filter(s => !isUnlocked(s.id));
+    const anyOpen = locked.length < SUBJECTS.length;
     const hour = new Date().getHours();
     const hi = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
-    const main = recs[0];
     let html = `<h1>${hi}, ${esc(S.profile.name)}</h1>
       <p class="sub">${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })} · Hoy llevas ${todayAtt.length} ejercicios${todayAtt.length ? ' con ' + pct(todayAtt.filter(a => a.ok).length / todayAtt.length) + ' de aciertos' : ''}.</p>`;
     if (S.active) html += `<div class="notice">Tienes un ${esc(S.active.name)} sin terminar. <a href="#/examen">Continuar</a></div>`;
-    if (diagPending.length) {
-      html += `<div class="card hero"><h3>Empieza con el diagnóstico</h3>
-        <p class="muted">Sin tiempo límite y sin ayuda: sirve para saber tu punto de partida real, no es una nota. Puedes hacerlo por materia, en días distintos. Si no sabes una pregunta, déjala en blanco en vez de adivinar.</p>
-        <div class="row">${diagPending.map(s => `<button class="btn light" data-diag="${s.id}">${s.name} · ${s.topics.length * 2} preguntas</button>`).join('')}</div></div>`;
+    if (S.diag && SUBJ[S.diag.subj]) html += `<div class="notice">Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. <a href="#/diagnostico">Continuar</a></div>`;
+    // Sin ninguna materia abierta, lo primero es desbloquear una con su diagnóstico.
+    if (!anyOpen) {
+      html += `<div class="card hero"><h3>Desbloquea tu primera materia</h3>
+        <p class="muted">Cada materia empieza con candado y se abre cuando haces su diagnóstico. Es sin tiempo y sin ayuda: sirve para saber desde dónde empiezas, no es una nota. Puedes hacerlos en días distintos; Matemática es la que más pesa.</p>
+        <div class="row">${locked.map(s => `<button class="btn light" data-diag="${s.id}">${icon('lock')}${s.name} · ${diagSize(s.id)} preguntas</button>`).join('')}</div></div>`;
     }
-    html += `<h2>Tu plan de hoy</h2><div class="grid g2">`;
-    if (due.length) html += `<div class="card mission"><h3>Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><a class="btn primary" href="#/repaso">Repasar ahora</a></div>`;
-    recs.slice(0, 2).forEach((r, i) => {
-      const t = r.topic, s = SUBJ[t.subj];
-      const next = S.lessons[t.id] ? '#/practica/' + t.id : '#/tema/' + t.id;
-      // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
-      const primary = i === 0 && !due.length;
-      html += `<div class="card mission"><h3>${esc(t.title)}</h3>
-        <p class="meta">${sw(s)}${s.name} · ${i === 0 ? 'Misión principal' : 'Misión secundaria'} · ≈&nbsp;${t.minutes}&nbsp;min</p>
-        <p class="muted small">${r.why}</p>
-        <a class="btn ${primary ? 'primary' : ''}" href="${next}">${S.lessons[t.id] ? 'Practicar' : 'Ver la lección'}</a></div>`;
-    });
-    if (!recs.length) html += `<div class="card"><h3>¡Dominaste todos los temas cargados!</h3><p class="muted">Haz un simulacro completo para comprobarlo bajo tiempo real.</p></div>`;
-    html += `</div>`;
+    // Misiones: temas de las materias abiertas y diagnósticos de las bloqueadas, ordenados por puntaje.
+    // Un diagnóstico pendiente vale lo mismo que un tema sin empezar de esa materia.
+    const missions = anyOpen ? recs.concat(locked.map(s => ({ diag: s, score: s.weight }))).sort((a, b) => b.score - a.score) : [];
+    if (missions.length || due.length) {
+      html += `<h2>Tu plan de hoy</h2><div class="grid g2">`;
+      if (due.length) html += `<div class="card mission"><h3>Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><a class="btn primary" href="#/repaso">Repasar ahora</a></div>`;
+      missions.slice(0, 2).forEach((r, i) => {
+        const label = i === 0 ? 'Misión principal' : 'Misión secundaria';
+        // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
+        const primary = i === 0 && !due.length;
+        if (r.diag) {
+          const s = r.diag, going = S.diag && S.diag.subj === s.id;
+          html += `<div class="card mission"><h3>Diagnóstico de ${s.name}</h3>
+            <p class="meta">${sw(s)}${s.name} · ${label} · ${diagSize(s.id)}&nbsp;preguntas</p>
+            <p class="muted small">${going ? `Lo tienes a medias. Al terminarlo se desbloquea ${s.name}.` : `${s.name} está bloqueada. Al terminar su diagnóstico se abren sus lecciones y su práctica, empezando por tu nivel.`}</p>
+            <button class="btn ${primary ? 'primary' : ''}" data-diag="${s.id}">${icon('lock')}${going ? 'Continuar el diagnóstico' : 'Hacer el diagnóstico'}</button></div>`;
+          return;
+        }
+        const t = r.topic, s = SUBJ[t.subj];
+        // En ruta rápida (o con la lección ya vista) el botón lleva directo a practicar.
+        const toPractice = S.lessons[t.id] || r.fast, next = toPractice ? '#/practica/' + t.id : '#/tema/' + t.id;
+        html += `<div class="card mission"><h3>${esc(t.title)}</h3>
+          <p class="meta">${sw(s)}${s.name} · ${label}${t.base ? ' · Tema de base' : r.fast ? ' · Ruta rápida' : ''} · ≈&nbsp;${t.minutes}&nbsp;min</p>
+          <p class="muted small">${r.why}</p>
+          <a class="btn ${primary ? 'primary' : ''}" href="${next}">${toPractice ? 'Practicar' : 'Ver la lección'}</a></div>`;
+      });
+      if (!missions.length) html += `<div class="card"><h3>¡Dominaste todos los temas cargados!</h3><p class="muted">Haz un simulacro completo para comprobarlo bajo tiempo real.</p></div>`;
+      html += `</div>`;
+    }
     html += `<h2>Cómo vas</h2><div class="card flush">` + SUBJECTS.map(s => {
+      if (!isUnlocked(s.id)) return `<a class="srow locked" href="#/materia/${s.id}">${icon('lock')}<b>${s.name}</b><span class="num">Bloqueada · primero haz su diagnóstico</span>
+        <div class="bar" aria-hidden="true"><i style="width:0"></i></div></a>`;
       const m = subjectMastery(s.id);
       return `<a class="srow" href="#/materia/${s.id}">${sw(s)}<b>${s.name}</b><span class="num">${m.dominated} de ${m.count} temas dominados · nivel ${dec1(m.avg)}/5</span>
         <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div></a>`;
     }).join('') + `</div>`;
-    if (main) html += `<p class="small muted" style="margin-top:24px">La misión se elige por el peso de la materia en el examen y por tu nivel actual. Matemática va primero porque en la EPN es habilitante.</p>`;
+    if (missions.length) html += `<p class="small muted" style="margin-top:24px">La misión se elige por el peso de la materia en el examen, tu nivel actual y lo que mostró tu diagnóstico. Matemática va primero porque en la EPN es habilitante.</p>`;
     setView(html);
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
   };
 
   routes.materias = function () {
-    setView(`<h1>Materias</h1><p class="sub">Elige una materia para ver sus temas, lecciones y tu nivel en cada uno.</p>
-      <div class="grid g3">${SUBJECTS.map(s => {
-        const m = subjectMastery(s.id);
-        return `<a class="card link" href="#/materia/${s.id}"><h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
+    const card = s => {
+      if (!isUnlocked(s.id)) {
+        const going = S.diag && S.diag.subj === s.id;
+        // Tarjeta gris con candado. El aviso sale al pasar el mouse (data-tip) y también está escrito,
+        // porque en el celular no se puede "pasar el mouse".
+        return `<a class="card link locked" href="#/materia/${s.id}" data-tip="${lockTip(s)}">
+          <span class="lockmark">${icon('lock')}</span>
+          <h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
+          <p class="small muted lockstate"><b>Bloqueada.</b> ${going ? 'Tienes el diagnóstico a medias: termínalo para abrirla.' : `Se desbloquea con su diagnóstico de ${diagSize(s.id)} preguntas.`}</p></a>`;
+      }
+      const m = subjectMastery(s.id);
+      return `<a class="card link" href="#/materia/${s.id}"><h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
           <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div><p class="small muted">${m.started} de ${m.count} temas empezados · ${m.dominated} dominados</p></a>`;
-      }).join('')}
+    };
+    const nLocked = SUBJECTS.filter(s => !isUnlocked(s.id)).length;
+    setView(`<h1>Materias</h1><p class="sub">${nLocked ? 'Cada materia se desbloquea cuando haces su diagnóstico. Después verás sus temas, lecciones y tu nivel en cada uno.' : 'Elige una materia para ver sus temas, lecciones y tu nivel en cada uno.'}</p>
+      <div class="grid g3">${SUBJECTS.map(card).join('')}
       ${SUBJ.len ? '' : '<div class="card"><h3>Lenguaje y Aptitud Verbal</h3><p class="meta">Próximamente</p><p class="small muted">Lenguaje (20% en la EPN) y la parte verbal de la PAA de la USFQ. Se agregarán en la siguiente fase.</p></div>'}
       </div>`);
   };
+
+  // Pantalla de una materia bloqueada: qué hay dentro y el botón para hacer el diagnóstico.
+  // fromTid: si se llegó desde un tema o una práctica de esa materia.
+  function lockedSubject(sid, fromTid) {
+    const s = SUBJ[sid], going = S.diag && S.diag.subj === sid;
+    const main = s.topics.filter(t => !t.base), bases = s.topics.filter(t => t.base);
+    const had = S.attempts.some(a => a.subj === sid);
+    setView(`${backLink('#/materias', 'Materias')}<h1>${sw(s)}${s.name}</h1><p class="sub">${s.desc}</p>
+      <div class="card lockcard"><span class="lockicon">${icon('lock')}</span><div>
+        <h3>${fromTid && TOPIC[fromTid] ? `«${esc(TOPIC[fromTid].title)}» está bloqueado` : `${s.name} está bloqueada`}</h3>
+        <p class="muted">${lockTip(s)}: ${diagSize(sid)} preguntas, sin tiempo y sin ayuda. Al terminarlo se desbloquean sus lecciones, la práctica y el mini simulacro, y cada tema empieza según tu nivel.</p>
+        ${had ? '<p class="small muted">Tu avance guardado en esta materia no se pierde: vuelve a aparecer al desbloquearla.</p>' : ''}
+        <button class="btn primary" data-diag="${sid}">${going ? 'Continuar el diagnóstico' : 'Hacer el diagnóstico de ' + s.name}</button></div></div>
+      <h2>Lo que vas a desbloquear</h2>
+      <div class="card flush">${main.map((t, i) => `<div class="topic static locked"><span class="num">${i + 1}</span><div class="t"><b>${esc(t.title)}</b></div>${icon('lock')}</div>`).join('')}</div>
+      ${bases.length ? `<p class="small muted" style="margin-top:12px">Además, ${bases.length} temas de base para nivelar lo de colegio, que Rumbo te recomienda si el diagnóstico muestra que te ayudan.</p>` : ''}`);
+    app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
+  }
 
   // Cuadritos de nivel (0–5) o de dificultad (1–3).
   function dots(level, max = 5, label = 'Nivel') { let h = `<span class="dots" role="img" aria-label="${label} ${level} de ${max}">`; for (let i = 1; i <= max; i++) h += `<b class="${i <= level ? 'on' : ''}"></b>`; return h + '</span>'; }
 
   routes.materia = function (sid) {
     const s = SUBJ[sid]; if (!s) return go('#/materias');
+    if (!isUnlocked(sid)) return lockedSubject(sid);
+    const PL = { rapida: ' · ruta rápida: puedes ir directo a practicar', base: ' · el diagnóstico sugiere empezar por las bases' };
+    const row = (t, num) => {
+      const m = mastery(t.id), wp = weakPrereqs(t.id), pl = placement(t.id) === 'base' ? (pendingBase(t.id) ? 'base' : null) : placement(t.id);
+      return `<div class="topic" tabindex="0" role="link" data-t="${t.id}"><span class="num">${num}</span>
+          <div class="t"><b>${esc(t.title)}</b><div class="status ${m.level >= 4 ? 'dom' : ''}">${m.status}${m.provisional ? ' · dominio provisional (mucha ayuda)' : ''}${m.stale ? ' · hace tiempo que no lo practicas' : ''}${pl ? PL[pl] || '' : ''}${!pl && wp.length ? ' · conviene reforzar prerrequisitos' : ''}</div></div>
+          ${t.base ? '' : t.tags.map(x => `<span class="tag">${x}</span>`).join(' ')} ${dots(m.level)}</div>`;
+    };
+    const main = s.topics.filter(t => !t.base), bases = s.topics.filter(t => t.base);
     setView(`${backLink('#/materias', 'Materias')}<h1>${sw(s)}${s.name}</h1><p class="sub">${s.desc}</p>
-      <div class="row" style="margin-bottom:16px"><button class="btn" id="mini">Mini simulacro de ${s.name}</button></div>
-      <div class="card flush">${s.topics.map((t, i) => {
-        const m = mastery(t.id);
-        const wp = weakPrereqs(t.id);
-        return `<div class="topic" tabindex="0" role="link" data-t="${t.id}"><span class="num">${i + 1}</span>
-          <div class="t"><b>${esc(t.title)}</b><div class="status ${m.level >= 4 ? 'dom' : ''}">${m.status}${m.provisional ? ' · dominio provisional (mucha ayuda)' : ''}${m.stale ? ' · hace tiempo que no lo practicas' : ''}${wp.length ? ' · conviene reforzar prerrequisitos' : ''}</div></div>
-          ${t.tags.map(x => `<span class="tag">${x}</span>`).join(' ')} ${dots(m.level)}</div>`;
-      }).join('')}</div>
+      <div class="row" style="margin-bottom:16px"><button class="btn" id="mini">Mini simulacro de ${s.name}</button><button class="btn" data-diag="${s.id}">${S.exams.some(e => e.kind === 'diag' && e.subj === s.id && e.finished) ? 'Repetir el diagnóstico' : 'Hacer el diagnóstico'}</button></div>
+      <div class="card flush">${main.map((t, i) => row(t, i + 1)).join('')}</div>
+      ${bases.length ? `<h2>Bases (nivelación)</h2><p class="small muted" style="margin-top:-4px">Repaso de lo de colegio que más usan los temas de arriba. No cuentan para tu nivel de ${s.name}; Rumbo te los recomienda cuando el diagnóstico muestra que te van a ayudar.</p>
+      <div class="card flush">${bases.map((t, i) => row(t, 'B' + (i + 1))).join('')}</div>` : ''}
       <p class="small muted" style="margin-top:14px">Nivel 0–5: se calcula con tus últimos 10 intentos sin ayuda. 2 = resuelves ejercicios rutinarios; 3 = variedad sin ayuda (70%+); 4 = dominado (85%+ en al menos 5 intentos); 5 = consistente incluso en los difíciles.</p>`);
     app().querySelectorAll('[data-t]').forEach(el => { el.onclick = () => go('#/tema/' + el.dataset.t); el.onkeydown = e => { if (e.key === 'Enter') go('#/tema/' + el.dataset.t); }; });
     $('#mini').onclick = () => startMini(sid);
+    app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
   };
 
   routes.tema = function (tid) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
-    const s = SUBJ[t.subj], m = mastery(tid), wp = weakPrereqs(tid);
+    if (!isUnlocked(t.subj)) return lockedSubject(t.subj, tid);
+    const s = SUBJ[t.subj], m = mastery(tid), wp = weakPrereqs(tid), pl = placement(tid), pb = pendingBase(tid);
+    // Avisos según el diagnóstico: ruta rápida, empezar por una base o tema de base.
+    let note = '';
+    if (t.base) note = `<div class="notice info">Este es un tema de base: repasa lo de colegio que usan los demás temas. No cuenta para tu nivel de ${s.name}. Cuando llegues a nivel 3, Rumbo te devuelve al tema que te tocaba.</div>`;
+    else if (pb) note = `<div class="notice">En el diagnóstico te costó este tema. Te conviene empezar por <a href="#/tema/${pb}">${esc(TOPIC[pb].title)}</a> y después volver aquí.</div>`;
+    else if (pl === 'rapida') note = `<div class="notice info">En el diagnóstico acertaste este tema, incluso la pregunta difícil. Puedes ir directo a practicar; la lección queda aquí por si la necesitas.</div>`;
+    else if (wp.length) note = `<div class="notice">Este tema usa ${wp.map(p => `<a href="#/tema/${p}">${esc(TOPIC[p].title)}</a>`).join(', ')}, donde todavía tienes nivel bajo. Puedes seguir, pero te conviene reforzarlo.</div>`;
     setView(`${backLink('#/materia/' + s.id, s.name)}
-      <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:22px">${sw(s)}${s.name} · ${t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
-      ${wp.length ? `<div class="notice">Este tema usa ${wp.map(p => `<a href="#/tema/${p}">${esc(TOPIC[p].title)}</a>`).join(', ')}, donde todavía tienes nivel bajo. Puedes seguir, pero te conviene reforzarlo.</div>` : ''}
+      <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:22px">${sw(s)}${s.name} · ${t.base ? 'Tema de base' : t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
+      ${note}
       <div class="grid" style="grid-template-columns:minmax(0,1fr)">
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
         <div class="card lesson"><h3>Explicación</h3>${t.teoria}</div>
@@ -506,6 +604,7 @@
 
   routes.practica = function (tid) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
+    if (!isUnlocked(t.subj)) return lockedSubject(t.subj, tid);
     const before = mastery(tid).level;
     // Prioriza preguntas no acertadas sin ayuda; luego por dificultad.
     const solved = new Set(S.attempts.filter(a => a.topic === tid && a.ok && !a.help).map(a => a.qid));
@@ -578,7 +677,7 @@
   // ---------- Exámenes: diagnóstico, mini simulacro y simulacro EPN ----------
   function pickQuestions(sid, count, exclude, topicIds) {
     const s = SUBJ[sid];
-    const byTopic = s.topics.filter(t => !topicIds || topicIds.includes(t.id)).map(t => shuffle(t.qids.filter(id => !exclude || !exclude.has(id))));
+    const byTopic = s.topics.filter(t => (topicIds ? topicIds.includes(t.id) : !t.base)).map(t => shuffle(t.qids.filter(id => !exclude || !exclude.has(id))));
     const out = [];
     let k = 0;
     while (out.length < count && byTopic.some(a => a.length)) {
@@ -600,13 +699,116 @@
     S.active = Object.assign({ id: 'ex' + Date.now(), started: Date.now(), cur: 0, idx: 0 }, ex);
     save(); go('#/examen');
   }
-  function startDiagnostic(sid) {
-    const s = SUBJ[sid];
-    const qids = [];
-    s.topics.forEach(t => { const byD = t.qids.slice().sort((a, b) => Q[a].d - Q[b].d); qids.push(byD[0], byD[Math.min(byD.length - 1, 3)]); });
-    startExam({ kind: 'diag', subj: sid, name: 'Diagnóstico de ' + s.name, sections: [makeSection(sid, qids.length, null, null, shuffle(qids))] });
+  // ---------- Diagnóstico que se adapta a tu nivel ----------
+  // Por cada tema: primero una pregunta de dificultad media. Si la aciertas, sigue una difícil;
+  // si no, una fácil. Con esas dos respuestas se ubica el tema (ver placement más arriba).
+  // Se guarda en S.diag mientras está a medias, así que puedes seguir otro día.
+  const diagTopics = sid => SUBJ[sid].topics.filter(t => !t.base && t.qids.length);
+  function diagPick(tid, d, used) {
+    const t = TOPIC[tid], order = d === 2 ? [2, 1, 3] : d === 3 ? [3, 2, 1] : [1, 2, 3];
+    for (const dd of order) {
+      const pool = t.qids.filter(id => Q[id].d === dd && !used.includes(id));
+      if (pool.length) return pool[Math.floor(Math.random() * pool.length)];
+    }
+    return null;
   }
+  function startDiagnostic(sid) {
+    if (S.diag && S.diag.subj !== sid && !confirm(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. ¿Descartarlo y empezar el de ${SUBJ[sid].name}?`)) return go('#/diagnostico');
+    if (!S.diag || S.diag.subj !== sid) S.diag = { id: 'dg' + Date.now(), subj: sid, topics: diagTopics(sid).map(t => t.id), ti: 0, items: [], started: Date.now(), intro: true };
+    save(); go('#/diagnostico');
+  }
+  // Devuelve la pregunta que toca (la crea si hace falta) o null si el diagnóstico terminó.
+  function diagNext(dg) {
+    const last = dg.items[dg.items.length - 1];
+    if (last && !last.done) return last;
+    while (dg.ti < dg.topics.length) {
+      const tid = dg.topics[dg.ti], its = dg.items.filter(x => x.t === tid);
+      const d = its.length === 0 ? 2 : its.length === 1 ? (its[0].ok ? 3 : 1) : null;
+      const qid = d == null ? null : diagPick(tid, d, dg.items.map(x => x.q));
+      if (qid) {
+        const seed = newSeed(), it = { t: tid, q: qid, d: Q[qid].d, seed, order: orderFor(inst(qid, seed)), a: null, ok: false, done: false };
+        dg.items.push(it); save(); return it;
+      }
+      dg.ti++;
+    }
+    return null;
+  }
+  function placeFrom(its) {
+    if (its.length < 2) return its[0] && its[0].ok ? 'normal' : 'base';
+    if (its[0].ok) return its[1].ok ? 'rapida' : 'normal';
+    return its[1].ok ? 'normal' : 'base';
+  }
+  function finishDiag(dg) {
+    const sid = dg.subj, qids = dg.items.map(x => x.q), answers = {}, seeds = {}, order = {};
+    dg.items.forEach(x => { seeds[x.q] = x.seed; order[x.q] = x.order; if (x.a != null) answers[x.q] = x.a; });
+    // Las preguntas con "No lo sé" no cuentan como intento (no hay evidencia), pero sí ubican el tema.
+    dg.items.forEach(x => { if (x.a != null) record(x.q, x.ok, { mode: 'diag', help: false, seed: x.seed }); });
+    const place = {};
+    dg.topics.forEach(tid => {
+      const its = dg.items.filter(x => x.t === tid);
+      if (its.length) { place[tid] = placeFrom(its); S.placement[tid] = { p: place[tid], ts: Date.now() }; }
+    });
+    const raw = dg.items.filter(x => x.ok).length, cnt = k => Object.values(place).filter(v => v === k).length;
+    const ex = {
+      id: dg.id, kind: 'diag', adaptive: true, subj: sid, name: 'Diagnóstico de ' + SUBJ[sid].name, started: dg.started, finished: Date.now(), placement: place,
+      sections: [{ subj: sid, qids, seeds, order, answers, marked: {}, minutes: null, weight: null, requested: qids.length, startedAt: dg.started, submittedAt: Date.now(), submitted: true, raw }]
+    };
+    ex.summary = `${raw}/${qids.length} · ${cnt('rapida')} en ruta rápida · ${cnt('base')} desde las bases`;
+    S.exams.push(ex); S.diag = null; save();
+    go('#/resultado/' + ex.id);
+  }
+
+  routes.diagnostico = function () {
+    const dg = S.diag;
+    if (!dg) return go('#/simulacros');
+    const s = SUBJ[dg.subj];
+    if (!s) { S.diag = null; save(); return go('#/hoy'); }
+    let sel = null, cur = null, finished = false;
+    const hasBases = s.topics.some(t => t.base);
+    function intro() {
+      setView(`${backLink('#/hoy', 'Hoy')}<h1>Diagnóstico de ${s.name}</h1><p class="sub">Sin tiempo y sin ayuda. Sirve para saber desde dónde empezar; no es una nota.</p>
+        ${isUnlocked(s.id) ? '' : `<div class="notice info lockline">${icon('lock')}<span>Al terminarlo se desbloquea ${s.name}: sus lecciones, la práctica y el mini simulacro.</span></div>`}
+        <div class="card"><h3>Cómo funciona</h3><ul>
+          <li>Por cada tema verás 2 preguntas: ${dg.topics.length * 2} en total.</li>
+          <li><b>Se adapta a ti:</b> si aciertas, la siguiente es más difícil; si fallas, es más fácil.</li>
+          <li>Si no sabes, toca <b>No lo sé</b> en vez de adivinar: así la ubicación es más real.</li>
+          <li>Puedes salir y seguir otro día; tus respuestas se guardan.</li></ul>
+          <p class="small muted">Al final, cada tema queda en <b>ruta rápida</b> (vas directo a practicar), <b>lección normal</b> o ${hasBases ? '<b>empezar por las bases</b> (repaso de lo de colegio que necesita ese tema)' : '<b>empezar con calma</b>'}. Tu plan de Hoy se ordena con eso.</p>
+          <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`);
+      $('#go').onclick = () => { dg.intro = false; save(); draw(); };
+    }
+    function draw() {
+      cur = diagNext(dg);
+      if (!cur) { finished = true; return finishDiag(dg); }
+      const q = inst(cur.q, cur.seed), t = TOPIC[cur.t], done = dg.items.filter(x => x.done).length, total = dg.topics.length * 2;
+      const opts = cur.order.map((oi, i) => `<button class="opt ${sel === oi ? 'sel' : ''}" data-o="${oi}"${sel === oi ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+      setView(`${backLink('#/hoy', 'Guardar y salir')}
+        <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">Tema ${dg.ti + 1} de ${dg.topics.length}: ${esc(t.title)}</span><span class="spacer"></span>${dots(cur.d, 3, 'Dificultad')}</div>
+        <div class="bar" style="margin:12px 0 20px" role="progressbar" aria-label="Avance del diagnóstico" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${done / total * 100}%"></i></div>
+        <div class="card">${lecturaBox(q)}<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>
+          <div class="row" style="margin-top:18px"><button class="btn primary" id="resp" ${sel == null ? 'disabled' : ''}>Responder</button><button class="btn" id="idk">No lo sé</button></div>
+          <p class="small muted" style="margin:10px 0 0">Las respuestas correctas se ven al final, para que el diagnóstico no te distraiga.</p></div>`);
+      app().querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.o; draw(); });
+      $('#resp').onclick = () => { if (sel != null) answer(sel); };
+      $('#idk').onclick = () => answer(null);
+    }
+    function answer(a) {
+      const q = inst(cur.q, cur.seed);
+      cur.a = a; cur.ok = a != null && a === q.c; cur.done = true; sel = null;
+      save(); draw();
+    }
+    function key(e) {
+      if (finished || dg.intro || !cur || e.target.tagName === 'INPUT') return;
+      const k = e.key.toUpperCase();
+      if (LETTERS.slice(0, cur.order.length).includes(k)) { sel = cur.order[LETTERS.indexOf(k)]; draw(); }
+      else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A' && sel != null) answer(sel);
+    }
+    document.addEventListener('keydown', key);
+    cleanup = () => document.removeEventListener('keydown', key);
+    if (dg.intro) intro(); else draw();
+  };
   function startMini(sid) {
+    if (!isUnlocked(sid)) return go('#/materia/' + sid);
     startExam({ kind: 'mini', subj: sid, name: 'Mini simulacro de ' + SUBJ[sid].name, sections: [makeSection(sid, 10, 25, null)] });
   }
   // Parte de Razonamiento Matemático de la PAA según la guía publicada por la USFQ.
@@ -635,8 +837,10 @@
           ${SUBJ.paa ? `<p class="small muted">Partes con el formato de la guía de la USFQ. Matemático: 25 preguntas en 30 minutos, con cinco opciones y comparaciones. Verbal: 30 preguntas en 35 minutos, con lecturas, oraciones, analogías y redacción. Para el formato oficial, usa también el simulador del Portal de Admisiones.</p>
           <div class="row"><button class="btn primary" id="paa">Empezar simulacro PAA matemático</button>${SUBJ.len ? '<button class="btn" id="paav">Empezar simulacro PAA verbal</button>' : ''}</div>`
           : `<p class="small muted">Falta el archivo js/data-paa.js en index.html.</p><button class="btn" disabled>No disponible</button>`}</div>
-        <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas en 25 minutos.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-mini="${s.id}">${s.name}</button>`).join('')}</div></div>
-        <div class="card"><h3>Diagnósticos</h3><p class="small muted">Sin tiempo. Puedes repetirlos para medir tu avance.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-diag="${s.id}">${s.name}</button>`).join('')}</div></div>
+        <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas en 25 minutos.${SUBJECTS.some(s => !isUnlocked(s.id)) ? ' Las materias con candado se abren con su diagnóstico.' : ''}</p><div class="row">${SUBJECTS.map(s => isUnlocked(s.id)
+          ? `<button class="btn small" data-mini="${s.id}">${s.name}</button>`
+          : `<button class="btn small locked" data-mini="${s.id}" data-tip="${lockTip(s)}">${icon('lock')}${s.name}<span class="vh"> (bloqueada: ${lockTip(s).toLowerCase()})</span></button>`).join('')}</div></div>
+        <div class="card"><h3>Diagnósticos</h3><p class="small muted">Sin tiempo. Cada uno desbloquea su materia y ordena tu plan: cada tema queda en ruta rápida, lección normal o empezar por las bases. Puedes repetirlos para medir tu avance.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-diag="${s.id}">${isUnlocked(s.id) ? '' : icon('lock')}${s.name}</button>`).join('')}</div></div>
       </div>
       <h2>Historial</h2>${hist.length ? `<div class="card"><div class="tw"><table><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th><th></th></tr>${hist.map(e => `<tr><td>${fmtDateTime(e.finished)}</td><td>${esc(e.name)}</td><td>${e.summary}</td><td><a href="#/resultado/${e.id}">Ver</a></td></tr>`).join('')}</table></div></div>` : '<div class="card empty">Aún no has hecho ningún simulacro ni diagnóstico.</div>'}`);
     $('#epn').onclick = startEPN;
@@ -749,6 +953,14 @@
     cleanup = () => { if (timer) clearInterval(timer); };
   };
 
+  // Aviso de materia desbloqueada: solo en el primer diagnóstico terminado de esa materia.
+  function unlockBanner(ex) {
+    const s = SUBJ[ex.subj];
+    if (!s || S.exams.find(e => e.kind === 'diag' && e.subj === ex.subj && e.finished) !== ex) return '';
+    return `<div class="card unlocked"><span class="lockicon">${icon('unlock')}</span><div><h3>Desbloqueaste ${s.name}</h3>
+      <p class="small muted">Ya puedes ver sus lecciones, practicar y hacer su mini simulacro.</p></div>
+      <a class="btn" href="#/materia/${s.id}">Ir a ${s.name}</a></div>`;
+  }
   routes.resultado = function (id) {
     const ex = S.exams.find(e => e.id === id); if (!ex) return go('#/simulacros');
     const done = ex.sections.filter(s => s.submitted);
@@ -761,14 +973,29 @@
       head = `<div class="card hero"><h3>Estimación de práctica: <span class="tnum">${ex.estimate} de ${max}</span></h3>
         <p class="muted small">No es un puntaje oficial. Se calcula como (aciertos / preguntas) × peso de cada área. La EPN define el mínimo habilitante de Matemática por carrera.</p></div>`;
       if (ex.stoppedByHabilitante) head += `<div class="notice">No alcanzaste el mínimo de Matemática que configuraste (${ex.habilitanteMin}), así que el simulacro terminó ahí, como en la EPN.</div>`;
+    } else if (ex.kind === 'diag' && ex.placement) {
+      // Diagnóstico adaptativo: lo importante es dónde empieza cada tema, no el número de aciertos.
+      const groups = { rapida: [], normal: [], base: [] };
+      Object.entries(ex.placement).forEach(([tid, p]) => { if (TOPIC[tid]) groups[p].push(tid); });
+      const li = tid => `<li><a href="#/tema/${tid}">${esc(TOPIC[tid].title)}</a></li>`;
+      // Temas de base que hacen falta (sin repetir), para nombrarlos una sola vez.
+      const need = [...new Set(groups.base.flatMap(tid => TOPIC[tid].bases || []))].filter(b => TOPIC[b]);
+      const baseText = 'Fallaste la pregunta media y la fácil.' + (need.length ? ` Primero repasarás ${need.map(b => `<a href="#/tema/${b}">${esc(TOPIC[b].title)}</a>`).join(' y ')}; después estos temas:` : ' Lee la lección con calma y practica:');
+      const box = (k, title, text) => groups[k].length ? `<div class="card"><h3>${title} (${groups[k].length})</h3><p class="small muted">${text}</p><ul class="small">${groups[k].map(li).join('')}</ul></div>` : '';
+      head = `${unlockBanner(ex)}<div class="card hero"><h3>Tu punto de partida en ${SUBJ[ex.subj].name}</h3><p class="muted">Las preguntas se adaptaron a tus respuestas, así que el número de aciertos no es una nota. Lo importante es dónde empieza cada tema; tu plan de Hoy ya está ordenado con esto.</p>
+        <div class="row"><a class="btn light" href="#/hoy">Ver mi plan de hoy</a></div></div>
+        <h2>Dónde empieza cada tema</h2><div class="grid g3">
+        ${box('base', need.length ? 'Empezar por las bases' : 'Empezar con calma', baseText)}
+        ${box('normal', 'Lección normal', 'Sabes algo del tema: lee la lección y practica.')}
+        ${box('rapida', 'Ruta rápida', 'Acertaste la media y la difícil: puedes ir directo a practicar.')}</div>`;
     } else if (ex.kind === 'diag') {
-      head = `<div class="card hero"><h3>Tu punto de partida en ${SUBJ[ex.subj].name}</h3><p class="muted">Esto no es una nota. Con pocas preguntas por tema, es una primera señal; tu nivel se irá precisando con la práctica.</p></div>`;
+      head = `${unlockBanner(ex)}<div class="card hero"><h3>Tu punto de partida en ${SUBJ[ex.subj].name}</h3><p class="muted">Esto no es una nota. Con pocas preguntas por tema, es una primera señal; tu nivel se irá precisando con la práctica.</p></div>`;
     }
     setView(`${backLink('#/simulacros', 'Simulacros')}<h1>${esc(ex.name)}</h1><p class="sub">${fmtDateTime(ex.finished)}</p>${head}
       <h2>Por sección</h2><div class="grid g3">${done.map(s => `<div class="card"><h3>${sw(SUBJ[s.subj])}${SUBJ[s.subj].name}</h3><p class="score">${s.raw}<small> de ${s.qids.length} correctas</small></p>
         <p class="small muted">${s.qids.length - Object.keys(s.answers).length} en blanco${s.minutes ? ' · ' + Math.round((s.submittedAt - s.startedAt) / 60000) + ' de ' + s.minutes + ' min' : ''}</p></div>`).join('')}</div>
       <h2>Por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Aciertos</th><th>En blanco</th><th></th></tr>${Object.entries(topicStats).map(([t, v]) => `<tr><td>${esc(TOPIC[t].title)}</td><td>${v.ok}/${v.n}</td><td>${v.blank}</td><td><a href="#/tema/${t}">Estudiar</a></td></tr>`).join('')}</table></div></div>
-      ${weakest.length ? `<h2>Plan de recuperación</h2><div class="card"><ol>${weakest.slice(0, 4).map(([t]) => `<li><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a>: repasa la lección y haz una ronda de práctica.</li>`).join('')}</ol><p class="small muted">Las preguntas falladas ya están en tu registro de errores para repasarlas desde mañana.</p></div>` : ''}
+      ${weakest.length && !ex.placement ? `<h2>Plan de recuperación</h2><div class="card"><ol>${weakest.slice(0, 4).map(([t]) => `<li><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a>: repasa la lección y haz una ronda de práctica.</li>`).join('')}</ol><p class="small muted">Las preguntas falladas ya están en tu registro de errores para repasarlas desde mañana.</p></div>` : ''}
       <h2>Revisión de respuestas</h2><div class="card flush">${done.map(s => s.qids.map((id, i) => {
         const q = inst(id, s.seeds && s.seeds[id]), a = s.answers[id], ok = a === q.c;
         const st = ok ? ['ok', 'check', 'Correcta'] : a == null ? ['blank', 'minus', 'En blanco'] : ['bad', 'x', 'Incorrecta'];
@@ -792,7 +1019,7 @@
         ${SUBJ.len ? '' : '<div style="margin:10px 0;opacity:.6"><div class="row"><b>Lenguaje</b><span class="spacer"></span><span class="small muted">próximamente</span></div><div class="bar"><i style="width:0"></i></div></div>'}
         ${epn.length ? `<p class="small">Último simulacro EPN: <b>${epn[epn.length - 1].estimate}</b> (estimación de práctica, ${fmtDate(epn[epn.length - 1].finished)}).${epn.length > 1 ? ' Anterior: ' + epn[epn.length - 2].estimate + '.' : ''}</p>` : '<p class="small muted">Haz un simulacro EPN para ver tu estimación de práctica.</p>'}</div>
       <h2>Ruta USFQ (PAA)</h2><div class="card">${SUBJ.paa ? (() => { const m = subjectMastery('paa'); return `<div style="margin:10px 0"><div class="row"><b>PAA Matemático</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar paa"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}${SUBJ.len ? (() => { const m = subjectMastery('len'); return `<div style="margin:10px 0"><div class="row"><b>Verbal y Redacción</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar len"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}<p class="small">La Aptitud Matemática de la PAA se apoya también en los temas de Matemática (nivel medio ${dec1(subjectMastery('mat').avg)}/5).${SUBJ.len ? '' : ' La Aptitud Verbal y la Redacción se agregarán en la próxima fase.'} Rumbo no convierte tus porcentajes a la escala de 2400 porque no hay un modelo de equivalencia validado.</p></div>
-      <h2>Detalle por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Estado</th><th>Nivel</th><th>Aciertos (sin ayuda)</th></tr>${SUBJECTS.map(s => s.topics.map(t => { const m = mastery(t.id); return `<tr><td><span class="tag ${s.color}">${s.short}</span> <a href="#/tema/${t.id}">${esc(t.title)}</a></td><td>${m.status}${m.provisional ? ' (provisional)' : ''}</td><td>${dots(m.level)}</td><td>${m.n ? pct(m.acc) + ' en ' + m.n : '—'}</td></tr>`; }).join('')).join('')}</table></div>
+      <h2>Detalle por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Estado</th><th>Nivel</th><th>Aciertos (sin ayuda)</th></tr>${SUBJECTS.map(s => s.topics.map(t => { const m = mastery(t.id); return `<tr><td><span class="tag ${s.color}">${s.short}</span> <a href="#/tema/${t.id}">${esc(t.title)}</a></td><td>${isUnlocked(s.id) ? m.status + (m.provisional ? ' (provisional)' : '') : 'Bloqueada'}</td><td>${dots(m.level)}</td><td>${m.n ? pct(m.acc) + ' en ' + m.n : '—'}</td></tr>`; }).join('')).join('')}</table></div>
       <p class="small muted">Cómo se calcula: se miran tus últimos 10 intentos sin pista. Nivel 2 = 50%+ en 3 intentos; 3 = 70%+ en 4; 4 (dominado) = 85%+ en 5; 5 = 95%+ en 8 incluyendo difíciles. "Provisional" significa que más del 40% de tus intentos recientes fueron con ayuda.</p></div>`);
   };
 
@@ -894,5 +1121,5 @@
   render();
 
   // Expuesto solo para pruebas automáticas.
-  window.__rumbo = { mastery, Q, TOPIC, get S() { return S; }, recommendations, dueErrors };
+  window.__rumbo = { mastery, Q, TOPIC, get S() { return S; }, recommendations, dueErrors, inst, placement, pendingBase };
 })();

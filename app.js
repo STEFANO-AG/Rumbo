@@ -292,7 +292,7 @@
   const routes = {};
   let cleanup = null;
   function go(hash) { location.hash = hash; }
-  function render() {
+  function render(fromNav) {
     if (cleanup) { cleanup(); cleanup = null; }
     const parts = (location.hash.replace(/^#\/?/, '') || 'hoy').split('/');
     const view = routes[parts[0]] || routes.hoy;
@@ -302,6 +302,9 @@
     renderNav(parts[0]);
     setMenu(false, false);
     window.scrollTo(0, 0);
+    // Al cambiar de sección, el foco pasa a la pantalla nueva: el siguiente Tab sigue en el contenido
+    // (y un lector de pantalla no se queda en un botón que ya no existe).
+    if (fromNav && !app().contains(document.activeElement)) app().focus({ preventScroll: true });
   }
   function renderNav(cur) {
     const due = dueErrors().length;
@@ -358,7 +361,7 @@
       <div class="card" style="max-width:680px;margin-top:16px">
         <label for="nm">¿Cómo te llamas?</label>
         <div class="row" style="margin-top:8px"><input type="text" id="nm" maxlength="40" placeholder="Tu nombre" autocomplete="given-name"><button class="btn primary" id="go">Empezar</button></div>
-        <p class="small muted" style="margin-top:14px">Consejo: guarda una copia de seguridad cada semana desde Ajustes, porque si borras los datos del navegador se pierde el progreso.</p>
+        <p class="small muted" style="margin-top:16px">Consejo: guarda una copia de seguridad cada semana desde Ajustes, porque si borras los datos del navegador se pierde el progreso.</p>
       </div>`);
     const f = () => { const v = $('#nm').value.trim(); if (!v) { $('#nm').focus(); return; } S.profile.name = v; save(); go('#/hoy'); render(); };
     $('#go').onclick = f; $('#nm').onkeydown = e => { if (e.key === 'Enter') f(); };
@@ -375,7 +378,7 @@
     const hour = new Date().getHours();
     const hi = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
     let html = `<h1>${hi}, ${esc(S.profile.name)}</h1>
-      <p class="sub">${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })} · Hoy llevas ${todayAtt.length} ejercicios${todayAtt.length ? ' con ' + pct(todayAtt.filter(a => a.ok).length / todayAtt.length) + ' de aciertos' : ''}.</p>`;
+      <p class="sub">${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })} · Hoy llevas ${todayAtt.length} ejercicio${todayAtt.length === 1 ? '' : 's'}${todayAtt.length ? ' con ' + pct(todayAtt.filter(a => a.ok).length / todayAtt.length) + ' de aciertos' : ''}.</p>`;
     if (S.active) html += `<div class="notice">Tienes un ${esc(S.active.name)} sin terminar. <a href="#/examen">Continuar</a></div>`;
     if (S.diag && SUBJ[S.diag.subj]) html += `<div class="notice">Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. <a href="#/diagnostico">Continuar</a></div>`;
     // Sin ninguna materia abierta, lo primero es desbloquear una con su diagnóstico.
@@ -484,7 +487,7 @@
       <div class="card flush">${main.map((t, i) => row(t, i + 1)).join('')}</div>
       ${bases.length ? `<h2>Bases (nivelación)</h2><p class="small muted" style="margin-top:-4px">Repaso de lo de colegio que más usan los temas de arriba. No cuentan para tu nivel de ${s.name}; Rumbo te los recomienda cuando el diagnóstico muestra que te van a ayudar.</p>
       <div class="card flush">${bases.map((t, i) => row(t, 'B' + (i + 1))).join('')}</div>` : ''}
-      <p class="small muted" style="margin-top:14px">Nivel 0–5: se calcula con tus últimos 10 intentos sin ayuda. 2 = resuelves ejercicios rutinarios; 3 = variedad sin ayuda (70%+); 4 = dominado (85%+ en al menos 5 intentos); 5 = consistente incluso en los difíciles.</p>`);
+      <p class="small muted" style="margin-top:16px">Nivel 0–5: se calcula con tus últimos 10 intentos sin ayuda. 2 = resuelves ejercicios rutinarios; 3 = variedad sin ayuda (70%+); 4 = dominado (85%+ en al menos 5 intentos); 5 = consistente incluso en los difíciles.</p>`);
     app().querySelectorAll('[data-t]').forEach(el => { el.onclick = () => go('#/tema/' + el.dataset.t); el.onkeydown = e => { if (e.key === 'Enter') go('#/tema/' + el.dataset.t); }; });
     $('#mini').onclick = () => startMini(sid);
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
@@ -501,7 +504,7 @@
     else if (pl === 'rapida') note = `<div class="notice info">En el diagnóstico acertaste este tema, incluso la pregunta difícil. Puedes ir directo a practicar; la lección queda aquí por si la necesitas.</div>`;
     else if (wp.length) note = `<div class="notice">Este tema usa ${wp.map(p => `<a href="#/tema/${p}">${esc(TOPIC[p].title)}</a>`).join(', ')}, donde todavía tienes nivel bajo. Puedes seguir, pero te conviene reforzarlo.</div>`;
     setView(`${backLink('#/materia/' + s.id, s.name)}
-      <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:22px">${sw(s)}${s.name} · ${t.base ? 'Tema de base' : t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
+      <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:24px">${sw(s)}${s.name} · ${t.base ? 'Tema de base' : t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
       ${note}
       <div class="grid" style="grid-template-columns:minmax(0,1fr)">
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
@@ -509,7 +512,7 @@
         <div class="card lesson"><h3>Ejemplo resuelto</h3><div class="box">${t.ejemplo}</div></div>
         <div class="card lesson"><h3>Errores frecuentes</h3><ul>${t.errores.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
       </div>
-      <div class="row" style="margin-top:20px"><button class="btn primary" id="prac">Practicar ${Math.min(5, t.qids.length)} ejercicios</button><span class="muted small">Con corrección inmediata y pistas.</span></div>`);
+      <div class="row" style="margin-top:24px"><button class="btn primary" id="prac">Practicar ${Math.min(5, t.qids.length)} ejercicios</button><span class="muted small">Con corrección inmediata y pistas.</span></div>`);
     $('#prac').onclick = () => { S.lessons[tid] = S.lessons[tid] || Date.now(); save(); go('#/practica/' + tid); };
   };
 
@@ -547,21 +550,21 @@
       if (st.checked) {
         const ok = st.sel === q.c;
         fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${esc(q.s)}
-          ${!ok ? `<div style="margin-top:10px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
+          ${!ok ? `<div style="margin-top:12px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
       setView(`${backLink(opts.back, 'Salir')}
         <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">${esc(opts.title)} · ${i + 1} de ${qids.length}</span>
         ${opts.mode === 'review' ? '<span class="tag">Problema equivalente a uno que fallaste</span>' : ''}${q.src ? `<span class="tag">${esc(q.src)}</span>` : ''}${genTag(q)}<span class="spacer"></span>${dots(q.d, 3, 'Dificultad')}</div>
-        <div class="bar" style="margin:12px 0 20px" role="progressbar" aria-label="Avance de la ronda" aria-valuemin="0" aria-valuemax="${qids.length}" aria-valuenow="${i}"><i style="width:${(i / qids.length) * 100}%"></i></div>
+        <div class="bar" style="margin:12px 0 24px" role="progressbar" aria-label="Avance de la ronda" aria-valuemin="0" aria-valuemax="${qids.length}" aria-valuenow="${i}"><i style="width:${(i / qids.length) * 100}%"></i></div>
         <div class="card">${questionCard(q, order, st)}
           ${st.showHint && !st.checked ? `<div class="notice info"><b>Pista:</b> ${esc(q.h)}</div>` : ''}
           ${fb}
-          <div class="row" style="margin-top:18px">
+          <div class="row" style="margin-top:16px">
             ${!st.checked ? `<button class="btn primary" id="chk" ${st.sel == null ? 'disabled' : ''}>Comprobar</button>
               <button class="btn" id="hint" ${st.showHint ? 'disabled' : ''}>Pista</button><button class="btn" id="idk">No sé</button>`
           : `<button class="btn primary" id="next">${i + 1 < qids.length ? 'Siguiente' : 'Ver resumen'}</button>`}
           </div>
-          ${!st.checked ? '<p class="small muted" style="margin:10px 0 0">Usar la pista está bien, pero ese ejercicio no cuenta para tu nivel de dominio.</p>' : ''}
+          ${!st.checked ? '<p class="small muted" style="margin:12px 0 0">Usar la pista está bien, pero ese ejercicio no cuenta para tu nivel de dominio.</p>' : ''}
         </div>`);
       app().querySelectorAll('.opt').forEach(b => b.onclick = () => { st.sel = +b.dataset.o; draw(); });
       const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
@@ -661,8 +664,8 @@
     const topT = Object.entries(byTopic).sort((a, b) => b[1] - a[1]).slice(0, 3);
     setView(`<h1>Registro de errores</h1><p class="sub">Cada error es una pista de qué reforzar. No es una lista de fracasos: cuando lo repasas bien varias veces, se marca como resuelto.</p>
       ${all.length ? `<div class="grid g2" style="margin-bottom:16px">
-        <div class="card"><h3>Dónde más fallas</h3>${topT.length ? topT.map(([t, n]) => `<p style="margin:6px 0"><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a> <span class="muted small">· ${n} fallo${n > 1 ? 's' : ''}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div>
-        <div class="card"><h3>Por qué fallas</h3>${Object.keys(byCat).length ? Object.entries(byCat).map(([c, n]) => `<p style="margin:6px 0">${c === 'sin' ? 'Sin clasificar' : ERROR_CATS[c]} <span class="muted small">· ${n}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div></div>` : ''}
+        <div class="card"><h3>Dónde más fallas</h3>${topT.length ? topT.map(([t, n]) => `<p style="margin:8px 0"><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a> <span class="muted small">· ${n} fallo${n > 1 ? 's' : ''}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div>
+        <div class="card"><h3>Por qué fallas</h3>${Object.keys(byCat).length ? Object.entries(byCat).map(([c, n]) => `<p style="margin:8px 0">${c === 'sin' ? 'Sin clasificar' : ERROR_CATS[c]} <span class="muted small">· ${n}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div></div>` : ''}
       <div class="row" style="margin-bottom:12px">${['abiertos', 'resueltos', 'todos'].map(f => `<a class="btn small ${filter === f ? 'primary' : ''}" href="#/errores/${f}">${f[0].toUpperCase() + f.slice(1)}</a>`).join('')}</div>
       ${list.length ? `<div class="card flush">${list.map(e => {
         const q = inst(e.qid, e.seed), s = SUBJ[e.subj];
@@ -784,10 +787,10 @@
       const opts = cur.order.map((oi, i) => `<button class="opt ${sel === oi ? 'sel' : ''}" data-o="${oi}"${sel === oi ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
       setView(`${backLink('#/hoy', 'Guardar y salir')}
         <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">Tema ${dg.ti + 1} de ${dg.topics.length}: ${esc(t.title)}</span><span class="spacer"></span>${dots(cur.d, 3, 'Dificultad')}</div>
-        <div class="bar" style="margin:12px 0 20px" role="progressbar" aria-label="Avance del diagnóstico" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${done / total * 100}%"></i></div>
+        <div class="bar" style="margin:12px 0 24px" role="progressbar" aria-label="Avance del diagnóstico" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${done / total * 100}%"></i></div>
         <div class="card">${lecturaBox(q)}<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>
-          <div class="row" style="margin-top:18px"><button class="btn primary" id="resp" ${sel == null ? 'disabled' : ''}>Responder</button><button class="btn" id="idk">No lo sé</button></div>
-          <p class="small muted" style="margin:10px 0 0">Las respuestas correctas se ven al final, para que el diagnóstico no te distraiga.</p></div>`);
+          <div class="row" style="margin-top:16px"><button class="btn primary" id="resp" ${sel == null ? 'disabled' : ''}>Responder</button><button class="btn" id="idk">No lo sé</button></div>
+          <p class="small muted" style="margin:12px 0 0">Las respuestas correctas se ven al final, para que el diagnóstico no te distraiga.</p></div>`);
       app().querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.o; draw(); });
       $('#resp').onclick = () => { if (sel != null) answer(sel); };
       $('#idk').onclick = () => answer(null);
@@ -887,7 +890,7 @@
           <div class="qnav" id="qnav">${s.qids.map((id, i) => `<button data-i="${i}" class="${s.answers[id] != null ? 'ans' : ''} ${s.marked[id] ? 'mk' : ''} ${i === ex.idx ? 'cur' : ''}" aria-label="${navLabel(id, i)}"${i === ex.idx ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('')}</div>
           <div class="legend" aria-hidden="true"><span class="l-ans">Contestada</span><span class="l-mk">Marcada</span></div></div>
         <div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${lecturaBox(q)}<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>
-          <div class="row" style="margin-top:18px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>${icon('left')}Anterior</button>
+          <div class="row" style="margin-top:16px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>${icon('left')}Anterior</button>
           <button class="btn" id="mark">${s.marked[qid] ? 'Quitar marca' : 'Marcar para revisar'}</button>
           ${s.answers[qid] != null ? '<button class="btn" id="clr">Borrar respuesta</button>' : ''}
           <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? `<button class="btn primary" id="nxt">Siguiente${icon('right')}</button>` : ''}</div></div>
@@ -1015,10 +1018,10 @@
         <div><dt>Últimos 7 días</dt><dd class="n">${week.length}</dd><dd class="small muted">${week.length ? pct(week.filter(a => a.ok).length / week.length) + ' de aciertos' : 'Sin práctica esta semana'}</dd></div>
         <div><dt>Días que estudiaste</dt><dd class="n">${days}</dd><dd class="small muted">${Object.values(S.errors).filter(e => e.status === 'resuelto').length} errores resueltos</dd></div>
       </dl></div>
-      <h2>Ruta EPN</h2><div class="card">${SUBJECTS.filter(s => s.tags.includes('EPN')).map(s => { const m = subjectMastery(s.id); return `<div style="margin:10px 0"><div class="row"><b>${s.name}</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar ${s.color}"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; }).join('')}
-        ${SUBJ.len ? '' : '<div style="margin:10px 0;opacity:.6"><div class="row"><b>Lenguaje</b><span class="spacer"></span><span class="small muted">próximamente</span></div><div class="bar"><i style="width:0"></i></div></div>'}
+      <h2>Ruta EPN</h2><div class="card">${SUBJECTS.filter(s => s.tags.includes('EPN')).map(s => { const m = subjectMastery(s.id); return `<div style="margin:12px 0"><div class="row"><b>${s.name}</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar ${s.color}"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; }).join('')}
+        ${SUBJ.len ? '' : '<div style="margin:12px 0;opacity:.6"><div class="row"><b>Lenguaje</b><span class="spacer"></span><span class="small muted">próximamente</span></div><div class="bar"><i style="width:0"></i></div></div>'}
         ${epn.length ? `<p class="small">Último simulacro EPN: <b>${epn[epn.length - 1].estimate}</b> (estimación de práctica, ${fmtDate(epn[epn.length - 1].finished)}).${epn.length > 1 ? ' Anterior: ' + epn[epn.length - 2].estimate + '.' : ''}</p>` : '<p class="small muted">Haz un simulacro EPN para ver tu estimación de práctica.</p>'}</div>
-      <h2>Ruta USFQ (PAA)</h2><div class="card">${SUBJ.paa ? (() => { const m = subjectMastery('paa'); return `<div style="margin:10px 0"><div class="row"><b>PAA Matemático</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar paa"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}${SUBJ.len ? (() => { const m = subjectMastery('len'); return `<div style="margin:10px 0"><div class="row"><b>Verbal y Redacción</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar len"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}<p class="small">La Aptitud Matemática de la PAA se apoya también en los temas de Matemática (nivel medio ${dec1(subjectMastery('mat').avg)}/5).${SUBJ.len ? '' : ' La Aptitud Verbal y la Redacción se agregarán en la próxima fase.'} Rumbo no convierte tus porcentajes a la escala de 2400 porque no hay un modelo de equivalencia validado.</p></div>
+      <h2>Ruta USFQ (PAA)</h2><div class="card">${SUBJ.paa ? (() => { const m = subjectMastery('paa'); return `<div style="margin:12px 0"><div class="row"><b>PAA Matemático</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar paa"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}${SUBJ.len ? (() => { const m = subjectMastery('len'); return `<div style="margin:12px 0"><div class="row"><b>Verbal y Redacción</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar len"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}<p class="small">La Aptitud Matemática de la PAA se apoya también en los temas de Matemática (nivel medio ${dec1(subjectMastery('mat').avg)}/5).${SUBJ.len ? '' : ' La Aptitud Verbal y la Redacción se agregarán en la próxima fase.'} Rumbo no convierte tus porcentajes a la escala de 2400 porque no hay un modelo de equivalencia validado.</p></div>
       <h2>Detalle por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Estado</th><th>Nivel</th><th>Aciertos (sin ayuda)</th></tr>${SUBJECTS.map(s => s.topics.map(t => { const m = mastery(t.id); return `<tr><td><span class="tag ${s.color}">${s.short}</span> <a href="#/tema/${t.id}">${esc(t.title)}</a></td><td>${isUnlocked(s.id) ? m.status + (m.provisional ? ' (provisional)' : '') : 'Bloqueada'}</td><td>${dots(m.level)}</td><td>${m.n ? pct(m.acc) + ' en ' + m.n : '—'}</td></tr>`; }).join('')).join('')}</table></div>
       <p class="small muted">Cómo se calcula: se miran tus últimos 10 intentos sin pista. Nivel 2 = 50%+ en 3 intentos; 3 = 70%+ en 4; 4 (dominado) = 85%+ en 5; 5 = 95%+ en 8 incluyendo difíciles. "Provisional" significa que más del 40% de tus intentos recientes fueron con ayuda.</p></div>`);
   };
@@ -1047,18 +1050,18 @@
     const bp = S.settings.epn;
     setView(`<h1>Ajustes</h1><p class="sub">Tu perfil, el formato de los simulacros y las copias de seguridad.</p>
       <div class="grid g2">
-        <div class="card"><h3>Perfil</h3><label for="nm">Nombre</label><div class="row" style="margin:6px 0 14px"><input type="text" id="nm" maxlength="40" value="${esc(S.profile.name)}"><button class="btn" id="svn">Guardar</button></div>
-          <p id="thl" style="font-weight:600;margin:0">Tema visual</p><div class="row" role="group" aria-labelledby="thl" style="margin-top:6px">${[['light', 'Claro'], ['dark', 'Oscuro'], ['auto', 'Según el sistema']].map(([v, l]) => `<button class="btn small ${S.profile.theme === v ? 'primary' : ''}" data-th="${v}" aria-pressed="${S.profile.theme === v}">${l}</button>`).join('')}</div>
+        <div class="card"><h3>Perfil</h3><label for="nm">Nombre</label><div class="row" style="margin:8px 0 16px"><input type="text" id="nm" maxlength="40" value="${esc(S.profile.name)}"><button class="btn" id="svn">Guardar</button></div>
+          <p id="thl" style="font-weight:600;margin:0">Tema visual</p><div class="row" role="group" aria-labelledby="thl" style="margin-top:8px">${[['light', 'Claro'], ['dark', 'Oscuro'], ['auto', 'Según el sistema']].map(([v, l]) => `<button class="btn small ${S.profile.theme === v ? 'primary' : ''}" data-th="${v}" aria-pressed="${S.profile.theme === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
           <div class="row"><button class="btn primary" id="exp">Descargar copia</button><button class="btn" id="impbtn">Restaurar copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
           <p class="small muted" id="impmsg" role="status"></p></div>
       </div>
       <h2>Formato del simulacro EPN</h2><div class="card"><p class="small muted">Valores del ciclo ${esc(bp.cycle)}. Cámbialos cuando la EPN publique los lineamientos de tu ciclo.</p>
-        <div class="row" style="margin-bottom:10px"><label for="cy">Ciclo</label><input type="text" id="cy" value="${esc(bp.cycle)}" style="width:120px"></div>
+        <div class="row" style="margin-bottom:12px"><label for="cy">Ciclo</label><input type="text" id="cy" value="${esc(bp.cycle)}" style="width:120px"></div>
         <div class="tw"><table><tr><th>Área</th><th>Preguntas</th><th>Minutos</th><th>Peso (puntos)</th></tr>${bp.sections.map((x, i) => !SUBJ[x.subj] ? '' : `<tr><td>${SUBJ[x.subj].name}</td><td><input type="number" inputmode="numeric" min="0" max="60" data-f="count" data-i="${i}" value="${x.count}" aria-label="${SUBJ[x.subj].name}: preguntas"></td><td><input type="number" inputmode="numeric" min="1" max="300" data-f="minutes" data-i="${i}" value="${x.minutes}" aria-label="${SUBJ[x.subj].name}: minutos"></td><td><input type="number" inputmode="numeric" min="0" max="1000" data-f="weight" data-i="${i}" value="${x.weight}" aria-label="${SUBJ[x.subj].name}: peso en puntos"></td></tr>`).join('')}</table></div>
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
-        <div class="row" style="margin-top:14px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
+        <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
     $('#svn').onclick = () => { const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); routes.ajustes(); } };
     app().querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.profile.theme = b.dataset.th; applyTheme(); save(); routes.ajustes(); });
@@ -1108,6 +1111,10 @@
   if (darkQuery) { const f = () => { if (S.profile.theme === 'auto') applyTheme(); }; darkQuery.addEventListener ? darkQuery.addEventListener('change', f) : darkQuery.addListener(f); }
   load(); applyTheme();
   try { localStorage.setItem('rumbo.test', '1'); localStorage.removeItem('rumbo.test'); } catch (e) { storageOk = false; }
+  // Enlace "Saltar al contenido": el primer Tab de cada pantalla lo muestra y lleva directo
+  // a la pantalla, sin pasar por los 8 botones del menú. No usa el # para no cambiar de sección.
+  document.body.insertAdjacentHTML('afterbegin', '<a class="skip" href="#app">Saltar al contenido</a>');
+  $('.skip').onclick = e => { e.preventDefault(); app().focus(); };
   // Menú del celular: ícono, fondo oscuro y tecla Esc.
   const menuBtn = $('#menuBtn');
   menuBtn.innerHTML = icon('menu');

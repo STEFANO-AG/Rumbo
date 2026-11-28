@@ -1,59 +1,51 @@
-# Materias bloqueadas hasta hacer su diagnóstico (28-11-2026)
+# Revisión con la skill "design-taste-frontend" (28-11-2026)
+
+La skill está hecha para páginas de empresas, con fotos, efectos 3D y animaciones al hacer
+scroll. Para Rumbo usé solo las reglas que sirven en una app de estudio que tiene que funcionar
+sin internet y en una compu modesta. No agregué fotos, efectos ni nada que pese.
 
 ## Qué subir a tu repositorio
-Súbelos en la página principal con Add file > Upload files (reemplazan a los actuales):
+- `app.js` (reemplaza)
+- `style.css` (reemplaza)
 
-- `app.js` (reemplaza): ya incluye todo lo de la Entrega 2 y Diseño 1.
-- `style.css` (reemplaza): estilos del candado, las tarjetas grises y el aviso.
-
-**No tienes que tocar `index.html`** ni los `data-*.js`. Si todavía no subiste la Entrega 2,
-sube también su `data-mat.js`.
+Ya incluyen las materias bloqueadas, así que si no subiste `rumbo-bloqueo`, sube estos y listo.
+**No tienes que tocar `index.html`.**
 
 ## Qué cambió
 
-### 1. Cada materia empieza bloqueada
-- Se abre cuando terminas **su** diagnóstico. Si haces el de Matemática, se abre Matemática.
-- Si ya habías hecho un diagnóstico antes de esta versión (aunque sea el viejo), esa materia
-  ya está abierta.
-- Si ya habías practicado una materia que ahora sale bloqueada, tu avance no se borra: vuelve a
-  aparecer al hacer su diagnóstico.
+### 1. "Saltar al contenido" (teclado)
+- El primer Tab de la página muestra arriba a la izquierda un botón "Saltar al contenido".
+  Con Enter vas directo a la pantalla sin pasar por los 8 botones del menú.
+- Al cambiar de sección, el teclado sigue en la pantalla nueva en vez de perderse.
+- Se agrega desde `app.js`, por eso no hay que tocar `index.html`.
 
-### 2. Cómo se ve
-- **Materias:** las bloqueadas salen en gris, con borde punteado, un candado y el texto
-  "Bloqueada. Se desbloquea con su diagnóstico de N preguntas".
-- **Al pasar el mouse** aparece el aviso "Primero haz el diagnóstico de Matemática" (o de
-  la materia que sea). También aparece si llegas con la tecla Tab.
-- **En el celular no se puede pasar el mouse**, por eso el mismo mensaje está escrito en la
-  tarjeta. Al tocarla se abre la pantalla de la materia bloqueada.
-- **Pantalla de materia bloqueada:** explica qué falta, tiene el botón "Hacer el diagnóstico"
-  y muestra con candado los temas que vas a desbloquear.
-- Al terminar el primer diagnóstico de una materia sale **"Desbloqueaste Matemática"**,
-  con un botón para ir a la materia.
+### 2. Una sola escala de esquinas
+Había 7 tamaños distintos de esquinas redondeadas. Ahora hay 5, como variables al inicio de
+`style.css`:
 
-### 3. Qué se bloquea y qué no
-| Se bloquea hasta el diagnóstico | Sigue libre |
-|---|---|
-| Lecciones, práctica y mini simulacro de esa materia | Los diagnósticos |
-| Las misiones de esa materia en Hoy | Simulacro EPN completo y simulacros PAA |
-| | Repasos y registro de errores |
+| Variable | Tamaño | Dónde |
+|---|---|---|
+| `--r-xs` | 3px | cuadritos de nivel y de materia |
+| `--r-sm` | 8px | letras de las opciones, números del examen, aviso del mouse |
+| `--r-md` | 12px | botones, opciones, avisos, campos |
+| `--r-lg` | 16px | tarjetas |
+| `--r-pill` | redondo | etiquetas y barras |
 
-Si entras a una lección bloqueada con un enlace (por ejemplo, desde Progreso), te lleva a la
-pantalla de la materia bloqueada.
+Si quieres Rumbo más cuadrado o más redondo, cambias esos 5 valores y cambia toda la app.
 
-### 4. Hoy
-- Sin ninguna materia abierta, arriba sale "Desbloquea tu primera materia" con un botón por
-  materia.
-- Con alguna abierta, los diagnósticos pendientes entran al plan como misiones. Por ejemplo,
-  con Matemática abierta: misión principal de Matemática y misión secundaria "Diagnóstico de
-  Física".
-- En "Cómo vas" las materias cerradas salen con candado.
+### 3. Una sola escala de espacios
+Los márgenes y rellenos usan solo 4, 8, 12, 16, 24, 32, 48 y 64 px. Antes había valores
+sueltos como 6, 10, 14, 18, 20 y 22. Se nota poco: las tarjetas y las opciones respiran un poco
+más y todo queda alineado igual en todas las pantallas.
 
-## Dónde está en el código
-- `app.js`, sección **Materias bloqueadas**: la regla `isUnlocked` (busca un diagnóstico
-  terminado de esa materia).
-- `app.js`, `lockedSubject()`: la pantalla de materia bloqueada.
-  `routes.materia`, `routes.tema` y `routes.practica` la llaman si la materia está cerrada.
-- `app.js`, `routes.materias` y `routes.hoy`: tarjetas grises y misiones de diagnóstico.
-- `app.js`, `unlockBanner()`: el aviso de "Desbloqueaste…" en el resultado.
-- `style.css`, sección **Materias bloqueadas**: gris, candado y el aviso `[data-tip]`.
-  El aviso solo existe en pantallas con mouse; en celular no aparece.
+### 4. Detalles
+- Las palabras largas de los títulos se cortan con guion en pantallas angostas (en los
+  navegadores que lo permiten), en vez de partirse en cualquier letra.
+- "Hoy llevas 1 ejercicio" (antes decía "1 ejercicios").
+
+## Lo que no usé de la skill, y por qué
+- Fotos reales en cada sección: pesan y necesitan internet.
+- Efectos 3D y escenas animadas: tu compu se pondría lenta y no ayudan a estudiar.
+- "Una sección por pantalla": es para páginas de presentación, no para una app con listas y
+  ejercicios.
+- Su revisor de textos: solo entiende inglés.

@@ -84,7 +84,7 @@
   function blank() {
     return {
       version: 1, created: Date.now(),
-      profile: { name: '', theme: 'light' },
+      profile: { name: '', theme: 'auto' },
       attempts: [], lessons: {}, errors: {}, exams: [], active: null,
       settings: { epn: JSON.parse(JSON.stringify(DEFAULT_EPN)) }
     };
@@ -113,6 +113,33 @@
   const fmtDate = t => new Date(t).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' });
   const fmtDateTime = t => new Date(t).toLocaleString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const LETTERS = 'ABCDE';
+  // Nivel medio con coma decimal (0,8 en vez de 0.8), igual que en los ejercicios.
+  const dec1 = x => x.toFixed(1).replace('.', ',');
+
+  // ---------- Íconos ----------
+  // Dibujados con líneas (SVG) para que se vean iguales en Windows, Mac, Linux y celular.
+  // Los emojis cambian de aspecto según el sistema y no se pueden pintar del color del tema.
+  const ICON_PATHS = {
+    hoy: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    materias: '<path d="M3 5h6a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z"/>',
+    repasos: '<path d="M20 11.5A8 8 0 0 0 5.6 7"/><path d="M4.5 3.5V8H9"/><path d="M4 12.5A8 8 0 0 0 18.4 17"/><path d="M19.5 20.5V16H15"/>',
+    simulacros: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/>',
+    errores: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    progreso: '<path d="M3.5 3.5v17h17"/><path d="m7.5 15 4-4 3 3 5.5-5.5"/>',
+    universidades: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/><path d="M21.5 9v5.5"/>',
+    ajustes: '<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
+    menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    minus: '<path d="M6.5 12h11"/>',
+    left: '<path d="m14.5 6-6 6 6 6"/>',
+    right: '<path d="m9.5 6 6 6-6 6"/>'
+  };
+  const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
+  // Enlace para volver a la pantalla anterior.
+  const backLink = (href, label) => `<a class="back" href="${href}">${icon('left')}${label}</a>`;
+  // Marca de color de una materia (va junto a su nombre).
+  const sw = s => `<span class="sw ${s.color}" aria-hidden="true"></span>`;
   // Orden de las opciones en pantalla: barajado, salvo en preguntas de orden fijo.
   const orderFor = q => q.fixed ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
   function relDay(t) {
@@ -235,23 +262,52 @@
     if (S.active && parts[0] !== 'examen' && parts[0] !== 'bienvenida') { /* examen pendiente: se avisa en Hoy */ }
     view.apply(null, parts.slice(1));
     renderNav(parts[0]);
-    $('#sidebar').classList.remove('open');
+    setMenu(false, false);
     window.scrollTo(0, 0);
   }
   function renderNav(cur) {
     const due = dueErrors().length;
     const items = [
-      ['hoy', '☀', 'Hoy'], ['materias', '📚', 'Materias'], ['repasos', '↻', 'Repasos', due],
-      ['simulacros', '⏱', 'Simulacros'], ['errores', '✎', 'Registro de errores'], ['progreso', '📈', 'Progreso'],
-      ['universidades', '🎓', 'Universidades'], ['ajustes', '⚙', 'Ajustes']
+      ['hoy', 'Hoy'], ['materias', 'Materias'], ['repasos', 'Repasos', due],
+      ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
+      ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
     const map = { materia: 'materias', tema: 'materias', practica: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos' };
     const active = map[cur] || cur;
-    $('#nav').innerHTML = items.map(([id, ico, label, n]) =>
-      `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}><span class="ico" aria-hidden="true">${ico}</span>${label}${n ? `<span class="badge">${n}</span>` : ''}</a></li>`).join('');
+    $('#nav').innerHTML = items.map(([id, label, n]) =>
+      `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
   }
+
+  // ---------- Menú del celular ----------
+  // En pantallas angostas el menú se abre encima de la página, con un fondo oscuro detrás.
+  // Se cierra al tocar fuera, con la tecla Esc o al elegir una sección.
+  function setMenu(open, moveFocus = true) {
+    const sb = $('#sidebar'), btn = $('#menuBtn'), scrim = $('#scrim');
+    if (!sb || !btn) return;
+    const wasOpen = sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    if (scrim) scrim.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    if (!moveFocus) return;
+    if (open) { const a = sb.querySelector('a.active') || sb.querySelector('a'); if (a) a.focus(); }
+    else if (wasOpen) btn.focus();
+  }
+
   const app = () => $('#app');
-  function setView(html) { app().innerHTML = (storageOk ? '' : '<div class="notice">No se pudo guardar el progreso en este navegador. Exporta una copia en Ajustes.</div>') + html; }
+  // Al redibujar una pantalla, el foco del teclado vuelve al mismo botón (por ejemplo, a la opción
+  // que acabas de elegir) en vez de perderse al inicio de la página.
+  function focusKey(el) {
+    if (!el || el === document.body || !app().contains(el)) return null;
+    if (el.id) return '#' + el.id;
+    for (const k of ['o', 'i', 'cat', 'th', 'diag', 'mini', 'r']) if (el.dataset && el.dataset[k] != null) return `[data-${k}="${el.dataset[k]}"]`;
+    return null;
+  }
+  function setView(html) {
+    const key = focusKey(document.activeElement);
+    app().innerHTML = (storageOk ? '' : '<div class="notice">No se pudo guardar el progreso en este navegador. Exporta una copia en Ajustes.</div>') + html;
+    if (key) { const el = app().querySelector(key); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+  }
 
   // ---------- Vistas ----------
   routes.bienvenida = function () {
@@ -287,24 +343,26 @@
     if (diagPending.length) {
       html += `<div class="card hero"><h3>Empieza con el diagnóstico</h3>
         <p class="muted">Sin tiempo límite y sin ayuda: sirve para saber tu punto de partida real, no es una nota. Puedes hacerlo por materia, en días distintos. Si no sabes una pregunta, déjala en blanco en vez de adivinar.</p>
-        <div class="row">${diagPending.map(s => `<button class="btn light" data-diag="${s.id}">Diagnóstico de ${s.name} (${s.topics.length * 2} preguntas)</button>`).join('')}</div></div>`;
+        <div class="row">${diagPending.map(s => `<button class="btn light" data-diag="${s.id}">${s.name} · ${s.topics.length * 2} preguntas</button>`).join('')}</div></div>`;
     }
     html += `<h2>Tu plan de hoy</h2><div class="grid g2">`;
-    if (due.length) html += `<div class="card stripe"><span class="tag">1 · Repasos</span><h3 style="margin-top:8px">Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><button class="btn primary" onclick="location.hash='#/repaso'">Repasar ahora</button></div>`;
+    if (due.length) html += `<div class="card mission"><h3>Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><a class="btn primary" href="#/repaso">Repasar ahora</a></div>`;
     recs.slice(0, 2).forEach((r, i) => {
       const t = r.topic, s = SUBJ[t.subj];
       const next = S.lessons[t.id] ? '#/practica/' + t.id : '#/tema/' + t.id;
-      html += `<div class="card stripe ${s.color}"><span class="tag ${s.color}">${i === 0 ? 'Misión principal' : 'Misión secundaria'} · ${s.name}</span>
-        <h3 style="margin-top:8px">${esc(t.title)}</h3><p class="muted small">≈ ${t.minutes} min · ${r.why}</p>
-        <button class="btn ${i === 0 ? 'primary' : ''}" onclick="location.hash='${next}'">${S.lessons[t.id] ? 'Practicar' : 'Ver la lección'}</button></div>`;
+      // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
+      const primary = i === 0 && !due.length;
+      html += `<div class="card mission"><h3>${esc(t.title)}</h3>
+        <p class="meta">${sw(s)}${s.name} · ${i === 0 ? 'Misión principal' : 'Misión secundaria'} · ≈&nbsp;${t.minutes}&nbsp;min</p>
+        <p class="muted small">${r.why}</p>
+        <a class="btn ${primary ? 'primary' : ''}" href="${next}">${S.lessons[t.id] ? 'Practicar' : 'Ver la lección'}</a></div>`;
     });
     if (!recs.length) html += `<div class="card"><h3>¡Dominaste todos los temas cargados!</h3><p class="muted">Haz un simulacro completo para comprobarlo bajo tiempo real.</p></div>`;
     html += `</div>`;
-    html += `<h2>Cómo vas</h2><div class="grid g3">` + SUBJECTS.map(s => {
+    html += `<h2>Cómo vas</h2><div class="card flush">` + SUBJECTS.map(s => {
       const m = subjectMastery(s.id);
-      return `<div class="card link" onclick="location.hash='#/materia/${s.id}'"><span class="tag ${s.color}">${s.name}</span>
-        <div class="row" style="margin:10px 0 6px"><span class="big">${m.dominated}</span><span class="muted small">de ${m.count} temas dominados</span></div>
-        <div class="bar ${s.color}"><i style="width:${(m.avg / 5) * 100}%"></i></div><p class="small muted" style="margin:6px 0 0">Nivel medio ${m.avg.toFixed(1)} / 5</p></div>`;
+      return `<a class="srow" href="#/materia/${s.id}">${sw(s)}<b>${s.name}</b><span class="num">${m.dominated} de ${m.count} temas dominados · nivel ${dec1(m.avg)}/5</span>
+        <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div></a>`;
     }).join('') + `</div>`;
     if (main) html += `<p class="small muted" style="margin-top:24px">La misión se elige por el peso de la materia en el examen y por tu nivel actual. Matemática va primero porque en la EPN es habilitante.</p>`;
     setView(html);
@@ -315,23 +373,24 @@
     setView(`<h1>Materias</h1><p class="sub">Elige una materia para ver sus temas, lecciones y tu nivel en cada uno.</p>
       <div class="grid g3">${SUBJECTS.map(s => {
         const m = subjectMastery(s.id);
-        return `<div class="card link stripe ${s.color}" onclick="location.hash='#/materia/${s.id}'"><span class="tag ${s.color}">${s.tags.join(' · ')}</span><h3 style="margin-top:8px">${s.name}</h3><p class="small muted">${s.desc}</p>
-          <div class="bar ${s.color}"><i style="width:${(m.avg / 5) * 100}%"></i></div><p class="small muted">${m.started} de ${m.count} temas empezados · ${m.dominated} dominados</p></div>`;
+        return `<a class="card link" href="#/materia/${s.id}"><h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
+          <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div><p class="small muted">${m.started} de ${m.count} temas empezados · ${m.dominated} dominados</p></a>`;
       }).join('')}
-      ${SUBJ.len ? '' : '<div class="card" style="opacity:.75"><span class="tag">Próximamente</span><h3 style="margin-top:8px">Lenguaje y Aptitud Verbal</h3><p class="small muted">Lenguaje (20% en la EPN) y la parte verbal de la PAA de la USFQ. Se agregarán en la siguiente fase.</p></div>'}
+      ${SUBJ.len ? '' : '<div class="card"><h3>Lenguaje y Aptitud Verbal</h3><p class="meta">Próximamente</p><p class="small muted">Lenguaje (20% en la EPN) y la parte verbal de la PAA de la USFQ. Se agregarán en la siguiente fase.</p></div>'}
       </div>`);
   };
 
-  function dots(level) { let h = '<span class="dots" aria-label="Nivel ' + level + ' de 5">'; for (let i = 1; i <= 5; i++) h += `<b class="${i <= level ? 'on' : ''}"></b>`; return h + '</span>'; }
+  // Cuadritos de nivel (0–5) o de dificultad (1–3).
+  function dots(level, max = 5, label = 'Nivel') { let h = `<span class="dots" role="img" aria-label="${label} ${level} de ${max}">`; for (let i = 1; i <= max; i++) h += `<b class="${i <= level ? 'on' : ''}"></b>`; return h + '</span>'; }
 
   routes.materia = function (sid) {
     const s = SUBJ[sid]; if (!s) return go('#/materias');
-    setView(`<p class="small"><a href="#/materias">← Materias</a></p><h1>${s.name}</h1><p class="sub">${s.desc}</p>
+    setView(`${backLink('#/materias', 'Materias')}<h1>${sw(s)}${s.name}</h1><p class="sub">${s.desc}</p>
       <div class="row" style="margin-bottom:16px"><button class="btn" id="mini">Mini simulacro de ${s.name}</button></div>
-      <div class="card" style="padding:0">${s.topics.map((t, i) => {
+      <div class="card flush">${s.topics.map((t, i) => {
         const m = mastery(t.id);
         const wp = weakPrereqs(t.id);
-        return `<div class="topic" tabindex="0" role="link" data-t="${t.id}"><span class="muted" style="width:22px">${i + 1}</span>
+        return `<div class="topic" tabindex="0" role="link" data-t="${t.id}"><span class="num">${i + 1}</span>
           <div class="t"><b>${esc(t.title)}</b><div class="status ${m.level >= 4 ? 'dom' : ''}">${m.status}${m.provisional ? ' · dominio provisional (mucha ayuda)' : ''}${m.stale ? ' · hace tiempo que no lo practicas' : ''}${wp.length ? ' · conviene reforzar prerrequisitos' : ''}</div></div>
           ${t.tags.map(x => `<span class="tag">${x}</span>`).join(' ')} ${dots(m.level)}</div>`;
       }).join('')}</div>
@@ -343,9 +402,8 @@
   routes.tema = function (tid) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
     const s = SUBJ[t.subj], m = mastery(tid), wp = weakPrereqs(tid);
-    setView(`<p class="small"><a href="#/materia/${s.id}">← ${s.name}</a></p>
-      <span class="tag ${s.color}">${s.name}</span> ${t.tags.map(x => `<span class="tag">${x}</span>`).join(' ')}
-      <h1 style="margin-top:8px">${esc(t.title)}</h1><p class="sub">≈ ${t.minutes} min · ${m.status} · nivel ${m.level}/5</p>
+    setView(`${backLink('#/materia/' + s.id, s.name)}
+      <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:22px">${sw(s)}${s.name} · ${t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
       ${wp.length ? `<div class="notice">Este tema usa ${wp.map(p => `<a href="#/tema/${p}">${esc(TOPIC[p].title)}</a>`).join(', ')}, donde todavía tienes nivel bajo. Puedes seguir, pero te conviene reforzarlo.</div>` : ''}
       <div class="grid" style="grid-template-columns:minmax(0,1fr)">
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
@@ -364,14 +422,16 @@
       let cls = '';
       if (state.checked) { if (oi === q.c) cls = 'ok'; else if (state.sel === oi) cls = 'bad'; }
       else if (state.sel === oi) cls = 'sel';
-      return `<button class="opt ${cls}" data-o="${oi}" ${state.checked ? 'disabled' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span></button>`;
+      // Además del color, la respuesta correcta y la elegida llevan ícono y texto.
+      const res = cls === 'ok' ? `<span class="res">${icon('check')}Correcta</span>` : cls === 'bad' ? `<span class="res">${icon('x')}Tu respuesta</span>` : '';
+      return `<button class="opt ${cls}" data-o="${oi}" ${state.checked ? 'disabled' : ''}${cls === 'sel' ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span>${res}</button>`;
     }).join('');
     return `${lecturaBox(q)}<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>`;
   }
   // Texto de lectura (comprensión lectora): se muestra encima de la pregunta.
   function lecturaBox(q) {
     if (!q.lectura) return '';
-    return `<div class="lectura"><div class="small muted"><b>Lectura:</b> ${esc(q.lectura.titulo)}</div>${q.lectura.texto.split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</div>`;
+    return `<div class="lectura" tabindex="0" aria-label="Lectura: ${esc(q.lectura.titulo)}"><div class="small muted"><b>Lectura:</b> ${esc(q.lectura.titulo)}</div>${q.lectura.texto.split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</div>`;
   }
   const genTag = q => q.gen ? '<span class="tag">Datos que cambian</span>' : '';
 
@@ -388,13 +448,13 @@
       let fb = '';
       if (st.checked) {
         const ok = st.sel === q.c;
-        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${esc(q.s)}
+        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${esc(q.s)}
           ${!ok ? `<div style="margin-top:10px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
-      setView(`<p class="small"><a href="${opts.back}">← Salir</a></p>
-        <div class="row"><span class="tag ${s.color}">${s.name}</span><span class="muted small">${esc(opts.title)} · ${i + 1} de ${qids.length}</span>
-        ${opts.mode === 'review' ? '<span class="tag">Problema equivalente a uno que fallaste</span>' : ''}${q.src ? `<span class="tag">${esc(q.src)}</span>` : ''}${genTag(q)}<span class="spacer"></span>${dots(q.d)}</div>
-        <div class="bar" style="margin:12px 0 20px"><i style="width:${(i / qids.length) * 100}%"></i></div>
+      setView(`${backLink(opts.back, 'Salir')}
+        <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">${esc(opts.title)} · ${i + 1} de ${qids.length}</span>
+        ${opts.mode === 'review' ? '<span class="tag">Problema equivalente a uno que fallaste</span>' : ''}${q.src ? `<span class="tag">${esc(q.src)}</span>` : ''}${genTag(q)}<span class="spacer"></span>${dots(q.d, 3, 'Dificultad')}</div>
+        <div class="bar" style="margin:12px 0 20px" role="progressbar" aria-label="Avance de la ronda" aria-valuemin="0" aria-valuemax="${qids.length}" aria-valuenow="${i}"><i style="width:${(i / qids.length) * 100}%"></i></div>
         <div class="card">${questionCard(q, order, st)}
           ${st.showHint && !st.checked ? `<div class="notice info"><b>Pista:</b> ${esc(q.h)}</div>` : ''}
           ${fb}
@@ -424,6 +484,9 @@
       results.push({ qid: qids[i], ok, help: st.help });
       record(qids[i], ok, { mode: opts.mode, help: st.help, ms: Date.now() - t0, cat: st.cat, origin: opts.origins ? opts.origins[i] : null, seed: cur.seed });
       draw();
+      // Lleva la vista (y el lector de pantalla) a la corrección, que en el celular puede quedar abajo.
+      const fbEl = app().querySelector('.feedback');
+      if (fbEl) { fbEl.focus({ preventScroll: true }); fbEl.scrollIntoView({ block: 'nearest' }); }
     }
     function next() {
       i++;
@@ -454,10 +517,10 @@
         const after = mastery(tid);
         const ok = res.filter(r => r.ok).length;
         setView(`<h1>Resumen: ${esc(t.title)}</h1><p class="sub">${ok} de ${res.length} correctas${res.some(r => r.help) ? ' (algunas con pista)' : ''}.</p>
-          <div class="card"><div class="row"><div><div class="muted small">Nivel del tema</div><div class="big">${before} → ${after.level}</div></div><span class="spacer"></span>${dots(after.level)}</div>
+          <div class="card"><div class="row"><h3 style="margin:0">Nivel del tema: <span class="tnum">${before === after.level ? after.level : before + ' → ' + after.level}</span> de 5</h3><span class="spacer"></span>${dots(after.level)}</div>
           <p class="muted small">${after.level >= 4 ? 'Tema dominado. Lo volverás a ver en repasos para comprobar que no se olvide.' : after.n < 5 ? 'Aún hay pocos intentos sin ayuda para medir bien tu dominio; practica otra ronda.' : 'Sigue practicando: el dominio se alcanza con 85% sin ayuda.'}</p>
           ${res.some(r => !r.ok) ? '<p class="small">Los ejercicios que fallaste se guardaron en tu registro de errores y aparecerán como repaso mañana.</p>' : ''}</div>
-          <div class="row" style="margin-top:16px"><button class="btn primary" onclick="location.hash='#/hoy'">Volver a Hoy</button><button class="btn" id="again">Otra ronda</button><a class="btn" href="#/tema/${tid}">Repasar la lección</a></div>`);
+          <div class="row" style="margin-top:16px"><a class="btn primary" href="#/hoy">Volver a Hoy</a><button class="btn" id="again">Otra ronda</button><a class="btn" href="#/tema/${tid}">Repasar la lección</a></div>`);
         $('#again').onclick = () => routes.practica(tid);
       }
     });
@@ -469,8 +532,8 @@
     setView(`<h1>Repasos</h1><p class="sub">Repetición espaciada: cada error vuelve a los 1, 3, 7, 14 y 30 días si lo vas acertando. Si fallas, vuelve a empezar.</p>
       <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes repasos pendientes hoy'}</h3>
       <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente.'}</p>
-      ${due.length ? '<button class="btn light" onclick="location.hash=\'#/repaso\'">Empezar</button>' : ''}</div>
-      ${upcoming.length ? `<h2>Próximos</h2><div class="card"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div>` : ''}`);
+      ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
+      ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
   };
 
   routes.repaso = function (only) {
@@ -483,7 +546,7 @@
       onDone: res => {
         const ok = res.filter(r => r.ok).length;
         setView(`<h1>Repaso terminado</h1><p class="sub">${ok} de ${res.length} correctas. Los aciertos se programan más lejos; los fallos vuelven mañana.</p>
-          <div class="row"><button class="btn primary" onclick="location.hash='#/hoy'">Volver a Hoy</button><a class="btn" href="#/errores">Ver registro de errores</a></div>`);
+          <div class="row"><a class="btn primary" href="#/hoy">Volver a Hoy</a><a class="btn" href="#/errores">Ver registro de errores</a></div>`);
       }
     });
   };
@@ -502,9 +565,9 @@
         <div class="card"><h3>Dónde más fallas</h3>${topT.length ? topT.map(([t, n]) => `<p style="margin:6px 0"><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a> <span class="muted small">· ${n} fallo${n > 1 ? 's' : ''}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div>
         <div class="card"><h3>Por qué fallas</h3>${Object.keys(byCat).length ? Object.entries(byCat).map(([c, n]) => `<p style="margin:6px 0">${c === 'sin' ? 'Sin clasificar' : ERROR_CATS[c]} <span class="muted small">· ${n}</span></p>`).join('') : '<p class="muted">Nada abierto.</p>'}</div></div>` : ''}
       <div class="row" style="margin-bottom:12px">${['abiertos', 'resueltos', 'todos'].map(f => `<a class="btn small ${filter === f ? 'primary' : ''}" href="#/errores/${f}">${f[0].toUpperCase() + f.slice(1)}</a>`).join('')}</div>
-      ${list.length ? `<div class="card" style="padding:0">${list.map(e => {
+      ${list.length ? `<div class="card flush">${list.map(e => {
         const q = inst(e.qid, e.seed), s = SUBJ[e.subj];
-        return `<div class="topic" style="cursor:default"><div class="t"><span class="tag ${s.color}">${s.name}</span> <span class="small muted">${esc(TOPIC[e.topic].title)}</span>
+        return `<div class="topic static"><div class="t"><span class="tag ${s.color}">${s.name}</span> <span class="small muted">${esc(TOPIC[e.topic].title)}</span>
           <div style="margin-top:4px">${esc(q.q)}</div>
           <div class="small muted">Respuesta correcta: <b>${esc(q.o[q.c])}</b> · ${e.cat ? ERROR_CATS[e.cat] : 'sin clasificar'} · fallada ${e.count} ${e.count > 1 ? 'veces' : 'vez'} · ${e.status}${e.due ? ' · repaso ' + relDay(e.due) : ''}</div></div>
           <button class="btn small" data-r="${e.qid}">Practicar</button></div>`;
@@ -564,18 +627,18 @@
     const hist = S.exams.filter(e => e.finished).slice().reverse();
     setView(`<h1>Simulacros</h1><p class="sub">Modo examen: sin pistas ni respuestas hasta entregar. Tus respuestas se guardan solas aunque cierres el navegador.</p>
       <div class="grid g2">
-        <div class="card stripe"><span class="tag">EPN · ciclo ${esc(bp.cycle)}</span><h3 style="margin-top:8px">${esc(bp.name)}</h3>
+        <div class="card"><h3>${esc(bp.name)}</h3><p class="meta">EPN · ciclo ${esc(bp.cycle)}</p>
           <p class="small muted">${bp.sections.filter(x => SUBJ[x.subj]).map(x => `${SUBJ[x.subj].name}: ${x.count} preguntas en ${x.minutes} min`).join(' · ')}. Matemática va primero y es habilitante.${SUBJ.len ? '' : ' Lenguaje se agregará en la próxima fase.'}</p>
           <p class="small muted">Los tiempos vienen de los lineamientos 2026-B y puedes cambiarlos en Ajustes. Con el banco actual algunas secciones pueden tener menos preguntas que las pedidas.</p>
           <button class="btn primary" id="epn">Empezar simulacro EPN</button></div>
-        <div class="card stripe"><span class="tag">USFQ · PAA</span><h3 style="margin-top:8px">Simulacro PAA</h3>
+        <div class="card"><h3>Simulacro PAA</h3><p class="meta">USFQ · Prueba de Aptitud Académica</p>
           ${SUBJ.paa ? `<p class="small muted">Partes con el formato de la guía de la USFQ. Matemático: 25 preguntas en 30 minutos, con cinco opciones y comparaciones. Verbal: 30 preguntas en 35 minutos, con lecturas, oraciones, analogías y redacción. Para el formato oficial, usa también el simulador del Portal de Admisiones.</p>
           <div class="row"><button class="btn primary" id="paa">Empezar simulacro PAA matemático</button>${SUBJ.len ? '<button class="btn" id="paav">Empezar simulacro PAA verbal</button>' : ''}</div>`
           : `<p class="small muted">Falta el archivo js/data-paa.js en index.html.</p><button class="btn" disabled>No disponible</button>`}</div>
         <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas en 25 minutos.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-mini="${s.id}">${s.name}</button>`).join('')}</div></div>
         <div class="card"><h3>Diagnósticos</h3><p class="small muted">Sin tiempo. Puedes repetirlos para medir tu avance.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-diag="${s.id}">${s.name}</button>`).join('')}</div></div>
       </div>
-      <h2>Historial</h2>${hist.length ? `<div class="card"><table><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th><th></th></tr>${hist.map(e => `<tr><td>${fmtDateTime(e.finished)}</td><td>${esc(e.name)}</td><td>${e.summary}</td><td><a href="#/resultado/${e.id}">Ver</a></td></tr>`).join('')}</table></div>` : '<div class="card empty">Aún no has hecho ningún simulacro ni diagnóstico.</div>'}`);
+      <h2>Historial</h2>${hist.length ? `<div class="card"><div class="tw"><table><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th><th></th></tr>${hist.map(e => `<tr><td>${fmtDateTime(e.finished)}</td><td>${esc(e.name)}</td><td>${e.summary}</td><td><a href="#/resultado/${e.id}">Ver</a></td></tr>`).join('')}</table></div></div>` : '<div class="card empty">Aún no has hecho ningún simulacro ni diagnóstico.</div>'}`);
     $('#epn').onclick = startEPN;
     if ($('#paa')) $('#paa').onclick = startPAA;
     if ($('#paav')) $('#paav').onclick = startPAAVerbal;
@@ -597,7 +660,7 @@
     function intro() {
       const s = sec(), subj = SUBJ[s.subj];
       setView(`<h1>${esc(ex.name)}</h1><p class="sub">Sección ${ex.cur + 1} de ${ex.sections.length}</p>
-        <div class="card"><span class="tag ${subj.color}">${subj.name}</span><h3 style="margin-top:8px">${s.qids.length} preguntas${s.minutes ? ' · ' + s.minutes + ' minutos' : ' · sin límite de tiempo'}</h3>
+        <div class="card"><h3>${sw(subj)}${subj.name}</h3><p class="meta">${s.qids.length} preguntas${s.minutes ? ' · ' + s.minutes + ' minutos' : ' · sin límite de tiempo'}</p>
         ${s.qids.length < s.requested ? `<p class="small muted">El formato pide ${s.requested}; el banco actual tiene ${s.qids.length} disponibles para esta sección.</p>` : ''}
         <ul class="small">${ex.kind === 'paa' ? '<li>La mayoría de preguntas tienen 5 opciones; las de comparación tienen 4 opciones fijas. Solo una es correcta.</li>' : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos.</li>'}
         <li>Puedes marcar preguntas para revisarlas y moverte libremente dentro de la sección.</li>
@@ -612,16 +675,22 @@
       const s = sec(), subj = SUBJ[s.subj], qid = s.qids[ex.idx], q = inst(qid, s.seeds && s.seeds[qid]);
       const order = s.order[qid];
       const answered = Object.keys(s.answers).length;
-      const opts = order.map((oi, i) => `<button class="opt ${s.answers[qid] === oi ? 'sel' : ''}" data-o="${oi}"><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+      const opts = order.map((oi, i) => `<button class="opt ${s.answers[qid] === oi ? 'sel' : ''}" data-o="${oi}"${s.answers[qid] === oi ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+      // Cada número dice su estado al lector de pantalla, no solo con color.
+      const navLabel = (id, i) => `Pregunta ${i + 1}${s.answers[id] != null ? ', contestada' : ', sin contestar'}${s.marked[id] ? ', marcada para revisar' : ''}`;
       setView(`<div class="exam-top"><div class="row"><span class="tag ${subj.color}">${subj.name}</span><b>${esc(ex.name)}</b><span class="spacer"></span>
-          <span class="muted small">${answered}/${s.qids.length} contestadas</span>${s.endsAt ? `<span class="timer" id="tm">${fmt(remaining())}</span>` : ''}</div>
-          <div class="qnav">${s.qids.map((id, i) => `<button data-i="${i}" class="${s.answers[id] != null ? 'ans' : ''} ${s.marked[id] ? 'mk' : ''} ${i === ex.idx ? 'cur' : ''}" aria-label="Pregunta ${i + 1}">${i + 1}</button>`).join('')}</div></div>
+          <span class="muted small tnum">${answered}/${s.qids.length} contestadas</span>${s.endsAt ? `<span class="timer" id="tm" role="timer" aria-label="Tiempo restante">${fmt(remaining())}</span>` : ''}</div>
+          <div class="qnav" id="qnav">${s.qids.map((id, i) => `<button data-i="${i}" class="${s.answers[id] != null ? 'ans' : ''} ${s.marked[id] ? 'mk' : ''} ${i === ex.idx ? 'cur' : ''}" aria-label="${navLabel(id, i)}"${i === ex.idx ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('')}</div>
+          <div class="legend" aria-hidden="true"><span class="l-ans">Contestada</span><span class="l-mk">Marcada</span></div></div>
         <div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${lecturaBox(q)}<p class="q">${esc(q.q)}</p><div class="opts">${opts}</div>
-          <div class="row" style="margin-top:18px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>← Anterior</button>
+          <div class="row" style="margin-top:18px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>${icon('left')}Anterior</button>
           <button class="btn" id="mark">${s.marked[qid] ? 'Quitar marca' : 'Marcar para revisar'}</button>
           ${s.answers[qid] != null ? '<button class="btn" id="clr">Borrar respuesta</button>' : ''}
-          <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? '<button class="btn primary" id="nxt">Siguiente →</button>' : ''}</div></div>
+          <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? `<button class="btn primary" id="nxt">Siguiente${icon('right')}</button>` : ''}</div></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="sub">Entregar sección</button><button class="btn danger small" id="quit">Abandonar</button></div>`);
+      // En el celular la barra de números se desliza: deja visible la pregunta actual.
+      const qn = $('#qnav'), cq = qn && qn.querySelector('.cur');
+      if (qn && cq && qn.scrollWidth > qn.clientWidth) qn.scrollLeft = (cq.offsetLeft - qn.offsetLeft) - qn.clientWidth / 2 + cq.offsetWidth / 2;
       app().querySelectorAll('.opt').forEach(b => b.onclick = () => { s.answers[qid] = +b.dataset.o; save(); draw(); });
       app().querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ex.idx = +b.dataset.i; save(); draw(); });
       const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
@@ -689,20 +758,21 @@
     let head = '';
     if (ex.kind === 'epn') {
       const max = ex.sections.reduce((a, s) => a + s.weight, 0);
-      head = `<div class="card hero"><div class="muted small">Estimación de práctica Rumbo (no es un puntaje oficial)</div><div class="big">${ex.estimate} / ${max}</div>
-        <p class="muted small">Se calcula como (aciertos / preguntas) × peso de cada área. La EPN define el mínimo habilitante de Matemática por carrera.</p></div>`;
+      head = `<div class="card hero"><h3>Estimación de práctica: <span class="tnum">${ex.estimate} de ${max}</span></h3>
+        <p class="muted small">No es un puntaje oficial. Se calcula como (aciertos / preguntas) × peso de cada área. La EPN define el mínimo habilitante de Matemática por carrera.</p></div>`;
       if (ex.stoppedByHabilitante) head += `<div class="notice">No alcanzaste el mínimo de Matemática que configuraste (${ex.habilitanteMin}), así que el simulacro terminó ahí, como en la EPN.</div>`;
     } else if (ex.kind === 'diag') {
       head = `<div class="card hero"><h3>Tu punto de partida en ${SUBJ[ex.subj].name}</h3><p class="muted">Esto no es una nota. Con pocas preguntas por tema, es una primera señal; tu nivel se irá precisando con la práctica.</p></div>`;
     }
-    setView(`<p class="small"><a href="#/simulacros">← Simulacros</a></p><h1>${esc(ex.name)}</h1><p class="sub">${fmtDateTime(ex.finished)}</p>${head}
-      <h2>Por sección</h2><div class="grid g3">${done.map(s => `<div class="card"><span class="tag ${SUBJ[s.subj].color}">${SUBJ[s.subj].name}</span><div class="big" style="margin-top:8px">${s.raw}/${s.qids.length}</div>
+    setView(`${backLink('#/simulacros', 'Simulacros')}<h1>${esc(ex.name)}</h1><p class="sub">${fmtDateTime(ex.finished)}</p>${head}
+      <h2>Por sección</h2><div class="grid g3">${done.map(s => `<div class="card"><h3>${sw(SUBJ[s.subj])}${SUBJ[s.subj].name}</h3><p class="score">${s.raw}<small> de ${s.qids.length} correctas</small></p>
         <p class="small muted">${s.qids.length - Object.keys(s.answers).length} en blanco${s.minutes ? ' · ' + Math.round((s.submittedAt - s.startedAt) / 60000) + ' de ' + s.minutes + ' min' : ''}</p></div>`).join('')}</div>
-      <h2>Por tema</h2><div class="card"><table><tr><th>Tema</th><th>Aciertos</th><th>En blanco</th><th></th></tr>${Object.entries(topicStats).map(([t, v]) => `<tr><td>${esc(TOPIC[t].title)}</td><td>${v.ok}/${v.n}</td><td>${v.blank}</td><td><a href="#/tema/${t}">Estudiar</a></td></tr>`).join('')}</table></div>
+      <h2>Por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Aciertos</th><th>En blanco</th><th></th></tr>${Object.entries(topicStats).map(([t, v]) => `<tr><td>${esc(TOPIC[t].title)}</td><td>${v.ok}/${v.n}</td><td>${v.blank}</td><td><a href="#/tema/${t}">Estudiar</a></td></tr>`).join('')}</table></div></div>
       ${weakest.length ? `<h2>Plan de recuperación</h2><div class="card"><ol>${weakest.slice(0, 4).map(([t]) => `<li><a href="#/tema/${t}">${esc(TOPIC[t].title)}</a>: repasa la lección y haz una ronda de práctica.</li>`).join('')}</ol><p class="small muted">Las preguntas falladas ya están en tu registro de errores para repasarlas desde mañana.</p></div>` : ''}
-      <h2>Revisión de respuestas</h2><div class="card" style="padding:0">${done.map(s => s.qids.map((id, i) => {
+      <h2>Revisión de respuestas</h2><div class="card flush">${done.map(s => s.qids.map((id, i) => {
         const q = inst(id, s.seeds && s.seeds[id]), a = s.answers[id], ok = a === q.c;
-        return `<div class="topic" style="cursor:default;align-items:flex-start"><span class="tag ${ok ? '' : ''}" style="background:${ok ? 'var(--okbg)' : 'var(--badbg)'};color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✓' : a == null ? '—' : '✗'}</span>
+        const st = ok ? ['ok', 'check', 'Correcta'] : a == null ? ['blank', 'minus', 'En blanco'] : ['bad', 'x', 'Incorrecta'];
+        return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
           <div class="t"><div>${esc(q.q)}</div><div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + esc(q.o[a]) + ' · ' : ''}Correcta: <b>${esc(q.o[q.c])}</b></div><div class="small">${esc(q.s)}</div></div></div>`;
       }).join('')).join('')}</div>`);
   };
@@ -713,30 +783,30 @@
     const week = S.attempts.filter(a => a.ts >= Date.now() - 7 * DAY);
     const epn = S.exams.filter(e => e.kind === 'epn' && e.finished);
     setView(`<h1>Progreso</h1><p class="sub">Tu avance medido con evidencia: intentos, aciertos sin ayuda y retención. Ninguna cifra aquí es una probabilidad de admisión.</p>
-      <div class="grid g3">
-        <div class="card"><div class="muted small">Ejercicios resueltos</div><div class="big">${total}</div><p class="small muted">${total ? pct(ok / total) + ' de aciertos' : 'Aún sin datos'}</p></div>
-        <div class="card"><div class="muted small">Últimos 7 días</div><div class="big">${week.length}</div><p class="small muted">${week.length ? pct(week.filter(a => a.ok).length / week.length) + ' de aciertos' : 'Sin práctica esta semana'}</p></div>
-        <div class="card"><div class="muted small">Días que estudiaste</div><div class="big">${days}</div><p class="small muted">${Object.values(S.errors).filter(e => e.status === 'resuelto').length} errores resueltos</p></div>
-      </div>
-      <h2>Ruta EPN</h2><div class="card">${SUBJECTS.filter(s => s.tags.includes('EPN')).map(s => { const m = subjectMastery(s.id); return `<div style="margin:10px 0"><div class="row"><b>${s.name}</b><span class="spacer"></span><span class="small muted">nivel ${m.avg.toFixed(1)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar ${s.color}"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; }).join('')}
+      <div class="card"><dl class="stats">
+        <div><dt>Ejercicios resueltos</dt><dd class="n">${total}</dd><dd class="small muted">${total ? pct(ok / total) + ' de aciertos' : 'Aún sin datos'}</dd></div>
+        <div><dt>Últimos 7 días</dt><dd class="n">${week.length}</dd><dd class="small muted">${week.length ? pct(week.filter(a => a.ok).length / week.length) + ' de aciertos' : 'Sin práctica esta semana'}</dd></div>
+        <div><dt>Días que estudiaste</dt><dd class="n">${days}</dd><dd class="small muted">${Object.values(S.errors).filter(e => e.status === 'resuelto').length} errores resueltos</dd></div>
+      </dl></div>
+      <h2>Ruta EPN</h2><div class="card">${SUBJECTS.filter(s => s.tags.includes('EPN')).map(s => { const m = subjectMastery(s.id); return `<div style="margin:10px 0"><div class="row"><b>${s.name}</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar ${s.color}"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; }).join('')}
         ${SUBJ.len ? '' : '<div style="margin:10px 0;opacity:.6"><div class="row"><b>Lenguaje</b><span class="spacer"></span><span class="small muted">próximamente</span></div><div class="bar"><i style="width:0"></i></div></div>'}
         ${epn.length ? `<p class="small">Último simulacro EPN: <b>${epn[epn.length - 1].estimate}</b> (estimación de práctica, ${fmtDate(epn[epn.length - 1].finished)}).${epn.length > 1 ? ' Anterior: ' + epn[epn.length - 2].estimate + '.' : ''}</p>` : '<p class="small muted">Haz un simulacro EPN para ver tu estimación de práctica.</p>'}</div>
-      <h2>Ruta USFQ (PAA)</h2><div class="card">${SUBJ.paa ? (() => { const m = subjectMastery('paa'); return `<div style="margin:10px 0"><div class="row"><b>PAA Matemático</b><span class="spacer"></span><span class="small muted">nivel ${m.avg.toFixed(1)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar paa"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}${SUBJ.len ? (() => { const m = subjectMastery('len'); return `<div style="margin:10px 0"><div class="row"><b>Verbal y Redacción</b><span class="spacer"></span><span class="small muted">nivel ${m.avg.toFixed(1)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar len"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}<p class="small">La Aptitud Matemática de la PAA se apoya también en los temas de Matemática (nivel medio ${subjectMastery('mat').avg.toFixed(1)}/5).${SUBJ.len ? '' : ' La Aptitud Verbal y la Redacción se agregarán en la próxima fase.'} Rumbo no convierte tus porcentajes a la escala de 2400 porque no hay un modelo de equivalencia validado.</p></div>
-      <h2>Detalle por tema</h2><div class="card"><table><tr><th>Tema</th><th>Estado</th><th>Nivel</th><th>Aciertos (sin ayuda)</th></tr>${SUBJECTS.map(s => s.topics.map(t => { const m = mastery(t.id); return `<tr><td><span class="tag ${s.color}">${s.short}</span> <a href="#/tema/${t.id}">${esc(t.title)}</a></td><td>${m.status}${m.provisional ? ' (provisional)' : ''}</td><td>${dots(m.level)}</td><td>${m.n ? pct(m.acc) + ' en ' + m.n : '—'}</td></tr>`; }).join('')).join('')}</table>
+      <h2>Ruta USFQ (PAA)</h2><div class="card">${SUBJ.paa ? (() => { const m = subjectMastery('paa'); return `<div style="margin:10px 0"><div class="row"><b>PAA Matemático</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar paa"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}${SUBJ.len ? (() => { const m = subjectMastery('len'); return `<div style="margin:10px 0"><div class="row"><b>Verbal y Redacción</b><span class="spacer"></span><span class="small muted">nivel ${dec1(m.avg)}/5 · ${m.dominated}/${m.count} dominados</span></div><div class="bar len"><i style="width:${m.avg / 5 * 100}%"></i></div></div>`; })() : ''}<p class="small">La Aptitud Matemática de la PAA se apoya también en los temas de Matemática (nivel medio ${dec1(subjectMastery('mat').avg)}/5).${SUBJ.len ? '' : ' La Aptitud Verbal y la Redacción se agregarán en la próxima fase.'} Rumbo no convierte tus porcentajes a la escala de 2400 porque no hay un modelo de equivalencia validado.</p></div>
+      <h2>Detalle por tema</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Estado</th><th>Nivel</th><th>Aciertos (sin ayuda)</th></tr>${SUBJECTS.map(s => s.topics.map(t => { const m = mastery(t.id); return `<tr><td><span class="tag ${s.color}">${s.short}</span> <a href="#/tema/${t.id}">${esc(t.title)}</a></td><td>${m.status}${m.provisional ? ' (provisional)' : ''}</td><td>${dots(m.level)}</td><td>${m.n ? pct(m.acc) + ' en ' + m.n : '—'}</td></tr>`; }).join('')).join('')}</table></div>
       <p class="small muted">Cómo se calcula: se miran tus últimos 10 intentos sin pista. Nivel 2 = 50%+ en 3 intentos; 3 = 70%+ en 4; 4 (dominado) = 85%+ en 5; 5 = 95%+ en 8 incluyendo difíciles. "Provisional" significa que más del 40% de tus intentos recientes fueron con ayuda.</p></div>`);
   };
 
   routes.universidades = function () {
     setView(`<h1>Universidades</h1><p class="sub">Datos oficiales consultados el ${VERIFIED}. Las reglas cambian cada ciclo: confírmalas en las páginas oficiales antes de postular.</p>
       <div class="grid g2">
-        <div class="card"><span class="tag">USFQ</span><h3 style="margin-top:8px">Universidad San Francisco de Quito</h3><ul class="small">
+        <div class="card"><h3>Universidad San Francisco de Quito</h3><p class="meta">USFQ · Quito, Cumbayá</p><ul class="small">
           <li>Puntaje de admisión: 60% promedio de 1.º y 2.º de bachillerato (o nota de grado) + 40% PAA de College Board.</li>
           <li>PAA: Aptitud Verbal (máx. 1200) + Aptitud Matemática (máx. 1200) = 2400. Incluye un examen de ubicación de inglés que no afecta la admisión.</li>
           <li>Mínimo publicado para ingresar: 1650. Para solicitar asistencia financiera se publica un mínimo de 1900.</li>
           <li>Según la <a href="https://www.usfq.edu.ec/sites/default/files/inline-files/Guia_de_Estudio_de_la_Pueba_de_Aptitud.pdf" target="_blank" rel="noopener">Guía de Estudio de la PAA publicada por la USFQ</a>: Razonamiento Verbal (2 partes de 30 preguntas, 35 min cada una), Razonamiento Matemático (2 partes de 25 preguntas, 30 y 35 min) y Redacción Indirecta (30 preguntas, 30 min). Preguntas de 5 opciones, comparaciones y algunas de respuesta abierta. Esa guía usa la escala 200–800 por sección, mientras la página de admisiones habla de 1200 por componente: confirma la versión vigente en el Portal.</li>
           <li>El Portal de Admisiones ofrece guía de estudios, prueba de práctica y simulador oficiales. Úsalos, son la mejor referencia del formato.</li></ul>
           <a href="https://www.usfq.edu.ec/es/admisiones/admisiones-pregrado/admisiones-pregrado-estudiantes-nacionales" target="_blank" rel="noopener">Página oficial de admisiones USFQ</a></div>
-        <div class="card"><span class="tag">EPN</span><h3 style="margin-top:8px">Escuela Politécnica Nacional</h3><ul class="small">
+        <div class="card"><h3>Escuela Politécnica Nacional</h3><p class="meta">EPN · Quito</p><ul class="small">
           <li>Áreas para Ingeniería, Ciencias y Tecnología: Matemática, Física, Química y Lenguaje, con preguntas de opción múltiple (4 opciones, una correcta; la incorrecta no resta).</li>
           <li>Puntaje sobre 1000. Según los lineamientos 2026-B: Matemática 30 preguntas (40%), Física, Química y Lenguaje 20 cada una (20% cada una).</li>
           <li>Matemática se rinde primero y es habilitante: solo quien alcanza el mínimo de su carrera continúa. La EPN publica ese mínimo; Rumbo no lo inventa.</li>
@@ -751,16 +821,17 @@
     setView(`<h1>Ajustes</h1><p class="sub">Tu perfil, el formato de los simulacros y las copias de seguridad.</p>
       <div class="grid g2">
         <div class="card"><h3>Perfil</h3><label for="nm">Nombre</label><div class="row" style="margin:6px 0 14px"><input type="text" id="nm" maxlength="40" value="${esc(S.profile.name)}"><button class="btn" id="svn">Guardar</button></div>
-          <label>Tema visual</label><div class="row" style="margin-top:6px"><button class="btn small ${S.profile.theme !== 'dark' ? 'primary' : ''}" data-th="light">Claro</button><button class="btn small ${S.profile.theme === 'dark' ? 'primary' : ''}" data-th="dark">Oscuro</button></div></div>
+          <p id="thl" style="font-weight:600;margin:0">Tema visual</p><div class="row" role="group" aria-labelledby="thl" style="margin-top:6px">${[['light', 'Claro'], ['dark', 'Oscuro'], ['auto', 'Según el sistema']].map(([v, l]) => `<button class="btn small ${S.profile.theme === v ? 'primary' : ''}" data-th="${v}" aria-pressed="${S.profile.theme === v}">${l}</button>`).join('')}</div>
+          <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
-          <div class="row"><button class="btn primary" id="exp">Descargar copia</button><label class="btn" for="imp" style="font-weight:600">Restaurar copia</label><input type="file" id="imp" accept=".json,application/json" style="display:none"></div>
-          <p class="small muted" id="impmsg"></p></div>
+          <div class="row"><button class="btn primary" id="exp">Descargar copia</button><button class="btn" id="impbtn">Restaurar copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
+          <p class="small muted" id="impmsg" role="status"></p></div>
       </div>
       <h2>Formato del simulacro EPN</h2><div class="card"><p class="small muted">Valores del ciclo ${esc(bp.cycle)}. Cámbialos cuando la EPN publique los lineamientos de tu ciclo.</p>
         <div class="row" style="margin-bottom:10px"><label for="cy">Ciclo</label><input type="text" id="cy" value="${esc(bp.cycle)}" style="width:120px"></div>
-        <table><tr><th>Área</th><th>Preguntas</th><th>Minutos</th><th>Peso (puntos)</th></tr>${bp.sections.map((x, i) => !SUBJ[x.subj] ? '' : `<tr><td>${SUBJ[x.subj].name}</td><td><input type="number" min="0" max="60" data-f="count" data-i="${i}" value="${x.count}"></td><td><input type="number" min="1" max="300" data-f="minutes" data-i="${i}" value="${x.minutes}"></td><td><input type="number" min="0" max="1000" data-f="weight" data-i="${i}" value="${x.weight}"></td></tr>`).join('')}</table>
+        <div class="tw"><table><tr><th>Área</th><th>Preguntas</th><th>Minutos</th><th>Peso (puntos)</th></tr>${bp.sections.map((x, i) => !SUBJ[x.subj] ? '' : `<tr><td>${SUBJ[x.subj].name}</td><td><input type="number" inputmode="numeric" min="0" max="60" data-f="count" data-i="${i}" value="${x.count}" aria-label="${SUBJ[x.subj].name}: preguntas"></td><td><input type="number" inputmode="numeric" min="1" max="300" data-f="minutes" data-i="${i}" value="${x.minutes}" aria-label="${SUBJ[x.subj].name}: minutos"></td><td><input type="number" inputmode="numeric" min="0" max="1000" data-f="weight" data-i="${i}" value="${x.weight}" aria-label="${SUBJ[x.subj].name}: peso en puntos"></td></tr>`).join('')}</table></div>
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
-        <div class="row" style="margin-top:14px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg"></span></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
     $('#svn').onclick = () => { const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); routes.ajustes(); } };
     app().querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.profile.theme = b.dataset.th; applyTheme(); save(); routes.ajustes(); });
@@ -770,6 +841,7 @@
       a.download = 'rumbo-copia-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
+    $('#impbtn').onclick = () => $('#imp').click();
     $('#imp').onchange = e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -795,10 +867,29 @@
   };
 
   // ---------- Arranque ----------
-  function applyTheme() { document.documentElement.dataset.theme = S.profile.theme === 'dark' ? 'dark' : 'light'; }
+  // Tema: claro, oscuro o "sistema" (sigue la configuración de la computadora o del celular).
+  const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    const t = S.profile.theme;
+    const dark = t === 'dark' || (t === 'auto' && darkQuery && darkQuery.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    // Color de la barra del navegador en el celular, igual al de la barra superior de Rumbo.
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+    meta.content = dark ? '#0b1117' : '#13324a';
+  }
+  if (darkQuery) { const f = () => { if (S.profile.theme === 'auto') applyTheme(); }; darkQuery.addEventListener ? darkQuery.addEventListener('change', f) : darkQuery.addListener(f); }
   load(); applyTheme();
   try { localStorage.setItem('rumbo.test', '1'); localStorage.removeItem('rumbo.test'); } catch (e) { storageOk = false; }
-  $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
+  // Menú del celular: ícono, fondo oscuro y tecla Esc.
+  const menuBtn = $('#menuBtn');
+  menuBtn.innerHTML = icon('menu');
+  menuBtn.setAttribute('aria-controls', 'sidebar');
+  menuBtn.setAttribute('aria-expanded', 'false');
+  document.body.insertAdjacentHTML('beforeend', '<div class="scrim" id="scrim"></div>');
+  menuBtn.onclick = () => setMenu(!$('#sidebar').classList.contains('open'));
+  $('#scrim').onclick = () => setMenu(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) setMenu(false); });
   window.addEventListener('hashchange', render);
   render();
 

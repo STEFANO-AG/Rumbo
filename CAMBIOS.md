@@ -1,48 +1,37 @@
-# Animaciones suaves (29-11-2026)
+# Revisión con la skill "ui-ux-pro-max" (29-11-2026)
 
 ## Qué subir a tu repositorio
 - `app.js` (reemplaza)
 - `style.css` (reemplaza)
 
-Ya incluyen todo lo anterior: materias bloqueadas, revisión de diseño y bienvenida. No hay
-que tocar `index.html` (solo las dos líneas del lema, si todavía no las cambiaste).
+Ya incluyen todo lo anterior: materias bloqueadas, diseño, bienvenida y animaciones.
 
-## Dónde hay animación y para qué
-Seguí las reglas de animación de Emil Kowalski: animar solo cuando ayuda a entender qué pasó,
-que sea corto (menos de 300 ms) y que no frene a quien usa la app todos los días.
+## Qué revisé
+Pasé Rumbo por la lista de control de la skill: accesibilidad, contraste, tamaños táctiles,
+celular en vertical y horizontal, texto agrandado al 200 %, modo oscuro y movimiento reducido.
 
-| Dónde | Qué hace | Para qué |
-|---|---|---|
-| Al cambiar de sección (Hoy, Materias, Simulacros...) | Los bloques aparecen de arriba abajo: 220 ms cada uno, 30 ms entre uno y otro | Que el cambio de pantalla no sea un salto brusco |
-| Tarjetas (Materias, Simulacros, misiones de Hoy) | Entran una tras otra | Se lee el orden |
-| Lecciones | "Al terminar podrás", "Explicación", "Ejemplo" y "Errores frecuentes" entran en ese orden | Acompaña el orden de lectura |
-| Práctica | La corrección, la pista y las marcas "Correcta / Tu respuesta" aparecen suave (200 ms) | Se nota que la app respondió |
-| Subir de nivel | En el resumen, los cuadritos nuevos se encienden uno tras otro con un pequeño rebote, y sale "¡Subiste al nivel 4!" | Celebrar un logro (pasa pocas veces, por eso aquí sí hay rebote) |
-| Tarjetas de Materias al pasar el mouse | Se levantan 2 px | Muestra que se pueden abrir (solo con mouse) |
-| Resumen de práctica y de repaso | Entra igual que una sección nueva | Que el resultado no aparezca de golpe |
+| Punto | Resultado |
+|---|---|
+| Contraste del texto en claro y oscuro (4.5:1 o más) | Bien |
+| Íconos SVG de una sola familia, sin emojis | Bien |
+| Celular en horizontal: nada se sale de la pantalla | Bien |
+| Texto al 200 %: nada se sale de la pantalla | Bien |
+| Movimiento reducido | Bien |
+| Etiquetas para lector de pantalla y el color no es la única señal | Bien |
+| **Botones que se tocan en el celular (mínimo 44 px)** | **Corregido** |
+| **Lo enfocado con Tab tapado por las barras fijas** | **Corregido** |
 
-También corregí la bienvenida: dos transiciones usaban `ease-in`, que se siente lento al
-empezar. Ahora usan la misma curva que el resto de la app (`--ease-out`).
-
-## Dónde no puse animación, a propósito
-- **Pasar de una pregunta a la siguiente:** lo haces cientos de veces y muchas veces con Enter.
-  Con animación se sentiría lento.
-- **Números del examen y botones del menú:** se usan todo el tiempo.
-- **Barras de progreso y tablas:** son datos que estás leyendo; moverlos solo distrae.
-- **Redibujar la misma pantalla** (elegir una opción, marcar "¿qué pasó?"): no repite la entrada.
-
-## Cuidados
-- Solo se animan `opacity` y `transform`, que son livianos: no ponen lenta la compu ni el celular.
-- Puedes hacer clic mientras algo entra; nada te hace esperar.
-- Con "reducir movimiento" activado en tu sistema, todo es solo un fundido, sin desplazamientos,
-  y las tarjetas no se levantan.
+## Qué cambió
+1. **Botones más fáciles de tocar en el celular.** Los botones chicos (mini simulacros,
+   filtros de errores, tema), los chips de "¿qué pasó?", el enlace "volver" y los números del
+   examen medían de 32 a 40 px. En celular y tablet ahora miden al menos 44 px, que es lo mínimo
+   para tocarlos con el dedo sin fallar. En la compu se ven igual que antes.
+2. **Lo enfocado ya no queda debajo de las barras fijas.** En el celular la barra de arriba
+   (y en el examen, la barra con el tiempo y los números) podía tapar el botón al que llegabas
+   con Tab. Ahora la página deja ese espacio libre al desplazarse.
 
 ## Dónde está en el código
-- `app.js`: `enterView()` (pone el orden de entrada de cada bloque) y `setView()` (al
-  redibujar, quita la entrada). En la práctica, `st.anim` marca el momento en que aparece la
-  corrección. `dots()` recibe el nivel anterior para saber qué cuadritos son nuevos.
-- `style.css`, sección **Entradas suaves**: `@keyframes page-in`, `pop-in` y `dot-on`.
-  Al final del archivo está la versión con movimiento reducido.
-
-`vista-animaciones.gif` muestra el recorrido: Hoy → Materias → Física → lección → práctica →
-subir de nivel.
+- `style.css`, sección **Revisión con la skill ui-ux-pro-max**: `scroll-padding-top` y los
+  tamaños mínimos táctiles.
+- `app.js`, `routes.examen`: guarda el alto real de la barra del examen en `--sticky`, y lo
+  borra al salir.

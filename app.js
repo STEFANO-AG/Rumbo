@@ -1008,6 +1008,8 @@
           ${s.answers[qid] != null ? '<button class="btn" id="clr">Borrar respuesta</button>' : ''}
           <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? `<button class="btn primary" id="nxt">Siguiente${icon('right')}</button>` : ''}</div></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="sub">Entregar sección</button><button class="btn danger small" id="quit">Abandonar</button></div>`);
+      // Alto de la barra fija del examen: así, al moverte con Tab, lo enfocado no queda tapado (ver scroll-padding).
+      const et = app().querySelector('.exam-top'); if (et) document.documentElement.style.setProperty('--sticky', et.offsetHeight + 'px');
       // En el celular la barra de números se desliza: deja visible la pregunta actual.
       const qn = $('#qnav'), cq = qn && qn.querySelector('.cur');
       if (qn && cq && qn.scrollWidth > qn.clientWidth) qn.scrollLeft = (cq.offsetLeft - qn.offsetLeft) - qn.clientWidth / 2 + cq.offsetWidth / 2;
@@ -1066,7 +1068,7 @@
       if (remaining() === 0) { submitSection(); } else draw();
     } else intro();
     timer = setInterval(tick, 1000);
-    cleanup = () => { if (timer) clearInterval(timer); };
+    cleanup = () => { if (timer) clearInterval(timer); document.documentElement.style.removeProperty('--sticky'); };
   };
 
   // Aviso de materia desbloqueada: solo en el primer diagnóstico terminado de esa materia.

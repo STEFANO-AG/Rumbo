@@ -302,6 +302,8 @@
     if (!S.profile.course && parts[0] !== 'bienvenida') { routes.bienvenida(); renderNav('bienvenida'); return; }
     if (S.active && parts[0] !== 'examen' && parts[0] !== 'bienvenida') { /* examen pendiente: se avisa en Hoy */ }
     view.apply(null, parts.slice(1));
+    // Entrada suave de la pantalla nueva al cambiar de sección (la bienvenida tiene la suya).
+    if (parts[0] !== 'bienvenida') enterView();
     renderNav(parts[0]);
     setMenu(false, false);
     window.scrollTo(0, 0);
@@ -347,8 +349,19 @@
     for (const k of ['o', 'i', 'cat', 'th', 'diag', 'mini', 'r']) if (el.dataset && el.dataset[k] != null) return `[data-${k}="${el.dataset[k]}"]`;
     return null;
   }
+  // Entrada suave de una pantalla nueva: sus bloques aparecen de arriba abajo (ver .page-in en style.css).
+  // Cada bloque recibe su retraso (--d) en orden de lectura; en una cuadrícula de tarjetas, cada tarjeta.
+  function enterView() {
+    const a = app(); let k = 0;
+    a.classList.remove('page-in');
+    const delay = el => el.style.setProperty('--d', Math.min(k++, 6) * 30 + 'ms');
+    for (const el of a.children) { if (el.classList.contains('grid')) [...el.children].forEach(delay); else delay(el); }
+    void a.offsetWidth; a.classList.add('page-in');
+  }
   function setView(html) {
     const key = focusKey(document.activeElement);
+    // Redibujar la misma pantalla (por ejemplo, al elegir una opción) no repite la entrada animada.
+    app().classList.remove('page-in');
     app().innerHTML = (storageOk ? '' : '<div class="notice">No se pudo guardar el progreso en este navegador. Exporta una copia en Ajustes.</div>') + html;
     if (key) { const el = app().querySelector(key); if (el && !el.disabled) el.focus({ preventScroll: true }); }
   }
@@ -457,8 +470,6 @@
       app().querySelector('.intro').classList.add('done');
       setTimeout(() => {
         document.body.classList.remove('onboarding');
-        app().classList.add('enter');
-        setTimeout(() => app().classList.remove('enter'), 400);
         if (location.hash === '#/hoy') render(true); else go('#/hoy');
       }, reduceMotion() ? 0 : 220);
     }
@@ -566,7 +577,8 @@
   }
 
   // Cuadritos de nivel (0–5) o de dificultad (1–3).
-  function dots(level, max = 5, label = 'Nivel') { let h = `<span class="dots" role="img" aria-label="${label} ${level} de ${max}">`; for (let i = 1; i <= max; i++) h += `<b class="${i <= level ? 'on' : ''}"></b>`; return h + '</span>'; }
+  // from: nivel anterior; los cuadritos recién ganados se marcan para animarlos (subir de nivel).
+  function dots(level, max = 5, label = 'Nivel', from = level) { let h = `<span class="dots" role="img" aria-label="${label} ${level} de ${max}">`; for (let i = 1; i <= max; i++) h += `<b class="${i <= level ? 'on' : ''}${i > from && i <= level ? ' new' : ''}"${i > from && i <= level ? ` style="--k:${i - from - 1}"` : ''}></b>`; return h + '</span>'; }
 
   routes.materia = function (sid) {
     const s = SUBJ[sid]; if (!s) return go('#/materias');
@@ -603,7 +615,7 @@
     setView(`${backLink('#/materia/' + s.id, s.name)}
       <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:24px">${sw(s)}${s.name} · ${t.base ? 'Tema de base' : t.tags.join(', ')} · ≈&nbsp;${t.minutes}&nbsp;min · ${m.status} · nivel ${m.level}/5</p>
       ${note}
-      <div class="grid" style="grid-template-columns:minmax(0,1fr)">
+      <div class="grid lgrid" style="grid-template-columns:minmax(0,1fr)">
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>
         <div class="card lesson"><h3>Explicación</h3>${t.teoria}</div>
         <div class="card lesson"><h3>Ejemplo resuelto</h3><div class="box">${t.ejemplo}</div></div>
@@ -653,7 +665,7 @@
         <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">${esc(opts.title)} · ${i + 1} de ${qids.length}</span>
         ${opts.mode === 'review' ? '<span class="tag">Problema equivalente a uno que fallaste</span>' : ''}${q.src ? `<span class="tag">${esc(q.src)}</span>` : ''}${genTag(q)}<span class="spacer"></span>${dots(q.d, 3, 'Dificultad')}</div>
         <div class="bar" style="margin:12px 0 24px" role="progressbar" aria-label="Avance de la ronda" aria-valuemin="0" aria-valuemax="${qids.length}" aria-valuenow="${i}"><i style="width:${(i / qids.length) * 100}%"></i></div>
-        <div class="card">${questionCard(q, order, st)}
+        <div class="card${st.anim ? ' just' : ''}">${questionCard(q, order, st)}
           ${st.showHint && !st.checked ? `<div class="notice info"><b>Pista:</b> ${esc(q.h)}</div>` : ''}
           ${fb}
           <div class="row" style="margin-top:16px">
@@ -667,7 +679,7 @@
       const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
       on('chk', () => check(st.sel));
       on('idk', () => { st.sel = -1; st.cat = 'desconocimiento'; check(-1); });
-      on('hint', () => { st.showHint = true; st.help = true; draw(); });
+      on('hint', () => { st.showHint = true; st.help = true; st.anim = true; draw(); st.anim = false; });
       on('next', next);
       app().querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
         st.cat = b.dataset.cat;
@@ -681,7 +693,8 @@
       const ok = sel === cur.c;
       results.push({ qid: qids[i], ok, help: st.help });
       record(qids[i], ok, { mode: opts.mode, help: st.help, ms: Date.now() - t0, cat: st.cat, origin: opts.origins ? opts.origins[i] : null, seed: cur.seed });
-      draw();
+      // La corrección aparece con una entrada corta solo ahora, no en cada redibujo posterior.
+      st.anim = true; draw(); st.anim = false;
       // Lleva la vista (y el lector de pantalla) a la corrección, que en el celular puede quedar abajo.
       const fbEl = app().querySelector('.feedback');
       if (fbEl) { fbEl.focus({ preventScroll: true }); fbEl.scrollIntoView({ block: 'nearest' }); }
@@ -716,10 +729,12 @@
         const after = mastery(tid);
         const ok = res.filter(r => r.ok).length;
         setView(`<h1>Resumen: ${esc(t.title)}</h1><p class="sub">${ok} de ${res.length} correctas${res.some(r => r.help) ? ' (algunas con pista)' : ''}.</p>
-          <div class="card"><div class="row"><h3 style="margin:0">Nivel del tema: <span class="tnum">${before === after.level ? after.level : before + ' → ' + after.level}</span> de 5</h3><span class="spacer"></span>${dots(after.level)}</div>
+          <div class="card"><div class="row"><h3 style="margin:0">Nivel del tema: <span class="tnum">${before === after.level ? after.level : before + ' → ' + after.level}</span> de 5</h3><span class="spacer"></span>${dots(after.level, 5, 'Nivel', Math.min(before, after.level))}</div>
+          ${after.level > before ? `<p class="levelup">${icon('check')}¡Subiste al nivel ${after.level}!</p>` : ''}
           <p class="muted small">${after.level >= 4 ? 'Tema dominado. Lo volverás a ver en repasos para comprobar que no se olvide.' : after.n < 5 ? 'Aún hay pocos intentos sin ayuda para medir bien tu dominio; practica otra ronda.' : 'Sigue practicando: el dominio se alcanza con 85% sin ayuda.'}</p>
           ${res.some(r => !r.ok) ? '<p class="small">Los ejercicios que fallaste se guardaron en tu registro de errores y aparecerán como repaso mañana.</p>' : ''}</div>
           <div class="row" style="margin-top:16px"><a class="btn primary" href="#/hoy">Volver a Hoy</a><button class="btn" id="again">Otra ronda</button><a class="btn" href="#/tema/${tid}">Repasar la lección</a></div>`);
+        enterView();
         $('#again').onclick = () => routes.practica(tid);
       }
     });
@@ -746,6 +761,7 @@
         const ok = res.filter(r => r.ok).length;
         setView(`<h1>Repaso terminado</h1><p class="sub">${ok} de ${res.length} correctas. Los aciertos se programan más lejos; los fallos vuelven mañana.</p>
           <div class="row"><a class="btn primary" href="#/hoy">Volver a Hoy</a><a class="btn" href="#/errores">Ver registro de errores</a></div>`);
+        enterView();
       }
     });
   };

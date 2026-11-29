@@ -1220,10 +1220,10 @@
     const t = S.profile.theme;
     const dark = t === 'dark' || (t === 'auto' && darkQuery && darkQuery.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    // Color de la barra del navegador en el celular, igual al de la barra superior de Rumbo.
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
-    meta.content = dark ? '#0b1117' : '#13324a';
+    // El color de la barra del navegador en el celular sale del mismo color del menú (--chrome).
+    meta.content = getComputedStyle(document.documentElement).getPropertyValue('--chrome').trim() || (dark ? '#070d18' : '#0f2744');
   }
   if (darkQuery) { const f = () => { if (S.profile.theme === 'auto') applyTheme(); }; darkQuery.addEventListener ? darkQuery.addEventListener('change', f) : darkQuery.addListener(f); }
   load(); applyTheme();

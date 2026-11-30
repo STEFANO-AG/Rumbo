@@ -451,3 +451,119 @@ sup{font-size:.72em;line-height:0}
   .resume-btn:hover .i{transform:translateX(2px)}
 }
 @media (prefers-reduced-motion:reduce){.resume-btn,.resume-btn .i{transition:none}}
+
+/* ---------- Física: fórmulas, figuras y soluciones tipo pizarra ---------- */
+/* Colores con significado fijo en todas las figuras: fuerza = rojo, velocidad = azul,
+   aceleración = verde, componentes = misma flecha con línea punteada. */
+:root{--fF:#d62828;--fV:#1d5fd1;--fA:#0f8a4a;--fI:#334155;--fink:#1e293b;--fsoft:#64748b;--fboard:#fbfcfe;--fbody:#e8eef8;--fslope:#eef2f7;--fearth:#cfe3f7;--farea:rgba(29,95,209,.16);--fgrid:#e3e8f0}
+[data-theme="dark"]{--fF:#ff7a7a;--fV:#7fb0ff;--fA:#56d896;--fI:#cbd5e1;--fink:#e2e8f0;--fsoft:#94a3b8;--fboard:#0f1a2b;--fbody:#22324d;--fslope:#1a2740;--fearth:#1d3557;--farea:rgba(127,176,255,.2);--fgrid:#22314a}
+.katex{font-size:1.08em}
+.q .katex,.opt .katex{font-size:1.1em}
+.tex-d{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;-webkit-overflow-scrolling:touch}
+.tex-d .katex-display{margin:.35em 0}
+code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);padding:1px 4px;border-radius:var(--r-xs)}
+.qk{margin:-4px 0 12px;color:var(--muted);font-size:.95em}
+.fig{margin:8px 0 16px;padding:10px 10px 6px;background:var(--fboard);border:1px solid var(--line);border-radius:var(--r-md);max-width:440px}
+.fig svg{display:block;width:100%;height:auto;max-height:300px}
+.fig figcaption{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:4px;font-size:.8rem;color:var(--muted)}
+.fig .lg::before{content:"";display:inline-block;width:18px;height:0;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.fig .lg-F{color:var(--fF)} .fig .lg-V{color:var(--fV)} .fig .lg-A{color:var(--fA)} .fig .lg-C{color:var(--fsoft)}
+.fig .lg-C::before{border-top-style:dashed}
+.fig .lg-note{font-style:italic}
+.fig .lg-F,.fig .lg-V,.fig .lg-A,.fig .lg-C{font-weight:600}
+/* Trazos SVG */
+.fig line,.fig polyline,.fig path,.fig circle,.fig rect,.fig polygon{vector-effect:non-scaling-stroke}
+.fa-F{stroke:var(--fF);fill:var(--fF);stroke-width:2.6}.fa-V{stroke:var(--fV);fill:var(--fV);stroke-width:2.6}.fa-A{stroke:var(--fA);fill:var(--fA);stroke-width:2.6}.fa-I{stroke:var(--fI);fill:var(--fI);stroke-width:2.2}
+.fig line.dash{stroke-dasharray:5 4;stroke-width:1.8;opacity:.85}
+.fig polygon.head{stroke-width:1;stroke-linejoin:round}
+.fl{font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fink)}
+.fl-F{fill:var(--fF);font-weight:600}.fl-V{fill:var(--fV);font-weight:600}.fl-A{fill:var(--fA);font-weight:600}
+.fsub{font-size:10px}
+.fl-vec{stroke:var(--fink);stroke-width:1.2}.fl-vech{fill:var(--fink)}
+.fl-vec.fl-F{stroke:var(--fF)}.fl-vech.fl-F{fill:var(--fF)}.fl-vec.fl-V{stroke:var(--fV)}.fl-vech.fl-V{fill:var(--fV)}.fl-vec.fl-A{stroke:var(--fA)}.fl-vech.fl-A{fill:var(--fA)}
+.fsurf{stroke:var(--fink);stroke-width:2;fill:none}.fhatch{stroke:var(--fsoft);stroke-width:1}
+.farc{stroke:var(--fsoft);stroke-width:1.4;fill:none}
+.fdim{stroke:var(--fsoft);stroke-width:1.2;fill:none}
+.fbody{fill:var(--fbody);stroke:var(--fink);stroke-width:1.8}
+.fslope{fill:var(--fslope);stroke:var(--fink);stroke-width:2}
+.frope{stroke:var(--fink);stroke-width:1.8}
+.fpulley{fill:var(--fboard);stroke:var(--fink);stroke-width:2}.faxle{fill:var(--fink)}
+.faxis{stroke:var(--fsoft);stroke-width:1;stroke-dasharray:4 4}.faxis2{stroke:var(--fink);stroke-width:1.6}
+.ftraj{stroke:var(--fsoft);stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+.fcliff{fill:var(--fslope);stroke:var(--fink);stroke-width:1.6}
+.forbit{stroke:var(--fsoft);stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.fearth{fill:var(--fearth);stroke:var(--fink);stroke-width:1.6}
+.fsep{stroke:var(--line-strong);stroke-width:1;stroke-dasharray:3 3}
+.fbar{stroke:var(--fink);stroke-width:1.2}.fbar-Ec{fill:#5b8def}.fbar-Ep{fill:#f4a83a}.fbar-Ee{fill:#9b6ad6}.fbar-W{fill:#e46a6a}
+.fgrid{stroke:var(--fgrid);stroke-width:1}
+.farea{fill:var(--farea);stroke:none}
+.fcurve{stroke:var(--fV);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.fdot{fill:var(--fV)}
+.fslopeline{stroke:var(--fA);stroke-width:1.6;stroke-dasharray:4 3;fill:none}
+.fres line,.fres polygon{stroke-width:3.2}
+.fcab{fill:none;stroke:var(--fink);stroke-width:2}
+.ftable{fill:var(--fslope);stroke:var(--fink);stroke-width:1.6}
+.ftri{fill:var(--fslope);stroke:var(--fink);stroke-width:2}
+.fghost{fill:none;stroke:var(--fsoft);stroke-width:1.4;stroke-dasharray:3 3}
+.fspring{stroke:var(--fink);stroke-width:1.8;fill:none;stroke-linejoin:round}
+.ftrack{stroke:var(--fink);stroke-width:2.4;fill:none}.ftrackc{stroke:var(--fink);stroke-width:2.4;fill:none}
+/* Solución tipo pizarra */
+.sol{margin-top:6px}
+.sol-row{margin:4px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.sol-datos{display:flex;flex-wrap:wrap;gap:4px 18px}
+.sol-p{margin:8px 0}
+.sol-res .katex-display{margin:.5em 0}
+.sol-res .boxed{border-color:var(--accent)!important;border-width:1.5px!important}
+.feedback .sol,.feedback .fig{color:var(--text)}
+/* Lección de física en pizarra */
+.board{background:var(--fboard);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 18px 10px}
+.board h4{margin:14px 0 4px;font-size:1rem}
+.board .law{border-left:4px solid var(--fis);background:var(--fis-soft);padding:6px 12px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin:10px 0}
+.board .when{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.board .when>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 12px;background:var(--surface)}
+.board .when b{display:block;margin-bottom:2px}
+@media (max-width:620px){.board .when{grid-template-columns:1fr}.board{padding:2px 12px 8px}}
+/* Pasos del subtema */
+.steps{counter-reset:st;list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps .sn{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--surface2);color:var(--muted)}
+.steps li.done .sn{background:var(--okbg);color:var(--ok)}
+.steps li.cur .sn{background:var(--accent);color:var(--on-accent)}
+.steps .st{flex:1;min-width:0}
+.steps .st b{display:block}
+.steps .btn{flex-shrink:0}
+@media (max-width:620px){.steps li{flex-wrap:wrap}.steps .btn{margin-left:40px}}
+/* Certeza 1–5 */
+.cri{margin-top:14px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-md)}
+.cri p{margin:0 0 8px;font-size:.92rem}
+.cri .seg{display:flex;gap:6px;flex-wrap:wrap}
+.cri .seg button{min-width:44px;min-height:40px;border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-sm);font-weight:600}
+.cri .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cri .lbls{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:4px;max-width:280px}
+/* Respuesta abierta */
+.openans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.openans input{font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--input);border-radius:var(--r-sm);background:var(--surface);color:var(--text);min-width:0;width:min(260px,100%)}
+.openans .unitwant{color:var(--muted);font-size:.9rem}
+.hints{margin-top:12px;display:grid;gap:8px}
+.hints .notice{margin:0}
+.misc{border-left:4px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin-top:12px}
+.misc b{color:var(--bad)}
+.micro{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--r-md);padding:12px 16px;margin-top:12px}
+.lvl{display:inline-flex;gap:4px;align-items:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:var(--r-pill);font-size:.8rem;font-weight:600;background:var(--surface2);color:var(--muted)}
+.pill.dom{background:var(--okbg);color:var(--ok)}.pill.gui{background:var(--warnbg);color:var(--warn)}.pill.teo{background:var(--badbg);color:var(--bad)}
+.report td,.report th{vertical-align:top}
+.gain{font-variant-numeric:tabular-nums}
+/* Enlaces con forma de botón y secciones plegables */
+.linkbtn{background:none;border:0;padding:4px 0;min-height:32px;color:var(--accent);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{color:var(--accent-hover)}
+details.card>summary,details.small>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+details.card>summary::-webkit-details-marker,details.small>summary::-webkit-details-marker{display:none}
+details.card>summary::before,details.small>summary::before{content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform var(--dur) var(--ease-out);margin-right:4px}
+details[open].card>summary::before,details[open].small>summary::before{transform:rotate(45deg)}
+details.card>summary h3{margin:0}
+details.small>summary{color:var(--accent);font-weight:600;margin-top:8px}
+details.card[open]>summary{margin-bottom:10px}
+/* En el celular, los desarrollos largos se achican un poco antes de necesitar desplazamiento */
+@media (max-width:480px){.sol .tex-d .katex-display{font-size:.9em}.sol-res .katex-display{font-size:1em}}

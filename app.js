@@ -9,11 +9,12 @@
   const VERIFIED = '27-11-2026';
   const DEFAULT_EPN = {
     id: 'epn-2026b', name: 'Simulacro EPN (formato 2026-B)', cycle: '2026-B',
+    // Tiempos según la especificación del curso (guía EPN 2026-B): Matemática 90 min; Física, Química y Lenguaje 120 min.
     sections: [
       { subj: 'mat', count: 30, minutes: 90, weight: 400 },
-      { subj: 'fis', count: 20, minutes: 40, weight: 200 },
-      { subj: 'qui', count: 20, minutes: 40, weight: 200 },
-      { subj: 'len', count: 20, minutes: 40, weight: 200 }
+      { subj: 'fis', count: 20, minutes: 120, weight: 200 },
+      { subj: 'qui', count: 20, minutes: 120, weight: 200 },
+      { subj: 'len', count: 20, minutes: 120, weight: 200 }
     ],
     habilitanteMin: null // la EPN define el mínimo por carrera; no lo inventamos
   };
@@ -35,7 +36,7 @@
         const id = t.id + '-' + (i + 1);
         if (!Array.isArray(p)) {
           // Pregunta con datos que cambian: { d, gen, src, tipo }. Ver inst().
-          Q[id] = { id, subj: s.id, topic: t.id, d: p.d, gen: p.gen, q: p.tipo || 'Ejercicio con datos que cambian', o: [], s: '', h: '', c: 0, fixed: false, src: p.src || '', tipo: p.tipo || '' };
+          Q[id] = { id, subj: s.id, topic: t.id, d: p.d, gen: p.gen, q: p.tipo || 'Ejercicio con datos que cambian', o: [], s: '', h: '', c: 0, fixed: false, src: p.src || '', tipo: p.tipo || '', kind: p.kind || '', micro: p.micro || '' };
         } else {
           const meta = p[5] || {};
           // c = índice de la opción correcta. Por convención es la primera (0), salvo en
@@ -74,6 +75,8 @@
     let sd = seed == null ? 1 : seed;
     for (let k = 0; k < 30; k++, sd = (sd * 31 + 7) % 2147483647) {
       const out = base.gen(makeR(sd));
+      // Física: el generador devuelve un objeto (enunciado, opciones con su error típico, solución, figura).
+      if (out && !Array.isArray(out)) { const r = out.o ? instObj(base, out, seed) : null; if (r) return r; continue; }
       if (out && new Set(out[1]).size === out[1].length) {
         // Los negativos se muestran con el signo menos tipográfico (−5), igual que en las preguntas fijas.
         const m = t => String(t).replace(/(^|[\s(\[,=:;/])-(?=\d)/g, '$1−');
@@ -82,6 +85,23 @@
     }
     throw new Error('Generador sin opciones distintas: ' + qid);
   }
+  // Pregunta de Física armada a partir del objeto del generador. Las opciones numéricas van de menor a
+  // mayor (orden fijo); las de texto se barajan. Cada opción guarda su valor y el error típico que delata (mis).
+  // key identifica la instancia (los mismos datos), para no repetirla al mismo estudiante.
+  function instObj(base, out, seed) {
+    const o = out.o.map(x => (typeof x === 'string' ? { t: x } : x)), texts = o.map(x => x.t);
+    if (o.length < 2 || new Set(texts).size !== texts.length) return null;
+    const idx = o.map((_, i) => i);
+    if (out.sort) idx.sort((a, b) => o[a].v - o[b].v);
+    const g = out.g ? 'Usa $g = ' + (out.g === 9.8 ? '9{,}8' : '10') + '\\un{m/s^2}$.' : '';
+    return Object.assign({}, base, {
+      q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), vals: idx.map(i => o[i].v),
+      c: idx.indexOf(0), fixed: !!out.sort, s: out.sol, h: (out.h || [])[0] || '', hints: out.h || [], fig: out.fig || null, num: out.num || null,
+      kind: out.kind || base.kind || 'problema', key: out.key != null ? String(out.key) : out.q.length + '|' + texts.join('|').slice(0, 120), tex: true, seed
+    });
+  }
+  // Respuesta correcta de una pregunta guardada en un examen (en Física cambia de lugar al ordenar las opciones).
+  const cOf = (id, seed) => (Q[id].gen ? inst(id, seed).c : Q[id].c);
 
   // ---------- Almacenamiento ----------
   const KEY = 'rumbo.v1';
@@ -94,6 +114,8 @@
       placement: {}, diag: null,
       // passed: temas aprobados con la prueba para saltarlos. tests: historial de esas pruebas.
       passed: {}, tests: {},
+      // fis: progreso del curso de Física (pasos, instancias vistas, concepciones erróneas, repasos, exoneraciones).
+      fis: {},
       settings: { epn: JSON.parse(JSON.stringify(DEFAULT_EPN)) }
     };
   }
@@ -104,7 +126,17 @@
     for (const k in b) if (S[k] === undefined) S[k] = b[k];
     if (!S.settings.epn) S.settings.epn = b.settings.epn;
     // Entrega 1: quien ya tenía guardado el formato sin Lenguaje recibe esa sección.
-    if (!S.settings.epn.sections.some(x => x.subj === 'len')) S.settings.epn.sections.push({ subj: 'len', count: 20, minutes: 40, weight: 200 });
+    if (!S.settings.epn.sections.some(x => x.subj === 'len')) S.settings.epn.sections.push({ subj: 'len', count: 20, minutes: 120, weight: 200 });
+    // Física 2026-B: Física, Química y Lenguaje pasan de 40 a 120 minutos en el simulacro EPN.
+    S.settings.epn.sections.forEach(x => { if (['fis', 'qui', 'len'].includes(x.subj) && x.minutes === 40) x.minutes = 120; });
+    // Los temas viejos de Física (f1–f6) ya no existen: se quitan sus restos para que nada se rompa.
+    for (const k in S.errors) if (!Q[k]) delete S.errors[k];
+    for (const k in S.placement) if (!TOPIC[k]) delete S.placement[k];
+    for (const k in S.passed) if (!TOPIC[k]) delete S.passed[k];
+    S.exams.forEach(e => (e.sections || []).forEach(x => { x.qids = (x.qids || []).filter(id => Q[id]); }));
+    if (S.active && (S.active.sections || []).some(x => (x.qids || []).some(id => !Q[id]))) S.active = null;
+    if (S.diag && (!SUBJ[S.diag.subj] || (S.diag.items || []).some(x => !Q[x.q]) || (SUBJ[S.diag.subj].fisMode && S.diag.mode !== 'fis'))) S.diag = null;
+    if (EXT.migrate) EXT.migrate(S);
   }
   let storageOk = true;
   function save() {
@@ -214,7 +246,12 @@
     return html.split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? part : mx(unesc(part)))).join('');
   }
   // Texto de una pregunta: con formato de pizarra en Matemática y PAA; texto normal en las demás.
-  const mq = (q, s) => (MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
+  const mq = (q, s) => (q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
+  // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
+  const msol = q => (q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
+  const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
+  // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
+  const qhead = q => `${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p>${q.qk ? `<p class="qk">${mq(q, q.qk)}</p>` : ''}${qfig(q)}`;
 
   // Nivel medio con coma decimal (0,8 en vez de 0.8), igual que en los ejercicios.
   const dec1 = x => x.toFixed(1).replace('.', ',');
@@ -357,7 +394,8 @@
   // ---------- Materias bloqueadas ----------
   // Cada materia empieza bloqueada, como un nivel de videojuego, y se abre al terminar su diagnóstico.
   // Cuentan también los diagnósticos hechos antes de esta versión. Los simulacros completos siguen libres.
-  const isUnlocked = sid => S.exams.some(e => e.kind === 'diag' && e.subj === sid && e.finished);
+  // En Física solo cuenta el diagnóstico nuevo (2026-B), no el de la versión anterior.
+  const isUnlocked = sid => S.exams.some(e => e.kind === 'diag' && e.subj === sid && e.finished && (!SUBJ[sid] || !SUBJ[sid].fisMode || e.fis));
   // Un diagnóstico cuenta como "a medias" solo después de tocar Empezar. Abrir su página para
   // ver cómo funciona no lo empieza.
   const diagGoing = sid => !!(S.diag && !S.diag.intro && SUBJ[S.diag.subj] && (sid == null || S.diag.subj === sid));
@@ -366,14 +404,17 @@
   const examGoing = () => !!(S.active && S.active.sections && S.active.sections.some(x => x.startedAt));
   const resumeNotice = (text, href) => `<div class="notice resume"><span>${text}</span><a class="resume-btn" href="${href}">Continuar${icon('right')}</a></div>`;
   // En Matemática (por etapas) el largo depende de cómo te vaya.
-  const diagSize = sid => (hasEtapas(sid) ? '10 a 48' : diagTopics(sid).length * 2);
+  const diagSize = sid => (SUBJ[sid] && SUBJ[sid].fisMode && EXT.diagSize ? EXT.diagSize(sid) : hasEtapas(sid) ? '10 a 48' : diagTopics(sid).length * 2);
   const lockTip = s => `Primero haz el diagnóstico de ${s.name}`;
 
   // ---------- Tu ruta: el curso ordenado según tu nivel ----------
   // Un tema está listo si lo aprobaste con su prueba o llegaste al nivel de dominio
   // (nivel 4 en los temas normales y nivel 3 en los de base, que son de repaso).
   const hasEtapas = sid => !!(SUBJ[sid] && SUBJ[sid].etapas && SUBJ[sid].etapas.length);
-  function topicDone(tid) { const m = mastery(tid); return m.passed || m.level >= (TOPIC[tid].base ? 3 : 4); }
+  function topicDone(tid) {
+    if (EXT.topicDone && SUBJ[TOPIC[tid].subj].fisMode) return EXT.topicDone(tid);
+    const m = mastery(tid); return m.passed || m.level >= (TOPIC[tid].base ? 3 : 4);
+  }
   // ¿Esta base está en tu ruta? Sí, si el diagnóstico la evaluó y no la acertaste completa,
   // o si un tema que te costó la necesita (diagnósticos anteriores).
   function needBase(b) {
@@ -390,6 +431,7 @@
   // Lista ordenada de lo que te falta: las bases que necesitas, justo antes del tema que las usa;
   // después los temas en el orden del curso; los de ruta rápida al final. Lo ya aprobado no aparece.
   function courseRoute(sid) {
+    if (EXT.courseRoute && SUBJ[sid].fisMode) return EXT.courseRoute(sid);
     const s = SUBJ[sid], main = s.topics.filter(t => !t.base), out = [], seen = new Set();
     const push = (tid, kind) => { if (!seen.has(tid)) { seen.add(tid); out.push({ tid, kind }); } };
     const pending = main.filter(t => !topicDone(t.id));
@@ -424,10 +466,18 @@
       else why.push(m.total ? 'vas en nivel ' + m.level + ' de 5 en este tema' : 'es el siguiente tema de tu ruta');
       const wp = target.base ? [] : weakPrereqs(target.id).filter(x => !topicDone(x));
       if (wp.length) why.push('ojo: conviene reforzar antes ' + wp.map(p => TOPIC[p].title).join(', '));
-      return { topic: target, m, score, why: why.join('; ') + '.', fast: r.kind === 'rapida' };
+      const rec = { topic: target, m, score, why: why.join('; ') + '.', fast: r.kind === 'rapida', kind: r.kind };
+      if (s.fisMode && EXT.recAdjust) EXT.recAdjust(rec);
+      return rec;
     }).filter(Boolean).sort((a, b) => b.score - a.score);
     return cands;
   }
+
+  // ---------- Extensiones por materia ----------
+  // fis-curso.js (Física) llena EXT con sus vistas y reglas: si no está, la app funciona igual que antes.
+  const EXT = {};
+  // Semilla para una pregunta con datos que cambian. En Física se elige una instancia que no hayas visto.
+  const seedFor = qid => (EXT.freshSeed ? EXT.freshSeed(qid) : newSeed());
 
   // ---------- Router ----------
   const routes = {};
@@ -451,13 +501,13 @@
     if (fromNav && !app().contains(document.activeElement)) app().focus({ preventScroll: true });
   }
   function renderNav(cur) {
-    const due = dueErrors().length;
+    const due = dueErrors().length + (EXT.dueCount ? EXT.dueCount() : 0);
     const items = [
       ['hoy', 'Hoy'], ['materias', 'Materias'], ['repasos', 'Repasos', due],
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
       ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -637,13 +687,16 @@
     // Misiones: temas de las materias abiertas y diagnósticos de las bloqueadas, ordenados por puntaje.
     // Un diagnóstico pendiente vale lo mismo que un tema sin empezar de esa materia.
     const missions = anyOpen ? recs.concat(locked.map(s => ({ diag: s, score: s.weight }))).sort((a, b) => b.score - a.score) : [];
-    if (missions.length || due.length) {
+    // Física agrega sus propias misiones: concepción errónea (prioridad), repasos espaciados y simulacro EPN.
+    const extra = anyOpen && EXT.hoyCards ? EXT.hoyCards(!due.length) : [];
+    if (missions.length || due.length || extra.length) {
       html += `<h2>Tu plan de hoy</h2><div class="grid g2">`;
       if (due.length) html += `<div class="card mission"><h3>Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><a class="btn primary" href="#/repaso">Repasar ahora</a></div>`;
+      extra.forEach(c => { html += c; });
       missions.slice(0, 2).forEach((r, i) => {
         const label = i === 0 ? 'Misión principal' : 'Misión secundaria';
         // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
-        const primary = i === 0 && !due.length;
+        const primary = i === 0 && !due.length && !extra.some(c => c.includes('btn primary'));
         if (r.diag) {
           const s = r.diag, going = diagGoing(s.id);
           html += `<div class="card mission"><h3>Diagnóstico de ${s.name}</h3>
@@ -654,7 +707,7 @@
         }
         const t = r.topic, s = SUBJ[t.subj];
         // En ruta rápida (o con la lección ya vista) el botón lleva directo a practicar.
-        const toPractice = S.lessons[t.id] || r.fast, next = toPractice ? '#/practica/' + t.id : '#/tema/' + t.id;
+        const toPractice = !s.fisMode && (S.lessons[t.id] || r.fast), next = toPractice ? '#/practica/' + t.id : '#/tema/' + t.id;
         html += `<div class="card mission"><h3>${esc(t.title)}</h3>
           <p class="meta">${sw(s)}${s.name} · ${label}${t.base ? ' · Tema de base' : r.fast ? ' · Ruta rápida' : ''} · ≈&nbsp;${t.minutes}&nbsp;min</p>
           <p class="muted small">${r.why}</p>
@@ -673,6 +726,7 @@
     if (missions.length) html += `<p class="small muted" style="margin-top:24px">La misión se elige por el peso de la materia en el examen, tu nivel actual y lo que mostró tu diagnóstico. Matemática va primero porque en la EPN es habilitante.</p>`;
     setView(html);
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
+    if (EXT.hoyBind) EXT.hoyBind();
   };
 
   routes.materias = function () {
@@ -722,6 +776,7 @@
   routes.materia = function (sid) {
     const s = SUBJ[sid]; if (!s) return go('#/materias');
     if (!isUnlocked(sid)) return lockedSubject(sid);
+    if (s.fisMode && EXT.materia) return EXT.materia(sid);
     const PL = { rapida: ' · ruta rápida: puedes ir directo a practicar', base: ' · el diagnóstico sugiere empezar por las bases' };
     const route = courseRoute(sid), nextId = route.length ? route[0].tid : null, inRoute = new Set(route.map(r => r.tid));
     const row = (t, num) => {
@@ -769,6 +824,7 @@
   routes.tema = function (tid) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
     if (!isUnlocked(t.subj)) return lockedSubject(t.subj, tid);
+    if (SUBJ[t.subj].fisMode && EXT.tema) return EXT.tema(tid);
     const s = SUBJ[t.subj], m = mastery(tid), wp = weakPrereqs(tid), pl = placement(tid), pb = pendingBase(tid);
     const M = MATH_SUBJ.has(t.subj), mt = x => (M ? mx(x) : esc(x)), mh = x => (M ? mxHTML(x) : x);
     // Avisos según el diagnóstico: ruta rápida, empezar por una base o tema de base.
@@ -820,6 +876,7 @@
   routes.prueba = function (tid) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
     if (!isUnlocked(t.subj)) return lockedSubject(t.subj, tid);
+    if (SUBJ[t.subj].fisMode && EXT.prueba) return EXT.prueba(tid);
     const s = SUBJ[t.subj];
     if (t.qids.length < TEST_N) return go('#/tema/' + tid);
     if (!TEST || TEST.tid !== tid) TEST = null;
@@ -836,7 +893,7 @@
           <div class="row"><button class="btn primary" id="go">Empezar la prueba</button><a class="btn" href="#/tema/${tid}">Mejor veo la lección</a></div></div>`);
       $('#go').onclick = () => {
         const qids = pickTest(tid);
-        TEST = { tid, qids, seeds: qids.map(() => newSeed()), answers: [], i: 0, started: Date.now() };
+        TEST = { tid, qids, seeds: qids.map(seedFor), answers: [], i: 0, started: Date.now() };
         TEST.orders = qids.map((id, k) => orderFor(inst(id, TEST.seeds[k])));
         draw();
       };
@@ -848,7 +905,7 @@
       setView(`${backLink('#/tema/' + tid, 'Salir (no se guarda)')}
         <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">Prueba para saltar · ${esc(t.title)} · ${k + 1} de ${TEST.qids.length}</span><span class="spacer"></span>${dots(q.d, 3, 'Dificultad')}</div>
         <div class="bar" style="margin:12px 0 24px" role="progressbar" aria-label="Avance de la prueba" aria-valuemin="0" aria-valuemax="${TEST.qids.length}" aria-valuenow="${k}"><i style="width:${k / TEST.qids.length * 100}%"></i></div>
-        <div class="card">${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p><div class="opts">${opts}</div>
+        <div class="card">${qhead(q)}<div class="opts">${opts}</div>
           <div class="row" style="margin-top:16px"><button class="btn primary" id="resp" ${sel == null ? 'disabled' : ''}>Responder</button><button class="btn" id="idk">No lo sé</button></div></div>`);
       app().querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.o; draw(); });
       $('#resp').onclick = () => { if (sel != null) answer(sel); };
@@ -870,7 +927,7 @@
       const review = res.map(r => {
         const st = r.ok ? ['ok', 'check', 'Correcta'] : r.a == null ? ['blank', 'minus', 'No lo sé'] : ['bad', 'x', 'Incorrecta'];
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
-          <div class="t"><div>${mq(r.q, r.q.q)}</div><div class="small muted">${r.a != null && !r.ok ? 'Tu respuesta: ' + mq(r.q, r.q.o[r.a]) + ' · ' : ''}Correcta: <b>${mq(r.q, r.q.o[r.q.c])}</b></div>${r.ok ? '' : `<div class="small">${mq(r.q, r.q.s)}</div>`}</div></div>`;
+          <div class="t"><div>${mq(r.q, r.q.q)}</div>${qfig(r.q)}<div class="small muted">${r.a != null && !r.ok ? 'Tu respuesta: ' + mq(r.q, r.q.o[r.a]) + ' · ' : ''}Correcta: <b>${mq(r.q, r.q.o[r.q.c])}</b></div>${r.ok ? '' : `<div class="small">${msol(r.q)}</div>`}</div></div>`;
       }).join('');
       setView(`${backLink('#/materia/' + s.id, s.name)}<h1>${pass ? '¡Aprobaste la prueba!' : 'Todavía no lo saltas'}</h1><p class="sub">${esc(t.title)} · ${ok} de ${res.length} correctas${hard.length ? ` · ${hardOk} de ${hard.length} difíciles` : ''}</p>
         <div class="card ${pass ? 'unlocked' : ''}">${pass
@@ -904,7 +961,7 @@
       const res = cls === 'ok' ? `<span class="res">${icon('check')}Correcta</span>` : cls === 'bad' ? `<span class="res">${icon('x')}Tu respuesta</span>` : '';
       return `<button class="opt ${cls}" data-o="${oi}" ${state.checked ? 'disabled' : ''}${cls === 'sel' ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${mq(q, q.o[oi])}</span>${res}</button>`;
     }).join('');
-    return `${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p><div class="opts">${opts}</div>`;
+    return `${qhead(q)}<div class="opts">${opts}</div>`;
   }
   // Texto de lectura (comprensión lectora): se muestra encima de la pregunta.
   function lecturaBox(q) {
@@ -919,14 +976,14 @@
     let i = 0, results = [], finished = false;
     let st, order, t0, cur;
     // Si la pregunta tiene datos que cambian, se crea con una semilla nueva cada vez.
-    function setup() { st = { sel: null, checked: false, help: false, showHint: false, cat: '' }; cur = inst(qids[i], newSeed()); order = orderFor(cur); t0 = Date.now(); }
+    function setup() { st = { sel: null, checked: false, help: false, showHint: false, cat: '' }; cur = inst(qids[i], seedFor(qids[i])); order = orderFor(cur); t0 = Date.now(); }
     setup();
     function draw() {
       const q = cur, s = SUBJ[q.subj];
       let fb = '';
       if (st.checked) {
         const ok = st.sel === q.c;
-        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${mq(q, q.s)}
+        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q)}
           ${!ok ? `<div style="margin-top:12px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
       setView(`${backLink(opts.back, 'Salir')}
@@ -983,9 +1040,10 @@
     cleanup = () => document.removeEventListener('keydown', key);
   }
 
-  routes.practica = function (tid) {
+  routes.practica = function (tid, mode) {
     const t = TOPIC[tid]; if (!t) return go('#/materias');
     if (!isUnlocked(t.subj)) return lockedSubject(t.subj, tid);
+    if (SUBJ[t.subj].fisMode && EXT.practica) return EXT.practica(tid, mode);
     const before = mastery(tid).level;
     // Para que no se repitan: primero ejercicios que nunca viste y los que cambian sus números;
     // después los que fallaste; al final los que ya acertaste sin ayuda.
@@ -1019,6 +1077,7 @@
       <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes repasos pendientes hoy'}</h3>
       <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente.'}</p>
       ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
+      ${EXT.repasosExtra ? EXT.repasosExtra() : ''}
       ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
   };
 
@@ -1079,7 +1138,7 @@
     qids = qids || pickQuestions(sid, count, null, topicIds);
     // La semilla de cada pregunta se guarda para que, al recargar, los datos sean los mismos.
     const seeds = {}, order = {};
-    qids.forEach(id => { seeds[id] = newSeed(); order[id] = orderFor(inst(id, seeds[id])); });
+    qids.forEach(id => { seeds[id] = seedFor(id); order[id] = orderFor(inst(id, seeds[id])); });
     return { subj: sid, qids, seeds, order, answers: {}, marked: {}, minutes, weight, requested: count, startedAt: null, endsAt: null, submitted: false };
   }
   function startExam(ex) {
@@ -1117,6 +1176,7 @@
     return null;
   }
   function startDiagnostic(sid) {
+    if (SUBJ[sid] && SUBJ[sid].fisMode && EXT.startDiag) return EXT.startDiag(sid);
     if (diagGoing() && S.diag.subj !== sid && !confirm(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. ¿Descartarlo y empezar el de ${SUBJ[sid].name}?`)) return go('#/diagnostico');
     if (!S.diag || S.diag.subj !== sid) {
       if (hasEtapas(sid)) {
@@ -1131,7 +1191,7 @@
     const d = its.length === 0 ? 2 : its.length === 1 ? (its[0].ok ? 3 : 1) : null;
     const qid = d == null ? null : diagPick(tid, d, dg.items.map(x => x.q));
     if (!qid) return null;
-    const seed = newSeed(), it = { t: tid, q: qid, d: Q[qid].d, seed, order: orderFor(inst(qid, seed)), a: null, ok: false, done: false };
+    const seed = seedFor(qid), it = { t: tid, q: qid, d: Q[qid].d, seed, order: orderFor(inst(qid, seed)), a: null, ok: false, done: false };
     dg.items.push(it); save(); return it;
   }
   // Devuelve la pregunta que toca (la crea si hace falta) o null si el diagnóstico terminó.
@@ -1206,6 +1266,7 @@
     if (!dg) return go('#/simulacros');
     const s = SUBJ[dg.subj];
     if (!s) { S.diag = null; save(); return go('#/hoy'); }
+    if (dg.mode === 'fis' && EXT.diagnostico) return EXT.diagnostico();
     let sel = null, cur = null, finished = false;
     const hasBases = s.topics.some(t => t.base), E = dg.mode === 'etapas';
     function intro() {
@@ -1241,7 +1302,7 @@
       setView(`${backLink('#/hoy', 'Guardar y salir')}
         <div class="row" style="gap:8px"><span class="tag ${s.color}">${s.name}</span><span class="muted small">${where}</span><span class="spacer"></span>${dots(cur.d, 3, 'Dificultad')}</div>
         <div class="bar" style="margin:12px 0 24px" role="progressbar" aria-label="Avance del diagnóstico" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${done / total * 100}%"></i></div>
-        <div class="card">${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p><div class="opts">${opts}</div>
+        <div class="card">${qhead(q)}<div class="opts">${opts}</div>
           <div class="row" style="margin-top:16px"><button class="btn primary" id="resp" ${sel == null ? 'disabled' : ''}>Responder</button><button class="btn" id="idk">No lo sé</button></div>
           <p class="small muted" style="margin:12px 0 0">Pregunta ${done + 1}${E ? '' : ' de ' + total}. Las respuestas correctas se ven al final, para que el diagnóstico no te distraiga.</p></div>`);
       app().querySelectorAll('.opt').forEach(b => b.onclick = () => { sel = +b.dataset.o; draw(); });
@@ -1328,6 +1389,7 @@
         <ul class="small">${ex.kind === 'paa' ? '<li>La mayoría de preguntas tienen 5 opciones; las de comparación tienen 4 opciones fijas. Solo una es correcta.</li>' : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos.</li>'}
         <li>Puedes marcar preguntas para revisarlas y moverte libremente dentro de la sección.</li>
         ${s.minutes ? '<li>Al acabarse el tiempo, la sección se entrega sola.</li>' : '<li>Si no sabes una, déjala en blanco: el diagnóstico la registra como "sin evidencia".</li>'}
+        ${ex.kind === 'epn' || s.subj === 'fis' ? '<li>Sin calculadora, como en la EPN.</li>' : ''}
         ${ex.kind === 'epn' && ex.cur === 0 ? '<li>Matemática es habilitante: en la EPN real, solo quien alcanza el mínimo de su carrera rinde las demás áreas.</li>' : ''}</ul>
         <div class="row"><button class="btn primary" id="begin">Empezar sección</button><button class="btn danger" id="quit">Abandonar examen</button></div></div>`);
       $('#begin').onclick = () => { ensureStarted(); ex.idx = 0; save(); draw(); };
@@ -1345,7 +1407,7 @@
           <span class="muted small tnum">${answered}/${s.qids.length} contestadas</span>${s.endsAt ? `<span class="timer" id="tm" role="timer" aria-label="Tiempo restante">${fmt(remaining())}</span>` : ''}</div>
           <div class="qnav" id="qnav">${s.qids.map((id, i) => `<button data-i="${i}" class="${s.answers[id] != null ? 'ans' : ''} ${s.marked[id] ? 'mk' : ''} ${i === ex.idx ? 'cur' : ''}" aria-label="${navLabel(id, i)}"${i === ex.idx ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('')}</div>
           <div class="legend" aria-hidden="true"><span class="l-ans">Contestada</span><span class="l-mk">Marcada</span></div></div>
-        <div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p><div class="opts">${opts}</div>
+        <div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${qhead(q)}<div class="opts">${opts}</div>
           <div class="row" style="margin-top:16px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>${icon('left')}Anterior</button>
           <button class="btn" id="mark">${s.marked[qid] ? 'Quitar marca' : 'Marcar para revisar'}</button>
           ${s.answers[qid] != null ? '<button class="btn" id="clr">Borrar respuesta</button>' : ''}
@@ -1372,7 +1434,7 @@
     function submitSection() {
       const s = sec();
       s.submitted = true; s.submittedAt = Date.now();
-      s.raw = s.qids.filter(id => s.answers[id] === Q[id].c).length;
+      s.raw = s.qids.filter(id => s.answers[id] === cOf(id, s.seeds && s.seeds[id])).length;
       save();
       if (ex.kind === 'epn' && ex.cur === 0 && ex.habilitanteMin != null && s.raw < ex.habilitanteMin) return finish(true);
       if (ex.cur + 1 < ex.sections.length) { ex.cur++; ex.idx = 0; save(); intro(); }
@@ -1386,7 +1448,7 @@
         s.qids.forEach(id => {
           const a = s.answers[id];
           if (a == null && ex.kind === 'diag') return;
-          record(id, a === Q[id].c, { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id] });
+          record(id, a === cOf(id, s.seeds && s.seeds[id]), { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id] });
         });
       });
       const done = ex.sections.filter(s => s.submitted);
@@ -1398,6 +1460,7 @@
       } else summary = done.map(s => `${s.raw}/${s.qids.length}`).join(' · ');
       ex.summary = summary; ex.finished = Date.now(); ex.stoppedByHabilitante = stopped;
       S.exams.push(ex); S.active = null; save();
+      if (EXT.afterExam) EXT.afterExam(ex);
       go('#/resultado/' + ex.id);
     }
     function tick() {
@@ -1417,16 +1480,18 @@
   // Aviso de materia desbloqueada: solo en el primer diagnóstico terminado de esa materia.
   function unlockBanner(ex) {
     const s = SUBJ[ex.subj];
-    if (!s || S.exams.find(e => e.kind === 'diag' && e.subj === ex.subj && e.finished) !== ex) return '';
+    // En Física solo cuenta el diagnóstico nuevo (los de la versión anterior no desbloquean).
+    if (!s || (s.fisMode && !ex.fis) || S.exams.find(e => e.kind === 'diag' && e.subj === ex.subj && e.finished && (!s.fisMode || e.fis)) !== ex) return '';
     return `<div class="card unlocked"><span class="lockicon">${icon('unlock')}</span><div><h3>Desbloqueaste ${s.name}</h3>
       <p class="small muted">Ya puedes ver sus lecciones, practicar y hacer su mini simulacro.</p></div>
       <a class="btn" href="#/materia/${s.id}">Ir a ${s.name}</a></div>`;
   }
   routes.resultado = function (id) {
     const ex = S.exams.find(e => e.id === id); if (!ex) return go('#/simulacros');
+    if (ex.fis && EXT.resultado) return EXT.resultado(ex);
     const done = ex.sections.filter(s => s.submitted);
     const topicStats = {};
-    done.forEach(s => s.qids.forEach(q => { const t = Q[q].topic; topicStats[t] = topicStats[t] || { ok: 0, n: 0, blank: 0 }; topicStats[t].n++; if (s.answers[q] === Q[q].c) topicStats[t].ok++; if (s.answers[q] == null) topicStats[t].blank++; }));
+    done.forEach(s => s.qids.forEach(q => { const t = Q[q].topic; topicStats[t] = topicStats[t] || { ok: 0, n: 0, blank: 0 }; topicStats[t].n++; if (s.answers[q] === cOf(q, s.seeds && s.seeds[q])) topicStats[t].ok++; if (s.answers[q] == null) topicStats[t].blank++; }));
     const weakest = Object.entries(topicStats).filter(([, v]) => v.ok / v.n < 0.6).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
     let head = '';
     if (ex.kind === 'epn') {
@@ -1480,7 +1545,7 @@
         const q = inst(id, s.seeds && s.seeds[id]), a = s.answers[id], ok = a === q.c;
         const st = ok ? ['ok', 'check', 'Correcta'] : a == null ? ['blank', 'minus', 'En blanco'] : ['bad', 'x', 'Incorrecta'];
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
-          <div class="t"><div>${mq(q, q.q)}</div><div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + mq(q, q.o[a]) + ' · ' : ''}Correcta: <b>${mq(q, q.o[q.c])}</b></div><div class="small">${mq(q, q.s)}</div></div></div>`;
+          <div class="t"><div>${mq(q, q.q)}</div>${qfig(q)}<div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + mq(q, q.o[a]) + ' · ' : ''}Correcta: <b>${mq(q, q.o[q.c])}</b></div><div class="small">${msol(q)}</div></div></div>`;
       }).join('')).join('')}</div>`);
   };
 
@@ -1517,7 +1582,7 @@
           <li>Áreas para Ingeniería, Ciencias y Tecnología: Matemática, Física, Química y Lenguaje, con preguntas de opción múltiple (4 opciones, una correcta; la incorrecta no resta).</li>
           <li>Puntaje sobre 1000. Según los lineamientos 2026-B: Matemática 30 preguntas (40%), Física, Química y Lenguaje 20 cada una (20% cada una).</li>
           <li>Matemática se rinde primero y es habilitante: solo quien alcanza el mínimo de su carrera continúa. La EPN publica ese mínimo; Rumbo no lo inventa.</li>
-          <li>Ojo: los lineamientos indican 90 min para Matemática y 40 min para las demás, pero la guía de estudio 2026 dice "hasta 60 minutos" por examen. Ajusta los tiempos en Ajustes cuando salga la guía de tu ciclo.</li></ul>
+          <li>Ojo con los tiempos: Rumbo usa 90 min para Matemática y 120 min para Física, Química y Lenguaje (formato 2026-B con el que se armó el curso), pero la guía de estudio 2026 dice "hasta 60 minutos" por examen. Ajusta los tiempos en Ajustes cuando salga la guía de tu ciclo.</li></ul>
           <a href="https://www.epn.edu.ec/wp-content/uploads/2026/05/guia_estudio_2026.pdf" target="_blank" rel="noopener">Guía de estudio EPN 2026 (PDF)</a></div>
       </div>
       <div class="notice info" style="margin-top:16px">Estos enlaces necesitan internet; el resto de Rumbo funciona sin conexión.</div>`);
@@ -1588,6 +1653,17 @@
     meta.content = getComputedStyle(document.documentElement).getPropertyValue('--chrome').trim() || (dark ? '#070d18' : '#0f2744');
   }
   if (darkQuery) { const f = () => { if (S.profile.theme === 'auto') applyTheme(); }; darkQuery.addEventListener ? darkQuery.addEventListener('change', f) : darkQuery.addListener(f); }
+  // ---------- Extensiones (Física: fis-curso.js) ----------
+  // Un archivo de extensión recibe las piezas de la app y puede reemplazar vistas de su materia.
+  (window.RUMBO_PLUGINS || []).forEach(fn => {
+    try {
+      fn({
+        EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, inst, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
+        isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
+        shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
+      });
+    } catch (e) { console.error('Rumbo: una extensión no se pudo cargar', e); }
+  });
   load(); applyTheme();
   try { localStorage.setItem('rumbo.test', '1'); localStorage.removeItem('rumbo.test'); } catch (e) { storageOk = false; }
   // Enlace "Saltar al contenido": el primer Tab de cada pantalla lo muestra y lleva directo
@@ -1607,5 +1683,5 @@
   render();
 
   // Expuesto solo para pruebas automáticas.
-  window.__rumbo = { mastery, Q, TOPIC, SUBJ, get S() { return S; }, recommendations, dueErrors, inst, placement, pendingBase, courseRoute, mx, get TEST() { return TEST; } };
+  window.__rumbo = { mastery, Q, TOPIC, SUBJ, get S() { return S; }, recommendations, dueErrors, inst, placement, pendingBase, courseRoute, topicDone, mx, EXT, get TEST() { return TEST; } };
 })();

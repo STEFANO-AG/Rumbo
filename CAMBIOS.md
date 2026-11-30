@@ -55,3 +55,12 @@ y 8^(2/3) con el exponente arriba. También en las lecciones, la corrección y l
 - `data-mat.js`, al final (ENTREGA 3): temas nuevos, `add` con ejercicios nuevos y `s.etapas`.
 - `app.js`: "Matemática escrita como en la pizarra" (`mx`), "Tu ruta" (`courseRoute`), "Diagnóstico que se adapta"
   (`diagExpand` decide si bajar a las bases o subir de etapa) y "Prueba para saltar un tema" (`routes.prueba`).
+
+## Corrección (30-11-2026): el aviso "a medias" solo sale si de verdad empezaste
+- Abrir la página de un diagnóstico para ver cómo funciona **ya no lo empieza**. El aviso "Tienes el diagnóstico
+  de … a medias" aparece solo después de tocar **Empezar**. Lo mismo con los simulacros: cuentan como
+  "sin terminar" solo después de tocar **Empezar sección**.
+- Si abriste un diagnóstico sin empezarlo y luego abres otro, ya no sale la pregunta de "¿Descartarlo?".
+- El enlace "Continuar" del aviso ahora es un botón pequeño y redondeado con una flecha, sin subrayado
+  (ver `vista-aviso-continuar.png`). En el código: `diagGoing`, `examGoing` y `resumeNotice` en `app.js`,
+  y `.notice.resume` / `.resume-btn` al final de `style.css`.

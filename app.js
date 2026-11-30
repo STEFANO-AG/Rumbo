@@ -358,6 +358,13 @@
   // Cada materia empieza bloqueada, como un nivel de videojuego, y se abre al terminar su diagnóstico.
   // Cuentan también los diagnósticos hechos antes de esta versión. Los simulacros completos siguen libres.
   const isUnlocked = sid => S.exams.some(e => e.kind === 'diag' && e.subj === sid && e.finished);
+  // Un diagnóstico cuenta como "a medias" solo después de tocar Empezar. Abrir su página para
+  // ver cómo funciona no lo empieza.
+  const diagGoing = sid => !!(S.diag && !S.diag.intro && SUBJ[S.diag.subj] && (sid == null || S.diag.subj === sid));
+  // Aviso con botón para retomar algo que quedó a medias (examen o diagnóstico).
+  // Lo mismo con los simulacros: cuentan como sin terminar solo después de tocar Empezar sección.
+  const examGoing = () => !!(S.active && S.active.sections && S.active.sections.some(x => x.startedAt));
+  const resumeNotice = (text, href) => `<div class="notice resume"><span>${text}</span><a class="resume-btn" href="${href}">Continuar${icon('right')}</a></div>`;
   // En Matemática (por etapas) el largo depende de cómo te vaya.
   const diagSize = sid => (hasEtapas(sid) ? '10 a 48' : diagTopics(sid).length * 2);
   const lockTip = s => `Primero haz el diagnóstico de ${s.name}`;
@@ -619,8 +626,8 @@
     const hi = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
     let html = `<h1>${hi}, ${esc(S.profile.name)}</h1>
       <p class="sub">${new Date().toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' })} · Hoy llevas ${todayAtt.length} ejercicio${todayAtt.length === 1 ? '' : 's'}${todayAtt.length ? ' con ' + pct(todayAtt.filter(a => a.ok).length / todayAtt.length) + ' de aciertos' : ''}.</p>`;
-    if (S.active) html += `<div class="notice">Tienes un ${esc(S.active.name)} sin terminar. <a href="#/examen">Continuar</a></div>`;
-    if (S.diag && SUBJ[S.diag.subj]) html += `<div class="notice">Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. <a href="#/diagnostico">Continuar</a></div>`;
+    if (examGoing()) html += resumeNotice(`Tienes un ${esc(S.active.name)} sin terminar.`, '#/examen');
+    if (diagGoing()) html += resumeNotice(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias.`, '#/diagnostico');
     // Sin ninguna materia abierta, lo primero es desbloquear una con su diagnóstico.
     if (!anyOpen) {
       html += `<div class="card hero"><h3>Desbloquea tu primera materia</h3>
@@ -638,7 +645,7 @@
         // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
         const primary = i === 0 && !due.length;
         if (r.diag) {
-          const s = r.diag, going = S.diag && S.diag.subj === s.id;
+          const s = r.diag, going = diagGoing(s.id);
           html += `<div class="card mission"><h3>Diagnóstico de ${s.name}</h3>
             <p class="meta">${sw(s)}${s.name} · ${label} · ${diagSize(s.id)}&nbsp;preguntas</p>
             <p class="muted small">${going ? `Lo tienes a medias. Al terminarlo se desbloquea ${s.name}.` : `${s.name} está bloqueada. Al terminar su diagnóstico se abren sus lecciones y su práctica, empezando por tu nivel.`}</p>
@@ -671,7 +678,7 @@
   routes.materias = function () {
     const card = s => {
       if (!isUnlocked(s.id)) {
-        const going = S.diag && S.diag.subj === s.id;
+        const going = diagGoing(s.id);
         // Tarjeta gris con candado. El aviso sale al pasar el mouse (data-tip) y también está escrito,
         // porque en el celular no se puede "pasar el mouse".
         return `<a class="card link locked" href="#/materia/${s.id}" data-tip="${lockTip(s)}">
@@ -693,7 +700,7 @@
   // Pantalla de una materia bloqueada: qué hay dentro y el botón para hacer el diagnóstico.
   // fromTid: si se llegó desde un tema o una práctica de esa materia.
   function lockedSubject(sid, fromTid) {
-    const s = SUBJ[sid], going = S.diag && S.diag.subj === sid;
+    const s = SUBJ[sid], going = diagGoing(sid);
     const main = s.topics.filter(t => !t.base), bases = s.topics.filter(t => t.base);
     const had = S.attempts.some(a => a.subj === sid);
     setView(`${backLink('#/materias', 'Materias')}<h1>${sw(s)}${s.name}</h1><p class="sub">${s.desc}</p>
@@ -1076,7 +1083,7 @@
     return { subj: sid, qids, seeds, order, answers: {}, marked: {}, minutes, weight, requested: count, startedAt: null, endsAt: null, submitted: false };
   }
   function startExam(ex) {
-    if (S.active && !confirm('Tienes otro examen sin terminar. ¿Descartarlo y empezar este?')) return go('#/examen');
+    if (examGoing() && !confirm('Tienes otro examen sin terminar. ¿Descartarlo y empezar este?')) return go('#/examen');
     S.active = Object.assign({ id: 'ex' + Date.now(), started: Date.now(), cur: 0, idx: 0 }, ex);
     save(); go('#/examen');
   }
@@ -1110,7 +1117,7 @@
     return null;
   }
   function startDiagnostic(sid) {
-    if (S.diag && S.diag.subj !== sid && !confirm(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. ¿Descartarlo y empezar el de ${SUBJ[sid].name}?`)) return go('#/diagnostico');
+    if (diagGoing() && S.diag.subj !== sid && !confirm(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias. ¿Descartarlo y empezar el de ${SUBJ[sid].name}?`)) return go('#/diagnostico');
     if (!S.diag || S.diag.subj !== sid) {
       if (hasEtapas(sid)) {
         const st = SUBJ[sid].diagStart || 0;
@@ -1218,7 +1225,7 @@
           ${E ? `<p class="small muted">Está armado como los exámenes de ubicación que más usan colegios y universidades: ACCUPLACER (College Board) y ALEKS (McGraw Hill). Al final, Rumbo arma <b>tu ruta</b>: las bases que te faltan, los temas con lección normal, los de ruta rápida y los que verás más adelante.</p>`
             : `<p class="small muted">Al final, cada tema queda en <b>ruta rápida</b> (vas directo a practicar), <b>lección normal</b> o ${hasBases ? '<b>empezar por las bases</b> (repaso de lo de colegio que necesita ese tema)' : '<b>empezar con calma</b>'}. Tu plan de Hoy se ordena con eso.</p>`}
           <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`);
-      $('#go').onclick = () => { dg.intro = false; save(); draw(); };
+      $('#go').onclick = () => { dg.intro = false; dg.started = Date.now(); save(); draw(); };
     }
     function draw() {
       cur = diagNext(dg);

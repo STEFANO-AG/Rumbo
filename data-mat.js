@@ -771,3 +771,609 @@ window.RUMBO_SUBJECTS.push({
   s.topics.splice(at('m8') + 1, 0, m12);
   s.topics.forEach(t => { if (bases[t.id]) t.bases = bases[t.id]; });
 })();
+
+// ---------------------------------------------------------------------------
+// ENTREGA 3 · Curso de Matemática completo y por etapas (30-11-2026)
+// - 3 temas de base nuevos (nivel muy básico): naturales y divisibilidad; decimales,
+//   porcentajes y regla de tres; perímetros, áreas y unidades.
+// - 6 temas nuevos del temario preuniversitario: polinomios y fracciones algebraicas;
+//   exponenciales y logaritmos; sucesiones; conteo y probabilidad; estadística;
+//   áreas y volúmenes.
+// - Más ejercicios con datos que cambian, para que cada tema tenga de los tres niveles
+//   de dificultad: así cada diagnóstico, práctica o prueba trae ejercicios nuevos.
+// - "etapas": el orden del curso y del diagnóstico por etapas (ver app.js).
+// Las preguntas nuevas se agregan al FINAL de cada tema para no mover las que ya existían.
+// ---------------------------------------------------------------------------
+(function () {
+  const NEW = 'Creado para Rumbo', CLA = 'Tipo frecuente en exámenes de ingreso', PAA = 'Tipo frecuente · PAA y exámenes de ubicación';
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const lcm = (a, b) => a / gcd(a, b) * b;
+  const z = x => (x < 0 ? '−' + (-x) : String(x));
+  const p = x => (x < 0 ? '(' + z(x) + ')' : z(x));
+  const fr = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); n /= g; d /= g; return d === 1 ? z(n) : (n < 0 ? '−' : '') + Math.abs(n) + '/' + d; };
+  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
+  const sup = n => String(n).split('').map(c => SUP[c]).join('');
+  const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+  const sub = n => String(n).split('').map(c => SUB[c]).join('');
+  const sg = x => (x < 0 ? '−' : '+');
+  const poly = terms => {
+    let out = '';
+    terms.forEach(([c, v]) => {
+      if (!c) return;
+      const a = Math.abs(c), body = v ? (a === 1 ? v : a + v) : String(a);
+      out += out ? ' ' + sg(c) + ' ' + body : (c < 0 ? '−' : '') + body;
+    });
+    return out || '0';
+  };
+  const xm = r => (r < 0 ? 'x + ' + (-r) : 'x − ' + r);           // (x − r) bien escrito
+  const nz = (R, a, b) => { let v = 0; while (!v) v = R.int(a, b); return v; };
+  const rad = n => { let o = 1, i = n; for (let k = 2; k * k <= i; k++) while (i % (k * k) === 0) { i /= k * k; o *= k; } return i === 1 ? String(o) : (o === 1 ? '' : o) + '√' + i; };
+  const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
+  const C = (n, r) => fact(n) / (fact(r) * fact(n - r));
+  const num = (x, d) => { const s = (Math.round(x * 100) / 100).toFixed(d == null ? 2 : d).replace('.', ','); return d == null ? s.replace(/,?0+$/, '') : s; };
+  const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+  const s = window.RUMBO_SUBJECTS.find(x => x.id === 'mat');
+  const T = id => s.topics.find(t => t.id === id);
+
+  // ===================== Bases nuevas (nivel muy básico) =====================
+  const mb0 = {
+    id: 'mb0', base: true, title: 'Bases: números naturales, múltiplos y divisores', tags: ['EPN', 'USFQ'], prereq: [], minutes: 30,
+    objetivo: ['Operar con números naturales respetando el orden de las operaciones', 'Reconocer números primos y usar los criterios de divisibilidad', 'Calcular el MCD y el MCM y saber cuándo usar cada uno'],
+    teoria: `<p>Este es el punto de partida de toda la matemática del examen. Si aquí todo está claro, lo demás se construye encima.</p>
+<ul><li><b>Múltiplos de un número:</b> lo que obtienes al multiplicarlo por 1, 2, 3… Los múltiplos de 6 son 6, 12, 18, 24…</li>
+<li><b>Divisores:</b> los números que lo dividen exactamente (residuo 0). Los divisores de 12 son 1, 2, 3, 4, 6 y 12.</li>
+<li><b>Número primo:</b> solo tiene dos divisores, el 1 y él mismo: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29…</li>
+<li><b>Criterios de divisibilidad:</b> entre 2 si termina en cifra par; entre 3 si la suma de sus cifras es múltiplo de 3; entre 5 si termina en 0 o 5; entre 9 si la suma de sus cifras es múltiplo de 9; entre 10 si termina en 0.</li>
+<li><b>Descomponer en factores primos:</b> divide entre el primo más pequeño posible hasta llegar a 1. 60 = 2·2·3·5 = 2²·3·5.</li>
+<li><b>MCD (máximo común divisor):</b> el mayor número que divide a todos. Se usa para <i>repartir o cortar en partes iguales lo más grandes posible</i>.</li>
+<li><b>MCM (mínimo común múltiplo):</b> el menor número que es múltiplo de todos. Se usa cuando algo <i>vuelve a coincidir</i> (buses, alarmas, luces).</li></ul>
+<p>Truco: con los factores primos, el MCD usa los factores comunes con su menor exponente y el MCM usa todos los factores con su mayor exponente.</p>`,
+    ejemplo: `<p>Calcula el MCD y el MCM de 24 y 36.</p><ol><li>24 = 2³·3 y 36 = 2²·3²</li><li>MCD: comunes con el menor exponente: 2²·3 = <b>12</b></li><li>MCM: todos con el mayor exponente: 2³·3² = <b>72</b></li><li>Comprobación: 12·72 = 864 = 24·36 ✓</li></ol>`,
+    errores: ['Confundir MCD con MCM: si la pregunta habla de "volver a coincidir", es MCM.', 'Creer que 1 es primo (no lo es: tiene un solo divisor).', 'Olvidar el orden de las operaciones: 5 + 3·2 es 11, no 16.'],
+    preguntas: [
+      [1, '¿Cuál de estos números es primo?', ['29', '27', '33', '39'], '29 solo se divide entre 1 y 29. En cambio 27 = 3·9, 33 = 3·11 y 39 = 3·13.', 'Prueba dividir entre 2, 3, 5 y 7.'],
+      [1, '¿Cuál de estos números es divisible entre 3?', ['471', '472', '473', '475'], '4 + 7 + 1 = 12, que es múltiplo de 3. En los demás, la suma de cifras es 13, 14 y 16.', 'Suma las cifras de cada número.'],
+      [2, 'Descompón 360 en factores primos', ['2³·3²·5', '2²·3²·5', '2³·3·5', '2⁴·3²'], '360 = 2·180 = 2·2·90 = 2·2·2·45 = 2³·3²·5.', 'Divide entre 2 mientras se pueda, luego entre 3, luego entre 5.'],
+      [2, 'Tres buses salen juntos de la terminal. Uno sale cada 12 minutos, otro cada 18 y otro cada 30. ¿Dentro de cuántos minutos vuelven a salir juntos?', ['180', '60', '90', '360'], '12 = 2²·3, 18 = 2·3², 30 = 2·3·5. MCM = 2²·3²·5 = 180.', '"Volver a coincidir" se resuelve con el MCM.'],
+      [3, 'Se quieren cortar dos varillas de 84 cm y 120 cm en pedazos iguales, lo más largos posible y sin que sobre nada. ¿Cuántos pedazos salen en total?', ['17', '12', '24', '7'], 'MCD(84, 120) = 12 cm. 84 ÷ 12 = 7 y 120 ÷ 12 = 10: en total 17 pedazos.', 'Pedazos iguales lo más grandes posible: MCD. Pero la pregunta pide cuántos pedazos.'],
+      { d: 1, src: NEW, tipo: 'Orden de las operaciones con naturales', gen: R => {
+        const a = R.int(2, 20), b = R.int(2, 9), c = R.int(2, 9), d = R.int(1, 9);
+        return [`Calcula: ${a} + ${b}·${c} − ${d}`, [a + b * c - d, (a + b) * c - d, a + b * (c - d), a + b + c - d].map(z),
+          `Primero la multiplicación: ${b}·${c} = ${b * c}. Luego de izquierda a derecha: ${a} + ${b * c} − ${d} = ${a + b * c - d}.`, 'Multiplicaciones antes que sumas y restas.'];
+      } },
+      { d: 1, src: NEW, tipo: 'Máximo común divisor', gen: R => {
+        const g = R.int(2, 12), m = R.int(2, 9), n = R.int(2, 9);
+        if (m === n || gcd(m, n) !== 1) return null;
+        return [`¿Cuál es el máximo común divisor (MCD) de ${g * m} y ${g * n}?`, [g, g * m * n, g * Math.min(m, n), 1].map(String),
+          `${g * m} = ${g}·${m} y ${g * n} = ${g}·${n}. Como ${m} y ${n} no tienen divisores comunes, el MCD es ${g}.`, 'Busca el número más grande que divide exactamente a los dos.'];
+      } },
+      { d: 2, src: CLA, tipo: 'MCM en un problema', gen: R => {
+        const a = R.pick([4, 6, 8, 9, 10, 12, 15, 16, 18, 20]), b = R.pick([6, 8, 9, 10, 12, 14, 15, 20, 24, 25]);
+        if (a >= b || gcd(a, b) === 1) return null;
+        const m = lcm(a, b);
+        return [`Una luz se enciende cada ${a} segundos y otra cada ${b} segundos. Si ahora se encienden juntas, ¿dentro de cuántos segundos vuelven a encenderse juntas?`, [m, a * b, gcd(a, b), a + b].map(String),
+          `Hay que buscar el MCM de ${a} y ${b}: ${m} segundos.`, '"Volver a coincidir" es MCM, no MCD.'];
+      } },
+      { d: 2, src: NEW, tipo: 'Criterios de divisibilidad', gen: R => {
+        const c = 9 * R.int(12, 111);
+        return [`¿Cuál de estos números es divisible entre 9?`, [c, c + 3, c + 6, c - 1].map(String),
+          `La suma de las cifras de ${c} es múltiplo de 9. Los demás no cumplen.`, 'Un número es divisible entre 9 si la suma de sus cifras es múltiplo de 9.'];
+      } },
+      { d: 3, src: CLA, tipo: 'MCD en un reparto', gen: R => {
+        const g = R.int(4, 15), m = R.int(2, 9), n = R.int(2, 9);
+        if (m === n || gcd(m, n) !== 1) return null;
+        return [`Hay ${g * m} manzanas y ${g * n} naranjas. Se ponen en cajas, todas con la misma cantidad de frutas, sin mezclar y sin que sobre nada, usando la menor cantidad de cajas posible. ¿Cuántas cajas se necesitan?`, [m + n, g, m * n, g * m * n].map(String),
+          `Cada caja lleva MCD(${g * m}, ${g * n}) = ${g} frutas. Manzanas: ${g * m} ÷ ${g} = ${m} cajas; naranjas: ${g * n} ÷ ${g} = ${n} cajas. Total ${m + n}.`, 'Menos cajas = cajas lo más llenas posible: MCD.'];
+      } }
+    ]
+  };
+
+  const mb3 = {
+    id: 'mb3', base: true, title: 'Bases: decimales, porcentajes y regla de tres', tags: ['EPN', 'USFQ'], prereq: ['mb1'], minutes: 35,
+    objetivo: ['Sumar, restar, multiplicar y dividir decimales', 'Pasar entre fracción, decimal y porcentaje', 'Resolver problemas con regla de tres directa e inversa'],
+    teoria: `<ul><li><b>Sumar y restar decimales:</b> alinea las comas. 2,5 + 0,75 = 2,50 + 0,75 = 3,25.</li>
+<li><b>Multiplicar decimales:</b> multiplica sin comas y al final pon tantas cifras decimales como sumen los factores: 0,3·0,2 → 3·2 = 6 → dos decimales → 0,06.</li>
+<li><b>Fracción → decimal:</b> divide el numerador entre el denominador: 3/4 = 0,75.</li>
+<li><b>Decimal → porcentaje:</b> multiplica por 100: 0,75 = 75%. Porcentaje → decimal: divide entre 100: 8% = 0,08.</li>
+<li><b>Porcentaje de una cantidad:</b> 15% de 80 = 0,15·80 = 12.</li>
+<li><b>Regla de tres directa:</b> si una cantidad sube, la otra sube en la misma proporción (más kilos, más dinero). Se multiplica en cruz.</li>
+<li><b>Regla de tres inversa:</b> si una sube, la otra baja (más obreros, menos días). El producto se mantiene: 6 obreros · 10 días = 4 obreros · d días.</li></ul>`,
+    ejemplo: `<p>Si 3 kg de arroz cuestan $4,50, ¿cuánto cuestan 7 kg?</p><ol><li>Es directa: más kilos, más dinero.</li><li>Precio de 1 kg: 4,50 ÷ 3 = $1,50</li><li>7 kg: 7·1,50 = <b>$10,50</b></li></ol>`,
+    errores: ['Multiplicar decimales y poner mal la coma: 0,3·0,2 no es 0,6.', 'Usar regla de tres directa cuando es inversa (obreros y días, velocidad y tiempo).', 'Pensar que 8% es 0,8 (es 0,08).'],
+    preguntas: [
+      [1, 'Calcula: 2,5 + 0,75', ['3,25', '2,80', '3,75', '0,325'], 'Alineando comas: 2,50 + 0,75 = 3,25.', 'Completa con ceros para tener las mismas cifras decimales.'],
+      [1, 'Expresa 3/4 como porcentaje', ['75%', '34%', '0,75%', '43%'], '3 ÷ 4 = 0,75 y 0,75·100 = 75%.', 'Divide 3 entre 4 y multiplica por 100.'],
+      [2, 'Calcula: 0,3 × 0,2', ['0,06', '0,6', '6', '0,5'], '3·2 = 6 y hay dos cifras decimales en total: 0,06.', 'Cuenta las cifras decimales de los dos factores.'],
+      [2, 'Si 4 cuadernos cuestan $6, ¿cuánto cuestan 10 cuadernos?', ['$15', '$24', '$12', '$60'], 'Cada cuaderno cuesta 6 ÷ 4 = $1,50. 10·1,50 = $15.', 'Regla de tres directa: más cuadernos, más dinero.'],
+      [2, '6 obreros hacen una obra en 10 días. ¿En cuántos días la harían 4 obreros trabajando al mismo ritmo?', ['15', '6,7', '8', '20'], 'Es inversa: menos obreros, más días. 6·10 = 4·d, así que d = 15.', '¿Con menos obreros se tarda más o menos?'],
+      { d: 1, src: NEW, tipo: 'Porcentaje de una cantidad', gen: R => {
+        const pc = R.pick([5, 10, 15, 20, 25, 30, 40, 50, 75]), N = R.int(2, 30) * 20, ans = pc * N / 100;
+        return [`¿Cuánto es el ${pc}% de ${N}?`, [ans, N - ans, ans * 10, ans + pc].map(x => num(x)),
+          `${pc}% = ${num(pc / 100)}. ${num(pc / 100)}·${N} = ${num(ans)}.`, 'Pasa el porcentaje a decimal dividiendo entre 100.'];
+      } },
+      { d: 1, src: NEW, tipo: 'Decimal a fracción', gen: R => {
+        const L = [['0,5', '1/2'], ['0,25', '1/4'], ['0,75', '3/4'], ['0,2', '1/5'], ['0,4', '2/5'], ['0,6', '3/5'], ['0,8', '4/5'], ['0,125', '1/8'], ['0,05', '1/20']];
+        const i = R.int(0, L.length - 1), others = L.filter((_, k) => k !== i).map(x => x[1]);
+        const o = [L[i][1]]; while (o.length < 4) { const c = R.pick(others); if (!o.includes(c)) o.push(c); }
+        return [`¿Qué fracción es igual a ${L[i][0]}?`, o, `${L[i][0]} = ${L[i][1]}. Compruébalo dividiendo: ${L[i][1].replace('/', ' ÷ ')} = ${L[i][0]}.`, 'Divide el numerador entre el denominador de cada opción.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Regla de tres directa', gen: R => {
+        const a = R.int(2, 6), u = R.int(2, 15), n = R.int(7, 15), b = a * u;
+        if (n === a) return null;
+        return [`Si ${a} kg de queso cuestan $${b}, ¿cuánto cuestan ${n} kg?`, [n * u, b + n, n * b, n * u + u].map(x => '$' + x),
+          `1 kg cuesta ${b} ÷ ${a} = $${u}. ${n} kg cuestan ${n}·${u} = $${n * u}.`, 'Calcula primero cuánto cuesta 1 kg.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Regla de tres inversa', gen: R => {
+        const w = R.int(2, 9), w2 = R.int(2, 12), d0 = (w2 / gcd(w, w2)) * R.int(1, 4), tot = w * d0;
+        if (w2 === w || d0 < 3) return null;
+        return [`${w} pintores pintan una casa en ${d0} días. ¿En cuántos días la pintarían ${w2} pintores trabajando al mismo ritmo?`, [tot / w2, num(d0 * w2 / w, 1), d0 + w - w2, d0].map(x => String(x)),
+          `Es inversa: el trabajo total es ${w}·${d0} = ${tot} "días-pintor". Con ${w2} pintores: ${tot} ÷ ${w2} = ${tot / w2} días.`, 'Más pintores, menos días: multiplica, no hagas regla de tres directa.'];
+      } },
+      { d: 3, src: CLA, tipo: 'Precio con IVA y descuento', gen: R => {
+        const P = R.int(2, 40) * 10, dsc = R.pick([10, 20, 25, 30, 50]), fin = P * (100 - dsc) / 100 * 1.15;
+        return [`Un producto cuesta $${P} sin IVA. Tiene ${dsc}% de descuento y luego se cobra 15% de IVA sobre el precio con descuento. ¿Cuánto se paga?`, [fin, P * (100 - dsc + 15) / 100, P * (100 - dsc) / 100, P * 1.15].map(x => '$' + num(x, 2)),
+          `Con descuento: ${P}·${num(1 - dsc / 100)} = ${num(P * (100 - dsc) / 100, 2)}. Con IVA: ${num(P * (100 - dsc) / 100, 2)}·1,15 = ${num(fin, 2)}.`, 'Los porcentajes se aplican uno después del otro, no se suman.'];
+      } }
+    ]
+  };
+
+  const mb4 = {
+    id: 'mb4', base: true, title: 'Bases: perímetros, áreas y unidades de medida', tags: ['EPN', 'USFQ'], prereq: ['mb0'], minutes: 35,
+    objetivo: ['Distinguir perímetro de área', 'Calcular perímetros y áreas de figuras básicas', 'Convertir unidades de longitud, área y volumen'],
+    teoria: `<ul><li><b>Perímetro:</b> la medida del borde (se suma). Se mide en cm, m…</li>
+<li><b>Área:</b> lo que ocupa la superficie. Se mide en cm², m²…</li>
+<li><b>Rectángulo:</b> P = 2·(largo + ancho), A = largo·ancho. <b>Cuadrado:</b> P = 4·lado, A = lado².</li>
+<li><b>Triángulo:</b> A = base·altura/2 (la altura es perpendicular a la base).</li>
+<li><b>Círculo:</b> longitud de la circunferencia = 2πr, área = πr². π ≈ 3,14.</li>
+<li><b>Longitud:</b> 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.</li>
+<li><b>Área:</b> 1 m² = 100·100 = 10 000 cm² (la conversión también va al cuadrado).</li>
+<li><b>Volumen de una caja:</b> V = largo·ancho·alto. 1 m³ = 1000 litros y 1 litro = 1000 cm³.</li></ul>`,
+    ejemplo: `<p>Un terreno rectangular mide 20 m por 15 m. ¿Cuánto cuesta cercarlo si el metro de cerca cuesta $8?</p><ol><li>Cercar es el borde: perímetro.</li><li>P = 2·(20 + 15) = 70 m</li><li>Costo: 70·8 = <b>$560</b></li></ol>`,
+    errores: ['Confundir perímetro (borde) con área (superficie).', 'Convertir 1 m² como si fuera 100 cm² (son 10 000).', 'En el triángulo, olvidar dividir entre 2.'],
+    preguntas: [
+      [1, 'Un rectángulo mide 8 cm de largo y 5 cm de ancho. ¿Cuál es su perímetro?', ['26 cm', '40 cm', '13 cm', '40 cm²'], 'P = 2·(8 + 5) = 26 cm.', 'El perímetro suma los cuatro lados.'],
+      [1, '¿Cuántos centímetros hay en 3,5 m?', ['350 cm', '35 cm', '3500 cm', '0,35 cm'], '1 m = 100 cm, así que 3,5·100 = 350 cm.', 'Para pasar de m a cm multiplicas por 100.'],
+      [2, 'Un triángulo tiene base 10 cm y altura 6 cm. ¿Cuál es su área?', ['30 cm²', '60 cm²', '16 cm²', '32 cm²'], 'A = 10·6/2 = 30 cm².', 'Base por altura, dividido entre 2.'],
+      [2, '¿Cuántos cm² hay en 1 m²?', ['10 000', '100', '1000', '10'], '1 m = 100 cm, así que 1 m² = 100 cm · 100 cm = 10 000 cm².', 'El área usa la unidad al cuadrado.'],
+      [3, 'Una piscina mide 10 m de largo, 5 m de ancho y 2 m de profundidad. ¿Cuántos litros caben?', ['100 000 L', '100 L', '10 000 L', '1 000 000 L'], 'V = 10·5·2 = 100 m³. Como 1 m³ = 1000 L, caben 100 000 L.', '1 m³ = 1000 litros.'],
+      { d: 1, src: NEW, tipo: 'Perímetro y área de un rectángulo', gen: R => {
+        const l = R.int(4, 20), w = R.int(2, 12), area = R.int(0, 1) === 1;
+        if (l === w) return null;
+        const A = l * w, P = 2 * (l + w);
+        return [`Un rectángulo mide ${l} m de largo y ${w} m de ancho. ¿Cuál es su ${area ? 'área' : 'perímetro'}?`,
+          (area ? [A + ' m²', P + ' m²', (l + w) + ' m²', 2 * A + ' m²'] : [P + ' m', A + ' m', (l + w) + ' m', 4 * l + ' m']),
+          area ? `Área = largo·ancho = ${l}·${w} = ${A} m².` : `Perímetro = 2·(${l} + ${w}) = ${P} m.`, area ? 'El área es largo por ancho.' : 'El perímetro suma los cuatro lados.'];
+      } },
+      { d: 1, src: NEW, tipo: 'Conversión de unidades', gen: R => {
+        const v = R.int(12, 95) / 10;
+        return [`¿Cuántos centímetros son ${num(v)} m?`, [v * 100, v * 10, v * 1000, v / 10].map(x => num(x, x < 1 ? 2 : null) + ' cm'),
+          `1 m = 100 cm: ${num(v)}·100 = ${num(v * 100)} cm.`, 'De metros a centímetros se multiplica por 100.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Área de un triángulo', gen: R => {
+        const b = R.int(2, 12) * 2, h = R.int(3, 15);
+        return [`Un triángulo tiene base ${b} cm y altura ${h} cm. ¿Cuál es su área?`, [b * h / 2, b * h, b + h, 2 * (b + h)].map(x => x + ' cm²'),
+          `A = ${b}·${h}/2 = ${b * h / 2} cm².`, 'Base por altura, entre 2.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Círculo', gen: R => {
+        const r = R.int(2, 10), area = R.int(0, 1) === 1;
+        const pi = k => (k === 1 ? 'π' : k + 'π');
+        return [`Un círculo tiene radio ${r} cm. ¿Cuál es ${area ? 'su área' : 'la longitud de su circunferencia'}?`,
+          area ? [pi(r * r) + ' cm²', pi(2 * r) + ' cm²', pi(2 * r * r) + ' cm²', pi(r) + ' cm²'] : [pi(2 * r) + ' cm', pi(r * r) + ' cm', pi(r) + ' cm', pi(4 * r) + ' cm'],
+          area ? `A = πr² = π·${r}² = ${pi(r * r)} cm².` : `L = 2πr = 2·π·${r} = ${pi(2 * r)} cm.`, area ? 'Área del círculo: πr².' : 'Longitud de la circunferencia: 2πr.'];
+      } },
+      { d: 3, src: CLA, tipo: 'Volumen en litros', gen: R => {
+        const l = R.int(2, 8) * 10, a = R.int(2, 6) * 10, h = R.int(2, 6) * 10, V = l * a * h, L = V / 1000;
+        return [`Una pecera mide ${l} cm de largo, ${a} cm de ancho y ${h} cm de alto. ¿Cuántos litros de agua caben?`, [L, L * 10, L / 10, L * 1000].map(x => num(x) + ' L'),
+          `V = ${l}·${a}·${h} = ${miles(V)} cm³. Como 1 L = 1000 cm³, caben ${miles(V)} ÷ 1000 = ${num(L)} L.`, '1 litro = 1000 cm³.'];
+      } }
+    ]
+  };
+
+  // ===================== Temas nuevos del curso =====================
+  const m14 = {
+    id: 'm14', title: 'Polinomios: división, Ruffini y fracciones algebraicas', tags: ['EPN', 'USFQ'], prereq: ['m3'], minutes: 55,
+    objetivo: ['Evaluar polinomios y usar el teorema del resto', 'Dividir entre (x − a) con la regla de Ruffini', 'Simplificar, sumar y racionalizar fracciones algebraicas'],
+    teoria: `<p><b>Valor numérico:</b> P(a) es lo que vale el polinomio cuando x = a.</p>
+<p><b>Regla de Ruffini</b> (para dividir entre x − a): escribe los coeficientes en orden (pon 0 si falta una potencia), baja el primero, multiplícalo por a, súmalo al siguiente y repite. El último número es el residuo.</p>
+<p><b>Teorema del resto:</b> el residuo de dividir P(x) entre (x − a) es P(a). <b>Teorema del factor:</b> si P(a) = 0, entonces (x − a) es un factor de P(x).</p>
+<p><b>Fracciones algebraicas:</b> se simplifican factorizando y cancelando <i>factores</i> (nunca términos que se suman). Para sumarlas se busca el denominador común, igual que con números: 1/(x − 1) + 1/(x + 1) = (x + 1 + x − 1)/(x² − 1) = 2x/(x² − 1).</p>
+<p><b>Racionalizar</b> es quitar la raíz del denominador: 6/√3 = 6√3/3 = 2√3. Con una resta de raíces se multiplica por el conjugado: 1/(√5 − √3) = (√5 + √3)/2.</p>`,
+    ejemplo: `<p>Divide x³ − 2x² − 5x + 6 entre x − 3 con Ruffini.</p><ol><li>Coeficientes: 1, −2, −5, 6. El número de afuera es 3.</li><li>Baja el 1. 1·3 = 3; −2 + 3 = 1.</li><li>1·3 = 3; −5 + 3 = −2.</li><li>−2·3 = −6; 6 − 6 = 0 (residuo).</li><li>Cociente: <b>x² + x − 2</b>, residuo 0. Entonces x³ − 2x² − 5x + 6 = (x − 3)(x² + x − 2).</li></ol>`,
+    errores: ['Olvidar poner 0 cuando falta una potencia de x en Ruffini.', 'Usar a = −3 cuando el divisor es x − 3 (es a = 3).', 'Cancelar términos que se suman: (x + 3)/3 no es x.'],
+    preguntas: [
+      [1, 'Si P(x) = 2x² − 3x + 1, ¿cuánto vale P(2)?', ['3', '1', '7', '−1'], 'P(2) = 2·4 − 3·2 + 1 = 8 − 6 + 1 = 3.', 'Reemplaza x por 2.'],
+      [2, '¿Cuál es el residuo de dividir x³ − 4x + 5 entre x − 2?', ['5', '−5', '13', '0'], 'Teorema del resto: P(2) = 8 − 8 + 5 = 5.', 'No hace falta dividir: evalúa P(2).'],
+      [2, 'Simplifica: (x² − 5x + 6)/(x² − 9)', ['(x − 2)/(x + 3)', '(x − 2)/(x − 3)', '(x + 2)/(x + 3)', '(−5x + 6)/(−9)'], 'x² − 5x + 6 = (x − 2)(x − 3) y x² − 9 = (x − 3)(x + 3). Se cancela (x − 3).', 'Factoriza arriba y abajo.'],
+      [2, 'Racionaliza: 6/√3', ['2√3', '6√3', '√3/3', '3√2'], '6/√3 · √3/√3 = 6√3/3 = 2√3.', 'Multiplica arriba y abajo por √3.'],
+      [3, '¿Para qué valor de k el polinomio x³ + kx² − x − 2 es divisible entre x − 1?', ['2', '−2', '0', '1'], 'Divisible significa residuo 0: P(1) = 1 + k − 1 − 2 = 0, así que k = 2.', 'Teorema del factor: P(1) debe ser 0.'],
+      [3, 'Calcula y simplifica: 1/(x − 1) − 1/(x + 1)', ['2/(x² − 1)', '0', '2x/(x² − 1)', '−2/(x² − 1)'], 'Denominador común (x − 1)(x + 1) = x² − 1. Numerador: (x + 1) − (x − 1) = 2.', 'Iguala denominadores y cuida el signo menos.'],
+      { d: 1, src: NEW, tipo: 'Valor numérico de un polinomio', gen: R => {
+        const a = nz(R, -3, 3), b = nz(R, -6, 6), c = R.int(-9, 9), x = nz(R, -3, 3), P = v => a * v * v + b * v + c;
+        return [`Si P(x) = ${poly([[a, 'x²'], [b, 'x'], [c, '']])}, ¿cuánto vale P(${z(x)})?`, [P(x), P(-x), a * x * 2 + b * x + c, -a * x * x + b * x + c].map(z),
+          `P(${z(x)}) = ${a === 1 ? '' : a === -1 ? '−' : z(a) + '·'}${p(x)}² ${sg(b)} ${Math.abs(b)}·${p(x)} ${sg(c)} ${Math.abs(c)} = ${z(a * x * x)} ${sg(b * x)} ${Math.abs(b * x)} ${sg(c)} ${Math.abs(c)} = ${z(P(x))}.`, 'Reemplaza x con paréntesis y respeta el orden de las operaciones.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Teorema del resto', gen: R => {
+        const b = R.int(-5, 5), c = R.int(-8, 8), d = R.int(-9, 9), r = nz(R, -3, 3), P = v => v * v * v + b * v * v + c * v + d;
+        return [`¿Cuál es el residuo de dividir ${poly([[1, 'x³'], [b, 'x²'], [c, 'x'], [d, '']])} entre ${xm(r)}?`, [P(r), P(-r), d, P(r) + r].map(z),
+          `Por el teorema del resto, el residuo es P(${z(r)}) = ${p(r)}³ ${sg(b)} ${Math.abs(b) === 1 ? '' : Math.abs(b) + '·'}${p(r)}² ${sg(c)} ${Math.abs(c) === 1 ? '' : Math.abs(c) + '·'}${p(r)} ${sg(d)} ${Math.abs(d)} = ${z(P(r))}.`, `Evalúa el polinomio en x = ${z(r)} (ojo con el signo).`];
+      } },
+      { d: 2, src: CLA, tipo: 'Cociente con Ruffini', gen: R => {
+        const r = nz(R, -4, 4), pp = nz(R, -5, 5), q = nz(R, -6, 6);
+        // (x − r)(x² + px + q) = x³ + (p − r)x² + (q − pr)x − qr
+        const N = poly([[1, 'x³'], [pp - r, 'x²'], [q - pp * r, 'x'], [-q * r, '']]);
+        return [`Divide ${N} entre ${xm(r)}. ¿Cuál es el cociente?`, [poly([[1, 'x²'], [pp, 'x'], [q, '']]), poly([[1, 'x²'], [-pp, 'x'], [q, '']]), poly([[1, 'x²'], [pp, 'x'], [-q, '']]), poly([[1, 'x²'], [pp - r, 'x'], [q - pp * r, '']])],
+          `Con Ruffini usando ${z(r)}: coeficientes 1, ${z(pp - r)}, ${z(q - pp * r)}, ${z(-q * r)}. Bajas 1; 1·${p(r)} + ${p(pp - r)} = ${z(pp)}; ${p(pp)}·${p(r)} + ${p(q - pp * r)} = ${z(q)}; ${p(q)}·${p(r)} + ${p(-q * r)} = 0. Cociente ${poly([[1, 'x²'], [pp, 'x'], [q, '']])}, residuo 0.`, `En Ruffini se usa el número que hace cero al divisor: x = ${z(r)}.`];
+      } },
+      { d: 3, src: CLA, tipo: 'Simplificar fracción algebraica', gen: R => {
+        const a = R.int(1, 7), b = nz(R, -7, 7);
+        if (b === a || b === -a) return null;
+        const N = poly([[1, 'x²'], [-(a + b), 'x'], [a * b, '']]), D = poly([[1, 'x²'], [-a * a, '']]);
+        return [`Simplifica: (${N})/(${D})`, [`(${xm(b)})/(x + ${a})`, `(${xm(-b)})/(x + ${a})`, `(${xm(b)})/(x − ${a})`, `(x − ${a})/(${xm(b)})`],
+          `Numerador: (x − ${a})(${xm(b)}). Denominador: (x − ${a})(x + ${a}). Se cancela el factor (x − ${a}).`, 'Factoriza el trinomio de arriba y la diferencia de cuadrados de abajo.'];
+      } },
+      { d: 3, src: CLA, tipo: 'Racionalizar', gen: R => {
+        const n = R.pick([2, 3, 5, 6, 7, 10]), m = R.int(2, 6), k = n * m;
+        return [`Racionaliza: ${k}/√${n}`, [`${m}√${n}`, `${k}√${n}`, `√${n}/${m}`, `${k * n}√${n}`],
+          `${k}/√${n} · √${n}/√${n} = ${k}√${n}/${n} = ${m}√${n}.`, `Multiplica arriba y abajo por √${n}.`];
+      } }
+    ]
+  };
+
+  const LOG = b => (b === 10 ? 'log ' : 'log' + sub(b) + ' ');
+  const m15 = {
+    id: 'm15', title: 'Funciones exponenciales y logaritmos', tags: ['USFQ'], prereq: ['m2', 'm13'], minutes: 55,
+    objetivo: ['Calcular logaritmos sencillos a partir de su definición', 'Usar las propiedades de los logaritmos', 'Resolver ecuaciones exponenciales y problemas de crecimiento'],
+    teoria: `<p><b>Función exponencial:</b> f(x) = a<sup>x</sup> con a &gt; 0. Si a &gt; 1 crece; si 0 &lt; a &lt; 1 decrece. Sirve para modelar poblaciones, intereses y contagios.</p>
+<p><b>Logaritmo:</b> log<sub>b</sub> a = c significa b<sup>c</sup> = a. "¿A qué potencia elevo b para obtener a?" Por ejemplo log₂ 8 = 3 porque 2³ = 8. Si no se escribe la base, es 10: log 100 = 2.</p>
+<p><b>Propiedades:</b></p><ul><li>log<sub>b</sub>(x·y) = log<sub>b</sub> x + log<sub>b</sub> y</li><li>log<sub>b</sub>(x/y) = log<sub>b</sub> x − log<sub>b</sub> y</li><li>log<sub>b</sub>(x<sup>n</sup>) = n·log<sub>b</sub> x</li><li>log<sub>b</sub> b = 1 y log<sub>b</sub> 1 = 0</li></ul>
+<p><b>Ecuaciones exponenciales:</b> escribe los dos lados con la misma base e iguala los exponentes: 2<sup>x + 1</sup> = 16 = 2<sup>4</sup> → x + 1 = 4.</p>
+<p><b>Ecuaciones logarítmicas:</b> al final comprueba que lo que está dentro del logaritmo sea positivo; si no, esa solución se descarta.</p>`,
+    ejemplo: `<p>Resuelve 3<sup>2x − 1</sup> = 27.</p><ol><li>27 = 3³, así que 3<sup>2x − 1</sup> = 3³.</li><li>Igualas exponentes: 2x − 1 = 3.</li><li>2x = 4 → <b>x = 2</b>.</li><li>Comprueba: 3<sup>3</sup> = 27 ✓</li></ol>`,
+    errores: ['Escribir log(x + y) = log x + log y (la propiedad es para el producto, no para la suma).', 'Olvidar comprobar que el argumento del logaritmo sea positivo.', 'Confundir log₂ 8 = 3 con 8/2 = 4.'],
+    preguntas: [
+      [1, 'Calcula: log₂ 32', ['5', '16', '6', '64'], '2⁵ = 32, así que log₂ 32 = 5.', '¿A qué potencia hay que elevar 2 para obtener 32?'],
+      [1, 'Calcula: log 1000', ['3', '100', '10', '30'], 'Sin base escrita, es base 10: 10³ = 1000.', 'log sin base significa base 10.'],
+      [2, 'Resuelve: 2^(x + 1) = 16', ['x = 3', 'x = 4', 'x = 7', 'x = 8'], '16 = 2⁴, así que x + 1 = 4 y x = 3.', 'Escribe 16 como potencia de 2.'],
+      [2, 'Simplifica: log₃ 18 − log₃ 2', ['2', 'log₃ 16', '9', '3'], 'log₃ 18 − log₃ 2 = log₃(18 ÷ 2) = log₃ 9 = 2.', 'Una resta de logaritmos es el logaritmo de un cociente.'],
+      [3, 'Resuelve: log₂ x + log₂(x − 2) = 3', ['x = 4', 'x = −2 o x = 4', 'x = −2', 'x = 5'], 'log₂[x(x − 2)] = 3 → x² − 2x = 8 → (x − 4)(x + 2) = 0. x = −2 no sirve porque log₂(−2) no existe. Solo x = 4.', 'Al final comprueba que lo de adentro de cada logaritmo sea positivo.'],
+      [3, 'Una población de bacterias se duplica cada 3 horas. Si al inicio hay 500, ¿cuántas habrá a las 12 horas?', ['8000', '4000', '2000', '6000'], 'En 12 horas hay 12 ÷ 3 = 4 duplicaciones: 500·2⁴ = 8000.', 'Cuenta cuántas veces se duplica.'],
+      { d: 1, src: NEW, tipo: 'Logaritmo exacto', gen: R => {
+        const b = R.pick([2, 3, 5, 10]), n = R.int(2, b === 2 ? 6 : b === 3 ? 4 : 3), v = Math.pow(b, n);
+        return [`Calcula: ${LOG(b)}${miles(v)}`, [n, n + 1, b * n, v / b].map(String),
+          `${b}${sup(n)} = ${miles(v)}, así que ${LOG(b)}${miles(v)} = ${n}.`, `¿A qué potencia hay que elevar ${b} para obtener ${miles(v)}?`];
+      } },
+      { d: 2, src: CLA, tipo: 'Ecuación exponencial', gen: R => {
+        const b = R.pick([2, 3, 5]), n = R.int(2, b === 2 ? 5 : 3), c = nz(R, -3, 3), k = R.int(1, 2);
+        // b^(kx + c) = b^n  →  x = (n − c)/k
+        const ex = `${k === 1 ? '' : k}x ${sg(c)} ${Math.abs(c)}`;
+        return [`Resuelve: ${b}^(${ex}) = ${Math.pow(b, n)}`, [fr(n - c, k), fr(n + c, k), fr(Math.pow(b, n) - c, k), fr(n, k)].map(v => 'x = ' + v),
+          `${Math.pow(b, n)} = ${b}${sup(n)}. Igualas exponentes: ${ex} = ${n}, así que ${k === 1 ? 'x' : k + 'x'} = ${z(n - c)}${k === 1 ? '' : ' y x = ' + fr(n - c, k)}.`, `Escribe ${Math.pow(b, n)} como potencia de ${b}.`];
+      } },
+      { d: 2, src: CLA, tipo: 'Propiedades de los logaritmos', gen: R => {
+        const b = R.pick([2, 3]), N = R.int(2, 7), k = R.int(1, b === 2 ? 4 : 3), M = N * Math.pow(b, k);
+        return [`Calcula: ${LOG(b)}${M} − ${LOG(b)}${N}`, [k, k + 1, M / N, M - N].map(String),
+          `${LOG(b)}${M} − ${LOG(b)}${N} = ${LOG(b)}(${M} ÷ ${N}) = ${LOG(b)}${M / N} = ${k}.`, 'Resta de logaritmos de igual base = logaritmo del cociente.'];
+      } },
+      { d: 2, src: NEW, tipo: 'Ecuación logarítmica', gen: R => {
+        const b = R.pick([2, 3, 10]), n = R.int(1, b === 10 ? 2 : 4), a = nz(R, -9, 9), x = Math.pow(b, n) - a;
+        return [`Resuelve: ${LOG(b)}(${poly([[1, 'x'], [a, '']])}) = ${n}`, [x, b * n - a, Math.pow(b, n) + a, n - a].map(v => 'x = ' + z(v)),
+          `Por definición: ${poly([[1, 'x'], [a, '']])} = ${b}${sup(n)} = ${Math.pow(b, n)}, así que x = ${z(x)}. Comprobación: ${z(x)} ${sg(a)} ${Math.abs(a)} = ${Math.pow(b, n)} es positivo ✓.`, 'Si el logaritmo en base b de algo es n, entonces ese algo es b elevado a la n.'];
+      } },
+      { d: 3, src: PAA, tipo: 'Crecimiento exponencial', gen: R => {
+        const P0 = R.pick([100, 200, 250, 300, 500]), h = R.pick([2, 3, 4, 5]), n = R.int(2, 5), t = h * n;
+        return [`Un cultivo tiene ${P0} bacterias y se duplica cada ${h} horas. ¿Cuántas bacterias habrá después de ${t} horas?`, [P0 * Math.pow(2, n), P0 * 2 * n, P0 * n, P0 * Math.pow(2, n + 1)].map(miles),
+          `En ${t} horas se duplica ${t} ÷ ${h} = ${n} veces: ${P0}·2${sup(n)} = ${miles(P0 * Math.pow(2, n))}.`, 'Duplicar n veces es multiplicar por 2 elevado a la n, no por 2n.'];
+      } }
+    ]
+  };
+
+  const m16 = {
+    id: 'm16', title: 'Sucesiones y progresiones', tags: ['USFQ'], prereq: ['m4'], minutes: 45,
+    objetivo: ['Reconocer progresiones aritméticas y geométricas', 'Calcular el término n-ésimo', 'Sumar los primeros n términos de una progresión'],
+    teoria: `<p><b>Progresión aritmética:</b> cada término se obtiene sumando la misma diferencia d. 3, 7, 11, 15… tiene d = 4.</p>
+<ul><li>Término n-ésimo: aₙ = a₁ + (n − 1)·d</li><li>Suma de los primeros n términos: Sₙ = n·(a₁ + aₙ)/2</li></ul>
+<p><b>Progresión geométrica:</b> cada término se obtiene multiplicando por la misma razón r. 2, 6, 18, 54… tiene r = 3.</p>
+<ul><li>Término n-ésimo: aₙ = a₁·r<sup>n − 1</sup></li><li>Suma: Sₙ = a₁·(r<sup>n</sup> − 1)/(r − 1)</li></ul>
+<p>Para reconocerla: si las <b>restas</b> entre términos seguidos son iguales, es aritmética; si los <b>cocientes</b> son iguales, es geométrica.</p>`,
+    ejemplo: `<p>Calcula la suma de los 20 primeros números impares: 1 + 3 + 5 + …</p><ol><li>Es aritmética con a₁ = 1 y d = 2.</li><li>a₂₀ = 1 + 19·2 = 39</li><li>S₂₀ = 20·(1 + 39)/2 = <b>400</b></li></ol>`,
+    errores: ['Usar n·d en vez de (n − 1)·d en el término n-ésimo.', 'En la geométrica, elevar a la n en lugar de a la n − 1.', 'Sumar términos uno por uno cuando hay fórmula: es lento y propenso a errores.'],
+    preguntas: [
+      [1, '¿Cuál es el siguiente término? 3, 7, 11, 15, …', ['19', '18', '20', '21'], 'Cada término suma 4: 15 + 4 = 19.', 'Mira cuánto aumenta de uno a otro.'],
+      [1, '¿Cuál es el siguiente término? 2, 6, 18, 54, …', ['162', '108', '72', '58'], 'Cada término se multiplica por 3: 54·3 = 162.', 'Divide cada término entre el anterior.'],
+      [2, 'En una progresión aritmética, a₁ = 5 y d = 4. ¿Cuánto vale a₂₀?', ['81', '85', '80', '100'], 'a₂₀ = 5 + 19·4 = 81.', 'aₙ = a₁ + (n − 1)·d.'],
+      [2, 'Calcula la suma 1 + 2 + 3 + … + 100', ['5050', '5000', '10 100', '4950'], 'S = 100·(1 + 100)/2 = 5050.', 'Suma de una progresión aritmética: n·(a₁ + aₙ)/2.'],
+      [3, 'En una progresión geométrica, a₂ = 6 y a₅ = 162. ¿Cuál es la razón?', ['3', '27', '2', '9'], 'Entre a₂ y a₅ hay 3 saltos: a₅ = a₂·r³ → r³ = 27 → r = 3.', 'Cuenta cuántas veces se multiplica por r entre a₂ y a₅.'],
+      { d: 1, src: NEW, tipo: 'Siguiente término de una progresión', gen: R => {
+        const a = R.int(-10, 20), d = nz(R, -9, 9);
+        return [`¿Cuál es el siguiente término? ${[0, 1, 2, 3].map(k => z(a + k * d)).join(', ')}, …`, [a + 4 * d, a + 4 * d + 1, a + 5 * d, a + 4 * d - 1].map(z),
+          `La diferencia es ${z(d)}: ${z(a + 3 * d)} ${sg(d)} ${Math.abs(d)} = ${z(a + 4 * d)}.`, 'Resta dos términos seguidos para hallar la diferencia.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Término n-ésimo (aritmética)', gen: R => {
+        const a1 = R.int(-10, 15), d = nz(R, -6, 8), n = R.int(10, 40);
+        return [`En una progresión aritmética, a₁ = ${z(a1)} y la diferencia es ${z(d)}. ¿Cuánto vale a${sub(n)}?`, [a1 + (n - 1) * d, a1 + n * d, n * d, a1 + (n - 2) * d].map(z),
+          `a${sub(n)} = ${z(a1)} + (${n} − 1)·${p(d)} = ${z(a1)} ${sg(d)} ${Math.abs((n - 1) * d)} = ${z(a1 + (n - 1) * d)}.`, 'aₙ = a₁ + (n − 1)·d.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Término n-ésimo (geométrica)', gen: R => {
+        const a1 = R.int(1, 5), r = R.int(2, 3), n = R.int(4, 6), v = a1 * Math.pow(r, n - 1);
+        return [`En una progresión geométrica, a₁ = ${a1} y la razón es ${r}. ¿Cuánto vale a${sub(n)}?`, [v, a1 * Math.pow(r, n), a1 * r * (n - 1), a1 + r * (n - 1)].map(String),
+          `a${sub(n)} = ${a1}·${r}${sup(n - 1)} = ${a1}·${Math.pow(r, n - 1)} = ${v}.`, 'aₙ = a₁·r elevado a (n − 1).'];
+      } },
+      { d: 3, src: CLA, tipo: 'Suma de una progresión aritmética', gen: R => {
+        const a1 = R.int(1, 12), d = R.int(2, 6), n = R.int(10, 30), an = a1 + (n - 1) * d, S = n * (a1 + an) / 2;
+        if (!Number.isInteger(S)) return null;
+        return [`Calcula la suma de los ${n} primeros términos de ${a1}, ${a1 + d}, ${a1 + 2 * d}, …`, [S, n * (a1 + an), S - an, n * an].map(miles),
+          `a${sub(n)} = ${a1} + ${n - 1}·${d} = ${an}. S${sub(n)} = ${n}·(${a1} + ${an})/2 = ${miles(S)}.`, 'Primero halla el último término y luego usa n·(a₁ + aₙ)/2.'];
+      } },
+      { d: 3, src: PAA, tipo: 'Ahorro que crece cada mes', gen: R => {
+        const a = R.int(2, 10) * 5, d = R.int(1, 4) * 5, n = R.int(6, 12), an = a + (n - 1) * d, S = n * (a + an) / 2;
+        if (!Number.isInteger(S)) return null;
+        return [`Ana ahorra $${a} el primer mes y cada mes ahorra $${d} más que el mes anterior. ¿Cuánto habrá ahorrado en total al terminar el mes ${n}?`, [S, a * n, an, S + an].map(x => '$' + miles(x)),
+          `Es una progresión aritmética: el mes ${n} ahorra ${a} + ${n - 1}·${d} = $${an}. Total: ${n}·(${a} + ${an})/2 = $${miles(S)}.`, 'Lo que ahorra cada mes forma una progresión aritmética.'];
+      } }
+    ]
+  };
+
+  const m17 = {
+    id: 'm17', title: 'Conteo y probabilidad', tags: ['USFQ'], prereq: ['m10'], minutes: 55,
+    objetivo: ['Contar con el principio multiplicativo', 'Distinguir permutaciones (importa el orden) de combinaciones (no importa)', 'Calcular probabilidades simples, del complemento y de eventos seguidos'],
+    teoria: `<p><b>Principio multiplicativo:</b> si una decisión tiene m opciones y otra n, juntas tienen m·n.</p>
+<p><b>Factorial:</b> n! = n·(n − 1)·…·1. Por ejemplo 5! = 120. Es la cantidad de formas de ordenar n objetos.</p>
+<ul><li><b>Permutaciones</b> (importa el orden: cargos, podios, claves): P(n, r) = n!/(n − r)!</li>
+<li><b>Combinaciones</b> (no importa el orden: comisiones, grupos): C(n, r) = n!/[r!·(n − r)!]</li></ul>
+<p><b>Probabilidad</b> (casos igual de probables): P = casos favorables/casos posibles, siempre entre 0 y 1.</p>
+<ul><li><b>Complemento:</b> P(no A) = 1 − P(A). Útil con "al menos uno".</li>
+<li><b>Eventos seguidos o independientes:</b> P(A y B) = P(A)·P(B). Si es sin devolver, la segunda probabilidad cambia.</li>
+<li><b>Eventos que no pueden pasar juntos:</b> P(A o B) = P(A) + P(B).</li></ul>`,
+    ejemplo: `<p>Se lanzan 3 monedas. ¿Cuál es la probabilidad de obtener al menos una cara?</p><ol><li>Casos posibles: 2·2·2 = 8.</li><li>Lo contrario de "al menos una cara" es "ninguna cara" (sello, sello, sello): 1 caso.</li><li>P = 1 − 1/8 = <b>7/8</b></li></ol>`,
+    errores: ['Usar permutaciones cuando el orden no importa (y obtener el doble o más).', 'Olvidar que sin devolución cambian los casos posibles.', 'Sumar probabilidades de eventos que deben pasar juntos (se multiplican).'],
+    preguntas: [
+      [1, 'Se lanza un dado. ¿Cuál es la probabilidad de obtener un número mayor que 4?', ['1/3', '1/2', '2/3', '1/6'], 'Favorables: 5 y 6, son 2 de 6 casos. 2/6 = 1/3.', 'Cuenta los casos favorables.'],
+      [1, 'Tienes 3 camisas y 4 pantalones. ¿Cuántas combinaciones de ropa distintas puedes formar?', ['12', '7', '24', '34'], 'Principio multiplicativo: 3·4 = 12.', 'Por cada camisa hay 4 pantalones posibles.'],
+      [2, '¿De cuántas formas pueden sentarse 5 personas en una fila de 5 sillas?', ['120', '25', '60', '5'], '5! = 5·4·3·2·1 = 120.', 'La primera silla tiene 5 opciones, la segunda 4…'],
+      [2, 'De un grupo de 6 estudiantes se elige una comisión de 2. ¿Cuántas comisiones distintas hay?', ['15', '30', '12', '36'], 'No importa el orden: C(6, 2) = 6·5/2 = 15.', 'Si el orden no importa, divide entre 2!.'],
+      [3, 'Se lanzan dos monedas. ¿Cuál es la probabilidad de obtener al menos una cara?', ['3/4', '1/2', '1/4', '2/3'], 'Casos: CC, CS, SC, SS. Solo SS no tiene cara: 1 − 1/4 = 3/4.', 'Usa el complemento: lo contrario de "al menos una".'],
+      [3, 'Una urna tiene 3 bolas rojas y 2 azules. Se sacan 2 sin devolverlas. ¿Cuál es la probabilidad de que ambas sean rojas?', ['3/10', '9/25', '3/5', '1/2'], '(3/5)·(2/4) = 6/20 = 3/10.', 'Después de sacar una roja quedan 2 rojas de 4 bolas.'],
+      { d: 1, src: NEW, tipo: 'Probabilidad simple', gen: R => {
+        const r = R.int(2, 9), a = R.int(2, 9), v = R.int(2, 9), t = r + a + v;
+        return [`En una bolsa hay ${r} bolas rojas, ${a} azules y ${v} verdes. Si se saca una al azar, ¿cuál es la probabilidad de que sea roja?`, [fr(r, t), fr(r, a + v), fr(a, t), fr(1, t)],
+          `Favorables: ${r}. Posibles: ${r} + ${a} + ${v} = ${t}. P = ${r}/${t}${fr(r, t) !== r + '/' + t ? ' = ' + fr(r, t) : ''}.`, 'Casos favorables entre el total de bolas.'];
+      } },
+      { d: 1, src: NEW, tipo: 'Principio multiplicativo', gen: R => {
+        const e = R.int(2, 5), pl = R.int(2, 6), b = R.int(2, 4);
+        return [`Un menú tiene ${e} entradas, ${pl} platos fuertes y ${b} postres. ¿Cuántos almuerzos distintos (entrada, plato y postre) se pueden armar?`, [e * pl * b, e + pl + b, e * pl + b, e * pl * b * 2].map(String),
+          `Principio multiplicativo: ${e}·${pl}·${b} = ${e * pl * b}.`, 'Multiplica las opciones de cada parte.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Combinaciones', gen: R => {
+        const n = R.int(5, 10), r = R.int(2, 3), c = C(n, r), pr = fact(n) / fact(n - r);
+        return [`De ${n} estudiantes se elige un equipo de ${r} para un concurso (todos con el mismo papel). ¿Cuántos equipos distintos se pueden formar?`, [c, pr, n * r, c + n].map(String),
+          `No importa el orden: C(${n}, ${r}) = ${[...Array(r)].map((_, i) => n - i).join('·')}/${r}! = ${pr}/${fact(r)} = ${c}.`, 'Si todos tienen el mismo papel, el orden no importa: combinaciones.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Permutaciones', gen: R => {
+        const n = R.int(5, 12), pr = n * (n - 1) * (n - 2);
+        return [`En un club de ${n} personas se elige presidente, secretario y tesorero. ¿De cuántas formas se puede hacer?`, [pr, C(n, 3), n * n * n, 3 * n].map(String),
+          `El orden importa (cada cargo es distinto): ${n}·${n - 1}·${n - 2} = ${pr}.`, 'Para presidente hay n opciones, para secretario n − 1…'];
+      } },
+      { d: 3, src: CLA, tipo: 'Probabilidad sin devolución', gen: R => {
+        const r = R.int(2, 6), a = R.int(2, 6), t = r + a;
+        return [`Una caja tiene ${r} fichas rojas y ${a} azules. Se sacan 2 fichas sin devolverlas. ¿Cuál es la probabilidad de que las dos sean rojas?`, [fr(r * (r - 1), t * (t - 1)), fr(r * r, t * t), fr(r, t), fr(r - 1, t - 1)],
+          `(${r}/${t})·(${r - 1}/${t - 1}) = ${r * (r - 1)}/${t * (t - 1)} = ${fr(r * (r - 1), t * (t - 1))}.`, 'La segunda vez hay una roja menos y una ficha menos en total.'];
+      } },
+      { d: 3, src: PAA, tipo: 'Suma de dos dados', gen: R => {
+        const sm = R.int(3, 11), w = 6 - Math.abs(sm - 7);
+        return [`Se lanzan dos dados. ¿Cuál es la probabilidad de que la suma sea ${sm}?`, [fr(w, 36), fr(1, 11), fr(w, 12), fr(w + 1, 36)],
+          `Hay 6·6 = 36 resultados. Suman ${sm}: ${w} de ellos. P = ${w}/36${fr(w, 36) !== w + '/36' ? ' = ' + fr(w, 36) : ''}.`, 'Cuenta los pares (dado 1, dado 2) que dan esa suma.'];
+      } }
+    ]
+  };
+
+  const m18 = {
+    id: 'm18', title: 'Estadística y lectura de datos', tags: ['USFQ'], prereq: ['m10'], minutes: 40,
+    objetivo: ['Calcular media, mediana, moda y rango', 'Calcular promedios ponderados', 'Interpretar tablas de datos sin sacar conclusiones falsas'],
+    teoria: `<ul><li><b>Media (promedio):</b> suma de los datos/cantidad de datos.</li>
+<li><b>Mediana:</b> el dato del centro <i>después de ordenar</i>. Si hay una cantidad par de datos, es el promedio de los dos centrales.</li>
+<li><b>Moda:</b> el dato que más se repite (puede haber más de una o ninguna).</li>
+<li><b>Rango:</b> dato mayor − dato menor. Mide qué tan dispersos están.</li>
+<li><b>Promedio ponderado:</b> cada dato pesa distinto: Σ(dato·peso)/Σ pesos. Así se calcula una nota final con porcentajes.</li></ul>
+<p>Un dato muy extremo mueve mucho la media pero casi nada la mediana. Y que dos cosas aumenten juntas no prueba que una cause la otra.</p>`,
+    ejemplo: `<p>Tus notas son 6, 8 y 7. ¿Cuánto necesitas en la cuarta para tener promedio 7,5?</p><ol><li>Para promedio 7,5 en 4 notas, la suma debe ser 4·7,5 = 30.</li><li>Ya tienes 6 + 8 + 7 = 21.</li><li>Necesitas 30 − 21 = <b>9</b>.</li></ol>`,
+    errores: ['Calcular la mediana sin ordenar los datos.', 'Promediar porcentajes o promedios de grupos de distinto tamaño como si pesaran igual.', 'Confundir moda (el más repetido) con mediana (el del centro).'],
+    preguntas: [
+      [1, 'Calcula la media de: 4, 8, 6, 10, 7', ['7', '6', '8', '35'], '(4 + 8 + 6 + 10 + 7)/5 = 35/5 = 7.', 'Suma todo y divide entre la cantidad de datos.'],
+      [1, '¿Cuál es la moda de: 3, 5, 5, 2, 7, 5, 3?', ['5', '3', '4', '7'], 'El 5 aparece tres veces, más que cualquier otro.', 'Busca el que más se repite.'],
+      [2, 'Halla la mediana de: 9, 2, 7, 4, 12, 6', ['6,5', '7', '5,5', '6,7'], 'Ordenados: 2, 4, 6, 7, 9, 12. Los centrales son 6 y 7: (6 + 7)/2 = 6,5.', 'Primero ordena los datos.'],
+      [2, 'En un curso, 5 estudiantes sacaron 8, 3 sacaron 6 y 2 sacaron 10. ¿Cuál es el promedio del curso?', ['7,8', '8', '24', '7,5'], '(5·8 + 3·6 + 2·10)/10 = 78/10 = 7,8.', 'Multiplica cada nota por cuántos la sacaron.'],
+      [3, 'El promedio de 4 exámenes es 7. ¿Cuánto hay que sacar en el quinto para que el promedio suba a 7,5?', ['9,5', '8', '7,5', '10'], 'La suma debe ser 5·7,5 = 37,5. Ya hay 4·7 = 28. Falta 37,5 − 28 = 9,5.', 'Trabaja con las sumas, no con los promedios.'],
+      { d: 1, src: NEW, tipo: 'Media', gen: R => {
+        const m = R.int(4, 15), xs = [0, 1, 2, 3].map(() => R.int(1, 20)), e = 5 * m - xs.reduce((a, b) => a + b, 0);
+        if (e < 1 || e > 25) return null;
+        const all = xs.concat(e);
+        return [`Calcula la media de: ${all.join(', ')}`, [m, m + 1, 5 * m, m - 1].map(String),
+          `Suma: ${5 * m}. Hay 5 datos: ${5 * m}/5 = ${m}.`, 'Suma todo y divide entre 5.'];
+      } },
+      { d: 1, src: NEW, tipo: 'Rango', gen: R => {
+        const xs = [0, 1, 2, 3, 4, 5].map(() => R.int(2, 40)), mx = Math.max(...xs), mn = Math.min(...xs);
+        return [`Halla el rango de: ${xs.join(', ')}`, [mx - mn, mx, mx + mn, xs.length].map(String),
+          `Mayor ${mx}, menor ${mn}: ${mx} − ${mn} = ${mx - mn}.`, 'Rango = mayor − menor.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Mediana con cantidad par de datos', gen: R => {
+        const xs = [0, 1, 2, 3, 4, 5].map(() => R.int(1, 30)), o = xs.slice().sort((a, b) => a - b), med = (o[2] + o[3]) / 2;
+        if (new Set(xs).size < 6) return null;
+        return [`Halla la mediana de: ${xs.join(', ')}`, [med, xs[2], (xs[2] + xs[3]) / 2, o[3]].map(x => num(x)),
+          `Ordenados: ${o.join(', ')}. Los centrales son ${o[2]} y ${o[3]}: (${o[2]} + ${o[3]})/2 = ${num(med)}.`, 'Ordena primero. Con 6 datos, promedia el 3.º y el 4.º.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Promedio ponderado', gen: R => {
+        const a = R.int(5, 10), b = R.int(4, 10), c = R.int(5, 10), f = (a * 30 + b * 50 + c * 20) / 100;
+        return [`La nota final se calcula así: tareas 30%, examen 50% y proyecto 20%. Si sacaste ${a} en tareas, ${b} en el examen y ${c} en el proyecto, ¿cuál es tu nota final?`, [f, (a + b + c) / 3, (a * 30 + b * 20 + c * 50) / 100, (a + b + c) / 3 + 0.5].map(x => num(x, 1)),
+          `0,3·${a} + 0,5·${b} + 0,2·${c} = ${num(a * 0.3, 1)} + ${num(b * 0.5, 1)} + ${num(c * 0.2, 1)} = ${num(f, 1)}.`, 'Multiplica cada nota por su porcentaje y suma.'];
+      } },
+      { d: 3, src: PAA, tipo: 'Nota que falta para un promedio', gen: R => {
+        const n = R.int(3, 5), m = R.int(5, 8), t = m + R.pick([0.5, 1]), need = t * (n + 1) - n * m;
+        if (need > 10 || need <= 0) return null;
+        return [`Tu promedio en ${n} pruebas es ${m}. ¿Cuánto necesitas en la siguiente para que tu promedio suba a ${num(t)}?`, [need, t, 2 * t - m, need - 1].map(x => num(x)),
+          `Con ${n + 1} pruebas la suma debe ser ${n + 1}·${num(t)} = ${num(t * (n + 1))}. Ya tienes ${n}·${m} = ${n * m}. Necesitas ${num(t * (n + 1))} − ${n * m} = ${num(need)}.`, 'Trabaja con las sumas de notas, no con los promedios.'];
+      } }
+    ]
+  };
+
+  const pi = k => (k === 1 ? 'π' : miles(k) + 'π');
+  const m19 = {
+    id: 'm19', title: 'Áreas y volúmenes de cuerpos geométricos', tags: ['USFQ'], prereq: ['m7'], minutes: 45,
+    objetivo: ['Calcular volúmenes de prismas, cilindros, pirámides, conos y esferas', 'Calcular áreas de superficies', 'Entender cómo cambian áreas y volúmenes al cambiar la escala'],
+    teoria: `<ul><li><b>Prisma y cilindro:</b> V = área de la base·altura. Cilindro: V = πr²h; área lateral 2πrh.</li>
+<li><b>Pirámide y cono:</b> V = (1/3)·área de la base·altura. Cono: V = (1/3)πr²h.</li>
+<li><b>Esfera:</b> V = (4/3)πr³ y área = 4πr².</li>
+<li><b>Cubo de arista a:</b> V = a³ y área total = 6a².</li>
+<li><b>Escala:</b> si todas las longitudes se multiplican por k, las áreas se multiplican por k² y los volúmenes por k³.</li></ul>
+<p>Unidades: el volumen va en cm³ o m³. 1 litro = 1000 cm³ y 1 m³ = 1000 litros.</p>`,
+    ejemplo: `<p>Un vaso cilíndrico tiene radio 4 cm y altura 10 cm. ¿Cuántos ml caben? (π ≈ 3,14)</p><ol><li>V = π·4²·10 = 160π cm³</li><li>160·3,14 = 502,4 cm³</li><li>1 cm³ = 1 ml, así que caben <b>502,4 ml</b>.</li></ol>`,
+    errores: ['Olvidar el 1/3 en pirámides y conos.', 'Usar el diámetro en lugar del radio.', 'Pensar que si las medidas se duplican, el volumen también se duplica (se multiplica por 8).'],
+    preguntas: [
+      [1, '¿Cuál es el volumen de un cubo de arista 4 cm?', ['64 cm³', '16 cm³', '48 cm³', '12 cm³'], 'V = 4³ = 64 cm³.', 'V = arista al cubo.'],
+      [2, 'Un cilindro tiene radio 3 cm y altura 10 cm. ¿Cuál es su volumen?', ['90π cm³', '30π cm³', '60π cm³', '900π cm³'], 'V = π·3²·10 = 90π cm³.', 'V = πr²h.'],
+      [2, 'Un cono tiene radio 6 cm y altura 5 cm. ¿Cuál es su volumen?', ['60π cm³', '180π cm³', '30π cm³', '90π cm³'], 'V = (1/3)·π·6²·5 = (1/3)·180π = 60π cm³.', 'No olvides el 1/3.'],
+      [3, 'Si se duplica el radio de una esfera, su volumen:', ['se multiplica por 8', 'se duplica', 'se multiplica por 4', 'se multiplica por 6'], 'El volumen depende de r³: 2³ = 8.', 'Los volúmenes cambian con el cubo de la escala.'],
+      [3, 'Un tanque cilíndrico de radio 1 m y altura 2 m está lleno de agua. ¿Cuántos litros tiene, aproximadamente? (π ≈ 3,14)', ['6280 L', '628 L', '62 800 L', '2000 L'], 'V = π·1²·2 = 2π ≈ 6,28 m³ = 6280 L.', '1 m³ = 1000 litros.'],
+      { d: 1, src: NEW, tipo: 'Volumen de una caja', gen: R => {
+        const l = R.int(2, 12), a = R.int(2, 10), h = R.int(2, 9);
+        return [`Una caja mide ${l} cm de largo, ${a} cm de ancho y ${h} cm de alto. ¿Cuál es su volumen?`, [l * a * h, 2 * (l * a + l * h + a * h), l + a + h, l * a].map(x => x + ' cm³'),
+          `V = ${l}·${a}·${h} = ${l * a * h} cm³.`, 'Largo por ancho por alto.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Volumen de un cilindro', gen: R => {
+        const r = R.int(2, 8), h = R.int(3, 15);
+        return [`Un cilindro tiene radio ${r} cm y altura ${h} cm. ¿Cuál es su volumen?`, [pi(r * r * h), pi(2 * r * h), pi(r * h), pi(4 * r * r * h)].map(x => x + ' cm³'),
+          `V = πr²h = π·${r}²·${h} = ${pi(r * r * h)} cm³.`, 'V = πr²h. Usa el radio, no el diámetro.'];
+      } },
+      { d: 2, src: CLA, tipo: 'Volumen de una pirámide', gen: R => {
+        const sd = R.int(2, 10), h = R.int(2, 12);
+        if ((sd * sd * h) % 3) return null;
+        return [`Una pirámide de base cuadrada tiene lado de la base ${sd} cm y altura ${h} cm. ¿Cuál es su volumen?`, [sd * sd * h / 3, sd * sd * h, sd * sd * h / 2, sd * h].map(x => x + ' cm³'),
+          `V = (1/3)·${sd}²·${h} = ${sd * sd * h}/3 = ${sd * sd * h / 3} cm³.`, 'Pirámide: un tercio de base por altura.'];
+      } },
+      { d: 3, src: PAA, tipo: 'Escala y volumen', gen: R => {
+        const V0 = R.int(2, 30) * 5, k = R.int(2, 4);
+        return [`Una caja tiene un volumen de ${V0} cm³. Si su largo, su ancho y su alto se multiplican por ${k}, ¿cuál es el nuevo volumen?`, [V0 * k * k * k, V0 * k, V0 * k * k, V0 * 3 * k].map(x => miles(x) + ' cm³'),
+          `Cada medida por ${k}: el volumen se multiplica por ${k}³ = ${k * k * k}. ${V0}·${k * k * k} = ${miles(V0 * k * k * k)} cm³.`, 'Las tres medidas cambian: el volumen cambia con el cubo.'];
+      } },
+      { d: 3, src: CLA, tipo: 'Volumen de una esfera', gen: R => {
+        const r = R.int(1, 4) * 3;
+        return [`¿Cuál es el volumen de una esfera de radio ${r} cm?`, [pi(4 * r * r * r / 3), pi(4 * r * r), pi(4 * r * r * r), pi(r * r * r)].map(x => x + ' cm³'),
+          `V = (4/3)πr³ = (4/3)·π·${r * r * r} = ${pi(4 * r * r * r / 3)} cm³.`, 'V = (4/3)πr³.'];
+      } }
+    ]
+  };
+
+  // ===================== Más ejercicios con datos que cambian en los temas que ya existían =====================
+  // Objetivo: que cada tema tenga ejercicios que cambian en los tres niveles de dificultad,
+  // para que el diagnóstico, la práctica y las pruebas para saltar temas traigan ejercicios nuevos cada vez.
+  const add = {
+    m1: [
+      { d: 2, src: NEW, tipo: 'Valor absoluto combinado', gen: R => {
+        const a = R.int(-12, 12), b = R.int(-12, 12), c = R.int(-12, 12), d = R.int(-12, 12), ans = Math.abs(a - b) - Math.abs(c - d);
+        return [`Calcula: |${z(a)} − ${p(b)}| − |${z(c)} − ${p(d)}|`, [ans, (a - b) - (c - d), Math.abs(a - b) + Math.abs(c - d), Math.abs(a + b) - Math.abs(c + d)].map(z),
+          `|${z(a - b)}| = ${Math.abs(a - b)} y |${z(c - d)}| = ${Math.abs(c - d)}. ${Math.abs(a - b)} − ${Math.abs(c - d)} = ${z(ans)}.`, 'Resuelve lo de adentro de cada valor absoluto primero.'];
+      } }
+    ],
+    m2: [
+      { d: 3, src: CLA, tipo: 'Potencias de distinta base', gen: R => {
+        const a = R.int(1, 6), b = R.int(1, 4), c = R.int(1, 4), e = a + 2 * b - 3 * c;
+        return [`Simplifica y escribe como potencia de 2: (2${sup(a)}·4${sup(b)})/8${sup(c)}`, ['2' + sup(e), '2' + sup(a + b - c), '2' + sup(a + 2 * b + 3 * c), '2' + sup(e + 1)],
+          `4${sup(b)} = (2²)${sup(b)} = 2${sup(2 * b)} y 8${sup(c)} = (2³)${sup(c)} = 2${sup(3 * c)}. Exponente: ${a} + ${2 * b} − ${3 * c} = ${z(e)}. Resultado 2${sup(e)}.`, 'Escribe 4 y 8 como potencias de 2 antes de operar.'];
+      } }
+    ],
+    m3: [
+      { d: 1, src: NEW, tipo: 'Cuadrado de un binomio', gen: R => {
+        const a = nz(R, -9, 9);
+        return [`Desarrolla: (${poly([[1, 'x'], [a, '']])})²`, [poly([[1, 'x²'], [2 * a, 'x'], [a * a, '']]), poly([[1, 'x²'], [a * a, '']]), poly([[1, 'x²'], [a, 'x'], [a * a, '']]), poly([[1, 'x²'], [2 * a, 'x'], [2 * a, '']])],
+          `(a + b)² = a² + 2ab + b²: x² + 2·${p(a)}·x + ${p(a)}² = ${poly([[1, 'x²'], [2 * a, 'x'], [a * a, '']])}.`, 'No olvides el término del medio: 2ab.'];
+      } },
+      { d: 3, src: CLA, tipo: 'Factorizar ax² + bx + c', gen: R => {
+        const P = R.int(2, 3), q = nz(R, -7, 7), sd = nz(R, -7, 7);
+        if (gcd(P, q) !== 1 || q === sd) return null;
+        const f = (A, B, C2) => `(${poly([[A, 'x'], [B, '']])})(${poly([[1, 'x'], [C2, '']])})`;
+        return [`Factoriza: ${poly([[P, 'x²'], [P * sd + q, 'x'], [q * sd, '']])}`, [f(P, q, sd), f(P, sd, q), f(P, -q, -sd), f(P, q, -sd)],
+          `Comprueba multiplicando: ${f(P, q, sd)} = ${P}x² + ${P}·${p(sd)}x + ${p(q)}x + ${p(q)}·${p(sd)} = ${poly([[P, 'x²'], [P * sd + q, 'x'], [q * sd, '']])}.`, 'Multiplica cada opción y compara con el trinomio.'];
+      } }
+    ],
+    m4: [
+      { d: 1, src: NEW, tipo: 'Ecuación de primer grado', gen: R => {
+        const a = R.int(2, 9), x0 = nz(R, -9, 9), b = nz(R, -15, 15), c = a * x0 + b;
+        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} = ${z(c)}`, ['x = ' + z(x0), 'x = ' + fr(c + b, a), 'x = ' + z(c - b), 'x = ' + fr(a, c - b)],
+          `${a}x = ${z(c)} ${b > 0 ? '−' : '+'} ${Math.abs(b)} = ${z(c - b)}, así que x = ${z(c - b)}/${a} = ${z(x0)}.`, 'Pasa el número que suma o resta y luego divide.'];
+      } }
+    ],
+    m5: [
+      { d: 1, src: NEW, tipo: 'Ecuación cuadrática incompleta', gen: R => {
+        const k = R.int(2, 12), c = k * k, form = R.int(0, 1);
+        if (form) return [`Resuelve: x² − ${c} = 0`, [`x = −${k} o x = ${k}`, `x = ${k}`, `x = −${c} o x = ${c}`, 'No tiene solución real'],
+          `x² = ${c}, así que x = ±√${c} = ±${k}.`, 'Despeja x² y saca raíz: no olvides la solución negativa.'];
+        return [`Resuelve: x² − ${k}x = 0`, [`x = 0 o x = ${k}`, `x = ${k}`, `x = −${k} o x = ${k}`, `x = 0 o x = −${k}`],
+          `Factor común: x(x − ${k}) = 0, así que x = 0 o x = ${k}.`, 'Saca x como factor común. No dividas entre x: perderías la solución x = 0.'];
+      } }
+    ],
+    m6: [
+      { d: 1, src: NEW, tipo: 'Inecuación de primer grado', gen: R => {
+        const a = R.int(2, 9), s0 = R.int(-8, 8), b = nz(R, -12, 12), c = a * s0 + b;
+        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} ≤ ${z(c)}`, [`x ≤ ${z(s0)}`, `x ≥ ${z(s0)}`, `x ≤ ${fr(c + b, a)}`, `x < ${z(s0)}`],
+          `${a}x ≤ ${z(c - b)} → x ≤ ${z(s0)}. Como dividiste entre ${a} (positivo), el signo no cambia.`, 'Se despeja igual que una ecuación; el signo solo se invierte al multiplicar o dividir entre un negativo.'];
+      } }
+    ],
+    m7: [
+      { d: 2, src: CLA, tipo: 'Ángulo interior de un polígono regular', gen: R => {
+        const n = R.pick([5, 6, 8, 9, 10, 12]), ang = 180 * (n - 2) / n;
+        return [`¿Cuánto mide cada ángulo interior de un polígono regular de ${n} lados?`, [ang, 360 / n, 180 * (n - 2), 180 - 90 / n].map(x => num(x) + '°'),
+          `Suma de ángulos interiores: (${n} − 2)·180° = ${180 * (n - 2)}°. Cada uno: ${180 * (n - 2)}° ÷ ${n} = ${num(ang)}°.`, 'Primero la suma total (n − 2)·180°, luego divide entre n.'];
+      } }
+    ],
+    m11: [
+      { d: 1, src: NEW, tipo: 'Lado de un triángulo semejante', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 12), k = R.int(2, 4);
+        if (a === b) return null;
+        return [`Los triángulos ABC y DEF son semejantes (A↔D, B↔E, C↔F). Si AB = ${a}, BC = ${b} y DE = ${k * a}, ¿cuánto mide EF?`, [k * b, b + (k - 1) * a, k * a * b, b].map(String),
+          `La razón de semejanza es ${k * a}/${a} = ${k}. EF = ${k}·${b} = ${k * b}.`, 'Halla cuántas veces más grande es DEF que ABC.'];
+      } }
+    ],
+    m12: [
+      { d: 1, src: NEW, tipo: 'Seno y coseno con una terna pitagórica', gen: R => {
+        const [a, b, c] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]);
+        return [`Si θ es agudo y sen θ = ${a}/${c}, ¿cuánto vale cos θ?`, [fr(b, c), fr(a, b), fr(c, b), fr(b, a)],
+          `sen²θ + cos²θ = 1: cos²θ = 1 − ${a * a}/${c * c} = ${b * b}/${c * c}, así que cos θ = ${b}/${c} (positivo porque θ es agudo).`, `Dibuja un triángulo con cateto opuesto ${a} e hipotenusa ${c}.`];
+      } }
+    ],
+    m10: [
+      { d: 1, src: NEW, tipo: 'Qué porcentaje es', gen: R => {
+        const N = R.pick([20, 25, 50]), x = R.int(2, N - 1), pc = x * 100 / N;
+        return [`En un curso de ${N} estudiantes, ${x} aprobaron. ¿Qué porcentaje aprobó?`, [pc, x, 100 - pc, pc / 10].map(v => num(v) + '%'),
+          `${x}/${N} = ${num(x / N)} = ${num(pc)}%.`, 'Divide la parte entre el total y multiplica por 100.'];
+      } }
+    ],
+    m9: [
+      { d: 2, src: CLA, tipo: 'Punto medio', gen: R => {
+        const x1 = R.int(-9, 9), y1 = R.int(-9, 9), x2 = x1 + 2 * nz(R, -5, 5), y2 = y1 + 2 * nz(R, -5, 5), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        return [`¿Cuál es el punto medio del segmento que une (${z(x1)}, ${z(y1)}) y (${z(x2)}, ${z(y2)})?`, [`(${z(mx)}, ${z(my)})`, `(${z((x2 - x1) / 2)}, ${z((y2 - y1) / 2)})`, `(${z(x1 + x2)}, ${z(y1 + y2)})`, `(${z(my)}, ${z(mx)})`],
+          `Promedias coordenadas: ((${z(x1)} + ${p(x2)})/2, (${z(y1)} + ${p(y2)})/2) = (${z(mx)}, ${z(my)}).`, 'El punto medio es el promedio de las x y el promedio de las y.'];
+      } }
+    ]
+  };
+  Object.keys(add).forEach(id => T(id).preguntas.push(...add[id]));
+
+  // ===================== Armar el curso por etapas =====================
+  const byId = {};
+  [mb0, mb3, mb4, m14, m15, m16, m17, m18, m19].forEach(t => { byId[t.id] = t; });
+  s.topics.forEach(t => { byId[t.id] = t; });
+  // Prerrequisitos de las bases (de lo más básico a lo menos básico).
+  byId.mb1.prereq = ['mb0']; byId.mb2.prereq = ['mb1'];
+  // Qué base conviene repasar antes de cada tema.
+  const bases = { m1: ['mb0', 'mb1'], m2: ['mb1'], m10: ['mb3'], m3: ['mb2'], m4: ['mb2'], m5: ['mb2'], m14: ['mb2'], m6: ['mb2'], m7: ['mb4'], m11: ['mb3'], m19: ['mb4'], m18: ['mb3'], m13: ['mb2'], m15: ['mb1'], m9: ['mb2'], m8: ['mb2'], m12: ['mb2'], m16: ['mb2'], m17: ['mb3'] };
+  Object.keys(bases).forEach(id => { byId[id].bases = bases[id]; });
+  // Etapas: el orden del curso y del diagnóstico. La etapa 1 es nivelación (temas de base).
+  s.etapas = [
+    { id: 'e1', base: true, name: 'Etapa 1 · Aritmética (nivelación)', desc: 'Lo de escuela y colegio que todo lo demás necesita. Solo te la asignamos si el diagnóstico muestra que te hace falta.', topics: ['mb0', 'mb1', 'mb3', 'mb4', 'mb2'] },
+    { id: 'e2', name: 'Etapa 2 · Números y álgebra básica', desc: 'Números reales, potencias, porcentajes, factorización y ecuaciones lineales.', topics: ['m1', 'm2', 'm10', 'm3', 'm4'] },
+    { id: 'e3', name: 'Etapa 3 · Ecuaciones, polinomios y geometría', desc: 'Cuadráticas, polinomios, inecuaciones, geometría plana y del espacio, y estadística.', topics: ['m5', 'm14', 'm6', 'm7', 'm11', 'm19', 'm18'] },
+    { id: 'e4', name: 'Etapa 4 · Funciones, trigonometría y más', desc: 'Funciones, logaritmos, geometría analítica, trigonometría, sucesiones y probabilidad.', topics: ['m13', 'm15', 'm9', 'm8', 'm12', 'm16', 'm17'] }
+  ];
+  s.diagStart = 1; // el diagnóstico empieza en la etapa 2 (dificultad media), como los exámenes de ubicación
+  s.topics = [].concat(...s.etapas.map(e => e.topics)).map(id => byId[id]);
+  s.desc = 'Habilitante en la EPN (vale 40%) y base de la Aptitud Matemática de la PAA en la USFQ. Curso completo en 4 etapas, desde aritmética hasta logaritmos y probabilidad.';
+})();

@@ -1,40 +1,57 @@
-# Colores nuevos con la skill "ui-ux-pro-max" (29-11-2026)
+# Matemática completa: diagnóstico por etapas, tu ruta y pruebas para saltar temas (30-11-2026)
 
 ## Qué subir a tu repositorio
-- `app.js` (reemplaza)
-- `style.css` (reemplaza)
+Súbelos en la página principal con Add file > Upload files (reemplazan a los actuales):
 
-Ya incluyen todo lo anterior: materias bloqueadas, diseño, bienvenida, animaciones y la revisión
-de accesibilidad. `index.html` no cambia.
+- `app.js` (reemplaza): diagnóstico por etapas, tu ruta, pruebas para saltar temas y fórmulas como en la pizarra.
+- `data-mat.js` (reemplaza): 9 temas nuevos y más ejercicios que cambian.
+- `style.css` (reemplaza): estilos de fracciones, raíces, tu ruta y la prueba.
 
-## Qué le pedí a la skill y qué usé
-Busqué en su base de paletas las de apps de estudio, e-learning y universidades.
+**No tienes que tocar `index.html`.** Ya incluye todo lo anterior (bloqueo, diseño, bienvenida, animaciones y colores).
+Tu progreso no se pierde. Te conviene **repetir el diagnóstico de Matemática** para que arme tu ruta nueva.
 
-| Sugerencia de la skill | ¿La usé? | Por qué |
-|---|---|---|
-| Azul de "estudio y concentración" con acento cálido | **Sí, es la base** | Transmite calma y foco, y el acento cálido sirve para logros |
-| Verde azulado con naranja (e-learning) | Como opción 2 | Se ve bien, pero se parece al verde de "correcta" |
-| Azul marino con dorado (universidad) | Como opción 3 | Serio y elegante, algo más apagado |
-| Estilo infantil con morado y letra Comic Neue | No | Rumbo es para bachilleres, no para niños |
+## 1. Curso de Matemática en 4 etapas (de 15 a 24 temas)
+| Etapa | Temas |
+|---|---|
+| 1 · Aritmética (nivelación) | **Nuevos:** naturales, múltiplos y divisores (MCD y MCM) · decimales, porcentajes y regla de tres · perímetros, áreas y unidades. Ya estaban: enteros y fracciones · lenguaje algebraico |
+| 2 · Números y álgebra básica | Reales · potencias y raíces · razones y porcentajes · factorización · ecuaciones lineales |
+| 3 · Ecuaciones, polinomios y geometría | Cuadráticas · **Polinomios, Ruffini y fracciones algebraicas** · inecuaciones · geometría plana · semejanza · **Áreas y volúmenes** · **Estadística** |
+| 4 · Funciones, trigonometría y más | Funciones · **Exponenciales y logaritmos** · rectas y circunferencias · trigonometría · identidades · **Sucesiones** · **Conteo y probabilidad** |
 
-## Qué cambió (paleta "Azul enfoque")
-1. **Fondo.** Pasó de beige a un gris azulado muy claro. Las tarjetas blancas resaltan más.
-2. **Menú y barra del celular.** Azul marino más profundo.
-3. **Botones y enlaces.** Azul vivo en vez de azul petróleo: se distingue mejor qué se puede tocar.
-4. **Insignia de repasos.** Ámbar, para que se note lo pendiente.
-5. **Correcto, incorrecto y aviso.** Verde, rojo y ámbar más limpios, con su fondo suave.
-6. **Color de cada materia.** Más distintos entre sí: Matemática índigo, Física naranja,
-   Química verde azulado, Lenguaje morado y PAA frambuesa.
-7. **Modo oscuro.** Fondo azul noche en vez de gris, con las mismas ideas en tonos claros.
+Los temas siguen los bloques A–L del plan del proyecto y el temario EPN 2026-B. Los temas que la EPN no
+pide (logaritmos, sucesiones, probabilidad, estadística, volúmenes) dicen solo USFQ y **no** entran en el simulacro EPN.
 
-Medí todo el texto de la app en claro y en oscuro (1272 textos en 12 pantallas): todo cumple
-el mínimo de contraste 4.5:1.
+Matemática pasó de 184 a **290 preguntas, y 108 cambian sus números** cada vez (antes 50). Ahora cada tema tiene
+ejercicios que cambian en los 3 niveles de dificultad, así que el diagnóstico, la práctica y las pruebas traen
+ejercicios nuevos: el tema es el mismo, el ejercicio no. La práctica además deja para el final los que ya acertaste.
 
-## Dónde está en el código
-- `style.css`, al inicio: bloques `:root` (tema claro) y `[data-theme="dark"]` (tema oscuro).
-  Cada color es una variable, por ejemplo `--accent` (botones y enlaces) o `--mat` (Matemática).
-  Para probar otro color cambias solo ese valor y se actualiza en toda la app.
-- Antes el menú usaba `--brand`; ahora hay variables con nombre según dónde se usan:
-  `--chrome` (menú y barra), `--hero-a/--hero-b` (tarjeta destacada) e `--intro-a/--intro-b`
-  (bienvenida).
-- `app.js`, `applyTheme`: el color de la barra del navegador en el celular se toma de `--chrome`.
+## 2. Diagnóstico por etapas (basado en exámenes de ubicación reales)
+| De dónde viene | Qué tomé |
+|---|---|
+| ACCUPLACER (College Board) | Empieza en dificultad media; sube si aciertas, baja si fallas; según cómo te va, pasa al nivel siguiente o se queda en aritmética |
+| ALEKS PPL (McGraw Hill) | Botón "No lo sé"; ejercicios que cambian sus números; si fallas un tema, baja a revisar lo que ese tema necesita |
+| Khan Academy | 2 preguntas por tema para ubicarlo |
+
+Cómo funciona: empieza en la etapa 2. Si un tema sale mal, revisa sus bases (y las bases de esas bases, hasta lo
+más básico). Si la etapa sale bien (50% o más), sube a la siguiente. Si sale muy baja, revisa todas las bases.
+Son de 10 a 48 preguntas según tu nivel. Probado: con todo mal son 20 preguntas y tu ruta empieza en la base 1;
+con todo bien son 38 y llega a la etapa 4.
+
+## 3. Tu ruta (el curso se adapta solo)
+En Materias > Matemática verás "Tu ruta": las bases que te faltan van justo antes del tema que las usa, después los
+temas en orden, y los de ruta rápida al final. Lo aprobado sale de la ruta. Hoy te recomienda el siguiente paso.
+
+## 4. Prueba para saltar un tema
+En cada tema: "Hacer la prueba para saltarlo". 8 ejercicios (2 fáciles, 3 medios, 3 difíciles), sin pistas.
+Apruebas con **7 de 8 y al menos 2 difíciles**. Si apruebas, el tema queda dominado (nivel 4 o 5) y lo saltas.
+Si no, ves qué fallaste, los errores van a tu registro y no te sube el nivel. Se puede repetir, con ejercicios distintos.
+Funciona en todos los temas, incluidas las bases.
+
+## 5. Ejercicios como en la pizarra
+En Matemática y PAA: 3/4 se ve como fracción (número arriba, raya, número abajo), √50 con la raya encima,
+y 8^(2/3) con el exponente arriba. También en las lecciones, la corrección y la revisión de exámenes.
+
+## Para que lo entiendas en el código
+- `data-mat.js`, al final (ENTREGA 3): temas nuevos, `add` con ejercicios nuevos y `s.etapas`.
+- `app.js`: "Matemática escrita como en la pizarra" (`mx`), "Tu ruta" (`courseRoute`), "Diagnóstico que se adapta"
+  (`diagExpand` decide si bajar a las bases o subir de etapa) y "Prueba para saltar un tema" (`routes.prueba`).

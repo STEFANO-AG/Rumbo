@@ -412,3 +412,29 @@ html{scroll-padding-top:calc(var(--sticky,0px) + 16px)}
   .istep.leaving,.intro.done{transform:none!important}
   .course:active{transform:none!important}
 }
+
+/* ---------- Entrega 3: matemática como en la pizarra ---------- */
+/* Fracción: numerador arriba, raya, denominador abajo. */
+.fr{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;margin:0 .14em;line-height:1.2;font-size:.94em}
+.fr>.nu{padding:0 .2em .1em;border-bottom:.08em solid currentColor}
+.fr>.de{padding:.1em .2em 0}
+.fr .fr{font-size:.9em}
+/* Raíz: el símbolo y una raya encima de todo lo que está adentro. */
+.rad{white-space:nowrap;display:inline-flex;align-items:flex-start}
+.rad>.rc{border-top:.08em solid currentColor;padding:.06em .12em 0;margin-left:.02em;line-height:1.2}
+sup{font-size:.72em;line-height:0}
+.q .fr,.opt .fr,.lesson .fr,.feedback .fr{font-size:1em}
+.q{line-height:1.9}
+.opt>span:not(.l):not(.res){line-height:1.8}
+/* Tu ruta */
+.topic.next{background:var(--surface2);box-shadow:inset 3px 0 0 var(--accent)}
+.route{margin:16px 0 0;padding-left:20px;color:inherit}
+.route li{margin:4px 0}
+.route a{color:inherit}
+.route .more{list-style:none;margin-left:-20px;opacity:.85}
+.card.hero .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.card.hero .btn.ghost:hover{background:rgba(255,255,255,.12)}
+.skipcard{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.skipcard>div{flex:1;min-width:min(260px,100%)}
+.skipcard h3{margin:0 0 4px}
+.skipcard p{margin:0}

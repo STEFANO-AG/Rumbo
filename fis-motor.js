@@ -67,6 +67,8 @@
   const cache = new Map();
   let warned = false;
   function km(src, display) {
+    // En los simulacros PAA los decimales van con punto (como en su cuadrícula) y las coordenadas con coma.
+    if (L.dot) src = src.replace(/\{,\}/g, '.').replace(/;\\ /g, ',\\ ');
     const k = (display ? 'D' : 'I') + src;
     if (cache.has(k)) return cache.get(k);
     let h;
@@ -88,6 +90,7 @@
   L.tex = (s, html) => String(s == null ? '' : s).split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/).map(part => {
     if (/^\$\$[\s\S]+\$\$$/.test(part)) return `<span class="tex-d">${km(part.slice(2, -2), true)}</span>`;
     if (/^\$[^$]+\$$/.test(part)) return km(part.slice(1, -1), false);
+    if (L.dot) part = part.replace(/(\d),(\d)/g, '$1.$2');
     return html ? part : esc(part);
   }).join('');
 
@@ -107,6 +110,7 @@
   L.amp = amp;
   L.sol = s => {
     if (!s) return '';
+    if (typeof s === 'object' && (s.piden != null || s.estrategia != null) && window.RMAT) return window.RMAT.sol(s);
     if (typeof s === 'string') return L.tex(s);
     let h = '<div class="sol">';
     if (s.datos && s.datos.length) h += `<div class="sol-row"><b>Datos:</b><span class="sol-datos">${s.datos.map(d => `<span>${km(d)}</span>`).join('')}</span></div>`;
@@ -466,8 +470,11 @@
     let r;
     try { r = K[spec.kind](spec); } catch (e) { console.error('Figura', spec, e); return ''; }
     const leg = ['F', 'V', 'A', 'C'].filter(k => uses.has(k));
-    const note = spec.escala === false || r.noScale ? 'Figura no está a escala' : '';
-    return `<figure class="fig"><svg viewBox="0 0 ${r.w} ${r.h}" role="img" aria-label="${esc(spec.alt || r.alt)}" focusable="false">${r.svg}</svg>${leg.length || note ? `<figcaption>${leg.map(k => `<span class="lg lg-${k}">${LEG[k]}</span>`).join('')}${note ? `<span class="lg-note">${note}</span>` : ''}</figcaption>` : ''}</figure>`;
+    const note = spec.nota || (spec.escala === false || r.noScale ? 'Figura no está a escala' : '');
+    return `<figure class="fig"><svg viewBox="${r.vb ? r.vb.join(' ') : '0 0 ' + r.w + ' ' + r.h}" role="img" aria-label="${esc(spec.alt || r.alt)}" focusable="false">${r.svg}</svg>${leg.length || note ? `<figcaption>${leg.map(k => `<span class="lg lg-${k}">${LEG[k]}</span>`).join('')}${note ? `<span class="lg-note">${note}</span>` : ''}</figcaption>` : ''}</figure>`;
   };
   L.FIGS = Object.keys(K);
+  // Para otras materias (Matemática): registro de figuras y piezas de dibujo compartidas.
+  L.K = K;
+  L.prim = { f1, txt, rtxt, lab, arc, dim, hatch, esc, arrow, uses: () => uses };
 })();

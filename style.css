@@ -567,3 +567,114 @@ details.small>summary{color:var(--accent);font-weight:600;margin-top:8px}
 details.card[open]>summary{margin-bottom:10px}
 /* En el celular, los desarrollos largos se achican un poco antes de necesitar desplazamiento */
 @media (max-width:480px){.sol .tex-d .katex-display{font-size:.9em}.sol-res .katex-display{font-size:1em}}
+
+/* ---------- Matemática: figuras, editor "como en papel", cuadrícula PAA y mapa del diagnóstico ---------- */
+:root{--mg-fill:rgba(37,99,235,.15);--mg-fill2:rgba(234,88,12,.2);--mg-fill3:#eef2f7;--mg-curve:#1d5fd1;--mg-orig:#94a3b8;--mg-bar:#5b8def;--mg-bar2:#f4a83a;--mg-red:#c2410c;
+  --mg-pie0:#5b8def;--mg-pie1:#f4a83a;--mg-pie2:#34b37b;--mg-pie3:#e46a6a;--mg-pie4:#9b6ad6;--mg-pie5:#4cc3d9}
+[data-theme="dark"]{--mg-fill:rgba(127,176,255,.22);--mg-fill2:rgba(251,146,60,.26);--mg-fill3:#1a2740;--mg-curve:#7fb0ff;--mg-orig:#64748b;--mg-bar:#6f9cf2;--mg-bar2:#f6b552;--mg-red:#fb923c;
+  --mg-pie0:#6f9cf2;--mg-pie1:#f6b552;--mg-pie2:#4cc98f;--mg-pie3:#ee8080;--mg-pie4:#ad86e0;--mg-pie5:#62d0e3}
+/* Trazos (primero las líneas, después los rellenos: así "mg-fill mg-line" queda relleno y con borde) */
+.mg-line{stroke:var(--fink);stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.mg-thick{stroke-width:2.8}
+.mg-thin{stroke:var(--fink);stroke-width:1;fill:none}
+.mg-dash{stroke-dasharray:5 4}
+.mg-tick{stroke:var(--fink);stroke-width:1.5;fill:none}
+.mg-arc{stroke:var(--fsoft);stroke-width:1.4;fill:none}
+.mg-axis{stroke:var(--fink);stroke-width:1.3}
+.mg-curve{stroke:var(--mg-curve);stroke-width:2.4;fill:none;stroke-linejoin:round}
+.mg-orig{stroke:var(--mg-orig);stroke-width:1.8;stroke-dasharray:5 4;fill:none}
+.mg-none{fill:none;stroke:var(--fink);stroke-width:1.8}
+.mg-pt{fill:var(--fink)}
+.mg-dot{fill:var(--mg-curve);stroke:var(--mg-curve)}
+.mg-open{fill:var(--fboard);stroke:var(--mg-curve);stroke-width:1.8}
+.mg-head{fill:var(--fink);stroke:var(--fink);stroke-width:1}
+.mg-sol{stroke:var(--mg-curve);stroke-width:4}
+.mg-solh{fill:var(--mg-curve)}
+.mg-fill{fill:var(--mg-fill)}
+.mg-fill2{fill:var(--mg-fill2)}
+.mg-fill3{fill:var(--mg-fill3)}
+.mg-white{fill:var(--fboard)}
+.mg-bg{fill:var(--fboard);stroke:var(--fink);stroke-width:1.6}
+.mg-bar{fill:var(--mg-bar);stroke:var(--fink);stroke-width:1}
+.mg-bar.mg-bar2{fill:var(--mg-bar2)}
+.mg-pie{stroke:var(--fboard);stroke-width:1.5}
+.mg-pie0{fill:var(--mg-pie0)}.mg-pie1{fill:var(--mg-pie1)}.mg-pie2{fill:var(--mg-pie2)}.mg-pie3{fill:var(--mg-pie3)}.mg-pie4{fill:var(--mg-pie4)}.mg-pie5{fill:var(--mg-pie5)}
+.fl.mg-pielab{fill:#0b1220;font-weight:700}
+.fl.mg-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px}
+.fl.mg-q{fill:var(--mg-curve);font-weight:700}
+.fl.mg-soft{fill:var(--fsoft)}
+.fl.mg-r{fill:var(--mg-red);font-weight:700}
+.fl.mg-red,.mg-arc.mg-red{fill:var(--mg-red)}
+.mg-line.mg-red{stroke:var(--mg-red)}
+.mg-arc.mg-red{stroke:var(--mg-red);fill:none}
+/* Las tablas (array de KaTeX) y las fórmulas largas se desplazan en el celular en vez de salirse */
+.q .katex-display,.msol .katex-display,.opt .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;padding:2px 0}
+.msol .sol-p b{color:var(--text)}
+.msol .sol-res{margin:6px 0}
+/* Demostración en dos columnas */
+.tw table.demo{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+table.demo th,table.demo td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+table.demo th{background:var(--surface2);font-size:.85rem}
+/* ---------- Editor de respuestas ---------- */
+.mopen{margin:8px 0 4px}
+.mhelp{margin:0 0 8px}
+.meditor{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--fboard)}
+.meditor .mrow{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mlhs{white-space:nowrap;font-size:1.05rem}
+.mnum{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mbox{font:inherit;font-size:max(16px,1.05rem);text-align:center;padding:6px;min-height:40px;border:1px solid var(--input);border-radius:var(--r-sm);background:var(--surface);color:var(--text);min-width:2.6em;max-width:100%;font-variant-numeric:tabular-nums}
+.mbox:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.mbox::placeholder{color:var(--muted);font-size:.78rem}
+.mfrac{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.mbar{display:block;align-self:stretch;min-width:3em;height:2px;background:var(--text);border-radius:1px}
+.mrad{display:inline-flex;align-items:center;gap:2px}
+.msq{font-size:1.6rem;line-height:1;margin-left:2px;font-family:"KaTeX_Main","Times New Roman",serif}
+.mrads{border-top:2px solid var(--text);padding:3px 2px 0}
+.mpi{font-size:1.25rem;font-style:italic;margin-left:3px;font-family:"KaTeX_Math","Times New Roman",serif}
+.mtools{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;flex-shrink:0}
+.mtools button{border:0;border-left:1px solid var(--line);background:var(--surface);color:var(--text);padding:4px 10px;min-width:42px;min-height:40px;font-size:.9rem;cursor:pointer}
+.mtools button:first-child{border-left:0}
+.mtools button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.munit{font-size:1.1rem}
+.mint{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mbr{font-size:1.6rem;line-height:1;padding:2px 8px;min-width:40px;min-height:44px;border:1px solid var(--line-strong);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font-family:"KaTeX_Main","Times New Roman",serif;cursor:pointer}
+.mbr:hover{border-color:var(--accent)}
+.minfb[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.minf{font-size:1.05rem}
+.mcomma,.mcup{font-size:1.25rem}
+.mchk{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer}
+.mchk input{width:18px;height:18px}
+.meditor input:disabled,.meditor button:disabled{opacity:.7;cursor:default}
+@media (max-width:520px){.meditor{padding:10px;gap:10px}.mnum{gap:8px}.mtools button{min-width:38px;padding:4px 8px}}
+/* ---------- Cuadrícula de la PAA (4 columnas) ---------- */
+.gridin{margin:8px 0}
+.gcols{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+.gcol{display:flex;flex-direction:column;gap:4px;align-items:stretch;width:50px;flex-shrink:0}
+.gtop{height:42px;border:2px solid var(--text);border-radius:var(--r-sm);display:grid;place-items:center;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface)}
+.gb{height:30px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-size:.85rem;padding:0;cursor:pointer;font-variant-numeric:tabular-nums}
+.gb:hover{border-color:var(--accent)}
+.gb.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+@media (max-width:420px){.gcol{width:46px}.gb{height:29px}}
+/* ---------- Etiquetas EPN / PAA y objetivo ---------- */
+.etq{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-pill);font-size:.72rem;font-weight:600;background:var(--mat-soft);color:var(--mat);vertical-align:middle;white-space:nowrap}
+.etq.off{background:var(--surface2);color:var(--muted)}
+.goalcard{margin-bottom:16px}
+.goalcard .row{align-items:center}
+/* ---------- Informe del diagnóstico: mapa de prerrequisitos y errores ---------- */
+.mlevel{margin:14px 0 0}
+.mlh{margin-bottom:6px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:.82rem;line-height:1.3;text-decoration:none;border:1.5px solid var(--line-strong);color:var(--text);background:var(--surface);max-width:100%}
+.mchip:hover{text-decoration:none;border-color:var(--accent)}
+.mchip .cd{font-weight:700;font-variant-numeric:tabular-nums}
+.mchip small{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:2px}
+.mchip.s-dom{background:var(--okbg);border-color:var(--ok)}
+.mchip.s-dom.prob{border-style:dashed}
+.mchip.s-listo{background:var(--accent-soft);border-color:var(--accent)}
+.mchip.s-bloq{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+.mchip.key{pointer-events:none;padding:2px 8px;font-size:.75rem}
+.ebars{display:grid;gap:8px}
+.ebar{display:grid;grid-template-columns:130px 1fr 32px;align-items:center;gap:10px;font-size:.9rem}
+.ebar .bar{height:10px;margin:0}
+.ebar .bar i{background:var(--bad)}
+@media (max-width:520px){.ebar{grid-template-columns:100px 1fr 28px}.mchip{font-size:.78rem}}

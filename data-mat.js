@@ -1,1379 +1,4422 @@
-// Banco de Matemática. Formato de pregunta:
-// [dificultad 1-3, enunciado, [correcta, distractor1, distractor2, distractor3], solución, pista]
-// La opción correcta se escribe primero; la app baraja las opciones al mostrarlas.
-window.RUMBO_SUBJECTS = window.RUMBO_SUBJECTS || [];
-window.RUMBO_SUBJECTS.push({
-  id: 'mat', name: 'Matemática', short: 'MAT', color: 'mat', weight: 0.4,
-  tags: ['EPN', 'USFQ'],
-  desc: 'Habilitante en la EPN (vale 40%) y base de la Aptitud Matemática de la PAA en la USFQ.',
-  topics: [
-    {
-      id: 'm1', title: 'Números reales y operaciones', tags: ['EPN', 'USFQ'], prereq: [], minutes: 40,
-      objetivo: ['Operar enteros y fracciones respetando signos y jerarquía', 'Calcular valor absoluto', 'Convertir decimales a fracciones'],
-      teoria: `<p><b>Jerarquía de operaciones:</b> primero paréntesis, luego potencias y raíces, después multiplicación y división (de izquierda a derecha) y al final suma y resta.</p>
-<p><b>Ley de signos:</b> (+)(+) = +, (−)(−) = +, (+)(−) = −. En sumas, signos iguales se suman y signos distintos se restan y se conserva el signo del mayor.</p>
-<p><b>Fracciones:</b> para sumar, iguala denominadores: a/b + c/d = (ad + bc)/bd. Para dividir, multiplica por el inverso: (a/b) ÷ (c/d) = (a/b)·(d/c).</p>
-<p><b>Valor absoluto:</b> |x| es la distancia de x al cero, nunca es negativa: |−5| = 5.</p>`,
-      ejemplo: `<p>Calcular 10 − 3·(4 − 6)²</p><ol><li>Paréntesis: 4 − 6 = −2</li><li>Potencia: (−2)² = 4</li><li>Multiplicación: 3·4 = 12</li><li>Resta: 10 − 12 = <b>−2</b></li></ol>`,
-      errores: ['Sumar antes de multiplicar.', 'Escribir (−2)² = −4. El cuadrado de un negativo es positivo.', 'Sumar numeradores y denominadores: 1/2 + 1/3 ≠ 2/5.'],
-      preguntas: [
-        [1, 'Calcula: −3 + 5·(−2)', ['−13', '−4', '4', '13'], '5·(−2) = −10, luego −3 − 10 = −13.', 'Primero la multiplicación.'],
-        [1, 'Calcula: 2/3 + 1/4', ['11/12', '3/7', '3/12', '2/12'], 'Denominador común 12: 8/12 + 3/12 = 11/12.', 'Busca el mínimo común múltiplo de 3 y 4.'],
-        [2, 'Calcula: (3/4) ÷ (9/8)', ['2/3', '27/32', '3/2', '1/3'], '(3/4)·(8/9) = 24/36 = 2/3.', 'Dividir es multiplicar por el inverso.'],
-        [2, 'Calcula: 12 − 2·(3 − 5)² ÷ 4', ['10', '25', '8', '1'], '(3−5)² = 4; 2·4 = 8; 8 ÷ 4 = 2; 12 − 2 = 10.', 'Paréntesis, potencia, luego multiplicación y división de izquierda a derecha.'],
-        [1, 'Calcula: |−7| − |3 − 10|', ['0', '14', '−14', '10'], '|−7| = 7 y |3−10| = |−7| = 7. 7 − 7 = 0.', 'Resuelve lo de adentro de cada valor absoluto primero.'],
-        [2, 'Expresa 0,25 + 1/5 como fracción', ['9/20', '2/9', '1/9', '3/10'], '0,25 = 1/4. 1/4 + 1/5 = 5/20 + 4/20 = 9/20.', 'Convierte 0,25 a fracción.'],
-        [3, 'Calcula: [−2 − (−5)]·(−1/3) + 4', ['3', '5', '−3', '11/3'], '−2 + 5 = 3; 3·(−1/3) = −1; −1 + 4 = 3.', 'Restar un negativo es sumar.']
-      ]
-    },
-    {
-      id: 'm2', title: 'Potencias, raíces y notación científica', tags: ['EPN', 'USFQ'], prereq: ['m1'], minutes: 45,
-      objetivo: ['Aplicar las leyes de exponentes', 'Interpretar exponentes negativos y fraccionarios', 'Simplificar radicales'],
-      teoria: `<p><b>Leyes de exponentes:</b></p><ul>
-<li>a<sup>m</sup>·a<sup>n</sup> = a<sup>m+n</sup></li><li>a<sup>m</sup> / a<sup>n</sup> = a<sup>m−n</sup></li>
-<li>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup></li><li>a<sup>0</sup> = 1 (a ≠ 0)</li>
-<li>a<sup>−n</sup> = 1/a<sup>n</sup></li><li>a<sup>m/n</sup> = (ⁿ√a)<sup>m</sup></li></ul>
-<p><b>Radicales:</b> √(a·b) = √a·√b. Para simplificar, busca factores que sean cuadrados perfectos: √50 = √(25·2) = 5√2.</p>
-<p><b>Notación científica:</b> a × 10<sup>n</sup> con 1 ≤ a &lt; 10. Al multiplicar, se multiplican las mantisas y se suman los exponentes.</p>`,
-      ejemplo: `<p>Simplificar (x<sup>2</sup>)<sup>3</sup>·x<sup>−4</sup></p><ol><li>(x<sup>2</sup>)<sup>3</sup> = x<sup>6</sup></li><li>x<sup>6</sup>·x<sup>−4</sup> = x<sup>6−4</sup> = <b>x<sup>2</sup></b></li></ol>`,
-      errores: ['Multiplicar exponentes cuando las bases se multiplican (2³·2⁴ no es 2¹²).', 'Pensar que un exponente negativo hace el número negativo.', 'Escribir √(a + b) = √a + √b.'],
-      preguntas: [
-        [1, 'Simplifica: 2³ · 2⁴', ['2⁷', '2¹²', '4⁷', '4¹²'], 'Misma base: se suman exponentes, 3 + 4 = 7.', 'Producto de potencias de igual base.'],
-        [1, 'Simplifica: (x³)² / x⁴', ['x²', 'x', 'x⁵', 'x¹⁰'], '(x³)² = x⁶; x⁶ / x⁴ = x².', 'Potencia de potencia: multiplica exponentes.'],
-        [1, '¿Cuánto vale 5⁻²?', ['1/25', '−25', '−10', '1/10'], '5⁻² = 1/5² = 1/25.', 'Exponente negativo significa inverso.'],
-        [2, 'Simplifica: √50', ['5√2', '25√2', '2√5', '10√5'], '50 = 25·2, √25 = 5, así que √50 = 5√2.', 'Busca un cuadrado perfecto que divida a 50.'],
-        [2, '¿Cuánto vale 8^(2/3)?', ['4', '16/3', '12', '2'], '∛8 = 2 y 2² = 4.', 'Primero la raíz cúbica, luego el cuadrado.'],
-        [2, 'Calcula: (3 × 10⁴)·(2 × 10⁻⁶)', ['6 × 10⁻²', '6 × 10⁻²⁴', '5 × 10⁻²', '6 × 10²'], '3·2 = 6 y 10⁴·10⁻⁶ = 10⁻².', 'Multiplica mantisas y suma exponentes.'],
-        [3, 'Simplifica: (2a²b)³ / (4a⁴b²)', ['2a²b', '2a⁶b³', 'a²b/2', '8a²b'], '(2a²b)³ = 8a⁶b³. Dividido entre 4a⁴b²: 2a²b.', 'Eleva cada factor al cubo, incluido el 2.']
-      ]
-    },
-    {
-      id: 'm3', title: 'Expresiones algebraicas y factorización', tags: ['EPN', 'USFQ'], prereq: ['m1', 'm2'], minutes: 50,
-      objetivo: ['Reducir términos semejantes', 'Usar productos notables', 'Factorizar diferencias de cuadrados y trinomios'],
-      teoria: `<p><b>Productos notables:</b></p><ul>
-<li>(a + b)² = a² + 2ab + b²</li><li>(a − b)² = a² − 2ab + b²</li><li>(a + b)(a − b) = a² − b²</li></ul>
-<p><b>Factorizar</b> es el proceso inverso: escribir una expresión como producto.</p><ul>
-<li>Factor común: 6x² + 9x = 3x(2x + 3)</li><li>Diferencia de cuadrados: x² − 9 = (x − 3)(x + 3)</li>
-<li>Trinomio x² + bx + c: busca dos números que multiplicados den c y sumados den b.</li></ul>`,
-      ejemplo: `<p>Factorizar x² − 5x + 6</p><ol><li>Buscamos dos números con producto 6 y suma −5.</li><li>Son −2 y −3.</li><li>Resultado: <b>(x − 2)(x − 3)</b>. Comprobación: x² − 3x − 2x + 6 ✓</li></ol>`,
-      errores: ['Escribir (x + 3)² = x² + 9 (falta el término 2·3·x).', 'Olvidar distribuir el signo menos: −2(x − 4) = −2x + 8.', 'Simplificar términos que se suman: (x + 2)/2 no es x.'],
-      preguntas: [
-        [1, 'Desarrolla: (x + 3)²', ['x² + 6x + 9', 'x² + 9', 'x² + 3x + 9', 'x² + 6x + 6'], '(x+3)² = x² + 2·3·x + 9.', 'Cuadrado de un binomio: a² + 2ab + b².'],
-        [1, 'Factoriza: x² − 9', ['(x − 3)(x + 3)', '(x − 3)²', '(x + 9)(x − 1)', 'x(x − 9)'], 'Diferencia de cuadrados: x² − 3².', '9 es 3².'],
-        [2, 'Factoriza: x² − 5x + 6', ['(x − 2)(x − 3)', '(x + 2)(x + 3)', '(x − 1)(x − 6)', '(x + 1)(x − 6)'], '−2 · −3 = 6 y −2 + −3 = −5.', 'Dos números: producto 6, suma −5.'],
-        [2, 'Reduce: 3(2x − 1) − 2(x − 4)', ['4x + 5', '4x − 11', '4x − 5', '8x + 5'], '6x − 3 − 2x + 8 = 4x + 5.', 'Cuidado: −2 por −4 da +8.'],
-        [1, 'Desarrolla: (2a − b)(2a + b)', ['4a² − b²', '4a² + b²', '2a² − b²', '4a² − 4ab + b²'], 'Suma por diferencia: (2a)² − b².', 'Producto notable (a+b)(a−b).'],
-        [2, 'Simplifica (x ≠ 2): (x² − 4)/(x − 2)', ['x + 2', 'x − 2', 'x', '2'], 'x² − 4 = (x − 2)(x + 2); se cancela (x − 2).', 'Factoriza el numerador.'],
-        [3, 'Factoriza completamente: 2x³ − 18x', ['2x(x − 3)(x + 3)', '2x(x² − 9)', '2(x³ − 9x)', 'x(2x − 9)(x + 2)'], 'Factor común 2x: 2x(x² − 9) = 2x(x − 3)(x + 3).', 'Saca factor común y revisa si queda una diferencia de cuadrados.']
-      ]
-    },
-    {
-      id: 'm4', title: 'Ecuaciones lineales y sistemas', tags: ['EPN', 'USFQ'], prereq: ['m3'], minutes: 50,
-      objetivo: ['Resolver ecuaciones de primer grado', 'Resolver sistemas 2×2', 'Plantear ecuaciones desde un problema'],
-      teoria: `<p>Una <b>ecuación lineal</b> se resuelve aislando la variable: lo que suma pasa restando, lo que multiplica pasa dividiendo (haciendo lo mismo en ambos lados).</p>
-<p><b>Sistemas 2×2:</b></p><ul><li><b>Sustitución:</b> despeja una variable y reemplázala en la otra ecuación.</li>
-<li><b>Reducción:</b> suma o resta las ecuaciones para eliminar una variable.</li></ul>
-<p>Siempre <b>comprueba</b> sustituyendo la solución en las ecuaciones originales.</p>`,
-      ejemplo: `<p>Resolver x + y = 10 y x − y = 4</p><ol><li>Sumando: 2x = 14, x = 7</li><li>Reemplazando: 7 + y = 10, y = 3</li><li>Comprobación: 7 − 3 = 4 ✓. Solución <b>(7, 3)</b></li></ol>`,
-      errores: ['Cambiar de lado un término sin cambiarle el signo.', 'Con fracciones, no multiplicar todos los términos por el denominador común.', 'No comprobar la solución.'],
-      preguntas: [
-        [1, 'Resuelve: 3x − 7 = 11', ['x = 6', 'x = 4/3', 'x = 18', 'x = 3'], '3x = 18, x = 6.', 'Suma 7 a ambos lados.'],
-        [2, 'Resuelve: 2(x + 1) = 5x − 7', ['x = 3', 'x = −3', 'x = 5/3', 'x = 9/7'], '2x + 2 = 5x − 7 → 9 = 3x → x = 3.', 'Distribuye primero.'],
-        [2, 'Resuelve: x/3 + x/2 = 10', ['x = 12', 'x = 2', 'x = 60', 'x = 6'], 'Multiplica por 6: 2x + 3x = 60, x = 12.', 'Multiplica toda la ecuación por 6.'],
-        [1, 'Resuelve el sistema: x + y = 10; x − y = 4', ['(7, 3)', '(3, 7)', '(6, 4)', '(5, 5)'], 'Sumando: 2x = 14.', 'Suma las dos ecuaciones.'],
-        [2, 'Resuelve el sistema: 2x + 3y = 12; x − y = 1', ['(3, 2)', '(2, 3)', '(4, 3)', '(0, 4)'], 'x = 1 + y; 2 + 2y + 3y = 12 → y = 2, x = 3.', 'Despeja x de la segunda.'],
-        [1, 'Un número más su doble es 36. ¿Cuál es el número?', ['12', '18', '9', '24'], 'n + 2n = 36 → 3n = 36 → n = 12.', 'Plantea n + 2n.'],
-        [3, 'En un corral hay gallinas y conejos: 20 cabezas y 56 patas. ¿Cuántos conejos hay?', ['8', '12', '10', '6'], 'g + c = 20 y 2g + 4c = 56. Restando 2 veces la primera: 2c = 16, c = 8.', 'Una ecuación para cabezas y otra para patas.']
-      ]
-    },
-    {
-      id: 'm5', title: 'Ecuaciones de segundo grado', tags: ['EPN', 'USFQ'], prereq: ['m3', 'm4'], minutes: 50,
-      objetivo: ['Resolver cuadráticas por factorización y fórmula general', 'Usar el discriminante', 'Relacionar raíces y coeficientes'],
-      teoria: `<p>Forma general: ax² + bx + c = 0, con a ≠ 0.</p>
-<p><b>Fórmula general:</b> x = (−b ± √(b² − 4ac)) / 2a</p>
-<p><b>Discriminante</b> Δ = b² − 4ac: si Δ &gt; 0 hay dos soluciones reales distintas; si Δ = 0, una solución doble; si Δ &lt; 0, no hay soluciones reales.</p>
-<p><b>Suma y producto de raíces:</b> x₁ + x₂ = −b/a y x₁·x₂ = c/a.</p>`,
-      ejemplo: `<p>Resolver x² + 2x − 15 = 0</p><ol><li>Factorizar: números con producto −15 y suma 2: 5 y −3.</li><li>(x + 5)(x − 3) = 0</li><li>Soluciones: <b>x = −5 o x = 3</b></li></ol>`,
-      errores: ['Al resolver x² = 49, olvidar la raíz negativa.', 'Dividir entre x (se pierde la solución x = 0).', 'Equivocarse con el signo de −b en la fórmula.'],
-      preguntas: [
-        [1, 'Resuelve: x² − 5x + 6 = 0', ['x = 2 o x = 3', 'x = −2 o x = −3', 'x = 1 o x = 6', 'x = −1 o x = 6'], '(x − 2)(x − 3) = 0.', 'Factoriza el trinomio.'],
-        [1, 'Resuelve: x² = 49', ['x = 7 o x = −7', 'x = 7', 'x = 24,5', 'x = −7'], 'Hay dos números cuyo cuadrado es 49.', 'No olvides la raíz negativa.'],
-        [2, 'Resuelve: 2x² − 8x = 0', ['x = 0 o x = 4', 'x = 4', 'x = 0 o x = −4', 'x = 2 o x = −2'], '2x(x − 4) = 0.', 'Saca factor común, no dividas entre x.'],
-        [2, 'Resuelve: x² + 2x − 15 = 0', ['x = −5 o x = 3', 'x = 5 o x = −3', 'x = −5 o x = −3', 'x = 15 o x = −1'], '(x + 5)(x − 3) = 0.', 'Producto −15, suma 2.'],
-        [2, '¿Cuántas soluciones reales tiene x² + 4x + 5 = 0?', ['Ninguna', 'Dos distintas', 'Una doble', 'Infinitas'], 'Δ = 16 − 20 = −4 < 0.', 'Calcula el discriminante.'],
-        [3, '¿Cuánto vale la suma de las raíces de 2x² − 6x + 1 = 0?', ['3', '−3', '1/2', '6'], 'x₁ + x₂ = −b/a = 6/2 = 3.', 'Usa −b/a.'],
-        [3, 'El área de un rectángulo es 24 m² y su largo mide 2 m más que su ancho. ¿Cuánto mide el ancho?', ['4 m', '6 m', '3 m', '2 m'], 'x(x + 2) = 24 → x² + 2x − 24 = 0 → (x + 6)(x − 4) = 0. El ancho es 4 m (la medida negativa no sirve).', 'Plantea ancho·(ancho + 2) = 24.']
-      ]
-    },
-    {
-      id: 'm6', title: 'Inecuaciones y valor absoluto', tags: ['EPN'], prereq: ['m4', 'm5'], minutes: 45,
-      objetivo: ['Resolver inecuaciones lineales', 'Resolver ecuaciones e inecuaciones con valor absoluto', 'Expresar soluciones como intervalos'],
-      teoria: `<p>Las inecuaciones se resuelven como ecuaciones, con una regla extra: <b>al multiplicar o dividir por un número negativo, el sentido de la desigualdad se invierte</b>.</p>
-<p><b>Valor absoluto</b> (con k &gt; 0):</p><ul><li>|x| = k ⇔ x = k o x = −k</li><li>|x| &lt; k ⇔ −k &lt; x &lt; k</li><li>|x| &gt; k ⇔ x &lt; −k o x &gt; k</li></ul>
-<p><b>Cuadráticas:</b> encuentra las raíces y analiza el signo en cada intervalo.</p>`,
-      ejemplo: `<p>Resolver |2x + 1| ≥ 3</p><ol><li>2x + 1 ≥ 3 → x ≥ 1</li><li>2x + 1 ≤ −3 → x ≤ −2</li><li>Solución: <b>x ≤ −2 o x ≥ 1</b></li></ol>`,
-      errores: ['No invertir la desigualdad al dividir entre un negativo.', 'Resolver |x − 2| = 5 con una sola solución.', 'Confundir "y" con "o" en las soluciones de valor absoluto.'],
-      preguntas: [
-        [1, 'Resuelve: 2x − 3 > 5', ['x > 4', 'x > 1', 'x < 4', 'x > 8'], '2x > 8 → x > 4.', 'Suma 3 y divide entre 2.'],
-        [2, 'Resuelve: −3x ≤ 12', ['x ≥ −4', 'x ≤ −4', 'x ≥ 4', 'x ≤ 4'], 'Al dividir entre −3 se invierte: x ≥ −4.', 'Dividir entre negativo invierte el signo.'],
-        [1, 'Resuelve: |x − 2| = 5', ['x = 7 o x = −3', 'x = 7', 'x = 3 o x = −7', 'x = −3'], 'x − 2 = 5 o x − 2 = −5.', 'Hay dos casos.'],
-        [2, 'Resuelve: |x| < 3', ['−3 < x < 3', 'x < 3', 'x < −3 o x > 3', 'x > −3'], 'La distancia al cero es menor que 3.', 'Piensa en distancia al cero.'],
-        [3, 'Resuelve: |2x + 1| ≥ 3', ['x ≤ −2 o x ≥ 1', '−2 ≤ x ≤ 1', 'x ≥ 1', 'x ≤ −1 o x ≥ 2'], '2x + 1 ≥ 3 o 2x + 1 ≤ −3.', 'Mayor que: dos regiones separadas.'],
-        [3, 'Resuelve: x² − 4 < 0', ['−2 < x < 2', 'x < 2', 'x < −2 o x > 2', 'x < 4'], 'Raíces ±2; la parábola es negativa entre ellas.', 'Encuentra las raíces y prueba un punto en cada intervalo.']
-      ]
-    },
-    {
-      id: 'm7', title: 'Geometría plana', tags: ['EPN', 'USFQ'], prereq: ['m1'], minutes: 55,
-      objetivo: ['Usar relaciones entre ángulos y paralelas', 'Aplicar Pitágoras y semejanza', 'Calcular áreas y perímetros'],
-      teoria: `<ul><li>Ángulos <b>complementarios</b> suman 90°; <b>suplementarios</b> suman 180°.</li>
-<li>La suma de ángulos interiores de un triángulo es 180°.</li>
-<li>Paralelas cortadas por una transversal: alternos internos y correspondientes son iguales; conjugados (del mismo lado) suman 180°.</li>
-<li><b>Pitágoras:</b> en un triángulo rectángulo, c² = a² + b².</li>
-<li><b>Semejanza:</b> triángulos semejantes tienen lados proporcionales.</li>
-<li>Áreas: rectángulo b·h, triángulo b·h/2, círculo πr²; perímetro de la circunferencia 2πr.</li></ul>`,
-      ejemplo: `<p>Un triángulo tiene catetos 6 y 8. Hipotenusa: c² = 36 + 64 = 100, <b>c = 10</b>. Área = 6·8/2 = <b>24</b>.</p>`,
-      errores: ['Confundir complementarios con suplementarios.', 'Usar el diámetro en vez del radio en πr².', 'Emparejar lados que no se corresponden en triángulos semejantes.'],
-      preguntas: [
-        [1, '¿Cuál es el suplemento de un ángulo de 65°?', ['115°', '25°', '295°', '35°'], '180° − 65° = 115°.', 'Suplementarios suman 180°.'],
-        [1, 'Dos ángulos de un triángulo miden 50° y 60°. ¿Cuánto mide el tercero?', ['70°', '80°', '90°', '250°'], '180 − 110 = 70.', 'Los ángulos suman 180°.'],
-        [1, 'Los catetos de un triángulo rectángulo miden 6 y 8. ¿Cuánto mide la hipotenusa?', ['10', '14', '48', '7'], '√(36 + 64) = 10.', 'Pitágoras.'],
-        [2, 'Dos triángulos son semejantes. Un lado de 4 cm corresponde a uno de 10 cm. ¿Qué lado corresponde a uno de 6 cm?', ['15 cm', '12 cm', '24 cm', '2,4 cm'], 'Razón 10/4 = 2,5; 6·2,5 = 15.', 'Encuentra la razón de semejanza.'],
-        [1, '¿Cuál es el área de un círculo de radio 3?', ['9π', '6π', '3π', '36π'], 'πr² = 9π.', 'Área = πr².'],
-        [2, 'Dos paralelas son cortadas por una transversal. Un ángulo conjugado interno mide 72°. ¿Cuánto mide el otro?', ['108°', '72°', '18°', '288°'], 'Los conjugados internos suman 180°.', 'Están del mismo lado de la transversal.'],
-        [3, 'Un cuadrado tiene diagonal 6√2 cm. ¿Cuál es su área?', ['36 cm²', '72 cm²', '18 cm²', '12√2 cm²'], 'd = l√2 → l = 6; área = 36.', 'La diagonal de un cuadrado es lado·√2.']
-      ]
-    },
-    {
-      id: 'm8', title: 'Trigonometría', tags: ['EPN', 'USFQ'], prereq: ['m7', 'm2'], minutes: 60,
-      objetivo: ['Usar seno, coseno y tangente en triángulos rectángulos', 'Aplicar identidades básicas', 'Usar las leyes de senos y cosenos'],
-      teoria: `<p>En un triángulo rectángulo: <b>sen θ = opuesto/hipotenusa</b>, <b>cos θ = adyacente/hipotenusa</b>, <b>tan θ = opuesto/adyacente</b>.</p>
-<p>Valores clave: sen 30° = 1/2, cos 60° = 1/2, sen 45° = cos 45° = √2/2, tan 45° = 1, sen 60° = cos 30° = √3/2.</p>
-<p><b>Identidad fundamental:</b> sen²θ + cos²θ = 1. Además tan θ = sen θ / cos θ.</p>
-<p><b>Radianes:</b> 180° = π rad.</p>
-<p><b>Ley de senos:</b> a/sen A = b/sen B = c/sen C. <b>Ley de cosenos:</b> c² = a² + b² − 2ab·cos C.</p>`,
-      ejemplo: `<p>Triángulo con a = 3, b = 5 y C = 60°. Hallar c.</p><ol><li>c² = 9 + 25 − 2·3·5·cos 60°</li><li>c² = 34 − 30·(1/2) = 19</li><li><b>c = √19</b></li></ol>`,
-      errores: ['Confundir el cateto opuesto con el adyacente.', 'Usar la calculadora en radianes cuando el ángulo está en grados.', 'Usar Pitágoras en triángulos que no son rectángulos.'],
-      preguntas: [
-        [1, 'En un triángulo rectángulo, el cateto opuesto a θ mide 3 y la hipotenusa 5. ¿Cuánto vale sen θ?', ['3/5', '4/5', '3/4', '5/3'], 'sen = opuesto/hipotenusa.', 'SOH: seno = opuesto / hipotenusa.'],
-        [1, '¿Cuánto vale cos 60°?', ['1/2', '√3/2', '√2/2', '1'], 'Valor notable.', 'Piensa en el triángulo equilátero partido a la mitad.'],
-        [2, 'Si sen θ = 0,6 y θ está en el primer cuadrante, ¿cuánto vale cos θ?', ['0,8', '0,4', '0,36', '0,64'], 'cos²θ = 1 − 0,36 = 0,64 → cos θ = 0,8.', 'Usa sen² + cos² = 1.'],
-        [1, '¿Cuánto vale tan 45°?', ['1', '√2/2', '0', '√3'], 'sen 45° = cos 45°.', 'tan = sen / cos.'],
-        [2, 'Expresa 150° en radianes', ['5π/6', '3π/4', '5π/3', '2π/3'], '150·π/180 = 5π/6.', 'Multiplica por π/180.'],
-        [3, 'En un triángulo, a = 8, A = 30° y B = 90°. ¿Cuánto mide b?', ['16', '4', '8√3', '4√3'], 'b = a·sen B/sen A = 8·1/(1/2) = 16.', 'Ley de senos.'],
-        [3, 'En un triángulo, a = 3, b = 5 y C = 60°. ¿Cuánto mide c?', ['√19', '√34', '7', '4'], 'c² = 9 + 25 − 15 = 19.', 'Ley de cosenos.']
-      ]
-    },
-    {
-      id: 'm9', title: 'Rectas y circunferencias', tags: ['EPN'], prereq: ['m4', 'm7'], minutes: 55,
-      objetivo: ['Calcular pendiente, distancia y punto medio', 'Escribir la ecuación de una recta', 'Identificar centro y radio de una circunferencia'],
-      teoria: `<ul><li>Pendiente: m = (y₂ − y₁)/(x₂ − x₁)</li><li>Distancia: d = √((x₂ − x₁)² + (y₂ − y₁)²)</li>
-<li>Punto medio: ((x₁ + x₂)/2, (y₁ + y₂)/2)</li><li>Recta punto-pendiente: y − y₁ = m(x − x₁)</li>
-<li>Paralelas: misma pendiente. Perpendiculares: m₁·m₂ = −1.</li>
-<li>Circunferencia: (x − h)² + (y − k)² = r², centro (h, k) y radio r. Si viene desarrollada, completa cuadrados.</li></ul>`,
-      ejemplo: `<p>x² + y² − 4x + 6y − 3 = 0</p><ol><li>(x² − 4x + 4) + (y² + 6y + 9) = 3 + 4 + 9</li><li>(x − 2)² + (y + 3)² = 16</li><li>Centro <b>(2, −3)</b>, radio <b>4</b></li></ol>`,
-      errores: ['Invertir la fórmula de pendiente (Δx/Δy).', 'Leer el centro con el signo equivocado: (x + 3) indica h = −3.', 'Olvidar sumar en ambos lados al completar cuadrados.'],
-      preguntas: [
-        [1, '¿Cuál es la pendiente de la recta que pasa por (1, 2) y (3, 8)?', ['3', '1/3', '6', '2'], '(8 − 2)/(3 − 1) = 3.', 'Δy / Δx.'],
-        [1, '¿Cuál es la distancia entre (0, 0) y (3, 4)?', ['5', '7', '25', '1'], '√(9 + 16) = 5.', 'Pitágoras en el plano.'],
-        [1, '¿Cuál es el punto medio entre (2, −4) y (6, 2)?', ['(4, −1)', '(8, −2)', '(2, 3)', '(4, −3)'], '((2+6)/2, (−4+2)/2).', 'Promedia coordenadas.'],
-        [2, 'Ecuación de la recta con pendiente 2 que pasa por (1, 3):', ['y = 2x + 1', 'y = 2x + 3', 'y = 2x − 1', 'y = x + 2'], 'y − 3 = 2(x − 1) → y = 2x + 1.', 'Punto-pendiente.'],
-        [2, '¿Qué pendiente tiene una recta perpendicular a y = −3x + 5?', ['1/3', '−3', '3', '−1/3'], 'm₁·m₂ = −1 → m₂ = 1/3.', 'Inverso y con signo contrario.'],
-        [3, '¿Cuál es el centro y el radio de x² + y² − 4x + 6y − 3 = 0?', ['Centro (2, −3), r = 4', 'Centro (−2, 3), r = 4', 'Centro (2, −3), r = 16', 'Centro (4, −6), r = 3'], 'Completando cuadrados: (x − 2)² + (y + 3)² = 16.', 'Completa cuadrados en x y en y.']
-      ]
-    },
-    {
-      id: 'm10', title: 'Razones, proporciones y porcentajes', tags: ['USFQ', 'EPN'], prereq: ['m1'], minutes: 40,
-      objetivo: ['Resolver reglas de tres directas e inversas', 'Calcular aumentos y descuentos', 'Interpretar escalas'],
-      teoria: `<ul><li>x% de N = x·N/100.</li><li>Aumento del p%: multiplica por (1 + p/100). Descuento del p%: multiplica por (1 − p/100).</li>
-<li>Porcentajes sucesivos se <b>multiplican</b>, no se suman.</li>
-<li><b>Proporción directa:</b> si una magnitud crece, la otra crece igual (a/b = c/d).</li>
-<li><b>Proporción inversa:</b> si una crece, la otra disminuye (a·b = c·d).</li>
-<li>Repartir en razón a:b: divide el total en a + b partes iguales.</li></ul>`,
-      ejemplo: `<p>Un precio sube 10% y luego baja 10%. Precio final = P·1,1·0,9 = 0,99P, o sea <b>baja 1%</b>, no queda igual.</p>`,
-      errores: ['Sumar porcentajes sucesivos.', 'Usar regla de tres directa en una relación inversa (más obreros, menos días).', 'Olvidar convertir unidades en escalas.'],
-      preguntas: [
-        [1, '¿Cuánto es el 20% de 150?', ['30', '20', '7,5', '300'], '0,2·150 = 30.', 'Multiplica por 0,2.'],
-        [1, 'Un artículo cuesta $80 y tiene 25% de descuento. ¿Cuál es el precio final?', ['$60', '$55', '$20', '$75'], '80·0,75 = 60.', 'Pagas el 75%.'],
-        [2, 'Un precio sube 10% y luego baja 10%. Respecto al original:', ['Baja 1%', 'Queda igual', 'Sube 1%', 'Baja 10%'], '1,1·0,9 = 0,99.', 'Multiplica los factores.'],
-        [2, '3 obreros hacen una obra en 12 días. ¿Cuántos días tardan 6 obreros al mismo ritmo?', ['6', '24', '9', '4'], 'Proporción inversa: 3·12 = 6·d → d = 6.', 'Más obreros, menos días.'],
-        [1, 'Se reparten 40 caramelos en razón 2:3. ¿Cuántos recibe la parte mayor?', ['24', '16', '20', '30'], '40/5 = 8 por parte; 3·8 = 24.', 'Hay 5 partes en total.'],
-        [2, 'En un mapa a escala 1:50 000, dos puntos están a 4 cm. ¿Qué distancia real hay?', ['2 km', '20 km', '200 m', '0,2 km'], '4·50 000 = 200 000 cm = 2 km.', '1 km = 100 000 cm.'],
-        [3, 'Después de un aumento del 20%, un producto cuesta $36. ¿Cuánto costaba antes?', ['$30', '$28,80', '$43,20', '$32'], 'P·1,2 = 36 → P = 30.', 'No restes el 20% de 36.']
-      ]
-    }
-  ]
-});
-
-// ---------------------------------------------------------------------------
-// NIVEL EXAMEN (agregado el 27-11-2026)
-// Preguntas de varios pasos, escritas siguiendo el temario oficial EPN 2026 y el
-// estilo de las preguntas de ejemplo de la guía oficial EPN 2025-B (operadores
-// definidos, problemas verbales, identidades algebraicas). No son preguntas copiadas
-// de un examen real. El sexto elemento indica la referencia de estilo.
-// ---------------------------------------------------------------------------
+/* Rumbo · Matemática para los exámenes de admisión de la EPN y de la USFQ (PAA).
+ * El temario (subtemas, etiquetas EPN/PAA/AMBOS, prerrequisitos, umbrales y formatos) está en temario-mat.js.
+ * Aquí va el contenido: clase tipo pizarra, ejemplos resueltos, preguntas de comprensión, errores comunes y
+ * PLANTILLAS de ejercicios. Cada plantilla genera ejercicios nuevos (cambian números, contexto, incógnita y
+ * representación). La respuesta se calcula con aritmética EXACTA (fracciones y radicales, nunca se redondea)
+ * y los distractores salen de errores típicos reales (catálogo MIS), así la opción elegida delata el error.
+ * Estilo: ejercicios ORIGINALES al modo de Stewart, Redlin y Watson (Precálculo), Moise y Downs (Geometría
+ * moderna) y Lehmann (Geometría analítica). No se copian enunciados de libros ni de pruebas oficiales.
+ * Todo se entrena SIN calculadora: valores que se resuelven a mano.
+ * Requiere, antes en index.html: katex.min.js, temario-mat.js, fis-motor.js y mat-motor.js.
+ */
 (function () {
-  const EPN = { src: 'Estilo guía oficial EPN' };
-  const add = {
-    m1: [
-      [3, 'Calcula: (2/3 − 5/6)·(−12) + (−3)²·(−4)', ['−34', '38', '−38', '34'], '(2/3 − 5/6) = −1/6; (−1/6)(−12) = 2. (−3)² = 9; 9·(−4) = −36. 2 − 36 = −34.', 'Resuelve cada término por separado y súmalos al final.', EPN],
-      [3, 'Se define a ⊕ b = (a − 2b)/(a + b). Calcula 4 ⊕ 1.', ['2/5', '3/5', '6/5', '2/3'], '(4 − 2·1)/(4 + 1) = 2/5.', 'Reemplaza a = 4 y b = 1 en la definición.', EPN],
-      [3, 'De un tanque se usan 2/7 de su capacidad y quedan 150 litros. ¿Cuál es la capacidad del tanque?', ['210 L', '525 L', '60 L', '175 L'], 'Queda 5/7 de la capacidad: (5/7)·C = 150 → C = 210 L.', '¿Qué fracción del tanque queda?', EPN]
-    ],
-    m2: [
-      [3, 'Simplifica: (8^(1/3) · 4^(3/2)) / 2⁻²', ['2⁶', '2⁴', '2³', '2⁻²'], '8^(1/3) = 2; 4^(3/2) = 8 = 2³. 2·2³ = 2⁴. Dividir entre 2⁻² suma 2: 2⁶.', 'Escribe todo como potencia de 2.', EPN],
-      [3, 'Si 9^x = 27, ¿cuánto vale x?', ['3/2', '3', '2/3', '1/3'], '9^x = 3^(2x) y 27 = 3³. 2x = 3 → x = 3/2.', 'Escribe 9 y 27 como potencias de 3.', EPN],
-      [2, 'Simplifica: √12 + √27 − √48', ['√3', '3√3', '0', '5√3'], '2√3 + 3√3 − 4√3 = √3.', 'Simplifica cada raíz sacando un cuadrado perfecto.', EPN]
-    ],
-    m3: [
-      [3, 'Si a² + b² = 34 y ab = 15, ¿cuánto vale (a − b)²?', ['4', '64', '19', '49'], '(a − b)² = a² + b² − 2ab = 34 − 30 = 4.', 'Desarrolla (a − b)² y reemplaza lo que conoces.', EPN],
-      [3, 'Factoriza: 6x² − x − 2', ['(2x + 1)(3x − 2)', '(2x − 1)(3x + 2)', '(6x + 1)(x − 2)', '(3x + 1)(2x − 2)'], '(2x + 1)(3x − 2) = 6x² − 4x + 3x − 2 = 6x² − x − 2.', 'Comprueba multiplicando cada opción.', EPN],
-      [3, 'Simplifica (x ≠ ±3): [(x² − 9)/(x² + 6x + 9)] · [(x + 3)/(x − 3)]', ['1', '(x − 3)/(x + 3)', 'x + 3', '−1'], '(x − 3)(x + 3)/(x + 3)² · (x + 3)/(x − 3) = 1.', 'Factoriza numerador y denominador.', EPN]
-    ],
-    m4: [
-      [2, 'El doble de la suma de un número y su sucesor es 22. ¿Cuál es el número?', ['5', '10', '11', '4'], '2(n + n + 1) = 22 → 2n + 1 = 11 → n = 5.', 'El sucesor de n es n + 1.', EPN],
-      [3, 'Un padre tiene el triple de la edad de su hijo. Dentro de 10 años tendrá el doble. ¿Cuántos años tiene el hijo?', ['10', '20', '5', '30'], '3h + 10 = 2(h + 10) → h = 10.', 'Plantea las edades dentro de 10 años.', EPN],
-      [3, 'Resuelve el sistema: x/2 + y/3 = 4; x − y = 3', ['(6, 3)', '(3, 6)', '(5, 2)', '(4, 1)'], 'Multiplica la primera por 6: 3x + 2y = 24. Con x = y + 3: 5y + 9 = 24 → y = 3, x = 6.', 'Quita los denominadores primero.', EPN]
-    ],
-    m5: [
-      [3, '¿Para qué valor positivo de k la ecuación x² + kx + 9 = 0 tiene una solución doble?', ['6', '3', '9', '36'], 'Solución doble: Δ = k² − 36 = 0 → k = 6.', 'Solución doble significa discriminante cero.', EPN],
-      [3, 'Resuelve: (x − 1)(x + 2) = 4', ['x = −3 o x = 2', 'x = 1 o x = −2', 'x = 3 o x = −2', 'x = 5 o x = 2'], 'x² + x − 2 = 4 → x² + x − 6 = 0 → (x + 3)(x − 2) = 0.', 'No iguales cada factor a 4: primero pasa todo a un lado.', EPN],
-      [3, 'Una raíz de x² − 7x + c = 0 es 2. ¿Cuál es la otra raíz?', ['5', '10', '−5', '9'], 'La suma de raíces es 7, así que la otra es 5 (y c = 10).', 'Usa la suma de raíces −b/a.', EPN]
-    ],
-    m6: [
-      [3, 'Resuelve: (x − 3)/(x + 1) ≤ 0', ['−1 < x ≤ 3', '−1 ≤ x ≤ 3', 'x ≤ −1 o x ≥ 3', 'x ≤ 3'], 'El cociente es negativo o cero entre −1 y 3. x = −1 se excluye (denominador cero) y x = 3 se incluye.', 'Analiza el signo de numerador y denominador.', EPN],
-      [2, '¿Cuántos números enteros cumplen |x − 4| ≤ 2?', ['5', '4', '3', '6'], '2 ≤ x ≤ 6: son 2, 3, 4, 5 y 6.', 'Escribe el intervalo y cuenta.', EPN],
-      [3, 'Resuelve: |3 − 2x| < 5', ['−1 < x < 4', 'x < −1 o x > 4', '−4 < x < 1', '−1 < x < 1'], '−5 < 3 − 2x < 5 → −8 < −2x < 2 → −1 < x < 4 (al dividir entre −2 se invierte).', 'Cuidado al dividir entre un número negativo.', EPN]
-    ],
-    m7: [
-      [2, 'En un triángulo ABC, el ángulo exterior en C mide 130° y A = 50°. ¿Cuánto mide B?', ['80°', '50°', '130°', '100°'], 'Un ángulo exterior es igual a la suma de los dos interiores no adyacentes: 130 = 50 + B.', 'Ángulo exterior = suma de los interiores no adyacentes.', EPN],
-      [2, 'Un poste de 6 m da una sombra de 4 m. A la misma hora, un edificio da una sombra de 18 m. ¿Cuánto mide el edificio?', ['27 m', '12 m', '24 m', '16 m'], 'Triángulos semejantes: 6/4 = h/18 → h = 27 m.', 'Los rayos del sol forman triángulos semejantes.', EPN],
-      [2, '¿Cuánto suman los ángulos interiores de un hexágono?', ['720°', '540°', '1080°', '360°'], '(n − 2)·180 = 4·180 = 720°.', 'Fórmula (n − 2)·180°.', EPN],
-      [3, 'Un triángulo isósceles tiene lados iguales de 10 cm y base de 12 cm. ¿Cuál es su área?', ['48 cm²', '60 cm²', '96 cm²', '120 cm²'], 'La altura divide la base en 6 y 6: h = √(100 − 36) = 8. Área = 12·8/2 = 48.', 'Traza la altura sobre la base y usa Pitágoras.', EPN]
-    ],
-    m8: [
-      [2, 'Simplifica: (1 − cos²θ)/sen θ', ['sen θ', 'cos θ', 'tan θ', '1'], '1 − cos²θ = sen²θ; sen²θ/sen θ = sen θ.', 'Usa sen² + cos² = 1.', EPN],
-      [3, 'Desde un punto a 20 m de la base de un árbol, el ángulo de elevación a la copa es 60°. ¿Cuánto mide el árbol?', ['20√3 m', '20√3/3 m', '10 m', '40 m'], 'tan 60° = h/20 → h = 20√3 ≈ 34,6 m.', 'Usa tangente: opuesto/adyacente.', EPN],
-      [3, 'Si tan θ = 3/4 y θ es agudo, ¿cuánto vale sen θ + cos θ?', ['7/5', '1', '7/4', '5/7'], 'Triángulo 3-4-5: sen = 3/5 y cos = 4/5. Suma 7/5.', 'Dibuja un triángulo con catetos 3 y 4.', EPN]
-    ],
-    m9: [
-      [3, 'Ecuación de la recta que pasa por (2, −1) y es perpendicular a 2x − y + 3 = 0:', ['x + 2y = 0', '2x − y − 5 = 0', 'x − 2y − 4 = 0', 'x + 2y − 4 = 0'], 'La recta dada tiene m = 2; la perpendicular, m = −1/2. y + 1 = −½(x − 2) → x + 2y = 0.', 'Primero encuentra la pendiente de la recta dada.', EPN],
-      [3, 'Ecuación de la circunferencia con centro (−1, 2) que pasa por (2, 6):', ['(x + 1)² + (y − 2)² = 25', '(x − 1)² + (y + 2)² = 25', '(x + 1)² + (y − 2)² = 5', '(x + 1)² + (y − 2)² = 49'], 'r = √(3² + 4²) = 5, así que r² = 25.', 'El radio es la distancia del centro al punto.', EPN],
-      [3, '¿Cuál es la distancia del punto (3, 4) a la recta 3x + 4y − 5 = 0?', ['4', '5', '20', '2'], 'd = |3·3 + 4·4 − 5| / √(9 + 16) = 20/5 = 4.', 'd = |Ax₀ + By₀ + C| / √(A² + B²).', EPN]
-    ],
-    m10: [
-      [1, 'De 80 focos, 12 salieron defectuosos. ¿Qué porcentaje funciona bien?', ['85%', '15%', '88%', '68%'], 'Funcionan 68 de 80: 68/80 = 0,85.', 'Primero cuenta los que funcionan.', EPN],
-      [2, 'Un vendedor gana 8% de comisión. ¿Cuánto debe vender para ganar $120?', ['$1500', '$960', '$1200', '$9,60'], '0,08·V = 120 → V = 1500.', 'Plantea 8% de V = 120.', EPN],
-      [3, 'Si 5 máquinas producen 300 piezas en 4 horas, ¿cuántas piezas producen 3 máquinas en 6 horas?', ['270', '180', '450', '300'], 'Cada máquina hace 300/(5·4) = 15 piezas por hora. 3·6·15 = 270.', 'Calcula cuántas piezas hace una máquina en una hora.', EPN]
+  'use strict';
+  const L = window.RFIS, T = window.RUMBO_TEMARIO_MAT, M = window.RMAT;
+  if (!L || !T || !M) { console.error('Rumbo: data-mat.js necesita fis-motor.js, mat-motor.js y temario-mat.js antes en index.html.'); return; }
+  const tx = String.raw;
+  const { F, fr, num, rad, poly, lin, add, sub, mul, div, neg, pow, val, eq, isInt, abs, gcd, lcm } = M;
+  const SET = M.set, IV = M.iv, PT = M.pt;
+  const $ = s => '$' + s + '$';
+  const shuf = (R, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R.int(0, i); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  const pickN = (R, a, k) => shuf(R, a).slice(0, k);
+  const nz = (R, a, b) => { let x = 0; while (!x) x = R.int(a, b); return x; };          // entero distinto de 0
+  const sg = x => (x < 0 ? '-' : '+');                                                    // signo para encadenar
+  const pm = x => (x < 0 ? tx`- ${-x}` : tx`+ ${x}`);                                       // "+ 3" / "- 3"
+  const P_ = x => M.par(typeof x === 'number' ? String(x) : x);                           // (−3) entre paréntesis
+  const TX = x => M.exTex(norm(x));                                                       // TeX de un valor exacto
+  // Valor exacto normalizado: entero o decimal → fracción; {c, r} radical; {pi} múltiplo de π.
+  function norm(x) {
+    if (x == null) return x;
+    if (typeof x === 'number') return F(x);
+    if (x.r != null) { const [k, r] = M.sqrtSimp(x.r); const c = mul(x.c, k); return r === 1 ? c : { c, r }; }
+    if (x.pi != null) return { pi: F(x.pi) };
+    return F(x);
+  }
+  const sameEx = (a, b) => { a = norm(a); b = norm(b); if (a.r || b.r) return !!(a.r && b.r && a.r === b.r && eq(a.c, b.c)); if (a.pi || b.pi) return !!(a.pi && b.pi && eq(a.pi, b.pi)); return eq(a, b); };
+  // Valor en Python/SymPy (para la verificación automática de las respuestas).
+  const PY = x => { x = norm(x); if (x.r) return `Rational(${x.c.n},${x.c.d})*sqrt(${x.r})`; if (x.pi) return `Rational(${x.pi.n},${x.pi.d})*pi`; return `Rational(${x.n},${x.d})`; };
+  const PYset = vs => (vs.length ? `FiniteSet(${vs.map(PY).join(',')})` : 'EmptySet');
+  const PYiv = I => (!I.length ? 'EmptySet' : `Union(${I.map(i => `Interval(${i.a == null ? '-oo' : PY(i.a)},${i.b == null ? 'oo' : PY(i.b)},${i.a == null || !i.ca ? 'True' : 'False'},${i.b == null || !i.cb ? 'True' : 'False'})`).join(',')})`);
+
+  // ---------- Opciones ----------
+  // Numérica exacta: la correcta y distractores con el error que delatan. Si faltan, se completa con vecinos
+  // (sin error asociado). Siempre 5 opciones: la app muestra 4 (estilo EPN) o 5 (estilo PAA).
+  // o: { u: unidad, lhs: 'x', deg: true, forma: 'simplificada'|'fraccion'|'racionalizada', pos: solo positivos, mixed, dec }
+  function autoExtra(a) {
+    a = norm(a);
+    if (a.r) return [{ c: add(a.c, 1), r: a.r }, { c: neg(a.c), r: a.r }, { c: mul(a.c, 2), r: a.r }, mul(a.c, a.r), { c: a.c, r: a.r + 1 }].map(v => ({ v }));
+    if (a.pi) return [{ pi: mul(a.pi, 2) }, { pi: div(a.pi, 2) }, { pi: add(a.pi, 1) }, mul(a.pi, 3), { pi: neg(a.pi) }].map(v => ({ v }));
+    if (isInt(a)) { const n = a.n, s = Math.max(1, Math.round(Math.abs(n) / 10)); return [n + s, n - s, n + 2 * s, n * 2 || 3, n - 2 * s, -n || 4, n + 3 * s].map(v => ({ v })); }
+    return [add(a, 1), sub(a, 1), F(a.d, a.n || 1), F(a.n + 1, a.d), F(a.n, a.d + 1), neg(a), mul(a, 2)].map(v => ({ v }));
+  }
+  const optTex = (x, o) => { x = norm(x); let t = o && o.mixed && !x.r && !x.pi ? M.mixed(x) : o && o.dec && !x.r && !x.pi && M.terminating(x) ? num(val(x)) : TX(x); if (o && o.deg) t += '^{\\circ}'; if (o && o.u) t += tx`\ \mathrm{${o.u}}`; return $(t); };
+  function NX(ans, dis, o) {
+    o = o || {}; ans = norm(ans);
+    const out = [{ t: optTex(ans, o), v: M.exVal(ans) }], seen = [ans];
+    const tryAdd = d => {
+      if (out.length >= 5 || d == null || d.v == null) return;
+      let x, xv; try { x = norm(d.v); xv = M.exVal(x); } catch (e) { return; }
+      if (!isFinite(xv)) return;
+      if (o.pos && xv <= 0) return;
+      if (o.max != null && xv > o.max) return;
+      if (seen.some(s => sameEx(s, x)) || out.some(z => z.t === optTex(x, o))) return;
+      seen.push(x); out.push({ t: optTex(x, o), v: xv, mis: d.mis || null });
+    };
+    (dis || []).forEach(tryAdd);
+    if (out.length < 5) autoExtra(ans).forEach(tryAdd);
+    if (out.length < 5 && o.max != null && !ans.r && !ans.pi) [F(ans.n, ans.d + 2), F(Math.max(1, ans.n - 1), ans.d), F(1, ans.d), F(ans.n, 2 * ans.d), F(ans.n + 2, ans.d + 3), F(1, 2), F(1, 3), F(2, 3), F(1, 4), F(3, 4), F(1, 5)].forEach(v => tryAdd({ v }));
+    if (out.length < 5) [1, 2, 3, 5, 7, 10, 12].forEach(k => tryAdd({ v: ans.r ? { c: add(ans.c, k), r: ans.r } : ans.pi ? { pi: add(ans.pi, k) } : add(ans, k) }));
+    const a = { t: o.deg ? 'deg' : 'num', v: ans };
+    if (o.lhs) a.lhs = o.lhs; if (o.u) a.u = o.u; if (o.forma) a.forma = o.forma;
+    return out.length >= 4 ? { o: out, sort: true, ans: a, sy: { a: PY(ans) } } : null;
+  }
+  // Conjunto solución: vals (exactos) y distractores [{v: [..], mis}].
+  function NS(vals, dis, o) {
+    o = o || {};
+    const S = vs => $(tx`S = ` + SET(vs.map(norm).sort((p, q) => M.exVal(p) - M.exVal(q)).map(TX))), out = [{ t: S(vals) }];
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    const xs = [vals.map(v => neg(v)), vals.length > 1 ? [vals[0]] : [add(vals[0] || 0, 1)], [], vals.concat([0]), vals.map(v => add(v, 1)), vals.concat([1]), vals.map(v => sub(v, 2)), [F(-1)], [F(2)]];
+    xs.forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
+    return { o: out, ans: { t: 'set', v: vals.map(norm), missMis: o.missMis, extraMis: o.extraMis }, sy: { a: PYset(vals) } };
+  }
+  // Intervalos: I = [{a, b, ca, cb}] (a/b null = ∓∞).
+  function NI(I, dis) {
+    const S = J => $(tx`S = ` + IV(J)), out = [{ t: S(I) }];
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    const flip = I.map(i => ({ a: i.a, b: i.b, ca: !i.ca, cb: !i.cb }));
+    [flip, [{ a: null, b: null }], []].forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
+    return { o: out, ans: { t: 'int', v: I.map(i => ({ a: i.a == null ? null : norm(i.a), b: i.b == null ? null : norm(i.b), ca: !!i.ca, cb: !!i.cb })) }, sy: { a: PYiv(I) } };
+  }
+  // Par o terna ordenada.
+  function NP(vs, dis, names) {
+    const S = w => $(tx`\left(${w.map(TX).join(';\ ')}\right)`), out = [{ t: S(vs) }];
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    [vs.slice().reverse(), vs.map(neg), vs.map(v => add(v, 1)), vs.map((v, i) => (i ? v : neg(v))), vs.map((v, i) => (i ? neg(v) : v)), vs.map(v => sub(v, 2)), vs.map(v => mul(v, 2))].forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
+    const a = { t: vs.length === 2 ? 'pair' : 'triple', v: vs.map(norm) }; if (names) a.names = names;
+    return { o: out, ans: a, sy: { a: `Tuple(${vs.map(PY).join(',')})` } };
+  }
+  // Opciones de texto o de expresión: la correcta + 4 distractores (texto con $...$ o {t, mis}).
+  function CON(R, ok, wr, keep) {
+    const seen = new Set([ok]), w = [];
+    (keep ? wr : shuf(R, wr)).forEach(x => { const o = typeof x === 'string' ? { t: x } : x; if (w.length < 4 && o && o.t && !seen.has(o.t)) { seen.add(o.t); w.push(o); } });
+    return w.length >= 4 ? { o: [{ t: ok }].concat(w) } : null;
+  }
+  // Expresiones en TeX como opciones ($...$ automático).
+  const EX = (R, ok, wr) => CON(R, $(ok), wr.map(x => (typeof x === 'string' ? $(x) : { t: $(x.t), mis: x.mis })));
+  const X = (base, extra) => (base ? Object.assign(base, extra, base.sy && extra.sy ? { sy: Object.assign({}, base.sy, extra.sy) } : {}) : null);
+  // Pregunta de comprensión a partir de variantes.
+  const CV = variants => R => { const v0 = R.pick(variants); const v = typeof v0 === 'function' ? v0(R) : v0; return v && X(CON(R, v.ok, v.wr), { q: v.q, fig: v.fig, sol: v.s, h: v.h, kind: 'concepto', key: v.k }); };
+  // "¿En qué paso está el error?": pasos de un estudiante, uno con un error típico.
+  function STEPERR(R, o) {
+    const n = o.steps.length, opts = o.steps.map((_, i) => ({ t: `Paso ${i + 1}`, v: i + 1 })).concat([{ t: 'Ningún paso tiene error', v: n + 1 }]);
+    [['Todos los pasos tienen error', n + 2], ['Falta un paso, pero ninguno está mal', n + 3]].forEach(([t, v]) => { if (opts.length < 5) opts.push({ t, v }); });
+    const ok = opts[o.bad == null ? n : o.bad], wr = opts.filter(x => x !== ok).map(x => Object.assign({ mis: x.v === n + 1 && o.bad != null ? o.mis || null : null }, x));  // decir «no hay error» delata la idea equivocada
+    return {
+      q: `${o.intro} ¿En qué paso está el primer error?$$\\begin{aligned}${o.steps.map((s, i) => tx`&\text{Paso ${i + 1}:}\quad ${s}`).join('\\\\')}\\end{aligned}$$`,
+      o: [ok].concat(wr).slice(0, 5), sort: true, kind: 'concepto',
+      sol: { piden: 'Encontrar el primer paso que no es válido.', estrategia: 'Revisa cada paso con la regla que lo justifica.', txt: o.why, res: o.bad == null ? tx`\text{No hay error}` : tx`\text{Paso ${o.bad + 1}}` },
+      key: 'se|' + o.steps.join('|')
+    };
+  }
+  // "¿Qué propiedad se usó?"
+  function PROP(R, o) {
+    return X(CON(R, o.ok, o.wr), { q: `¿Qué propiedad justifica el paso $${o.from} \\;\\Rightarrow\\; ${o.to}$?`, kind: 'concepto', sol: { piden: 'La propiedad que permite pasar de una expresión a la otra.', txt: o.why, res: tx`\text{${o.ok.replace(/\$/g, '')}}` }, key: 'pr|' + o.from + o.to });
+  }
+  // Clase tipo pizarra: la idea, la regla o teorema, cuándo sí, cuándo NO y por qué funciona.
+  const BOARD = o => `<div class="board"><h4>La idea</h4>${o.idea}<div class="law">${o.regla}</div>
+    <div class="when"><div><b>Cuándo sí</b>${o.si}</div><div><b>Cuándo NO</b>${o.no}</div></div>
+    <h4>Por qué funciona</h4>${o.porque}${o.extra || ''}</div>`;
+
+  // ---------- Errores típicos (se detectan por la opción elegida o la respuesta escrita, y la certeza) ----------
+  // tipo: conceptual, procedimiento, signo, lectura o cálculo.
+  const MIS = {
+    'binom2': { tipo: 'conceptual', t: '(a + b)² = a² + b²', exp: '$(a+b)^2 = (a+b)(a+b) = a^2 + 2ab + b^2$. Falta el doble producto $2ab$. Con números: $(3+4)^2 = 49$, pero $3^2 + 4^2 = 25$.' },
+    'raiz-suma': { tipo: 'conceptual', t: '√(a + b) = √a + √b', exp: 'La raíz no se reparte en una suma: $\\sqrt{9+16} = \\sqrt{25} = 5$, pero $\\sqrt{9} + \\sqrt{16} = 7$. Sí se reparte en un producto: $\\sqrt{ab} = \\sqrt{a}\\,\\sqrt{b}$ (con $a, b \\ge 0$).' },
+    'cancela-terminos': { tipo: 'conceptual', t: 'Cancelar términos en lugar de factores', exp: 'Solo se simplifica lo que MULTIPLICA a todo el numerador y a todo el denominador: $\\dfrac{x+3}{x} \\ne 3$. Primero factoriza: $\\dfrac{x^2-9}{x-3} = \\dfrac{(x-3)(x+3)}{x-3} = x+3$.' },
+    'menos-parentesis': { tipo: 'signo', t: '−(a − b) = −a − b', exp: 'El signo menos delante de un paréntesis cambia el signo de TODOS los términos: $-(a-b) = -a + b$.' },
+    'menos-cuadrado': { tipo: 'signo', t: '−3² = 9', exp: 'El exponente se aplica solo al número que toca: $-3^2 = -(3^2) = -9$. En cambio $(-3)^2 = 9$.' },
+    'inv-suma': { tipo: 'conceptual', t: '1/(a + b) = 1/a + 1/b', exp: '$\\dfrac{1}{2+3} = \\dfrac{1}{5}$, pero $\\dfrac12 + \\dfrac13 = \\dfrac56$. Una fracción no se separa por el denominador.' },
+    'frac-suma': { tipo: 'conceptual', t: 'Sumar fracciones sumando numeradores y denominadores', exp: '$\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{ad + bc}{bd}$, no $\\dfrac{a+c}{b+d}$. Primero se busca un denominador común.' },
+    'exp-cero': { tipo: 'conceptual', t: 'x⁰ = 0', exp: 'Para $x \\ne 0$: $x^0 = 1$, porque $\\dfrac{x^n}{x^n} = x^{n-n} = x^0$ y también vale 1.' },
+    'exp-neg': { tipo: 'conceptual', t: 'a⁻ⁿ = −aⁿ', exp: 'El exponente negativo no hace negativo al número: indica el recíproco. $a^{-n} = \\dfrac{1}{a^n}$; por ejemplo $2^{-3} = \\dfrac18$.' },
+    'ineq-signo': { tipo: 'procedimiento', t: 'No invertir la desigualdad al multiplicar o dividir por un negativo', exp: 'Si $-2x < 6$, al dividir para $-2$ el sentido cambia: $x > -3$. Comprueba con un número: $x = 0$ cumple $-2(0) < 6$ y también $0 > -3$.' },
+    'abs-neg': { tipo: 'conceptual', t: 'Creer que |x| = −3 tiene solución', exp: 'El valor absoluto es una distancia: nunca es negativo. $|x| = -3$ no tiene solución, $S = \\varnothing$.' },
+    'divide-x': { tipo: 'procedimiento', t: 'Perder soluciones al dividir para x', exp: 'En $x^2 = 5x$, dividir para $x$ pierde $x = 0$. Lo correcto: $x^2 - 5x = 0 \\Rightarrow x(x-5) = 0 \\Rightarrow x = 0$ o $x = 5$.' },
+    'raiz-extrana': { tipo: 'procedimiento', t: 'No comprobar las raíces extrañas', exp: 'Al elevar al cuadrado o multiplicar por una expresión con $x$ pueden aparecer valores que no cumplen la ecuación original. Siempre se reemplazan en la ecuación ORIGINAL.' },
+    'pct-ida-vuelta': { tipo: 'conceptual', t: '+20 % y luego −20 % vuelve al valor original', exp: 'Los porcentajes sucesivos se multiplican: $1{,}2 \\cdot 0{,}8 = 0{,}96$, es decir, baja 4 %. El segundo porcentaje se calcula sobre un valor distinto.' },
+    'pct-base': { tipo: 'conceptual', t: 'Calcular el porcentaje sobre la cantidad equivocada', exp: 'El porcentaje de cambio se calcula sobre el valor ORIGINAL: $\\dfrac{\\text{nuevo} - \\text{original}}{\\text{original}} \\cdot 100\\,\\%$.' },
+    'media-mediana': { tipo: 'conceptual', t: 'Confundir media y mediana', exp: 'La media es la suma dividida para la cantidad de datos. La mediana es el dato del centro con los datos ORDENADOS (o el promedio de los dos centrales).' },
+    'pendiente-inv': { tipo: 'procedimiento', t: 'Invertir la pendiente (Δx/Δy)', exp: 'La pendiente es $m = \\dfrac{\\Delta y}{\\Delta x} = \\dfrac{y_2 - y_1}{x_2 - x_1}$: lo vertical arriba, lo horizontal abajo.' },
+    'centro-signo': { tipo: 'signo', t: 'Signo equivocado en el centro de la circunferencia', exp: 'En $(x-h)^2 + (y-k)^2 = r^2$ el centro es $(h;\\ k)$. Si dice $(x+2)^2$, entonces $h = -2$.' },
+    'sen-suma': { tipo: 'conceptual', t: 'sen(A + B) = sen A + sen B', exp: 'El seno no se reparte: $\\operatorname{sen}(30^\\circ + 60^\\circ) = \\operatorname{sen} 90^\\circ = 1$, pero $\\operatorname{sen}30^\\circ + \\operatorname{sen}60^\\circ = \\tfrac12 + \\tfrac{\\sqrt3}{2} \\ne 1$.' },
+    'sem-cong': { tipo: 'conceptual', t: 'Confundir semejanza con congruencia', exp: 'Congruentes ($\\cong$): misma forma y mismo tamaño. Semejantes ($\\sim$): misma forma (ángulos iguales, lados proporcionales), no necesariamente el mismo tamaño.' },
+    'area-k': { tipo: 'conceptual', t: 'Creer que el área crece con k (y no con k²)', exp: 'Si las longitudes se multiplican por $k$, el área se multiplica por $k^2$ y el volumen por $k^3$. Duplicar el lado de un cuadrado cuadruplica su área.' },
+    'figura-escala': { tipo: 'lectura', t: 'Suponer medidas por cómo se ve la figura', exp: 'Si dice «la figura no está necesariamente a escala», solo valen los datos y las marcas (rayitas, ángulo recto, flechas de paralelas). Un ángulo que «parece» recto no lo es si no está marcado.' },
+    'caso-ambiguo': { tipo: 'conceptual', t: 'Ignorar el caso ambiguo de la ley de senos', exp: 'Con dos lados y un ángulo no comprendido (LLA) puede haber 0, 1 o 2 triángulos: si $\\operatorname{sen} B$ da un valor entre 0 y 1, también sirve el suplemento $180^\\circ - B$ cuando la suma de ángulos lo permite.' },
+    'jerarquia': { tipo: 'procedimiento', t: 'Operar de izquierda a derecha sin respetar la jerarquía', exp: 'Orden: signos de agrupación, potencias y raíces, multiplicaciones y divisiones (de izquierda a derecha), sumas y restas (de izquierda a derecha).' },
+    'mcm-mcd': { tipo: 'conceptual', t: 'Confundir MCD con mcm', exp: 'El MCD es el mayor número que divide a todos (sirve para simplificar y repartir en partes iguales). El mcm es el menor múltiplo común (sirve para sumar fracciones y para «cuándo vuelven a coincidir»).' },
+    'exp-suma': { tipo: 'conceptual', t: 'Multiplicar exponentes al multiplicar potencias', exp: 'Al multiplicar potencias de igual base se SUMAN los exponentes: $a^m a^n = a^{m+n}$. Se multiplican solo en la potencia de una potencia: $(a^m)^n = a^{mn}$.' },
+    'conteo-suma': { tipo: 'conceptual', t: 'Sumar en lugar de multiplicar al contar', exp: 'Si una elección se hace de $m$ formas Y después otra de $n$ formas, hay $m \\cdot n$ formas en total (principio multiplicativo). Se suma solo cuando es una U otra (casos que no se mezclan).' },
+    'prob-union': { tipo: 'conceptual', t: 'Contar dos veces la intersección', exp: '$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$: los que están en ambos se cuentan dos veces si solo se suma.' },
+    'pitagoras': { tipo: 'procedimiento', t: 'Usar mal el teorema de Pitágoras', exp: 'En un triángulo rectángulo $c^2 = a^2 + b^2$, donde $c$ es la hipotenusa (el lado opuesto al ángulo recto, el más largo). Para un cateto se resta: $a^2 = c^2 - b^2$.' },
+    'sohcahtoa': { tipo: 'procedimiento', t: 'Confundir seno, coseno y tangente', exp: '$\\operatorname{sen}\\theta = \\dfrac{\\text{opuesto}}{\\text{hipotenusa}}$, $\\cos\\theta = \\dfrac{\\text{adyacente}}{\\text{hipotenusa}}$, $\\tan\\theta = \\dfrac{\\text{opuesto}}{\\text{adyacente}}$, siempre respecto al ángulo $\\theta$.' },
+    'perim-area': { tipo: 'conceptual', t: 'Confundir perímetro con área', exp: 'El perímetro es la longitud del borde (unidades: cm). El área es la superficie encerrada (unidades: cm²).' },
+    'orden': { tipo: 'lectura', t: 'Invertir el orden del par o de la operación', exp: 'En un par ordenado el primer número es $x$ y el segundo $y$. En «a menos b» el orden importa: $a - b$.' },
+    'corchete': { tipo: 'procedimiento', t: 'Usar el corchete equivocado en un intervalo', exp: 'Con $\\le$ o $\\ge$ el extremo SÍ está: corchete $[\\ ]$. Con $<$ o $>$ el extremo NO está: paréntesis $(\\ )$. En $\\pm\\infty$ siempre va paréntesis.' },
+    'radian': { tipo: 'conceptual', t: 'Confundir grados con radianes', exp: '$180^\\circ = \\pi$ rad. Para pasar de grados a radianes se multiplica por $\\dfrac{\\pi}{180^\\circ}$; de radianes a grados, por $\\dfrac{180^\\circ}{\\pi}$.' },
+    'lectura': { tipo: 'lectura', t: 'Responder otra cosa de la que se pregunta', exp: 'Antes de responder, vuelve a leer qué piden: ¿el valor de $x$ o el de $2x+1$? ¿el total o la parte? ¿el área o el perímetro?' },
+    'calculo': { tipo: 'cálculo', t: 'Error de cálculo', exp: 'El planteamiento estaba bien, pero hubo un error al operar. Revisa cada cuenta y comprueba el resultado al final.' }
+  };
+  // Microlecciones: lo justo del prerrequisito exacto cuando fallas dos veces seguidas el mismo tipo de ejercicio.
+  const MICRO = {
+    jer: { t: 'Jerarquía de operaciones', tema: 'mt02', html: 'Primero lo de adentro de los paréntesis; después potencias y raíces; luego multiplicaciones y divisiones de izquierda a derecha; al final sumas y restas. Ejemplo: $8 - 2 \\cdot 3^2 = 8 - 2 \\cdot 9 = 8 - 18 = -10$.' },
+    frac: { t: 'Sumar y simplificar fracciones', tema: 'mt03', html: 'Para sumar: denominador común (el mcm). $\\dfrac{1}{4} + \\dfrac{1}{6} = \\dfrac{3}{12} + \\dfrac{2}{12} = \\dfrac{5}{12}$. Para simplificar: divide arriba y abajo para el MCD. Para dividir: multiplica por el recíproco.' },
+    signos: { t: 'Leyes de los signos', tema: 'mt11', html: 'Producto o cociente de signos iguales: positivo. De signos distintos: negativo. Un menos delante de un paréntesis cambia todos los signos de adentro: $-(3 - x) = -3 + x$.' },
+    exp: { t: 'Leyes de los exponentes', tema: 'mt14', html: '$a^m a^n = a^{m+n}$, $\\dfrac{a^m}{a^n} = a^{m-n}$, $(a^m)^n = a^{mn}$, $a^0 = 1$, $a^{-n} = \\dfrac{1}{a^n}$, $a^{1/n} = \\sqrt[n]{a}$.' },
+    rad: { t: 'Simplificar radicales', tema: 'mt14', html: 'Busca el mayor cuadrado perfecto que divide al radicando: $\\sqrt{72} = \\sqrt{36 \\cdot 2} = 6\\sqrt{2}$. Para racionalizar $\\dfrac{a}{\\sqrt{b}}$ multiplica arriba y abajo por $\\sqrt{b}$.' },
+    pct: { t: 'Porcentajes', tema: 'mt15', html: '$p\\,\\%$ de $N$ es $\\dfrac{p}{100}N$. Aumentar $p\\,\\%$ es multiplicar por $1 + \\dfrac{p}{100}$; disminuir, por $1 - \\dfrac{p}{100}$. Varios cambios seguidos se multiplican.' },
+    prod: { t: 'Productos notables', tema: 'mt22', html: '$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$; $(a+b)(a-b) = a^2 - b^2$; $(x+a)(x+b) = x^2 + (a+b)x + ab$.' },
+    fact: { t: 'Factorizar', tema: 'mt23', html: 'En orden: 1) factor común; 2) diferencia de cuadrados $a^2 - b^2 = (a-b)(a+b)$; 3) trinomio $x^2 + bx + c = (x+p)(x+q)$ con $p+q = b$ y $pq = c$; 4) trinomio cuadrado perfecto. Comprueba multiplicando.' },
+    lineal: { t: 'Resolver una ecuación lineal', tema: 'mt31', html: 'Quita denominadores multiplicando TODO por el mcm, quita paréntesis, junta las $x$ en un lado y los números en el otro, y divide. Comprueba reemplazando.' },
+    cuad: { t: 'Fórmula general', tema: 'mt33', html: 'Para $ax^2 + bx + c = 0$: $x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. Si $\\Delta = b^2 - 4ac < 0$ no hay soluciones reales; si $\\Delta = 0$, hay una (doble).' },
+    ineq: { t: 'Inecuaciones', tema: 'mt35', html: 'Se resuelven como ecuaciones, pero al multiplicar o dividir por un negativo se invierte el sentido. La respuesta es un intervalo: con $\\le$ corchete, con $<$ paréntesis.' },
+    pend: { t: 'Pendiente de una recta', tema: 'mt65', html: '$m = \\dfrac{y_2 - y_1}{x_2 - x_1}$. Recta: $y - y_1 = m(x - x_1)$. Paralelas: misma pendiente. Perpendiculares: $m_1 m_2 = -1$.' },
+    ang: { t: 'Ángulos entre paralelas', tema: 'mt53', html: 'Si dos paralelas son cortadas por una transversal: los ángulos correspondientes y los alternos internos son iguales; los conjugados internos suman $180^\\circ$. En un triángulo los ángulos suman $180^\\circ$.' },
+    pit: { t: 'Teorema de Pitágoras', tema: 'mt55', html: 'En un triángulo rectángulo con hipotenusa $c$: $c^2 = a^2 + b^2$. Ternas útiles: 3-4-5, 5-12-13, 8-15-17, 7-24-25 y sus múltiplos.' },
+    trig: { t: 'Razones trigonométricas', tema: 'mt62', html: 'Respecto al ángulo $\\theta$: $\\operatorname{sen}\\theta = \\dfrac{\\text{op}}{\\text{hip}}$, $\\cos\\theta = \\dfrac{\\text{ady}}{\\text{hip}}$, $\\tan\\theta = \\dfrac{\\text{op}}{\\text{ady}}$. Valores: $\\operatorname{sen}30^\\circ = \\tfrac12$, $\\cos 30^\\circ = \\tfrac{\\sqrt3}{2}$, $\\operatorname{sen}45^\\circ = \\cos 45^\\circ = \\tfrac{\\sqrt2}{2}$.' },
+    area: { t: 'Áreas básicas', tema: 'mt05', html: 'Rectángulo $b\\,h$; triángulo $\\dfrac{b\\,h}{2}$; trapecio $\\dfrac{(B+b)\\,h}{2}$; círculo $\\pi r^2$ (perímetro $2\\pi r$).' },
+    conj: { t: 'Contar con conjuntos', tema: 'mt16', html: '$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$. En un diagrama de Venn llena primero la intersección y después el resto de cada conjunto.' },
+    prop: { t: 'Proporciones', tema: 'mt15', html: 'Si $\\dfrac{a}{b} = \\dfrac{c}{d}$ entonces $a\\,d = b\\,c$ (productos cruzados). Directa: si una se duplica, la otra también. Inversa: si una se duplica, la otra se reduce a la mitad.' }
+  };
+  const C = {};   // contenido por subtema
+
+  // =====================================================================================
+  // NIVEL 0 · Bases (solo si el diagnóstico lo pide)
+  // =====================================================================================
+  Object.assign(MIS, {
+    'div-frac': { tipo: 'procedimiento', t: 'Dividir fracciones sin invertir la segunda', exp: 'Dividir es multiplicar por el recíproco: $\\dfrac{a}{b} \\div \\dfrac{c}{d} = \\dfrac{a}{b} \\cdot \\dfrac{d}{c}$.' },
+    'den-mayor': { tipo: 'conceptual', t: 'Creer que un denominador mayor da una fracción mayor', exp: 'Con el mismo numerador, cuanto mayor el denominador, MÁS PEQUEÑAS son las partes: $\\dfrac13 > \\dfrac15$. Para comparar, usa denominador común o productos cruzados.' },
+    'signo-sust': { tipo: 'signo', t: 'No usar paréntesis al reemplazar un número negativo', exp: 'Al reemplazar $x = -2$ en $x^2$ se escribe $(-2)^2 = 4$. Sin paréntesis se obtiene $-2^2 = -4$, que es otra cosa.' },
+    'tri-mitad': { tipo: 'procedimiento', t: 'Olvidar dividir para 2 el área del triángulo', exp: 'Un triángulo es la mitad de un rectángulo con la misma base y altura: $A = \\dfrac{b\\,h}{2}$.' },
+    'cero-cociente': { tipo: 'procedimiento', t: 'Olvidar el cero en el cociente de la división larga', exp: 'Cada vez que bajas una cifra y el número todavía es menor que el divisor, escribes 0 en el cociente antes de bajar la siguiente.' },
+    'valor-posicional': { tipo: 'cálculo', t: 'No correr el producto parcial un lugar', exp: 'En la multiplicación larga, el producto por la cifra de las decenas se escribe corrido un lugar a la izquierda (vale 10 veces más).' }
+  });
+
+  // ---------- 0.1 Operaciones con naturales y división larga ----------
+  const casita = (D, d, oculto) => ({ kind: 'casita', dividendo: D, divisor: d, oculto, alt: `División de ${D} para ${d} en casita: el dividendo a la izquierda, el divisor a la derecha y el cociente debajo del divisor` });
+  C.mt01 = {
+    objetivo: ['Sumar, restar y multiplicar números naturales a mano', 'Dividir en «casita» como se enseña en Ecuador: dividendo a la izquierda, divisor a la derecha y cociente debajo del divisor', 'Comprobar una división con $D = d \\cdot q + r$'],
+    teoria: BOARD({
+      idea: '<p>Todo cálculo de examen sin calculadora se apoya en las cuatro operaciones con números naturales. La división larga es la más delicada: se hace cifra por cifra, de izquierda a derecha.</p>',
+      regla: 'División: dividendo $D$, divisor $d$, cociente $q$ y residuo $r$ cumplen $$D = d \\cdot q + r, \\qquad 0 \\le r < d.$$ En la casita: el dividendo va a la izquierda, el divisor a la derecha (dentro de la casita) y el cociente debajo del divisor.',
+      si: '<p>Para repartir en partes iguales, para saber cuántas veces cabe un número en otro y para simplificar fracciones.</p>',
+      no: '<p>El residuo nunca puede ser igual o mayor que el divisor: si lo es, el cociente puede crecer. No olvides escribir 0 en el cociente cuando la cifra que bajas no alcanza.</p>',
+      porque: '<p>Cada paso resta del dividendo la mayor cantidad posible de «grupos de $d$» en ese lugar (centenas, decenas, unidades). Lo que queda es el residuo. Por eso al final $d \\cdot q + r$ devuelve el dividendo.</p>',
+      extra: '<h4>Ejemplo en casita</h4>' + L.fig(casita(1236, 12, false))
+    }),
+    ej: [[1, 7], [3, 4], [0, 2]],
+    errores: ['Olvidar el 0 del cociente: $1236 \\div 12 = 103$, no $13$.', 'Dejar un residuo mayor que el divisor.', 'En la multiplicación larga, no correr un lugar el segundo producto parcial.', 'Restar mal al «bajar» la cifra siguiente.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Multiplicación larga', micro: 'jer', gen: R => {
+        const a = R.int(120, 899), b = R.int(12, 89), b1 = b % 10, b2 = Math.floor(b / 10), ans = a * b;
+        return X(NX(ans, [{ v: a * b1 + a * b2, mis: 'valor-posicional' }, { v: a * b1 + a * b2 * 100, mis: 'valor-posicional' }, { v: ans + 10 * a, mis: 'calculo' }, { v: ans - a, mis: 'calculo' }], { pos: true }), {
+          q: `Calcula sin calculadora: $${a} \\times ${b}$.`,
+          sol: { piden: 'El producto.', estrategia: `Multiplica ${a} por cada cifra de ${b} y suma los productos parciales, corriendo un lugar el de las decenas.`, pasos: [[tx`${a} \times ${b1} = ${a * b1}`, 'unidades'], [tx`${a} \times ${b2}0 = ${a * b2 * 10}`, 'decenas: un lugar a la izquierda'], [tx`${a * b1} + ${a * b2 * 10} = ${ans}`, 'suma de parciales']], res: tx`${a} \times ${b} = ${ans}`, comp: `Estima: $${a} \\times ${b} \\approx ${Math.round(a / 100) * 100} \\times ${Math.round(b / 10) * 10} = ${Math.round(a / 100) * 100 * Math.round(b / 10) * 10}$, cerca del resultado.` },
+          key: `m${a}x${b}`, sy: { e: `${a}*${b}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'División en casita: cociente', micro: 'jer', gen: R => {
+        const d = R.pick([6, 7, 8, 9, 12, 15, 24, 25]), q = R.pick([R.int(1, 9) * 100 + R.int(1, 9), R.int(1, 9) * 100 + R.int(1, 9) * 10, R.int(10, 99) * 10 + R.int(1, 9)]), r = R.int(0, d - 1), D = d * q + r;
+        const qs = String(q), noZero = +qs.replace(/0/g, '') || q + 1;
+        return X(NX(q, [{ v: noZero, mis: 'cero-cociente' }, { v: q + 1, mis: 'calculo' }, { v: q * 10, mis: 'cero-cociente' }, { v: q - 1, mis: 'calculo' }], { pos: true }), {
+          q: `Resuelve en casita la división de $${D}$ para $${d}$. ¿Cuál es el cociente?`, fig: casita(D, d, true),
+          sol: { piden: 'El cociente.', estrategia: 'Divide cifra por cifra de izquierda a derecha; si la cifra que bajas no alcanza, escribe 0 en el cociente.', fig: casita(D, d, false), pasos: [[tx`${D} = ${d} \cdot ${q} + ${r}`, 'comprobación'], [tx`${r} < ${d}`, 'el residuo es menor que el divisor']], res: tx`q = ${q},\quad r = ${r}`, comp: `$${d} \\cdot ${q} + ${r} = ${D}$ ✓` },
+          key: `d${D}/${d}`, sy: { e: `floor(Rational(${D},${d}))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Residuo de una división', micro: 'jer', gen: R => {
+        const d = R.pick([7, 8, 9, 11, 12, 13, 15]), q = R.int(21, 140), r = R.int(1, d - 1), D = d * q + r;
+        return X(NX(r, [{ v: q, mis: 'lectura' }, { v: d - r, mis: 'calculo' }, { v: r + d, mis: 'calculo' }], { pos: true }), {
+          q: `Al dividir $${D}$ para $${d}$, ¿cuál es el residuo?`,
+          sol: { piden: 'El residuo (lo que sobra).', estrategia: 'Halla el cociente y usa $r = D - d \\cdot q$.', pasos: [[tx`${D} \div ${d} \to q = ${q}`, 'cociente entero'], [tx`r = ${D} - ${d} \cdot ${q} = ${D} - ${d * q} = ${r}`, '']], res: tx`r = ${r}`, comp: `$${r} < ${d}$ ✓ y $${d}\\cdot ${q} + ${r} = ${D}$ ✓` },
+          key: `r${D}/${d}`, sy: { e: `Mod(${D},${d})` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Problema de reparto', micro: 'jer', gen: R => {
+        const k = R.pick([6, 8, 12, 15, 24]), each = R.int(14, 60), left = R.int(1, k - 1), N = k * each + left, ctx = R.pick([['caramelos', 'niños'], ['hojas', 'carpetas'], ['libros', 'cajas'], ['sillas', 'filas']]);
+        const ask = R.int(0, 1);
+        const ans = ask ? left : each;
+        return X(NX(ans, ask ? [{ v: each, mis: 'lectura' }, { v: k - left, mis: 'calculo' }] : [{ v: each + 1, mis: 'calculo' }, { v: left, mis: 'lectura' }, { v: N - k, mis: 'calculo' }], { pos: true }), {
+          q: `Se reparten ${N} ${ctx[0]} en ${k} ${ctx[1]}, en partes iguales y lo más posible en cada una. ${ask ? '¿Cuántos sobran?' : `¿Cuántos ${ctx[0]} van en cada una?`}`,
+          sol: { piden: ask ? 'El residuo de la división.' : 'El cociente de la división.', estrategia: `Divide ${N} para ${k}.`, pasos: [[tx`${N} = ${k} \cdot ${each} + ${left}`, 'división larga'], [tx`q = ${each},\ r = ${left}`, '']], res: ask ? tx`\text{sobran } ${left}` : tx`${each} \text{ en cada una}`, comp: `$${k}\\cdot ${each} + ${left} = ${N}$ ✓` },
+          key: `rep${N}/${k}/${ask}`, sy: { e: ask ? `Mod(${N},${k})` : `floor(Rational(${N},${k}))` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Comprobar una división', gen: CV([
+        R => { const d = R.int(6, 15), q = R.int(20, 90), r = R.int(1, d - 1), D = d * q + r; return { q: `En la división de $${D}$ para $${d}$ el cociente es $${q}$ y el residuo $${r}$. ¿Qué igualdad comprueba que está bien hecha?`, ok: `$${D} = ${d} \\cdot ${q} + ${r}$`, wr: [`$${D} = ${q} \\cdot ${r} + ${d}$`, `$${d} = ${D} \\cdot ${q} + ${r}$`, `$${D} = ${d} + ${q} + ${r}$`, `$${r} = ${d} \\cdot ${q} - ${D}$`], s: { txt: 'Siempre se cumple $D = d\\cdot q + r$ con $0 \\le r < d$: dividendo = divisor × cociente + residuo.', res: tx`D = d \cdot q + r` }, k: `cmp${D}/${d}` }; },
+        R => { const d = R.int(5, 12), q = R.int(11, 40), r = d + R.int(0, 3), D = d * q + r; return { q: `Un estudiante dividió $${D}$ para $${d}$ y obtuvo cociente $${q}$ y residuo $${r}$. ¿Qué se puede decir?`, ok: `Está mal: el residuo $${r}$ no puede ser mayor o igual que el divisor $${d}$`, wr: ['Está bien, porque se cumple la igualdad de la división', 'Está mal: el residuo debe ser 0', `Está mal: el cociente debe ser menor que $${d}$`, 'Está bien: el residuo puede ser cualquier número'], s: { txt: `Aunque $${d}\\cdot ${q} + ${r} = ${D}$, el residuo debe cumplir $r < d$. Como $${r} \\ge ${d}$, cabe una vez más el divisor: el cociente correcto es $${q + 1}$ y el residuo $${r - d}$.`, res: tx`q = ${q + 1},\ r = ${r - d}` }, k: `res${D}/${d}` }; }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: 'Cifras del cociente', gen: R => {
+        const d = R.pick([12, 13, 15, 17, 21, 25]), D = R.int(1000, 9999), first2 = Math.floor(D / 100), q = Math.floor(D / d), nd = String(q).length;
+        const opts = [1, 2, 3, 4, 5].filter(k => k !== nd).slice(0, 4).map(k => ({ t: `${k} cifras`, v: k }));
+        return { q: `Sin hacer toda la división, ¿cuántas cifras tiene el cociente de $${D}$ para $${d}$?`, o: [{ t: `${nd} cifras`, v: nd }].concat(opts), sort: true, kind: 'concepto',
+          sol: { piden: 'Cuántas cifras tiene el cociente.', estrategia: 'Mira con cuántas cifras del dividendo empieza la división.', txt: `${Math.floor(D / 1000) >= d ? 'Ya la primera cifra alcanza' : first2 >= d ? `Las dos primeras cifras ($${first2}$) alcanzan para $${d}$` : `Hay que tomar tres cifras ($${Math.floor(D / 10)}$)`}: desde ahí, cada cifra que se baja da una cifra del cociente. El cociente es $${q}$.`, res: tx`${nd} \text{ cifras}` }, key: `cif${D}/${d}` };
+      } }
     ]
   };
-  const s = window.RUMBO_SUBJECTS.find(x => x.id === 'mat');
-  Object.keys(add).forEach(id => s.topics.find(t => t.id === id).preguntas.push(...add[id]));
-})();
 
-// ---------------------------------------------------------------------------
-// ENTREGA 2 · Matemática a fondo (28-11-2026)
-// - Temas de base (base: true): nivelación para quien el diagnóstico ubica más abajo.
-//   No cuentan para el nivel de la materia ni salen en los simulacros.
-// - Temas nuevos del temario oficial EPN 2026-B (congruencia y semejanza; identidades
-//   y resolución de triángulos) y de la PAA de la USFQ (funciones).
-// - Ejercicios con datos que cambian en todos los temas. Las preguntas nuevas se
-//   agregan al FINAL de cada tema para no cambiar el número de las que ya existían
-//   (tu progreso guardado usa esos números).
-// - "bases" indica qué tema de base conviene repasar antes de cada tema.
-// ---------------------------------------------------------------------------
-(function () {
-  const NEW = 'Creado para Rumbo', CLA = 'Tipo frecuente en exámenes de ingreso', OFI = 'Tipo frecuente · guía oficial EPN 2025-B';
-  // ----- Ayudas para escribir números como en un cuaderno -----
-  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
-  const z = x => (x < 0 ? '−' + (-x) : String(x));                 // −5 con signo menos de verdad
-  const p = x => (x < 0 ? '(' + z(x) + ')' : z(x));                // (−5) entre paréntesis si es negativo
-  const fr = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); n /= g; d /= g; return d === 1 ? z(n) : (n < 0 ? '−' : '') + Math.abs(n) + '/' + d; };
-  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
-  const sup = n => String(n).split('').map(c => SUP[c]).join('');   // exponente: x⁵
-  const sg = x => (x < 0 ? '−' : '+');
-  // Polinomio desde [[coeficiente, parte literal], ...]: omite ceros y escribe 1x como x.
-  const poly = terms => {
-    let out = '';
-    terms.forEach(([c, v]) => {
-      if (!c) return;
-      const a = Math.abs(c), body = v ? (a === 1 ? v : a + v) : String(a);
-      out += out ? ' ' + sg(c) + ' ' + body : (c < 0 ? '−' : '') + body;
-    });
-    return out || '0';
-  };
-  const nz = (R, a, b) => { let v = 0; while (!v) v = R.int(a, b); return v; };   // entero distinto de cero
-  const rad = n => { let o = 1, i = n; for (let k = 2; k * k <= i; k++) while (i % (k * k) === 0) { i /= k * k; o *= k; } return i === 1 ? String(o) : (o === 1 ? '' : o) + '√' + i; };
-  const dec = (R, x) => (Number.isInteger(x) ? z(x) : R.num(x, 1));
-  const sol2 = (u, v) => { const [m, n] = [u, v].sort((a, b) => a - b); return `x = ${z(m)} o x = ${z(n)}`; };
-
-  const s = window.RUMBO_SUBJECTS.find(x => x.id === 'mat');
-  const T = id => s.topics.find(t => t.id === id);
-
-  // ===================== Temas de base =====================
-  const mb1 = {
-    id: 'mb1', base: true, title: 'Bases: enteros, fracciones y orden de operaciones', tags: ['EPN', 'USFQ'], prereq: [], minutes: 35,
-    objetivo: ['Sumar, restar y multiplicar con signos sin equivocarte', 'Simplificar, sumar y multiplicar fracciones', 'Resolver operaciones combinadas en el orden correcto'],
-    teoria: `<p>Este tema repasa lo de colegio que más se usa en el examen. Si lo dominas, todo lo demás se vuelve más fácil.</p>
-<ul><li><b>Sumar con signos:</b> piensa en la recta numérica. Signos iguales: se suman y se conserva el signo (−3 − 4 = −7). Signos distintos: se restan y queda el signo del mayor (−8 + 3 = −5).</li>
-<li><b>Restar es sumar el opuesto:</b> 5 − (−2) = 5 + 2 = 7.</li>
-<li><b>Multiplicar y dividir:</b> cuenta los factores negativos. Si son pares, el resultado es positivo; si son impares, negativo.</li>
-<li><b>Simplificar una fracción:</b> divide arriba y abajo entre el mismo número: 18/24 = 3/4 (entre 6).</li>
-<li><b>Sumar fracciones:</b> primero igualas denominadores: 1/2 + 1/3 = 3/6 + 2/6 = 5/6. Nunca sumes los denominadores.</li>
-<li><b>Fracción de una cantidad:</b> 3/4 de 60 = (60 ÷ 4)·3 = 45.</li>
-<li><b>Orden de las operaciones:</b> 1) paréntesis, 2) potencias y raíces, 3) multiplicaciones y divisiones de izquierda a derecha, 4) sumas y restas.</li></ul>`,
-    ejemplo: `<p>Calcula 7 − 2·(1 − 4)²</p><ol><li>Paréntesis: 1 − 4 = −3</li><li>Potencia: (−3)² = 9</li><li>Multiplicación: 2·9 = 18</li><li>Resta: 7 − 18 = <b>−11</b></li></ol>`,
-    errores: ['Escribir −3² = 9: sin paréntesis, el menos no se eleva (−3² = −9).', 'Sumar fracciones sumando numeradores y denominadores.', 'Resolver de izquierda a derecha sin respetar la jerarquía.'],
+  // ---------- 0.2 Jerarquía de operaciones y signos de agrupación ----------
+  C.mt02 = {
+    objetivo: ['Aplicar el orden correcto: agrupación, potencias, multiplicación y división, suma y resta', 'Eliminar paréntesis, corchetes y llaves de adentro hacia afuera', 'Escribir con símbolos una operación dicha con palabras'],
+    teoria: BOARD({
+      idea: '<p>Una expresión numérica tiene un solo valor. Para que todos lleguemos al mismo, hay un orden acordado.</p>',
+      regla: '1) Signos de agrupación, de adentro hacia afuera: $(\\ ),\\ [\\ ],\\ \\{\\ \\}$. 2) Potencias y raíces. 3) Multiplicaciones y divisiones, de izquierda a derecha. 4) Sumas y restas, de izquierda a derecha. $$12 - 3 \\cdot 2^2 = 12 - 3 \\cdot 4 = 12 - 12 = 0$$',
+      si: '<p>En toda expresión con varias operaciones, también cuando tiene letras.</p>',
+      no: '<p>No operes simplemente de izquierda a derecha: $2 + 3 \\cdot 4 = 14$, no $20$. No olvides que $-3^2 = -9$: el exponente se aplica solo al 3.</p>',
+      porque: '<p>La multiplicación es una suma abreviada ($3\\cdot 4 = 4 + 4 + 4$), así que se resuelve antes de sumarla con otros términos. Los paréntesis existen justamente para cambiar ese orden cuando hace falta.</p>'
+    }),
+    ej: [[1, 3], [2, 8]],
+    errores: ['Sumar antes de multiplicar: $5 + 2 \\cdot 3 = 21$ ✗ (es $11$).', 'Creer que $-3^2 = 9$ ✗ (es $-9$).', 'Al quitar un paréntesis precedido de menos, cambiar solo el primer signo.', 'Dividir de derecha a izquierda: $24 \\div 4 \\div 2 = 3$, no $12$.'],
     preguntas: [
-      [1, 'Calcula: −8 + 3', ['−5', '5', '−11', '11'], 'Signos distintos: se restan (8 − 3 = 5) y queda el signo del mayor: −5.', 'Piensa en la recta numérica: estás en −8 y avanzas 3.'],
-      [1, 'Calcula: (−4)·(−6)', ['24', '−24', '−10', '10'], 'Menos por menos da más: 4·6 = 24.', 'Ley de signos: (−)(−) = +.'],
-      [1, 'Simplifica la fracción 18/24', ['3/4', '2/3', '4/3', '9/16'], 'El máximo común divisor de 18 y 24 es 6: 18 ÷ 6 = 3 y 24 ÷ 6 = 4.', 'Divide arriba y abajo entre el mismo número.'],
-      [2, 'Calcula: 1/2 + 1/3', ['5/6', '2/5', '1/5', '2/6'], 'Denominador común 6: 3/6 + 2/6 = 5/6.', 'Iguala los denominadores antes de sumar.'],
-      [2, 'Calcula: 5 − 3·2²', ['−7', '8', '−31', '1'], 'Primero la potencia: 2² = 4. Luego 3·4 = 12. Al final 5 − 12 = −7.', 'Potencias, después multiplicaciones y al final restas.'],
-      [2, '¿Cuánto es 3/4 de 60?', ['45', '80', '15', '20'], '60 ÷ 4 = 15; 15·3 = 45.', 'Divide entre el denominador y multiplica por el numerador.'],
-      { d: 1, src: NEW, tipo: 'Restar enteros', gen: R => {
-        const a = nz(R, -20, 20), b = nz(R, -20, 20);
-        return [`Calcula: ${z(a)} − ${p(b)}`, [a - b, a + b, b - a, -a - b].map(z),
-          `Restar ${p(b)} es sumar su opuesto: ${z(a)} + ${p(-b)} = ${z(a - b)}.`, 'Restar un número es sumar su opuesto.'];
+      { d: 1, kind: 'problema', tipo: 'Jerarquía básica', micro: 'jer', gen: R => {
+        const a = R.int(2, 20), b = R.int(2, 9), c = R.int(2, 9), k = R.int(0, 1);
+        if (k === 0) { const ans = a + b * c; return X(NX(ans, [{ v: (a + b) * c, mis: 'jerarquia' }, { v: a * b + c, mis: 'jerarquia' }, { v: ans + 1, mis: 'calculo' }]), { q: `Calcula $${a} + ${b} \\cdot ${c}$.`, sol: { piden: 'El valor de la expresión.', estrategia: 'Primero la multiplicación, después la suma.', pasos: [[tx`${a} + ${b} \cdot ${c} = ${a} + ${b * c}`, 'multiplicación'], [tx`= ${ans}`, 'suma']], res: String(ans) }, key: `j1${a},${b},${c}`, sy: { e: `${a}+${b}*${c}` } }); }
+        const ans = a * c - b * c;
+        return X(NX(ans, [{ v: (a * c - b) * c, mis: 'jerarquia' }, { v: a * (c - b) * c, mis: 'jerarquia' }, { v: a * c + b * c, mis: 'signo' }]), { q: `Calcula $${a} \\cdot ${c} - ${b} \\cdot ${c}$.`, sol: { piden: 'El valor de la expresión.', estrategia: 'Las dos multiplicaciones primero; después la resta.', pasos: [[tx`${a}\cdot ${c} - ${b}\cdot ${c} = ${a * c} - ${b * c}`, 'multiplicaciones'], [tx`= ${ans}`, 'resta']], res: String(ans) }, key: `j2${a},${b},${c}`, sy: { e: `${a}*${c}-${b}*${c}` } });
       } },
-      { d: 1, src: NEW, tipo: 'Multiplicar con signos', gen: R => {
-        const a = nz(R, -9, 9), b = nz(R, -9, 9), c = nz(R, -5, 5), pr = a * b * c, neg = [a, b, c].filter(x => x < 0).length;
-        return [`Calcula: ${p(a)}·${p(b)}·${p(c)}`, [pr, -pr, a * b + c, a + b * c].map(z),
-          `${p(a)}·${p(b)} = ${z(a * b)} y ${p(a * b)}·${p(c)} = ${z(pr)}. Hay ${neg} factor${neg === 1 ? '' : 'es'} negativo${neg === 1 ? '' : 's'}: ${neg % 2 ? 'cantidad impar, resultado negativo' : 'cantidad par, resultado positivo'}.`, 'Cuenta los signos negativos: si son pares, el resultado es positivo.'];
+      { d: 2, kind: 'problema', tipo: 'Potencias y signo menos', micro: 'jer', gen: R => {
+        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(1, 9), ans = -(a * a) + b * c;
+        return X(NX(ans, [{ v: a * a + b * c, mis: 'menos-cuadrado' }, { v: (-(a * a) + b) * c, mis: 'jerarquia' }, { v: -(a * 2) + b * c, mis: 'calculo' }]), {
+          q: `Calcula $-${a}^2 + ${b} \\cdot ${c}$.`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'La potencia va antes que el signo: $-a^2 = -(a^2)$. Después la multiplicación y al final la suma.', pasos: [[tx`-${a}^2 + ${b}\cdot ${c} = -${a * a} + ${b * c}`, 'potencia y producto'], [tx`= ${ans}`, 'suma de enteros']], res: String(ans), comp: `Ojo: $(-${a})^2 = ${a * a}$, pero $-${a}^2 = -${a * a}$.` },
+          key: `j3${a},${b},${c}`, sy: { e: `-${a}**2+${b}*${c}` }
+        });
       } },
-      { d: 2, src: CLA, tipo: 'Suma y resta de fracciones', gen: R => {
-        const a = R.int(1, 7), b = R.int(2, 9), c = R.int(1, 7), d = R.int(2, 9), minus = R.int(0, 1) === 1;
-        if (b === d || gcd(a, b) !== 1 || gcd(c, d) !== 1) return null;
-        const k = minus ? -1 : 1, num = a * d + k * c * b;
-        return [`Calcula: ${a}/${b} ${minus ? '−' : '+'} ${c}/${d}`, [fr(num, b * d), fr(a + k * c, b + d), fr(a + k * c, b * d), fr(a * d - k * c * b, b * d)],
-          `Denominador común ${b * d}: ${a * d}/${b * d} ${minus ? '−' : '+'} ${c * b}/${b * d} = ${z(num)}/${b * d}` + (fr(num, b * d) === z(num) + '/' + b * d ? '.' : ` = ${fr(num, b * d)}.`), 'No sumes los denominadores: primero iguálalos.'];
+      { d: 2, kind: 'problema', tipo: 'Signos de agrupación', micro: 'signos', gen: R => {
+        const a = R.int(10, 30), b = R.int(2, 9), c = R.int(2, 9), d = R.int(1, 9), ans = a - (b - (c - d));
+        return X(NX(ans, [{ v: a - b - c - d, mis: 'menos-parentesis' }, { v: a - b + c + d, mis: 'menos-parentesis' }, { v: a - (b - c) - d, mis: 'menos-parentesis' }]), {
+          q: `Calcula $${a} - [\\,${b} - (${c} - ${d})\\,]$.`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'De adentro hacia afuera: primero el paréntesis, después el corchete.', pasos: [[tx`${a} - [\,${b} - (${c} - ${d})\,] = ${a} - [\,${b} - ${P_(c - d)}\,]`, 'paréntesis'], [tx`= ${a} - ${P_(b - (c - d))}`, 'corchete'], [tx`= ${ans}`, '']], res: String(ans) },
+          key: `j4${a},${b},${c},${d}`, sy: { e: `${a}-(${b}-(${c}-${d}))` }
+        });
       } },
-      { d: 2, src: CLA, tipo: 'Fracción de una cantidad', gen: R => {
-        const b = R.int(3, 9), a = R.int(2, b - 1), k = R.int(3, 15), N = b * k;
+      { d: 3, kind: 'pasos', tipo: 'De palabras a operaciones', micro: 'jer', gen: R => {
+        const a = R.int(3, 9), b = R.int(2, 8), c = R.int(2, 5), ans = 2 * (a + b) - c * c;
+        return X(NX(ans, [{ v: 2 * a + b - c * c, mis: 'jerarquia' }, { v: 2 * (a + b) - 2 * c, mis: 'calculo' }, { v: (2 * (a + b) - c) * c, mis: 'jerarquia' }]), {
+          q: `Al doble de la suma de ${a} y ${b} réstale el cuadrado de ${c}. ¿Qué número se obtiene?`,
+          sol: { piden: 'El resultado de la operación descrita.', estrategia: '«El doble de la suma» necesita paréntesis: $2(a + b)$.', pasos: [[tx`2(${a} + ${b}) - ${c}^2`, 'traducción'], [tx`= 2 \cdot ${a + b} - ${c * c}`, 'paréntesis y potencia'], [tx`= ${2 * (a + b)} - ${c * c} = ${ans}`, '']], res: String(ans) },
+          key: `j5${a},${b},${c}`, sy: { e: `2*(${a}+${b})-${c}**2` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 6), c = R.int(2, 6), bad = R.int(0, 1);
+        const steps = bad === 0 ? [tx`${a} + ${b} \cdot ${c} = ${a + b} \cdot ${c}`, tx`= ${(a + b) * c}`, tx`\text{Resultado: } ${(a + b) * c}`] : [tx`${a} + ${b} \cdot ${c} = ${a} + ${b * c}`, tx`= ${a + b * c + 1}`, tx`\text{Resultado: } ${a + b * c + 1}`];
+        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} + ${b} \\cdot ${c}$ así:`, steps, bad, mis: bad === 0 ? 'jerarquia' : 'calculo', why: bad === 0 ? `En el paso 1 sumó antes de multiplicar. Lo correcto: $${a} + ${b * c} = ${a + b * c}$.` : `El paso 1 está bien; en el paso 2 la suma es $${a} + ${b * c} = ${a + b * c}$.` }), { key: `se2${a},${b},${c},${bad}` });
+      } },
+      { d: 3, kind: 'problema', tipo: 'Expresión con llaves y división', micro: 'jer', gen: R => {
+        const b = R.int(2, 5), c = R.int(2, 6), inner = b * c, k = R.pick([2, 3, 4]), a = inner * k + R.int(1, 9), ans = a - inner * k, e = R.int(2, 9);
+        const tot = (a - b * c * k) + e;
+        return X(NX(tot, [{ v: a - b * c * k - e, mis: 'menos-parentesis' }, { v: Math.round((a - b * c) * k) + e, mis: 'jerarquia' }, { v: tot + k, mis: 'calculo' }]), {
+          q: `Calcula $\\{\\,${a} - ${k}\\,[\\,${b} \\cdot ${c}\\,]\\,\\} + ${e}$.`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'Corchete, después la multiplicación por ' + k + ', luego la llave y al final la suma.', pasos: [[tx`\{\,${a} - ${k}[\,${b}\cdot ${c}\,]\,\} + ${e} = \{\,${a} - ${k}\cdot ${inner}\,\} + ${e}`, 'corchete'], [tx`= \{\,${a} - ${inner * k}\,\} + ${e}`, 'multiplicación'], [tx`= ${ans} + ${e} = ${tot}`, '']], res: String(tot) },
+          key: `j6${a},${b},${c},${k},${e}`, sy: { e: `(${a}-${k}*(${b}*${c}))+${e}` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 0.3 Fracciones y decimales desde cero ----------
+  C.mt03 = {
+    objetivo: ['Sumar, restar, multiplicar y dividir fracciones', 'Simplificar y comparar fracciones', 'Pasar de decimal a fracción y de fracción a decimal'],
+    teoria: BOARD({
+      idea: '<p>Una fracción $\\dfrac{a}{b}$ es $a$ partes de un entero partido en $b$ partes iguales. También es una división: $\\dfrac{a}{b} = a \\div b$.</p>',
+      regla: '$$\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{ad + bc}{bd}, \\qquad \\dfrac{a}{b}\\cdot\\dfrac{c}{d} = \\dfrac{ac}{bd}, \\qquad \\dfrac{a}{b}\\div\\dfrac{c}{d} = \\dfrac{a}{b}\\cdot\\dfrac{d}{c}$$ Para sumar conviene el mcm de los denominadores. Para simplificar se divide arriba y abajo para el MCD. Decimal finito → fracción: $0{,}375 = \\dfrac{375}{1000} = \\dfrac{3}{8}$.',
+      si: '<p>Cuando hay partes de un todo, repartos, porcentajes y en todo el álgebra (las fracciones algebraicas siguen las mismas reglas).</p>',
+      no: '<p>No sumes numerador con numerador y denominador con denominador: $\\dfrac12 + \\dfrac13 \\ne \\dfrac25$. No simplifiques sumandos, solo factores.</p>',
+      porque: '<p>Solo se pueden sumar partes del mismo tamaño: por eso primero se cambia a un denominador común. Multiplicar arriba y abajo por el mismo número no cambia el valor, porque es multiplicar por 1.</p>'
+    }),
+    ej: [[0, 5], [2, 3], [4, 9]],
+    errores: ['Sumar «en línea»: $\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{a + c}{b + d}$ ✗.', 'Dividir sin invertir la segunda fracción.', 'Creer que $\\dfrac17 > \\dfrac13$ porque 7 es mayor que 3.', 'Escribir $0{,}25 = \\dfrac{25}{10}$ (son centésimos: $\\dfrac{25}{100}$).'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Suma y resta de fracciones', micro: 'frac', gen: R => {
+        const b = R.pick([2, 3, 4, 5, 6, 8, 10, 12]), d = R.pick([3, 4, 5, 6, 8, 9, 10]), a = R.int(1, b + 2), c = R.int(1, d), s = R.sign();
+        if (b === d) return null;
+        const ans = s > 0 ? add(F(a, b), F(c, d)) : sub(F(a, b), F(c, d)), m = lcm(b, d);
+        return X(NX(ans, [{ v: F(s > 0 ? a + c : a - c, b + d), mis: 'frac-suma' }, { v: F(s > 0 ? a + c : a - c, b * d), mis: 'frac-suma' }, { v: F(s > 0 ? a * d + c * b + 1 : a * d - c * b + 1, b * d), mis: 'calculo' }], { forma: 'simplificada' }), {
+          q: `Calcula y simplifica: $\\dfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} \\dfrac{${c}}{${d}}$.`,
+          sol: { piden: 'El resultado como fracción simplificada.', estrategia: `Denominador común: el mcm de ${b} y ${d}, que es ${m}.`, pasos: [[tx`\dfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} \dfrac{${c}}{${d}} = \dfrac{${a * m / b}}{${m}} ${s > 0 ? '+' : '-'} \dfrac{${c * m / d}}{${m}}`, `amplificar a denominador ${m}`], [tx`= \dfrac{${s > 0 ? a * m / b + c * m / d : a * m / b - c * m / d}}{${m}}`, 'sumar numeradores'], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          key: `f1${a}/${b}${s}${c}/${d}`, sy: { e: `Rational(${a},${b})${s > 0 ? '+' : '-'}Rational(${c},${d})` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Decimal a fracción', micro: 'frac', gen: R => {
+        const f = R.pick([[1, 4], [3, 4], [1, 8], [3, 8], [5, 8], [7, 8], [1, 5], [2, 5], [3, 5], [4, 5], [1, 20], [3, 20], [7, 20], [9, 25], [6, 25], [1, 40], [3, 50]]), w = R.pick([0, 0, 1, 2]);
+        const ans = add(w, F(f[0], f[1])), v = val(ans), dec = num(v), places = (String(+v.toFixed(6)).split('.')[1] || '').length, den = Math.pow(10, places), nm = Math.round(v * den);
+        return X(NX(ans, [{ v: F(nm, Math.pow(10, places - 1)), mis: 'calculo' }, { v: F(nm, den * 10), mis: 'calculo' }, { v: F(f[1], f[0]), mis: 'calculo' }], { forma: 'simplificada' }), {
+          q: `Escribe $${dec}$ como fracción simplificada.`,
+          sol: { piden: 'Una fracción simplificada igual al decimal.', estrategia: `Hay ${places} cifras decimales: se divide para $${den}$ y se simplifica.`, pasos: [[tx`${dec} = \dfrac{${nm}}{${den}}`, `${places} decimales`], [tx`= ${fr(ans)}`, `÷ ${gcd(nm, den)} arriba y abajo`]], res: fr(ans), comp: `$${ans.n} \\div ${ans.d} = ${dec}$ ✓` },
+          key: `f2${dec}`, sy: { e: `Rational('${String(+v.toFixed(6))}')` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Multiplicar y dividir fracciones', micro: 'frac', gen: R => {
+        const a = R.int(1, 9), b = R.int(2, 9), c = R.int(1, 9), d = R.int(2, 9), op = R.int(0, 1);
+        if (op && c === 0) return null;
+        const ans = op ? div(F(a, b), F(c, d)) : mul(F(a, b), F(c, d));
+        const dis = op ? [{ v: mul(F(a, b), F(c, d)), mis: 'div-frac' }, { v: div(F(c, d), F(a, b)), mis: 'orden' }] : [{ v: F(a * d, b * c), mis: 'div-frac' }, { v: F(a + c, b + d), mis: 'frac-suma' }];
+        return X(NX(ans, dis.concat([{ v: F(a * c, b + d), mis: 'calculo' }]), { forma: 'simplificada' }), {
+          q: `Calcula y simplifica: $\\dfrac{${a}}{${b}} ${op ? '\\div' : '\\cdot'} \\dfrac{${c}}{${d}}$.`,
+          sol: { piden: 'El resultado simplificado.', estrategia: op ? 'Dividir es multiplicar por el recíproco de la segunda fracción.' : 'Numerador por numerador y denominador por denominador; simplifica al final (o antes, en cruz).', pasos: op ? [[tx`\dfrac{${a}}{${b}} \div \dfrac{${c}}{${d}} = \dfrac{${a}}{${b}} \cdot \dfrac{${d}}{${c}}`, 'recíproco'], [tx`= \dfrac{${a * d}}{${b * c}} = ${fr(ans)}`, 'multiplicar y simplificar']] : [[tx`\dfrac{${a}}{${b}} \cdot \dfrac{${c}}{${d}} = \dfrac{${a * c}}{${b * d}}`, ''], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          key: `f3${a}/${b}${op}${c}/${d}`, sy: { e: `Rational(${a},${b})${op ? '/' : '*'}Rational(${c},${d})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Comparar fracciones', micro: 'frac', gen: R => {
+        const n = R.int(1, 4), ds = pickN(R, [3, 4, 5, 6, 7, 8, 9, 10, 12], 4), fs = ds.map(d => F(n, d)).concat([F(n + 1, ds[0] + 4)]);
+        const best = fs.reduce((m, f) => (val(f) > val(m) ? f : m), fs[0]);
+        const maxDen = F(n, Math.max(...ds));
+        const o = [best].concat(fs.filter(f => !eq(f, best))).map(f => ({ t: $(fr(f)), v: val(f), mis: eq(f, maxDen) && !eq(f, best) ? 'den-mayor' : null }));
+        if (o.length < 5 || new Set(o.map(x => x.t)).size !== o.length) return null;
+        return { q: '¿Cuál de estas fracciones es la mayor?', o, sort: true, kind: 'concepto', sol: { piden: 'La fracción de mayor valor.', estrategia: 'Con el mismo numerador, gana el denominador más pequeño (partes más grandes). Si no, compara con productos cruzados o con su decimal.', txt: o.map(x => x.t + ' ≈ ' + num(+x.v.toFixed(3))).join(', ') + '.', res: fr(best) }, key: `f4${ds.join(',')}${n}` };
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Fracción de un resto', micro: 'frac', gen: R => {
+        const a = R.int(1, 3), b = R.pick([4, 5, 6, 7, 8]), c = R.int(1, 2), d = R.pick([3, 4, 5]);
+        if (a >= b || c >= d) return null;
+        const resto = sub(1, F(a, b)), seg = mul(F(c, d), resto), falta = sub(resto, seg), who = R.pick(['Ana', 'Luis', 'Sofía', 'Mateo']);
+        return X(NX(falta, [{ v: sub(1, add(F(a, b), F(c, d))), mis: 'lectura' }, { v: seg, mis: 'lectura' }, { v: add(F(a, b), seg), mis: 'lectura' }], { forma: 'simplificada' }), {
+          q: `${who} leyó $\\dfrac{${a}}{${b}}$ de un libro el lunes y el martes leyó $\\dfrac{${c}}{${d}}$ de lo que le faltaba. ¿Qué fracción del libro le falta leer?`,
+          sol: { piden: 'La fracción del libro que queda sin leer.', estrategia: '«De lo que le faltaba» significa multiplicar por el resto, no por el libro entero.', pasos: [[tx`1 - \dfrac{${a}}{${b}} = ${fr(resto)}`, 'resto después del lunes'], [tx`\dfrac{${c}}{${d}} \cdot ${fr(resto)} = ${fr(seg)}`, 'leído el martes'], [tx`${fr(resto)} - ${fr(seg)} = ${fr(falta)}`, 'lo que falta']], res: fr(falta), comp: `$\\dfrac{${a}}{${b}} + ${fr(seg)} + ${fr(falta)} = 1$ ✓` },
+          key: `f5${a}/${b},${c}/${d}`, sy: { e: `(1-Rational(${a},${b}))*(1-Rational(${c},${d}))` }
+        });
+      } },
+      { d: 1, kind: 'grafica', tipo: 'Fracción sombreada', micro: 'frac', gen: R => {
+        const cols = R.pick([3, 4, 5, 6]), rows = R.pick([2, 3]), n = cols * rows, k = R.int(1, n - 1), ans = F(k, n);
+        const pts = {}, poly = [];
+        for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const id = i * cols + j; poly.push({ p: [[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]], fill: id < k ? 1 : 0 }); }
+        pts._a = [0, 0]; pts._b = [cols, rows];
+        return X(NX(ans, [{ v: F(k, n - k), mis: 'lectura' }, { v: F(n - k, n), mis: 'lectura' }, { v: F(k, n + 1), mis: 'calculo' }], { forma: undefined }), {
+          q: 'El rectángulo está dividido en partes iguales. ¿Qué fracción del rectángulo está sombreada?', fig: { kind: 'geo', pts, poly, lab: false, w: 260, h: 160, alt: `Rectángulo dividido en ${n} partes iguales, ${k} sombreadas` },
+          sol: { piden: 'Partes sombreadas sobre partes totales.', estrategia: 'Cuenta las partes iguales (denominador) y las sombreadas (numerador).', pasos: [[tx`\dfrac{\text{sombreadas}}{\text{total}} = \dfrac{${k}}{${n}}`, ''], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          key: `f6${k}/${n}/${cols}`, sy: { e: `Rational(${k},${n})` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 0.4 Prealgebra ----------
+  C.mt04 = {
+    objetivo: ['Traducir frases a expresiones con letras', 'Calcular el valor numérico de una expresión', 'Resolver ecuaciones de uno y dos pasos'],
+    teoria: BOARD({
+      idea: '<p>Una letra representa un número que todavía no conocemos o que puede cambiar. Con letras se escriben reglas y se plantean problemas.</p>',
+      regla: 'Valor numérico: se reemplaza la letra por el número, <b>entre paréntesis</b>. Ecuación: se hace la misma operación en los dos lados hasta dejar sola la incógnita. $$3x - 5 = 16 \\;\\Rightarrow\\; 3x = 21 \\;\\Rightarrow\\; x = 7$$',
+      si: '<p>Siempre que un problema dice «un número», «el doble», «disminuido en», «la mitad de»… y para comprobar resultados.</p>',
+      no: '<p>No confundas «el triple de un número disminuido en 5» ($3x - 5$) con «el triple de un número disminuido en 5 unidades antes» ($3(x - 5)$): lee con cuidado dónde va el paréntesis. Al reemplazar un negativo, no olvides el paréntesis.</p>',
+      porque: '<p>Una ecuación es una balanza en equilibrio: si se suma, resta, multiplica o divide lo mismo en los dos lados (sin dividir para 0), sigue en equilibrio y la solución no cambia.</p>'
+    }),
+    ej: [[0, 4], [3, 2]],
+    errores: ['Reemplazar $x = -2$ en $x^2$ sin paréntesis: $-2^2 = -4$ ✗.', 'Pasar a restar un número que multiplica.', 'Traducir «la diferencia entre a y b» como $b - a$.', 'Olvidar comprobar la solución en la ecuación original.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Valor numérico', micro: 'signos', gen: R => {
+        const a = R.int(1, 4), b = nz(R, -5, 5), c = R.int(-6, 6), x = R.int(-4, -1), ans = a * x * x + b * x + c;
+        return X(NX(ans, [{ v: -a * x * x + b * x + c, mis: 'signo-sust' }, { v: a * x * x - b * x + c, mis: 'signo' }, { v: a * 2 * x + b * x + c, mis: 'calculo' }]), {
+          q: `Calcula el valor de $${poly([a, b, c])}$ para $x = ${x}$.`,
+          sol: { piden: 'El valor numérico.', estrategia: 'Reemplaza $x$ por el número entre paréntesis y respeta la jerarquía.', pasos: [[tx`${a === 1 ? '' : a}(${x})^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}(${x}) ${pm(c)}`, 'reemplazo con paréntesis'], [tx`= ${a * x * x} ${pm(b * x)} ${pm(c)}`, `$(${x})^2 = ${x * x}$`], [tx`= ${ans}`, '']], res: String(ans) },
+          key: `p1${a},${b},${c},${x}`, sy: { e: `(${a})*(${x})**2+(${b})*(${x})+(${c})` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Ecuación de un paso', micro: 'lineal', gen: R => {
+        const k = R.int(0, 2), a = R.int(2, 9), x = R.int(-12, 15);
+        if (k === 0) { const b = x + a; return X(NX(x, [{ v: b + a, mis: 'signo' }, { v: -x, mis: 'signo' }, { v: F(b, a), mis: 'calculo' }], { lhs: 'x' }), { q: `Resuelve: $x + ${a} = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Resta ${a} en los dos lados.`, pasos: [[tx`x + ${a} - ${a} = ${b} - ${a}`, `$-${a}$ en ambos lados`], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${P_(x)} + ${a} = ${b}$ ✓` }, key: `p2a${a},${b}`, sy: { e: `solve(Eq(x+${a},${b}),x)[0]` } }); }
+        if (k === 1) { const b = a * x; return X(NX(x, [{ v: b - a, mis: 'calculo' }, { v: b * a, mis: 'calculo' }, { v: -x, mis: 'signo' }], { lhs: 'x' }), { q: `Resuelve: $${a}x = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Divide los dos lados para ${a}.`, pasos: [[tx`\dfrac{${a}x}{${a}} = \dfrac{${b}}{${a}}`, `$\\div ${a}$`], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${a}\\cdot ${P_(x)} = ${b}$ ✓` }, key: `p2b${a},${b}`, sy: { e: `solve(Eq(${a}*x,${b}),x)[0]` } }); }
+        const b = x; return X(NX(a * b, [{ v: F(b, a), mis: 'calculo' }, { v: b + a, mis: 'calculo' }, { v: -a * b, mis: 'signo' }], { lhs: 'x' }), { q: `Resuelve: $\\dfrac{x}{${a}} = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Multiplica los dos lados por ${a}.`, pasos: [[tx`${a}\cdot\dfrac{x}{${a}} = ${a}\cdot ${P_(b)}`, `$\\cdot ${a}$`], [tx`x = ${a * b}`, '']], res: tx`x = ${a * b}` }, key: `p2c${a},${b}`, sy: { e: `solve(Eq(x/${a},${b}),x)[0]` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Traducir al lenguaje algebraico', gen: CV([
+        R => { const k = R.int(2, 5), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple', 'quíntuple'][k - 2]; return { q: `¿Qué expresión representa «el ${w} de un número, disminuido en ${m}»?`, ok: `$${k}x - ${m}$`, wr: [{ t: `$${k}(x - ${m})$`, mis: 'lectura' }, `$${m} - ${k}x$`, `$x^{${k}} - ${m}$`, `$${k}x + ${m}$`], s: { txt: `Primero se toma el ${w} del número ($${k}x$) y a eso se le resta ${m}.`, res: tx`${k}x - ${m}` }, k: `t1${k},${m}` }; },
+        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «la mitad de la suma de un número y ${m}»?`, ok: `$\\dfrac{x + ${m}}{2}$`, wr: [{ t: `$\\dfrac{x}{2} + ${m}$`, mis: 'lectura' }, `$2(x + ${m})$`, `$\\dfrac{x}{${m}} + 2$`, `$x + \\dfrac{${m}}{2}$`], s: { txt: '«La mitad de la suma» obliga a sumar primero: la suma va completa en el numerador.', res: tx`\dfrac{x + ${m}}{2}` }, k: `t2${m}` }; },
+        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «el cuadrado de la diferencia entre un número y ${m}»?`, ok: `$(x - ${m})^2$`, wr: [{ t: `$x^2 - ${m}^2$`, mis: 'binom2' }, `$x^2 - ${m}$`, `$${m} - x^2$`, `$2(x - ${m})$`], s: { txt: 'Primero la diferencia $(x - ' + m + ')$ y después se eleva al cuadrado todo el paréntesis.', res: tx`(x - ${m})^2` }, k: `t3${m}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Ecuación de dos pasos', micro: 'lineal', gen: R => {
+        const a = nz(R, -6, 9), b = R.int(-12, 12), x0 = F(R.int(-20, 20), R.pick([1, 1, 1, 2, 3])), c = add(mul(a, x0), b);
+        if (a === 1 || !isInt(c)) return null;
+        return X(NX(x0, [{ v: div(add(c, b), a), mis: 'signo' }, { v: sub(c, b) .n / 1 === 0 ? 1 : div(a, sub(c, b)), mis: 'calculo' }, { v: sub(div(c, a), b), mis: 'jerarquia' }], { lhs: 'x' }), {
+          q: `Resuelve: $${a === -1 ? '-' : a}x ${pm(b)} = ${c.n}$.`,
+          sol: { piden: 'El valor de $x$.', estrategia: 'Primero quita el término independiente y después divide para el coeficiente.', pasos: [[tx`${a === -1 ? '-' : a}x = ${c.n} ${pm(-b)}`, `$${b < 0 ? '+' : '-'}${Math.abs(b)}$ en ambos lados`], [tx`${a === -1 ? '-' : a}x = ${c.n - b}`, ''], [tx`x = ${fr(x0)}`, `$\\div ${P_(a)}$`]], res: tx`x = ${fr(x0)}`, comp: `$${a === -1 ? '-' : a}\\cdot ${M.par(fr(x0))} ${pm(b)} = ${c.n}$ ✓` },
+          key: `p4${a},${b},${c.n}`, sy: { e: `solve(Eq(${a}*x+${b},${c.n}),x)[0]` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Planteamiento: perímetro', micro: 'lineal', gen: R => {
+        const w = R.int(3, 25), k = R.int(2, 12), P = 2 * (w + w + k), ask = R.int(0, 1), ans = ask ? w + k : w;
+        return X(NX(ans, [{ v: ask ? w : w + k, mis: 'lectura' }, { v: (P - k) / 2, mis: 'calculo' }, { v: (P - 2 * k) / 2, mis: 'calculo' }], { pos: true, u: 'cm' }), {
+          q: `El largo de un rectángulo mide ${k} cm más que su ancho y su perímetro es ${P} cm. ¿Cuánto mide el ${ask ? 'largo' : 'ancho'}?`,
+          sol: { piden: `El ${ask ? 'largo' : 'ancho'} del rectángulo.`, estrategia: 'Llama $x$ al ancho; el largo es $x + ' + k + '$; el perímetro es la suma de los cuatro lados.', pasos: [[tx`2x + 2(x + ${k}) = ${P}`, 'perímetro'], [tx`4x + ${2 * k} = ${P}`, ''], [tx`4x = ${P - 2 * k}`, ''], [tx`x = ${w}`, '$\\div 4$']], res: ask ? tx`\text{largo} = ${w + k}\ \text{cm}` : tx`\text{ancho} = ${w}\ \text{cm}`, comp: `$2(${w}) + 2(${w + k}) = ${P}$ ✓` },
+          key: `p5${w},${k},${ask}`, sy: { e: `solve(Eq(2*x+2*(x+${k}),${P}),x)[0]${ask ? '+' + k : ''}` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Qué propiedad se usó?', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 9), c = R.int(2, 9), k = R.int(0, 2);
+        const V = [
+          { from: tx`${a}(x + ${b})`, to: tx`${a}x + ${a * b}`, ok: 'Propiedad distributiva', why: `Se multiplicó ${a} por cada término del paréntesis.` },
+          { from: tx`x + ${b} = ${c + b}`, to: tx`x = ${c}`, ok: 'Restar lo mismo en los dos lados de una igualdad', why: `Se restó ${b} en los dos lados.` },
+          { from: tx`${a}\cdot x\cdot ${b}`, to: tx`${a * b}x`, ok: 'Propiedades conmutativa y asociativa de la multiplicación', why: 'El orden de los factores no cambia el producto: se juntaron los números.' }
+        ][k];
+        return PROP(R, { from: V.from, to: V.to, ok: V.ok, wr: ['Propiedad distributiva', 'Restar lo mismo en los dos lados de una igualdad', 'Propiedades conmutativa y asociativa de la multiplicación', 'Elemento neutro de la suma', 'Ley de los signos'].filter(x => x !== V.ok), why: V.why });
+      } }
+    ]
+  };
+
+  // ---------- 0.5 Plano cartesiano, ángulos, perímetro y área ----------
+  C.mt05 = {
+    objetivo: ['Ubicar y leer puntos en el plano cartesiano', 'Medir y clasificar ángulos', 'Calcular perímetros y áreas de rectángulos, triángulos y figuras compuestas'],
+    teoria: BOARD({
+      idea: '<p>El plano cartesiano ubica cada punto con dos números: $(x;\\ y)$. El primero es el desplazamiento horizontal y el segundo el vertical. Perímetro y área miden cosas distintas: el borde y la superficie.</p>',
+      regla: 'Punto $P(x;\\ y)$: primero $x$ (horizontal), luego $y$ (vertical). Ángulos: agudo $< 90^\\circ$, recto $= 90^\\circ$, obtuso entre $90^\\circ$ y $180^\\circ$, llano $= 180^\\circ$. Áreas: rectángulo $b\\,h$; triángulo $\\dfrac{b\\,h}{2}$; perímetro = suma de los lados.',
+      si: '<p>En toda la geometría, en las gráficas de funciones y en problemas de terrenos, pisos y cercas.</p>',
+      no: '<p>No inviertas el orden del par: $(2;\\ 5) \\ne (5;\\ 2)$. No des un área en cm (es cm²). La altura de un triángulo es perpendicular a la base, no un lado inclinado.</p>',
+      porque: '<p>Un rectángulo de $b \\times h$ contiene $b \\cdot h$ cuadraditos de 1×1. Un triángulo es la mitad de un rectángulo de la misma base y altura; por eso se divide para 2.</p>'
+    }),
+    ej: [[0, 3], [2, 6], [4, 2]],
+    errores: ['Leer $(y;\\ x)$ en lugar de $(x;\\ y)$.', 'Dar el perímetro cuando piden el área, o al revés.', 'Olvidar dividir para 2 en el área del triángulo.', 'Usar como altura un lado inclinado.'],
+    preguntas: [
+      { d: 1, kind: 'grafica', tipo: 'Leer coordenadas', gen: R => {
+        const x = nz(R, -5, 5), y = nz(R, -4, 4);
+        if (Math.abs(x) === Math.abs(y)) return null;
+        return X(NP([x, y], [{ v: [y, x], mis: 'orden' }, { v: [-x, y], mis: 'signo' }, { v: [x, -y], mis: 'signo' }]), {
+          q: '¿Cuáles son las coordenadas del punto $P$?', fig: { kind: 'cart', x: [-6, 6], y: [-5, 5], grid: true, pts: [{ p: [x, y], l: 'P' }], alt: `Punto P en el plano, en x = ${x} e y = ${y}` },
+          sol: { piden: 'El par $(x;\\ y)$ de $P$.', estrategia: 'Primero cuánto se mueve en horizontal desde el origen, después en vertical.', pasos: [[tx`x = ${x}`, x > 0 ? 'a la derecha' : 'a la izquierda'], [tx`y = ${y}`, y > 0 ? 'hacia arriba' : 'hacia abajo']], res: tx`P${PT(x, y)}` },
+          key: `c1${x},${y}`
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Área o perímetro del rectángulo', micro: 'area', gen: R => {
+        const b = R.int(3, 20), h = R.int(2, 15), ask = R.int(0, 1), A = b * h, P = 2 * (b + h);
+        if (b === h) return null;
+        return X(NX(ask ? P : A, ask ? [{ v: A, mis: 'perim-area' }, { v: b + h, mis: 'calculo' }] : [{ v: P, mis: 'perim-area' }, { v: A / 2, mis: 'tri-mitad' }], { pos: true, u: ask ? 'm' : 'm^2' }), {
+          q: `Un terreno rectangular mide ${b} m de largo y ${h} m de ancho. ¿Cuál es su ${ask ? 'perímetro' : 'área'}?`,
+          sol: { piden: ask ? 'La longitud del borde.' : 'La superficie.', estrategia: ask ? 'Suma los cuatro lados.' : 'Largo por ancho.', pasos: ask ? [[tx`P = 2(${b} + ${h})`, ''], [tx`P = ${P}`, '']] : [[tx`A = ${b} \cdot ${h}`, ''], [tx`A = ${A}`, '']], res: ask ? tx`P = ${P}\ \mathrm{m}` : tx`A = ${A}\ \mathrm{m^2}` },
+          key: `c2${b},${h},${ask}`, sy: { e: ask ? `2*(${b}+${h})` : `${b}*${h}` }
+        });
+      } },
+      { d: 2, kind: 'grafica', tipo: 'Área del triángulo', micro: 'area', gen: R => {
+        const b = R.int(4, 16), h = R.int(3, 12), off = R.int(1, b - 1), A = F(b * h, 2), side = Math.round(Math.hypot(off, h));
+        return X(NX(A, [{ v: b * h, mis: 'tri-mitad' }, { v: F(b * side, 2), mis: 'lectura' }, { v: b + h, mis: 'perim-area' }], { pos: true, u: 'cm^2' }), {
+          q: `Calcula el área del triángulo $ABC$ (medidas en cm).`, fig: { kind: 'geo', pts: { A: [0, 0], B: [b, 0], C: [off, h], H: [off, 0] }, seg: [['A', 'B', { l: String(b) }], ['B', 'C'], ['C', 'A'], ['C', 'H', { d: true, l: String(h), ls: off > b / 2 }]], ang: [{ v: 'H', a: 'B', b: 'C', right: true }], hide: ['H'], alt: `Triángulo de base ${b} cm y altura ${h} cm` },
+          sol: { piden: 'El área del triángulo.', estrategia: 'Base por altura (perpendicular a la base) dividido para 2.', pasos: [[tx`A = \dfrac{b\,h}{2} = \dfrac{${b}\cdot ${h}}{2}`, ''], [tx`A = ${fr(A)}`, '']], res: tx`A = ${fr(A)}\ \mathrm{cm^2}` },
+          key: `c3${b},${h},${off}`, sy: { e: `Rational(${b}*${h},2)` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Clasificar ángulos', gen: R => {
+        const a = R.pick([R.int(10, 80), R.int(100, 170), 90, 180]), cls = a < 90 ? 'Agudo' : a === 90 ? 'Recto' : a < 180 ? 'Obtuso' : 'Llano';
+        const k = R.int(0, 1);
+        if (k === 0) return X(CON(R, cls, ['Agudo', 'Recto', 'Obtuso', 'Llano', 'Completo'].filter(x => x !== cls)), { q: `Un ángulo mide $${a}^\\circ$. ¿Cómo se clasifica?`, kind: 'concepto', sol: { txt: 'Agudo: menos de $90^\\circ$. Recto: $90^\\circ$. Obtuso: entre $90^\\circ$ y $180^\\circ$. Llano: $180^\\circ$.', res: tx`\text{${cls}}` }, key: `a1${a}` });
+        const x = R.int(15, 75);
+        return X(NX(90 - x, [{ v: 180 - x, mis: 'calculo' }, { v: x, mis: 'lectura' }, { v: 360 - x, mis: 'calculo' }], { deg: true, pos: true }), { q: `Un ángulo recto se divide en dos ángulos. Uno mide $${x}^\\circ$. ¿Cuánto mide el otro?`, kind: 'problema', sol: { piden: 'El otro ángulo.', estrategia: 'Los dos suman $90^\\circ$.', pasos: [[tx`90^\circ - ${x}^\circ = ${90 - x}^\circ`, '']], res: tx`${90 - x}^\circ` }, key: `a2${x}`, sy: { e: `90-${x}` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Área de una figura compuesta', micro: 'area', gen: R => {
+        const W = R.int(8, 14), H = R.int(6, 12), w = R.int(2, W - 3), h = R.int(2, H - 3), A = W * H - w * h, P = 2 * (W + H);
+        return X(NX(A, [{ v: W * H + w * h, mis: 'calculo' }, { v: W * H, mis: 'lectura' }, { v: P, mis: 'perim-area' }], { pos: true, u: 'm^2' }), {
+          q: `La figura es un rectángulo de ${W} m por ${H} m al que se le quitó una esquina rectangular de ${w} m por ${h} m. ¿Cuál es el área de la figura?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [W, 0], C: [W, H - h], D: [W - w, H - h], E: [W - w, H], G: [0, H] }, poly: [{ p: ['A', 'B', 'C', 'D', 'E', 'G'], fill: 1 }], seg: [['A', 'B', { l: W + ' m' }], ['B', 'C'], ['C', 'D', { l: w + ' m' }], ['D', 'E', { l: h + ' m' }], ['E', 'G'], ['G', 'A', { l: H + ' m' }]], ang: [{ v: 'A', a: 'B', b: 'G', right: true }, { v: 'B', a: 'C', b: 'A', right: true }], lab: false, alt: 'Rectángulo sin una esquina rectangular' },
+          sol: { piden: 'El área de la figura sombreada.', estrategia: 'Área del rectángulo grande menos el área de la esquina que falta.', pasos: [[tx`A = ${W}\cdot ${H} - ${w}\cdot ${h}`, 'grande − esquina'], [tx`A = ${W * H} - ${w * h} = ${A}`, '']], res: tx`A = ${A}\ \mathrm{m^2}`, comp: `También se puede partir en dos rectángulos: $${W}\\cdot ${H - h} + ${W - w}\\cdot ${h} = ${W * (H - h) + (W - w) * h}$ ✓` },
+          key: `c5${W},${H},${w},${h}`, sy: { e: `${W}*${H}-${w}*${h}` }
+        });
+      } },
+      { d: 2, kind: 'grafica', tipo: 'Distancia en el plano (horizontal o vertical)', gen: R => {
+        const x1 = R.int(-5, 0), x2 = R.int(1, 5), y = nz(R, -4, 4), vert = R.int(0, 1);
+        const A = vert ? [y, x1] : [x1, y], B = vert ? [y, x2] : [x2, y], d = x2 - x1;
+        return X(NX(d, [{ v: x2 + x1, mis: 'signo' }, { v: Math.abs(x2 + x1) + 1, mis: 'calculo' }, { v: d + 1, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es la distancia entre los puntos $A${PT(A[0], A[1])}$ y $B${PT(B[0], B[1])}$?`, fig: { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, pts: [{ p: A, l: 'A' }, { p: B, l: 'B' }], segs: [{ p1: A, p2: B, d: true }], alt: `Puntos A y B en ${vert ? 'la misma vertical' : 'la misma horizontal'}` },
+          sol: { piden: 'La distancia $AB$.', estrategia: `Están en la misma ${vert ? 'vertical' : 'horizontal'}: la distancia es la diferencia de las coordenadas que cambian.`, pasos: [[tx`AB = ${x2} - (${x1})`, 'mayor menos menor'], [tx`AB = ${d}`, '']], res: tx`AB = ${d}` },
+          key: `c6${x1},${x2},${y},${vert}`, sy: { e: `${x2}-(${x1})` }
+        });
+      } }
+    ]
+  };
+
+  // =====================================================================================
+  // UNIDAD 1 · Números y aritmética
+  // =====================================================================================
+  Object.assign(MIS, {
+    'neg-mayor': { tipo: 'conceptual', t: 'Creer que −8 es mayor que −3', exp: 'En la recta numérica, el mayor está más a la derecha: $-3 > -8$. Un negativo «más grande en valor absoluto» es MENOR.' },
+    'primo-impar': { tipo: 'conceptual', t: 'Creer que todo impar es primo', exp: 'Un primo tiene exactamente dos divisores: 1 y él mismo. $51 = 3 \\cdot 17$ y $91 = 7 \\cdot 13$ son impares pero no son primos. Prueba dividir para 3, 7, 11, 13…' },
+    'razon-total': { tipo: 'conceptual', t: 'Confundir la razón parte:parte con parte:total', exp: 'Si niñas : niños $= 3 : 5$, de cada $3 + 5 = 8$ estudiantes, 3 son niñas: la fracción de niñas es $\\dfrac38$, no $\\dfrac35$.' },
+    'inversa-directa': { tipo: 'conceptual', t: 'Tratar una variación inversa como directa', exp: 'Más trabajadores terminan en MENOS días: es inversa, el producto se mantiene ($t_1 d_1 = t_2 d_2$). En la directa se mantiene el cociente.' },
+    'periodico': { tipo: 'procedimiento', t: 'Convertir mal un decimal periódico', exp: '$0{,}\\overline{3} = \\dfrac39 = \\dfrac13$, no $\\dfrac{3}{10}$. Cada cifra del período va sobre un 9 en el denominador.' },
+    'sci-exp': { tipo: 'procedimiento', t: 'Operar mal las potencias de 10', exp: 'Al multiplicar se SUMAN los exponentes de 10 y al dividir se RESTAN. Al final, el número debe quedar entre 1 y 10: $25 \\times 10^{3} = 2{,}5 \\times 10^{4}$.' },
+    'compleja': { tipo: 'procedimiento', t: 'Simplificar mal una fracción compuesta', exp: 'Resuelve por separado el numerador y el denominador grandes y después divide: $\\dfrac{a/b}{c/d} = \\dfrac{a}{b}\\cdot\\dfrac{d}{c}$.' }
+  });
+
+  // ---------- 1.1 Números enteros ----------
+  C.mt11 = {
+    objetivo: ['Sumar, restar, multiplicar y dividir enteros con la ley de los signos', 'Ubicar y comparar enteros en la recta numérica', 'Usar el valor absoluto como distancia al cero'],
+    teoria: BOARD({
+      idea: '<p>Los enteros son $\\ldots, -3, -2, -1, 0, 1, 2, 3, \\ldots$. Sirven para medir cambios con sentido: temperaturas bajo cero, deudas, alturas bajo el nivel del mar.</p>',
+      regla: 'Ley de los signos: $(+)(+) = +$, $(-)(-) = +$, $(+)(-) = -$. Restar es sumar el opuesto: $a - (-b) = a + b$. Valor absoluto: $|a|$ es la distancia de $a$ al 0; la distancia entre $a$ y $b$ es $|a - b|$.',
+      si: '<p>En toda operación con negativos: álgebra, ecuaciones, plano cartesiano y física.</p>',
+      no: '<p>La ley de los signos es para multiplicar y dividir; en la suma, signos distintos se RESTAN y queda el signo del de mayor valor absoluto: $-7 + 3 = -4$.</p>',
+      porque: '<p>Multiplicar por $-1$ refleja el número al otro lado del 0; hacerlo dos veces lo devuelve a su lugar. Por eso $(-)(-) = +$.</p>'
+    }),
+    ej: [[0, 3], [1, 5], [4, 2]],
+    errores: ['Creer que $-8 > -3$.', 'Confundir $-(-5) = 5$ con $-5$.', 'Aplicar la ley de los signos a la suma: $-3 + (-4) = 7$ ✗.', 'Olvidar que $|a - b| = |b - a|$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Operaciones con enteros', micro: 'signos', gen: R => {
+        const a = R.int(-15, 15), b = R.int(2, 12), c = R.int(2, 6), d = R.int(2, 6), ans = a - (-b) + c * (-d);
+        return X(NX(ans, [{ v: a - b + c * (-d), mis: 'menos-parentesis' }, { v: a + b + c * d, mis: 'signo' }, { v: (a + b + c) * (-d), mis: 'jerarquia' }]), {
+          q: `Calcula $${a} - (-${b}) + ${c}\\cdot(-${d})$.`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'Restar un negativo es sumar; multiplica antes de sumar.', pasos: [[tx`${a} - (-${b}) + ${c}\cdot(-${d}) = ${a} + ${b} - ${c * d}`, 'signos y producto'], [tx`= ${ans}`, '']], res: String(ans) },
+          key: `e1${a},${b},${c},${d}`, sy: { e: `${a}-(-${b})+${c}*(-${d})` }
+        });
+      } },
+      { d: 2, kind: 'grafica', tipo: 'Distancia en la recta numérica', gen: R => {
+        const a = R.int(-9, -1), b = R.int(1, 9), ans = b - a;
+        return X(NX(ans, [{ v: b + a, mis: 'signo' }, { v: Math.abs(b + a) + 2, mis: 'calculo' }, { v: ans - 1, mis: 'calculo' }], { pos: true }), {
+          q: 'En la recta numérica están marcados $P$ y $Q$. ¿Cuál es la distancia entre ellos?', fig: { kind: 'nl', min: -10, max: 10, step: 1, pts: [{ x: a, closed: true, l: 'P' }, { x: b, closed: true, l: 'Q' }], alt: `Recta numérica con P en ${a} y Q en ${b}` },
+          sol: { piden: 'La distancia $PQ$.', estrategia: 'La distancia entre $a$ y $b$ es $|a - b|$.', pasos: [[tx`PQ = |${b} - (${a})|`, ''], [tx`= |${ans}| = ${ans}`, '']], res: tx`PQ = ${ans}` },
+          key: `e2${a},${b}`, sy: { e: `Abs(${b}-(${a}))` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Comparar enteros y valor absoluto', gen: CV([
+        R => { const a = R.int(2, 9), b = a + R.int(2, 6); return { q: `¿Cuál afirmación es verdadera?`, ok: `$-${a} > -${b}$`, wr: [{ t: `$-${b} > -${a}$`, mis: 'neg-mayor' }, `$|-${b}| < |-${a}|$`, `$-${a} < -${b}$`, `$|-${a}| = -${a}$`], s: { txt: `En la recta, $-${a}$ está a la derecha de $-${b}$; por eso $-${a} > -${b}$.`, res: tx`-${a} > -${b}` }, k: `cmp${a},${b}` }; },
+        R => { const a = R.int(3, 12), b = R.int(2, 9); return { q: `¿Cuánto vale $|-${a}| - |${b}| \\cdot |-1|$?`, ok: `$${a - b}$`, wr: [{ t: `$${-a - b}$`, mis: 'signo' }, `$${a + b}$`, `$${-a + b}$`, `$${(a - b) * -1}$`].filter(x => (typeof x === 'string' ? x : x.t) !== `$${a - b}$`), s: { txt: `$|-${a}| = ${a}$, $|${b}| = ${b}$ y $|-1| = 1$: queda $${a} - ${b} = ${a - b}$.`, res: String(a - b) }, k: `abs${a},${b}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Cambios de temperatura', micro: 'signos', gen: R => {
+        const t1 = R.int(-12, 8), t2 = R.int(-15, 10), city = R.pick(['Quito', 'una ciudad de los Andes', 'un pueblo del páramo', 'una estación de esquí']);
+        if (t1 === t2) return null;
+        const ans = t2 - t1;
+        return X(NX(ans, [{ v: t1 - t2, mis: 'orden' }, { v: t2 + t1, mis: 'signo' }, { v: Math.abs(t2) - Math.abs(t1), mis: 'signo' }], { u: '^{\\circ}C' }), {
+          q: `En ${city} la temperatura pasó de $${t1}\\ ^{\\circ}\\mathrm{C}$ a $${t2}\\ ^{\\circ}\\mathrm{C}$. ¿Cuál fue el cambio de temperatura (final menos inicial)?`,
+          sol: { piden: 'El cambio: final menos inicial.', estrategia: 'Resta con cuidado: restar un negativo es sumar.', pasos: [[tx`\Delta T = ${t2} - (${t1})`, 'final − inicial'], [tx`\Delta T = ${ans}`, '']], res: tx`\Delta T = ${ans}\ ^{\circ}\mathrm{C}`, comp: ans > 0 ? 'Es positivo: la temperatura subió.' : 'Es negativo: la temperatura bajó.' },
+          key: `e4${t1},${t2}`, sy: { e: `${t2}-(${t1})` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Potencias y cocientes con signos', micro: 'signos', gen: R => {
+        const a = R.pick([2, 3]), n = R.pick([2, 3]), b = R.int(2, 5), k = R.int(2, 4), c = k * R.int(2, 6), ans = Math.pow(-a, n) * (-b) - (-c) / k;
+        return X(NX(ans, [{ v: -Math.pow(a, n) * (-b) - (-c) / k, mis: 'menos-cuadrado' }, { v: Math.pow(-a, n) * (-b) + (-c) / k, mis: 'menos-parentesis' }, { v: Math.pow(-a, n) * b - c / k, mis: 'signo' }]), {
+          q: `Calcula $(-${a})^{${n}}\\cdot(-${b}) - \\dfrac{-${c}}{${k}}$.`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'Potencia primero (con su signo), después producto y cociente, al final la resta.', pasos: [[tx`(-${a})^{${n}} = ${Math.pow(-a, n)}`, n % 2 ? 'exponente impar: negativo' : 'exponente par: positivo'], [tx`${Math.pow(-a, n)}\cdot(-${b}) = ${Math.pow(-a, n) * -b}`, ''], [tx`\dfrac{-${c}}{${k}} = ${-c / k}`, ''], [tx`${Math.pow(-a, n) * -b} - (${-c / k}) = ${ans}`, '']], res: String(ans) },
+          key: `e5${a},${n},${b},${c},${k}`, sy: { e: `(-${a})**${n}*(-${b})-Rational(-${c},${k})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 9), c = R.int(2, 9), bad = R.pick([0, 1, null]);
+        const s1 = bad === 0 ? tx`${a} - (${b} - ${c}) = ${a} - ${b} - ${c}` : tx`${a} - (${b} - ${c}) = ${a} - ${b} + ${c}`;
+        const v1 = bad === 0 ? a - b - c : a - b + c;
+        const s2 = bad === 1 ? tx`= ${a - b} + ${c} = ${a - b + c + 2}` : tx`= ${a - b} ${pm(bad === 0 ? -c : c)} = ${v1}`;
+        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} - (${b} - ${c})$:`, steps: [s1, s2, tx`\text{Respuesta: } ${bad === 1 ? a - b + c + 2 : v1}`], bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `El menos delante del paréntesis cambia TODOS los signos: $-(${b} - ${c}) = -${b} + ${c}$. Resultado correcto: $${a - b + c}$.` : bad === 1 ? `El paso 1 está bien, pero $${a - b} + ${c} = ${a - b + c}$.` : 'Todos los pasos son correctos.' }), { key: `se11${a},${b},${c},${bad}` });
+      } }
+    ]
+  };
+
+  // ---------- 1.2 Teoría de números ----------
+  const factTex = n => { const f = []; let m = n; for (let p = 2; p * p <= m; p++) { let e = 0; while (m % p === 0) { m /= p; e++; } if (e) f.push(e > 1 ? `${p}^{${e}}` : String(p)); } if (m > 1) f.push(String(m)); return f.join(' \\cdot '); };
+  const isPrime = n => { if (n < 2) return false; for (let p = 2; p * p <= n; p++) if (n % p === 0) return false; return true; };
+  C.mt12 = {
+    objetivo: ['Descomponer un número en factores primos', 'Calcular el MCD y el mcm y saber cuándo usar cada uno', 'Reconocer primos, múltiplos y divisores'],
+    teoria: BOARD({
+      idea: '<p>Todo número natural mayor que 1 se escribe de una sola forma como producto de primos. Con esa «huella» se encuentran divisores, el MCD y el mcm.</p>',
+      regla: 'MCD: primos comunes con el MENOR exponente. mcm: todos los primos con el MAYOR exponente. $$\\text{MCD}(a, b)\\cdot \\text{mcm}(a, b) = a\\,b$$ Ejemplo: $12 = 2^2\\cdot 3$, $18 = 2\\cdot 3^2$; MCD $= 2\\cdot 3 = 6$, mcm $= 2^2 \\cdot 3^2 = 36$.',
+      si: '<p>MCD: repartir o cortar en partes iguales lo más grandes posible; simplificar fracciones. mcm: cuándo vuelven a coincidir dos ciclos; denominador común.</p>',
+      no: '<p>No confundas: si la respuesta debe ser MAYOR que los datos (coincidir), es el mcm; si debe ser MENOR (cortar en trozos), es el MCD. Un impar no es necesariamente primo.</p>',
+      porque: '<p>Un divisor común solo puede usar primos que están en ambos números, y como mucho tantas veces como en el que menos los tiene. Un múltiplo común necesita todos los primos de ambos.</p>'
+    }),
+    ej: [[0, 4], [2, 6], [5, 3]],
+    errores: ['Usar el mcm donde va el MCD (o al revés).', 'Creer que 1 es primo, o que 51 y 91 son primos.', 'En el MCD tomar el mayor exponente.', 'Olvidar factores primos que aparecen en un solo número al calcular el mcm.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Máximo común divisor', micro: 'frac', gen: R => {
+        const g = R.pick([2, 3, 4, 5, 6, 8, 9, 12, 15]), p = R.int(2, 9), q = R.int(2, 9);
+        if (gcd(p, q) !== 1 || p === q) return null;
+        const a = g * p, b = g * q, L_ = lcm(a, b);
+        return X(NX(g, [{ v: L_, mis: 'mcm-mcd' }, { v: g * Math.min(p, q), mis: 'calculo' }, { v: a * b, mis: 'mcm-mcd' }], { pos: true }), {
+          q: `¿Cuál es el máximo común divisor de $${a}$ y $${b}$?`,
+          sol: { piden: 'MCD$(' + a + ',\\ ' + b + ')$.', estrategia: 'Descompón en primos y toma los comunes con el menor exponente.', pasos: [[tx`${a} = ${factTex(a)}`, ''], [tx`${b} = ${factTex(b)}`, ''], [tx`\text{MCD} = ${factTex(g)} = ${g}`, 'comunes, menor exponente']], res: tx`\text{MCD} = ${g}` },
+          key: `t1${a},${b}`, sy: { e: `gcd(${a},${b})` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Mínimo común múltiplo', micro: 'frac', gen: R => {
+        const a = R.pick([4, 6, 8, 9, 10, 12, 14, 15, 18, 20]), b = R.pick([6, 8, 9, 10, 12, 15, 16, 21, 24, 25]);
+        if (a === b) return null;
+        const L_ = lcm(a, b), g = gcd(a, b);
+        return X(NX(L_, [{ v: g, mis: 'mcm-mcd' }, { v: a * b === L_ ? L_ * 2 : a * b, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es el mínimo común múltiplo de $${a}$ y $${b}$?`,
+          sol: { piden: 'mcm$(' + a + ',\\ ' + b + ')$.', estrategia: 'Descompón en primos y toma todos los primos con el mayor exponente.', pasos: [[tx`${a} = ${factTex(a)}`, ''], [tx`${b} = ${factTex(b)}`, ''], [tx`\text{mcm} = ${factTex(L_)} = ${L_}`, 'todos, mayor exponente']], res: tx`\text{mcm} = ${L_}`, comp: `$\\text{MCD}\\cdot\\text{mcm} = ${g}\\cdot ${L_} = ${a * b} = ${a}\\cdot ${b}$ ✓` },
+          key: `t2${a},${b}`, sy: { e: `lcm(${a},${b})` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Problema: ¿MCD o mcm?', micro: 'frac', gen: R => {
+        const k = R.int(0, 1);
+        if (k === 0) { const a = R.pick([12, 15, 18, 20, 24, 30]), b = R.pick([16, 20, 25, 36, 40, 45]); if (a === b) return null; const L_ = lcm(a, b); return X(NX(L_, [{ v: gcd(a, b), mis: 'mcm-mcd' }, { v: a * b === L_ ? L_ + a : a * b, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true, u: 's' }), { q: `Dos luces se encienden juntas. Una parpadea cada ${a} segundos y la otra cada ${b} segundos. ¿Después de cuántos segundos vuelven a encenderse juntas por primera vez?`, sol: { piden: 'El primer instante común.', estrategia: 'Es un múltiplo de los dos tiempos, el más pequeño: el mcm.', pasos: [[tx`${a} = ${factTex(a)},\quad ${b} = ${factTex(b)}`, ''], [tx`\text{mcm}(${a}, ${b}) = ${L_}`, '']], res: tx`${L_}\ \mathrm{s}`, comp: `$${L_} \\div ${a} = ${L_ / a}$ y $${L_} \\div ${b} = ${L_ / b}$: ambos exactos ✓` }, key: `t3a${a},${b}`, sy: { e: `lcm(${a},${b})` } }); }
+        const g = R.pick([4, 5, 6, 8, 12]), p = R.int(3, 9), q = R.int(3, 9); if (gcd(p, q) !== 1 || p === q) return null; const a = g * p, b = g * q, ask = R.int(0, 1);
+        const ans = ask ? p + q : g;
+        return X(NX(ans, ask ? [{ v: g, mis: 'lectura' }, { v: a + b, mis: 'calculo' }, { v: lcm(a, b) / g, mis: 'mcm-mcd' }] : [{ v: lcm(a, b), mis: 'mcm-mcd' }, { v: g / 2, mis: 'calculo' }, { v: p + q, mis: 'lectura' }], { pos: true, u: ask ? '' : 'cm' }), { q: `Se tienen dos cintas de ${a} cm y ${b} cm. Se quieren cortar en trozos iguales, lo más largos posible, sin que sobre nada. ${ask ? '¿Cuántos trozos se obtienen en total?' : '¿Cuánto mide cada trozo?'}`, sol: { piden: ask ? 'El número total de trozos.' : 'La longitud de cada trozo.', estrategia: 'El trozo debe dividir a las dos longitudes y ser el mayor posible: el MCD.', pasos: [[tx`\text{MCD}(${a}, ${b}) = ${g}`, 'longitud del trozo'], [tx`\dfrac{${a}}{${g}} + \dfrac{${b}}{${g}} = ${p} + ${q} = ${p + q}`, 'número de trozos']], res: ask ? tx`${p + q}\ \text{trozos}` : tx`${g}\ \mathrm{cm}` }, key: `t3b${a},${b},${ask}`, sy: { e: ask ? `${a}/gcd(${a},${b})+${b}/gcd(${a},${b})` : `gcd(${a},${b})` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Números primos', gen: R => {
+        const primes = [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97], fake = [51, 57, 87, 91, 39, 69, 93, 49, 77, 81, 63];
+        const p = R.pick(primes), w = pickN(R, fake, 4);
+        return X(CON(R, $(String(p)), w.map(n => ({ t: $(String(n)), mis: 'primo-impar' }))), { q: '¿Cuál de estos números es primo?', kind: 'concepto', sol: { piden: 'El número que solo es divisible para 1 y para sí mismo.', estrategia: 'Prueba dividir para los primos 2, 3, 5, 7, 11… hasta la raíz cuadrada del número.', txt: w.map(n => `$${n} = ${factTex(n)}$`).join(', ') + `. En cambio, $${p}$ no es divisible para ningún primo menor que $${Math.ceil(Math.sqrt(p))}$.`, res: String(p) }, key: `t4${p},${w.join(',')}` });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Descomposición en factores primos', gen: R => {
+        const ps = [[2, R.int(1, 4)], [3, R.int(0, 3)], [5, R.int(0, 2)], [7, R.int(0, 1)]], n = ps.reduce((m, [p, e]) => m * Math.pow(p, e), 1);
+        if (n < 40 || n > 3000) return null;
+        const ok = factTex(n), wr = [];
+        const alt = (f) => ps.map(([p, e], i) => { const ee = f(i, e); return ee ? (ee > 1 ? `${p}^{${ee}}` : String(p)) : ''; }).filter(Boolean).join(' \\cdot ');
+        [alt((i, e) => (i === 0 ? e + 1 : e)), alt((i, e) => (i === 1 ? e + 1 : e)), alt((i, e) => (i === 0 && e > 1 ? e - 1 : e)), `${n / 2} \\cdot 2`, alt((i, e) => (i === 2 ? e + 1 : e))].forEach(t => { if (t && t !== ok && !wr.includes(t)) wr.push(t); });
+        return X(CON(R, $(ok), wr.map($)), { q: `¿Cuál es la descomposición en factores primos de $${n}$?`, kind: 'problema', sol: { piden: 'El producto de primos igual a ' + n + '.', estrategia: 'Divide sucesivamente para 2, 3, 5, 7… y cuenta cuántas veces sale cada primo.', txt: `$${n} = ${ok}$. Las otras opciones dan otro número o usan factores que no son primos.`, res: ok }, key: `t5${n}`, sy: { e: `${n}`, a: ok.replace(/\\cdot/g, '*').replace(/\^\{(\d+)\}/g, '**$1'), forma: true } });
+      } },
+      { d: 3, kind: 'problema', tipo: 'Residuos y mcm', micro: 'frac', gen: R => {
+        const ns = R.pick([[4, 6], [6, 8], [4, 6, 9], [3, 4, 5], [6, 10], [8, 12], [5, 6, 8]]), r = R.int(1, Math.min(...ns) - 1), L_ = ns.reduce((m, x) => lcm(m, x), 1), ans = L_ + r;
+        return X(NX(ans, [{ v: L_, mis: 'lectura' }, { v: ns.reduce((m, x) => m * x, 1) + r, mis: 'mcm-mcd' }, { v: L_ - r, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es el menor número mayor que ${r} que al dividirlo para ${ns.join(', ').replace(/, (\d+)$/, ' y $1')} deja siempre residuo ${r}?`,
+          sol: { piden: 'El menor número con ese residuo.', estrategia: `Si al número le quitamos ${r}, queda un múltiplo común de todos: el mcm.`, pasos: [[tx`\text{mcm}(${ns.join(',\\ ')}) = ${L_}`, ''], [tx`N = ${L_} + ${r} = ${ans}`, '']], res: tx`N = ${ans}`, comp: ns.map(d => `$${ans} = ${d}\\cdot ${(ans - r) / d} + ${r}$`).join('; ') + ' ✓' },
+          key: `t6${ns.join(',')},${r}`, sy: { e: `ilcm(${ns.join(',')})+${r}` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 1.3 Números racionales ----------
+  const cf = (a, b) => tx`\dfrac{${a}}{${b}}`;
+  C.mt13 = {
+    objetivo: ['Operar fracciones y números mixtos', 'Simplificar fracciones compuestas (con la raya principal más larga)', 'Convertir decimales finitos y periódicos en fracciones'],
+    teoria: BOARD({
+      idea: '<p>Un número racional es el cociente de dos enteros, $\\dfrac{a}{b}$ con $b \\ne 0$. Sus decimales son finitos o periódicos.</p>',
+      regla: 'Fracción compuesta: se resuelve el numerador grande y el denominador grande por separado y luego se divide. $$\\dfrac{\\dfrac{1}{2} + \\dfrac{1}{3}}{\\dfrac{5}{6}} = \\dfrac{\\dfrac{5}{6}}{\\dfrac{5}{6}} = 1$$ Periódico puro: $0{,}\\overline{ab} = \\dfrac{ab}{99}$. Mixto: $0{,}1\\overline{6} = \\dfrac{16 - 1}{90} = \\dfrac{1}{6}$.',
+      si: '<p>En cualquier cálculo con partes, en las fracciones algebraicas y al resolver ecuaciones con denominadores.</p>',
+      no: '<p>No separes una fracción por su denominador: $\\dfrac{1}{a + b} \\ne \\dfrac1a + \\dfrac1b$. En una fracción compuesta, mira bien cuál es la raya principal (la más larga).</p>',
+      porque: '<p>Si $x = 0{,}\\overline{3}$, entonces $10x = 3{,}\\overline{3}$; al restar, $9x = 3$ y $x = \\dfrac13$. Ese truco funciona con cualquier período.</p>'
+    }),
+    ej: [[1, 2], [2, 5], [3, 7]],
+    errores: ['Sumar «en línea» numeradores y denominadores.', 'En una fracción compuesta, dividir para la raya equivocada.', '$0{,}\\overline{3} = \\dfrac{3}{10}$ ✗ (es $\\dfrac39 = \\dfrac13$).', 'Separar $\\dfrac{1}{a + b}$ en $\\dfrac1a + \\dfrac1b$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Números mixtos', micro: 'frac', gen: R => {
+        const w1 = R.int(1, 4), w2 = R.int(1, 3), b = R.pick([2, 3, 4, 5, 6]), d = R.pick([3, 4, 6, 8, 9]), a = R.int(1, b - 1), c = R.int(1, d - 1), s = R.sign();
+        const A = add(w1, F(a, b)), B = add(w2, F(c, d)), ans = s > 0 ? add(A, B) : sub(A, B);
+        return X(NX(ans, [{ v: F(s > 0 ? w1 + w2 : w1 - w2, 1).n + val(F(s > 0 ? a + c : a - c, b + d)) === 0 ? 1 : add(s > 0 ? w1 + w2 : w1 - w2, F(s > 0 ? a + c : a - c, b + d)), mis: 'frac-suma' }, { v: add(ans, F(1, b * d)), mis: 'calculo' }, { v: s > 0 ? add(w1 + w2, F(a * c, b * d)) : neg(ans), mis: 'calculo' }], { forma: 'simplificada', mixed: true }), {
+          q: `Calcula: $${w1}\\tfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} ${w2}\\tfrac{${c}}{${d}}$.`,
+          sol: { piden: 'El resultado.', estrategia: 'Pasa los mixtos a fracciones impropias y usa denominador común.', pasos: [[tx`${w1}\tfrac{${a}}{${b}} = ${fr(A)},\quad ${w2}\tfrac{${c}}{${d}} = ${fr(B)}`, 'impropias'], [tx`${fr(A)} ${s > 0 ? '+' : '-'} ${fr(B)} = ${fr(ans)}`, `denominador ${lcm(b, d)}`]], res: tx`${fr(ans)} = ${M.mixed(ans)}` },
+          key: `r1${w1},${a},${b},${s},${w2},${c},${d}`, sy: { e: `${w1}+Rational(${a},${b})${s > 0 ? '+' : '-'}(${w2}+Rational(${c},${d}))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Fracción compuesta', micro: 'frac', gen: R => {
+        const a = R.int(1, 5), b = R.pick([2, 3, 4, 5]), c = R.int(1, 5), d = R.pick([3, 4, 6]), e = R.int(1, 6), f = R.pick([2, 3, 4, 5, 6]), g = R.int(1, 3), h = R.pick([3, 4, 6, 8]);
+        const top = add(F(a, b), F(c, d)), bot = sub(F(e, f), F(g, h));
+        if (!bot.n || eq(top, bot)) return null;
+        const ans = div(top, bot);
+        return X(NX(ans, [{ v: div(bot, top), mis: 'compleja' }, { v: mul(top, bot), mis: 'div-frac' }, { v: div(F(a + c, b + d), F(e - g || 1, f + h)), mis: 'frac-suma' }], { forma: 'simplificada' }), {
+          q: `Simplifica: $$\\dfrac{\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}}{\\dfrac{${e}}{${f}} - \\dfrac{${g}}{${h}}}$$`,
+          sol: { piden: 'La fracción simplificada.', estrategia: 'Resuelve arriba y abajo por separado; después divide (multiplica por el recíproco).', pasos: [[tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = ${fr(top)}`, 'numerador grande'], [tx`\dfrac{${e}}{${f}} - \dfrac{${g}}{${h}} = ${fr(bot)}`, 'denominador grande'], [tx`\dfrac{${fr(top)}}{${fr(bot)}} = ${fr(top)}\cdot ${M.par(fr(div(1, bot)))} = ${fr(ans)}`, 'dividir']], res: fr(ans) },
+          key: `r2${[a, b, c, d, e, f, g, h].join(',')}`, sy: { e: `(Rational(${a},${b})+Rational(${c},${d}))/(Rational(${e},${f})-Rational(${g},${h}))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Decimal periódico a fracción', micro: 'frac', gen: R => {
+        const k = R.int(0, 2);
+        let tex, ans, wrong, steps;
+        if (k === 0) { const p = R.int(1, 8); tex = tx`0{,}\overline{${p}}`; ans = F(p, 9); wrong = F(p, 10); steps = [[tx`x = 0{,}\overline{${p}}`, ''], [tx`10x = ${p}{,}\overline{${p}}`, '$\\cdot 10$'], [tx`9x = ${p}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
+        else if (k === 1) { const p = R.int(10, 98); if (p % 11 === 0) return null; tex = tx`0{,}\overline{${p}}`; ans = F(p, 99); wrong = F(p, 100); steps = [[tx`x = 0{,}\overline{${p}}`, ''], [tx`100x = ${p}{,}\overline{${p}}`, '$\\cdot 100$'], [tx`99x = ${p}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
+        else { const a = R.int(1, 9), p = R.int(1, 9); if (a === p) return null; tex = tx`0{,}${a}\overline{${p}}`; ans = F(10 * a + p - a, 90); wrong = F(10 * a + p, 100); steps = [[tx`x = 0{,}${a}\overline{${p}}`, ''], [tx`100x = ${a}${p}{,}\overline{${p}}`, ''], [tx`10x = ${a}{,}\overline{${p}}`, ''], [tx`90x = ${10 * a + p - a}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
+        return X(NX(ans, [{ v: wrong, mis: 'periodico' }, { v: add(ans, F(1, 9)), mis: 'calculo' }, { v: F(ans.n, ans.d * 10), mis: 'periodico' }], { forma: 'simplificada' }), {
+          q: `Escribe $${tex}$ como fracción simplificada.`,
+          sol: { piden: 'La fracción generatriz.', estrategia: 'Multiplica por potencias de 10 para alinear el período y resta.', pasos: steps, res: fr(ans), comp: `$${ans.n} \\div ${ans.d} = ${tex}$ ✓` },
+          key: `r3${tex}`, sy: { e: `nsimplify(${(val(ans)).toFixed(12)}, tolerance=1e-10, rational=True)` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Problema con fracciones', micro: 'frac', gen: R => {
+        const tot = R.pick([120, 180, 240, 360, 480, 600]), a = R.pick([[1, 3], [1, 4], [2, 5], [1, 6], [3, 8]]), b = R.pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 5]]);
+        const g1 = tot * a[0] / a[1], rest = tot - g1, g2 = rest * b[0] / b[1], left = rest - g2;
+        if (!Number.isInteger(g1) || !Number.isInteger(g2)) return null;
+        return X(NX(left, [{ v: tot - g1 - tot * b[0] / b[1], mis: 'lectura' }, { v: g2, mis: 'lectura' }, { v: rest, mis: 'lectura' }], { pos: true, u: 'USD' }), {
+          q: `Un estudiante tenía ${tot} dólares. Gastó $\\dfrac{${a[0]}}{${a[1]}}$ en libros y $\\dfrac{${b[0]}}{${b[1]}}$ de lo que le quedó en transporte. ¿Cuánto dinero le sobra?`,
+          sol: { piden: 'Lo que sobra al final.', estrategia: 'La segunda fracción es «de lo que le quedó», no del total.', pasos: [[tx`\dfrac{${a[0]}}{${a[1]}}\cdot ${tot} = ${g1}`, 'libros'], [tx`${tot} - ${g1} = ${rest}`, 'le queda'], [tx`\dfrac{${b[0]}}{${b[1]}}\cdot ${rest} = ${g2}`, 'transporte'], [tx`${rest} - ${g2} = ${left}`, 'sobra']], res: tx`${left}\ \text{dólares}`, comp: `$${g1} + ${g2} + ${left} = ${tot}$ ✓` },
+          key: `r4${tot},${a},${b}`, sy: { e: `${tot}*(1-Rational(${a[0]},${a[1]}))*(1-Rational(${b[0]},${b[1]}))` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(1, 4), b = R.pick([3, 5, 7]), c = R.int(1, 4), d = R.pick([2, 4, 6]), bad = R.pick([0, 1, null]);
+        const okSum = add(F(a, b), F(c, d)), m = b * d;
+        const s1 = bad === 0 ? tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = \dfrac{${a + c}}{${b + d}}` : tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = \dfrac{${a * d}}{${m}} + \dfrac{${c * b}}{${m}}`;
+        const s2 = bad === 0 ? tx`= ${fr(F(a + c, b + d))}` : bad === 1 ? tx`= \dfrac{${a * d + c * b}}{${2 * m}}` : tx`= \dfrac{${a * d + c * b}}{${m}}`;
+        const s3 = bad === 0 ? tx`\text{Resultado: } ${fr(F(a + c, b + d))}` : bad === 1 ? tx`\text{Resultado: } ${fr(F(a * d + c * b, 2 * m))}` : tx`= ${fr(okSum)}`;
+        return X(STEPERR(R, { intro: `Un estudiante sumó $\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$:`, steps: [s1, s2, s3], bad, mis: bad === 0 ? 'frac-suma' : 'calculo', why: bad === 0 ? `No se suman numeradores y denominadores. Lo correcto es $${fr(okSum)}$.` : bad === 1 ? `Al sumar fracciones con el mismo denominador, el denominador se mantiene: $\\dfrac{${a * d + c * b}}{${m}}$.` : `Todo está bien: $${fr(okSum)}$.` }), { key: `se13${a},${b},${c},${d},${bad}` });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Racionales en la recta', gen: R => {
+        const a = F(R.int(1, 7), R.pick([3, 4, 5, 6, 8])), b = add(a, F(1, R.pick([2, 3, 4])));
+        const mid = div(add(a, b), 2), w = [neg(mid), add(b, F(1, 2)), sub(a, F(1, 4)), mul(b, 2)];
+        return X(CON(R, $(fr(mid)), w.map(v => $(fr(v)))), { q: `¿Qué número está entre $${fr(a)}$ y $${fr(b)}$?`, kind: 'concepto', sol: { piden: 'Un racional entre los dos.', estrategia: 'El promedio de dos números siempre está entre ellos.', pasos: [[tx`\dfrac{${fr(a)} + ${fr(b)}}{2} = ${fr(mid)}`, 'promedio']], res: fr(mid) }, key: `r6${fr(a)},${fr(b)}` });
+      } }
+    ]
+  };
+
+  // ---------- 1.4 Números reales ----------
+  C.mt14 = {
+    objetivo: ['Aplicar las leyes de los exponentes, incluidos negativos y fraccionarios', 'Simplificar, sumar y racionalizar radicales', 'Operar en notación científica sin calculadora'],
+    teoria: BOARD({
+      idea: '<p>Los reales son los racionales más los irracionales ($\\sqrt2$, $\\pi$). Con exponentes y radicales se escriben números muy grandes, muy pequeños o con raíces de forma exacta.</p>',
+      regla: '$a^m a^n = a^{m+n}$, $\\dfrac{a^m}{a^n} = a^{m-n}$, $(a^m)^n = a^{mn}$, $a^0 = 1$, $a^{-n} = \\dfrac{1}{a^n}$, $a^{m/n} = \\sqrt[n]{a^m}$. Radicales: $\\sqrt{ab} = \\sqrt a\\,\\sqrt b$; racionalizar: $\\dfrac{1}{\\sqrt a} = \\dfrac{\\sqrt a}{a}$ y $\\dfrac{1}{\\sqrt a - \\sqrt b} = \\dfrac{\\sqrt a + \\sqrt b}{a - b}$. Notación científica: $a \\times 10^n$ con $1 \\le a < 10$.',
+      si: '<p>Para simplificar expresiones antes de operar, para dar resultados exactos (sin decimales aproximados) y en física y química (notación científica).</p>',
+      no: '<p>La raíz no se reparte en sumas: $\\sqrt{a + b} \\ne \\sqrt a + \\sqrt b$. Solo se suman radicales semejantes: $2\\sqrt3 + 5\\sqrt3 = 7\\sqrt3$, pero $\\sqrt2 + \\sqrt3$ no se junta.</p>',
+      porque: '<p>$a^m a^n$ son $m$ factores más $n$ factores: $m + n$ factores. Racionalizar multiplica por 1 escrito como $\\dfrac{\\sqrt a}{\\sqrt a}$, y el conjugado usa $(x - y)(x + y) = x^2 - y^2$ para que desaparezcan las raíces abajo.</p>'
+    }),
+    ej: [[0, 3], [1, 5], [2, 8]],
+    errores: ['$2^3 \\cdot 2^4 = 2^{12}$ ✗ (es $2^7$).', '$5^0 = 0$ ✗ (es 1).', '$2^{-3} = -8$ ✗ (es $\\dfrac18$).', '$\\sqrt{9 + 16} = 3 + 4$ ✗ (es 5).'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Leyes de los exponentes', micro: 'exp', gen: R => {
+        const b = R.pick([2, 3, 5]), m = R.int(2, 6), n = R.int(-3, 4), p = R.int(1, 6), e = m + n - p;
+        if (Math.abs(e) > 4 || Math.pow(b, Math.abs(e)) > 300) return null;
+        const ans = pow(F(b), e);
+        return X(NX(ans, [{ v: e < 0 ? -Math.pow(b, -e) : Math.pow(b, e) + 1, mis: e < 0 ? 'exp-neg' : 'calculo' }, { v: pow(F(b), m * n - p), mis: 'exp-suma' }, { v: pow(F(b), m + n + p), mis: 'calculo' }]), {
+          q: `Calcula $\\dfrac{${b}^{${m}}\\cdot ${b}^{${n}}}{${b}^{${p}}}$.`,
+          sol: { piden: 'El valor exacto.', estrategia: 'Producto de igual base: se suman exponentes; cociente: se restan.', pasos: [[tx`\dfrac{${b}^{${m}}\cdot ${b}^{${n}}}{${b}^{${p}}} = ${b}^{${m} ${pm(n)} - ${p}}`, ''], [tx`= ${b}^{${e}}`, ''], [tx`= ${fr(ans)}`, e < 0 ? 'exponente negativo: recíproco' : '']], res: fr(ans) },
+          key: `x1${b},${m},${n},${p}`, sy: { e: `Rational(${b})**${m}*Rational(${b})**(${n})/Rational(${b})**${p}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Suma de radicales', micro: 'rad', gen: R => {
+        const r = R.pick([2, 3, 5, 6, 7]), a = R.int(1, 5), b = R.int(1, 5), s = R.sign();
+        const A = a * a * r, B = b * b * r, c = s > 0 ? a + b : a - b;
+        if (!c || A === B) return null;
+        return X(NX({ c: F(c), r }, [{ v: { c: F(1), r: s > 0 ? A + B : Math.abs(A - B) }, mis: 'raiz-suma' }, { v: { c: F(s > 0 ? a - b || 1 : a + b), r }, mis: 'signo' }, { v: { c: F(c), r: r * 2 }, mis: 'calculo' }], { forma: 'racionalizada' }), {
+          q: `Simplifica: $\\sqrt{${A}} ${s > 0 ? '+' : '-'} \\sqrt{${B}}$.`,
+          sol: { piden: 'La expresión con radicales simplificados.', estrategia: `Saca los cuadrados perfectos para que quede $\\sqrt{${r}}$ en los dos y súmalos como términos semejantes.`, pasos: [[tx`\sqrt{${A}} = \sqrt{${a * a}\cdot ${r}} = ${a === 1 ? '' : a}\sqrt{${r}}`, ''], [tx`\sqrt{${B}} = \sqrt{${b * b}\cdot ${r}} = ${b === 1 ? '' : b}\sqrt{${r}}`, ''], [tx`${rad(a, r)} ${s > 0 ? '+' : '-'} ${rad(b, r)} = ${rad(c, r)}`, 'semejantes']], res: rad(c, r), comp: `Ojo: $\\sqrt{${A}} ${s > 0 ? '+' : '-'} \\sqrt{${B}} \\ne \\sqrt{${s > 0 ? A + B : A - B}}$.` },
+          key: `x2${A},${s},${B}`, sy: { e: `sqrt(${A})${s > 0 ? '+' : '-'}sqrt(${B})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Racionalizar', micro: 'rad', gen: R => {
+        const k = R.int(0, 1);
+        if (k === 0) { const r = R.pick([2, 3, 5, 6, 7, 10]), a = R.int(1, 12); const ans = { c: F(a, r), r }; return X(NX(ans, [{ v: { c: F(a), r }, mis: 'calculo' }, { v: F(a, r), mis: 'calculo' }, { v: { c: F(1, a * r), r }, mis: 'calculo' }], { forma: 'racionalizada' }), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${r}}}$.`, sol: { piden: 'Una fracción sin raíz en el denominador.', estrategia: `Multiplica arriba y abajo por $\\sqrt{${r}}$.`, pasos: [[tx`\dfrac{${a}}{\sqrt{${r}}}\cdot\dfrac{\sqrt{${r}}}{\sqrt{${r}}} = \dfrac{${a}\sqrt{${r}}}{${r}}`, ''], [tx`= ${rad(F(a, r), r)}`, 'simplificar']], res: rad(F(a, r), r) }, key: `x3a${a},${r}`, sy: { e: `${a}/sqrt(${r})` } }); }
+        const p = R.pick([3, 5, 6, 7, 11]), q = R.pick([2, 3, 5]), a = R.int(1, 6);
+        if (p <= q || (p - q) === 0) return null;
+        const den = p - q, A = F(a, den);
+        const tex = (sg) => tx`${den === a ? '' : '\\dfrac{' + (a === 1 ? '' : a) + '(\\sqrt{' + p + '} ' + sg + ' \\sqrt{' + q + '})}{' + den + '}'}`;
+        const okT = a % den === 0 ? `${a / den === 1 ? '' : a / den}(\\sqrt{${p}} + \\sqrt{${q}})` : `\\dfrac{${A.n === 1 ? '' : A.n}(\\sqrt{${p}} + \\sqrt{${q}})}{${A.d}}`;
+        const wr = [{ t: $(okT.replace('+ \\sqrt', '- \\sqrt')), mis: 'signo' }, $(a % (p + q) === 0 ? `${a / (p + q)}(\\sqrt{${p}} + \\sqrt{${q}})` : `\\dfrac{${a}(\\sqrt{${p}} + \\sqrt{${q}})}{${p + q}}`), $(`\\dfrac{${a}}{\\sqrt{${p - q}}}`), { t: $(`\\dfrac{${a}}{${p - q}}`), mis: 'raiz-suma' }];
+        void tex;
+        return X(CON(R, $(okT), wr), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${p}} - \\sqrt{${q}}}$.`, kind: 'problema', sol: { piden: 'Una expresión sin raíces en el denominador.', estrategia: 'Multiplica por el conjugado $\\sqrt{' + p + '} + \\sqrt{' + q + '}$: abajo queda una diferencia de cuadrados.', pasos: [[tx`\dfrac{${a}}{\sqrt{${p}} - \sqrt{${q}}}\cdot\dfrac{\sqrt{${p}} + \sqrt{${q}}}{\sqrt{${p}} + \sqrt{${q}}} = \dfrac{${a === 1 ? '' : a}(\sqrt{${p}} + \sqrt{${q}})}{${p} - ${q}}`, 'conjugado'], [tx`= ${okT}`, '']], res: okT }, key: `x3b${a},${p},${q}`, sy: { e: `${a}/(sqrt(${p})-sqrt(${q}))`, a: `${a}*(sqrt(${p})+sqrt(${q}))/${den}` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Notación científica', micro: 'exp', gen: R => {
+        const a = R.pick([1.2, 1.5, 2, 2.5, 3, 4, 4.5, 6, 8]), b = R.pick([2, 3, 4, 5, 1.5, 2.5]), m = R.int(-6, 8), n = R.int(-5, 6), op = R.int(0, 1);
+        let c = op ? a / b : a * b, e = op ? m - n : m + n;
+        if (!Number.isFinite(c) || Math.abs(c * 100 - Math.round(c * 100)) > 1e-9) return null;
+        while (c >= 10) { c /= 10; e++; } while (c < 1) { c *= 10; e--; }
+        c = +c.toFixed(4); if (String(c).replace('.', '').length > 4) return null;
+        const T_ = (k, ex) => `${num(k)} \\times 10^{${ex}}`, ok = T_(c, e);
+        const wr = [{ t: $(T_(c, op ? m + n : m * n)), mis: 'sci-exp' }, { t: $(T_(+(c * 10).toFixed(4), e - 2)), mis: 'calculo' }, { t: $(T_(c, e + 1)), mis: 'sci-exp' }, { t: $(T_(c, -e)), mis: 'exp-neg' }, { t: $(T_(c, e - 1)), mis: 'sci-exp' }, { t: $(T_(+(c * 2).toFixed(4) < 10 ? +(c * 2).toFixed(4) : +(c / 2).toFixed(4), e)), mis: 'calculo' }];
+        const wf = wr.filter((w, i) => w.t !== $(ok) && wr.findIndex(z => z.t === w.t) === i); if (wf.length < 4) return null;
+        return X(CON(R, $(ok), wf, true), { q: `Calcula y expresa en notación científica: $(${num(a)} \\times 10^{${m}}) ${op ? '\\div' : '\\cdot'} (${num(b)} \\times 10^{${n}})$.`, kind: 'problema', sol: { piden: 'El resultado como $a \\times 10^n$ con $1 \\le a < 10$.', estrategia: op ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[tx`${num(op ? a / b : a * b)} \times 10^{${op ? m - n : m + n}}`, op ? `$${m} - (${n})$` : `$${m} + (${n})$`], [tx`= ${ok}`, 'ajustar a $1 \\le a < 10$']], res: ok }, key: `x4${a},${b},${m},${n},${op}`, sy: { e: `Rational('${a}')*Integer(10)**(${m})${op ? '/' : '*'}(Rational('${b}')*Integer(10)**(${n}))`, a: `Rational('${c}')*Integer(10)**(${e})` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Exponente cero y negativo', gen: CV([
+        R => { const a = R.int(2, 9); return { q: `¿Cuánto vale $${a}^{0} + ${a}^{-1}$?`, ok: `$1 + \\dfrac{1}{${a}}$`, wr: [{ t: `$0 - ${a}$`, mis: 'exp-cero' }, { t: `$1 - ${a}$`, mis: 'exp-neg' }, { t: `$\\dfrac{1}{${a}}$`, mis: 'exp-cero' }, `$${a} - 1$`], s: { txt: `$${a}^0 = 1$ y $${a}^{-1} = \\dfrac{1}{${a}}$.`, res: tx`1 + \dfrac{1}{${a}}` }, k: `c1${a}` }; },
+        R => { const a = R.int(2, 5), n = R.int(2, 3); return { q: `¿Cuál es igual a $${a}^{-${n}}$?`, ok: `$\\dfrac{1}{${Math.pow(a, n)}}$`, wr: [{ t: `$-${Math.pow(a, n)}$`, mis: 'exp-neg' }, { t: `$-\\dfrac{1}{${Math.pow(a, n)}}$`, mis: 'exp-neg' }, `$${Math.pow(a, n)}$`, `$-${a * n}$`], s: { txt: 'El exponente negativo indica el recíproco, no un número negativo.', res: tx`\dfrac{1}{${Math.pow(a, n)}}` }, k: `c2${a},${n}` }; },
+        R => { const a = R.pick([9, 16, 25, 36]), b = R.pick([16, 64, 144]); return { q: `¿Cuál afirmación es verdadera?`, ok: `$\\sqrt{${a}\\cdot ${b}} = \\sqrt{${a}}\\cdot\\sqrt{${b}}$`, wr: [{ t: `$\\sqrt{${a} + ${b}} = \\sqrt{${a}} + \\sqrt{${b}}$`, mis: 'raiz-suma' }, { t: `$(${Math.sqrt(a)} + ${Math.sqrt(b)})^2 = ${a} + ${b}$`, mis: 'binom2' }, `$\\sqrt{${a}} + \\sqrt{${b}} = \\sqrt{${a * b}}$`, { t: `$${Math.sqrt(a)}^{0} = 0$`, mis: 'exp-cero' }], s: { txt: 'La raíz se reparte en productos, no en sumas.', res: tx`\sqrt{ab} = \sqrt a\,\sqrt b` }, k: `c3${a},${b}` }; }
+      ]) },
+      { d: 3, kind: 'pasos', tipo: 'Exponentes fraccionarios', micro: 'exp', gen: R => {
+        const B = R.pick([[8, 3], [27, 3], [16, 4], [32, 5], [4, 2], [9, 2], [25, 2], [64, 3], [81, 4]]), m = R.pick([1, 2, 3]), neg_ = R.int(0, 1);
+        const root = Math.round(Math.pow(B[0], 1 / B[1])), e = F(neg_ ? -m : m, B[1]), ans = pow(F(root), neg_ ? -m : m);
+        if (Math.pow(root, m) > 1000) return null;
+        return X(NX(ans, [{ v: neg_ ? -Math.pow(root, m) : Math.pow(B[0], m) / B[1], mis: neg_ ? 'exp-neg' : 'calculo' }, { v: pow(F(root), neg_ ? m : -m), mis: 'exp-neg' }, { v: F(B[0] * m, B[1]), mis: 'calculo' }]), {
+          q: `Calcula $${B[0]}^{${fr(e, { t: true }).replace('\\tfrac', '\\frac')}}$.`,
+          sol: { piden: 'El valor exacto.', estrategia: 'El denominador del exponente es la raíz; el numerador, la potencia. Primero la raíz (números pequeños).', pasos: [[tx`${B[0]}^{${fr(e).replace('\\dfrac', '\\frac')}} = \left(\sqrt[${B[1]}]{${B[0]}}\right)^{${neg_ ? -m : m}}`, ''], [tx`= ${root}^{${neg_ ? -m : m}}`, `$\\sqrt[${B[1]}]{${B[0]}} = ${root}$`], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          key: `x6${B[0]},${m},${neg_}`, sy: { e: `Rational(${B[0]})**Rational(${neg_ ? -m : m},${B[1]})` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 1.5 Razones, proporciones, porcentajes y variación ----------
+  C.mt15 = {
+    objetivo: ['Plantear y resolver proporciones', 'Calcular porcentajes, aumentos, descuentos y porcentajes sucesivos', 'Distinguir variación directa e inversa'],
+    teoria: BOARD({
+      idea: '<p>Una razón compara dos cantidades por cociente. Una proporción es una igualdad de razones. El porcentaje es una razón «por cada 100».</p>',
+      regla: 'Proporción: $\\dfrac{a}{b} = \\dfrac{c}{d} \\iff a\\,d = b\\,c$. Porcentaje: $p\\,\\%$ de $N = \\dfrac{p}{100}N$. Aumento de $p\\,\\%$: $\\times\\left(1 + \\dfrac{p}{100}\\right)$; descuento: $\\times\\left(1 - \\dfrac{p}{100}\\right)$; sucesivos: se multiplican. Directa: $\\dfrac{y}{x} = k$. Inversa: $x\\,y = k$.',
+      si: '<p>Escalas de mapas, recetas, precios, descuentos, mezclas, velocidad y tiempo, trabajadores y días.</p>',
+      no: '<p>Subir 20 % y luego bajar 20 % NO deja igual: $1{,}2 \\cdot 0{,}8 = 0{,}96$. No uses regla de tres directa cuando una cantidad aumenta y la otra disminuye (es inversa).</p>',
+      porque: '<p>En la directa, si una se multiplica por $k$ la otra también: el cociente no cambia. En la inversa, si una se multiplica por $k$ la otra se divide para $k$: el producto no cambia. Los porcentajes sucesivos se aplican sobre valores distintos, por eso se multiplican.</p>'
+    }),
+    ej: [[1, 4], [4, 2], [3, 6]],
+    errores: ['Creer que $+20\\,\\%$ y $-20\\,\\%$ se anulan.', 'Calcular el porcentaje de cambio sobre el valor nuevo.', 'Confundir la razón parte:parte con la fracción parte:total.', 'Usar regla de tres directa en una situación inversa.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Porcentaje de una cantidad', micro: 'pct', gen: R => {
+        const p = R.pick([5, 8, 12, 15, 20, 25, 30, 35, 40, 45, 60, 75]), N = R.pick([40, 60, 80, 120, 150, 200, 240, 360, 480, 500]), ans = F(p * N, 100);
+        return X(NX(ans, [{ v: F(N * 100, p), mis: 'pct-base' }, { v: add(N, ans), mis: 'lectura' }, { v: F(p * N, 10), mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuánto es el $${p}\\,\\%$ de $${N}$?`,
+          sol: { piden: `El ${p} % de ${N}.`, estrategia: '«Por ciento» es dividir para 100 y multiplicar.', pasos: [[tx`\dfrac{${p}}{100}\cdot ${N} = ${fr(ans, { dec: true })}`, '']], res: fr(ans, { dec: true }) },
+          key: `p1${p},${N}`, sy: { e: `Rational(${p},100)*${N}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Porcentajes sucesivos', micro: 'pct', gen: R => {
+        const a = R.pick([10, 20, 25, 30, 40, 50]), b = R.pick([10, 20, 25, 30, 40, 50]), up = R.int(0, 1);
+        const f = mul(F(100 + (up ? a : -a), 100), F(100 + (up ? -b : b), 100)), net = mul(sub(f, 1), 100);
+        if (!net.n) return null;
+        const name = R.pick(['El precio de un celular', 'La matrícula de un curso', 'El arriendo de un local', 'El precio de una bicicleta']);
+        return X(NX(net, [{ v: up ? a - b : b - a, mis: 'pct-ida-vuelta' }, { v: up ? a + b : -(a + b), mis: 'pct-ida-vuelta' }, { v: mul(f, 100), mis: 'lectura' }]), {
+          q: `${name} ${up ? `sube un $${a}\\,\\%$ y después baja un $${b}\\,\\%$` : `baja un $${a}\\,\\%$ y después sube un $${b}\\,\\%$`}. ¿Cuál es el cambio porcentual total? (Positivo si sube, negativo si baja.)`,
+          sol: { piden: 'El porcentaje de cambio respecto al precio original.', estrategia: 'Los cambios sucesivos se MULTIPLICAN; el segundo se aplica sobre el precio ya cambiado.', pasos: [[tx`${num((100 + (up ? a : -a)) / 100)} \cdot ${num((100 + (up ? -b : b)) / 100)} = ${num(val(f))}`, 'factores de cambio'], [tx`${num(val(f))} - 1 = ${num(val(sub(f, 1)))}`, ''], [tx`${num(val(sub(f, 1)))} \cdot 100\,\% = ${num(val(net))}\,\%`, '']], res: tx`${num(val(net))}\,\%`, comp: `Con un precio de 100: ${up ? `$100 \\to ${100 + a} \\to ${num(val(mul(f, 100)))}$` : `$100 \\to ${100 - a} \\to ${num(val(mul(f, 100)))}$`} ✓` },
+          key: `p2${a},${b},${up}`, sy: { e: `(Rational(${100 + (up ? a : -a)},100)*Rational(${100 + (up ? -b : b)},100)-1)*100` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Proporción directa', micro: 'prop', gen: R => {
+        const k = R.int(0, 1);
+        if (k === 0) { const cm = R.int(2, 9), km = R.pick([5, 10, 25, 50]), d = R.int(2, 15), ans = F(d * km, cm); if (!isInt(ans)) return null; return X(NX(ans, [{ v: F(cm * d, km), mis: 'orden' }, { v: d * km, mis: 'calculo' }, { v: F(cm * km, d), mis: 'orden' }], { pos: true, u: 'km' }), { q: `En un mapa, $${cm}\\ \\mathrm{cm}$ representan $${cm * km / cm * cm}\\ \\mathrm{km}$ reales. Dos ciudades están a $${d}\\ \\mathrm{cm}$ en el mapa. ¿A qué distancia real están?`.replace(`$${cm * km / cm * cm}\\ \\mathrm{km}$`, `$${km}\\ \\mathrm{km}$`), sol: { piden: 'La distancia real.', estrategia: 'Distancia real y distancia en el mapa son directamente proporcionales.', pasos: [[tx`\dfrac{${cm}}{${km}} = \dfrac{${d}}{x}`, 'proporción'], [tx`${cm}\,x = ${km}\cdot ${d}`, 'productos cruzados'], [tx`x = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{km}` }, key: `p3a${cm},${km},${d}`, sy: { e: `Rational(${d}*${km},${cm})` } }); }
+        const g = R.int(2, 6), per = R.pick([150, 200, 250, 300]), want = R.int(3, 12), ans = F(per * want, g);
+        if (!isInt(ans) || g === want) return null;
+        return X(NX(ans, [{ v: F(per * g, want), mis: 'inversa-directa' }, { v: per + want - g, mis: 'calculo' }, { v: per * want, mis: 'calculo' }], { pos: true, u: 'g' }), { q: `Una receta para ${g} personas lleva ${per} g de harina. ¿Cuántos gramos se necesitan para ${want} personas?`, sol: { piden: 'La harina para ' + want + ' personas.', estrategia: 'Más personas, más harina: proporción directa.', pasos: [[tx`\dfrac{${per}}{${g}} = \dfrac{x}{${want}}`, ''], [tx`x = \dfrac{${per}\cdot ${want}}{${g}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{g}` }, key: `p3b${g},${per},${want}`, sy: { e: `Rational(${per}*${want},${g})` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Variación inversa', micro: 'prop', gen: R => {
+        const w1 = R.int(3, 12), w2 = R.int(2, 20);
+        if (w1 === w2) return null;
+        const ans = F(R.int(1, 6) * w1 / gcd(w1, w2)), d1 = ans.n * w2 / w1;
+        if (d1 < 2 || ans.n > 60) return null;
+        return X(NX(ans, [{ v: F(d1 * w2, w1), mis: 'inversa-directa' }, { v: d1 + w1 - w2, mis: 'calculo' }, { v: F(w1 * w2, d1), mis: 'calculo' }], { pos: true }), {
+          q: `${w1} obreros terminan una obra en ${d1} días. Si trabajan al mismo ritmo, ¿en cuántos días la terminarían ${w2} obreros?`,
+          sol: { piden: 'Los días con ' + w2 + ' obreros.', estrategia: 'Más obreros, menos días: variación inversa (el producto obreros·días es constante).', pasos: [[tx`${w1}\cdot ${d1} = ${w2}\cdot x`, 'producto constante'], [tx`x = \dfrac{${w1 * d1}}{${w2}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \text{días}`, comp: w2 > w1 ? 'Hay más obreros, así que debe tardar menos ✓' : 'Hay menos obreros, así que debe tardar más ✓' },
+          key: `p4${w1},${d1},${w2}`, sy: { e: `Rational(${w1}*${d1},${w2})` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Precio original tras un descuento', micro: 'pct', gen: R => {
+        const p = R.pick([10, 15, 20, 25, 30, 40]), orig = R.pick([40, 60, 80, 120, 160, 200, 240, 300]), fin = orig * (100 - p) / 100;
+        if (!Number.isInteger(fin)) return null;
+        return X(NX(orig, [{ v: F(fin * (100 + p), 100), mis: 'pct-base' }, { v: fin + p, mis: 'calculo' }, { v: F(fin * 100, 100 + p), mis: 'pct-base' }], { pos: true, u: 'USD' }), {
+          q: `Con un descuento del $${p}\\,\\%$, una chompa cuesta ${fin} dólares. ¿Cuál era su precio original?`,
+          sol: { piden: 'El precio antes del descuento.', estrategia: `Después del descuento se paga el $${100 - p}\\,\\%$ del precio original.`, pasos: [[tx`\dfrac{${100 - p}}{100}\,x = ${fin}`, 'planteamiento'], [tx`x = \dfrac{${fin}\cdot 100}{${100 - p}} = ${orig}`, '']], res: tx`${orig}\ \text{dólares}`, comp: `El $${p}\\,\\%$ de ${orig} es ${orig * p / 100}; $${orig} - ${orig * p / 100} = ${fin}$ ✓. Sumar el ${p} % a ${fin} no da el original, porque el porcentaje se calcula sobre otra base.` },
+          key: `p5${p},${orig}`, sy: { e: `solve(Eq(Rational(${100 - p},100)*x,${fin}),x)[0]` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Razón parte:parte y parte:total', gen: R => {
+        const a = R.int(2, 7), b = R.int(2, 9);
         if (gcd(a, b) !== 1) return null;
-        return [`¿Cuánto es ${a}/${b} de ${N}?`, [a * k, k, N - a * k, N * a].map(String),
-          `${N} ÷ ${b} = ${k}; ${k}·${a} = ${a * k}.`, 'Divide entre el denominador y multiplica por el numerador.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Orden de las operaciones', gen: R => {
-        const a = R.int(-9, 12), b = R.int(2, 6), c = R.int(-5, 9), d = R.int(-5, 9);
-        if (c === d) return null;
-        const ans = a - b * (c - d);
-        return [`Calcula: ${z(a)} − ${b}·(${z(c)} − ${p(d)})`, [ans, (a - b) * (c - d), a - b * c - d, a + b * (c - d)].map(z),
-          `Primero el paréntesis: ${z(c)} − ${p(d)} = ${z(c - d)}. Luego la multiplicación: ${b}·${p(c - d)} = ${z(b * (c - d))}. Al final: ${z(a)} − ${p(b * (c - d))} = ${z(ans)}.`, 'Paréntesis, después multiplicación y al final la resta.'];
+        const g = R.pick(['niñas', 'estudiantes de la mañana', 'bolas rojas']), h = { 'niñas': 'niños', 'estudiantes de la mañana': 'estudiantes de la tarde', 'bolas rojas': 'bolas azules' }[g];
+        return X(CON(R, $(fr(F(a, a + b))), [{ t: $(fr(F(a, b))), mis: 'razon-total' }, $(fr(F(b, a + b))), { t: $(fr(F(b, a))), mis: 'orden' }, $(fr(F(a, a + b + 1)))]), {
+          q: `La razón entre ${g} y ${h} es $${a} : ${b}$. ¿Qué fracción del total son ${g}?`, kind: 'concepto',
+          sol: { piden: 'La fracción del total.', estrategia: `De cada $${a} + ${b} = ${a + b}$, hay ${a} ${g}.`, pasos: [[tx`\dfrac{${a}}{${a} + ${b}} = \dfrac{${a}}{${a + b}}`, '']], res: fr(F(a, a + b)) }, key: `p6${a},${b},${g}`
+        });
       } }
     ]
   };
-  const mb2 = {
-    id: 'mb2', base: true, title: 'Bases: lenguaje algebraico y despejes', tags: ['EPN', 'USFQ'], prereq: ['mb1'], minutes: 35,
-    objetivo: ['Traducir frases a expresiones con x', 'Reducir términos semejantes y evaluar expresiones', 'Despejar la incógnita en ecuaciones de uno y dos pasos'],
-    teoria: `<p>El álgebra es aritmética con letras. Una letra (x) guarda un número que todavía no conoces.</p>
-<ul><li><b>Traducir:</b> "el doble de x" es 2x; "x aumentado en 5" es x + 5; "la mitad de x" es x/2; "el cuadrado de x" es x².</li>
-<li><b>Términos semejantes</b> tienen la misma letra con el mismo exponente: 3x y −x se juntan (2x), pero 3x y 3x² no.</li>
-<li><b>Evaluar:</b> reemplaza la letra por el número <b>entre paréntesis</b>. Si x = −2, x² = (−2)² = 4.</li>
-<li><b>Despejar</b> es como una balanza: lo que haces a un lado lo haces al otro. Lo que suma pasa restando, lo que multiplica pasa dividiendo.</li></ul>`,
-    ejemplo: `<p>Resuelve 4x + 9 = 1</p><ol><li>Resta 9 a los dos lados: 4x = 1 − 9 = −8</li><li>Divide entre 4: x = −8/4</li><li>x = <b>−2</b></li><li>Comprueba: 4·(−2) + 9 = 1 ✓</li></ol>`,
-    errores: ['Juntar términos que no son semejantes (3x + 2 = 5x).', 'Reemplazar x = −2 sin paréntesis y obtener −2² = −4.', 'Pasar un número que multiplica "restando" en vez de dividiendo.'],
+
+  // ---------- 1.6 Conjuntos y diagramas de Venn ----------
+  const venn2 = (nA, nAB, nB, nU, sh, alt) => ({ kind: 'venn', sets: ['A', 'B'], n: { A: nA, AB: nAB, B: nB, U: nU }, U: 'U', sh: sh || [], alt: alt || `Diagrama de Venn: solo A ${nA}, A y B ${nAB}, solo B ${nB}, fuera ${nU}` });
+  C.mt16 = {
+    objetivo: ['Operar conjuntos: unión, intersección, diferencia y complemento', 'Leer y completar diagramas de Venn', 'Resolver problemas de encuestas'],
+    teoria: BOARD({
+      idea: '<p>Un conjunto es una colección de elementos. Un diagrama de Venn muestra con regiones qué elementos están en cada conjunto y en ambos.</p>',
+      regla: '$A \\cup B$: en $A$ o en $B$ (o en ambos). $A \\cap B$: en los dos. $A - B$: en $A$ pero no en $B$. $A^c$: lo que no está en $A$. $$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$$',
+      si: '<p>Encuestas («a cuántos les gusta…»), clasificaciones y conteos con superposición.</p>',
+      no: '<p>No sumes $n(A) + n(B)$ sin restar la intersección: los de ambos quedarían contados dos veces. «Solo $A$» no es lo mismo que «$A$».</p>',
+      porque: '<p>Al sumar $n(A) + n(B)$, cada elemento de $A \\cap B$ aparece en los dos conjuntos; restarlo una vez deja cada elemento contado exactamente una vez.</p>'
+    }),
+    ej: [[0, 3], [3, 5]],
+    errores: ['Contar dos veces la intersección.', 'Confundir «solo $A$» con «$A$».', 'Olvidar a los que no están en ningún conjunto.', 'Confundir $A - B$ con $B - A$.'],
     preguntas: [
-      [1, 'Si x es un número, "5 más que el doble de x" se escribe:', ['2x + 5', '2(x + 5)', 'x² + 5', '5x + 2'], '"El doble de x" es 2x y "5 más" suma 5: 2x + 5.', 'Traduce por partes: primero "el doble de x".'],
-      [1, 'Reduce: 3x + 5 − x + 2', ['2x + 7', '4x + 7', '2x + 3', '9x'], '3x − x = 2x y 5 + 2 = 7.', 'Junta las x por un lado y los números por otro.'],
-      [1, 'Si x = −2, ¿cuánto vale x² + 3x?', ['−2', '10', '2', '−10'], '(−2)² + 3·(−2) = 4 − 6 = −2.', 'Reemplaza x por (−2), con paréntesis.'],
-      [2, 'Resuelve: 3x − 7 = 11', ['x = 6', 'x = 4/3', 'x = 18', 'x = −6'], '3x = 11 + 7 = 18, así que x = 18/3 = 6.', 'Primero pasa el 7; después divide entre 3.'],
-      [2, 'Despeja h en la fórmula A = b·h/2', ['h = 2A/b', 'h = A/(2b)', 'h = 2b/A', 'h = A·b/2'], 'Multiplica por 2: 2A = b·h. Divide entre b: h = 2A/b.', 'Quita primero la división entre 2.'],
-      [2, 'La mitad de un número, menos 3, es igual a 7. ¿Cuál es el número?', ['20', '17', '8', '14'], 'x/2 − 3 = 7 → x/2 = 10 → x = 20.', 'Escribe la ecuación: x/2 − 3 = 7.'],
-      { d: 1, src: NEW, tipo: 'Reducir términos semejantes', gen: R => {
-        const a = R.int(2, 9), b = nz(R, -9, 9), c = R.int(1, 9), d = nz(R, -9, 9);
-        if (a === c) return null;
-        const ex = `${a}x ${sg(b)} ${Math.abs(b)} − ${c === 1 ? '' : c}x ${sg(d)} ${Math.abs(d)}`;
-        return [`Reduce: ${ex}`, [poly([[a - c, 'x'], [b + d, '']]), poly([[a + c, 'x'], [b + d, '']]), poly([[a - c, 'x'], [b - d, '']]), poly([[a - c + b + d, 'x']])],
-          `Las x: ${a}x − ${c === 1 ? '' : c}x = ${poly([[a - c, 'x']])}. Los números: ${z(b)} ${sg(d)} ${Math.abs(d)} = ${z(b + d)}.`, 'Solo se juntan términos con la misma letra.'];
+      { d: 1, kind: 'grafica', tipo: 'Unión con el diagrama de Venn', micro: 'conj', gen: R => {
+        const a = R.int(3, 20), ab = R.int(1, 12), b = R.int(3, 20), u = R.int(0, 10), ans = a + ab + b;
+        return X(NX(ans, [{ v: a + 2 * ab + b, mis: 'prob-union' }, { v: a + b, mis: 'lectura' }, { v: ans + u, mis: 'lectura' }], { pos: true }), {
+          q: 'Según el diagrama, ¿cuántos elementos tiene $A \\cup B$?', fig: venn2(a, ab, b, u),
+          sol: { piden: '$n(A \\cup B)$.', estrategia: 'Suma las tres regiones que están dentro de algún círculo (cada una una sola vez).', pasos: [[tx`n(A \cup B) = ${a} + ${ab} + ${b}`, 'solo A, ambos, solo B'], [tx`= ${ans}`, '']], res: String(ans), comp: `Con la fórmula: $n(A) + n(B) - n(A\\cap B) = ${a + ab} + ${b + ab} - ${ab} = ${ans}$ ✓` },
+          key: `v1${a},${ab},${b},${u}`, sy: { e: `${a + ab}+${b + ab}-${ab}` }
+        });
       } },
-      { d: 1, src: NEW, tipo: 'Evaluar una expresión', gen: R => {
-        const v = R.int(-5, -1), a = R.int(1, 3), b = nz(R, -6, 6), ans = a * v * v + b * v;
-        return [`Si x = ${z(v)}, ¿cuánto vale ${poly([[a, 'x²'], [b, 'x']])}?`, [ans, -a * v * v + b * v, a * v * v - b * v, 2 * a * v + b * v].map(z),
-          `Con paréntesis: ${a === 1 ? '' : a + '·'}${p(v)}² ${sg(b)} ${Math.abs(b)}·${p(v)} = ${z(a * v * v)} ${sg(b * v)} ${Math.abs(b * v)} = ${z(ans)}.`, 'Pon el número negativo entre paréntesis antes de elevarlo al cuadrado.'];
+      { d: 2, kind: 'problema', tipo: 'Encuesta con dos conjuntos', micro: 'conj', gen: R => {
+        const T_ = R.pick([40, 50, 60, 80, 100]), A = R.int(12, T_ / 2 + 10), B = R.int(10, T_ / 2 + 5), both = R.int(3, Math.min(A, B) - 2), neither = T_ - (A + B - both);
+        if (neither < 0) return null;
+        const ctx = R.pick([['fútbol', 'básquet'], ['Matemática', 'Física'], ['té', 'café'], ['música', 'dibujo']]), ask = R.int(0, 1), ans = ask ? neither : A - both;
+        return X(NX(ans, ask ? [{ v: T_ - A - B, mis: 'prob-union' }, { v: A + B - both, mis: 'lectura' }, { v: both, mis: 'lectura' }] : [{ v: A, mis: 'lectura' }, { v: A + B - 2 * both, mis: 'lectura' }, { v: both, mis: 'lectura' }], { pos: false }), {
+          q: `En un grupo de ${T_} estudiantes, a ${A} les gusta ${ctx[0]}, a ${B} les gusta ${ctx[1]} y a ${both} les gustan los dos. ${ask ? '¿A cuántos no les gusta ninguno?' : `¿A cuántos les gusta solo ${ctx[0]}?`}`,
+          sol: { piden: ask ? 'Los que están fuera de los dos conjuntos.' : `Solo ${ctx[0]}.`, estrategia: 'Llena el diagrama empezando por la intersección.', fig: venn2(A - both, both, B - both, neither), pasos: [[tx`\text{solo ${ctx[0]}} = ${A} - ${both} = ${A - both}`, ''], [tx`n(A \cup B) = ${A} + ${B} - ${both} = ${A + B - both}`, ''], [tx`\text{ninguno} = ${T_} - ${A + B - both} = ${neither}`, '']], res: String(ans) },
+          key: `v2${T_},${A},${B},${both},${ask}`, sy: { e: ask ? `${T_}-(${A}+${B}-${both})` : `${A}-${both}` }
+        });
       } },
-      { d: 2, src: CLA, tipo: 'Ecuación de dos pasos', gen: R => {
-        const x0 = nz(R, -9, 9), a = R.int(2, 9), b = nz(R, -20, 20), c = a * x0 + b;
-        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} = ${z(c)}`, ['x = ' + z(x0), 'x = ' + fr(c + b, a), 'x = ' + z(c - b), 'x = ' + z(-x0)],
-          `${a}x = ${z(c)} ${b > 0 ? '−' : '+'} ${Math.abs(b)} = ${z(c - b)}, así que x = ${z(c - b)}/${a} = ${z(x0)}.`, 'Primero pasa el número que suma o resta; después divide.'];
+      { d: 2, kind: 'problema', tipo: 'Operaciones con conjuntos', gen: R => {
+        const U = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], A = pickN(R, U, 5).sort((a, b) => a - b), B = pickN(R, U, 5).sort((a, b) => a - b), op = R.int(0, 2);
+        const I = A.filter(x => B.includes(x)), D = A.filter(x => !B.includes(x)), Un = [...new Set(A.concat(B))].sort((a, b) => a - b), D2 = B.filter(x => !A.includes(x));
+        const S = vs => $(vs.length ? `\\{${vs.join(',\\ ')}\\}` : '\\varnothing');
+        const res = [I, D, Un][op], wr = [[Un, I, I][op], [D2, D2, D][op], [D, Un, D2][op], [A, B, B][op]];
+        const w = []; wr.forEach((v, i) => { const t = S(v); if (t !== S(res) && !w.some(z => z.t === t)) w.push({ t, mis: i === 1 && op === 1 ? 'orden' : null }); });
+        if (w.length < 4) w.push({ t: S(res.concat([13])) });
+        return X(CON(R, S(res), w, true), { q: `Si $A = \\{${A.join(',\\ ')}\\}$ y $B = \\{${B.join(',\\ ')}\\}$, ¿cuál es $${['A \\cap B', 'A - B', 'A \\cup B'][op]}$?`, kind: 'problema', sol: { piden: ['Los elementos comunes.', 'Los de A que no están en B.', 'Todos los elementos de A y de B, sin repetir.'][op], estrategia: 'Revisa elemento por elemento.', res: tx`${['A \\cap B', 'A - B', 'A \\cup B'][op]} = ${S(res).slice(1, -1)}` }, key: `v3${A},${B},${op}` });
       } },
-      { d: 2, src: CLA, tipo: 'Traducir y resolver', gen: R => {
-        const x0 = R.int(2, 20), k = R.int(1, 15), m = 3 * x0 - k;
-        if (m <= 0) return null;
-        return [`Si al triple de un número le restas ${k}, obtienes ${m}. ¿Cuál es el número?`, [x0, fr(m - k, 3), m + k, 3 * (m + k)].map(String),
-          `3x − ${k} = ${m} → 3x = ${m + k} → x = ${x0}.`, 'Escribe la ecuación: 3x − ' + k + ' = ' + m + '.'];
+      { d: 3, kind: 'pasos', tipo: 'Encuesta con tres conjuntos', micro: 'conj', gen: R => {
+        const abc = R.int(1, 4), ab = R.int(1, 5), ac = R.int(1, 5), bc = R.int(1, 5), a = R.int(2, 10), b = R.int(2, 10), c = R.int(2, 10), none = R.int(0, 6);
+        const nA = a + ab + ac + abc, nB = b + ab + bc + abc, nC = c + ac + bc + abc, tot = a + b + c + ab + ac + bc + abc + none, ans = a + b + c;
+        return X(NX(ans, [{ v: tot - none, mis: 'lectura' }, { v: nA + nB + nC, mis: 'prob-union' }, { v: a, mis: 'lectura' }], { pos: true }), {
+          q: `En una encuesta a ${tot} personas sobre tres aplicaciones $A$, $B$ y $C$: ${nA} usan $A$, ${nB} usan $B$, ${nC} usan $C$; ${ab + abc} usan $A$ y $B$, ${ac + abc} usan $A$ y $C$, ${bc + abc} usan $B$ y $C$; ${abc} usan las tres. ¿Cuántas personas usan exactamente una aplicación?`,
+          fig: { kind: 'venn', sets: ['A', 'B', 'C'], n: { ABC: abc }, U: 'U', alt: 'Diagrama de Venn de tres conjuntos con la región central marcada' },
+          sol: { piden: 'Los que están en una sola región «solo».', estrategia: 'Llena desde el centro hacia afuera: tres, luego de a dos (restando el centro), luego «solo».', fig: { kind: 'venn', sets: ['A', 'B', 'C'], n: { A: a, B: b, C: c, AB: ab, AC: ac, BC: bc, ABC: abc, U: none }, U: 'U', alt: 'Diagrama de Venn completo' }, pasos: [[tx`\text{solo }A\cap B = ${ab + abc} - ${abc} = ${ab}`, 'de a dos, sin el centro'], [tx`\text{solo }A = ${nA} - ${ab} - ${ac} - ${abc} = ${a}`, ''], [tx`\text{solo }B = ${b},\ \ \text{solo }C = ${c}`, 'igual'], [tx`${a} + ${b} + ${c} = ${ans}`, '']], res: String(ans) },
+          key: `v4${[a, b, c, ab, ac, bc, abc, none].join(',')}`, sy: { e: `${nA}+${nB}+${nC}-2*(${ab + abc}+${ac + abc}+${bc + abc})+3*${abc}` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Región sombreada', gen: R => {
+        const k = R.int(0, 7), sh = [['A'], ['AB'], ['A', 'B', 'AB'], ['U'], ['B'], ['B', 'U'], ['A', 'B', 'U'], ['A', 'B']][k], ok = ['$A - B$', '$A \\cap B$', '$A \\cup B$', '$(A \\cup B)^c$', '$B - A$', '$A^c$', '$(A \\cap B)^c$', '$(A \\cup B) - (A \\cap B)$'][k];
+        const all = ['$A - B$', '$A \\cap B$', '$A \\cup B$', '$(A \\cup B)^c$', '$B - A$', '$A^c$', '$(A \\cap B)^c$', '$(A \\cup B) - (A \\cap B)$'];
+        return X(CON(R, ok, all.filter(x => x !== ok)), { q: '¿Qué conjunto representa la región sombreada?', fig: venn2('', '', '', '', sh, 'Diagrama de Venn con una región sombreada'), kind: 'concepto', sol: { piden: 'La operación que da la región.', txt: ['Solo la parte de A que no está en B: $A - B$.', 'Solo la parte común: $A \\cap B$.', 'Todo lo que está en algún círculo: $A \\cup B$.', 'Lo que está fuera de los dos círculos: $(A \\cup B)^c$.', 'Solo la parte de B que no está en A: $B - A$.', 'Todo lo que no está en A: $A^c$.', 'Todo menos la parte común: $(A \\cap B)^c$.', 'Lo que está en un solo círculo: $(A \\cup B) - (A \\cap B)$.'][k], res: ok.slice(1, -1) }, key: `v5${k}` });
       } }
     ]
   };
 
-  // ===================== Temas nuevos del temario =====================
-  const m11 = {
-    id: 'm11', title: 'Congruencia y semejanza de triángulos', tags: ['EPN', 'USFQ'], prereq: ['m7'], minutes: 50,
-    objetivo: ['Reconocer los criterios de congruencia LLL, LAL y ALA', 'Usar la semejanza para encontrar lados desconocidos', 'Aplicar el teorema de Tales y la razón entre áreas'],
-    teoria: `<p><b>Congruentes</b> = misma forma y mismo tamaño. Basta comprobar uno de estos criterios:</p>
-<ul><li><b>LLL:</b> los tres lados iguales.</li><li><b>LAL:</b> dos lados y el ángulo <i>comprendido</i> entre ellos.</li><li><b>ALA:</b> dos ángulos y el lado comprendido.</li></ul>
-<p>Ojo: tres ángulos iguales (AAA) <b>no</b> asegura congruencia, solo semejanza. Y dos lados con un ángulo que no está entre ellos (LLA) tampoco sirve.</p>
-<p><b>Semejantes</b> = misma forma, distinto tamaño. Los ángulos son iguales y los lados son proporcionales. Basta que tengan dos ángulos iguales (criterio AA).</p>
-<ul><li>Si la razón de semejanza es k, los <b>perímetros</b> están en razón k y las <b>áreas</b> en razón k².</li>
-<li><b>Teorema de Tales:</b> una paralela a un lado de un triángulo corta los otros dos en partes proporcionales.</li>
-<li>En un triángulo rectángulo, la altura sobre la hipotenusa cumple h² = m·n (m y n son los dos pedazos de la hipotenusa).</li></ul>`,
-    ejemplo: `<p>En el triángulo ABC, DE es paralela a BC (D en AB, E en AC). AD = 3, DB = 6 y AE = 4. ¿Cuánto mide EC?</p><ol><li>Por Tales: AD/DB = AE/EC</li><li>3/6 = 4/EC</li><li>EC = 4·6/3 = <b>8</b></li></ol>`,
-    errores: ['Creer que tres ángulos iguales hacen a dos triángulos congruentes (solo son semejantes).', 'Usar la razón k para las áreas: las áreas cambian con k².', 'Emparejar lados que no se corresponden: el lado opuesto al ángulo igual es el que corresponde.'],
+  // ---------- 1.7 Conteo ----------
+  C.mt17 = {
+    objetivo: ['Usar el principio multiplicativo', 'Contar con listas ordenadas y diagramas de árbol', 'Decidir cuándo se suma y cuándo se multiplica'],
+    teoria: BOARD({
+      idea: '<p>Contar sin olvidar ni repetir casos. Si una tarea se hace en etapas, el árbol muestra todas las combinaciones.</p>',
+      regla: 'Principio multiplicativo: si una etapa tiene $m$ opciones Y la siguiente $n$ opciones, hay $m \\cdot n$ resultados. Principio aditivo: si se elige una cosa U otra (sin superposición), hay $m + n$.',
+      si: '<p>Combinaciones de ropa, menús, códigos, placas, números con cifras dadas, caminos.</p>',
+      no: '<p>No sumes etapas que van juntas («camisa Y pantalón»: se multiplica). Si no se puede repetir, la segunda etapa tiene una opción menos. En este curso no se usan fórmulas de combinatoria: se razona por etapas o con listas.</p>',
+      porque: '<p>Por cada una de las $m$ primeras opciones hay $n$ continuaciones: son $m$ grupos de $n$, es decir $m \\cdot n$. El árbol lo muestra: $m$ ramas, cada una con $n$ ramitas.</p>'
+    }),
+    ej: [[0, 2], [1, 4], [3, 6]],
+    errores: ['Sumar cuando hay que multiplicar.', 'Olvidar que una cifra no puede repetirse cuando así lo dice el problema.', 'Permitir el 0 como primera cifra de un número.', 'Contar dos veces el mismo par en un apretón de manos.'],
     preguntas: [
-      [1, 'Si △ABC ≅ △DEF (A corresponde a D, B a E y C a F) y AB = 7 cm, ¿qué lado de △DEF mide 7 cm?', ['DE', 'EF', 'DF', 'Ninguno'], 'AB corresponde a DE porque A ↔ D y B ↔ E.', 'Fíjate en el orden de las letras.'],
-      [1, 'Dos triángulos tienen sus tres ángulos iguales. Se puede asegurar que son:', ['Semejantes', 'Congruentes', 'Iguales en área', 'Rectángulos'], 'Ángulos iguales garantizan la misma forma (semejanza), no el mismo tamaño.', 'Piensa en una foto y su ampliación.'],
-      [2, '¿Cuál de estas condiciones NO garantiza que dos triángulos sean congruentes?', ['Tres ángulos iguales', 'Tres lados iguales', 'Dos lados y el ángulo comprendido iguales', 'Dos ángulos y el lado comprendido iguales'], 'LLL, LAL y ALA son criterios de congruencia. AAA solo da semejanza.', 'Un triángulo grande y uno pequeño pueden tener los mismos ángulos.'],
-      [2, 'En el triángulo ABC, DE es paralela a BC, con D en AB y E en AC. Si AD = 4, DB = 6 y AE = 6, ¿cuánto mide EC?', ['9', '4', '10', '8'], 'Por Tales: 4/6 = 6/EC, así que EC = 36/4 = 9.', 'AD/DB = AE/EC.'],
-      [2, 'Dos triángulos semejantes tienen razón de semejanza 3. Si el área del menor es 5 cm², ¿cuál es el área del mayor?', ['45 cm²', '15 cm²', '8 cm²', '25 cm²'], 'Las áreas están en razón k² = 9: 5·9 = 45 cm².', 'El área crece con el cuadrado de la razón.'],
-      [3, 'En un triángulo rectángulo, la altura sobre la hipotenusa la divide en segmentos de 4 y 9. ¿Cuánto mide esa altura?', ['6', '6,5', '13', '36'], 'h² = 4·9 = 36, así que h = 6.', 'h² = m·n.'],
-      [3, 'Los lados de un triángulo miden 6, 8 y 10. Un triángulo semejante tiene perímetro 36. ¿Cuánto mide su lado mayor?', ['15', '12', '18', '10'], 'El perímetro original es 24; la razón es 36/24 = 1,5. Lado mayor: 10·1,5 = 15.', 'Compara los perímetros para hallar la razón.'],
-      { d: 2, src: CLA, tipo: 'Sombras y semejanza', gen: R => {
-        const b = R.int(2, 6), k = R.int(2, 9), a = R.int(2, 8), c = b * k;
-        return [`Un poste de ${a} m da una sombra de ${b} m. A la misma hora, un edificio da una sombra de ${c} m. ¿Cuánto mide el edificio?`, [a * k, a + c - b, dec(R, c * b / a), a * k + b].map(x => x + ' m'),
-          `Los triángulos de luz y sombra son semejantes: altura/sombra es igual en los dos. ${a}/${b} = h/${c} → h = ${a}·${c}/${b} = ${a * k} m.`, 'Altura del poste / su sombra = altura del edificio / su sombra.'];
+      { d: 1, kind: 'problema', tipo: 'Principio multiplicativo', gen: R => {
+        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(1, 4), ans = a * b * c, three = c > 1;
+        return X(NX(three ? ans : a * b, [{ v: three ? a + b + c : a + b, mis: 'conteo-suma' }, { v: three ? a * b + c : a * b + 1, mis: 'conteo-suma' }, { v: three ? a * b : a * b * 2, mis: 'lectura' }], { pos: true }), {
+          q: `Un menú tiene ${a} entradas, ${b} platos fuertes${three ? ` y ${c} postres` : ''}. Si un almuerzo tiene una entrada, un plato fuerte${three ? ' y un postre' : ''}, ¿cuántos almuerzos distintos se pueden armar?`,
+          sol: { piden: 'El número de almuerzos.', estrategia: 'Son etapas que van juntas (entrada Y plato' + (three ? ' Y postre' : '') + '): se multiplica.', pasos: [[three ? tx`${a}\cdot ${b}\cdot ${c} = ${ans}` : tx`${a}\cdot ${b} = ${a * b}`, '']], res: String(three ? ans : a * b) },
+          key: `k1${a},${b},${c}`, sy: { e: three ? `${a}*${b}*${c}` : `${a}*${b}` }
+        });
       } },
-      { d: 2, src: CLA, tipo: 'Teorema de Tales', gen: R => {
-        const a = R.int(2, 6), m = R.int(2, 5), b = R.int(2, 9), c = a * m;
-        if (a === b) return null;
-        return [`En el triángulo ABC, DE es paralela a BC (D en AB, E en AC). Si AD = ${a}, DB = ${b} y AE = ${c}, ¿cuánto mide EC?`, [b * m, c + b - a, dec(R, c * a / b), b + c].map(String),
-          `Por Tales: ${a}/${b} = ${c}/EC, así que EC = ${b}·${c}/${a} = ${b * m}.`, 'AD/DB = AE/EC.'];
+      { d: 2, kind: 'grafica', tipo: 'Diagrama de árbol', gen: R => {
+        const L1 = pickN(R, ['Roja', 'Azul', 'Blanca', 'Negra'], R.int(2, 3)), L2 = pickN(R, ['Jean', 'Negro', 'Café'], R.int(2, 3)), L3 = R.int(0, 1) ? ['Tenis', 'Zapatos'] : null;
+        const lv = L3 ? [L1, L2, L3] : [L1, L2], ans = lv.reduce((m, l) => m * l.length, 1);
+        return X(NX(ans, [{ v: lv.reduce((m, l) => m + l.length, 0), mis: 'conteo-suma' }, { v: ans - L1.length, mis: 'calculo' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
+          q: `El diagrama muestra las formas de elegir camiseta, pantalón${L3 ? ' y calzado' : ''}. ¿Cuántas combinaciones distintas hay?`, fig: { kind: 'arbol', levels: lv, alt: 'Diagrama de árbol de las combinaciones' },
+          sol: { piden: 'Las ramas finales del árbol.', estrategia: 'Cuenta las hojas finales, o multiplica las opciones de cada etapa.', pasos: [[lv.map(l => l.length).join(' \\cdot ') + ' = ' + ans, '']], res: String(ans) },
+          key: `k2${lv.map(l => l.join('')).join('|')}`, sy: { e: lv.map(l => l.length).join('*') }
+        });
       } },
-      { d: 3, src: NEW, tipo: 'Razón entre áreas', gen: R => {
-        const k = R.int(2, 5), A = R.int(2, 12);
-        return [`Dos triángulos semejantes tienen lados en razón 1 : ${k}. Si el área del menor es ${A} cm², ¿cuál es el área del mayor?`, [k * k * A, k * A, A + k * k, k * A + k].map(x => x + ' cm²'),
-          `Las áreas están en razón ${k}² = ${k * k}: ${A}·${k * k} = ${k * k * A} cm².`, 'Si los lados se multiplican por k, el área se multiplica por k².'];
-      } }
-    ]
-  };
-  const m12 = {
-    id: 'm12', title: 'Identidades trigonométricas y resolución de triángulos', tags: ['EPN', 'USFQ'], prereq: ['m8'], minutes: 55,
-    objetivo: ['Simplificar expresiones con las identidades fundamentales', 'Reconocer si una igualdad es una identidad', 'Resolver triángulos con las leyes de senos y cosenos'],
-    teoria: `<p><b>Identidades fundamentales</b> (valen para cualquier ángulo):</p>
-<ul><li>Pitagóricas: sen²θ + cos²θ = 1; 1 + tan²θ = sec²θ; 1 + cot²θ = csc²θ.</li>
-<li>Recíprocas: csc θ = 1/sen θ; sec θ = 1/cos θ; cot θ = 1/tan θ.</li>
-<li>Cociente: tan θ = sen θ / cos θ; cot θ = cos θ / sen θ.</li></ul>
-<p><b>Estrategia para simplificar:</b> pasa todo a seno y coseno, junta fracciones y busca sen²θ + cos²θ.</p>
-<p><b>Resolver triángulos que no son rectángulos:</b></p>
-<ul><li><b>Ley de senos</b> (cuando conoces un lado y su ángulo opuesto): a/sen A = b/sen B = c/sen C.</li>
-<li><b>Ley de cosenos</b> (dos lados y el ángulo entre ellos, o los tres lados): c² = a² + b² − 2ab·cos C. Si C es obtuso, cos C es negativo y c sale más grande.</li></ul>
-<p>Valores útiles: cos 60° = 1/2, cos 120° = −1/2, sen 30° = sen 150° = 1/2, sen 45° = √2/2, sen 60° = √3/2.</p>`,
-    ejemplo: `<p>Simplifica (sec θ − cos θ)/sen θ</p><ol><li>sec θ − cos θ = 1/cos θ − cos θ = (1 − cos²θ)/cos θ</li><li>1 − cos²θ = sen²θ, así que queda sen²θ/cos θ</li><li>Dividido entre sen θ: sen θ/cos θ = <b>tan θ</b></li></ol>`,
-    errores: ['Escribir sen θ + cos θ = 1: la identidad es con los cuadrados.', 'Usar la ley de senos sin conocer un par lado–ángulo opuesto.', 'Olvidar que cos 120° es negativo en la ley de cosenos.'],
-    preguntas: [
-      [1, '¿A qué es igual 1 + tan²θ?', ['sec²θ', 'csc²θ', 'cos²θ', '1'], 'Divide sen²θ + cos²θ = 1 entre cos²θ: tan²θ + 1 = sec²θ.', 'Parte de sen²θ + cos²θ = 1.'],
-      [1, 'Si sen θ = 1/3, ¿cuánto vale csc θ?', ['3', '1/3', '−3', '2/3'], 'csc θ = 1/sen θ = 1/(1/3) = 3.', 'La cosecante es la recíproca del seno.'],
-      [2, 'Simplifica: sen θ · cot θ', ['cos θ', 'tan θ', '1', 'sen²θ'], 'sen θ · (cos θ/sen θ) = cos θ.', 'Escribe cot θ como cos θ/sen θ.'],
-      [2, 'Simplifica: (1 + tan²θ)·cos²θ', ['1', 'sen²θ', 'sec²θ', 'tan²θ'], '1 + tan²θ = sec²θ = 1/cos²θ; por cos²θ da 1.', 'Usa 1 + tan²θ = sec²θ.'],
-      [2, '¿Cuál de estas igualdades es una identidad?', ['sen²θ = 1 − cos²θ', 'sen θ + cos θ = 1', 'tan θ = cos θ / sen θ', 'sec θ = 1/sen θ'], 'Sale de sen²θ + cos²θ = 1. Las otras fallan, por ejemplo, con θ = 45°.', 'Prueba con un ángulo conocido.'],
-      [2, 'Simplifica: (sec θ − cos θ)/sen θ', ['tan θ', 'cot θ', 'sen θ', '1'], '(1/cos θ − cos θ) = sen²θ/cos θ; entre sen θ queda sen θ/cos θ = tan θ.', 'Pasa todo a seno y coseno.'],
-      [3, 'En un triángulo, A = 45°, B = 60° y a = 10. ¿Cuánto mide b?', ['5√6', '10√6', '5√2', '10√3/3'], 'b = a·sen B/sen A = 10·(√3/2)/(√2/2) = 10√3/√2 = 5√6.', 'Ley de senos: a/sen A = b/sen B.'],
-      [3, 'Los lados de un triángulo miden 7, 8 y 13. ¿Cuánto mide el ángulo opuesto al lado 13?', ['120°', '60°', '90°', '150°'], 'cos C = (49 + 64 − 169)/(2·7·8) = −56/112 = −1/2, así que C = 120°.', 'Despeja cos C de la ley de cosenos.'],
-      { d: 2, src: CLA, tipo: 'Ley de cosenos', gen: R => {
-        const a = R.int(2, 9), b = R.int(2, 9), C = R.pick([60, 120]);
-        if (a === b) return null;
-        const c2 = C === 60 ? a * a + b * b - a * b : a * a + b * b + a * b, o2 = C === 60 ? a * a + b * b + a * b : a * a + b * b - a * b;
-        return [`En un triángulo, a = ${a}, b = ${b} y el ángulo entre ellos es C = ${C}°. ¿Cuánto mide c?`, [rad(c2), rad(o2), rad(a * a + b * b), String(Math.abs(a - b))],
-          `c² = ${a}² + ${b}² − 2·${a}·${b}·cos ${C}° = ${a * a + b * b} ${C === 60 ? '−' : '+'} ${a * b} = ${c2}. Entonces c = ${rad(c2)}.`, `cos ${C}° = ${C === 60 ? '1/2' : '−1/2'}.`];
+      { d: 2, kind: 'problema', tipo: 'Códigos con y sin repetición', gen: R => {
+        const n = R.pick([3, 4]), letters = R.int(0, 1), pool = letters ? R.pick([5, 6, 26]) : 10, rep = R.int(0, 1);
+        if (pool === 26 && n === 4) return null;
+        const ans = rep ? Math.pow(pool, n) : Array.from({ length: n }, (_, i) => pool - i).reduce((m, x) => m * x, 1);
+        const alt = rep ? Array.from({ length: n }, (_, i) => pool - i).reduce((m, x) => m * x, 1) : Math.pow(pool, n);
+        return X(NX(ans, [{ v: alt, mis: 'lectura' }, { v: pool * n, mis: 'conteo-suma' }, { v: pool + n, mis: 'conteo-suma' }], { pos: true }), {
+          q: `¿Cuántos códigos de ${n} ${letters ? 'símbolos' : 'dígitos'} se pueden formar con ${letters ? `${pool} símbolos distintos` : 'los dígitos del 0 al 9'}, ${rep ? 'si se pueden repetir' : 'sin repetir ninguno'}?`,
+          sol: { piden: 'El número de códigos.', estrategia: rep ? 'Cada posición tiene todas las opciones.' : 'Cada posición tiene una opción menos que la anterior.', pasos: [[(rep ? Array(n).fill(pool) : Array.from({ length: n }, (_, i) => pool - i)).join(' \\cdot ') + ' = ' + ans, '']], res: String(ans) },
+          key: `k3${n},${pool},${rep}`, sy: { e: rep ? `${pool}**${n}` : `ff(${pool},${n})` }
+        });
       } },
-      { d: 2, src: NEW, tipo: 'Razones recíprocas', gen: R => {
-        const [o, a, h] = R.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [20, 21, 29]]);
-        const val = { 'cos θ': fr(a, h), 'tan θ': fr(o, a), 'sec θ': fr(h, a), 'csc θ': fr(h, o), 'cot θ': fr(a, o) };
-        const ask = R.pick(Object.keys(val)), drop = R.int(0, 3);
-        const others = Object.keys(val).filter(k => k !== ask).map(k => val[k]).filter((_, i) => i !== drop);
-        return [`Si θ es agudo y sen θ = ${o}/${h}, ¿cuánto vale ${ask}?`, [val[ask], ...others],
-          `El otro cateto mide √(${h}² − ${o}²) = ${a}. Entonces ${ask} = ${val[ask]}.`, `Dibuja el triángulo: opuesto ${o}, hipotenusa ${h}. Halla el cateto que falta con Pitágoras.`];
+      { d: 3, kind: 'pasos', tipo: 'Números con condiciones', gen: R => {
+        const k = R.int(0, 2);
+        if (k === 0) return X(NX(328, [{ v: 256, mis: 'lectura' }, { v: 320, mis: 'lectura' }, { v: 360, mis: 'lectura' }, { v: 450, mis: 'lectura' }], { pos: true }), { q: '¿Cuántos números pares de tres cifras distintas hay?', sol: { piden: 'Números de 3 cifras, pares, sin repetir cifras.', estrategia: 'Separa en casos según la última cifra: si es 0 o si es 2, 4, 6 u 8 (el 0 no puede ir primero).', pasos: [[tx`\text{termina en 0: } 9\cdot 8 = 72`, 'primera: 9 opciones; segunda: 8'], [tx`\text{termina en 2, 4, 6 u 8: } 4\cdot 8\cdot 8 = 256`, 'primera: ni 0 ni la última'], [tx`72 + 256 = 328`, 'casos separados: se suman']], res: '328' }, key: 'k4a' + R.int(0, 9), sy: { e: 'len([n for n in range(100,1000) if n%2==0 and len(set(str(n)))==3])' } });
+        if (k === 1) { const d = R.pick([[1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 3, 5, 7]]), m = d.length, ans = m * (m - 1) * (m - 2); return X(NX(ans, [{ v: Math.pow(m, 3), mis: 'lectura' }, { v: m * 3, mis: 'conteo-suma' }, { v: ans / 6, mis: 'lectura' }], { pos: true }), { q: `¿Cuántos números de tres cifras distintas se pueden formar con los dígitos ${d.join(', ').replace(/, (\d)$/, ' y $1')}?`, sol: { piden: 'Números de 3 cifras sin repetir.', estrategia: 'Centenas, decenas y unidades: cada etapa tiene una opción menos.', pasos: [[tx`${m}\cdot ${m - 1}\cdot ${m - 2} = ${ans}`, '']], res: String(ans) }, key: `k4b${d}`, sy: { e: `ff(${m},3)` } }); }
+        const m = R.int(4, 7), ans = m * (m - 1) / 2;
+        return X(NX(ans, [{ v: m * (m - 1), mis: 'lectura' }, { v: m * m, mis: 'lectura' }, { v: m + (m - 1), mis: 'conteo-suma' }], { pos: true }), { q: `En una reunión hay ${m} personas y cada una saluda con un apretón de manos a cada una de las demás una sola vez. ¿Cuántos apretones hay?`, sol: { piden: 'El número de saludos.', estrategia: 'Lista ordenada: la primera saluda a ' + (m - 1) + ', la segunda a ' + (m - 2) + ' nuevas, y así.', pasos: [[Array.from({ length: m - 1 }, (_, i) => m - 1 - i).join(' + ') + ' = ' + ans, 'cada par una sola vez']], res: String(ans), comp: `Cada una da ${m - 1} saludos: $${m}\\cdot ${m - 1} = ${m * (m - 1)}$, pero así cada saludo se cuenta dos veces; $${m * (m - 1)} \\div 2 = ${ans}$ ✓` }, key: `k4c${m}`, sy: { e: `${m}*${m - 1}/2` } });
       } },
-      { d: 3, src: CLA, tipo: 'Ley de senos', gen: R => {
-        const k = R.int(2, 12), B = R.pick([45, 60, 90, 120, 135]);
-        const r = { 45: `${k}√2`, 135: `${k}√2`, 60: `${k}√3`, 120: `${k}√3`, 90: String(2 * k) }, sb = { 45: '√2/2', 135: '√2/2', 60: '√3/2', 120: '√3/2', 90: '1' };
-        const opts = [r[B], ...[`${k}√2`, `${k}√3`, String(2 * k), `${k}/2`].filter(x => x !== r[B])];
-        return [`En un triángulo, A = 30°, B = ${B}° y el lado a (opuesto a A) mide ${k}. ¿Cuánto mide el lado b?`, opts,
-          `b = a·sen B/sen A = ${k}·(${sb[B]})/(1/2) = ${r[B]}.`, 'Ley de senos: a/sen A = b/sen B, con sen 30° = 1/2.'];
-      } }
-    ]
-  };
-  const m13 = {
-    id: 'm13', title: 'Funciones: evaluación, dominio y gráficas', tags: ['USFQ'], prereq: ['m4', 'm5'], minutes: 50,
-    objetivo: ['Evaluar funciones y composiciones', 'Encontrar el dominio de funciones con fracciones y raíces', 'Leer pendiente, vértice y desplazamientos en una gráfica'],
-    teoria: `<p>Una <b>función</b> es una regla que a cada x le asigna un solo valor f(x). Aparece en la Aptitud Matemática de la PAA ("Álgebra y funciones").</p>
-<ul><li><b>Evaluar:</b> f(3) se obtiene reemplazando x por 3 (con paréntesis si es negativo).</li>
-<li><b>Composición:</b> f(g(x)) se resuelve de adentro hacia afuera: primero g, después f. En general f(g(x)) ≠ g(f(x)).</li>
-<li><b>Dominio:</b> los x que se pueden usar. Un denominador no puede ser 0; lo de adentro de una raíz cuadrada no puede ser negativo.</li>
-<li><b>Función lineal</b> f(x) = mx + b: m es la pendiente (cuánto sube por cada paso a la derecha) y b el corte con el eje y.</li>
-<li><b>Función cuadrática</b> y = ax² + bx + c: es una parábola; abre hacia arriba si a > 0. Su vértice está en x = −b/(2a).</li>
-<li><b>Desplazamientos:</b> y = (x − h)² + k es y = x² movida h a la derecha y k hacia arriba.</li></ul>`,
-    ejemplo: `<p>¿Cuál es el dominio de f(x) = √(x − 1)/(x − 4)?</p><ol><li>Raíz: x − 1 ≥ 0, o sea x ≥ 1</li><li>Denominador: x − 4 ≠ 0, o sea x ≠ 4</li><li>Dominio: <b>x ≥ 1 y x ≠ 4</b></li></ol>`,
-    errores: ['Calcular g(f(x)) cuando piden f(g(x)).', 'Olvidar que el denominador no puede ser cero.', 'Creer que (x − 2)² mueve la gráfica a la izquierda: la mueve a la derecha.'],
-    preguntas: [
-      [1, 'Si f(x) = 2x − 3, ¿cuánto vale f(4)?', ['5', '11', '8', '−5'], 'f(4) = 2·4 − 3 = 5.', 'Reemplaza x por 4.'],
-      [1, '¿Cuál es la pendiente de la recta f(x) = −3x + 7?', ['−3', '7', '3', '−7'], 'En f(x) = mx + b, la pendiente es m = −3.', 'Es el número que multiplica a x.'],
-      [2, '¿Cuál es el dominio de f(x) = 1/(x − 2)?', ['Todos los reales excepto 2', 'Todos los reales', 'x > 2', 'Todos los reales excepto −2'], 'El denominador no puede ser 0: x − 2 ≠ 0, x ≠ 2.', '¿Qué valor de x hace cero el denominador?'],
-      [2, '¿Cuál es el dominio de f(x) = √(x + 3)?', ['x ≥ −3', 'x > −3', 'x ≥ 3', 'Todos los reales'], 'x + 3 ≥ 0, así que x ≥ −3 (con x = −3 la raíz vale 0, que sí se puede).', 'Lo de adentro de la raíz no puede ser negativo.'],
-      [2, 'Si f(x) = x² y g(x) = x + 1, ¿cuánto vale f(g(2))?', ['9', '5', '4', '3'], 'g(2) = 3 y f(3) = 9.', 'Primero g(2); después f de ese resultado.'],
-      [2, 'La gráfica de y = (x − 2)² + 1 se obtiene moviendo la de y = x²:', ['2 a la derecha y 1 hacia arriba', '2 a la izquierda y 1 hacia arriba', '2 a la derecha y 1 hacia abajo', '1 a la derecha y 2 hacia arriba'], 'El vértice pasa de (0, 0) a (2, 1).', 'El vértice de y = (x − h)² + k es (h, k).'],
-      [3, '¿Cuál es el vértice de la parábola y = x² − 6x + 5?', ['(3, −4)', '(−3, 32)', '(3, 4)', '(6, 5)'], 'x = −(−6)/(2·1) = 3; y = 9 − 18 + 5 = −4.', 'x del vértice = −b/(2a).'],
-      [3, 'Una función lineal cumple f(1) = 5 y f(3) = 11. ¿Cuál es f(x)?', ['f(x) = 3x + 2', 'f(x) = 2x + 3', 'f(x) = 3x + 5', 'f(x) = 6x − 1'], 'm = (11 − 5)/(3 − 1) = 3; b = 5 − 3·1 = 2.', 'Primero la pendiente; después despeja b.'],
-      { d: 1, src: NEW, tipo: 'Evaluar una función', gen: R => {
-        const a = R.int(1, 3), b = nz(R, -6, 6), c = R.int(-9, 9), v = R.int(-4, -1), ans = a * v * v + b * v + c;
-        return [`Si f(x) = ${poly([[a, 'x²'], [b, 'x'], [c, '']])}, ¿cuánto vale f(${z(v)})?`, [ans, -a * v * v + b * v + c, a * v * v - b * v + c, 2 * a * v + b * v + c].map(z),
-          `f(${z(v)}) = ${a === 1 ? '' : a + '·'}${p(v)}² ${sg(b)} ${Math.abs(b)}·${p(v)}${c ? ' ' + sg(c) + ' ' + Math.abs(c) : ''} = ${z(ans)}.`, 'Reemplaza x por el número entre paréntesis.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Composición de funciones', gen: R => {
-        const a = nz(R, -4, 5), b = R.int(-6, 6), c = R.int(-5, 5), k = R.int(-3, 4), fg = R.int(0, 1) === 1;
-        const f = x => a * x + b, g = x => x * x + c;
-        const ans = fg ? f(g(k)) : g(f(k)), other = fg ? g(f(k)) : f(g(k));
-        return [`Si f(x) = ${poly([[a, 'x'], [b, '']])} y g(x) = ${poly([[1, 'x²'], [c, '']])}, ¿cuánto vale ${fg ? 'f(g(' + z(k) + '))' : 'g(f(' + z(k) + '))'}?`, [ans, other, f(k) * g(k), f(k) + g(k)].map(z),
-          fg ? `Primero g(${z(k)}) = ${z(g(k))}; luego f(${z(g(k))}) = ${z(ans)}.` : `Primero f(${z(k)}) = ${z(f(k))}; luego g(${z(f(k))}) = ${z(ans)}.`, 'Se evalúa de adentro hacia afuera.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Función lineal por dos puntos', gen: R => {
-        const m = nz(R, -5, 5), b = R.int(-9, 9), x1 = R.int(-3, 2), x2 = x1 + R.int(1, 3);
-        if (m === b) return null;
-        const f = x => m * x + b, eq = (mm, bb) => 'f(x) = ' + poly([[mm, 'x'], [bb, '']]);
-        return [`Una función lineal cumple f(${z(x1)}) = ${z(f(x1))} y f(${z(x2)}) = ${z(f(x2))}. ¿Cuál es f(x)?`, [eq(m, b), eq(b, m), eq(m, f(x1)), eq(-m, b)],
-          `Pendiente: (${z(f(x2))} − ${p(f(x1))})/(${z(x2)} − ${p(x1)}) = ${z(m)}. Luego b = ${z(f(x1))} − ${p(m)}·${p(x1)} = ${z(b)}.`, 'm = cambio en f dividido para el cambio en x; después despeja b.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Vértice de una parábola', gen: R => {
-        const h = nz(R, -6, 6), k = nz(R, -9, 9), pt = (x, y) => `(${z(x)}, ${z(y)})`;
-        return [`¿Cuál es el vértice de la parábola y = ${poly([[1, 'x²'], [-2 * h, 'x'], [h * h + k, '']])}?`, [pt(h, k), pt(-h, 3 * h * h + k), pt(h, -k), pt(-2 * h, h * h + k)],
-          `x = −b/(2a) = ${z(2 * h)}/2 = ${z(h)}. y = ${p(h)}² ${sg(-2 * h)} ${Math.abs(2 * h)}·${p(h)}${h * h + k ? ' ' + sg(h * h + k) + ' ' + Math.abs(h * h + k) : ''} = ${z(k)}.`, 'Primero x = −b/(2a); después reemplaza para hallar y.'];
-      } }
+      { d: 1, kind: 'concepto', tipo: '¿Sumar o multiplicar?', gen: CV([
+        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `En una librería hay ${a} novelas y ${b} libros de cuentos distintos. Quieres llevar UN solo libro, novela o cuento. ¿Cuántas opciones tienes?`, ok: `$${a + b}$`, wr: [{ t: `$${a * b}$`, mis: 'conteo-suma' }, `$${a}$`, `$${a + b - 1}$`, `$${2 * (a + b)}$`], s: { txt: 'Es una cosa U otra (no las dos): se suma.', res: String(a + b) }, k: `s1${a},${b}` }; },
+        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `Tienes ${a} camisetas y ${b} gorras. Quieres llevar una camiseta Y una gorra. ¿Cuántas combinaciones hay?`, ok: `$${a * b}$`, wr: [{ t: `$${a + b}$`, mis: 'conteo-suma' }, `$${a * b - 1}$`, `$${a}$`, `$${a * b * 2}$`], s: { txt: 'Son dos elecciones que van juntas: se multiplica.', res: String(a * b) }, k: `s2${a},${b}` }; }
+      ]) }
     ]
   };
 
-  // ===================== Ejercicios con datos que cambian en los temas existentes =====================
-  const add = {
-    m1: [
-      { d: 1, src: NEW, tipo: 'Valor absoluto', gen: R => {
-        const a = nz(R, -15, 15), b = R.int(-9, 9), c = R.int(-9, 9), ans = Math.abs(a) - Math.abs(b - c);
-        return [`Calcula: |${z(a)}| − |${z(b)} − ${p(c)}|`, [ans, a - (b - c), Math.abs(a) + Math.abs(b - c), Math.abs(a) - Math.abs(b + c)].map(z),
-          `|${z(a)}| = ${Math.abs(a)} y |${z(b)} − ${p(c)}| = |${z(b - c)}| = ${Math.abs(b - c)}. Entonces ${Math.abs(a)} − ${Math.abs(b - c)} = ${z(ans)}.`, 'Resuelve primero lo de adentro de cada valor absoluto; el resultado de |…| nunca es negativo.'];
-      } },
-      { d: 2, src: CLA, tipo: 'División de fracciones', gen: R => {
-        const a = R.int(1, 9), b = R.int(2, 9), c = R.int(1, 9), d = R.int(2, 9);
-        if (gcd(a, b) !== 1 || gcd(c, d) !== 1) return null;
-        return [`Calcula: (${a}/${b}) ÷ (${c}/${d})`, [fr(a * d, b * c), fr(a * c, b * d), fr(b * c, a * d), fr(a + c, b + d)],
-          `Dividir es multiplicar por el inverso: (${a}/${b})·(${d}/${c}) = ${a * d}/${b * c}` + (fr(a * d, b * c) === a * d + '/' + b * c ? '.' : ` = ${fr(a * d, b * c)}.`), 'Invierte la segunda fracción y multiplica.'];
-      } },
-      { d: 3, src: OFI, tipo: 'Operación definida con fracciones', gen: R => {
-        const k = R.int(2, 4), x = R.int(1, 9), y = R.int(1, 9);
-        if (x === y) return null;
-        const f = (a, b) => fr(a + k * b, a - b);
-        return [`Se define a ⊗ b = (a + ${k}b)/(a − b). Calcula ${x} ⊗ ${y}.`, [f(x, y), f(y, x), fr(x + k * y, x + y), fr(k * x + y, x - y)],
-          `(${x} + ${k}·${y})/(${x} − ${y}) = ${x + k * y}/${p(x - y)}` + (f(x, y) === (x + k * y) + '/' + (x - y) ? '.' : ` = ${f(x, y)}.`), `Reemplaza a = ${x} y b = ${y}, en ese orden.`];
-      } }
-    ],
-    m2: [
-      { d: 1, src: NEW, tipo: 'Potencias con signo', gen: R => {
-        const a = R.int(2, 5), n = R.int(2, 4), sinPar = R.int(0, 1) === 1, v = Math.pow(a, n);
-        const ans = sinPar ? -v : (n % 2 ? -v : v);
-        return [`Calcula: ${sinPar ? '−' + a + sup(n) : '(−' + a + ')' + sup(n)}`, [ans, -ans, a * n, -a * n].map(z),
-          sinPar ? `Sin paréntesis el exponente afecta solo al ${a}: −(${a}${sup(n)}) = ${z(-v)}.` : `(−${a}) se multiplica ${n} veces; exponente ${n % 2 ? 'impar: resultado negativo' : 'par: resultado positivo'}. Resultado: ${z(ans)}.`,
-          sinPar ? 'Sin paréntesis, el signo menos no se eleva.' : 'Con paréntesis, el signo también se eleva.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Leyes de los exponentes', gen: R => {
-        const a = R.int(2, 9), b = R.int(2, 9), c = R.int(1, 9), e = a + b - c;
-        if (e < 1) return null;
-        const xe = n => (n === 1 ? 'x' : 'x' + sup(n));
-        return [`Simplifica: (x${sup(a)} · x${sup(b)}) / x${sup(c)}`, [xe(e), xe(a * b - c), xe(a + b + c), xe(a * b + c)],
-          `Al multiplicar se suman los exponentes: x${sup(a + b)}. Al dividir se restan: ${xe(e)}.`, 'Igual base: multiplicar suma exponentes, dividir los resta.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Simplificar raíces', gen: R => {
-        const k = R.int(2, 7), m = R.pick([2, 3, 5, 6, 7]);
-        return [`Simplifica: √${k * k * m}`, [`${k}√${m}`, `${m}√${k}`, `${k * k}√${m}`, `${k}√${k * m}`],
-          `${k * k * m} = ${k * k}·${m} y √${k * k} = ${k}. Entonces √${k * k * m} = ${k}√${m}.`, 'Busca el cuadrado perfecto más grande que divide al número.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Notación científica', gen: R => {
-        const a = R.int(2, 9), b = R.int(2, 9), m = nz(R, -6, 8), n = nz(R, -6, 8), prod = a * b;
-        const big = prod >= 10, mant = big ? prod / 10 : prod, ex = m + n + (big ? 1 : 0);
-        const sci = (v, e) => R.num(v, Number.isInteger(v) ? 0 : 1) + ' × 10' + sup(e);
-        return [`Calcula y escribe en notación científica: (${a} × 10${sup(m)}) · (${b} × 10${sup(n)})`, [sci(mant, ex), sci(mant, ex - (big ? 2 : 1)), sci(mant, ex + 1), sci(mant, m * n)],
-          `${a}·${b} = ${prod} y 10${sup(m)}·10${sup(n)} = 10${sup(m + n)}.` + (big ? ` Como ${prod} es mayor que 10, se escribe ${R.num(mant, 1)} × 10${sup(ex)}.` : ` Resultado: ${prod} × 10${sup(ex)}.`), 'Multiplica los números y suma los exponentes; el número de adelante debe quedar entre 1 y 10.'];
-      } }
-    ],
-    m3: [
-      { d: 1, src: CLA, tipo: 'Diferencia de cuadrados', gen: R => {
-        const k = R.int(2, 12), a = R.pick([1, 1, 4, 9]), t = a === 1 ? 'x' : Math.sqrt(a) + 'x';
-        return [`Factoriza: ${a === 1 ? '' : a}x² − ${k * k}`, [`(${t} + ${k})(${t} − ${k})`, `(${t} − ${k})²`, `(${t} + ${k})²`, `(${t} − ${k * k})(${t} + 1)`],
-          `Es una diferencia de cuadrados: (${t})² − ${k}² = (${t} + ${k})(${t} − ${k}).`, 'a² − b² = (a + b)(a − b).'];
-      } },
-      { d: 2, src: CLA, tipo: 'Factorizar un trinomio', gen: R => {
-        const u = nz(R, -9, 9), v = nz(R, -9, 9);
-        if (u === v || u === -v) return null;
-        const f = (a, b) => `(${poly([[1, 'x'], [a, '']])})(${poly([[1, 'x'], [b, '']])})`;
-        return [`Factoriza: ${poly([[1, 'x²'], [u + v, 'x'], [u * v, '']])}`, [f(u, v), f(-u, -v), f(u, -v), f(-u, v)],
-          `Busca dos números que multiplicados den ${z(u * v)} y sumados den ${z(u + v)}: ${z(u)} y ${z(v)}.`, 'Producto = término sin x; suma = número que acompaña a x.'];
-      } },
-      { d: 3, src: OFI, tipo: 'Identidades notables', gen: R => {
-        const a = R.int(1, 9), b = R.int(1, 9), s2 = a + b, pr = a * b;
-        if (R.int(0, 1)) return [`Si a + b = ${s2} y a·b = ${pr}, ¿cuánto vale a² + b²?`, [s2 * s2 - 2 * pr, s2 * s2 + 2 * pr, s2 * s2 - pr, s2 * s2].map(z),
-          `(a + b)² = a² + 2ab + b², así que a² + b² = ${s2}² − 2·${pr} = ${s2 * s2} − ${2 * pr} = ${s2 * s2 - 2 * pr}.`, 'Eleva al cuadrado a + b y despeja a² + b².'];
-        return [`Si a + b = ${s2} y a·b = ${pr}, ¿cuánto vale (a − b)²?`, [s2 * s2 - 4 * pr, s2 * s2 - 2 * pr, s2 * s2 + 4 * pr, s2 * s2].map(z),
-          `(a − b)² = (a + b)² − 4ab = ${s2 * s2} − ${4 * pr} = ${z(s2 * s2 - 4 * pr)}.`, '(a − b)² = a² − 2ab + b² = (a + b)² − 4ab.'];
-      } }
-    ],
-    m4: [
-      { d: 2, src: CLA, tipo: 'Ecuación con paréntesis', gen: R => {
-        const x0 = nz(R, -8, 8), a = R.int(2, 6), b = nz(R, -6, 6), c = R.int(1, 5);
-        if (a === c) return null;
-        const d = a * (x0 - b) - c * x0;
-        return [`Resuelve: ${a}(${poly([[1, 'x'], [-b, '']])}) = ${poly([[c, 'x'], [d, '']])}`, ['x = ' + z(x0), 'x = ' + fr(d + b, a - c), 'x = ' + fr(d - a * b, a + c), 'x = ' + z(-x0)],
-          `${a}x ${sg(-a * b)} ${Math.abs(a * b)} = ${poly([[c, 'x'], [d, '']])} → ${poly([[a - c, 'x']])} = ${z(d + a * b)} → x = ${z(x0)}.`, 'Aplica la propiedad distributiva; deja las x a un lado y los números al otro.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Sistema de dos ecuaciones', gen: R => {
-        const x0 = nz(R, -6, 6), y0 = nz(R, -6, 6), a1 = R.int(1, 4), b1 = nz(R, -4, 4), a2 = R.int(1, 4), b2 = nz(R, -4, 4);
-        if (a1 * b2 - a2 * b1 === 0 || x0 === y0 || x0 === -y0) return null;
-        const e1 = a1 * x0 + b1 * y0, e2 = a2 * x0 + b2 * y0, pt = (u, v) => `x = ${z(u)}, y = ${z(v)}`;
-        return [`Resuelve el sistema:  ${poly([[a1, 'x'], [b1, 'y']])} = ${z(e1)}  ;  ${poly([[a2, 'x'], [b2, 'y']])} = ${z(e2)}`, [pt(x0, y0), pt(y0, x0), pt(x0, -y0), pt(-x0, y0)],
-          `Por sustitución o reducción sale x = ${z(x0)}, y = ${z(y0)}. Comprueba en la primera: ${a1 === 1 ? '' : a1 + '·'}${p(x0)} ${sg(b1)} ${Math.abs(b1) === 1 ? '' : Math.abs(b1) + '·'}${p(y0)} = ${z(e1)}.`, 'Multiplica una ecuación para que, al sumarlas, se elimine una incógnita.'];
-      } },
-      { d: 3, src: OFI, tipo: 'Problema con dos incógnitas', gen: R => {
-        const A = R.int(4, 9), N = R.int(2, A - 1), ad = R.int(5, 40), ni = R.int(5, 40), tot = ad + ni, M = A * ad + N * ni;
-        if (ad === ni) return null;
-        return [`A una función de teatro entraron ${tot} personas. La entrada de adulto cuesta $${A} y la de niño $${N}. Se recaudaron $${M}. ¿Cuántos adultos entraron?`, [ad, ni, Math.floor(M / A), Math.round(tot / 2)].map(String),
-          `Si todos fueran niños se recaudaría ${N}·${tot} = $${N * tot}. Faltan $${M - N * tot}, y cada adulto paga $${A - N} más: ${M - N * tot}/${A - N} = ${ad} adultos.`, 'Plantea: a + n = ' + tot + ' y ' + A + 'a + ' + N + 'n = ' + M + '.'];
-      } }
-    ],
-    m5: [
-      { d: 2, src: CLA, tipo: 'Resolver por factorización', gen: R => {
-        const r1 = nz(R, -9, 9), r2 = nz(R, -9, 9);
-        if (r1 === r2 || r1 === -r2) return null;
-        return [`Resuelve: ${poly([[1, 'x²'], [-(r1 + r2), 'x'], [r1 * r2, '']])} = 0`, [sol2(r1, r2), sol2(-r1, -r2), sol2(r1, -r2), sol2(-r1, r2)],
-          `Se factoriza como (${poly([[1, 'x'], [-r1, '']])})(${poly([[1, 'x'], [-r2, '']])}) = 0, así que x = ${z(r1)} o x = ${z(r2)}.`, 'Busca dos números que multiplicados den el término sin x y sumados den el opuesto del número que acompaña a x.'];
-      } },
-      { d: 2, src: NEW, tipo: 'Discriminante', gen: R => {
-        const kind = R.int(0, 2), b = 2 * nz(R, -6, 6);
-        const c = kind === 0 ? b * b / 4 - R.int(1, 9) : kind === 1 ? b * b / 4 : b * b / 4 + R.int(1, 9), D = b * b - 4 * c;
-        const opts = ['Dos soluciones reales distintas', 'Una sola solución real (doble)', 'Ninguna solución real', 'Infinitas soluciones'];
-        return [`¿Cuántas soluciones reales tiene ${poly([[1, 'x²'], [b, 'x'], [c, '']])} = 0?`, [opts[kind], ...opts.filter((_, i) => i !== kind)],
-          `Discriminante: b² − 4ac = ${b * b} − 4·${p(c)} = ${z(D)}. ` + (D > 0 ? 'Es positivo: dos soluciones.' : D === 0 ? 'Es cero: una solución doble.' : 'Es negativo: no hay soluciones reales.'), 'Calcula b² − 4ac y mira su signo.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Suma y producto de raíces', gen: R => {
-        const a = R.int(2, 6), b = nz(R, -12, 12), c = nz(R, -12, 12);
-        if (b * b - 4 * a * c < 0) return null;
-        const eq = poly([[a, 'x²'], [b, 'x'], [c, '']]) + ' = 0';
-        if (R.int(0, 1)) return [`Sin resolver la ecuación ${eq}, ¿cuánto suman sus dos soluciones?`, [fr(-b, a), fr(b, a), fr(c, a), fr(-c, a)], `La suma de las soluciones es −b/a = ${fr(-b, a)}.`, 'Suma = −b/a; producto = c/a.'];
-        return [`Sin resolver la ecuación ${eq}, ¿cuánto vale el producto de sus dos soluciones?`, [fr(c, a), fr(-c, a), fr(-b, a), fr(b, a)], `El producto de las soluciones es c/a = ${fr(c, a)}.`, 'Suma = −b/a; producto = c/a.'];
-      } }
-    ],
-    m6: [
-      { d: 2, src: CLA, tipo: 'Inecuación lineal', gen: R => {
-        const a = nz(R, -6, 6), b = R.int(-10, 10), c = R.int(-10, 10), rel = R.pick(['<', '>', '≤', '≥']);
-        if (c === b || Math.abs(a) === 1) return null;
-        const flip = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' }, v = fr(c - b, a), mv = fr(b - c, a), r = a < 0 ? flip[rel] : rel;
-        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} ${rel} ${z(c)}`, [`x ${r} ${v}`, `x ${flip[r]} ${v}`, `x ${r} ${mv}`, `x ${flip[r]} ${mv}`],
-          `${z(a)}x ${rel} ${z(c - b)} → x ${r} ${v}` + (a < 0 ? ' (al dividir entre un número negativo, la desigualdad cambia de sentido).' : '.'), 'Si divides entre un número negativo, la desigualdad se invierte.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Ecuación con valor absoluto', gen: R => {
-        const a = nz(R, -8, 8), b = R.int(1, 9);
-        return [`Resuelve: |${poly([[1, 'x'], [-a, '']])}| = ${b}`, [sol2(a - b, a + b), `Solo x = ${z(a + b)}`, sol2(-a - b, -a + b), 'No tiene solución'],
-          `${poly([[1, 'x'], [-a, '']])} = ${b} o ${poly([[1, 'x'], [-a, '']])} = −${b}. Entonces x = ${z(a + b)} o x = ${z(a - b)}.`, '|u| = b (con b positivo) tiene dos casos: u = b o u = −b.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Inecuación con valor absoluto', gen: R => {
-        const a = nz(R, -8, 8), b = R.int(1, 9), lt = R.int(0, 1) === 1;
-        const inside = `${z(a - b)} < x < ${z(a + b)}`, outside = `x < ${z(a - b)} o x > ${z(a + b)}`, wIn = `${z(-a - b)} < x < ${z(-a + b)}`, wOut = `x < ${z(-a - b)} o x > ${z(-a + b)}`;
-        return [`Resuelve: |${poly([[1, 'x'], [-a, '']])}| ${lt ? '<' : '>'} ${b}`, lt ? [inside, outside, wIn, wOut] : [outside, inside, wOut, wIn],
-          lt ? `|u| < ${b} significa −${b} < u < ${b}: −${b} < ${poly([[1, 'x'], [-a, '']])} < ${b}, o sea ${inside}.` : `|u| > ${b} significa u < −${b} o u > ${b}: ${outside}.`, '"Menor que" queda entre dos valores; "mayor que" queda afuera.'];
-      } }
-    ],
-    m7: [
-      { d: 1, src: CLA, tipo: 'Teorema de Pitágoras', gen: R => {
-        const [u, v, w] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [9, 12, 15]]), k = R.int(1, 3), a = u * k, b = v * k, c = w * k;
-        if (R.int(0, 1)) return [`Los catetos de un triángulo rectángulo miden ${a} y ${b}. ¿Cuánto mide la hipotenusa?`, [c, a + b, c + k, b + k].map(String), `c² = ${a}² + ${b}² = ${a * a + b * b}, así que c = ${c}.`, 'Hipotenusa² = cateto² + cateto².'];
-        return [`La hipotenusa de un triángulo rectángulo mide ${c} y un cateto ${a}. ¿Cuánto mide el otro cateto?`, [String(b), String(c - a), '√' + (c * c + a * a), String(b + k)], `b² = ${c}² − ${a}² = ${c * c - a * a}, así que b = ${b}.`, 'Para un cateto, resta: cateto² = hipotenusa² − cateto².'];
-      } },
-      { d: 2, src: CLA, tipo: 'Ángulos entre paralelas', gen: R => {
-        const al = R.pick([35, 40, 50, 55, 65, 70, 75, 80, 100, 105, 110, 115, 125, 130, 140]);
-        const [name, eq] = R.pick([['alterno interno', true], ['correspondiente', true], ['opuesto por el vértice', true], ['conjugado interno (del mismo lado, entre las paralelas)', false]]), ans = eq ? al : 180 - al;
-        return [`Dos rectas paralelas son cortadas por una transversal. Un ángulo mide ${al}°. ¿Cuánto mide su ángulo ${name}?`, [ans, 180 - ans, Math.abs(90 - al), ans + 10].map(x => x + '°'),
-          eq ? `Los ángulos ${name.split(' (')[0]}s son iguales: ${al}°.` : `Los conjugados internos suman 180°: 180° − ${al}° = ${180 - al}°.`, 'Iguales: alternos, correspondientes y opuestos por el vértice. Suman 180°: conjugados.'];
-      } },
-      { d: 3, src: NEW, tipo: 'Área de figura compuesta', gen: R => {
-        const b = R.pick([4, 8, 12]), h = R.int(3, 10), A = b * h, k = b * b / 8, f = (x, y) => `${x} + ${y}π m²`;
-        return [`Una ventana tiene forma de rectángulo de ${b} m de base y ${h} m de alto, con un semicírculo encima cuyo diámetro es la base. ¿Cuál es su área?`, [f(A, k), f(A, 2 * k), f(A, 4 * k), f(2 * (b + h), b / 2)],
-          `Rectángulo: ${b}·${h} = ${A}. Semicírculo de radio ${b / 2}: π·${b / 2}²/2 = ${k}π. Total: ${A} + ${k}π m².`, 'El radio es la mitad de la base; medio círculo es la mitad de πr².'];
-      } }
-    ],
-    m8: [
-      { d: 1, src: CLA, tipo: 'Razones trigonométricas', gen: R => {
-        const [o, a, h] = R.pick([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25]]), ask = R.pick(['sen', 'cos', 'tan']);
-        const val = { sen: fr(o, h), cos: fr(a, h), tan: fr(o, a) }, all = [fr(o, h), fr(a, h), fr(o, a), fr(a, o)];
-        const def = { sen: 'opuesto/hipotenusa', cos: 'adyacente/hipotenusa', tan: 'opuesto/adyacente' };
-        return [`En un triángulo rectángulo, el cateto opuesto al ángulo θ mide ${o}, el adyacente ${a} y la hipotenusa ${h}. ¿Cuánto vale ${ask} θ?`, [val[ask], ...all.filter(x => x !== val[ask])],
-          `${ask} θ = ${def[ask]} = ${val[ask]}.`, 'sen = opuesto/hipotenusa; cos = adyacente/hipotenusa; tan = opuesto/adyacente.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Grados a radianes', gen: R => {
-        const g = R.pick([15, 20, 30, 36, 40, 45, 60, 72, 75, 90, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330]);
-        const pf = (n, d) => { const q = gcd(n, d); n /= q; d /= q; return (n === 1 ? '' : n) + 'π' + (d === 1 ? '' : '/' + d); };
-        return [`Expresa ${g}° en radianes.`, [pf(g, 180), pf(g, 360), pf(g, 90), pf(180, g)], `Multiplica por π/180: ${g}·π/180 = ${pf(g, 180)}.`, '180° = π radianes.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Ángulo de elevación', gen: R => {
-        const d = R.int(2, 30), ang = R.pick([30, 45, 60]);
-        const t30 = d % 3 === 0 ? (d / 3 === 1 ? '' : d / 3) + '√3' : d + '√3/3';
-        const h = { 30: t30 + ' m', 45: d + ' m', 60: d + '√3 m' };
-        return [`Desde un punto a ${d} m de la base de una torre, el ángulo de elevación hacia la punta es ${ang}°. ¿Cuál es la altura de la torre?`, [h[ang], ...[30, 45, 60].filter(x => x !== ang).map(x => h[x]), 2 * d + ' m'],
-          `tan ${ang}° = altura/${d}, así que altura = ${d}·tan ${ang}° = ${h[ang]}.`, 'La altura y la distancia son los catetos: usa la tangente.'];
-      } }
-    ],
-    m9: [
-      { d: 1, src: CLA, tipo: 'Distancia entre dos puntos', gen: R => {
-        const [u, v] = R.pick([[3, 4], [6, 8], [5, 12], [8, 15], [9, 12], [7, 24]]), x1 = R.int(-6, 6), y1 = R.int(-6, 6), dx = u * R.sign(), dy = v * R.sign(), dd = Math.sqrt(u * u + v * v);
-        return [`¿Cuál es la distancia entre los puntos (${z(x1)}, ${z(y1)}) y (${z(x1 + dx)}, ${z(y1 + dy)})?`, [dd, u + v, v - u, dd * dd].map(String),
-          `d = √(${u}² + ${v}²) = √${u * u + v * v} = ${dd}.`, 'd = √((x₂ − x₁)² + (y₂ − y₁)²).'];
-      } },
-      { d: 2, src: CLA, tipo: 'Ecuación de la recta', gen: R => {
-        const m = nz(R, -4, 4), x1 = R.int(-4, 4), y1 = R.int(-6, 6), x2 = x1 + R.int(1, 3), y2 = y1 + m * (x2 - x1), b = y1 - m * x1;
-        if (b === 0) return null;
-        const eq = (mm, bb) => 'y = ' + poly([[mm, 'x'], [bb, '']]);
-        return [`¿Cuál es la ecuación de la recta que pasa por (${z(x1)}, ${z(y1)}) y (${z(x2)}, ${z(y2)})?`, [eq(m, b), eq(-m, y1 + m * x1), eq(m, -b), eq(m, y1)],
-          `Pendiente: (${z(y2)} − ${p(y1)})/(${z(x2)} − ${p(x1)}) = ${z(m)}. Con y − ${p(y1)} = ${z(m)}(x − ${p(x1)}) queda ${eq(m, b)}.`, 'Primero la pendiente; luego usa la forma punto-pendiente.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Centro y radio de una circunferencia', gen: R => {
-        const h = R.int(-6, 6), k = R.int(-6, 6), r = R.int(2, 7);
-        if (!h || !k) return null;
-        const c = h * h + k * k - r * r, f = (a, b, rr) => `Centro (${z(a)}, ${z(b)}) y radio ${rr}`;
-        return [`¿Cuál es el centro y el radio de ${poly([[1, 'x²'], [1, 'y²'], [-2 * h, 'x'], [-2 * k, 'y'], [c, '']])} = 0?`, [f(h, k, r), f(-h, -k, r), f(h, k, r * r), f(2 * h, 2 * k, r)],
-          `Completando cuadrados: (${poly([[1, 'x'], [-h, '']])})² + (${poly([[1, 'y'], [-k, '']])})² = ${r * r}. Centro (${z(h)}, ${z(k)}) y radio √${r * r} = ${r}.`, 'Completa el cuadrado en x y en y; el centro lleva los signos contrarios a los del paréntesis.'];
-      } }
-    ],
-    m10: [
-      { d: 2, src: CLA, tipo: 'Repartir en una razón', gen: R => {
-        const a = R.int(1, 7), b = R.int(2, 9), k = R.int(3, 25);
-        if (a === b || gcd(a, b) !== 1) return null;
-        const tot = (a + b) * k, big = Math.max(a, b) * k, small = Math.min(a, b) * k;
-        return [`Se reparten $${tot} entre dos hermanos en la razón ${a}:${b}. ¿Cuánto recibe el que recibe más?`, [big, small, Math.round(tot / 2), big + k].map(x => '$' + x),
-          `Hay ${a} + ${b} = ${a + b} partes iguales de $${tot}/${a + b} = $${k}. El que recibe más se lleva ${Math.max(a, b)} partes: $${big}.`, 'Suma las partes de la razón y divide el total.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Aumento y descuento sucesivos', gen: R => {
-        const P = R.int(4, 40) * 10, up = R.pick([10, 20, 25, 30, 40, 50]), down = R.pick([10, 20, 25, 30, 40, 50]);
-        const fin = P * (100 + up) * (100 - down) / 10000, m = x => '$' + R.num(x, 2);
-        return [`Un producto cuesta $${P}. Primero sube ${up}% y luego baja ${down}%. ¿Cuál es el precio final?`, [m(fin), m(P * (100 + up - down) / 100), m(P), m(P * (100 + up) / 100 - down)],
-          `${P}·${R.num(1 + up / 100, 2)} = ${R.num(P * (100 + up) / 100, 2)}; luego ·${R.num(1 - down / 100, 2)} = ${R.num(fin, 2)}.`, 'El segundo porcentaje se aplica sobre el precio ya cambiado.'];
-      } },
-      { d: 3, src: OFI, tipo: 'Proporcionalidad inversa', gen: R => {
-        const w1 = R.int(3, 12), d1 = R.int(4, 30), work = w1 * d1;
-        const cands = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15].filter(w => w !== w1 && work % w === 0);
-        if (!cands.length) return null;
-        const w2 = R.pick(cands);
-        const d2 = work / w2;
-        return [`${w1} obreros terminan una obra en ${d1} días. Trabajando al mismo ritmo, ¿en cuántos días la terminan ${w2} obreros?`, [z(d2), dec(R, w2 * d1 / w1), z(d1), z(d1 * w2)].map(x => x + ' días'),
-          `A más obreros, menos días (proporción inversa): ${w1}·${d1} = ${w2}·d → d = ${work}/${w2} = ${d2} días.`, 'Multiplica obreros por días: ese producto se mantiene.'];
-      } }
-    ]
-  };
-  Object.keys(add).forEach(id => T(id).preguntas.push(...add[id]));
+  // =====================================================================================
+  // UNIDAD 2 · Expresiones algebraicas
+  // =====================================================================================
+  Object.assign(MIS, {
+    'ruffini-signo': { tipo: 'signo', t: 'Usar en Ruffini el número con el signo equivocado', exp: 'Para dividir para $(x - a)$ se usa $a$; para $(x + 3)$ se usa $-3$. El residuo es $P(a)$ (teorema del residuo).' },
+    'fact-incompleta': { tipo: 'procedimiento', t: 'Dejar la factorización incompleta', exp: 'Después de sacar el factor común, revisa si lo que queda se puede factorizar otra vez: $2x^3 - 18x = 2x(x^2 - 9) = 2x(x - 3)(x + 3)$.' },
+    'dominio-frac': { tipo: 'conceptual', t: 'Olvidar los valores que anulan el denominador', exp: 'Una fracción algebraica no existe donde el denominador vale 0. Esas restricciones se miran ANTES de simplificar.' },
+    'op-definida': { tipo: 'lectura', t: 'Aplicar la operación definida con el orden cambiado', exp: 'En $a \\star b = 2a - b$, el primer número que aparece ocupa el lugar de $a$. Cambiar el orden cambia el resultado.' },
+    'progresion': { tipo: 'procedimiento', t: 'Confundir la diferencia con la razón en una sucesión', exp: 'Aritmética: se SUMA la misma diferencia $d$; $a_n = a_1 + (n - 1)d$. Geométrica: se MULTIPLICA por la misma razón $r$; $a_n = a_1 r^{n-1}$.' }
+  });
+  const PYp = (cs, v) => { v = v || 'x'; const n = cs.length - 1; return cs.map((c, i) => `(${typeof c === 'object' ? `Rational(${c.n},${c.d})` : c})*${v}**${n - i}`).join('+'); };
+  const pmul = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] += a * b; })); return r; };
+  const pval = (cs, x) => cs.reduce((s, c) => s * x + c, 0);
+  const lf = (a, b) => (a === 1 ? 'x' : a === -1 ? '-x' : a + 'x') + (b ? (b > 0 ? ' + ' + b : ' - ' + (-b)) : '');   // ax + b
+  const LF = (a, b) => `(${lf(a, b)})`;
 
-  // Qué tema de base conviene repasar si el diagnóstico te ubica abajo en cada tema.
-  const bases = { m1: ['mb1'], m2: ['mb1'], m3: ['mb1', 'mb2'], m4: ['mb2'], m5: ['mb2'], m6: ['mb2'], m7: ['mb1'], m8: ['mb2'], m9: ['mb2'], m10: ['mb1'], m11: ['mb2'], m12: ['mb2'], m13: ['mb2'] };
-  // Orden del temario: los temas nuevos van después de los que necesitan.
-  const at = id => s.topics.findIndex(t => t.id === id);
-  s.topics.unshift(mb1, mb2);
-  s.topics.splice(at('m5') + 1, 0, m13);
-  s.topics.splice(at('m7') + 1, 0, m11);
-  s.topics.splice(at('m8') + 1, 0, m12);
-  s.topics.forEach(t => { if (bases[t.id]) t.bases = bases[t.id]; });
-})();
-
-// ---------------------------------------------------------------------------
-// ENTREGA 3 · Curso de Matemática completo y por etapas (30-11-2026)
-// - 3 temas de base nuevos (nivel muy básico): naturales y divisibilidad; decimales,
-//   porcentajes y regla de tres; perímetros, áreas y unidades.
-// - 6 temas nuevos del temario preuniversitario: polinomios y fracciones algebraicas;
-//   exponenciales y logaritmos; sucesiones; conteo y probabilidad; estadística;
-//   áreas y volúmenes.
-// - Más ejercicios con datos que cambian, para que cada tema tenga de los tres niveles
-//   de dificultad: así cada diagnóstico, práctica o prueba trae ejercicios nuevos.
-// - "etapas": el orden del curso y del diagnóstico por etapas (ver app.js).
-// Las preguntas nuevas se agregan al FINAL de cada tema para no mover las que ya existían.
-// ---------------------------------------------------------------------------
-(function () {
-  const NEW = 'Creado para Rumbo', CLA = 'Tipo frecuente en exámenes de ingreso', PAA = 'Tipo frecuente · PAA y exámenes de ubicación';
-  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
-  const lcm = (a, b) => a / gcd(a, b) * b;
-  const z = x => (x < 0 ? '−' + (-x) : String(x));
-  const p = x => (x < 0 ? '(' + z(x) + ')' : z(x));
-  const fr = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); n /= g; d /= g; return d === 1 ? z(n) : (n < 0 ? '−' : '') + Math.abs(n) + '/' + d; };
-  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
-  const sup = n => String(n).split('').map(c => SUP[c]).join('');
-  const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
-  const sub = n => String(n).split('').map(c => SUB[c]).join('');
-  const sg = x => (x < 0 ? '−' : '+');
-  const poly = terms => {
-    let out = '';
-    terms.forEach(([c, v]) => {
-      if (!c) return;
-      const a = Math.abs(c), body = v ? (a === 1 ? v : a + v) : String(a);
-      out += out ? ' ' + sg(c) + ' ' + body : (c < 0 ? '−' : '') + body;
-    });
-    return out || '0';
-  };
-  const xm = r => (r < 0 ? 'x + ' + (-r) : 'x − ' + r);           // (x − r) bien escrito
-  const nz = (R, a, b) => { let v = 0; while (!v) v = R.int(a, b); return v; };
-  const rad = n => { let o = 1, i = n; for (let k = 2; k * k <= i; k++) while (i % (k * k) === 0) { i /= k * k; o *= k; } return i === 1 ? String(o) : (o === 1 ? '' : o) + '√' + i; };
-  const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
-  const C = (n, r) => fact(n) / (fact(r) * fact(n - r));
-  const num = (x, d) => { const s = (Math.round(x * 100) / 100).toFixed(d == null ? 2 : d).replace('.', ','); return d == null ? s.replace(/,?0+$/, '') : s; };
-  const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-
-  const s = window.RUMBO_SUBJECTS.find(x => x.id === 'mat');
-  const T = id => s.topics.find(t => t.id === id);
-
-  // ===================== Bases nuevas (nivel muy básico) =====================
-  const mb0 = {
-    id: 'mb0', base: true, title: 'Bases: números naturales, múltiplos y divisores', tags: ['EPN', 'USFQ'], prereq: [], minutes: 30,
-    objetivo: ['Operar con números naturales respetando el orden de las operaciones', 'Reconocer números primos y usar los criterios de divisibilidad', 'Calcular el MCD y el MCM y saber cuándo usar cada uno'],
-    teoria: `<p>Este es el punto de partida de toda la matemática del examen. Si aquí todo está claro, lo demás se construye encima.</p>
-<ul><li><b>Múltiplos de un número:</b> lo que obtienes al multiplicarlo por 1, 2, 3… Los múltiplos de 6 son 6, 12, 18, 24…</li>
-<li><b>Divisores:</b> los números que lo dividen exactamente (residuo 0). Los divisores de 12 son 1, 2, 3, 4, 6 y 12.</li>
-<li><b>Número primo:</b> solo tiene dos divisores, el 1 y él mismo: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29…</li>
-<li><b>Criterios de divisibilidad:</b> entre 2 si termina en cifra par; entre 3 si la suma de sus cifras es múltiplo de 3; entre 5 si termina en 0 o 5; entre 9 si la suma de sus cifras es múltiplo de 9; entre 10 si termina en 0.</li>
-<li><b>Descomponer en factores primos:</b> divide entre el primo más pequeño posible hasta llegar a 1. 60 = 2·2·3·5 = 2²·3·5.</li>
-<li><b>MCD (máximo común divisor):</b> el mayor número que divide a todos. Se usa para <i>repartir o cortar en partes iguales lo más grandes posible</i>.</li>
-<li><b>MCM (mínimo común múltiplo):</b> el menor número que es múltiplo de todos. Se usa cuando algo <i>vuelve a coincidir</i> (buses, alarmas, luces).</li></ul>
-<p>Truco: con los factores primos, el MCD usa los factores comunes con su menor exponente y el MCM usa todos los factores con su mayor exponente.</p>`,
-    ejemplo: `<p>Calcula el MCD y el MCM de 24 y 36.</p><ol><li>24 = 2³·3 y 36 = 2²·3²</li><li>MCD: comunes con el menor exponente: 2²·3 = <b>12</b></li><li>MCM: todos con el mayor exponente: 2³·3² = <b>72</b></li><li>Comprobación: 12·72 = 864 = 24·36 ✓</li></ol>`,
-    errores: ['Confundir MCD con MCM: si la pregunta habla de "volver a coincidir", es MCM.', 'Creer que 1 es primo (no lo es: tiene un solo divisor).', 'Olvidar el orden de las operaciones: 5 + 3·2 es 11, no 16.'],
-    preguntas: [
-      [1, '¿Cuál de estos números es primo?', ['29', '27', '33', '39'], '29 solo se divide entre 1 y 29. En cambio 27 = 3·9, 33 = 3·11 y 39 = 3·13.', 'Prueba dividir entre 2, 3, 5 y 7.'],
-      [1, '¿Cuál de estos números es divisible entre 3?', ['471', '472', '473', '475'], '4 + 7 + 1 = 12, que es múltiplo de 3. En los demás, la suma de cifras es 13, 14 y 16.', 'Suma las cifras de cada número.'],
-      [2, 'Descompón 360 en factores primos', ['2³·3²·5', '2²·3²·5', '2³·3·5', '2⁴·3²'], '360 = 2·180 = 2·2·90 = 2·2·2·45 = 2³·3²·5.', 'Divide entre 2 mientras se pueda, luego entre 3, luego entre 5.'],
-      [2, 'Tres buses salen juntos de la terminal. Uno sale cada 12 minutos, otro cada 18 y otro cada 30. ¿Dentro de cuántos minutos vuelven a salir juntos?', ['180', '60', '90', '360'], '12 = 2²·3, 18 = 2·3², 30 = 2·3·5. MCM = 2²·3²·5 = 180.', '"Volver a coincidir" se resuelve con el MCM.'],
-      [3, 'Se quieren cortar dos varillas de 84 cm y 120 cm en pedazos iguales, lo más largos posible y sin que sobre nada. ¿Cuántos pedazos salen en total?', ['17', '12', '24', '7'], 'MCD(84, 120) = 12 cm. 84 ÷ 12 = 7 y 120 ÷ 12 = 10: en total 17 pedazos.', 'Pedazos iguales lo más grandes posible: MCD. Pero la pregunta pide cuántos pedazos.'],
-      { d: 1, src: NEW, tipo: 'Orden de las operaciones con naturales', gen: R => {
-        const a = R.int(2, 20), b = R.int(2, 9), c = R.int(2, 9), d = R.int(1, 9);
-        return [`Calcula: ${a} + ${b}·${c} − ${d}`, [a + b * c - d, (a + b) * c - d, a + b * (c - d), a + b + c - d].map(z),
-          `Primero la multiplicación: ${b}·${c} = ${b * c}. Luego de izquierda a derecha: ${a} + ${b * c} − ${d} = ${a + b * c - d}.`, 'Multiplicaciones antes que sumas y restas.'];
-      } },
-      { d: 1, src: NEW, tipo: 'Máximo común divisor', gen: R => {
-        const g = R.int(2, 12), m = R.int(2, 9), n = R.int(2, 9);
-        if (m === n || gcd(m, n) !== 1) return null;
-        return [`¿Cuál es el máximo común divisor (MCD) de ${g * m} y ${g * n}?`, [g, g * m * n, g * Math.min(m, n), 1].map(String),
-          `${g * m} = ${g}·${m} y ${g * n} = ${g}·${n}. Como ${m} y ${n} no tienen divisores comunes, el MCD es ${g}.`, 'Busca el número más grande que divide exactamente a los dos.'];
-      } },
-      { d: 2, src: CLA, tipo: 'MCM en un problema', gen: R => {
-        const a = R.pick([4, 6, 8, 9, 10, 12, 15, 16, 18, 20]), b = R.pick([6, 8, 9, 10, 12, 14, 15, 20, 24, 25]);
-        if (a >= b || gcd(a, b) === 1) return null;
-        const m = lcm(a, b);
-        return [`Una luz se enciende cada ${a} segundos y otra cada ${b} segundos. Si ahora se encienden juntas, ¿dentro de cuántos segundos vuelven a encenderse juntas?`, [m, a * b, gcd(a, b), a + b].map(String),
-          `Hay que buscar el MCM de ${a} y ${b}: ${m} segundos.`, '"Volver a coincidir" es MCM, no MCD.'];
-      } },
-      { d: 2, src: NEW, tipo: 'Criterios de divisibilidad', gen: R => {
-        const c = 9 * R.int(12, 111);
-        return [`¿Cuál de estos números es divisible entre 9?`, [c, c + 3, c + 6, c - 1].map(String),
-          `La suma de las cifras de ${c} es múltiplo de 9. Los demás no cumplen.`, 'Un número es divisible entre 9 si la suma de sus cifras es múltiplo de 9.'];
-      } },
-      { d: 3, src: CLA, tipo: 'MCD en un reparto', gen: R => {
-        const g = R.int(4, 15), m = R.int(2, 9), n = R.int(2, 9);
-        if (m === n || gcd(m, n) !== 1) return null;
-        return [`Hay ${g * m} manzanas y ${g * n} naranjas. Se ponen en cajas, todas con la misma cantidad de frutas, sin mezclar y sin que sobre nada, usando la menor cantidad de cajas posible. ¿Cuántas cajas se necesitan?`, [m + n, g, m * n, g * m * n].map(String),
-          `Cada caja lleva MCD(${g * m}, ${g * n}) = ${g} frutas. Manzanas: ${g * m} ÷ ${g} = ${m} cajas; naranjas: ${g * n} ÷ ${g} = ${n} cajas. Total ${m + n}.`, 'Menos cajas = cajas lo más llenas posible: MCD.'];
-      } }
-    ]
-  };
-
-  const mb3 = {
-    id: 'mb3', base: true, title: 'Bases: decimales, porcentajes y regla de tres', tags: ['EPN', 'USFQ'], prereq: ['mb1'], minutes: 35,
-    objetivo: ['Sumar, restar, multiplicar y dividir decimales', 'Pasar entre fracción, decimal y porcentaje', 'Resolver problemas con regla de tres directa e inversa'],
-    teoria: `<ul><li><b>Sumar y restar decimales:</b> alinea las comas. 2,5 + 0,75 = 2,50 + 0,75 = 3,25.</li>
-<li><b>Multiplicar decimales:</b> multiplica sin comas y al final pon tantas cifras decimales como sumen los factores: 0,3·0,2 → 3·2 = 6 → dos decimales → 0,06.</li>
-<li><b>Fracción → decimal:</b> divide el numerador entre el denominador: 3/4 = 0,75.</li>
-<li><b>Decimal → porcentaje:</b> multiplica por 100: 0,75 = 75%. Porcentaje → decimal: divide entre 100: 8% = 0,08.</li>
-<li><b>Porcentaje de una cantidad:</b> 15% de 80 = 0,15·80 = 12.</li>
-<li><b>Regla de tres directa:</b> si una cantidad sube, la otra sube en la misma proporción (más kilos, más dinero). Se multiplica en cruz.</li>
-<li><b>Regla de tres inversa:</b> si una sube, la otra baja (más obreros, menos días). El producto se mantiene: 6 obreros · 10 días = 4 obreros · d días.</li></ul>`,
-    ejemplo: `<p>Si 3 kg de arroz cuestan $4,50, ¿cuánto cuestan 7 kg?</p><ol><li>Es directa: más kilos, más dinero.</li><li>Precio de 1 kg: 4,50 ÷ 3 = $1,50</li><li>7 kg: 7·1,50 = <b>$10,50</b></li></ol>`,
-    errores: ['Multiplicar decimales y poner mal la coma: 0,3·0,2 no es 0,6.', 'Usar regla de tres directa cuando es inversa (obreros y días, velocidad y tiempo).', 'Pensar que 8% es 0,8 (es 0,08).'],
-    preguntas: [
-      [1, 'Calcula: 2,5 + 0,75', ['3,25', '2,80', '3,75', '0,325'], 'Alineando comas: 2,50 + 0,75 = 3,25.', 'Completa con ceros para tener las mismas cifras decimales.'],
-      [1, 'Expresa 3/4 como porcentaje', ['75%', '34%', '0,75%', '43%'], '3 ÷ 4 = 0,75 y 0,75·100 = 75%.', 'Divide 3 entre 4 y multiplica por 100.'],
-      [2, 'Calcula: 0,3 × 0,2', ['0,06', '0,6', '6', '0,5'], '3·2 = 6 y hay dos cifras decimales en total: 0,06.', 'Cuenta las cifras decimales de los dos factores.'],
-      [2, 'Si 4 cuadernos cuestan $6, ¿cuánto cuestan 10 cuadernos?', ['$15', '$24', '$12', '$60'], 'Cada cuaderno cuesta 6 ÷ 4 = $1,50. 10·1,50 = $15.', 'Regla de tres directa: más cuadernos, más dinero.'],
-      [2, '6 obreros hacen una obra en 10 días. ¿En cuántos días la harían 4 obreros trabajando al mismo ritmo?', ['15', '6,7', '8', '20'], 'Es inversa: menos obreros, más días. 6·10 = 4·d, así que d = 15.', '¿Con menos obreros se tarda más o menos?'],
-      { d: 1, src: NEW, tipo: 'Porcentaje de una cantidad', gen: R => {
-        const pc = R.pick([5, 10, 15, 20, 25, 30, 40, 50, 75]), N = R.int(2, 30) * 20, ans = pc * N / 100;
-        return [`¿Cuánto es el ${pc}% de ${N}?`, [ans, N - ans, ans * 10, ans + pc].map(x => num(x)),
-          `${pc}% = ${num(pc / 100)}. ${num(pc / 100)}·${N} = ${num(ans)}.`, 'Pasa el porcentaje a decimal dividiendo entre 100.'];
-      } },
-      { d: 1, src: NEW, tipo: 'Decimal a fracción', gen: R => {
-        const L = [['0,5', '1/2'], ['0,25', '1/4'], ['0,75', '3/4'], ['0,2', '1/5'], ['0,4', '2/5'], ['0,6', '3/5'], ['0,8', '4/5'], ['0,125', '1/8'], ['0,05', '1/20']];
-        const i = R.int(0, L.length - 1), others = L.filter((_, k) => k !== i).map(x => x[1]);
-        const o = [L[i][1]]; while (o.length < 4) { const c = R.pick(others); if (!o.includes(c)) o.push(c); }
-        return [`¿Qué fracción es igual a ${L[i][0]}?`, o, `${L[i][0]} = ${L[i][1]}. Compruébalo dividiendo: ${L[i][1].replace('/', ' ÷ ')} = ${L[i][0]}.`, 'Divide el numerador entre el denominador de cada opción.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Regla de tres directa', gen: R => {
-        const a = R.int(2, 6), u = R.int(2, 15), n = R.int(7, 15), b = a * u;
-        if (n === a) return null;
-        return [`Si ${a} kg de queso cuestan $${b}, ¿cuánto cuestan ${n} kg?`, [n * u, b + n, n * b, n * u + u].map(x => '$' + x),
-          `1 kg cuesta ${b} ÷ ${a} = $${u}. ${n} kg cuestan ${n}·${u} = $${n * u}.`, 'Calcula primero cuánto cuesta 1 kg.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Regla de tres inversa', gen: R => {
-        const w = R.int(2, 9), w2 = R.int(2, 12), d0 = (w2 / gcd(w, w2)) * R.int(1, 4), tot = w * d0;
-        if (w2 === w || d0 < 3) return null;
-        return [`${w} pintores pintan una casa en ${d0} días. ¿En cuántos días la pintarían ${w2} pintores trabajando al mismo ritmo?`, [tot / w2, num(d0 * w2 / w, 1), d0 + w - w2, d0].map(x => String(x)),
-          `Es inversa: el trabajo total es ${w}·${d0} = ${tot} "días-pintor". Con ${w2} pintores: ${tot} ÷ ${w2} = ${tot / w2} días.`, 'Más pintores, menos días: multiplica, no hagas regla de tres directa.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Precio con IVA y descuento', gen: R => {
-        const P = R.int(2, 40) * 10, dsc = R.pick([10, 20, 25, 30, 50]), fin = P * (100 - dsc) / 100 * 1.15;
-        return [`Un producto cuesta $${P} sin IVA. Tiene ${dsc}% de descuento y luego se cobra 15% de IVA sobre el precio con descuento. ¿Cuánto se paga?`, [fin, P * (100 - dsc + 15) / 100, P * (100 - dsc) / 100, P * 1.15].map(x => '$' + num(x, 2)),
-          `Con descuento: ${P}·${num(1 - dsc / 100)} = ${num(P * (100 - dsc) / 100, 2)}. Con IVA: ${num(P * (100 - dsc) / 100, 2)}·1,15 = ${num(fin, 2)}.`, 'Los porcentajes se aplican uno después del otro, no se suman.'];
-      } }
-    ]
-  };
-
-  const mb4 = {
-    id: 'mb4', base: true, title: 'Bases: perímetros, áreas y unidades de medida', tags: ['EPN', 'USFQ'], prereq: ['mb0'], minutes: 35,
-    objetivo: ['Distinguir perímetro de área', 'Calcular perímetros y áreas de figuras básicas', 'Convertir unidades de longitud, área y volumen'],
-    teoria: `<ul><li><b>Perímetro:</b> la medida del borde (se suma). Se mide en cm, m…</li>
-<li><b>Área:</b> lo que ocupa la superficie. Se mide en cm², m²…</li>
-<li><b>Rectángulo:</b> P = 2·(largo + ancho), A = largo·ancho. <b>Cuadrado:</b> P = 4·lado, A = lado².</li>
-<li><b>Triángulo:</b> A = base·altura/2 (la altura es perpendicular a la base).</li>
-<li><b>Círculo:</b> longitud de la circunferencia = 2πr, área = πr². π ≈ 3,14.</li>
-<li><b>Longitud:</b> 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.</li>
-<li><b>Área:</b> 1 m² = 100·100 = 10 000 cm² (la conversión también va al cuadrado).</li>
-<li><b>Volumen de una caja:</b> V = largo·ancho·alto. 1 m³ = 1000 litros y 1 litro = 1000 cm³.</li></ul>`,
-    ejemplo: `<p>Un terreno rectangular mide 20 m por 15 m. ¿Cuánto cuesta cercarlo si el metro de cerca cuesta $8?</p><ol><li>Cercar es el borde: perímetro.</li><li>P = 2·(20 + 15) = 70 m</li><li>Costo: 70·8 = <b>$560</b></li></ol>`,
-    errores: ['Confundir perímetro (borde) con área (superficie).', 'Convertir 1 m² como si fuera 100 cm² (son 10 000).', 'En el triángulo, olvidar dividir entre 2.'],
-    preguntas: [
-      [1, 'Un rectángulo mide 8 cm de largo y 5 cm de ancho. ¿Cuál es su perímetro?', ['26 cm', '40 cm', '13 cm', '40 cm²'], 'P = 2·(8 + 5) = 26 cm.', 'El perímetro suma los cuatro lados.'],
-      [1, '¿Cuántos centímetros hay en 3,5 m?', ['350 cm', '35 cm', '3500 cm', '0,35 cm'], '1 m = 100 cm, así que 3,5·100 = 350 cm.', 'Para pasar de m a cm multiplicas por 100.'],
-      [2, 'Un triángulo tiene base 10 cm y altura 6 cm. ¿Cuál es su área?', ['30 cm²', '60 cm²', '16 cm²', '32 cm²'], 'A = 10·6/2 = 30 cm².', 'Base por altura, dividido entre 2.'],
-      [2, '¿Cuántos cm² hay en 1 m²?', ['10 000', '100', '1000', '10'], '1 m = 100 cm, así que 1 m² = 100 cm · 100 cm = 10 000 cm².', 'El área usa la unidad al cuadrado.'],
-      [3, 'Una piscina mide 10 m de largo, 5 m de ancho y 2 m de profundidad. ¿Cuántos litros caben?', ['100 000 L', '100 L', '10 000 L', '1 000 000 L'], 'V = 10·5·2 = 100 m³. Como 1 m³ = 1000 L, caben 100 000 L.', '1 m³ = 1000 litros.'],
-      { d: 1, src: NEW, tipo: 'Perímetro y área de un rectángulo', gen: R => {
-        const l = R.int(4, 20), w = R.int(2, 12), area = R.int(0, 1) === 1;
-        if (l === w) return null;
-        const A = l * w, P = 2 * (l + w);
-        return [`Un rectángulo mide ${l} m de largo y ${w} m de ancho. ¿Cuál es su ${area ? 'área' : 'perímetro'}?`,
-          (area ? [A + ' m²', P + ' m²', (l + w) + ' m²', 2 * A + ' m²'] : [P + ' m', A + ' m', (l + w) + ' m', 4 * l + ' m']),
-          area ? `Área = largo·ancho = ${l}·${w} = ${A} m².` : `Perímetro = 2·(${l} + ${w}) = ${P} m.`, area ? 'El área es largo por ancho.' : 'El perímetro suma los cuatro lados.'];
-      } },
-      { d: 1, src: NEW, tipo: 'Conversión de unidades', gen: R => {
-        const v = R.int(12, 95) / 10;
-        return [`¿Cuántos centímetros son ${num(v)} m?`, [v * 100, v * 10, v * 1000, v / 10].map(x => num(x, x < 1 ? 2 : null) + ' cm'),
-          `1 m = 100 cm: ${num(v)}·100 = ${num(v * 100)} cm.`, 'De metros a centímetros se multiplica por 100.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Área de un triángulo', gen: R => {
-        const b = R.int(2, 12) * 2, h = R.int(3, 15);
-        return [`Un triángulo tiene base ${b} cm y altura ${h} cm. ¿Cuál es su área?`, [b * h / 2, b * h, b + h, 2 * (b + h)].map(x => x + ' cm²'),
-          `A = ${b}·${h}/2 = ${b * h / 2} cm².`, 'Base por altura, entre 2.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Círculo', gen: R => {
-        const r = R.int(2, 10), area = R.int(0, 1) === 1;
-        const pi = k => (k === 1 ? 'π' : k + 'π');
-        return [`Un círculo tiene radio ${r} cm. ¿Cuál es ${area ? 'su área' : 'la longitud de su circunferencia'}?`,
-          area ? [pi(r * r) + ' cm²', pi(2 * r) + ' cm²', pi(2 * r * r) + ' cm²', pi(r) + ' cm²'] : [pi(2 * r) + ' cm', pi(r * r) + ' cm', pi(r) + ' cm', pi(4 * r) + ' cm'],
-          area ? `A = πr² = π·${r}² = ${pi(r * r)} cm².` : `L = 2πr = 2·π·${r} = ${pi(2 * r)} cm.`, area ? 'Área del círculo: πr².' : 'Longitud de la circunferencia: 2πr.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Volumen en litros', gen: R => {
-        const l = R.int(2, 8) * 10, a = R.int(2, 6) * 10, h = R.int(2, 6) * 10, V = l * a * h, L = V / 1000;
-        return [`Una pecera mide ${l} cm de largo, ${a} cm de ancho y ${h} cm de alto. ¿Cuántos litros de agua caben?`, [L, L * 10, L / 10, L * 1000].map(x => num(x) + ' L'),
-          `V = ${l}·${a}·${h} = ${miles(V)} cm³. Como 1 L = 1000 cm³, caben ${miles(V)} ÷ 1000 = ${num(L)} L.`, '1 litro = 1000 cm³.'];
-      } }
-    ]
-  };
-
-  // ===================== Temas nuevos del curso =====================
-  const m14 = {
-    id: 'm14', title: 'Polinomios: división, Ruffini y fracciones algebraicas', tags: ['EPN', 'USFQ'], prereq: ['m3'], minutes: 55,
-    objetivo: ['Evaluar polinomios y usar el teorema del resto', 'Dividir entre (x − a) con la regla de Ruffini', 'Simplificar, sumar y racionalizar fracciones algebraicas'],
-    teoria: `<p><b>Valor numérico:</b> P(a) es lo que vale el polinomio cuando x = a.</p>
-<p><b>Regla de Ruffini</b> (para dividir entre x − a): escribe los coeficientes en orden (pon 0 si falta una potencia), baja el primero, multiplícalo por a, súmalo al siguiente y repite. El último número es el residuo.</p>
-<p><b>Teorema del resto:</b> el residuo de dividir P(x) entre (x − a) es P(a). <b>Teorema del factor:</b> si P(a) = 0, entonces (x − a) es un factor de P(x).</p>
-<p><b>Fracciones algebraicas:</b> se simplifican factorizando y cancelando <i>factores</i> (nunca términos que se suman). Para sumarlas se busca el denominador común, igual que con números: 1/(x − 1) + 1/(x + 1) = (x + 1 + x − 1)/(x² − 1) = 2x/(x² − 1).</p>
-<p><b>Racionalizar</b> es quitar la raíz del denominador: 6/√3 = 6√3/3 = 2√3. Con una resta de raíces se multiplica por el conjugado: 1/(√5 − √3) = (√5 + √3)/2.</p>`,
-    ejemplo: `<p>Divide x³ − 2x² − 5x + 6 entre x − 3 con Ruffini.</p><ol><li>Coeficientes: 1, −2, −5, 6. El número de afuera es 3.</li><li>Baja el 1. 1·3 = 3; −2 + 3 = 1.</li><li>1·3 = 3; −5 + 3 = −2.</li><li>−2·3 = −6; 6 − 6 = 0 (residuo).</li><li>Cociente: <b>x² + x − 2</b>, residuo 0. Entonces x³ − 2x² − 5x + 6 = (x − 3)(x² + x − 2).</li></ol>`,
-    errores: ['Olvidar poner 0 cuando falta una potencia de x en Ruffini.', 'Usar a = −3 cuando el divisor es x − 3 (es a = 3).', 'Cancelar términos que se suman: (x + 3)/3 no es x.'],
-    preguntas: [
-      [1, 'Si P(x) = 2x² − 3x + 1, ¿cuánto vale P(2)?', ['3', '1', '7', '−1'], 'P(2) = 2·4 − 3·2 + 1 = 8 − 6 + 1 = 3.', 'Reemplaza x por 2.'],
-      [2, '¿Cuál es el residuo de dividir x³ − 4x + 5 entre x − 2?', ['5', '−5', '13', '0'], 'Teorema del resto: P(2) = 8 − 8 + 5 = 5.', 'No hace falta dividir: evalúa P(2).'],
-      [2, 'Simplifica: (x² − 5x + 6)/(x² − 9)', ['(x − 2)/(x + 3)', '(x − 2)/(x − 3)', '(x + 2)/(x + 3)', '(−5x + 6)/(−9)'], 'x² − 5x + 6 = (x − 2)(x − 3) y x² − 9 = (x − 3)(x + 3). Se cancela (x − 3).', 'Factoriza arriba y abajo.'],
-      [2, 'Racionaliza: 6/√3', ['2√3', '6√3', '√3/3', '3√2'], '6/√3 · √3/√3 = 6√3/3 = 2√3.', 'Multiplica arriba y abajo por √3.'],
-      [3, '¿Para qué valor de k el polinomio x³ + kx² − x − 2 es divisible entre x − 1?', ['2', '−2', '0', '1'], 'Divisible significa residuo 0: P(1) = 1 + k − 1 − 2 = 0, así que k = 2.', 'Teorema del factor: P(1) debe ser 0.'],
-      [3, 'Calcula y simplifica: 1/(x − 1) − 1/(x + 1)', ['2/(x² − 1)', '0', '2x/(x² − 1)', '−2/(x² − 1)'], 'Denominador común (x − 1)(x + 1) = x² − 1. Numerador: (x + 1) − (x − 1) = 2.', 'Iguala denominadores y cuida el signo menos.'],
-      { d: 1, src: NEW, tipo: 'Valor numérico de un polinomio', gen: R => {
-        const a = nz(R, -3, 3), b = nz(R, -6, 6), c = R.int(-9, 9), x = nz(R, -3, 3), P = v => a * v * v + b * v + c;
-        return [`Si P(x) = ${poly([[a, 'x²'], [b, 'x'], [c, '']])}, ¿cuánto vale P(${z(x)})?`, [P(x), P(-x), a * x * 2 + b * x + c, -a * x * x + b * x + c].map(z),
-          `P(${z(x)}) = ${a === 1 ? '' : a === -1 ? '−' : z(a) + '·'}${p(x)}² ${sg(b)} ${Math.abs(b)}·${p(x)} ${sg(c)} ${Math.abs(c)} = ${z(a * x * x)} ${sg(b * x)} ${Math.abs(b * x)} ${sg(c)} ${Math.abs(c)} = ${z(P(x))}.`, 'Reemplaza x con paréntesis y respeta el orden de las operaciones.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Teorema del resto', gen: R => {
-        const b = R.int(-5, 5), c = R.int(-8, 8), d = R.int(-9, 9), r = nz(R, -3, 3), P = v => v * v * v + b * v * v + c * v + d;
-        return [`¿Cuál es el residuo de dividir ${poly([[1, 'x³'], [b, 'x²'], [c, 'x'], [d, '']])} entre ${xm(r)}?`, [P(r), P(-r), d, P(r) + r].map(z),
-          `Por el teorema del resto, el residuo es P(${z(r)}) = ${p(r)}³ ${sg(b)} ${Math.abs(b) === 1 ? '' : Math.abs(b) + '·'}${p(r)}² ${sg(c)} ${Math.abs(c) === 1 ? '' : Math.abs(c) + '·'}${p(r)} ${sg(d)} ${Math.abs(d)} = ${z(P(r))}.`, `Evalúa el polinomio en x = ${z(r)} (ojo con el signo).`];
-      } },
-      { d: 2, src: CLA, tipo: 'Cociente con Ruffini', gen: R => {
-        const r = nz(R, -4, 4), pp = nz(R, -5, 5), q = nz(R, -6, 6);
-        // (x − r)(x² + px + q) = x³ + (p − r)x² + (q − pr)x − qr
-        const N = poly([[1, 'x³'], [pp - r, 'x²'], [q - pp * r, 'x'], [-q * r, '']]);
-        return [`Divide ${N} entre ${xm(r)}. ¿Cuál es el cociente?`, [poly([[1, 'x²'], [pp, 'x'], [q, '']]), poly([[1, 'x²'], [-pp, 'x'], [q, '']]), poly([[1, 'x²'], [pp, 'x'], [-q, '']]), poly([[1, 'x²'], [pp - r, 'x'], [q - pp * r, '']])],
-          `Con Ruffini usando ${z(r)}: coeficientes 1, ${z(pp - r)}, ${z(q - pp * r)}, ${z(-q * r)}. Bajas 1; 1·${p(r)} + ${p(pp - r)} = ${z(pp)}; ${p(pp)}·${p(r)} + ${p(q - pp * r)} = ${z(q)}; ${p(q)}·${p(r)} + ${p(-q * r)} = 0. Cociente ${poly([[1, 'x²'], [pp, 'x'], [q, '']])}, residuo 0.`, `En Ruffini se usa el número que hace cero al divisor: x = ${z(r)}.`];
-      } },
-      { d: 3, src: CLA, tipo: 'Simplificar fracción algebraica', gen: R => {
-        const a = R.int(1, 7), b = nz(R, -7, 7);
-        if (b === a || b === -a) return null;
-        const N = poly([[1, 'x²'], [-(a + b), 'x'], [a * b, '']]), D = poly([[1, 'x²'], [-a * a, '']]);
-        return [`Simplifica: (${N})/(${D})`, [`(${xm(b)})/(x + ${a})`, `(${xm(-b)})/(x + ${a})`, `(${xm(b)})/(x − ${a})`, `(x − ${a})/(${xm(b)})`],
-          `Numerador: (x − ${a})(${xm(b)}). Denominador: (x − ${a})(x + ${a}). Se cancela el factor (x − ${a}).`, 'Factoriza el trinomio de arriba y la diferencia de cuadrados de abajo.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Racionalizar', gen: R => {
-        const n = R.pick([2, 3, 5, 6, 7, 10]), m = R.int(2, 6), k = n * m;
-        return [`Racionaliza: ${k}/√${n}`, [`${m}√${n}`, `${k}√${n}`, `√${n}/${m}`, `${k * n}√${n}`],
-          `${k}/√${n} · √${n}/√${n} = ${k}√${n}/${n} = ${m}√${n}.`, `Multiplica arriba y abajo por √${n}.`];
-      } }
-    ]
-  };
-
-  const LOG = b => (b === 10 ? 'log ' : 'log' + sub(b) + ' ');
-  const m15 = {
-    id: 'm15', title: 'Funciones exponenciales y logaritmos', tags: ['USFQ'], prereq: ['m2', 'm13'], minutes: 55,
-    objetivo: ['Calcular logaritmos sencillos a partir de su definición', 'Usar las propiedades de los logaritmos', 'Resolver ecuaciones exponenciales y problemas de crecimiento'],
-    teoria: `<p><b>Función exponencial:</b> f(x) = a<sup>x</sup> con a &gt; 0. Si a &gt; 1 crece; si 0 &lt; a &lt; 1 decrece. Sirve para modelar poblaciones, intereses y contagios.</p>
-<p><b>Logaritmo:</b> log<sub>b</sub> a = c significa b<sup>c</sup> = a. "¿A qué potencia elevo b para obtener a?" Por ejemplo log₂ 8 = 3 porque 2³ = 8. Si no se escribe la base, es 10: log 100 = 2.</p>
-<p><b>Propiedades:</b></p><ul><li>log<sub>b</sub>(x·y) = log<sub>b</sub> x + log<sub>b</sub> y</li><li>log<sub>b</sub>(x/y) = log<sub>b</sub> x − log<sub>b</sub> y</li><li>log<sub>b</sub>(x<sup>n</sup>) = n·log<sub>b</sub> x</li><li>log<sub>b</sub> b = 1 y log<sub>b</sub> 1 = 0</li></ul>
-<p><b>Ecuaciones exponenciales:</b> escribe los dos lados con la misma base e iguala los exponentes: 2<sup>x + 1</sup> = 16 = 2<sup>4</sup> → x + 1 = 4.</p>
-<p><b>Ecuaciones logarítmicas:</b> al final comprueba que lo que está dentro del logaritmo sea positivo; si no, esa solución se descarta.</p>`,
-    ejemplo: `<p>Resuelve 3<sup>2x − 1</sup> = 27.</p><ol><li>27 = 3³, así que 3<sup>2x − 1</sup> = 3³.</li><li>Igualas exponentes: 2x − 1 = 3.</li><li>2x = 4 → <b>x = 2</b>.</li><li>Comprueba: 3<sup>3</sup> = 27 ✓</li></ol>`,
-    errores: ['Escribir log(x + y) = log x + log y (la propiedad es para el producto, no para la suma).', 'Olvidar comprobar que el argumento del logaritmo sea positivo.', 'Confundir log₂ 8 = 3 con 8/2 = 4.'],
-    preguntas: [
-      [1, 'Calcula: log₂ 32', ['5', '16', '6', '64'], '2⁵ = 32, así que log₂ 32 = 5.', '¿A qué potencia hay que elevar 2 para obtener 32?'],
-      [1, 'Calcula: log 1000', ['3', '100', '10', '30'], 'Sin base escrita, es base 10: 10³ = 1000.', 'log sin base significa base 10.'],
-      [2, 'Resuelve: 2^(x + 1) = 16', ['x = 3', 'x = 4', 'x = 7', 'x = 8'], '16 = 2⁴, así que x + 1 = 4 y x = 3.', 'Escribe 16 como potencia de 2.'],
-      [2, 'Simplifica: log₃ 18 − log₃ 2', ['2', 'log₃ 16', '9', '3'], 'log₃ 18 − log₃ 2 = log₃(18 ÷ 2) = log₃ 9 = 2.', 'Una resta de logaritmos es el logaritmo de un cociente.'],
-      [3, 'Resuelve: log₂ x + log₂(x − 2) = 3', ['x = 4', 'x = −2 o x = 4', 'x = −2', 'x = 5'], 'log₂[x(x − 2)] = 3 → x² − 2x = 8 → (x − 4)(x + 2) = 0. x = −2 no sirve porque log₂(−2) no existe. Solo x = 4.', 'Al final comprueba que lo de adentro de cada logaritmo sea positivo.'],
-      [3, 'Una población de bacterias se duplica cada 3 horas. Si al inicio hay 500, ¿cuántas habrá a las 12 horas?', ['8000', '4000', '2000', '6000'], 'En 12 horas hay 12 ÷ 3 = 4 duplicaciones: 500·2⁴ = 8000.', 'Cuenta cuántas veces se duplica.'],
-      { d: 1, src: NEW, tipo: 'Logaritmo exacto', gen: R => {
-        const b = R.pick([2, 3, 5, 10]), n = R.int(2, b === 2 ? 6 : b === 3 ? 4 : 3), v = Math.pow(b, n);
-        return [`Calcula: ${LOG(b)}${miles(v)}`, [n, n + 1, b * n, v / b].map(String),
-          `${b}${sup(n)} = ${miles(v)}, así que ${LOG(b)}${miles(v)} = ${n}.`, `¿A qué potencia hay que elevar ${b} para obtener ${miles(v)}?`];
-      } },
-      { d: 2, src: CLA, tipo: 'Ecuación exponencial', gen: R => {
-        const b = R.pick([2, 3, 5]), n = R.int(2, b === 2 ? 5 : 3), c = nz(R, -3, 3), k = R.int(1, 2);
-        // b^(kx + c) = b^n  →  x = (n − c)/k
-        const ex = `${k === 1 ? '' : k}x ${sg(c)} ${Math.abs(c)}`;
-        return [`Resuelve: ${b}^(${ex}) = ${Math.pow(b, n)}`, [fr(n - c, k), fr(n + c, k), fr(Math.pow(b, n) - c, k), fr(n, k)].map(v => 'x = ' + v),
-          `${Math.pow(b, n)} = ${b}${sup(n)}. Igualas exponentes: ${ex} = ${n}, así que ${k === 1 ? 'x' : k + 'x'} = ${z(n - c)}${k === 1 ? '' : ' y x = ' + fr(n - c, k)}.`, `Escribe ${Math.pow(b, n)} como potencia de ${b}.`];
-      } },
-      { d: 2, src: CLA, tipo: 'Propiedades de los logaritmos', gen: R => {
-        const b = R.pick([2, 3]), N = R.int(2, 7), k = R.int(1, b === 2 ? 4 : 3), M = N * Math.pow(b, k);
-        return [`Calcula: ${LOG(b)}${M} − ${LOG(b)}${N}`, [k, k + 1, M / N, M - N].map(String),
-          `${LOG(b)}${M} − ${LOG(b)}${N} = ${LOG(b)}(${M} ÷ ${N}) = ${LOG(b)}${M / N} = ${k}.`, 'Resta de logaritmos de igual base = logaritmo del cociente.'];
-      } },
-      { d: 2, src: NEW, tipo: 'Ecuación logarítmica', gen: R => {
-        const b = R.pick([2, 3, 10]), n = R.int(1, b === 10 ? 2 : 4), a = nz(R, -9, 9), x = Math.pow(b, n) - a;
-        return [`Resuelve: ${LOG(b)}(${poly([[1, 'x'], [a, '']])}) = ${n}`, [x, b * n - a, Math.pow(b, n) + a, n - a].map(v => 'x = ' + z(v)),
-          `Por definición: ${poly([[1, 'x'], [a, '']])} = ${b}${sup(n)} = ${Math.pow(b, n)}, así que x = ${z(x)}. Comprobación: ${z(x)} ${sg(a)} ${Math.abs(a)} = ${Math.pow(b, n)} es positivo ✓.`, 'Si el logaritmo en base b de algo es n, entonces ese algo es b elevado a la n.'];
-      } },
-      { d: 3, src: PAA, tipo: 'Crecimiento exponencial', gen: R => {
-        const P0 = R.pick([100, 200, 250, 300, 500]), h = R.pick([2, 3, 4, 5]), n = R.int(2, 5), t = h * n;
-        return [`Un cultivo tiene ${P0} bacterias y se duplica cada ${h} horas. ¿Cuántas bacterias habrá después de ${t} horas?`, [P0 * Math.pow(2, n), P0 * 2 * n, P0 * n, P0 * Math.pow(2, n + 1)].map(miles),
-          `En ${t} horas se duplica ${t} ÷ ${h} = ${n} veces: ${P0}·2${sup(n)} = ${miles(P0 * Math.pow(2, n))}.`, 'Duplicar n veces es multiplicar por 2 elevado a la n, no por 2n.'];
-      } }
-    ]
-  };
-
-  const m16 = {
-    id: 'm16', title: 'Sucesiones y progresiones', tags: ['USFQ'], prereq: ['m4'], minutes: 45,
-    objetivo: ['Reconocer progresiones aritméticas y geométricas', 'Calcular el término n-ésimo', 'Sumar los primeros n términos de una progresión'],
-    teoria: `<p><b>Progresión aritmética:</b> cada término se obtiene sumando la misma diferencia d. 3, 7, 11, 15… tiene d = 4.</p>
-<ul><li>Término n-ésimo: aₙ = a₁ + (n − 1)·d</li><li>Suma de los primeros n términos: Sₙ = n·(a₁ + aₙ)/2</li></ul>
-<p><b>Progresión geométrica:</b> cada término se obtiene multiplicando por la misma razón r. 2, 6, 18, 54… tiene r = 3.</p>
-<ul><li>Término n-ésimo: aₙ = a₁·r<sup>n − 1</sup></li><li>Suma: Sₙ = a₁·(r<sup>n</sup> − 1)/(r − 1)</li></ul>
-<p>Para reconocerla: si las <b>restas</b> entre términos seguidos son iguales, es aritmética; si los <b>cocientes</b> son iguales, es geométrica.</p>`,
-    ejemplo: `<p>Calcula la suma de los 20 primeros números impares: 1 + 3 + 5 + …</p><ol><li>Es aritmética con a₁ = 1 y d = 2.</li><li>a₂₀ = 1 + 19·2 = 39</li><li>S₂₀ = 20·(1 + 39)/2 = <b>400</b></li></ol>`,
-    errores: ['Usar n·d en vez de (n − 1)·d en el término n-ésimo.', 'En la geométrica, elevar a la n en lugar de a la n − 1.', 'Sumar términos uno por uno cuando hay fórmula: es lento y propenso a errores.'],
-    preguntas: [
-      [1, '¿Cuál es el siguiente término? 3, 7, 11, 15, …', ['19', '18', '20', '21'], 'Cada término suma 4: 15 + 4 = 19.', 'Mira cuánto aumenta de uno a otro.'],
-      [1, '¿Cuál es el siguiente término? 2, 6, 18, 54, …', ['162', '108', '72', '58'], 'Cada término se multiplica por 3: 54·3 = 162.', 'Divide cada término entre el anterior.'],
-      [2, 'En una progresión aritmética, a₁ = 5 y d = 4. ¿Cuánto vale a₂₀?', ['81', '85', '80', '100'], 'a₂₀ = 5 + 19·4 = 81.', 'aₙ = a₁ + (n − 1)·d.'],
-      [2, 'Calcula la suma 1 + 2 + 3 + … + 100', ['5050', '5000', '10 100', '4950'], 'S = 100·(1 + 100)/2 = 5050.', 'Suma de una progresión aritmética: n·(a₁ + aₙ)/2.'],
-      [3, 'En una progresión geométrica, a₂ = 6 y a₅ = 162. ¿Cuál es la razón?', ['3', '27', '2', '9'], 'Entre a₂ y a₅ hay 3 saltos: a₅ = a₂·r³ → r³ = 27 → r = 3.', 'Cuenta cuántas veces se multiplica por r entre a₂ y a₅.'],
-      { d: 1, src: NEW, tipo: 'Siguiente término de una progresión', gen: R => {
-        const a = R.int(-10, 20), d = nz(R, -9, 9);
-        return [`¿Cuál es el siguiente término? ${[0, 1, 2, 3].map(k => z(a + k * d)).join(', ')}, …`, [a + 4 * d, a + 4 * d + 1, a + 5 * d, a + 4 * d - 1].map(z),
-          `La diferencia es ${z(d)}: ${z(a + 3 * d)} ${sg(d)} ${Math.abs(d)} = ${z(a + 4 * d)}.`, 'Resta dos términos seguidos para hallar la diferencia.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Término n-ésimo (aritmética)', gen: R => {
-        const a1 = R.int(-10, 15), d = nz(R, -6, 8), n = R.int(10, 40);
-        return [`En una progresión aritmética, a₁ = ${z(a1)} y la diferencia es ${z(d)}. ¿Cuánto vale a${sub(n)}?`, [a1 + (n - 1) * d, a1 + n * d, n * d, a1 + (n - 2) * d].map(z),
-          `a${sub(n)} = ${z(a1)} + (${n} − 1)·${p(d)} = ${z(a1)} ${sg(d)} ${Math.abs((n - 1) * d)} = ${z(a1 + (n - 1) * d)}.`, 'aₙ = a₁ + (n − 1)·d.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Término n-ésimo (geométrica)', gen: R => {
-        const a1 = R.int(1, 5), r = R.int(2, 3), n = R.int(4, 6), v = a1 * Math.pow(r, n - 1);
-        return [`En una progresión geométrica, a₁ = ${a1} y la razón es ${r}. ¿Cuánto vale a${sub(n)}?`, [v, a1 * Math.pow(r, n), a1 * r * (n - 1), a1 + r * (n - 1)].map(String),
-          `a${sub(n)} = ${a1}·${r}${sup(n - 1)} = ${a1}·${Math.pow(r, n - 1)} = ${v}.`, 'aₙ = a₁·r elevado a (n − 1).'];
-      } },
-      { d: 3, src: CLA, tipo: 'Suma de una progresión aritmética', gen: R => {
-        const a1 = R.int(1, 12), d = R.int(2, 6), n = R.int(10, 30), an = a1 + (n - 1) * d, S = n * (a1 + an) / 2;
-        if (!Number.isInteger(S)) return null;
-        return [`Calcula la suma de los ${n} primeros términos de ${a1}, ${a1 + d}, ${a1 + 2 * d}, …`, [S, n * (a1 + an), S - an, n * an].map(miles),
-          `a${sub(n)} = ${a1} + ${n - 1}·${d} = ${an}. S${sub(n)} = ${n}·(${a1} + ${an})/2 = ${miles(S)}.`, 'Primero halla el último término y luego usa n·(a₁ + aₙ)/2.'];
-      } },
-      { d: 3, src: PAA, tipo: 'Ahorro que crece cada mes', gen: R => {
-        const a = R.int(2, 10) * 5, d = R.int(1, 4) * 5, n = R.int(6, 12), an = a + (n - 1) * d, S = n * (a + an) / 2;
-        if (!Number.isInteger(S)) return null;
-        return [`Ana ahorra $${a} el primer mes y cada mes ahorra $${d} más que el mes anterior. ¿Cuánto habrá ahorrado en total al terminar el mes ${n}?`, [S, a * n, an, S + an].map(x => '$' + miles(x)),
-          `Es una progresión aritmética: el mes ${n} ahorra ${a} + ${n - 1}·${d} = $${an}. Total: ${n}·(${a} + ${an})/2 = $${miles(S)}.`, 'Lo que ahorra cada mes forma una progresión aritmética.'];
-      } }
-    ]
-  };
-
-  const m17 = {
-    id: 'm17', title: 'Conteo y probabilidad', tags: ['USFQ'], prereq: ['m10'], minutes: 55,
-    objetivo: ['Contar con el principio multiplicativo', 'Distinguir permutaciones (importa el orden) de combinaciones (no importa)', 'Calcular probabilidades simples, del complemento y de eventos seguidos'],
-    teoria: `<p><b>Principio multiplicativo:</b> si una decisión tiene m opciones y otra n, juntas tienen m·n.</p>
-<p><b>Factorial:</b> n! = n·(n − 1)·…·1. Por ejemplo 5! = 120. Es la cantidad de formas de ordenar n objetos.</p>
-<ul><li><b>Permutaciones</b> (importa el orden: cargos, podios, claves): P(n, r) = n!/(n − r)!</li>
-<li><b>Combinaciones</b> (no importa el orden: comisiones, grupos): C(n, r) = n!/[r!·(n − r)!]</li></ul>
-<p><b>Probabilidad</b> (casos igual de probables): P = casos favorables/casos posibles, siempre entre 0 y 1.</p>
-<ul><li><b>Complemento:</b> P(no A) = 1 − P(A). Útil con "al menos uno".</li>
-<li><b>Eventos seguidos o independientes:</b> P(A y B) = P(A)·P(B). Si es sin devolver, la segunda probabilidad cambia.</li>
-<li><b>Eventos que no pueden pasar juntos:</b> P(A o B) = P(A) + P(B).</li></ul>`,
-    ejemplo: `<p>Se lanzan 3 monedas. ¿Cuál es la probabilidad de obtener al menos una cara?</p><ol><li>Casos posibles: 2·2·2 = 8.</li><li>Lo contrario de "al menos una cara" es "ninguna cara" (sello, sello, sello): 1 caso.</li><li>P = 1 − 1/8 = <b>7/8</b></li></ol>`,
-    errores: ['Usar permutaciones cuando el orden no importa (y obtener el doble o más).', 'Olvidar que sin devolución cambian los casos posibles.', 'Sumar probabilidades de eventos que deben pasar juntos (se multiplican).'],
-    preguntas: [
-      [1, 'Se lanza un dado. ¿Cuál es la probabilidad de obtener un número mayor que 4?', ['1/3', '1/2', '2/3', '1/6'], 'Favorables: 5 y 6, son 2 de 6 casos. 2/6 = 1/3.', 'Cuenta los casos favorables.'],
-      [1, 'Tienes 3 camisas y 4 pantalones. ¿Cuántas combinaciones de ropa distintas puedes formar?', ['12', '7', '24', '34'], 'Principio multiplicativo: 3·4 = 12.', 'Por cada camisa hay 4 pantalones posibles.'],
-      [2, '¿De cuántas formas pueden sentarse 5 personas en una fila de 5 sillas?', ['120', '25', '60', '5'], '5! = 5·4·3·2·1 = 120.', 'La primera silla tiene 5 opciones, la segunda 4…'],
-      [2, 'De un grupo de 6 estudiantes se elige una comisión de 2. ¿Cuántas comisiones distintas hay?', ['15', '30', '12', '36'], 'No importa el orden: C(6, 2) = 6·5/2 = 15.', 'Si el orden no importa, divide entre 2!.'],
-      [3, 'Se lanzan dos monedas. ¿Cuál es la probabilidad de obtener al menos una cara?', ['3/4', '1/2', '1/4', '2/3'], 'Casos: CC, CS, SC, SS. Solo SS no tiene cara: 1 − 1/4 = 3/4.', 'Usa el complemento: lo contrario de "al menos una".'],
-      [3, 'Una urna tiene 3 bolas rojas y 2 azules. Se sacan 2 sin devolverlas. ¿Cuál es la probabilidad de que ambas sean rojas?', ['3/10', '9/25', '3/5', '1/2'], '(3/5)·(2/4) = 6/20 = 3/10.', 'Después de sacar una roja quedan 2 rojas de 4 bolas.'],
-      { d: 1, src: NEW, tipo: 'Probabilidad simple', gen: R => {
-        const r = R.int(2, 9), a = R.int(2, 9), v = R.int(2, 9), t = r + a + v;
-        return [`En una bolsa hay ${r} bolas rojas, ${a} azules y ${v} verdes. Si se saca una al azar, ¿cuál es la probabilidad de que sea roja?`, [fr(r, t), fr(r, a + v), fr(a, t), fr(1, t)],
-          `Favorables: ${r}. Posibles: ${r} + ${a} + ${v} = ${t}. P = ${r}/${t}${fr(r, t) !== r + '/' + t ? ' = ' + fr(r, t) : ''}.`, 'Casos favorables entre el total de bolas.'];
-      } },
-      { d: 1, src: NEW, tipo: 'Principio multiplicativo', gen: R => {
-        const e = R.int(2, 5), pl = R.int(2, 6), b = R.int(2, 4);
-        return [`Un menú tiene ${e} entradas, ${pl} platos fuertes y ${b} postres. ¿Cuántos almuerzos distintos (entrada, plato y postre) se pueden armar?`, [e * pl * b, e + pl + b, e * pl + b, e * pl * b * 2].map(String),
-          `Principio multiplicativo: ${e}·${pl}·${b} = ${e * pl * b}.`, 'Multiplica las opciones de cada parte.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Combinaciones', gen: R => {
-        const n = R.int(5, 10), r = R.int(2, 3), c = C(n, r), pr = fact(n) / fact(n - r);
-        return [`De ${n} estudiantes se elige un equipo de ${r} para un concurso (todos con el mismo papel). ¿Cuántos equipos distintos se pueden formar?`, [c, pr, n * r, c + n].map(String),
-          `No importa el orden: C(${n}, ${r}) = ${[...Array(r)].map((_, i) => n - i).join('·')}/${r}! = ${pr}/${fact(r)} = ${c}.`, 'Si todos tienen el mismo papel, el orden no importa: combinaciones.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Permutaciones', gen: R => {
-        const n = R.int(5, 12), pr = n * (n - 1) * (n - 2);
-        return [`En un club de ${n} personas se elige presidente, secretario y tesorero. ¿De cuántas formas se puede hacer?`, [pr, C(n, 3), n * n * n, 3 * n].map(String),
-          `El orden importa (cada cargo es distinto): ${n}·${n - 1}·${n - 2} = ${pr}.`, 'Para presidente hay n opciones, para secretario n − 1…'];
-      } },
-      { d: 3, src: CLA, tipo: 'Probabilidad sin devolución', gen: R => {
-        const r = R.int(2, 6), a = R.int(2, 6), t = r + a;
-        return [`Una caja tiene ${r} fichas rojas y ${a} azules. Se sacan 2 fichas sin devolverlas. ¿Cuál es la probabilidad de que las dos sean rojas?`, [fr(r * (r - 1), t * (t - 1)), fr(r * r, t * t), fr(r, t), fr(r - 1, t - 1)],
-          `(${r}/${t})·(${r - 1}/${t - 1}) = ${r * (r - 1)}/${t * (t - 1)} = ${fr(r * (r - 1), t * (t - 1))}.`, 'La segunda vez hay una roja menos y una ficha menos en total.'];
-      } },
-      { d: 3, src: PAA, tipo: 'Suma de dos dados', gen: R => {
-        const sm = R.int(3, 11), w = 6 - Math.abs(sm - 7);
-        return [`Se lanzan dos dados. ¿Cuál es la probabilidad de que la suma sea ${sm}?`, [fr(w, 36), fr(1, 11), fr(w, 12), fr(w + 1, 36)],
-          `Hay 6·6 = 36 resultados. Suman ${sm}: ${w} de ellos. P = ${w}/36${fr(w, 36) !== w + '/36' ? ' = ' + fr(w, 36) : ''}.`, 'Cuenta los pares (dado 1, dado 2) que dan esa suma.'];
-      } }
-    ]
-  };
-
-  const m18 = {
-    id: 'm18', title: 'Estadística y lectura de datos', tags: ['USFQ'], prereq: ['m10'], minutes: 40,
-    objetivo: ['Calcular media, mediana, moda y rango', 'Calcular promedios ponderados', 'Interpretar tablas de datos sin sacar conclusiones falsas'],
-    teoria: `<ul><li><b>Media (promedio):</b> suma de los datos/cantidad de datos.</li>
-<li><b>Mediana:</b> el dato del centro <i>después de ordenar</i>. Si hay una cantidad par de datos, es el promedio de los dos centrales.</li>
-<li><b>Moda:</b> el dato que más se repite (puede haber más de una o ninguna).</li>
-<li><b>Rango:</b> dato mayor − dato menor. Mide qué tan dispersos están.</li>
-<li><b>Promedio ponderado:</b> cada dato pesa distinto: Σ(dato·peso)/Σ pesos. Así se calcula una nota final con porcentajes.</li></ul>
-<p>Un dato muy extremo mueve mucho la media pero casi nada la mediana. Y que dos cosas aumenten juntas no prueba que una cause la otra.</p>`,
-    ejemplo: `<p>Tus notas son 6, 8 y 7. ¿Cuánto necesitas en la cuarta para tener promedio 7,5?</p><ol><li>Para promedio 7,5 en 4 notas, la suma debe ser 4·7,5 = 30.</li><li>Ya tienes 6 + 8 + 7 = 21.</li><li>Necesitas 30 − 21 = <b>9</b>.</li></ol>`,
-    errores: ['Calcular la mediana sin ordenar los datos.', 'Promediar porcentajes o promedios de grupos de distinto tamaño como si pesaran igual.', 'Confundir moda (el más repetido) con mediana (el del centro).'],
-    preguntas: [
-      [1, 'Calcula la media de: 4, 8, 6, 10, 7', ['7', '6', '8', '35'], '(4 + 8 + 6 + 10 + 7)/5 = 35/5 = 7.', 'Suma todo y divide entre la cantidad de datos.'],
-      [1, '¿Cuál es la moda de: 3, 5, 5, 2, 7, 5, 3?', ['5', '3', '4', '7'], 'El 5 aparece tres veces, más que cualquier otro.', 'Busca el que más se repite.'],
-      [2, 'Halla la mediana de: 9, 2, 7, 4, 12, 6', ['6,5', '7', '5,5', '6,7'], 'Ordenados: 2, 4, 6, 7, 9, 12. Los centrales son 6 y 7: (6 + 7)/2 = 6,5.', 'Primero ordena los datos.'],
-      [2, 'En un curso, 5 estudiantes sacaron 8, 3 sacaron 6 y 2 sacaron 10. ¿Cuál es el promedio del curso?', ['7,8', '8', '24', '7,5'], '(5·8 + 3·6 + 2·10)/10 = 78/10 = 7,8.', 'Multiplica cada nota por cuántos la sacaron.'],
-      [3, 'El promedio de 4 exámenes es 7. ¿Cuánto hay que sacar en el quinto para que el promedio suba a 7,5?', ['9,5', '8', '7,5', '10'], 'La suma debe ser 5·7,5 = 37,5. Ya hay 4·7 = 28. Falta 37,5 − 28 = 9,5.', 'Trabaja con las sumas, no con los promedios.'],
-      { d: 1, src: NEW, tipo: 'Media', gen: R => {
-        const m = R.int(4, 15), xs = [0, 1, 2, 3].map(() => R.int(1, 20)), e = 5 * m - xs.reduce((a, b) => a + b, 0);
-        if (e < 1 || e > 25) return null;
-        const all = xs.concat(e);
-        return [`Calcula la media de: ${all.join(', ')}`, [m, m + 1, 5 * m, m - 1].map(String),
-          `Suma: ${5 * m}. Hay 5 datos: ${5 * m}/5 = ${m}.`, 'Suma todo y divide entre 5.'];
-      } },
-      { d: 1, src: NEW, tipo: 'Rango', gen: R => {
-        const xs = [0, 1, 2, 3, 4, 5].map(() => R.int(2, 40)), mx = Math.max(...xs), mn = Math.min(...xs);
-        return [`Halla el rango de: ${xs.join(', ')}`, [mx - mn, mx, mx + mn, xs.length].map(String),
-          `Mayor ${mx}, menor ${mn}: ${mx} − ${mn} = ${mx - mn}.`, 'Rango = mayor − menor.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Mediana con cantidad par de datos', gen: R => {
-        const xs = [0, 1, 2, 3, 4, 5].map(() => R.int(1, 30)), o = xs.slice().sort((a, b) => a - b), med = (o[2] + o[3]) / 2;
-        if (new Set(xs).size < 6) return null;
-        return [`Halla la mediana de: ${xs.join(', ')}`, [med, xs[2], (xs[2] + xs[3]) / 2, o[3]].map(x => num(x)),
-          `Ordenados: ${o.join(', ')}. Los centrales son ${o[2]} y ${o[3]}: (${o[2]} + ${o[3]})/2 = ${num(med)}.`, 'Ordena primero. Con 6 datos, promedia el 3.º y el 4.º.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Promedio ponderado', gen: R => {
-        const a = R.int(5, 10), b = R.int(4, 10), c = R.int(5, 10), f = (a * 30 + b * 50 + c * 20) / 100;
-        return [`La nota final se calcula así: tareas 30%, examen 50% y proyecto 20%. Si sacaste ${a} en tareas, ${b} en el examen y ${c} en el proyecto, ¿cuál es tu nota final?`, [f, (a + b + c) / 3, (a * 30 + b * 20 + c * 50) / 100, (a + b + c) / 3 + 0.5].map(x => num(x, 1)),
-          `0,3·${a} + 0,5·${b} + 0,2·${c} = ${num(a * 0.3, 1)} + ${num(b * 0.5, 1)} + ${num(c * 0.2, 1)} = ${num(f, 1)}.`, 'Multiplica cada nota por su porcentaje y suma.'];
-      } },
-      { d: 3, src: PAA, tipo: 'Nota que falta para un promedio', gen: R => {
-        const n = R.int(3, 5), m = R.int(5, 8), t = m + R.pick([0.5, 1]), need = t * (n + 1) - n * m;
-        if (need > 10 || need <= 0) return null;
-        return [`Tu promedio en ${n} pruebas es ${m}. ¿Cuánto necesitas en la siguiente para que tu promedio suba a ${num(t)}?`, [need, t, 2 * t - m, need - 1].map(x => num(x)),
-          `Con ${n + 1} pruebas la suma debe ser ${n + 1}·${num(t)} = ${num(t * (n + 1))}. Ya tienes ${n}·${m} = ${n * m}. Necesitas ${num(t * (n + 1))} − ${n * m} = ${num(need)}.`, 'Trabaja con las sumas de notas, no con los promedios.'];
-      } }
-    ]
-  };
-
-  const pi = k => (k === 1 ? 'π' : miles(k) + 'π');
-  const m19 = {
-    id: 'm19', title: 'Áreas y volúmenes de cuerpos geométricos', tags: ['USFQ'], prereq: ['m7'], minutes: 45,
-    objetivo: ['Calcular volúmenes de prismas, cilindros, pirámides, conos y esferas', 'Calcular áreas de superficies', 'Entender cómo cambian áreas y volúmenes al cambiar la escala'],
-    teoria: `<ul><li><b>Prisma y cilindro:</b> V = área de la base·altura. Cilindro: V = πr²h; área lateral 2πrh.</li>
-<li><b>Pirámide y cono:</b> V = (1/3)·área de la base·altura. Cono: V = (1/3)πr²h.</li>
-<li><b>Esfera:</b> V = (4/3)πr³ y área = 4πr².</li>
-<li><b>Cubo de arista a:</b> V = a³ y área total = 6a².</li>
-<li><b>Escala:</b> si todas las longitudes se multiplican por k, las áreas se multiplican por k² y los volúmenes por k³.</li></ul>
-<p>Unidades: el volumen va en cm³ o m³. 1 litro = 1000 cm³ y 1 m³ = 1000 litros.</p>`,
-    ejemplo: `<p>Un vaso cilíndrico tiene radio 4 cm y altura 10 cm. ¿Cuántos ml caben? (π ≈ 3,14)</p><ol><li>V = π·4²·10 = 160π cm³</li><li>160·3,14 = 502,4 cm³</li><li>1 cm³ = 1 ml, así que caben <b>502,4 ml</b>.</li></ol>`,
-    errores: ['Olvidar el 1/3 en pirámides y conos.', 'Usar el diámetro en lugar del radio.', 'Pensar que si las medidas se duplican, el volumen también se duplica (se multiplica por 8).'],
-    preguntas: [
-      [1, '¿Cuál es el volumen de un cubo de arista 4 cm?', ['64 cm³', '16 cm³', '48 cm³', '12 cm³'], 'V = 4³ = 64 cm³.', 'V = arista al cubo.'],
-      [2, 'Un cilindro tiene radio 3 cm y altura 10 cm. ¿Cuál es su volumen?', ['90π cm³', '30π cm³', '60π cm³', '900π cm³'], 'V = π·3²·10 = 90π cm³.', 'V = πr²h.'],
-      [2, 'Un cono tiene radio 6 cm y altura 5 cm. ¿Cuál es su volumen?', ['60π cm³', '180π cm³', '30π cm³', '90π cm³'], 'V = (1/3)·π·6²·5 = (1/3)·180π = 60π cm³.', 'No olvides el 1/3.'],
-      [3, 'Si se duplica el radio de una esfera, su volumen:', ['se multiplica por 8', 'se duplica', 'se multiplica por 4', 'se multiplica por 6'], 'El volumen depende de r³: 2³ = 8.', 'Los volúmenes cambian con el cubo de la escala.'],
-      [3, 'Un tanque cilíndrico de radio 1 m y altura 2 m está lleno de agua. ¿Cuántos litros tiene, aproximadamente? (π ≈ 3,14)', ['6280 L', '628 L', '62 800 L', '2000 L'], 'V = π·1²·2 = 2π ≈ 6,28 m³ = 6280 L.', '1 m³ = 1000 litros.'],
-      { d: 1, src: NEW, tipo: 'Volumen de una caja', gen: R => {
-        const l = R.int(2, 12), a = R.int(2, 10), h = R.int(2, 9);
-        return [`Una caja mide ${l} cm de largo, ${a} cm de ancho y ${h} cm de alto. ¿Cuál es su volumen?`, [l * a * h, 2 * (l * a + l * h + a * h), l + a + h, l * a].map(x => x + ' cm³'),
-          `V = ${l}·${a}·${h} = ${l * a * h} cm³.`, 'Largo por ancho por alto.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Volumen de un cilindro', gen: R => {
-        const r = R.int(2, 8), h = R.int(3, 15);
-        return [`Un cilindro tiene radio ${r} cm y altura ${h} cm. ¿Cuál es su volumen?`, [pi(r * r * h), pi(2 * r * h), pi(r * h), pi(4 * r * r * h)].map(x => x + ' cm³'),
-          `V = πr²h = π·${r}²·${h} = ${pi(r * r * h)} cm³.`, 'V = πr²h. Usa el radio, no el diámetro.'];
-      } },
-      { d: 2, src: CLA, tipo: 'Volumen de una pirámide', gen: R => {
-        const sd = R.int(2, 10), h = R.int(2, 12);
-        if ((sd * sd * h) % 3) return null;
-        return [`Una pirámide de base cuadrada tiene lado de la base ${sd} cm y altura ${h} cm. ¿Cuál es su volumen?`, [sd * sd * h / 3, sd * sd * h, sd * sd * h / 2, sd * h].map(x => x + ' cm³'),
-          `V = (1/3)·${sd}²·${h} = ${sd * sd * h}/3 = ${sd * sd * h / 3} cm³.`, 'Pirámide: un tercio de base por altura.'];
-      } },
-      { d: 3, src: PAA, tipo: 'Escala y volumen', gen: R => {
-        const V0 = R.int(2, 30) * 5, k = R.int(2, 4);
-        return [`Una caja tiene un volumen de ${V0} cm³. Si su largo, su ancho y su alto se multiplican por ${k}, ¿cuál es el nuevo volumen?`, [V0 * k * k * k, V0 * k, V0 * k * k, V0 * 3 * k].map(x => miles(x) + ' cm³'),
-          `Cada medida por ${k}: el volumen se multiplica por ${k}³ = ${k * k * k}. ${V0}·${k * k * k} = ${miles(V0 * k * k * k)} cm³.`, 'Las tres medidas cambian: el volumen cambia con el cubo.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Volumen de una esfera', gen: R => {
-        const r = R.int(1, 4) * 3;
-        return [`¿Cuál es el volumen de una esfera de radio ${r} cm?`, [pi(4 * r * r * r / 3), pi(4 * r * r), pi(4 * r * r * r), pi(r * r * r)].map(x => x + ' cm³'),
-          `V = (4/3)πr³ = (4/3)·π·${r * r * r} = ${pi(4 * r * r * r / 3)} cm³.`, 'V = (4/3)πr³.'];
-      } }
-    ]
-  };
-
-  // ===================== Más ejercicios con datos que cambian en los temas que ya existían =====================
-  // Objetivo: que cada tema tenga ejercicios que cambian en los tres niveles de dificultad,
-  // para que el diagnóstico, la práctica y las pruebas para saltar temas traigan ejercicios nuevos cada vez.
-  const add = {
-    m1: [
-      { d: 2, src: NEW, tipo: 'Valor absoluto combinado', gen: R => {
-        const a = R.int(-12, 12), b = R.int(-12, 12), c = R.int(-12, 12), d = R.int(-12, 12), ans = Math.abs(a - b) - Math.abs(c - d);
-        return [`Calcula: |${z(a)} − ${p(b)}| − |${z(c)} − ${p(d)}|`, [ans, (a - b) - (c - d), Math.abs(a - b) + Math.abs(c - d), Math.abs(a + b) - Math.abs(c + d)].map(z),
-          `|${z(a - b)}| = ${Math.abs(a - b)} y |${z(c - d)}| = ${Math.abs(c - d)}. ${Math.abs(a - b)} − ${Math.abs(c - d)} = ${z(ans)}.`, 'Resuelve lo de adentro de cada valor absoluto primero.'];
-      } }
-    ],
-    m2: [
-      { d: 3, src: CLA, tipo: 'Potencias de distinta base', gen: R => {
-        const a = R.int(1, 6), b = R.int(1, 4), c = R.int(1, 4), e = a + 2 * b - 3 * c;
-        return [`Simplifica y escribe como potencia de 2: (2${sup(a)}·4${sup(b)})/8${sup(c)}`, ['2' + sup(e), '2' + sup(a + b - c), '2' + sup(a + 2 * b + 3 * c), '2' + sup(e + 1)],
-          `4${sup(b)} = (2²)${sup(b)} = 2${sup(2 * b)} y 8${sup(c)} = (2³)${sup(c)} = 2${sup(3 * c)}. Exponente: ${a} + ${2 * b} − ${3 * c} = ${z(e)}. Resultado 2${sup(e)}.`, 'Escribe 4 y 8 como potencias de 2 antes de operar.'];
-      } }
-    ],
-    m3: [
-      { d: 1, src: NEW, tipo: 'Cuadrado de un binomio', gen: R => {
-        const a = nz(R, -9, 9);
-        return [`Desarrolla: (${poly([[1, 'x'], [a, '']])})²`, [poly([[1, 'x²'], [2 * a, 'x'], [a * a, '']]), poly([[1, 'x²'], [a * a, '']]), poly([[1, 'x²'], [a, 'x'], [a * a, '']]), poly([[1, 'x²'], [2 * a, 'x'], [2 * a, '']])],
-          `(a + b)² = a² + 2ab + b²: x² + 2·${p(a)}·x + ${p(a)}² = ${poly([[1, 'x²'], [2 * a, 'x'], [a * a, '']])}.`, 'No olvides el término del medio: 2ab.'];
-      } },
-      { d: 3, src: CLA, tipo: 'Factorizar ax² + bx + c', gen: R => {
-        const P = R.int(2, 3), q = nz(R, -7, 7), sd = nz(R, -7, 7);
-        if (gcd(P, q) !== 1 || q === sd) return null;
-        const f = (A, B, C2) => `(${poly([[A, 'x'], [B, '']])})(${poly([[1, 'x'], [C2, '']])})`;
-        return [`Factoriza: ${poly([[P, 'x²'], [P * sd + q, 'x'], [q * sd, '']])}`, [f(P, q, sd), f(P, sd, q), f(P, -q, -sd), f(P, q, -sd)],
-          `Comprueba multiplicando: ${f(P, q, sd)} = ${P}x² + ${P}·${p(sd)}x + ${p(q)}x + ${p(q)}·${p(sd)} = ${poly([[P, 'x²'], [P * sd + q, 'x'], [q * sd, '']])}.`, 'Multiplica cada opción y compara con el trinomio.'];
-      } }
-    ],
-    m4: [
-      { d: 1, src: NEW, tipo: 'Ecuación de primer grado', gen: R => {
-        const a = R.int(2, 9), x0 = nz(R, -9, 9), b = nz(R, -15, 15), c = a * x0 + b;
-        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} = ${z(c)}`, ['x = ' + z(x0), 'x = ' + fr(c + b, a), 'x = ' + z(c - b), 'x = ' + fr(a, c - b)],
-          `${a}x = ${z(c)} ${b > 0 ? '−' : '+'} ${Math.abs(b)} = ${z(c - b)}, así que x = ${z(c - b)}/${a} = ${z(x0)}.`, 'Pasa el número que suma o resta y luego divide.'];
-      } }
-    ],
-    m5: [
-      { d: 1, src: NEW, tipo: 'Ecuación cuadrática incompleta', gen: R => {
-        const k = R.int(2, 12), c = k * k, form = R.int(0, 1);
-        if (form) return [`Resuelve: x² − ${c} = 0`, [`x = −${k} o x = ${k}`, `x = ${k}`, `x = −${c} o x = ${c}`, 'No tiene solución real'],
-          `x² = ${c}, así que x = ±√${c} = ±${k}.`, 'Despeja x² y saca raíz: no olvides la solución negativa.'];
-        return [`Resuelve: x² − ${k}x = 0`, [`x = 0 o x = ${k}`, `x = ${k}`, `x = −${k} o x = ${k}`, `x = 0 o x = −${k}`],
-          `Factor común: x(x − ${k}) = 0, así que x = 0 o x = ${k}.`, 'Saca x como factor común. No dividas entre x: perderías la solución x = 0.'];
-      } }
-    ],
-    m6: [
-      { d: 1, src: NEW, tipo: 'Inecuación de primer grado', gen: R => {
-        const a = R.int(2, 9), s0 = R.int(-8, 8), b = nz(R, -12, 12), c = a * s0 + b;
-        return [`Resuelve: ${poly([[a, 'x'], [b, '']])} ≤ ${z(c)}`, [`x ≤ ${z(s0)}`, `x ≥ ${z(s0)}`, `x ≤ ${fr(c + b, a)}`, `x < ${z(s0)}`],
-          `${a}x ≤ ${z(c - b)} → x ≤ ${z(s0)}. Como dividiste entre ${a} (positivo), el signo no cambia.`, 'Se despeja igual que una ecuación; el signo solo se invierte al multiplicar o dividir entre un negativo.'];
-      } }
-    ],
-    m7: [
-      { d: 2, src: CLA, tipo: 'Ángulo interior de un polígono regular', gen: R => {
-        const n = R.pick([5, 6, 8, 9, 10, 12]), ang = 180 * (n - 2) / n;
-        return [`¿Cuánto mide cada ángulo interior de un polígono regular de ${n} lados?`, [ang, 360 / n, 180 * (n - 2), 180 - 90 / n].map(x => num(x) + '°'),
-          `Suma de ángulos interiores: (${n} − 2)·180° = ${180 * (n - 2)}°. Cada uno: ${180 * (n - 2)}° ÷ ${n} = ${num(ang)}°.`, 'Primero la suma total (n − 2)·180°, luego divide entre n.'];
-      } }
-    ],
-    m11: [
-      { d: 1, src: NEW, tipo: 'Lado de un triángulo semejante', gen: R => {
-        const a = R.int(2, 9), b = R.int(2, 12), k = R.int(2, 4);
-        if (a === b) return null;
-        return [`Los triángulos ABC y DEF son semejantes (A↔D, B↔E, C↔F). Si AB = ${a}, BC = ${b} y DE = ${k * a}, ¿cuánto mide EF?`, [k * b, b + (k - 1) * a, k * a * b, b].map(String),
-          `La razón de semejanza es ${k * a}/${a} = ${k}. EF = ${k}·${b} = ${k * b}.`, 'Halla cuántas veces más grande es DEF que ABC.'];
-      } }
-    ],
-    m12: [
-      { d: 1, src: NEW, tipo: 'Seno y coseno con una terna pitagórica', gen: R => {
-        const [a, b, c] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]);
-        return [`Si θ es agudo y sen θ = ${a}/${c}, ¿cuánto vale cos θ?`, [fr(b, c), fr(a, b), fr(c, b), fr(b, a)],
-          `sen²θ + cos²θ = 1: cos²θ = 1 − ${a * a}/${c * c} = ${b * b}/${c * c}, así que cos θ = ${b}/${c} (positivo porque θ es agudo).`, `Dibuja un triángulo con cateto opuesto ${a} e hipotenusa ${c}.`];
-      } }
-    ],
-    m10: [
-      { d: 1, src: NEW, tipo: 'Qué porcentaje es', gen: R => {
-        const N = R.pick([20, 25, 50]), x = R.int(2, N - 1), pc = x * 100 / N;
-        return [`En un curso de ${N} estudiantes, ${x} aprobaron. ¿Qué porcentaje aprobó?`, [pc, x, 100 - pc, pc / 10].map(v => num(v) + '%'),
-          `${x}/${N} = ${num(x / N)} = ${num(pc)}%.`, 'Divide la parte entre el total y multiplica por 100.'];
-      } }
-    ],
-    m9: [
-      { d: 2, src: CLA, tipo: 'Punto medio', gen: R => {
-        const x1 = R.int(-9, 9), y1 = R.int(-9, 9), x2 = x1 + 2 * nz(R, -5, 5), y2 = y1 + 2 * nz(R, -5, 5), mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-        return [`¿Cuál es el punto medio del segmento que une (${z(x1)}, ${z(y1)}) y (${z(x2)}, ${z(y2)})?`, [`(${z(mx)}, ${z(my)})`, `(${z((x2 - x1) / 2)}, ${z((y2 - y1) / 2)})`, `(${z(x1 + x2)}, ${z(y1 + y2)})`, `(${z(my)}, ${z(mx)})`],
-          `Promedias coordenadas: ((${z(x1)} + ${p(x2)})/2, (${z(y1)} + ${p(y2)})/2) = (${z(mx)}, ${z(my)}).`, 'El punto medio es el promedio de las x y el promedio de las y.'];
-      } }
-    ]
-  };
-  Object.keys(add).forEach(id => T(id).preguntas.push(...add[id]));
-
-  // ===================== Armar el curso por etapas =====================
-  const byId = {};
-  [mb0, mb3, mb4, m14, m15, m16, m17, m18, m19].forEach(t => { byId[t.id] = t; });
-  s.topics.forEach(t => { byId[t.id] = t; });
-  // Prerrequisitos de las bases (de lo más básico a lo menos básico).
-  byId.mb1.prereq = ['mb0']; byId.mb2.prereq = ['mb1'];
-  // Qué base conviene repasar antes de cada tema.
-  const bases = { m1: ['mb0', 'mb1'], m2: ['mb1'], m10: ['mb3'], m3: ['mb2'], m4: ['mb2'], m5: ['mb2'], m14: ['mb2'], m6: ['mb2'], m7: ['mb4'], m11: ['mb3'], m19: ['mb4'], m18: ['mb3'], m13: ['mb2'], m15: ['mb1'], m9: ['mb2'], m8: ['mb2'], m12: ['mb2'], m16: ['mb2'], m17: ['mb3'] };
-  Object.keys(bases).forEach(id => { byId[id].bases = bases[id]; });
-  // Etapas: el orden del curso y del diagnóstico. La etapa 1 es nivelación (temas de base).
-  s.etapas = [
-    { id: 'e1', base: true, name: 'Etapa 1 · Aritmética (nivelación)', desc: 'Lo de escuela y colegio que todo lo demás necesita. Solo te la asignamos si el diagnóstico muestra que te hace falta.', topics: ['mb0', 'mb1', 'mb3', 'mb4', 'mb2'] },
-    { id: 'e2', name: 'Etapa 2 · Números y álgebra básica', desc: 'Números reales, potencias, porcentajes, factorización y ecuaciones lineales.', topics: ['m1', 'm2', 'm10', 'm3', 'm4'] },
-    { id: 'e3', name: 'Etapa 3 · Ecuaciones, polinomios y geometría', desc: 'Cuadráticas, polinomios, inecuaciones, geometría plana y del espacio, y estadística.', topics: ['m5', 'm14', 'm6', 'm7', 'm11', 'm19', 'm18'] },
-    { id: 'e4', name: 'Etapa 4 · Funciones, trigonometría y más', desc: 'Funciones, logaritmos, geometría analítica, trigonometría, sucesiones y probabilidad.', topics: ['m13', 'm15', 'm9', 'm8', 'm12', 'm16', 'm17'] }
+  // ---------- 2.1 Lenguaje algebraico y operaciones definidas ----------
+  const OPS = [
+    { s: '\\star', f: (a, b) => 2 * a - b, t: '2a - b', py: '2*a-b' },
+    { s: '\\star', f: (a, b) => a * b - a, t: 'ab - a', py: 'a*b-a' },
+    { s: '\\diamond', f: (a, b) => a * a - 3 * b, t: 'a^2 - 3b', py: 'a**2-3*b' },
+    { s: '\\diamond', f: (a, b) => a + b * b, t: 'a + b^2', py: 'a+b**2' },
+    { s: '\\otimes', f: (a, b) => 3 * a + 2 * b - 1, t: '3a + 2b - 1', py: '3*a+2*b-1' },
+    { s: '\\otimes', f: (a, b) => (a - b) * (a + b), t: '(a - b)(a + b)', py: '(a-b)*(a+b)' }
   ];
-  s.diagStart = 1; // el diagnóstico empieza en la etapa 2 (dificultad media), como los exámenes de ubicación
-  s.topics = [].concat(...s.etapas.map(e => e.topics)).map(id => byId[id]);
-  s.desc = 'Habilitante en la EPN (vale 40%) y base de la Aptitud Matemática de la PAA en la USFQ. Curso completo en 4 etapas, desde aritmética hasta logaritmos y probabilidad.';
+  C.mt21 = {
+    objetivo: ['Traducir enunciados a expresiones y ecuaciones', 'Reducir términos semejantes y quitar paréntesis', 'Evaluar operaciones definidas como $a \\star b = 2a - b$'],
+    teoria: BOARD({
+      idea: '<p>El álgebra es aritmética con letras. Una «operación definida» es una regla nueva que el enunciado inventa: solo hay que reemplazar con cuidado.</p>',
+      regla: 'Términos semejantes: misma letra con el mismo exponente; se suman sus coeficientes: $5x^2 - 2x^2 = 3x^2$. Operación definida: si $a \\star b = 2a - b$, entonces $4 \\star (-1) = 2(4) - (-1) = 9$.',
+      si: '<p>Para plantear problemas («el doble de», «excede en», «la suma de dos consecutivos») y en las preguntas de razonamiento de la PAA.</p>',
+      no: '<p>No sumes términos que no son semejantes: $3x + 2y$ no se junta. En una operación definida no cambies el orden: $a \\star b$ no tiene por qué ser igual a $b \\star a$.</p>',
+      porque: '<p>Reducir términos semejantes es la propiedad distributiva al revés: $5x^2 - 2x^2 = (5 - 2)x^2$. Una operación definida es una función de dos entradas: cada lugar tiene su papel.</p>'
+    }),
+    ej: [[0, 3], [4, 7], [5, 2]],
+    errores: ['Cambiar el orden en una operación definida.', '$-2(x - 4) = -2x - 8$ ✗ (es $-2x + 8$).', 'Juntar $3x + 2x^2$ como $5x^3$.', '«$a$ excede a $b$ en 5» es $a = b + 5$, no $b = a + 5$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Operación definida', micro: 'signos', gen: R => {
+        const op = R.pick(OPS), a = R.int(-6, 7), b = R.int(-6, 7), ans = op.f(a, b);
+        if (op.f(a, b) === op.f(b, a)) return null;
+        return X(NX(ans, [{ v: op.f(b, a), mis: 'op-definida' }, { v: ans + 2 * (b < 0 ? b : -b), mis: 'signo' }, { v: -ans, mis: 'signo' }]), {
+          q: `Se define $a ${op.s} b = ${op.t}$. Calcula $${P_(a)} ${op.s} ${P_(b)}$.`,
+          sol: { piden: 'El resultado de la operación.', estrategia: `Reemplaza $a = ${a}$ y $b = ${b}$ en la regla, con paréntesis.`, pasos: [[tx`${P_(a)} ${op.s} ${P_(b)} = ${op.t.replace(/a/g, '(' + a + ')').replace(/b/g, '(' + b + ')').replace(/(\d)\(/g, '$1(')}`, 'reemplazo'], [tx`= ${ans}`, '']], res: String(ans) },
+          key: `o1${op.t},${a},${b}`, sy: { e: `(lambda a,b: ${op.py})(${a},${b})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Operación definida dos veces', micro: 'signos', gen: R => {
+        const op = R.pick(OPS.filter(o => /star|otimes/.test(o.s))), a = R.int(-4, 5), b = R.int(-3, 4), c = R.int(-3, 4), m = op.f(a, b), ans = op.f(m, c);
+        if (Math.abs(ans) > 200 || ans === op.f(a, op.f(b, c))) return null;
+        return X(NX(ans, [{ v: op.f(a, op.f(b, c)), mis: 'jerarquia' }, { v: op.f(c, m), mis: 'op-definida' }, { v: m, mis: 'lectura' }]), {
+          q: `Se define $a ${op.s} b = ${op.t}$. Calcula $(${a} ${op.s} ${P_(b)}) ${op.s} ${P_(c)}$.`,
+          sol: { piden: 'El resultado final.', estrategia: 'Primero el paréntesis; su resultado ocupa el lugar de $a$ en la segunda operación.', pasos: [[tx`${a} ${op.s} ${P_(b)} = ${m}`, 'paréntesis'], [tx`${P_(m)} ${op.s} ${P_(c)} = ${ans}`, '']], res: String(ans) },
+          key: `o2${op.t},${a},${b},${c}`, sy: { e: `(lambda f: f(f(${a},${b}),${c}))(lambda a,b: ${op.py})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Traducir a una ecuación', gen: CV([
+        R => { const k = R.int(2, 4), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple'][k - 2]; return { q: `La edad de Ana ($a$) es el ${w} de la edad de Luis ($l$) disminuida en ${m} años. ¿Qué ecuación lo representa?`, ok: `$a = ${k}l - ${m}$`, wr: [{ t: `$a = ${k}(l - ${m})$`, mis: 'lectura' }, { t: `$l = ${k}a - ${m}$`, mis: 'orden' }, `$a - ${m} = ${k}l$`, `$${k}a = l - ${m}$`], s: { txt: `«El ${w} de la edad de Luis» es $${k}l$; «disminuida en ${m}» le resta ${m}.`, res: tx`a = ${k}l - ${m}` }, k: `q1${k},${m}` }; },
+        R => { const s = R.int(21, 99); return { q: `La suma de tres números enteros consecutivos es ${s}. Si $n$ es el menor, ¿qué ecuación lo representa?`, ok: `$n + (n + 1) + (n + 2) = ${s}$`, wr: [`$n + n + n = ${s}$`, `$n(n + 1)(n + 2) = ${s}$`, { t: `$n + 2n + 3n = ${s}$`, mis: 'lectura' }, `$(n - 1) + n + (n + 2) = ${s}$`], s: { txt: 'Consecutivos: $n$, $n + 1$, $n + 2$.', res: tx`3n + 3 = ${s}` }, k: `q2${s}` }; },
+        R => { const m = R.int(3, 15); return { q: `Pedro tiene $p$ dólares y María tiene $m$ dólares. Pedro tiene ${m} dólares más que María. ¿Qué ecuación es correcta?`, ok: `$p = m + ${m}$`, wr: [{ t: `$m = p + ${m}$`, mis: 'orden' }, `$p + m = ${m}$`, `$p = ${m}m$`, `$m - p = ${m}$`], s: { txt: 'Pedro tiene más: a lo de María hay que sumarle ' + m + '.', res: tx`p = m + ${m}` }, k: `q3${m}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Valor numérico con dos variables', micro: 'signos', gen: R => {
+        const a = R.int(-4, 4), b = R.int(-3, 5), x = nz(R, -3, 3), y = nz(R, -3, 3);
+        if (!a || !b) return null;
+        const ans = F(a * x * x - b * x * y, x - y || 1);
+        if (x === y) return null;
+        return X(NX(ans, [{ v: F(-a * x * x - b * x * y, x - y), mis: 'signo-sust' }, { v: F(a * x * x - b * x * y, y - x), mis: 'orden' }, { v: F(a * x * x + b * x * y, x - y), mis: 'signo' }], { forma: 'simplificada' }), {
+          q: `Calcula el valor de $\\dfrac{${a === 1 ? '' : a === -1 ? '-' : a}x^2 ${b > 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}xy}{x - y}$ para $x = ${x}$ e $y = ${y}$.`,
+          sol: { piden: 'El valor numérico.', estrategia: 'Reemplaza con paréntesis; numerador y denominador por separado.', pasos: [[tx`\text{numerador} = ${a}(${x})^2 - ${b}(${x})(${y}) = ${a * x * x - b * x * y}`, ''], [tx`\text{denominador} = ${x} - (${y}) = ${x - y}`, ''], [tx`\dfrac{${a * x * x - b * x * y}}{${x - y}} = ${fr(ans)}`, '']], res: fr(ans) },
+          key: `o4${a},${b},${x},${y}`, sy: { e: `Rational(${a}*(${x})**2-${b}*(${x})*(${y}),${x}-(${y}))` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Ecuación con operación definida', micro: 'lineal', gen: R => {
+        const op = R.pick(OPS.filter(o => !/\^2|\(a - b\)/.test(o.t))), b = R.int(-5, 6), x = R.int(-6, 8), ans = op.f(x, b);
+        const coef = op.f(1, b) - op.f(0, b);
+        if (!coef) return null;
+        return X(NX(x, [{ v: F(ans + op.f(0, b), coef), mis: 'signo' }, { v: F(ans, coef), mis: 'calculo' }, { v: op.f(ans, b), mis: 'lectura' }], { lhs: 'x' }), {
+          q: `Se define $a ${op.s} b = ${op.t}$. Si $x ${op.s} ${P_(b)} = ${ans}$, ¿cuánto vale $x$?`,
+          sol: { piden: 'El valor de $x$.', estrategia: 'Aplica la definición con $a = x$ y resuelve la ecuación lineal.', pasos: [[tx`${op.t.replace(/a/g, 'x').replace(/b/g, '(' + b + ')')} = ${ans}`, 'definición'], [tx`${coef === 1 ? '' : coef === -1 ? '-' : coef}x ${pm(op.f(0, b))} = ${ans}`, 'reducir'], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${P_(x)} ${op.s} ${P_(b)} = ${ans}$ ✓` },
+          key: `o5${op.t},${b},${x}`, sy: { e: `solve(Eq((lambda a,b: ${op.py})(x,${b}),${ans}),x)[0]` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Reducir términos semejantes', micro: 'signos', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 5), c = R.int(1, 9), d = R.int(1, 6), A = a - b, B = b * c + d;
+        const ok = $(poly([A, B])), wr = [{ t: $(poly([A, -b * c + d])), mis: 'menos-parentesis' }, { t: $(poly([a + b, -b * c + d])), mis: 'menos-parentesis' }, $(poly([A, c + d])), $(poly([A - 1, B]))].filter(w => (w.t || w) !== ok);
+        return X(CON(R, ok, wr), { q: `Simplifica: $${a}x - ${b}(x - ${c}) + ${d}$.`, kind: 'problema', sol: { piden: 'La expresión reducida.', estrategia: `El $-${b}$ multiplica a los dos términos del paréntesis.`, pasos: [[tx`${a}x - ${b}x + ${b * c} + ${d}`, 'distributiva'], [tx`= ${poly([A, B])}`, 'semejantes']], res: poly([A, B]) }, key: `o6${a},${b},${c},${d}`, sy: { e: `${a}*x-${b}*(x-${c})+${d}`, a: PYp([A, B]) } });
+      } }
+    ]
+  };
+
+  // ---------- 2.2 Polinomios ----------
+  C.mt22 = {
+    objetivo: ['Sumar, restar y multiplicar polinomios', 'Usar los productos notables', 'Dividir polinomios (división larga y Ruffini) y usar el teorema del residuo'],
+    teoria: BOARD({
+      idea: '<p>Un polinomio es una suma de términos $a x^n$ con exponentes naturales. Los productos notables son multiplicaciones que aparecen tanto que conviene saberlas de memoria.</p>',
+      regla: '$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$, $(a + b)(a - b) = a^2 - b^2$, $(a \\pm b)^3 = a^3 \\pm 3a^2b + 3ab^2 \\pm b^3$. Teorema del residuo: al dividir $P(x)$ para $(x - a)$, el residuo es $P(a)$. Ruffini: se escriben los coeficientes (con 0 si falta un grado) y se usa $a$.',
+      si: '<p>Para simplificar, factorizar, resolver ecuaciones de grado mayor y comprobar si $(x - a)$ es factor (si $P(a) = 0$).</p>',
+      no: '<p>$(a + b)^2 \\ne a^2 + b^2$: falta $2ab$. En Ruffini, para $(x + 2)$ se usa $-2$, y no olvides los ceros de los grados que faltan.</p>',
+      porque: '<p>$P(x) = (x - a)\\,Q(x) + r$; al reemplazar $x = a$ el primer término se anula y queda $P(a) = r$. Por eso Ruffini y el teorema del residuo dan el mismo residuo.</p>'
+    }),
+    ej: [[0, 4], [2, 3], [3, 8]],
+    errores: ['$(x + 3)^2 = x^2 + 9$ ✗.', 'En Ruffini usar $+2$ para dividir para $(x + 2)$.', 'Olvidar el 0 de un grado que falta: $x^3 - 5x + 2$ tiene coeficientes $1, 0, -5, 2$.', 'Restar polinomios sin cambiar el signo de todos los términos del segundo.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Cuadrado de un binomio', micro: 'prod', gen: R => {
+        const a = R.int(1, 5), b = nz(R, -9, 9), ok = poly([a * a, 2 * a * b, b * b]);
+        return X(EX(R, ok, [{ t: poly([a * a, 0, b * b]), mis: 'binom2' }, { t: poly([a * a, a * b, b * b]), mis: 'calculo' }, poly([a * a, -2 * a * b, b * b]), { t: poly([a, 2 * a * b, b * b]), mis: 'calculo' }]), {
+          q: `Desarrolla $${LF(a, b)}^2$.`, kind: 'problema',
+          sol: { piden: 'El desarrollo.', estrategia: 'Cuadrado del primero, más (o menos) el doble del primero por el segundo, más el cuadrado del segundo.', pasos: [[tx`${LF(a, b)}^2 = (${a === 1 ? '' : a}x)^2 + 2(${a === 1 ? '' : a}x)(${b}) + (${b})^2`, ''], [tx`= ${ok}`, '']], res: ok, comp: `Con $x = 1$: $(${a + b})^2 = ${(a + b) * (a + b)}$ y $${a * a} ${pm(2 * a * b)} ${pm(b * b)} = ${(a + b) * (a + b)}$ ✓` },
+          key: `y1${a},${b}`, sy: { e: `expand((${a}*x+${b})**2)`, a: PYp([a * a, 2 * a * b, b * b]) }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Producto de polinomios', micro: 'prod', gen: R => {
+        const a = R.int(1, 4), b = nz(R, -6, 6), c = R.int(1, 4), d = nz(R, -6, 6), k = R.int(0, 1);
+        const P = k ? pmul([a, b], [c, 0, d]) : pmul([a, b], [c, d]);
+        const okT = poly(P);
+        const W = k ? [poly([a * c, b * c, a * d, b * d].slice(0, 4)), poly([a * c, 0, b * d]), poly([a * c, b * c, -a * d, b * d])] : [poly([a * c, 0, b * d]), poly([a * c, a * d - b * c, b * d]), poly([a + c, b + d])];
+        return X(EX(R, okT, W.filter(w => w !== okT).concat([poly(P.map((x, i) => (i === P.length - 1 ? -x : x)))]).map(w => ({ t: w, mis: 'calculo' }))), {
+          q: `Multiplica: $${LF(a, b)}(${k ? (c === 1 ? '' : c) + 'x^2' + (d > 0 ? ' + ' + d : ' - ' + (-d)) : lf(c, d)})$.`, kind: 'problema',
+          sol: { piden: 'El producto ordenado.', estrategia: 'Cada término del primero por cada término del segundo; después reduce semejantes.', pasos: [[tx`= ${okT}`, 'distributiva y semejantes']], res: okT },
+          key: `y2${a},${b},${c},${d},${k}`, sy: { e: k ? `expand((${a}*x+${b})*(${c}*x**2+${d}))` : `expand((${a}*x+${b})*(${c}*x+${d}))`, a: PYp(P) }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Teorema del residuo', micro: 'prod', gen: R => {
+        const cs = [R.int(1, 3), R.int(-5, 5), R.int(-6, 6), R.int(-9, 9)], a = nz(R, -3, 3), r = pval(cs, a);
+        if (r === pval(cs, -a)) return null;
+        return X(NX(r, [{ v: pval(cs, -a), mis: 'ruffini-signo' }, { v: cs[3], mis: 'calculo' }, { v: r + cs[0], mis: 'calculo' }]), {
+          q: `¿Cuál es el residuo de dividir $P(x) = ${poly(cs)}$ para $(${lf(1, -a)})$?`,
+          sol: { piden: 'El residuo.', estrategia: `Teorema del residuo: el residuo es $P(${a})$.`, pasos: [[tx`P(${a}) = ${cs[0]}(${a})^3 ${pm(cs[1])}(${a})^2 ${pm(cs[2])}(${a}) ${pm(cs[3])}`, ''], [tx`= ${cs[0] * a * a * a} ${pm(cs[1] * a * a)} ${pm(cs[2] * a)} ${pm(cs[3])} = ${r}`, '']], res: tx`r = ${r}` },
+          key: `y3${cs},${a}`, sy: { e: `rem(${PYp(cs)},x-(${a}),x)` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Cociente con Ruffini', micro: 'prod', gen: R => {
+        const q = [1, R.int(-4, 4), R.int(-5, 5)], a = nz(R, -3, 3), r = R.int(-5, 5);
+        const P = pmul(q, [1, -a]); P[P.length - 1] += r;
+        const ok = poly(q) + (r ? ` \\text{, residuo } ${r}` : ' \\text{, residuo } 0');
+        const qs = [q[0], q[1] - 2 * a, q[2]];
+        const sb = [1, P[1] - a, 0]; sb[2] = P[2] - a * sb[1];
+        const wr = [{ t: $(poly(sb) + ` \\text{, residuo } ${P[3] - a * sb[2]}`), mis: 'ruffini-signo' }, $(poly(qs) + ` \\text{, residuo } ${r}`), $(poly([q[0], q[1], q[2] + 1]) + ` \\text{, residuo } ${r + 1}`), $(poly(P.slice(0, 3)) + ` \\text{, residuo } ${P[3]}`)];
+        const rows = [P.map(String)], m1 = [], s1 = [P[0]];
+        for (let i = 1; i < P.length; i++) { m1.push(a * s1[i - 1]); s1.push(P[i] + a * s1[i - 1]); }
+        return X(CON(R, $(ok), wr.filter(w => (w.t || w) !== $(ok))), {
+          q: `Divide $${poly(P)}$ para $(${lf(1, -a)})$ con Ruffini. ¿Cuál es el cociente y el residuo?`, kind: 'pasos',
+          sol: { piden: 'El cociente $Q(x)$ y el residuo $r$.', estrategia: `Coeficientes completos y el número $${a}$ (el que anula $x ${a > 0 ? '-' : '+'} ${Math.abs(a)}$).`, txt: `<div class="tw"><table class="ruffini"><tr><td>${L.tex('$' + a + '$')}</td>${P.map(c => `<td>${c}</td>`).join('')}</tr><tr><td></td><td></td>${m1.map(c => `<td>${c}</td>`).join('')}</tr><tr class="rr"><td></td>${s1.map((c, i) => `<td${i === s1.length - 1 ? ' class="res"' : ''}>${c}</td>`).join('')}</tr></table></div>`, pasos: [[tx`Q(x) = ${poly(q)}`, 'los primeros números de abajo'], [tx`r = ${r}`, 'el último']], res: tx`Q(x) = ${poly(q)},\ r = ${r}`, comp: `$(${lf(1, -a)})(${poly(q)}) ${pm(r)} = ${poly(P)}$ ✓` },
+          key: `y4${q},${a},${r}`, sy: { e: `div(${PYp(P)},x-(${a}),x)[0]`, a: PYp(q) }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(2, 7), bad = R.pick([0, 1, null]), k = R.int(0, 1);
+        if (k === 0) {
+          const st = bad === 0 ? [tx`(x - ${a})^2 = x^2 - ${a * a}`, tx`\text{Resultado: } x^2 - ${a * a}`, tx`\text{con } x = 1:\ ${1 - a * a}`] : bad === 1 ? [tx`(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}`, tx`\text{con } x = 1:\ 1 - ${2 * a} + ${a * a} = ${1 + 2 * a + a * a}`, tx`\text{Resultado: } x^2 - ${2 * a}x + ${a * a}`] : [tx`(x - ${a})^2 = (x - ${a})(x - ${a})`, tx`= x^2 - ${a}x - ${a}x + ${a * a}`, tx`= x^2 - ${2 * a}x + ${a * a}`];
+          return X(STEPERR(R, { intro: `Un estudiante desarrolló $(x - ${a})^2$:`, steps: st, bad, mis: bad === 0 ? 'binom2' : 'calculo', why: bad === 0 ? `Falta el doble producto: $(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}$.` : bad === 1 ? `El desarrollo está bien, pero $1 - ${2 * a} + ${a * a} = ${(1 - a) * (1 - a)}$.` : 'Todos los pasos son correctos.' }), { key: `se22a${a},${bad}` });
+        }
+        const st = bad === 0 ? [tx`(x + ${a})(x - ${a}) = x^2 + ${a * a}`, tx`\text{Resultado: } x^2 + ${a * a}`, tx`\text{grado } 2`] : bad === 1 ? [tx`(x + ${a})(x - ${a}) = x^2 - ${a}x + ${a}x - ${a * a}`, tx`= x^2 - ${2 * a}x - ${a * a}`, tx`\text{Resultado: } x^2 - ${2 * a}x - ${a * a}`] : [tx`(x + ${a})(x - ${a}) = x^2 - ${a}x + ${a}x - ${a * a}`, tx`= x^2 - ${a * a}`, tx`\text{Resultado: } x^2 - ${a * a}`];
+        return X(STEPERR(R, { intro: `Un estudiante multiplicó $(x + ${a})(x - ${a})$:`, steps: st, bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `Es una diferencia de cuadrados: $x^2 - ${a * a}$.` : bad === 1 ? `$-${a}x + ${a}x = 0$: los términos en $x$ se cancelan.` : 'Todos los pasos son correctos.' }), { key: `se22b${a},${bad}` });
+      } },
+      { d: 3, kind: 'problema', tipo: 'Hallar k para que sea divisible', micro: 'prod', gen: R => {
+        const a = nz(R, -3, 3), c1 = R.int(1, 2), c2 = R.int(-4, 4), c0 = R.int(-8, 8);
+        // P(x) = c1 x^3 + c2 x^2 + k x + c0 ; P(a) = 0 → k = -(c1 a^3 + c2 a^2 + c0)/a
+        const k = F(-(c1 * a * a * a + c2 * a * a + c0), a);
+        if (!isInt(k)) return null;
+        const kk = k.n, kw = F(-(c1 * -a * -a * -a + c2 * a * a + c0), -a);
+        return X(NX(kk, [{ v: kw, mis: 'ruffini-signo' }, { v: -kk, mis: 'signo' }, { v: kk + 1, mis: 'calculo' }]), {
+          q: `¿Qué valor debe tener $k$ para que $P(x) = ${poly([c1, c2, 0, 0])} + kx${c0 ? ' ' + pm(c0) : ''}$ sea divisible para $(${lf(1, -a)})$?`,
+          sol: { piden: 'El valor de $k$.', estrategia: `Divisible significa residuo 0: $P(${a}) = 0$.`, pasos: [[tx`P(${a}) = ${c1 * a * a * a}${c2 ? ' ' + pm(c2 * a * a) : ''} ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}k${c0 ? ' ' + pm(c0) : ''} = 0`, 'teorema del residuo'], [tx`${a === 1 ? '' : a === -1 ? '-' : a}k = ${-(c1 * a * a * a + c2 * a * a + c0)}`, 'despejar'], [tx`k = ${kk}`, '']].filter((r, i, A) => !(A[i + 1] && A[i + 1][0] === r[0])), res: tx`k = ${kk}` },
+          key: `y6${a},${c1},${c2},${c0}`, sy: { e: `solve(Eq((${c1})*(${a})**3+(${c2})*(${a})**2+x*(${a})+(${c0}),0),x)[0]` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 2.3 Factorización ----------
+  C.mt23 = {
+    objetivo: ['Sacar factor común', 'Factorizar diferencias de cuadrados y trinomios', 'Combinar métodos hasta factorizar por completo'],
+    teoria: BOARD({
+      idea: '<p>Factorizar es escribir una suma como un producto. Es la herramienta para simplificar fracciones y resolver ecuaciones.</p>',
+      regla: 'Orden: 1) factor común $ab + ac = a(b + c)$; 2) diferencia de cuadrados $a^2 - b^2 = (a - b)(a + b)$; 3) trinomio $x^2 + bx + c = (x + p)(x + q)$ con $p + q = b$ y $pq = c$; 4) trinomio cuadrado perfecto $a^2 \\pm 2ab + b^2 = (a \\pm b)^2$; 5) $ax^2 + bx + c$: busca dos números que sumen $b$ y multipliquen $ac$.',
+      si: '<p>Antes de simplificar una fracción algebraica, para resolver ecuaciones de segundo grado y para calcular «a mano» cosas como $101^2 - 99^2$.</p>',
+      no: '<p>$a^2 + b^2$ no se factoriza con números reales. No te detengas en el primer paso: revisa si cada factor se puede factorizar otra vez.</p>',
+      porque: '<p>Cada método es un producto notable leído al revés. Comprobar es fácil: multiplica los factores y debe salir la expresión original.</p>'
+    }),
+    ej: [[2, 3], [3, 6], [4, 5]],
+    errores: ['Factorizar $x^2 + 9$ como $(x + 3)(x - 3)$.', 'Dejar $2x(x^2 - 9)$ sin terminar.', 'Equivocar los signos de $p$ y $q$ en el trinomio.', 'Olvidar el factor común numérico.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Factor común', micro: 'fact', gen: R => {
+        const g = R.pick([2, 3, 4, 5, 6]), a = R.int(1, 5), b = R.int(1, 5), e1 = R.int(1, 3);
+        if (gcd(a, b) !== 1) return null;
+        const t1 = `${g * a}x^{${e1 + 1}}y`, t2 = `${g * b}x^{${e1}}y^{2}`, ok = `${g}x^{${e1}}y(${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x');
+        const wr = [{ t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x - ${b * g}y)`.replace('x^{1}', 'x')), mis: 'calculo' }, { t: $(`${g}xy(${a === 1 ? '' : a}x^{${e1}} - ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'calculo' }, $(`x^{${e1}}y(${g * a}x + ${g * b}y)`.replace('x^{1}', 'x')), { t: $(`${g}(${a === 1 ? '' : a}x^{${e1 + 1}}y - ${b === 1 ? '' : b}x^{${e1}}y^{2})`), mis: 'fact-incompleta' }, { t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x + ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'signo' }, { t: $(`${g}x^{${e1 + 1}}y^{2}(${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y)`), mis: 'calculo' }];
+        return X(CON(R, $(ok), wr.filter(w => (w.t || w) !== $(ok))), { q: `Factoriza por completo (saca todo el factor común): $${t1} - ${t2}$.`.replace('x^{1}', 'x'), kind: 'problema', sol: { piden: 'La expresión como producto.', estrategia: 'Saca el MCD de los coeficientes y cada letra con su menor exponente.', pasos: [[tx`\text{factor común} = ${g}x^{${e1}}y`.replace('x^{1}', 'x'), ''], [tx`= ${ok}`, '']], res: ok }, key: `f1${g},${a},${b},${e1}`, sy: { e: `${g * a}*x**${e1 + 1}*y-${g * b}*x**${e1}*y**2`, a: `${g}*x**${e1}*y*(${a}*x-${b}*y)`, forma: true } });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Diferencia de cuadrados', micro: 'fact', gen: R => {
+        const a = R.int(1, 5), b = R.int(1, 9);
+        if (gcd(a, b) !== 1) return null;
+        const A = a === 1 ? 'x' : a + 'x', ok = `(${A} - ${b})(${A} + ${b})`;
+        return X(EX(R, ok, [{ t: `(${A} - ${b})^2`, mis: 'binom2' }, { t: `(${A} + ${b})^2`, mis: 'binom2' }, `(${A} - ${b * b})(${A} + 1)`, `${a * a === 1 ? '' : a * a}(x - ${b})(x + ${b})`]), {
+          q: `Factoriza: $${a * a === 1 ? '' : a * a}x^2 - ${b * b}$.`, kind: 'problema',
+          sol: { piden: 'El producto de factores.', estrategia: 'Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', pasos: [[tx`${a * a === 1 ? '' : a * a}x^2 - ${b * b} = (${A})^2 - ${b}^2`, ''], [tx`= ${ok}`, '']], res: ok },
+          key: `f2${a},${b}`, sy: { e: `${a * a}*x**2-${b * b}`, a: `(${a}*x-${b})*(${a}*x+${b})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Trinomio x² + bx + c', micro: 'fact', gen: R => {
+        const p = nz(R, -9, 9), q = nz(R, -9, 9);
+        if (p === q || p === -q) return null;
+        const b = p + q, c = p * q, ok = `(${lf(1, p)})(${lf(1, q)})`;
+        return X(EX(R, ok, [{ t: `(${lf(1, -p)})(${lf(1, -q)})`, mis: 'signo' }, `(${lf(1, b)})(${lf(1, 1)})`, `(${lf(1, p)})(${lf(1, -q)})`, `(${lf(1, -p)})(${lf(1, q)})`].concat(p === 1 || q === 1 || c === 1 ? [] : [`(${lf(1, c)})(${lf(1, 1)})`])), {
+          q: `Factoriza: $${poly([1, b, c])}$.`, kind: 'problema',
+          sol: { piden: 'El trinomio como producto de dos binomios.', estrategia: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$.`, pasos: [[tx`${P_(p)}\cdot ${P_(q)} = ${c},\quad ${P_(p)} + ${P_(q)} = ${b}`, ''], [tx`${poly([1, b, c])} = ${ok}`, '']], res: ok },
+          key: `f3${p},${q}`, sy: { e: PYp([1, b, c]), a: `(x+(${p}))*(x+(${q}))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Trinomio ax² + bx + c', micro: 'fact', gen: R => {
+        const a = R.pick([2, 3, 5]), p = nz(R, -5, 5), q = nz(R, -6, 6);
+        if (gcd(a, Math.abs(p)) !== 1) return null;
+        const P = pmul([a, p], [1, q]), ok = `(${lf(a, p)})(${lf(1, q)})`;
+        return X(EX(R, ok, [{ t: `(${lf(a, -p)})(${lf(1, -q)})`, mis: 'signo' }, `${a}(${lf(1, p)})(${lf(1, q)})`, { t: `(${lf(a, -p)})(${lf(1, q)})`, mis: 'signo' }, { t: `(${lf(a, p)})(${lf(1, -q)})`, mis: 'signo' }].concat(p === q ? [] : [`(${lf(a, q)})(${lf(1, p)})`, `(${lf(1, p)})(${lf(a, q)})`])), {
+          q: `Factoriza: $${poly(P)}$.`, kind: 'problema',
+          sol: { piden: 'El trinomio factorizado.', estrategia: `Busca dos números que sumen $${P[1]}$ y multipliquen $${a}\\cdot ${P_(P[2])} = ${a * P[2]}$; separa el término del medio y agrupa.`, pasos: [[tx`${poly(P)} = ${a}x^2 ${pm(a * q)}x ${pm(p)}x ${pm(P[2])}`, `$${a * q} + ${P_(p)} = ${P[1]}$`], [tx`= ${a === 1 ? '' : a}x(${lf(1, q)}) ${p < 0 ? '-' : '+'} ${Math.abs(p)}(${lf(1, q)})`, 'agrupar'], [tx`= ${ok}`, '']], res: ok },
+          key: `f4${a},${p},${q}`, sy: { e: PYp(P), a: `(${a}*x+(${p}))*(x+(${q}))` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Factorización completa', micro: 'fact', gen: R => {
+        const k = R.int(0, 1), g = R.pick([2, 3, 5]), b = R.int(1, 6);
+        if (k === 0) { const ok = `${g}x(x - ${b})(x + ${b})`; return X(EX(R, ok, [{ t: `${g}x(x^2 - ${b * b})`, mis: 'fact-incompleta' }, { t: `${g}x(x - ${b})^2`, mis: 'binom2' }, `x(${g}x - ${b})(${g}x + ${b})`, `${g}(x - ${b})(x + ${b})`]), { q: `Factoriza por completo: $${g}x^3 - ${g * b * b}x$.`, kind: 'pasos', sol: { piden: 'La factorización completa.', estrategia: 'Factor común primero; después mira si lo que queda es una diferencia de cuadrados.', pasos: [[tx`${g}x^3 - ${g * b * b}x = ${g}x(x^2 - ${b * b})`, 'factor común'], [tx`= ${ok}`, 'diferencia de cuadrados']], res: ok }, key: `f5a${g},${b}`, sy: { e: `${g}*x**3-${g * b * b}*x`, a: `${g}*x*(x-${b})*(x+${b})`, forma: true } }); }
+        const c = R.pick([1, 2, 3]), ok = c === 1 ? `(x - 1)(x + 1)(x^2 + 1)` : `(x - ${c})(x + ${c})(x^2 + ${c * c})`;
+        return X(EX(R, ok, [{ t: `(x^2 - ${c * c})(x^2 + ${c * c})`, mis: 'fact-incompleta' }, `(x - ${c})^2(x + ${c})^2`, `(x - ${c})(x + ${c})(x + ${c})^2`, { t: `(x - ${c})^4`, mis: 'binom2' }]), { q: `Factoriza por completo: $x^4 - ${Math.pow(c, 4)}$.`, kind: 'pasos', sol: { piden: 'La factorización completa (con números reales).', estrategia: 'Es una diferencia de cuadrados dos veces seguidas.', pasos: [[tx`x^4 - ${Math.pow(c, 4)} = (x^2 - ${c * c})(x^2 + ${c * c})`, ''], [tx`= ${ok}`, '$x^2 + ' + c * c + '$ no se factoriza en los reales']], res: ok }, key: `f5b${c}`, sy: { e: `x**4-${Math.pow(c, 4)}`, a: `(x-${c})*(x+${c})*(x**2+${c * c})`, forma: true } });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Cálculo rápido factorizando', micro: 'fact', gen: R => {
+        const m = R.pick([50, 100, 200, 1000]), d = R.int(1, 4), a = m + d, b = m - d, ans = a * a - b * b;
+        return X(NX(ans, [{ v: (a - b) * (a - b), mis: 'binom2' }, { v: 2 * m, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true }), { q: `Sin calculadora: ¿cuánto es $${a}^2 - ${b}^2$?`, kind: 'concepto', sol: { piden: 'El valor de la diferencia.', estrategia: 'Factoriza como diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', pasos: [[tx`${a}^2 - ${b}^2 = (${a} - ${b})(${a} + ${b})`, ''], [tx`= ${a - b}\cdot ${a + b} = ${ans}`, '']], res: String(ans) }, key: `f6${a},${b}`, sy: { e: `${a}**2-${b}**2` } });
+      } }
+    ]
+  };
+
+  // ---------- 2.4 Fracciones algebraicas ----------
+  C.mt24 = {
+    objetivo: ['Simplificar fracciones algebraicas factorizando', 'Sumar, restar, multiplicar y dividir fracciones algebraicas', 'Indicar los valores donde la expresión no está definida'],
+    teoria: BOARD({
+      idea: '<p>Una fracción algebraica es un cociente de polinomios. Se opera igual que las fracciones numéricas, pero primero se factoriza.</p>',
+      regla: 'Simplificar: factoriza arriba y abajo y cancela FACTORES iguales: $\\dfrac{x^2 - 9}{x^2 + 3x} = \\dfrac{\\cancel{(x + 3)}(x - 3)}{x\\,\\cancel{(x + 3)}} = \\dfrac{x - 3}{x}$, con $x \\ne 0,\\ x \\ne -3$. Sumar: denominador común (el mcm de los denominadores factorizados).',
+      si: '<p>Para simplificar expresiones y para resolver ecuaciones racionales.</p>',
+      no: '<p>No canceles términos que están sumando: $\\dfrac{x + 3}{x} \\ne 3$. Las restricciones se miran en la expresión ORIGINAL (antes de cancelar).</p>',
+      porque: '<p>Cancelar es dividir numerador y denominador para el mismo factor distinto de 0, como $\\dfrac{6}{9} = \\dfrac{2\\cdot 3}{3 \\cdot 3}$. Un término sumado no es un factor de todo el numerador.</p>'
+    }),
+    ej: [[0, 2], [1, 5], [3, 4]],
+    errores: ['Cancelar términos: $\\dfrac{x + 5}{x + 2} = \\dfrac{5}{2}$ ✗.', 'Olvidar que $x$ no puede anular el denominador original.', 'Sumar numeradores y denominadores.', 'Al restar, no cambiar el signo de todo el segundo numerador.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Simplificar', micro: 'fact', gen: R => {
+        const a = nz(R, -7, 7), b = nz(R, -7, 7);
+        if (a === b || a === -b) return null;
+        const num_ = pmul([1, a], [1, b]), den = pmul([1, a], [1, 0]), ok = tx`\dfrac{${lf(1, b)}}{x}`;
+        return X(EX(R, ok, [{ t: tx`\dfrac{${b}}{x}`, mis: 'cancela-terminos' }, { t: tx`${lf(1, b)}`, mis: 'cancela-terminos' }, tx`\dfrac{${lf(1, -b)}}{x}`, tx`\dfrac{${lf(1, b)}}{${lf(1, a)}}`]), {
+          q: `Simplifica: $\\dfrac{${poly(num_)}}{${poly(den)}}$.`, kind: 'problema',
+          sol: { piden: 'La fracción simplificada.', estrategia: 'Factoriza numerador y denominador y cancela el factor común.', pasos: [[tx`\dfrac{${poly(num_)}}{${poly(den)}} = \dfrac{\cancel{(${lf(1, a)})}(${lf(1, b)})}{x\,\cancel{(${lf(1, a)})}}`, 'factorizar'], [tx`= ${ok}`, `$x \\ne 0,\\ x \\ne ${-a}$`]], res: ok },
+          key: `a1${a},${b}`, sy: { e: `cancel((${PYp(num_)})/(${PYp(den)}))`, a: `(x+(${b}))/x` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Suma de fracciones algebraicas', micro: 'frac', gen: R => {
+        const a = nz(R, -5, 5), b = nz(R, -5, 5), p = R.int(1, 5), q = R.int(1, 5), s = R.sign();
+        if (a === b) return null;
+        const N = [p + s * q, p * b + s * q * a], D = pmul([1, a], [1, b]);
+        if (!N[0] && !N[1]) return null;
+        const ok = tx`\dfrac{${poly(N)}}{(${lf(1, a)})(${lf(1, b)})}`;
+        return X(EX(R, ok, [{ t: tx`\dfrac{${p + s * q}}{${poly([2, a + b])}}`, mis: 'frac-suma' }, { t: tx`\dfrac{${poly([p - s * q, p * b - s * q * a])}}{(${lf(1, a)})(${lf(1, b)})}`, mis: 'menos-parentesis' }, tx`\dfrac{${poly(N)}}{${lf(1, a)}}`, tx`\dfrac{${poly([p + s * q, p * a + s * q * b])}}{(${lf(1, a)})(${lf(1, b)})}`]), {
+          q: `Efectúa: $\\dfrac{${p}}{${lf(1, a)}} ${s > 0 ? '+' : '-'} \\dfrac{${q}}{${lf(1, b)}}$.`, kind: 'problema',
+          sol: { piden: 'Una sola fracción.', estrategia: 'Denominador común: el producto de los dos binomios.', pasos: [[tx`= \dfrac{${p}(${lf(1, b)}) ${s > 0 ? '+' : '-'} ${q}(${lf(1, a)})}{(${lf(1, a)})(${lf(1, b)})}`, 'amplificar'], [tx`= ${ok}`, 'reducir el numerador']], res: ok },
+          key: `a2${a},${b},${p},${q},${s}`, sy: { e: `together(${p}/(x+(${a}))${s > 0 ? '+' : '-'}${q}/(x+(${b})))`, a: `(${PYp(N)})/((x+(${a}))*(x+(${b})))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Producto y cociente', micro: 'fact', gen: R => {
+        const a = R.int(1, 6), b = R.int(1, 5), k = R.int(2, 4);
+        const ok = tx`\dfrac{${k}}{x - ${b}}`;
+        return X(EX(R, ok, [{ t: tx`\dfrac{${k}(x + ${a})}{x - ${b}}`, mis: 'calculo' }, { t: tx`\dfrac{x - ${b}}{${k}}`, mis: 'div-frac' }, tx`\dfrac{${k}}{x + ${b}}`, { t: tx`\dfrac{${k * a}}{${b}}`, mis: 'cancela-terminos' }]), {
+          q: `Simplifica: $\\dfrac{${k}x + ${k * a}}{x^2 - ${b * b}} \\div \\dfrac{x + ${a}}{x + ${b}}$.`, kind: 'problema',
+          sol: { piden: 'La expresión simplificada.', estrategia: 'Dividir es multiplicar por el recíproco; después factoriza y cancela factores.', pasos: [[tx`= \dfrac{${k}(x + ${a})}{(x - ${b})(x + ${b})}\cdot\dfrac{x + ${b}}{x + ${a}}`, 'recíproco y factorizar'], [tx`= \dfrac{${k}\,\cancel{(x + ${a})}\,\cancel{(x + ${b})}}{(x - ${b})\,\cancel{(x + ${b})}\,\cancel{(x + ${a})}}`, ''], [tx`= ${ok}`, '']], res: ok },
+          key: `a3${a},${b},${k}`, sy: { e: `cancel((${k}*x+${k * a})/(x**2-${b * b})/((x+${a})/(x+${b})))`, a: `${k}/(x-${b})` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Fracción compuesta algebraica', micro: 'frac', gen: R => {
+        const a = R.int(1, 5), ok = tx`\dfrac{x}{x + ${a}}`;
+        return X(EX(R, ok, [{ t: tx`\dfrac{x + ${a}}{x}`, mis: 'compleja' }, tx`\dfrac{x}{x - ${a}}`, { t: tx`\dfrac{1}{${a}}`, mis: 'cancela-terminos' }, tx`x - ${a}`]), {
+          q: `Simplifica: $$\\dfrac{1 - \\dfrac{${a}}{x}}{1 - \\dfrac{${a * a}}{x^2}}$$`, kind: 'pasos',
+          sol: { piden: 'La fracción simplificada.', estrategia: 'Resuelve arriba y abajo, divide y factoriza.', pasos: [[tx`1 - \dfrac{${a}}{x} = \dfrac{x - ${a}}{x}`, 'arriba'], [tx`1 - \dfrac{${a * a}}{x^2} = \dfrac{(x - ${a})(x + ${a})}{x^2}`, 'abajo'], [tx`\dfrac{x - ${a}}{x}\cdot\dfrac{x^2}{(x - ${a})(x + ${a})} = ${ok}`, 'dividir y cancelar']], res: ok },
+          key: `a4${a}`, sy: { e: `cancel((1-${a}/x)/(1-${a * a}/x**2))`, a: `x/(x+${a})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Valores no permitidos', gen: R => {
+        const a = nz(R, -6, 6), b = nz(R, -6, 6);
+        if (a === b) return null;
+        const ok = `$x \\ne ${-a}$ y $x \\ne ${-b}$`;
+        return X(CON(R, ok, [{ t: `$x \\ne ${a}$ y $x \\ne ${b}$`, mis: 'signo' }, { t: `$x \\ne ${-b}$`, mis: 'dominio-frac' }, `$x \\ne 0$`, `Cualquier número real`]), {
+          q: `¿Para qué valores NO está definida $\\dfrac{${lf(1, b)}}{${poly(pmul([1, a], [1, b]))}}$?`, kind: 'concepto',
+          sol: { piden: 'Los valores que anulan el denominador original.', estrategia: 'Factoriza el denominador e iguala cada factor a 0. Aunque $(' + lf(1, b) + ')$ se cancele, ese valor sigue prohibido.', pasos: [[tx`${poly(pmul([1, a], [1, b]))} = (${lf(1, a)})(${lf(1, b)}) = 0`, ''], [tx`x = ${-a}\ \text{o}\ x = ${-b}`, '']], res: tx`x \ne ${-a},\ x \ne ${-b}` }, key: `a5${a},${b}`
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 9), bad = R.pick([0, null]);
+        if (a === b) return null;
+        const st = bad === 0 ? [tx`\dfrac{x + ${a}}{x + ${b}} = \dfrac{\cancel{x} + ${a}}{\cancel{x} + ${b}}`, tx`= \dfrac{${a}}{${b}}`, tx`\text{Resultado: } \dfrac{${a}}{${b}}`] : [tx`\dfrac{x^2 - ${a * a}}{x + ${a}} = \dfrac{(x - ${a})(x + ${a})}{x + ${a}}`, tx`= x - ${a}`, tx`\text{con } x \ne ${-a}`];
+        return X(STEPERR(R, { intro: bad === 0 ? `Un estudiante simplificó $\\dfrac{x + ${a}}{x + ${b}}$:` : `Un estudiante simplificó $\\dfrac{x^2 - ${a * a}}{x + ${a}}$:`, steps: st, bad, mis: 'cancela-terminos', why: bad === 0 ? 'La $x$ está sumando, no multiplicando a todo el numerador: no se puede cancelar. La fracción ya está simplificada.' : 'Todo está bien: se factorizó y se canceló un factor.' }), { key: `se24${a},${b},${bad}` });
+      } }
+    ]
+  };
+
+  // ---------- 2.5 Patrones y sucesiones ----------
+  C.mt25 = {
+    objetivo: ['Encontrar la regla de una sucesión aritmética o geométrica', 'Calcular un término lejano sin escribir todos', 'Resolver patrones que se repiten'],
+    teoria: BOARD({
+      idea: '<p>Un patrón es una regla que se repite. Si encuentras la regla, puedes saltar directamente al término 100 sin escribir los anteriores.</p>',
+      regla: 'Aritmética (se suma $d$): $a_n = a_1 + (n - 1)\\,d$. Geométrica (se multiplica por $r$): $a_n = a_1\\,r^{\\,n-1}$. Patrón que se repite cada $k$ lugares: el lugar $n$ es igual al lugar del residuo de $n \\div k$ (si el residuo es 0, el último del ciclo).',
+      si: '<p>Figuras que crecen, ahorros constantes, bacterias que se duplican, preguntas de «¿qué figura va en el lugar 100?».</p>',
+      no: '<p>No uses $a_1 + n\\,d$: del primer al enésimo término hay $n - 1$ saltos. No confundas sumar la diferencia con multiplicar por la razón.</p>',
+      porque: '<p>Para llegar al término $n$ desde el primero hay $n - 1$ pasos iguales; cada paso suma $d$ (o multiplica por $r$).</p>'
+    }),
+    ej: [[0, 3], [3, 6], [5, 2]],
+    errores: ['Usar $a_1 + n\\,d$ en lugar de $a_1 + (n - 1)d$.', 'Creer que una sucesión es aritmética cuando se multiplica.', 'En un patrón cíclico, olvidar el caso de residuo 0.', 'Contar mal los saltos entre dos términos.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Término de una sucesión aritmética', gen: R => {
+        const a1 = R.int(-10, 15), d = nz(R, -6, 7), n = R.int(8, 40), ans = a1 + (n - 1) * d;
+        return X(NX(ans, [{ v: a1 + n * d, mis: 'progresion' }, { v: a1 * Math.pow(d, 2) === ans ? ans + 3 : a1 + (n - 2) * d, mis: 'calculo' }, { v: n * d, mis: 'lectura' }]), {
+          q: `En la sucesión $${[0, 1, 2, 3].map(i => a1 + i * d).join(',\\ ')},\\ \\ldots$ ¿cuál es el término número ${n}?`,
+          sol: { piden: `$a_{${n}}$.`, estrategia: `Es aritmética: cada término suma $${d}$.`, pasos: [[tx`a_{${n}} = a_1 + (${n} - 1)\,d`, ''], [tx`= ${a1} + ${n - 1}\cdot ${P_(d)} = ${ans}`, '']], res: tx`a_{${n}} = ${ans}` },
+          key: `s1${a1},${d},${n}`, sy: { e: `${a1}+(${n}-1)*(${d})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Sucesión geométrica', gen: R => {
+        const a1 = R.pick([1, 2, 3, 5, -2, 64, 81]), r = R.pick([2, 3, -2, F(1, 2), F(1, 3)]), n = R.int(5, 7), ans = mul(a1, pow(F(r), n - 1));
+        if (Math.abs(val(ans)) > 5000 || (!isInt(ans) && ans.d > 81)) return null;
+        const t = [0, 1, 2, 3].map(i => fr(mul(a1, pow(F(r), i))));
+        return X(NX(ans, [{ v: mul(a1, pow(F(r), n)), mis: 'progresion' }, { v: add(t.length && mul(a1, pow(F(r), 3)), mul(sub(mul(a1, F(r)), a1), n - 4)), mis: 'progresion' }, { v: neg(ans), mis: 'signo' }]), {
+          q: `¿Cuál es el término número ${n} de la sucesión $${t.join(',\\ ')},\\ \\ldots$?`,
+          sol: { piden: `$a_{${n}}$.`, estrategia: `Cada término se multiplica por $${fr(F(r))}$: es geométrica.`, pasos: [[tx`a_{${n}} = a_1\,r^{${n - 1}}`, ''], [tx`= ${P_(String(a1))}\cdot ${M.par(fr(F(r)))}^{${n - 1}} = ${fr(ans)}`, '']], res: tx`a_{${n}} = ${fr(ans)}` },
+          key: `s2${a1},${fr(F(r))},${n}`, sy: { e: `(${a1})*(${PY(r)})**(${n}-1)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Figuras que crecen', gen: R => {
+        const shape = R.pick([{ w: 'triángulos', a: 3, d: 2, t: 'fósforos' }, { w: 'cuadrados', a: 4, d: 3, t: 'palitos' }, { w: 'hexágonos', a: 6, d: 5, t: 'palitos' }]), n = R.int(10, 40), ans = shape.a + (n - 1) * shape.d;
+        return X(NX(ans, [{ v: shape.a * n, mis: 'progresion' }, { v: shape.a + n * shape.d, mis: 'progresion' }, { v: shape.d * n, mis: 'calculo' }], { pos: true }), {
+          q: `Con ${shape.t} se forma una fila de ${shape.w} pegados, uno al lado del otro, compartiendo un lado. Un ${shape.w.slice(0, -1)} usa ${shape.a} ${shape.t}; cada ${shape.w.slice(0, -1)} nuevo agrega ${shape.d}. ¿Cuántos ${shape.t} se necesitan para ${n} ${shape.w}?`,
+          sol: { piden: `El total para ${n} figuras.`, estrategia: `El primero usa ${shape.a} y cada uno de los otros ${n - 1} agrega ${shape.d}.`, pasos: [[tx`${shape.a} + (${n} - 1)\cdot ${shape.d}`, ''], [tx`= ${ans}`, '']], res: String(ans), comp: `Con 2 figuras: $${shape.a} + ${shape.d} = ${shape.a + shape.d}$ (se comparte un lado) ✓` },
+          key: `s3${shape.w},${n}`, sy: { e: `${shape.a}+(${n}-1)*${shape.d}` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: '¿Qué lugar ocupa?', gen: R => {
+        const a1 = R.int(2, 20), d = R.int(3, 9), n = R.int(15, 80), N = a1 + (n - 1) * d;
+        return X(NX(n, [{ v: n - 1, mis: 'progresion' }, { v: n + 1, mis: 'progresion' }, { v: F(N, d), mis: 'calculo' }], { pos: true }), {
+          q: `En la sucesión $${a1},\\ ${a1 + d},\\ ${a1 + 2 * d},\\ \\ldots$ ¿qué lugar ocupa el número $${N}$?`,
+          sol: { piden: 'El valor de $n$.', estrategia: 'Plantea $a_n = N$ y despeja $n$.', pasos: [[tx`${a1} + (n - 1)\cdot ${d} = ${N}`, ''], [tx`(n - 1)\cdot ${d} = ${N - a1}`, ''], [tx`n - 1 = ${n - 1}`, ''], [tx`n = ${n}`, '']], res: tx`n = ${n}` },
+          key: `s4${a1},${d},${n}`, sy: { e: `solve(Eq(${a1}+(x-1)*${d},${N}),x)[0]` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Identificar la regla', gen: CV([
+        R => { const a = R.int(2, 5), r = R.int(2, 3), t = [0, 1, 2, 3].map(i => a * Math.pow(r, i)); return { q: `¿Qué regla genera $${t.join(',\\ ')},\\ \\ldots$?`, ok: `Multiplicar por ${r}`, wr: [{ t: `Sumar ${t[1] - t[0]}`, mis: 'progresion' }, `Sumar ${r}`, `Multiplicar por ${r + 1}`, 'Elevar al cuadrado'], s: { txt: `$${t[1]} \\div ${t[0]} = ${t[2]} \\div ${t[1]} = ${r}$: es geométrica.`, res: tx`r = ${r}` }, k: `i1${a},${r}` }; },
+        R => { const a = R.int(1, 9), d = R.int(2, 9), t = [0, 1, 2, 3].map(i => a + i * d); return { q: `¿Cuál será el siguiente término de $${t.join(',\\ ')},\\ \\ldots$?`, ok: `$${a + 4 * d}$`, wr: [{ t: `$${t[3] * 2}$`, mis: 'progresion' }, `$${a + 4 * d + 1}$`, `$${a + 5 * d}$`, `$${t[3] + d - 1}$`], s: { txt: `Cada término suma ${d}: $${t[3]} + ${d} = ${a + 4 * d}$.`, res: String(a + 4 * d) }, k: `i2${a},${d}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Patrón que se repite', gen: R => {
+        const cyc = R.pick([['A', 'B', 'C', 'D'], ['rojo', 'azul', 'verde', 'amarillo', 'blanco'], ['do', 're', 'mi', 'fa', 'sol'], ['triángulo', 'cuadrado', 'círculo', 'estrella']]), n = R.int(40, 200), k = cyc.length, r = n % k, pos = r === 0 ? k : r;
+        return X(CON(R, cyc[pos - 1], cyc.filter((_, i) => i !== pos - 1).concat(['No se puede saber']), true), {
+          q: `Una secuencia repite siempre el mismo ciclo: ${cyc.join(', ')}, ${cyc.join(', ')}, … ¿Qué elemento ocupa el lugar ${n}?`, kind: 'problema',
+          sol: { piden: `El elemento del lugar ${n}.`, estrategia: `El ciclo tiene ${k} elementos: mira el residuo de dividir ${n} para ${k}.`, pasos: [[tx`${n} = ${k}\cdot ${Math.floor(n / k)} + ${r}`, ''], [r === 0 ? tx`\text{residuo } 0 \to \text{último del ciclo}` : tx`\text{residuo } ${r} \to \text{lugar } ${r}\text{ del ciclo}`, '']], res: tx`\text{${cyc[pos - 1]}}` },
+          key: `s6${cyc.join('')},${n}`
+        });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // UNIDAD 3 · Ecuaciones e inecuaciones
+  // =====================================================================================
+  Object.assign(MIS, {
+    'transponer': { tipo: 'signo', t: 'Pasar un término al otro lado sin cambiarle el signo', exp: '«Pasar restando» es restar en AMBOS lados: si $3x + 5 = 20$, entonces $3x = 20 - 5 = 15$, no $20 + 5$.' },
+    'mcm-parcial': { tipo: 'procedimiento', t: 'Multiplicar por el mcm solo algunos términos', exp: 'Para quitar denominadores se multiplica TODO término de los dos lados por el mcm, también los que no tienen denominador.' },
+    'despeje-div': { tipo: 'procedimiento', t: 'Restar o dividir mal al despejar', exp: 'Si $ax = b$, entonces $x = \\dfrac{b}{a}$ (se divide para el coeficiente completo, con su signo). Restar $a$ no deja sola a la $x$.' },
+    'sistema-resta': { tipo: 'signo', t: 'Restar mal las ecuaciones al eliminar', exp: 'Al restar dos ecuaciones se resta TODO: $(2x + 3y) - (2x - y) = 4y$, porque $3y - (-y) = 4y$.' },
+    'sistema-tipo': { tipo: 'conceptual', t: 'Confundir sistema sin solución con sistema de infinitas soluciones', exp: 'Si los coeficientes de $x$ y de $y$ son proporcionales pero los términos independientes no, las rectas son paralelas: no hay solución. Si TODO es proporcional, es la misma recta: infinitas soluciones.' },
+    'una-raiz': { tipo: 'procedimiento', t: 'Quedarse con una sola solución de una ecuación de segundo grado', exp: 'Si $(x - a)(x - b) = 0$, puede anularse el primer factor O el segundo: hay dos soluciones, $x = a$ y $x = b$.' },
+    'raiz-pm': { tipo: 'conceptual', t: 'Olvidar la solución negativa de x² = k', exp: '$x^2 = 9$ tiene dos soluciones, $x = 3$ y $x = -3$, porque $(-3)^2 = 9$. Por eso se escribe $x = \\pm 3$.' },
+    'formula-general': { tipo: 'procedimiento', t: 'Usar mal la fórmula general', exp: '$x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$: el $2a$ divide a TODO el numerador y $-b$ es el opuesto de $b$.' },
+    'eleva-cuadrado': { tipo: 'procedimiento', t: 'No elevar bien al cuadrado', exp: 'Para quitar $\\sqrt{A} = c$ se elevan los DOS lados al cuadrado: $A = c^2$. Si el lado derecho es un binomio, $(x - 3)^2 = x^2 - 6x + 9$, no $x^2 - 9$.' },
+    'ineq-cuadratica': { tipo: 'conceptual', t: 'Tomar la zona equivocada en una inecuación cuadrática o racional', exp: 'Con las raíces marcadas, prueba un número de cada zona. Para $(x - a)(x - b)$ con $a < b$: negativo ENTRE las raíces y positivo AFUERA.' },
+    'multiplica-den': { tipo: 'procedimiento', t: 'Multiplicar una inecuación por un denominador con x', exp: 'En $\\dfrac{x - 1}{x - 3} \\ge 0$ no se puede multiplicar por $(x - 3)$ sin saber su signo. Se usan los puntos críticos y una tabla de signos.' },
+    'abs-un-caso': { tipo: 'procedimiento', t: 'Resolver solo un caso del valor absoluto', exp: '$|A| = c$ con $c > 0$ da DOS casos: $A = c$ o $A = -c$.' },
+    'abs-ineq': { tipo: 'conceptual', t: 'Confundir |A| < c con |A| > c', exp: '$|A| < c$: distancia menor que $c$, un solo tramo, $-c < A < c$. $|A| > c$: dos tramos, $A < -c$ o $A > c$.' }
+  });
+  Object.assign(MICRO, {
+    sist: { t: 'Sistemas por eliminación', tema: 'mt32', html: 'Multiplica una o las dos ecuaciones para que una incógnita tenga el mismo coeficiente; resta (o suma, si quedan opuestos) y esa incógnita desaparece. Con el valor hallado, reemplaza en una de las ecuaciones originales y comprueba en la otra.' },
+    radic: { t: 'Ecuaciones con radicales', tema: 'mt34', html: 'Aísla la raíz, eleva al cuadrado los DOS lados (el lado derecho completo, como binomio) y resuelve. Después reemplaza cada resultado en la ecuación ORIGINAL: los que no cumplen son raíces extrañas.' },
+    abs: { t: 'Valor absoluto', tema: 'mt36', html: '$|A|$ es la distancia de $A$ al 0. $|A| = c$ con $c > 0$: $A = c$ o $A = -c$. $|A| < c$: $-c < A < c$. $|A| > c$: $A < -c$ o $A > c$. Si $c < 0$, $|A| = c$ no tiene solución.' }
+  });
+  const tm = (k, v) => { v = v || 'x'; return k === 1 ? v : k === -1 ? '-' + v : k + v; };                  // 3x, -x, x
+  const LT = (cs, vs) => { let s = ''; cs.forEach((k, i) => { if (!k) return; const t = (Math.abs(k) === 1 && vs[i] ? '' : Math.abs(k)) + (vs[i] || ''); s += s ? (k < 0 ? ' - ' : ' + ') + t : (k < 0 ? '-' : '') + t; }); return s || '0'; };
+  const SYS = (rows, vs) => tx`\begin{cases} ${rows.map(r => LT(r.slice(0, -1), vs) + ' = ' + r[r.length - 1]).join(' \\\\ ')} \end{cases}`;
+  const UNIQ = rows => rows.filter(Boolean).filter((r, i, A) => !(A[i + 1] && A[i + 1][0] === r[0]));
+  const RELS = [{ t: '<', p: '<', s: true, lt: true }, { t: '\\le', p: '<=', s: false, lt: true }, { t: '>', p: '>', s: true, lt: false }, { t: '\\ge', p: '>=', s: false, lt: false }];
+  const flipRel = r => RELS.find(z => z.s === r.s && z.lt !== r.lt);
+  const strRel = r => RELS.find(z => z.lt === r.lt && z.s !== r.s);
+  const rayI = (r, v) => (r.lt ? [{ a: null, b: F(v), cb: !r.s }] : [{ a: F(v), b: null, ca: !r.s }]);
+  const sortV = vs => vs.slice().sort((p, q) => val(F(p)) - val(F(q)));
+  function nlFig(I, alt) {
+    const xs = [].concat(...I.map(i => [i.a, i.b])).filter(z => z != null).map(z => val(F(z)));
+    const lo = Math.floor(Math.min(...xs)) - 3, hi = Math.ceil(Math.max(...xs)) + 3, step = hi - lo > 16 ? 2 : 1;
+    return { kind: 'nl', min: lo, max: hi, step, iv: I.map(i => ({ a: i.a == null ? null : val(F(i.a)), b: i.b == null ? null : val(F(i.b)), ca: !!i.ca, cb: !!i.cb })), alt };
+  }
+  const ivAlt = I => 'Recta numérica con la solución sombreada: ' + I.map(i => (i.a == null ? 'desde menos infinito' : `desde ${M.n(val(F(i.a)))} (${i.ca ? 'incluido' : 'sin incluir'})`) + ' ' + (i.b == null ? 'hasta más infinito' : `hasta ${M.n(val(F(i.b)))} (${i.cb ? 'incluido' : 'sin incluir'})`)).join(' y ');
+
+  // ---------- 3.1 Ecuaciones de primer grado y planteamiento ----------
+  C.mt31 = {
+    objetivo: ['Resolver ecuaciones de primer grado con paréntesis y fracciones', 'Despejar una letra en una fórmula', 'Plantear y resolver problemas con una ecuación'],
+    teoria: BOARD({
+      idea: '<p>Una ecuación es una balanza en equilibrio: lo que hagas en un lado, hazlo en el otro, y la balanza sigue equilibrada. Resolver es dejar sola a la $x$.</p>',
+      regla: 'Pasos: 1) quita denominadores multiplicando TODO por el mcm; 2) quita paréntesis; 3) junta las $x$ en un lado y los números en el otro; 4) divide para el coeficiente de $x$; 5) comprueba. Ejemplo: $\\dfrac{x}{2} + 3 = x - 1 \\;\\Rightarrow\\; x + 6 = 2x - 2 \\;\\Rightarrow\\; 8 = x$.',
+      si: '<p>En todo problema que se traduce a «algo es igual a algo» con la incógnita sin exponente: edades, dinero, perímetros, mezclas, y en los despejes de fórmulas de Física.</p>',
+      no: '<p>«Pasar restando» no es magia: es restar en AMBOS lados. Si multiplicas por el mcm, multiplica también los términos sin denominador. Si la $x$ queda al cuadrado, ya no es de primer grado (subtema 3.3).</p>',
+      porque: '<p>Si $a = b$, entonces $a + c = b + c$ y $a \\cdot c = b \\cdot c$ (y se puede dividir para $c \\ne 0$). Cada paso da una ecuación equivalente: con las mismas soluciones.</p>'
+    }),
+    ej: [[0, 3], [2, 5], [3, 8]],
+    errores: ['Pasar un término al otro lado sin cambiarle el signo.', 'Multiplicar por el mcm solo los términos con denominador.', '$-3(x - 2) = -3x - 6$ ✗ (es $-3x + 6$).', 'En $5x = 20$, restar 5 en lugar de dividir para 5.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Ecuación lineal', micro: 'lineal', gen: R => {
+        const a = nz(R, -9, 9), c = nz(R, -9, 9), b = R.int(-20, 20), d = R.int(-20, 20);
+        if (a === c || b === d) return null;
+        const k = a - c, ans = F(d - b, k);
+        if (ans.d > 6) return null;
+        const mov = (c < 0 ? `sumar $${tm(-c)}$` : `restar $${tm(c)}$`) + (b > 0 ? ` y restar $${b}$` : b < 0 ? ` y sumar $${-b}$` : '') + ' en ambos lados';
+        return X(NX(ans, [{ v: F(d + b, k), mis: 'transponer' }, { v: a + c ? F(d - b, a + c) : null, mis: 'transponer' }, { v: d - b ? F(k, d - b) : null, mis: 'despeje-div' }, { v: (d - b) - k, mis: 'despeje-div' }], { lhs: 'x' }), {
+          q: `Resuelve: $${lf(a, b)} = ${lf(c, d)}$.`,
+          sol: { piden: 'El valor de $x$.', estrategia: 'Junta las $x$ en un lado y los números en el otro: lo que suma en un lado pasa restando al otro.', pasos: UNIQ([[tx`${tm(a)} ${c < 0 ? '+ ' + tm(-c) : '- ' + tm(c)} = ${d}${b ? ' ' + pm(-b) : ''}`, mov], [tx`${tm(k)} = ${d - b}`, 'reducir'], [tx`x = ${fr(ans)}`, k === 1 ? '' : `dividir para $${k}$`]]), res: tx`x = ${fr(ans)}`, comp: `Con $x = ${fr(ans)}$ los dos lados valen $${fr(add(mul(a, ans), b))}$ ✓` },
+          key: `l1${a},${b},${c},${d}`, sy: { e: `solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0]` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ecuación con paréntesis', micro: 'signos', gen: R => {
+        const a = R.int(2, 7), c = R.int(2, 6), b = R.int(1, 6), d = R.int(1, 6), s = R.int(-6, 9);
+        if (a === c) return null;
+        const e = a * (s - b) - c * (s + d), k = a - c;
+        return X(NX(s, [{ v: F(e + a * b - c * d, k), mis: 'menos-parentesis' }, { v: F(e + b + c * d, k), mis: 'calculo' }, { v: F(e - a * b - c * d, k), mis: 'transponer' }], { lhs: 'x' }), {
+          q: `Resuelve: $${a}(x - ${b}) - ${c}(x + ${d}) = ${e}$.`,
+          sol: { piden: 'El valor de $x$.', estrategia: 'Quita los paréntesis con la propiedad distributiva; el signo menos multiplica a TODO el segundo paréntesis.', pasos: UNIQ([[tx`${a}x - ${a * b} - ${c}x - ${c * d} = ${e}`, `$-${c}\\cdot(+${d}) = -${c * d}$`], [tx`${tm(k)} = ${e} + ${a * b + c * d}`, 'reducir y pasar los números'], [tx`${tm(k)} = ${e + a * b + c * d}`, ''], [tx`x = ${s}`, k === 1 ? '' : `dividir para $${k}$`]]), res: tx`x = ${s}`, comp: `$${a}(${s} - ${b}) - ${c}(${s} + ${d}) = ${a * (s - b)} - ${P_(c * (s + d))} = ${e}$ ✓` },
+          key: `l2${a},${b},${c},${d},${s}`, sy: { e: `solve(Eq(${a}*(x-${b})-${c}*(x+${d}),${e}),x)[0]` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Ecuación con fracciones', micro: 'lineal', gen: R => {
+        const p = R.pick([2, 3, 4, 5, 6]), r = R.pick([2, 3, 4, 5, 6]), q = R.int(1, 9), s = R.int(1, 6);
+        if (p === r) return null;
+        const m = lcm(p, r), u = m / p, w = m / r, ans = F(m * s + w * q, u + w);
+        if (ans.d > 9) return null;
+        return X(NX(ans, [{ v: F(s + w * q, u + w), mis: 'mcm-parcial' }, { v: F(m * s - w * q, u + w), mis: 'menos-parentesis' }, { v: F(m * s + q, u + w), mis: 'mcm-parcial' }], { lhs: 'x' }), {
+          q: `Resuelve: $\\dfrac{x}{${p}} + \\dfrac{x - ${q}}{${r}} = ${s}$.`,
+          sol: { piden: 'El valor de $x$.', estrategia: `Multiplica TODOS los términos por el mcm de los denominadores, $${m}$.`, pasos: [[tx`${m}\cdot\dfrac{x}{${p}} + ${m}\cdot\dfrac{x - ${q}}{${r}} = ${m}\cdot ${s}`, `$\\text{mcm}(${p}, ${r}) = ${m}$`], [tx`${tm(u)} + ${w === 1 ? '' : w}(x - ${q}) = ${m * s}`, 'simplificar cada fracción'], [tx`${tm(u)} + ${tm(w)} - ${w * q} = ${m * s}`, 'distributiva'], [tx`${tm(u + w)} = ${m * s + w * q}`, ''], [tx`x = ${fr(ans)}`, `dividir para $${u + w}$`]], res: tx`x = ${fr(ans)}` },
+          key: `l3${p},${r},${q},${s}`, sy: { e: `solve(Eq(x/${p}+(x-${q})/${r},${s}),x)[0]` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Problema de planteamiento', micro: 'lineal', gen: R => {
+        const k = R.int(0, 3);
+        if (k === 0) {
+          const n = 2 * R.int(5, 40), N = 3 * n + 6, ans = n + 4;
+          return X(NX(ans, [{ v: n, mis: 'lectura' }, { v: n + 2, mis: 'lectura' }, { v: F(N, 3), mis: 'calculo' }, { v: n + 6, mis: 'calculo' }], { pos: true }), {
+            q: `La suma de tres números pares consecutivos es ${N}. ¿Cuál es el mayor de los tres?`,
+            sol: { piden: 'El mayor de los tres pares.', estrategia: 'Los pares consecutivos van de 2 en 2: $n$, $n + 2$, $n + 4$.', pasos: [[tx`n + (n + 2) + (n + 4) = ${N}`, 'plantear'], [tx`3n + 6 = ${N}`, ''], [tx`n = ${n}`, ''], [tx`n + 4 = ${ans}`, 'piden el mayor']], res: String(ans), comp: `$${n} + ${n + 2} + ${n + 4} = ${N}$ ✓` },
+            key: `p0${N}`, sy: { e: `solve(Eq(3*x+6,${N}),x)[0]+4` }
+          });
+        }
+        if (k === 1) {
+          const m = R.pick([3, 4]), h = R.int(4, 14), f = (m - 2) * h, Mh = m * h, nm = R.pick(['Marta', 'Rosa', 'Elena', 'Lucía']);
+          return X(NX(h, [{ v: Mh, mis: 'lectura' }, { v: h + f, mis: 'lectura' }, { v: F(f, m), mis: 'calculo' }, { v: 2 * h, mis: 'calculo' }], { pos: true }), {
+            q: `Hoy la edad de ${nm} es ${m === 3 ? 'el triple' : 'el cuádruple'} de la de su hijo. Dentro de ${f} años, la edad de ${nm} será el doble de la de su hijo. ¿Cuántos años tiene hoy el hijo?`,
+            sol: { piden: 'La edad actual del hijo.', estrategia: `Hijo: $h$; ${nm}: $${m}h$. Dentro de ${f} años, cada uno tiene ${f} años más.`, pasos: UNIQ([[tx`${m}h + ${f} = 2(h + ${f})`, 'plantear'], [tx`${m}h + ${f} = 2h + ${2 * f}`, 'distributiva'], [tx`${tm(m - 2, 'h')} = ${f}`, ''], [tx`h = ${h}`, '']]), res: String(h), comp: `Hoy: ${h} y ${Mh} años. En ${f} años: ${h + f} y ${Mh + f}, y $${Mh + f} = 2 \\cdot ${h + f}$ ✓` },
+            key: `p1${m},${h}`, sy: { e: `solve(Eq(${m}*x+${f},2*(x+${f})),x)[0]` }
+          });
+        }
+        if (k === 2) {
+          const A = R.pick([6, 8, 10, 12]), B = R.pick([3, 4, 5]), x = R.int(20, 90), y = R.int(15, 80), N = x + y, T_ = A * x + B * y;
+          return X(NX(x, [{ v: y, mis: 'lectura' }, { v: F(T_ - B * N, A + B), mis: 'calculo' }, { v: F(T_, A + B), mis: 'calculo' }, { v: F(N, 2), mis: 'calculo' }], { pos: true }), {
+            q: `Para una función de teatro se vendieron ${N} entradas: las de adulto a ${A} dólares y las de niño a ${B} dólares. Se recaudaron ${T_} dólares. ¿Cuántas entradas de adulto se vendieron?`,
+            sol: { piden: 'El número de entradas de adulto.', estrategia: `Adultos: $a$; niños: $${N} - a$. El dinero total es la suma de los dos grupos.`, pasos: [[tx`${A}a + ${B}(${N} - a) = ${T_}`, 'plantear'], [tx`${A}a + ${B * N} - ${B}a = ${T_}`, 'distributiva'], [tx`${A - B}a = ${T_ - B * N}`, ''], [tx`a = ${x}`, '']], res: String(x), comp: `$${A}\\cdot ${x} + ${B}\\cdot ${y} = ${T_}$ ✓` },
+            key: `p2${A},${B},${x},${y}`, sy: { e: `solve(Eq(${A}*x+${B}*(${N}-x),${T_}),x)[0]` }
+          });
+        }
+        const w = R.int(3, 25), d = R.int(2, 12), P = 4 * w + 2 * d;
+        return X(NX(w, [{ v: w + d, mis: 'lectura' }, { v: F(P - d, 4), mis: 'calculo' }, { v: F(P - 2 * d, 2), mis: 'calculo' }, { v: w * (w + d), mis: 'perim-area' }], { pos: true, u: 'cm' }), {
+          q: `El largo de un rectángulo mide ${d} cm más que el ancho, y su perímetro es ${P} cm. ¿Cuánto mide el ancho?`,
+          sol: { piden: 'El ancho del rectángulo.', estrategia: `Ancho: $a$; largo: $a + ${d}$. El perímetro suma los cuatro lados.`, pasos: [[tx`2a + 2(a + ${d}) = ${P}`, 'plantear'], [tx`4a + ${2 * d} = ${P}`, ''], [tx`4a = ${P - 2 * d}`, ''], [tx`a = ${w}`, '']], res: tx`${w}\ \mathrm{cm}`, comp: `Ancho ${w} cm y largo ${w + d} cm: $2\\cdot ${w} + 2\\cdot ${w + d} = ${P}$ ✓` },
+          key: `p3${w},${d}`, sy: { e: `solve(Eq(2*x+2*(x+${d}),${P}),x)[0]` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Qué propiedad se usó?', gen: R => {
+        const k = R.int(0, 3), a = R.int(2, 9), b = R.int(2, 15), c = R.int(16, 40);
+        if (k === 0) return PROP(R, { from: `${a}x + ${b} = ${c}`, to: `${a}x = ${c - b}`, ok: `Restar ${b} en ambos lados`, wr: [{ t: `Sumar ${b} en ambos lados`, mis: 'transponer' }, `Dividir ambos lados para ${b}`, `Restar ${b} solo en el lado izquierdo`, `Multiplicar ambos lados por ${b}`], why: `Restar el mismo número en los dos lados mantiene la igualdad: $${a}x + ${b} - ${b} = ${c} - ${b}$. Eso es lo que se abrevia como «pasa restando».` });
+        if (k === 1) return PROP(R, { from: `-${a}x = ${a * b}`, to: `x = -${b}`, ok: `Dividir ambos lados para $-${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'signo' }, { t: `Sumar $${a}$ en ambos lados`, mis: 'despeje-div' }, `Multiplicar ambos lados por $-${a}$`, `Restar $${a}$ en ambos lados`], why: `Para dejar sola la $x$ se divide para su coeficiente COMPLETO, con signo: $\\dfrac{-${a}x}{-${a}} = \\dfrac{${a * b}}{-${a}} = -${b}$.` });
+        if (k === 2) return PROP(R, { from: `\\dfrac{x}{${a}} = ${b}`, to: `x = ${a * b}`, ok: `Multiplicar ambos lados por $${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'despeje-div' }, `Restar $${a}$ en ambos lados`, `Sumar $${a}$ en ambos lados`, `Restar $x$ en ambos lados`], why: `Multiplicar los dos lados por $${a}$ deshace la división: $${a}\\cdot\\dfrac{x}{${a}} = ${a}\\cdot ${b}$.` });
+        return PROP(R, { from: `${a}(x - ${b}) = ${c}`, to: `${a}x - ${a * b} = ${c}`, ok: 'Propiedad distributiva', wr: ['Propiedad conmutativa', 'Propiedad asociativa', { t: `Restar ${b} en ambos lados`, mis: 'transponer' }, 'Elemento neutro de la suma'], why: `Se multiplicó $${a}$ por cada término del paréntesis: $${a}\\cdot x - ${a}\\cdot ${b}$.` });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const c = R.int(1, 4), a = c + R.int(2, 6), b = R.int(1, 9), d = R.int(1, 12), v = R.pick([0, 2, null]), k = a - c;
+        const ok = F(d + b, k), w0 = F(d - b, k);
+        const st = v === 0 ? [tx`${a}x - ${tm(c)} = ${d} - ${b}`, tx`${tm(k)} = ${d - b}`, tx`x = ${fr(w0)}`]
+          : v === 2 ? [tx`${a}x - ${tm(c)} = ${d} + ${b}`, tx`${tm(k)} = ${d + b}`, tx`x = ${d + b} - ${k} = ${d + b - k}`]
+            : [tx`${a}x - ${tm(c)} = ${d} + ${b}`, tx`${tm(k)} = ${d + b}`, tx`x = ${fr(ok)}`];
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $${a}x - ${b} = ${tm(c)} + ${d}$:`, steps: st, bad: v, mis: v === 0 ? 'transponer' : 'despeje-div', why: v === 0 ? `Al restar $${tm(c)}$ y SUMAR $${b}$ en ambos lados queda $${tm(k)} = ${d} + ${b}$. El estudiante pasó el $-${b}$ sin cambiarle el signo.` : v === 2 ? `De $${k}x = ${d + b}$ se DIVIDE para $${k}$: $x = ${fr(ok)}$. Restar $${k}$ no deja sola a la $x$.` : `Todo es correcto: $x = ${fr(ok)}$.` }), { key: `se31${a},${b},${c},${d},${v}` });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Despejar una letra en una fórmula', gen: CV([
+        { q: 'En la fórmula del área del trapecio $A = \\dfrac{(B + b)\\,h}{2}$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{2A}{B + b}$', wr: [{ t: '$h = \\dfrac{A}{2(B + b)}$', mis: 'despeje-div' }, { t: '$h = 2A - (B + b)$', mis: 'despeje-div' }, '$h = \\dfrac{2A}{B} - b$', '$h = \\dfrac{A(B + b)}{2}$'], s: { txt: 'Multiplica por 2: $2A = (B + b)h$. Divide para $(B + b)$: $h = \\dfrac{2A}{B + b}$.', res: 'h = \\dfrac{2A}{B + b}' }, k: 'd1' },
+        { q: 'En $v = v_0 + a\\,t$, ¿cuál es el despeje correcto de $t$?', ok: '$t = \\dfrac{v - v_0}{a}$', wr: [{ t: '$t = \\dfrac{v + v_0}{a}$', mis: 'transponer' }, { t: '$t = \\dfrac{v}{a} - v_0$', mis: 'despeje-div' }, '$t = a(v - v_0)$', '$t = v - v_0 - a$'], s: { txt: 'Resta $v_0$: $v - v_0 = a t$. Divide para $a$: $t = \\dfrac{v - v_0}{a}$.', res: 't = \\dfrac{v - v_0}{a}' }, k: 'd2' },
+        { q: 'En el perímetro de un rectángulo $P = 2(\\ell + a)$, ¿cuál es el despeje correcto de $\\ell$?', ok: '$\\ell = \\dfrac{P}{2} - a$', wr: [{ t: '$\\ell = \\dfrac{P}{2} + a$', mis: 'transponer' }, { t: '$\\ell = \\dfrac{P - a}{2}$', mis: 'despeje-div' }, '$\\ell = 2P - a$', '$\\ell = P - 2 - a$'], s: { txt: 'Divide para 2: $\\dfrac{P}{2} = \\ell + a$. Resta $a$: $\\ell = \\dfrac{P}{2} - a$.', res: '\\ell = \\dfrac{P}{2} - a' }, k: 'd3' },
+        { q: 'Para pasar de grados Celsius a Fahrenheit se usa $F = \\dfrac{9}{5}C + 32$. ¿Cuál es el despeje correcto de $C$?', ok: '$C = \\dfrac{5(F - 32)}{9}$', wr: [{ t: '$C = \\dfrac{5F}{9} - 32$', mis: 'despeje-div' }, { t: '$C = \\dfrac{5(F + 32)}{9}$', mis: 'transponer' }, '$C = \\dfrac{9(F - 32)}{5}$', '$C = \\dfrac{5}{9}F + 32$'], s: { txt: 'Resta 32: $F - 32 = \\dfrac{9}{5}C$. Multiplica por $\\dfrac{5}{9}$: $C = \\dfrac{5(F - 32)}{9}$.', res: 'C = \\dfrac{5(F - 32)}{9}' }, k: 'd4' },
+        { q: 'En la ecuación de la recta $y = m x + b$, ¿cuál es el despeje correcto de $x$?', ok: '$x = \\dfrac{y - b}{m}$', wr: [{ t: '$x = \\dfrac{y}{m} - b$', mis: 'despeje-div' }, { t: '$x = \\dfrac{y + b}{m}$', mis: 'transponer' }, '$x = m(y - b)$', '$x = y - b - m$'], s: { txt: 'Resta $b$: $y - b = m x$. Divide para $m$ ($m \\ne 0$): $x = \\dfrac{y - b}{m}$.', res: 'x = \\dfrac{y - b}{m}' }, k: 'd5' },
+        { q: 'En el volumen del cilindro $V = \\pi r^2 h$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{V}{\\pi r^2}$', wr: [{ t: '$h = V - \\pi r^2$', mis: 'despeje-div' }, '$h = \\dfrac{\\pi r^2}{V}$', '$h = \\dfrac{V}{\\pi} - r^2$', '$h = V\\pi r^2$'], s: { txt: 'La $h$ está multiplicada por $\\pi r^2$: divide los dos lados para $\\pi r^2$.', res: 'h = \\dfrac{V}{\\pi r^2}' }, k: 'd6' }
+      ]) }
+    ]
+  };
+
+  // ---------- 3.2 Sistemas de ecuaciones lineales ----------
+  C.mt32 = {
+    objetivo: ['Resolver sistemas 2×2 por sustitución, igualación o eliminación', 'Plantear problemas con dos incógnitas', 'Reconocer si un sistema tiene una, ninguna o infinitas soluciones', 'Resolver sistemas 3×3 (EPN)'],
+    teoria: BOARD({
+      idea: '<p>Un sistema pide los valores que cumplen TODAS las ecuaciones a la vez. En el plano, cada ecuación lineal es una recta y la solución es el punto donde se cortan.</p>',
+      regla: 'Eliminación: multiplica las ecuaciones para que una incógnita tenga el mismo coeficiente y resta. Ejemplo: $\\begin{cases} x + y = 7 \\\\ x - y = 1 \\end{cases}$; sumando: $2x = 8$, $x = 4$, $y = 3$. Sustitución: despeja una letra en una ecuación y reemplázala en la otra.',
+      si: '<p>Cuando hay dos (o tres) cantidades desconocidas y dos (o tres) relaciones entre ellas: entradas de dos precios, autos y motos, mezclas, monedas.</p>',
+      no: '<p>Al restar ecuaciones, resta TODO el segundo miembro: $3y - (-y) = 4y$. Si una ecuación es múltiplo de la otra, no hay un punto único: son la misma recta (infinitas soluciones) o rectas paralelas (ninguna).</p>',
+      porque: '<p>Si dos igualdades son ciertas, su suma y su diferencia también lo son. Eliminar una incógnita deja una ecuación de primer grado que ya sabes resolver.</p>'
+    }),
+    ej: [[0, 2], [2, 4], [4, 3]],
+    errores: ['Restar mal las ecuaciones: $3y - (-y) = 2y$ ✗.', 'Dar $(y;\\ x)$ en lugar de $(x;\\ y)$.', 'Creer que todo sistema tiene exactamente una solución.', 'No comprobar en la SEGUNDA ecuación.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Sistema 2×2', micro: 'sist', gen: R => {
+        const x0 = R.int(-6, 8), y0 = nz(R, -6, 8), a1 = nz(R, -5, 5), b1 = nz(R, -5, 5), a2 = nz(R, -5, 5), b2 = nz(R, -5, 5);
+        const det = a1 * b2 - a2 * b1; if (!det || (Math.abs(a1) === Math.abs(a2) && Math.abs(b1) === Math.abs(b2))) return null;
+        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0, ky = b1 * a2 - b2 * a1, kc = c1 * a2 - c2 * a1;
+        return X(NP([x0, y0], [{ v: [y0, x0], mis: 'orden' }, { v: [x0, -y0], mis: 'sistema-resta' }, { v: [-x0, y0], mis: 'signo' }], ['x', 'y']), {
+          q: `Resuelve el sistema: $$${SYS([[a1, b1, c1], [a2, b2, c2]], ['x', 'y'])}$$`, kind: 'problema',
+          sol: { piden: 'El par $(x;\\ y)$ que cumple las dos ecuaciones.', estrategia: 'Eliminación: multiplica las ecuaciones para que la $x$ tenga el mismo coeficiente y resta.', pasos: [[tx`${tm(ky, 'y')} = ${kc}`, `(1) por $${P_(a2)}$ menos (2) por $${P_(a1)}$`], [tx`y = ${y0}`, ''], [tx`${tm(a1)} ${pm(b1 * y0)} = ${c1}`, `reemplazar $y = ${y0}$ en (1)`], [tx`x = ${x0}`, '']], res: PT(F(x0), F(y0)), comp: `En (2): $${a2}\\cdot ${P_(x0)} + ${P_(b2)}\\cdot ${P_(y0)} = ${c2}$ ✓` },
+          key: `s1${[a1, b1, a2, b2, x0, y0].join(',')}`, sy: { e: `tuple(linsolve([${a1}*x+(${b1})*y-(${c1}),${a2}*x+(${b2})*y-(${c2})],[x,y]))[0]` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Valor de una expresión con la solución', micro: 'sist', gen: R => {
+        const x0 = R.int(-5, 9), y0 = R.int(-5, 9), a1 = R.int(1, 5), b1 = R.int(1, 5), a2 = R.int(1, 5), b2 = -R.int(1, 5), w = R.int(0, 2);
+        const det = a1 * b2 - a2 * b1; if (!det) return null;
+        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0, ky = b1 * a2 - b2 * a1, kc = c1 * a2 - c2 * a1;
+        const ask = [['x + y', x0 + y0], ['x - y', x0 - y0], ['xy', x0 * y0]][w];
+        return X(NX(ask[1], [{ v: x0, mis: 'lectura' }, { v: y0, mis: 'lectura' }, { v: w === 0 ? x0 - y0 : x0 + y0, mis: 'calculo' }, { v: -ask[1], mis: 'signo' }]), {
+          q: `Si $(x;\\ y)$ es la solución de $$${SYS([[a1, b1, c1], [a2, b2, c2]], ['x', 'y'])}$$ ¿cuánto vale $${ask[0]}$?`,
+          sol: { piden: `El valor de $${ask[0]}$ (no solo $x$ o $y$).`, estrategia: 'Resuelve el sistema y después calcula lo que piden.', pasos: [[tx`${tm(ky, 'y')} = ${kc}`, `(1) por $${a2}$ menos (2) por $${a1}$`], [tx`y = ${y0},\quad x = ${x0}`, 'despejar y reemplazar'], [tx`${ask[0]} = ${w === 2 ? P_(x0) + '\\cdot ' + P_(y0) : x0 + (w === 0 ? ' + ' : ' - ') + P_(y0)} = ${ask[1]}`, '']], res: String(ask[1]) },
+          key: `s2${[a1, b1, a2, b2, x0, y0, w].join(',')}`, sy: { e: `(lambda s: ${['s[0]+s[1]', 's[0]-s[1]', 's[0]*s[1]'][w]})(tuple(linsolve([${a1}*x+(${b1})*y-(${c1}),${a2}*x+(${b2})*y-(${c2})],[x,y]))[0])` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Problema con dos incógnitas', micro: 'sist', gen: R => {
+        const k = R.int(0, 2);
+        if (k === 0) {
+          const a = R.int(5, 40), m = R.int(5, 40), V = a + m, W = 4 * a + 2 * m, askA = R.int(0, 1) === 0, ans = askA ? a : m;
+          return X(NX(ans, [{ v: askA ? m : a, mis: 'lectura' }, { v: F(W, 4), mis: 'calculo' }, { v: F(W - 2 * V, 4), mis: 'calculo' }, { v: F(V, 2), mis: 'calculo' }], { pos: true }), {
+            q: `En un parqueadero hay ${V} vehículos entre autos y motos, y en total se cuentan ${W} ruedas. ¿${askA ? 'Cuántos autos' : 'Cuántas motos'} hay?`,
+            sol: { piden: `El número de ${askA ? 'autos' : 'motos'}.`, estrategia: 'Autos: $a$; motos: $m$. Una ecuación cuenta vehículos y la otra cuenta ruedas.', pasos: [[tx`a + m = ${V},\quad 4a + 2m = ${W}`, 'plantear'], [tx`4a + 2(${V} - a) = ${W}`, `sustituir $m = ${V} - a$`], [tx`2a = ${W - 2 * V}`, ''], [tx`a = ${a},\quad m = ${m}`, '']], res: String(ans), comp: `$${a} + ${m} = ${V}$ y $4\\cdot ${a} + 2\\cdot ${m} = ${W}$ ✓` },
+            key: `s3a${a},${m},${askA}`, sy: { e: `(lambda s: s[${askA ? 0 : 1}])(tuple(linsolve([x+y-${V},4*x+2*y-${W}],[x,y]))[0])` }
+          });
+        }
+        if (k === 1) {
+          const p = R.int(4, 30), d = R.int(4, 30), N = p + d, T_ = 25 * p + 10 * d;
+          return X(NX(p, [{ v: d, mis: 'lectura' }, { v: F(T_, 35), mis: 'calculo' }, { v: F(T_ - 10 * N, 25), mis: 'calculo' }, { v: F(N, 2), mis: 'calculo' }], { pos: true }), {
+            q: `En una alcancía hay ${N} monedas, unas de 25 centavos y otras de 10 centavos. En total hay ${T_} centavos. ¿Cuántas monedas de 25 centavos hay?`,
+            sol: { piden: 'Las monedas de 25 centavos.', estrategia: 'Monedas de 25: $p$; de 10: $d$. Una ecuación cuenta monedas y la otra cuenta el dinero (en centavos, sin decimales).', pasos: [[tx`p + d = ${N},\quad 25p + 10d = ${T_}`, 'plantear'], [tx`25p + 10(${N} - p) = ${T_}`, `sustituir $d = ${N} - p$`], [tx`15p = ${T_ - 10 * N}`, ''], [tx`p = ${p}`, '']], res: String(p), comp: `$25\\cdot ${p} + 10\\cdot ${d} = ${T_}$ ✓` },
+            key: `s3b${p},${d}`, sy: { e: `solve(Eq(25*x+10*(${N}-x),${T_}),x)[0]` }
+          });
+        }
+        const big = R.int(10, 90), sm = R.int(2, big - 1), S_ = big + sm, D_ = big - sm, askBig = R.int(0, 1) === 0, ans = askBig ? big : sm;
+        return X(NX(ans, [{ v: askBig ? sm : big, mis: 'lectura' }, { v: F(S_, 2), mis: 'calculo' }, { v: S_ - D_, mis: 'calculo' }, { v: D_, mis: 'lectura' }], { pos: true }), {
+          q: `Dos números suman ${S_} y su diferencia es ${D_}. ¿Cuál es el ${askBig ? 'mayor' : 'menor'}?`,
+          sol: { piden: `El número ${askBig ? 'mayor' : 'menor'}.`, estrategia: 'Mayor: $M$; menor: $m$. Suma las dos ecuaciones y la $m$ se elimina.', pasos: [[tx`M + m = ${S_},\quad M - m = ${D_}`, 'plantear'], [tx`2M = ${S_ + D_}`, 'sumar las ecuaciones'], [tx`M = ${big},\quad m = ${sm}`, '']], res: String(ans) },
+          key: `s3c${big},${sm},${askBig}`, sy: { e: `(lambda s: s[${askBig ? 0 : 1}])(tuple(linsolve([x+y-${S_},x-y-${D_}],[x,y]))[0])` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuántas soluciones tiene el sistema?', gen: R => {
+        const a = nz(R, -5, 5), b = nz(R, -5, 5), c = R.int(-9, 9), m = R.pick([2, 3, -2, -1]), w = R.int(0, 2);
+        let a2 = a * m, b2 = b * m, c2 = c * m;
+        if (w === 0) c2 = c * m + R.pick([1, 2, 3, -1, -2]);
+        if (w === 2) { b2 = b * m + R.pick([1, -1, 2]); if (!b2 || a * b2 - a2 * b === 0) return null; }
+        const opts = ['Ninguna: las rectas son paralelas', 'Infinitas: es la misma recta', 'Exactamente una'];
+        const wr = opts.filter((_, i) => i !== w).map(t => ({ t, mis: w < 2 && t !== opts[2] ? 'sistema-tipo' : null })).concat(['Exactamente dos', 'No se puede saber sin graficar']);
+        return X(CON(R, opts[w], wr, true), {
+          q: `¿Cuántas soluciones tiene el sistema $$${SYS([[a, b, c], [a2, b2, c2]], ['x', 'y'])}$$`,
+          sol: { piden: 'Saber si las rectas se cortan, son paralelas o coinciden.', estrategia: 'Compara los coeficientes: ¿la segunda ecuación es la primera multiplicada por un número?', txt: w === 2 ? 'Los coeficientes de $x$ y de $y$ no son proporcionales: las rectas tienen distinta pendiente y se cortan en un solo punto.' : w === 1 ? `La segunda ecuación es la primera multiplicada por $${m}$: es la misma recta y todos sus puntos son solución.` : `Los coeficientes de $x$ y de $y$ de la segunda son los de la primera por $${m}$, pero el término independiente no: rectas paralelas que no se cortan.`, res: tx`\text{${opts[w].split(':')[0]}}` },
+          key: `s4${[a, b, c, a2, b2, c2].join(',')}`
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Sistema 3×3', tag: 'EPN', micro: 'sist', gen: R => {
+        const x0 = R.int(-4, 5), y0 = R.int(-4, 5), z0 = R.int(-4, 5);
+        const a1 = nz(R, -3, 3), b1 = nz(R, -3, 3), a2 = R.int(-3, 3), b2 = R.int(-3, 3), a3 = R.int(-3, 3), b3 = R.int(-3, 3), c3 = R.pick([2, 3, -2, -1]);
+        const A1 = a1 + a2, B1 = b1 + b2, A2 = a3 - c3 * a1, B2 = b3 - c3 * b1;
+        if (!(A1 * B2 - A2 * B1) || (!a2 && !b2) || (!a3 && !b3)) return null;
+        const d1 = a1 * x0 + b1 * y0 + z0, d2 = a2 * x0 + b2 * y0 - z0, d3 = a3 * x0 + b3 * y0 + c3 * z0, V = ['x', 'y', 'z'];
+        const op3 = c3 === -1 ? '(3) más (1)' : c3 < 0 ? `(3) más ${-c3} veces (1)` : `(3) menos ${c3} veces (1)`;
+        return X(NP([x0, y0, z0], [{ v: [y0, x0, z0], mis: 'orden' }, { v: [x0, y0, -z0], mis: 'sistema-resta' }, { v: [-x0, y0, z0], mis: 'signo' }], V), {
+          q: `Resuelve el sistema: $$${SYS([[a1, b1, 1, d1], [a2, b2, -1, d2], [a3, b3, c3, d3]], V)}$$`, kind: 'pasos',
+          sol: { piden: 'La terna $(x;\\ y;\\ z)$.', estrategia: 'Elimina la misma incógnita ($z$) en dos pares de ecuaciones; queda un sistema 2×2.', pasos: [[tx`${LT([A1, B1], ['x', 'y'])} = ${d1 + d2}`, '(1) más (2): se va la $z$'], [tx`${LT([A2, B2], ['x', 'y'])} = ${d3 - c3 * d1}`, op3], [tx`x = ${x0},\quad y = ${y0}`, 'resolver el sistema 2×2'], [tx`z = ${d1} ${pm(-a1 * x0)} ${pm(-b1 * y0)} = ${z0}`, 'despejar $z$ en (1)']], res: tx`(x;\ y;\ z) = (${x0};\ ${y0};\ ${z0})` },
+          key: `s5${[a1, b1, a2, b2, a3, b3, c3, x0, y0, z0].join(',')}`, sy: { e: `tuple(linsolve([${a1}*x+(${b1})*y+z-(${d1}),${a2}*x+(${b2})*y-z-(${d2}),${a3}*x+(${b3})*y+(${c3})*z-(${d3})],[x,y,z]))[0]` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(1, 5), b = R.int(1, 6), e = R.int(1, 6), x0 = R.int(-4, 6), y0 = nz(R, -5, 5), v = R.pick([1, null]);
+        if (b === e) return null;
+        const c1 = a * x0 + b * y0, c2 = a * x0 - e * y0, yy = v === 1 ? F(c1 - c2, b - e) : F(y0);
+        const st = [tx`(${LT([a, b], ['x', 'y'])}) - (${LT([a, -e], ['x', 'y'])}) = ${c1} - ${P_(c2)}`, v === 1 ? tx`${tm(b - e, 'y')} = ${c1 - c2}` : tx`${tm(b + e, 'y')} = ${c1 - c2}`, tx`y = ${fr(yy)}`];
+        return X(STEPERR(R, { intro: `Para resolver $$${SYS([[a, b, c1], [a, -e, c2]], ['x', 'y'])}$$ un estudiante restó las ecuaciones.`, steps: st, bad: v, mis: 'sistema-resta', why: v === 1 ? `$${tm(b, 'y')} - (-${tm(e, 'y')}) = ${tm(b + e, 'y')}$: restar un negativo es sumar. Lo correcto es $${tm(b + e, 'y')} = ${c1 - c2}$ y $y = ${y0}$.` : `Todo es correcto: $y = ${y0}$.` }), { key: `se32${a},${b},${e},${x0},${y0},${v}` });
+      } },
+      { d: 3, kind: 'problema', tipo: 'Valor de k para que no haya solución', gen: R => {
+        const b = R.pick([1, 2, 3, 4, -2, -3]), d = R.pick([2, 4, 6, -2, 3, -4]), a = R.int(1, 6), c = R.int(-8, 9), e = R.int(-8, 9);
+        const kk = F(a * d, b); if (!isInt(kk) || c * d === e * b) return null;
+        return X(NX(kk, [{ v: F(b * d, a), mis: 'orden' }, { v: neg(kk), mis: 'signo' }, { v: a * d, mis: 'calculo' }, { v: F(a * b, d), mis: 'orden' }], { lhs: 'k' }), {
+          q: `¿Para qué valor de $k$ el sistema $$\\begin{cases} ${LT([a, b], ['x', 'y'])} = ${c} \\\\ kx ${d < 0 ? '- ' + tm(-d, 'y') : '+ ' + tm(d, 'y')} = ${e} \\end{cases}$$ no tiene solución?`,
+          sol: { piden: 'El valor de $k$ que hace paralelas a las dos rectas.', estrategia: 'Sin solución: coeficientes de $x$ y de $y$ proporcionales, pero términos independientes no.', pasos: [[tx`\dfrac{${a}}{k} = \dfrac{${b}}{${d}}`, 'proporcionalidad'], [tx`${tm(b, 'k')} = ${a * d}`, 'producto cruzado'], [tx`k = ${fr(kk)}`, '']], res: tx`k = ${fr(kk)}`, comp: 'Con ese $k$ los términos independientes no guardan la misma proporción: las rectas son paralelas y distintas ✓' },
+          key: `s7${[a, b, c, d, e].join(',')}`, sy: { e: `solve(Eq(${a}*(${d})-(${b})*x,0),x)[0]` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 3.3 Ecuaciones de segundo grado ----------
+  C.mt33 = {
+    objetivo: ['Resolver ecuaciones de segundo grado por factorización y con la fórmula general', 'Usar el discriminante para saber cuántas soluciones hay', 'Usar la suma y el producto de las raíces', 'Plantear problemas que llevan a una cuadrática'],
+    teoria: BOARD({
+      idea: '<p>Una ecuación de segundo grado tiene la forma $ax^2 + bx + c = 0$ y puede tener dos, una o ninguna solución real. La herramienta clave: si un producto vale 0, alguno de los factores vale 0.</p>',
+      regla: 'Factorizando: $x^2 - 5x + 6 = 0 \\Rightarrow (x - 2)(x - 3) = 0 \\Rightarrow x = 2$ o $x = 3$. Fórmula general: $x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. Discriminante $\\Delta = b^2 - 4ac$: $\\Delta > 0$ dos soluciones, $\\Delta = 0$ una (doble), $\\Delta < 0$ ninguna real. Además $x_1 + x_2 = -\\dfrac{b}{a}$ y $x_1 x_2 = \\dfrac{c}{a}$.',
+      si: '<p>Áreas de rectángulos, números consecutivos, alturas de objetos lanzados, y siempre que aparece $x^2$ después de plantear.</p>',
+      no: '<p>No dividas para $x$: pierdes la solución $x = 0$. En $x^2 = 9$ no olvides $x = -3$. La regla del producto cero solo vale si el otro lado es 0: $(x - 1)(x - 2) = 6$ NO da $x - 1 = 6$.</p>',
+      porque: '<p>Si $p \\cdot q = 0$, entonces $p = 0$ o $q = 0$ (no hay dos números distintos de 0 cuyo producto sea 0). La fórmula general sale de completar el cuadrado en $ax^2 + bx + c = 0$.</p>'
+    }),
+    ej: [[0, 2], [2, 5], [5, 3]],
+    errores: ['Dividir para $x$ y perder $x = 0$.', 'Olvidar la solución negativa de $x^2 = k$.', 'En la fórmula general, dividir para $2a$ solo la raíz.', 'Usar la regla del producto cero cuando el otro lado no es 0.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Resolver factorizando', micro: 'cuad', gen: R => {
+        const r1 = nz(R, -9, 9), r2 = nz(R, -9, 9); if (r1 === r2) return null;
+        const b = -(r1 + r2), c = r1 * r2, lo = Math.min(r1, r2), hi = Math.max(r1, r2);
+        return X(NS([F(r1), F(r2)], [{ v: [F(-r1), F(-r2)], mis: 'signo' }, { v: [F(r1)], mis: 'una-raiz' }, { v: [F(r1 + r2), F(r1 * r2)], mis: 'calculo' }], { missMis: 'una-raiz' }), {
+          q: `Resuelve: $${poly([1, b, c])} = 0$.`, kind: 'problema',
+          sol: { piden: 'Todas las soluciones.', estrategia: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$.`, pasos: [[tx`(${lf(1, -r1)})(${lf(1, -r2)}) = 0`, 'factorizar'], [tx`${lf(1, -r1)} = 0 \quad\text{o}\quad ${lf(1, -r2)} = 0`, 'si un producto es 0, algún factor es 0'], [tx`x = ${r1} \quad\text{o}\quad x = ${r2}`, '']], res: tx`S = \{${lo};\ ${hi}\}` },
+          key: `q1${lo},${hi}`, sy: { e: `FiniteSet(*solve(${PYp([1, b, c])},x))` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Ecuaciones incompletas', micro: 'cuad', gen: R => {
+        if (R.int(0, 1) === 0) {
+          const a = R.int(1, 6), b = nz(R, -24, 24), r = F(b, a);
+          if (r.d > 4) return null;
+          const A = a === 1 ? '' : a;
+          return X(NS([F(0), r], [{ v: [r], mis: 'divide-x' }, { v: [F(0), neg(r)], mis: 'signo' }, { v: [F(0), F(b)], mis: 'despeje-div' }], { missMis: 'divide-x' }), {
+            q: `Resuelve: $${A}x^2 = ${tm(b)}$.`, kind: 'problema',
+            sol: { piden: 'Todas las soluciones.', estrategia: 'NO dividas para $x$ (se perdería $x = 0$): pasa todo a un lado y saca factor común.', pasos: [[tx`${A}x^2 ${b < 0 ? '+ ' + tm(-b) : '- ' + tm(b)} = 0`, 'todo a un lado'], [tx`x(${lf(a, -b)}) = 0`, 'factor común'], [tx`x = 0 \quad\text{o}\quad x = ${fr(r)}`, '']], res: tx`S = ${SET(sortV([F(0), r]))}` },
+            key: `q2a${a},${b}`, sy: { e: `FiniteSet(*solve(Eq(${a}*x**2,${b}*x),x))` }
+          });
+        }
+        const k = R.int(1, 9), a = R.pick([1, 1, 2, 3, 4]), c = a * k * k;
+        return X(NS([F(-k), F(k)], [{ v: [F(k)], mis: 'raiz-pm' }, { v: [F(-c), F(c)], mis: 'calculo' }, { v: [F(k * k)], mis: 'calculo' }], { missMis: 'raiz-pm' }), {
+          q: `Resuelve: $${a === 1 ? '' : a}x^2 - ${c} = 0$.`, kind: 'problema',
+          sol: { piden: 'Todas las soluciones.', estrategia: 'Despeja $x^2$ y saca raíz cuadrada: hay una solución positiva y una negativa.', pasos: UNIQ([[tx`${a === 1 ? '' : a}x^2 = ${c}`, 'pasar el número'], [tx`x^2 = ${k * k}`, a === 1 ? '' : `dividir para $${a}$`], [tx`x = \pm\sqrt{${k * k}} = \pm ${k}`, 'raíz cuadrada: dos signos']]), res: tx`S = \{-${k};\ ${k}\}` },
+          key: `q2b${a},${k}`, sy: { e: `FiniteSet(*solve(${a}*x**2-${c},x))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Fórmula general', micro: 'cuad', gen: R => {
+        const a = R.pick([1, 1, 2, 3]), b = R.int(-8, 8), c = R.int(-9, 9), D = b * b - 4 * a * c;
+        if (D <= 0 || Number.isInteger(Math.sqrt(D))) return null;
+        const root = (B, K, Dn, m) => { const top = `${B ? B + ' \\pm ' : '\\pm '}${K === 1 ? '' : K}\\sqrt{${m}}`; return Dn === 1 ? `x = ${top}` : `x = \\dfrac{${top}}{${Dn}}`; };
+        const simp = (B, K, Dn, m) => { const g = gcd(gcd(Math.abs(B), K), Math.abs(Dn)); return root(B / g, K / g, Dn / g, m); };
+        const [k, m] = M.sqrtSimp(D), ok = simp(-b, k, 2 * a, m);
+        const wr = [{ t: simp(b, k, 2 * a, m), mis: 'formula-general' }, { t: simp(-b, k, a, m), mis: 'formula-general' }];
+        const D2 = b * b + 4 * a * c; if (D2 > 0 && !Number.isInteger(Math.sqrt(D2))) { const [k2, m2] = M.sqrtSimp(D2); wr.push({ t: simp(-b, k2, 2 * a, m2), mis: 'signo' }); }
+        wr.push({ t: `x = ${b ? -b + ' \\pm ' : '\\pm '}\\dfrac{${k === 1 ? '' : k}\\sqrt{${m}}}{${2 * a}}`, mis: 'formula-general' }, simp(-b, k + 1, 2 * a, m));
+        return X(EX(R, ok, wr), {
+          q: `Resuelve con la fórmula general: $${poly([a, b, c])} = 0$.`, kind: 'problema',
+          sol: { piden: 'Las dos soluciones exactas (con radicales).', estrategia: 'Calcula el discriminante y reemplaza en la fórmula general; al final simplifica la raíz y la fracción.', pasos: UNIQ([[tx`\Delta = ${P_(b)}^2 - 4\cdot ${a}\cdot ${P_(c)} = ${D}`, 'discriminante'], [tx`x = \dfrac{${b ? -b + ' \\pm ' : '\\pm '}\sqrt{${D}}}{${2 * a}}`, 'fórmula general'], k === 1 ? null : [tx`\sqrt{${D}} = ${k}\sqrt{${m}}`, 'simplificar la raíz'], [ok, 'simplificar']]), res: ok },
+          key: `q3${a},${b},${c}`, sy: { e: `FiniteSet(*solve(${PYp([a, b, c])},x))`, a: `FiniteSet((${-b}+sqrt(${D}))/${2 * a},(${-b}-sqrt(${D}))/${2 * a})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Discriminante', micro: 'cuad', gen: R => {
+        const w = R.int(0, 2), a = R.int(1, 4);
+        let b, c;
+        if (w === 1) { const r = nz(R, -6, 6); b = -2 * a * r; c = a * r * r; }
+        else { b = R.int(-9, 9); c = nz(R, -9, 9); const D0 = b * b - 4 * a * c; if (w === 0 ? D0 <= 0 : D0 >= 0) return null; }
+        const D = b * b - 4 * a * c, opts = ['Dos soluciones reales distintas', 'Una solución real (raíz doble)', 'Ninguna solución real'];
+        return X(CON(R, opts[w], opts.filter((_, i) => i !== w).concat(['Tres soluciones reales', 'Infinitas soluciones']), true), {
+          q: `Sin resolverla, ¿cuántas soluciones reales tiene $${poly([a, b, c])} = 0$?`,
+          sol: { piden: 'El número de soluciones reales.', estrategia: 'Calcula el discriminante $\\Delta = b^2 - 4ac$: positivo, dos; cero, una; negativo, ninguna.', pasos: [[tx`\Delta = ${P_(b)}^2 - 4\cdot ${a}\cdot ${P_(c)} = ${D}`, ''], [tx`\Delta ${D > 0 ? '> 0' : D === 0 ? '= 0' : '< 0'}`, opts[w].toLowerCase()]], res: tx`\Delta = ${D}` },
+          key: `q4${a},${b},${c}`
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Suma y producto de las raíces', gen: R => {
+        const a = R.pick([1, 2, 3, 4, 5]), b = nz(R, -12, 12), c = nz(R, -12, 12), w = R.int(0, 1);
+        if (b * b - 4 * a * c <= 0) return null;
+        const ans = w === 0 ? F(-b, a) : F(c, a);
+        return X(NX(ans, w === 0 ? [{ v: F(b, a), mis: 'signo' }, { v: F(c, a), mis: 'lectura' }, { v: F(-b, 2 * a), mis: 'formula-general' }] : [{ v: F(-c, a), mis: 'signo' }, { v: F(-b, a), mis: 'lectura' }, { v: F(c * a), mis: 'calculo' }]), {
+          q: `Sin resolver la ecuación $${poly([a, b, c])} = 0$, ¿cuánto vale ${w === 0 ? 'la suma' : 'el producto'} de sus dos soluciones?`,
+          sol: { piden: w === 0 ? '$x_1 + x_2$.' : '$x_1 \\cdot x_2$.', estrategia: 'Para $ax^2 + bx + c = 0$: $x_1 + x_2 = -\\dfrac{b}{a}$ y $x_1 \\cdot x_2 = \\dfrac{c}{a}$.', pasos: [[w === 0 ? tx`x_1 + x_2 = -\dfrac{${b}}{${a}}` : tx`x_1 \cdot x_2 = \dfrac{${c}}{${a}}`, ''], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          key: `q5${a},${b},${c},${w}`, sy: { e: w === 0 ? `Add(*solve(${PYp([a, b, c])},x))` : `Mul(*solve(${PYp([a, b, c])},x))` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Problema que lleva a una cuadrática', micro: 'cuad', gen: R => {
+        const w = R.int(0, 2);
+        if (w === 0) {
+          const a = R.int(3, 15), d = R.int(2, 9), A = a * (a + d);
+          return X(NX(a, [{ v: a + d, mis: 'lectura' }, { v: F(A, d), mis: 'calculo' }, { v: a + 1, mis: 'calculo' }], { pos: true, u: 'm' }), {
+            q: `Un terreno rectangular tiene $${A}\\ \\mathrm{m^2}$ de área y su largo mide ${d} m más que su ancho. ¿Cuánto mide el ancho?`,
+            sol: { piden: 'El ancho del terreno.', estrategia: `Ancho: $a$; largo: $a + ${d}$. El área es ancho por largo.`, pasos: [[tx`a(a + ${d}) = ${A}`, 'plantear'], [tx`a^2 + ${d}a - ${A} = 0`, ''], [tx`(a - ${a})(a + ${a + d}) = 0`, 'factorizar'], [tx`a = ${a} \quad\text{o}\quad a = -${a + d}`, 'una longitud no puede ser negativa']], res: tx`${a}\ \mathrm{m}`, comp: `$${a} \\cdot ${a + d} = ${A}$ ✓` },
+            key: `q6a${a},${d}`, sy: { e: `Max(*solve(x*(x+${d})-${A},x))` }
+          });
+        }
+        if (w === 1) {
+          const n = R.int(4, 30), P = n * (n + 1);
+          return X(NX(n, [{ v: n + 1, mis: 'lectura' }, { v: F(P, 2), mis: 'calculo' }, { v: n - 1, mis: 'calculo' }], { pos: true }), {
+            q: `El producto de dos números enteros positivos consecutivos es ${P}. ¿Cuál es el menor?`,
+            sol: { piden: 'El menor de los dos números.', estrategia: 'Los números son $n$ y $n + 1$.', pasos: [[tx`n(n + 1) = ${P}`, 'plantear'], [tx`n^2 + n - ${P} = 0`, ''], [tx`(n - ${n})(n + ${n + 1}) = 0`, 'factorizar'], [tx`n = ${n}`, 'el negativo no sirve: son positivos']], res: String(n), comp: `$${n}\\cdot ${n + 1} = ${P}$ ✓` },
+            key: `q6b${n}`, sy: { e: `Max(*solve(x*(x+1)-${P},x))` }
+          });
+        }
+        const t = R.int(2, 8), v = 5 * t;
+        return X(NX(t, [{ v: F(t, 2), mis: 'lectura' }, { v: v, mis: 'calculo' }, { v: t * t, mis: 'calculo' }, { v: t + 5, mis: 'calculo' }], { pos: true, u: 's' }), {
+          q: `La altura de una pelota lanzada hacia arriba desde el suelo es $h = ${v}t - 5t^2$ ($h$ en metros, $t$ en segundos). ¿Después de cuántos segundos vuelve al suelo?`,
+          sol: { piden: 'El instante (distinto de 0) en que $h = 0$.', estrategia: 'En el suelo la altura es 0: iguala a 0 y saca factor común.', pasos: [[tx`${v}t - 5t^2 = 0`, 'en el suelo, $h = 0$'], [tx`5t(${t} - t) = 0`, 'factor común'], [tx`t = 0 \quad\text{o}\quad t = ${t}`, '$t = 0$ es el lanzamiento']], res: tx`${t}\ \mathrm{s}` },
+          key: `q6c${t}`, sy: { e: `Max(*solve(${v}*x-5*x**2,x))` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const v = R.int(0, 2), k = R.int(2, 9), a = R.int(1, 9), b = R.int(1, 9);
+        if (v === 0) return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 = ${k}x$:`, steps: [tx`\dfrac{x^2}{x} = \dfrac{${k}x}{x}`, tx`x = ${k}`, tx`S = \{${k}\}`], bad: 0, mis: 'divide-x', why: `Dividir para $x$ supone que $x \\ne 0$, y así se pierde la solución $x = 0$. Lo correcto: $x^2 - ${k}x = 0$, $x(x - ${k}) = 0$, $S = \\{0;\\ ${k}\\}$.` }), { key: `se33a${k}` });
+        if (v === 1) return X(STEPERR(R, { intro: `Un estudiante resolvió $(x - ${a})(x + ${b}) = 0$:`, steps: [tx`x - ${a} = 0 \ \text{o}\ x + ${b} = 0`, tx`x = ${-a} \ \text{o}\ x = ${b}`, tx`S = \{${Math.min(-a, b)};\ ${Math.max(-a, b)}\}`], bad: 1, mis: 'signo', why: `De $x - ${a} = 0$ sale $x = ${a}$, y de $x + ${b} = 0$ sale $x = -${b}$: $S = \\{-${b};\\ ${a}\\}$.` }), { key: `se33b${a},${b}` });
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 - ${k}x = 0$:`, steps: [tx`x(x - ${k}) = 0`, tx`x = 0 \ \text{o}\ x - ${k} = 0`, tx`S = \{0;\ ${k}\}`], bad: null, why: 'Todo es correcto: factor común y producto igual a cero.' }), { key: `se33c${k}` });
+      } }
+    ]
+  };
+
+  // ---------- 3.4 Ecuaciones racionales y con radicales ----------
+  C.mt34 = {
+    objetivo: ['Resolver ecuaciones con la incógnita en el denominador', 'Resolver ecuaciones con un radical', 'Detectar y descartar raíces extrañas'],
+    teoria: BOARD({
+      idea: '<p>Para quitar denominadores se multiplica por una expresión con $x$; para quitar una raíz se eleva al cuadrado. Las dos cosas pueden «fabricar» valores que NO cumplen la ecuación original: las raíces extrañas.</p>',
+      regla: 'Racionales: 1) anota las restricciones (lo que anula un denominador); 2) multiplica todo por el denominador común; 3) resuelve; 4) descarta lo prohibido. Radicales: 1) aísla la raíz; 2) eleva al cuadrado los dos lados; 3) resuelve; 4) COMPRUEBA en la ecuación original. Ejemplo: $\\sqrt{x + 2} = x$ da $x^2 - x - 2 = 0$, $x = 2$ o $x = -1$; pero $\\sqrt{1} \\ne -1$: $S = \\{2\\}$.',
+      si: '<p>Problemas de trabajo conjunto (dos grifos, dos impresoras), velocidades y tiempos, y fórmulas con raíces.</p>',
+      no: '<p>No des por buena una solución sin comprobarla. Al elevar al cuadrado, el lado derecho se eleva COMPLETO: $(x - 3)^2 = x^2 - 6x + 9$.</p>',
+      porque: '<p>Elevar al cuadrado no es reversible: $2 \\ne -2$, pero $2^2 = (-2)^2$. Multiplicar por $(x - a)$ cuando $x = a$ es multiplicar por 0, y eso vuelve «cierta» cualquier igualdad.</p>'
+    }),
+    ej: [[0, 2], [1, 4], [3, 6]],
+    errores: ['No comprobar y aceptar una raíz extraña.', 'Aceptar un valor que anula el denominador.', 'Elevar al cuadrado término a término: $(x - 3)^2 = x^2 - 9$ ✗.', 'En trabajo conjunto, sumar los tiempos en lugar de las rapideces.'],
+    preguntas: [
+      { d: 2, kind: 'problema', tipo: 'Ecuación racional', micro: 'frac', gen: R => {
+        const a = R.int(1, 9), b = R.int(1, 9), p = R.int(-6, 6), q = R.int(-6, 6);
+        if (a === b) return null;
+        const ans = F(-(a * q + b * p), a - b);
+        if (!isInt(ans) || eq(ans, F(p)) || eq(ans, F(-q))) return null;
+        return X(NX(ans, [{ v: F(a * q + b * p, a - b), mis: 'signo' }, { v: F(a * p + b * q, a - b), mis: 'calculo' }, { v: F(-(a * q + b * p), a + b), mis: 'transponer' }], { lhs: 'x' }), {
+          q: `Resuelve: $\\dfrac{${a}}{${lf(1, -p)}} = \\dfrac{${b}}{${lf(1, q)}}$.`,
+          sol: { piden: 'El valor de $x$ (que no anule ningún denominador).', estrategia: `Anota las restricciones, $x \\ne ${p}$ y $x \\ne ${-q}$, y multiplica en cruz.`, pasos: UNIQ([[tx`${a}(${lf(1, q)}) = ${b}(${lf(1, -p)})`, 'producto cruzado'], [tx`${lf(a, a * q)} = ${lf(b, -b * p)}`, 'distributiva'], [tx`${tm(a - b)} = ${-b * p - a * q}`, ''], [tx`x = ${fr(ans)}`, `cumple $x \\ne ${p}$ y $x \\ne ${-q}$`]]), res: tx`x = ${fr(ans)}` },
+          key: `r1${a},${b},${p},${q}`, sy: { e: `solve(Eq(${a}/(x-(${p})),${b}/(x+(${q}))),x)[0]` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Raíces extrañas en ecuaciones racionales', micro: 'frac', gen: R => {
+        const a = nz(R, -6, 7);
+        if (R.int(0, 2) === 0) {
+          return X(NS([], [{ v: [F(a)], mis: 'raiz-extrana' }, { v: [F(0)], mis: 'calculo' }, { v: [F(-a)], mis: 'signo' }]), {
+            q: `Resuelve: $\\dfrac{x}{${lf(1, -a)}} + 1 = \\dfrac{${a}}{${lf(1, -a)}}$.`, kind: 'pasos',
+            sol: { piden: 'El conjunto solución.', estrategia: `Restricción: $x \\ne ${a}$. Multiplica todo por $(${lf(1, -a)})$ y comprueba.`, pasos: [[tx`x + (${lf(1, -a)}) = ${a}`, `multiplicar por $(${lf(1, -a)})$`], [tx`2x = ${2 * a}`, ''], [tx`x = ${a}`, `pero $x = ${a}$ anula el denominador`]], res: tx`S = \varnothing`, comp: `Con $x = ${a}$ aparece una división para cero: no es solución.` },
+            key: `r2a${a}`, sy: { e: `FiniteSet(*solve(Eq(x/(x-(${a}))+1,${a}/(x-(${a}))),x))`, a: 'EmptySet' }
+          });
+        }
+        const r = nz(R, -7, 8), s = a + r, p = a * r; if (r === a || !s) return null;
+        return X(NS([F(r)], [{ v: [F(a), F(r)], mis: 'raiz-extrana' }, { v: [F(a)], mis: 'raiz-extrana' }, { v: [F(-a), F(-r)], mis: 'signo' }], { extraMis: 'raiz-extrana' }), {
+          q: `Resuelve: $\\dfrac{x^2}{${lf(1, -a)}} = \\dfrac{${lf(s, -p)}}{${lf(1, -a)}}$.`, kind: 'pasos',
+          sol: { piden: 'El conjunto solución.', estrategia: `Restricción: $x \\ne ${a}$. Iguala los numeradores y comprueba cada resultado.`, pasos: [[tx`x^2 = ${lf(s, -p)}`, `multiplicar por $(${lf(1, -a)})$`], [tx`${poly([1, -s, p])} = 0`, ''], [tx`(${lf(1, -a)})(${lf(1, -r)}) = 0`, 'factorizar'], [tx`x = ${a} \quad\text{o}\quad x = ${r}`, `$x = ${a}$ anula el denominador: se descarta`]], res: tx`S = \{${r}\}` },
+          key: `r2b${a},${r}`, sy: { e: `FiniteSet(*solve(Eq(x**2/(x-(${a})),(${s}*x-(${p}))/(x-(${a}))),x))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ecuación con un radical', micro: 'radic', gen: R => {
+        const a = R.int(1, 5), b = R.int(-9, 9), c = R.int(2, 7), ans = F(c * c - b, a);
+        if (ans.d > 5) return null;
+        return X(NX(ans, [{ v: F(c - b, a), mis: 'eleva-cuadrado' }, { v: F(c * c + b, a), mis: 'transponer' }, { v: c * c - b, mis: 'despeje-div' }, { v: F(c * c, a), mis: 'calculo' }], { lhs: 'x' }), {
+          q: `Resuelve: $\\sqrt{${lf(a, b)}} = ${c}$.`,
+          sol: { piden: 'El valor de $x$.', estrategia: 'Eleva al cuadrado los dos lados para quitar la raíz y comprueba.', pasos: UNIQ([[tx`${lf(a, b)} = ${c * c}`, 'elevar al cuadrado los dos lados'], [tx`${tm(a)} = ${c * c - b}`, ''], [tx`x = ${fr(ans)}`, '']]), res: tx`x = ${fr(ans)}`, comp: `Al reemplazar, el radicando vale $${c * c}$ y $\\sqrt{${c * c}} = ${c}$ ✓` },
+          key: `r3${a},${b},${c}`, sy: { e: `solve(Eq(sqrt(${a}*x+(${b})),${c}),x)[0]` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Radical con raíz extraña', micro: 'radic', gen: R => {
+        const q = R.int(0, 5), r = q + R.int(2, 6), s = 2 * q + 1 - r, p = q * q - r * s;
+        const lhs = p ? `\\sqrt{${lf(1, p)}}` : '\\sqrt{x}', rhs = lf(1, -q);
+        return X(NS([F(r)], [{ v: [F(s), F(r)], mis: 'raiz-extrana' }, { v: [F(s)], mis: 'raiz-extrana' }, { v: [F(r + 1)] }], { extraMis: 'raiz-extrana' }), {
+          q: `Resuelve: $${lhs} = ${rhs}$.`, kind: 'pasos',
+          sol: { piden: 'El conjunto solución, comprobando cada valor.', estrategia: 'Eleva al cuadrado (el lado derecho como binomio completo), resuelve la cuadrática y comprueba en la ecuación original.', pasos: [[tx`${lf(1, p)} = (${rhs})^2`, 'elevar al cuadrado'], [tx`${lf(1, p)} = ${poly([1, -2 * q, q * q])}`, 'binomio al cuadrado'], [tx`${poly([1, -(2 * q + 1), q * q - p])} = 0`, ''], [tx`(${lf(1, -r)})(${lf(1, -s)}) = 0`, 'factorizar'], [tx`x = ${s}:\ \sqrt{${s + p}} = ${Math.abs(s - q)} \ne ${s - q}`, 'raíz extraña'], [tx`x = ${r}:\ \sqrt{${r + p}} = ${r - q}`, 'sí cumple']], res: tx`S = \{${r}\}` },
+          key: `r4${q},${r}`, sy: { e: `FiniteSet(*solve(Eq(sqrt(x+(${p})),x-(${q})),x))` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Qué valores sirven?', gen: R => {
+        if (R.int(0, 1) === 0) {
+          const a = nz(R, -6, 6), r = nz(R, -6, 6); if (a === r) return null;
+          return X(CON(R, `Solo $x = ${r}$, porque $x = ${a}$ anula el denominador`, [{ t: `Las dos: $x = ${a}$ y $x = ${r}$`, mis: 'raiz-extrana' }, `Solo $x = ${a}$`, 'Ninguna de las dos', 'Cualquier número real']), {
+            q: `Al resolver una ecuación con el denominador $(${lf(1, -a)})$, un estudiante multiplicó por $(${lf(1, -a)})$ y obtuvo $x = ${a}$ y $x = ${r}$. ¿Cuáles son soluciones de la ecuación original?`, kind: 'concepto',
+            sol: { piden: 'Las soluciones válidas.', txt: `Con $x = ${a}$ el denominador vale 0: la ecuación original no existe ahí. Al multiplicar por una expresión con $x$ puede aparecer un valor extraño.`, res: tx`x = ${r}` }, key: `r5a${a},${r}`
+          });
+        }
+        const q = R.int(0, 4), r = q + R.int(2, 5), s = 2 * q + 1 - r, p = q * q - r * s;
+        return X(CON(R, `Solo $x = ${r}$`, [{ t: `Las dos: $x = ${s}$ y $x = ${r}$`, mis: 'raiz-extrana' }, `Solo $x = ${s}$`, 'Ninguna de las dos', 'Cualquier número real']), {
+          q: `Al resolver $${p ? `\\sqrt{${lf(1, p)}}` : '\\sqrt{x}'} = ${lf(1, -q)}$ elevando al cuadrado, se obtuvo $x = ${s}$ y $x = ${r}$. ¿Cuáles son soluciones de la ecuación original?`, kind: 'concepto',
+          sol: { piden: 'Las soluciones que cumplen la ecuación ORIGINAL.', txt: `Con $x = ${s}$: la raíz vale $${Math.abs(s - q)}$ pero el lado derecho vale $${s - q}$; no cumple. Con $x = ${r}$: los dos lados valen $${r - q}$.`, res: tx`x = ${r}` }, key: `r5b${q},${r}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Trabajo conjunto', micro: 'frac', gen: R => {
+        const a = R.int(2, 12), b = R.int(2, 12); if (a === b) return null;
+        const ans = F(a * b, a + b); if (ans.d > 8) return null;
+        const ctx = R.pick([['Un grifo llena un tanque', 'otro grifo lo llena', 'los dos grifos abiertos a la vez'], ['Una impresora imprime un pedido', 'otra impresora lo imprime', 'las dos impresoras juntas'], ['Ana pinta una pared', 'Luis la pinta', 'los dos trabajando juntos']]);
+        const red = gcd(a * b, a + b) > 1;
+        return X(NX(ans, [{ v: a + b, mis: 'inv-suma' }, { v: F(a + b, 2), mis: 'calculo' }, { v: F(a + b, a * b), mis: 'inv-suma' }, { v: Math.abs(a - b), mis: 'calculo' }], { pos: true, u: 'h' }), {
+          q: `${ctx[0]} en ${a} horas y ${ctx[1]} en ${b} horas. ¿En cuántas horas lo hacen ${ctx[2]}?`,
+          sol: { piden: 'El tiempo $t$ trabajando juntos.', estrategia: 'En una hora cada uno hace una fracción del trabajo; esas fracciones se suman.', pasos: [[tx`\dfrac{1}{${a}} + \dfrac{1}{${b}} = \dfrac{1}{t}`, 'lo que hacen en 1 hora'], [tx`\dfrac{${a + b}}{${a * b}} = \dfrac{1}{t}`, ''], [tx`t = \dfrac{${a * b}}{${a + b}}${red ? ' = ' + fr(ans) : ''}`, 'invertir']], res: tx`t = ${fr(ans)}\ \mathrm{h}` },
+          key: `r6${Math.min(a, b)},${Math.max(a, b)},${ctx[2]}`, sy: { e: `solve(Eq(1/x,Rational(1,${a})+Rational(1,${b})),x)[0]` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 3.5 Inecuaciones ----------
+  C.mt35 = {
+    objetivo: ['Resolver inecuaciones lineales y dobles (también PAA)', 'Resolver inecuaciones cuadráticas y racionales con tabla de signos', 'Escribir la solución como intervalo y en la recta numérica'],
+    teoria: BOARD({
+      idea: '<p>Una inecuación no tiene una solución sino un conjunto de soluciones: un intervalo de la recta. Se resuelve casi como una ecuación, con UNA regla extra.</p>',
+      regla: 'Regla extra: al multiplicar o dividir por un número NEGATIVO, el sentido se invierte: $-2x < 6 \\Rightarrow x > -3$. Con $\\le$ o $\\ge$ el extremo entra (corchete $[\\;]$, punto relleno); con $<$ o $>$ no entra (paréntesis, punto vacío). Cuadráticas y racionales: halla los puntos críticos, divide la recta en zonas y prueba un número de cada zona.',
+      si: '<p>«Al menos», «como máximo», «no más de», presupuestos, notas mínimas para aprobar, rangos de valores permitidos.</p>',
+      no: '<p>No multipliques por una expresión con $x$ (no sabes su signo). En una racional, el valor que anula el denominador NUNCA se incluye, aunque haya $\\le$.</p>',
+      porque: '<p>Multiplicar por un negativo da la vuelta a la recta: $2 < 5$ pero $-2 > -5$. Un polinomio solo cambia de signo en sus raíces, así que en cada zona entre raíces tiene un solo signo.</p>'
+    }),
+    ej: [[0, 2], [2, 5], [3, 3]],
+    errores: ['No invertir el sentido al dividir para un negativo.', 'Usar el corchete equivocado en los extremos.', 'Tomar la zona de adentro cuando era la de afuera (o al revés).', 'Incluir el valor que anula el denominador.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Inecuación lineal', tag: 'AMBOS', micro: 'ineq', gen: R => {
+        const a = nz(R, -6, 6), b = R.int(-12, 12), c = R.int(-12, 12), rel = R.pick(RELS), v = F(c - b, a);
+        if (v.d > 4) return null;
+        const fin = a < 0 ? flipRel(rel) : rel, I = rayI(fin, v);
+        return X(NI(I, [{ v: rayI(a < 0 ? rel : flipRel(rel), v), mis: 'ineq-signo' }, { v: rayI(fin, F(c + b, a)), mis: 'transponer' }, { v: rayI(strRel(fin), v), mis: 'corchete' }]), {
+          q: `Resuelve: $${lf(a, b)} ${rel.t} ${c}$.`,
+          sol: { piden: 'Todos los $x$ que cumplen, como intervalo.', estrategia: a < 0 ? 'Despeja como en una ecuación; al dividir para un número NEGATIVO se invierte el sentido.' : 'Despeja como en una ecuación (el número que divide es positivo: el sentido se mantiene).', pasos: UNIQ([[tx`${tm(a)} ${rel.t} ${c - b}`, b > 0 ? `restar $${b}$` : b < 0 ? `sumar $${-b}$` : ''], [tx`x ${fin.t} ${fr(v)}`, a < 0 ? `dividir para $${a}$: se invierte` : a === 1 ? '' : `dividir para $${a}$`]]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `i1${a},${b},${c},${rel.p}`, sy: { e: `solve_univariate_inequality(${a}*x+(${b}) ${rel.p} ${c},x,relational=False)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Inecuación doble', tag: 'AMBOS', micro: 'ineq', gen: R => {
+        const a = nz(R, -5, 5), b = R.int(-9, 9), lo = R.int(-15, 5), hi = lo + R.int(3, 18), cl = R.int(0, 1) === 1, ch = R.int(0, 1) === 1;
+        const u = F(lo - b, a), w = F(hi - b, a);
+        if (u.d > 3 || w.d > 3) return null;
+        const Lr = cl ? '\\le' : '<', Hr = ch ? '\\le' : '<';
+        const I = a > 0 ? [{ a: u, b: w, ca: cl, cb: ch }] : [{ a: w, b: u, ca: ch, cb: cl }];
+        const u2 = F(lo + b, a), w2 = F(hi + b, a);
+        return X(NI(I, [{ v: [{ a: I[0].a, b: I[0].b, ca: !I[0].ca, cb: !I[0].cb }], mis: 'corchete' }, { v: a > 0 ? [{ a: u2, b: w2, ca: cl, cb: ch }] : [{ a: w2, b: u2, ca: ch, cb: cl }], mis: 'transponer' }, { v: [{ a: null, b: I[0].a, cb: I[0].ca }, { a: I[0].b, b: null, ca: I[0].cb }], mis: a < 0 ? 'ineq-signo' : 'lectura' }]), {
+          q: `Resuelve: $${lo} ${Lr} ${lf(a, b)} ${Hr} ${hi}$.`,
+          sol: { piden: 'El intervalo solución.', estrategia: a < 0 ? 'Opera en las tres partes a la vez; al dividir para un negativo se invierten los DOS sentidos.' : 'Opera en las tres partes a la vez hasta dejar sola a la $x$ en el centro.', pasos: UNIQ([[tx`${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}`, b > 0 ? `restar $${b}$ en las tres partes` : b < 0 ? `sumar $${-b}$ en las tres partes` : ''], a > 0 ? [tx`${fr(u)} ${Lr} x ${Hr} ${fr(w)}`, a === 1 ? '' : `dividir para $${a}$`] : [tx`${fr(u)} ${cl ? '\\ge' : '>'} x ${ch ? '\\ge' : '>'} ${fr(w)}`, `dividir para $${a}$: se invierten`], a < 0 ? [tx`${fr(w)} ${Hr} x ${Lr} ${fr(u)}`, 'leído de menor a mayor'] : null]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `i2${a},${b},${lo},${hi},${cl},${ch}`, sy: { e: `Intersection(solve_univariate_inequality(${lo} ${cl ? '<=' : '<'} ${a}*x+(${b}),x,relational=False),solve_univariate_inequality(${a}*x+(${b}) ${ch ? '<=' : '<'} ${hi},x,relational=False))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Inecuación cuadrática', micro: 'ineq', gen: R => {
+        const r1 = R.int(-8, 7), r2 = r1 + R.int(1, 9), rel = R.pick(RELS), s = !rel.s;
+        const mk = (p, q, inside, c) => (inside ? [{ a: F(p), b: F(q), ca: c, cb: c }] : [{ a: null, b: F(p), cb: c }, { a: F(q), b: null, ca: c }]);
+        const I = mk(r1, r2, rel.lt, s);
+        return X(NI(I, [{ v: mk(r1, r2, !rel.lt, s), mis: 'ineq-cuadratica' }, { v: mk(-r2, -r1, rel.lt, s), mis: 'signo' }, { v: mk(r1, r2, rel.lt, !s), mis: 'corchete' }]), {
+          q: `Resuelve: $${poly([1, -(r1 + r2), r1 * r2])} ${rel.t} 0$.`,
+          sol: { piden: 'El conjunto solución como intervalo o unión de intervalos.', estrategia: 'Factoriza, marca las raíces y mira el signo en cada zona (la parábola abre hacia arriba).', pasos: [[tx`(${lf(1, -r1)})(${lf(1, -r2)}) ${rel.t} 0`, 'factorizar'], [tx`x = ${r1},\quad x = ${r2}`, 'raíces: dividen la recta en tres zonas'], [tx`\text{entre } ${r1} \text{ y } ${r2}: -;\quad \text{afuera}: +`, 'probar un número de cada zona'], [tx`S = ${IV(I)}`, rel.lt ? 'piden negativo: zona de adentro' : 'piden positivo: zonas de afuera']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `i3${r1},${r2},${rel.p}`, sy: { e: `solve_univariate_inequality(${PYp([1, -(r1 + r2), r1 * r2])} ${rel.p} 0,x,relational=False)` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Inecuación racional', micro: 'ineq', gen: R => {
+        const a = R.int(-7, 7), b = R.int(-7, 7), rel = R.pick(RELS); if (a === b) return null;
+        const lo = Math.min(a, b), hi = Math.max(a, b), s = !rel.s, cl = v => v === a && s;
+        const mk = (inside, cf) => (inside ? [{ a: F(lo), b: F(hi), ca: cf(lo), cb: cf(hi) }] : [{ a: null, b: F(lo), cb: cf(lo) }, { a: F(hi), b: null, ca: cf(hi) }]);
+        const I = mk(rel.lt, cl);
+        return X(NI(I, [{ v: mk(rel.lt, () => s), mis: 'dominio-frac' }, { v: mk(!rel.lt, cl), mis: 'ineq-cuadratica' }, { v: rayI(rel, a), mis: 'multiplica-den' }]), {
+          q: `Resuelve: $\\dfrac{${lf(1, -a)}}{${lf(1, -b)}} ${rel.t} 0$.`, kind: 'pasos',
+          sol: { piden: 'El conjunto solución.', estrategia: 'No multipliques por el denominador: usa los puntos críticos y una tabla de signos.', pasos: [[tx`${lf(1, -a)} = 0 \;\Rightarrow\; x = ${a}`, 'el numerador se anula'], [tx`${lf(1, -b)} = 0 \;\Rightarrow\; x = ${b}`, `$x = ${b}$ nunca entra: anula el denominador`], [tx`(-\infty,\ ${lo}):\ +\qquad (${lo},\ ${hi}):\ -\qquad (${hi},\ +\infty):\ +`, 'probar un número en cada zona'], [tx`S = ${IV(I)}`, '']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `i4${a},${b},${rel.p}`, sy: { e: `solve_univariate_inequality((x-(${a}))/(x-(${b})) ${rel.p} 0,x,relational=False)` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Leer la recta numérica', tag: 'AMBOS', gen: R => {
+        const a = R.int(-6, 4);
+        if (R.int(0, 1) === 0) {
+          const b = a + R.int(2, 6), ca = R.int(0, 1) === 1, cb = R.int(0, 1) === 1, L1 = ca ? '\\le' : '<', L2 = cb ? '\\le' : '<', I = [{ a: F(a), b: F(b), ca, cb }];
+          return X(CON(R, `$${a} ${L1} x ${L2} ${b}$`, [{ t: `$${a} ${ca ? '<' : '\\le'} x ${cb ? '<' : '\\le'} ${b}$`, mis: 'corchete' }, { t: `$x ${ca ? '<' : '\\le'} ${a}$ o $x ${cb ? '>' : '\\ge'} ${b}$`, mis: 'lectura' }, { t: `$${a} ${ca ? '<' : '\\le'} x ${L2} ${b}$`, mis: 'corchete' }, { t: `$${-b} ${L2} x ${L1} ${-a}$`, mis: 'signo' }]), {
+            q: '¿Qué desigualdad representa el dibujo?', fig: nlFig(I, ivAlt(I)), kind: 'concepto',
+            sol: { piden: 'La desigualdad que corresponde al dibujo.', txt: 'Punto relleno: el extremo SÍ está incluido ($\\le$). Punto vacío: no está incluido ($<$). El tramo sombreado son los valores que cumplen.', res: tx`${a} ${L1} x ${L2} ${b}` },
+            key: `i5s${a},${b},${ca},${cb}`
+          });
+        }
+        const rel = R.pick(RELS), I = rayI(rel, a), o = flipRel(rel);
+        return X(CON(R, `$x ${rel.t} ${a}$`, [{ t: `$x ${strRel(rel).t} ${a}$`, mis: 'corchete' }, { t: `$x ${o.t} ${a}$`, mis: 'lectura' }, `$x ${strRel(o).t} ${a}$`, `$x = ${a}$`]), {
+          q: '¿Qué desigualdad representa el dibujo?', fig: nlFig(I, ivAlt(I)), kind: 'concepto',
+          sol: { piden: 'La desigualdad que corresponde al dibujo.', txt: 'Punto relleno: el extremo SÍ está incluido ($\\le$ o $\\ge$). Punto vacío: no está incluido ($<$ o $>$). La flecha indica hacia dónde siguen los valores.', res: tx`x ${rel.t} ${a}` },
+          key: `i5r${a},${rel.p}`
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', tag: 'AMBOS', gen: R => {
+        const a = R.int(2, 6), c = nz(R, -9, 9), d = R.int(-9, 12), v = R.pick([1, null]), rel = R.pick(RELS);
+        if (c === d) return null;
+        const vv = F(d - c, -a), fin = flipRel(rel), use = v === 1 ? rel : fin;
+        const st = [tx`-${a}x ${rel.t} ${d - c}`, tx`x ${use.t} ${fr(vv)}`, tx`S = ${IV(rayI(use, vv))}`];
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $${c} - ${a}x ${rel.t} ${d}$:`, steps: st, bad: v, mis: 'ineq-signo', why: v === 1 ? `Al dividir para $-${a}$ (negativo) el sentido se invierte: $x ${fin.t} ${fr(vv)}$.` : 'Todo es correcto: al dividir para un negativo se invirtió el sentido.' }), { key: `se35${a},${c},${d},${v},${rel.p}` });
+      } },
+      { d: 2, kind: 'problema', tipo: '¿Cuántos enteros cumplen?', tag: 'AMBOS', micro: 'ineq', gen: R => {
+        const a = R.pick([2, 3, 4, 5, -2, -3]), b = R.int(-9, 9), lo = R.int(-20, 0), hi = lo + R.int(6, 30), cl = R.int(0, 1) === 1, ch = R.int(0, 1) === 1;
+        const xs = [], cnt = (fl, fh) => { let n = 0; for (let x = -300; x <= 300; x++) { const y = a * x + b; if ((fl ? y >= lo : y > lo) && (fh ? y <= hi : y < hi)) n++; } return n; };
+        for (let x = -300; x <= 300; x++) { const y = a * x + b; if ((cl ? y >= lo : y > lo) && (ch ? y <= hi : y < hi)) xs.push(x); }
+        const n = xs.length; if (n < 2) return null;
+        const u = F(lo - b, a), w = F(hi - b, a), Lr = cl ? '\\le' : '<', Hr = ch ? '\\le' : '<';
+        return X(NX(n, [{ v: cnt(true, true), mis: 'corchete' }, { v: cnt(false, false), mis: 'corchete' }, { v: n + 1, mis: 'calculo' }, { v: hi - lo, mis: 'lectura' }], { pos: true }), {
+          q: `¿Cuántos números enteros $x$ cumplen $${lo} ${Lr} ${lf(a, b)} ${Hr} ${hi}$?`,
+          sol: { piden: 'La cantidad de enteros del intervalo solución.', estrategia: 'Resuelve la inecuación doble y cuenta los enteros, mirando si los extremos entran.', pasos: [[tx`${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}`, ''], a > 0 ? [tx`${fr(u)} ${Lr} x ${Hr} ${fr(w)}`, `dividir para $${a}$`] : [tx`${fr(w)} ${Hr} x ${Lr} ${fr(u)}`, `dividir para $${a}$: se invierte`], [n <= 8 ? tx`x \in \{${xs.join(';\ ')}\}` : tx`x = ${xs[0]},\ ${xs[1]},\ \ldots,\ ${xs[n - 1]}`, `son ${n} enteros`]], res: String(n) },
+          key: `i7${a},${b},${lo},${hi},${cl},${ch}`, sy: { e: `len([n for n in range(-300,301) if ${lo} ${cl ? '<=' : '<'} ${a}*n+(${b}) ${ch ? '<=' : '<'} ${hi}])` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 3.6 Valor absoluto ----------
+  C.mt36 = {
+    objetivo: ['Resolver ecuaciones con valor absoluto (dos casos)', 'Resolver inecuaciones $|A| < c$ y $|A| > c$', 'Interpretar el valor absoluto como distancia'],
+    teoria: BOARD({
+      idea: '<p>$|A|$ es la distancia de $A$ al cero; $|x - a|$ es la distancia entre $x$ y $a$. Por eso nunca es negativo.</p>',
+      regla: '$|A| = c$ ($c > 0$): $A = c$ o $A = -c$. $|A| = 0$: $A = 0$. $|A| = c$ con $c < 0$: no hay solución. $|A| < c$: $-c < A < c$ (un tramo). $|A| > c$: $A < -c$ o $A > c$ (dos tramos). Ejemplo: $|x - 2| < 3 \\Rightarrow -1 < x < 5$.',
+      si: '<p>Tolerancias («la medida puede diferir de 50 en no más de 2»), distancias en la recta y desigualdades de error.</p>',
+      no: '<p>No resuelvas solo el caso positivo. Si a la derecha hay una expresión con $x$, comprueba: el lado derecho debe ser $\\ge 0$.</p>',
+      porque: '<p>En la recta hay exactamente dos puntos a distancia $c$ del 0: $c$ y $-c$. Los puntos a distancia menor que $c$ están entre ellos; los de distancia mayor, afuera.</p>'
+    }),
+    ej: [[0, 3], [1, 2], [4, 5]],
+    errores: ['Resolver solo $A = c$ y olvidar $A = -c$.', 'Creer que $|x| = -3$ tiene solución.', 'Escribir $|A| > c$ como $-c < A < c$.', 'No comprobar cuando el otro lado tiene $x$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Ecuación con valor absoluto', micro: 'abs', gen: R => {
+        const a = R.pick([1, 1, 2, 3, -1, -2]), b = R.int(-9, 9), c = R.int(-4, 12);
+        if (c === 0) return null;
+        if (c < 0) return X(NS([], [{ v: [F(c - b, a), F(-c - b, a)], mis: 'abs-neg' }, { v: [F(c - b, a)], mis: 'abs-neg' }, { v: [F(-b, a)], mis: 'calculo' }]), {
+          q: `Resuelve: $|${lf(a, b)}| = ${c}$.`, kind: 'problema',
+          sol: { piden: 'El conjunto solución.', estrategia: 'Un valor absoluto es una distancia: nunca es negativo.', txt: `$|${lf(a, b)}| \\ge 0$ para todo $x$, así que nunca puede valer $${c}$.`, res: tx`S = \varnothing` },
+          key: `v1n${a},${b},${c}`, sy: { e: `solveset(Eq(Abs(${a}*x+(${b})),${c}),x,S.Reals)`, a: 'EmptySet' }
+        });
+        const x1 = F(c - b, a), x2 = F(-c - b, a);
+        if (x1.d > 3 || x2.d > 3) return null;
+        return X(NS([x1, x2], [{ v: [x1], mis: 'abs-un-caso' }, { v: [F(c + b, a), F(-c + b, a)], mis: 'signo' }, { v: [x1, neg(x1)], mis: 'abs-un-caso' }], { missMis: 'abs-un-caso' }), {
+          q: `Resuelve: $|${lf(a, b)}| = ${c}$.`, kind: 'problema',
+          sol: { piden: 'Todas las soluciones.', estrategia: `Lo de adentro está a ${c} unidades del 0: vale $${c}$ o vale $-${c}$.`, pasos: UNIQ([[tx`${lf(a, b)} = ${c} \quad\text{o}\quad ${lf(a, b)} = -${c}`, 'dos casos'], [tx`${tm(a)} = ${c - b} \quad\text{o}\quad ${tm(a)} = ${-c - b}`, ''], [tx`x = ${fr(x1)} \quad\text{o}\quad x = ${fr(x2)}`, '']]), res: tx`S = ${SET(sortV([x1, x2]))}` },
+          key: `v1${a},${b},${c}`, sy: { e: `solveset(Eq(Abs(${a}*x+(${b})),${c}),x,S.Reals)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Inecuación |A| menor que c', micro: 'abs', gen: R => {
+        const a = R.pick([1, 1, 2, 3, -2]), b = R.int(-9, 9), c = R.int(1, 10), cl = R.int(0, 1) === 1, Rr = cl ? '\\le' : '<';
+        const u = F(-c - b, a), w = F(c - b, a), lo = a > 0 ? u : w, hi = a > 0 ? w : u;
+        if (lo.d > 3 || hi.d > 3) return null;
+        const I = [{ a: lo, b: hi, ca: cl, cb: cl }];
+        return X(NI(I, [{ v: [{ a: null, b: lo, cb: cl }, { a: hi, b: null, ca: cl }], mis: 'abs-ineq' }, { v: [{ a: null, b: hi, cb: cl }], mis: 'abs-un-caso' }, { v: [{ a: lo, b: hi, ca: !cl, cb: !cl }], mis: 'corchete' }]), {
+          q: `Resuelve: $|${lf(a, b)}| ${Rr} ${c}$.`,
+          sol: { piden: 'El intervalo solución.', estrategia: `Distancia ${cl ? 'menor o igual' : 'menor'} que ${c}: lo de adentro está entre $-${c}$ y $${c}$.`, pasos: UNIQ([[tx`-${c} ${Rr} ${lf(a, b)} ${Rr} ${c}`, 'un solo tramo'], [tx`${-c - b} ${Rr} ${tm(a)} ${Rr} ${c - b}`, b > 0 ? `restar $${b}$` : b < 0 ? `sumar $${-b}$` : ''], [tx`${fr(lo)} ${Rr} x ${Rr} ${fr(hi)}`, a < 0 ? `dividir para $${a}$ y ordenar (se invierte)` : a === 1 ? '' : `dividir para $${a}$`]]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `v2${a},${b},${c},${cl}`, sy: { e: `solveset(Abs(${a}*x+(${b})) ${cl ? '<=' : '<'} ${c},x,S.Reals)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Inecuación |A| mayor que c', micro: 'abs', gen: R => {
+        const a = R.pick([1, 1, 2, 3, -2]), b = R.int(-9, 9), c = R.int(1, 10), cl = R.int(0, 1) === 1, G = cl ? '\\ge' : '>', Lr = cl ? '\\le' : '<';
+        const u = F(-c - b, a), w = F(c - b, a), lo = a > 0 ? u : w, hi = a > 0 ? w : u;
+        if (lo.d > 3 || hi.d > 3) return null;
+        const I = [{ a: null, b: lo, cb: cl }, { a: hi, b: null, ca: cl }];
+        return X(NI(I, [{ v: [{ a: lo, b: hi, ca: cl, cb: cl }], mis: 'abs-ineq' }, { v: [{ a: hi, b: null, ca: cl }], mis: 'abs-un-caso' }, { v: [{ a: null, b: lo, cb: !cl }, { a: hi, b: null, ca: !cl }], mis: 'corchete' }]), {
+          q: `Resuelve: $|${lf(a, b)}| ${G} ${c}$.`,
+          sol: { piden: 'El conjunto solución (unión de dos tramos).', estrategia: `Distancia ${cl ? 'mayor o igual' : 'mayor'} que ${c}: lo de adentro está a la derecha de $${c}$ o a la izquierda de $-${c}$.`, pasos: [[tx`${lf(a, b)} ${G} ${c} \quad\text{o}\quad ${lf(a, b)} ${Lr} -${c}`, 'dos tramos'], [tx`x ${a > 0 ? G : Lr} ${fr(w)} \quad\text{o}\quad x ${a > 0 ? Lr : G} ${fr(u)}`, a < 0 ? `dividir para $${a}$: se invierte` : 'despejar'], [tx`S = ${IV(I)}`, '']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `v3${a},${b},${c},${cl}`, sy: { e: `solveset(Abs(${a}*x+(${b})) ${cl ? '>=' : '>'} ${c},x,S.Reals)` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Valor absoluto como distancia', gen: R => {
+        const m = nz(R, -8, 8), d = R.int(1, 9), w = R.int(0, 1); if (d === Math.abs(m)) return null;
+        const xm = m < 0 ? `x + ${-m}` : `x - ${m}`, xp = m < 0 ? `x - ${-m}` : `x + ${m}`, rel = w === 0 ? '<' : '>';
+        const I = w === 0 ? [{ a: F(m - d), b: F(m + d) }] : [{ a: null, b: F(m - d) }, { a: F(m + d), b: null }];
+        return X(CON(R, `$|${xm}| ${rel} ${d}$`, [{ t: `$|${xp}| ${rel} ${d}$`, mis: 'signo' }, { t: `$|${xm}| ${w === 0 ? '>' : '<'} ${d}$`, mis: 'abs-ineq' }, { t: `$|x - ${d}| ${rel} ${Math.abs(m)}$`, mis: 'lectura' }, { t: `$${xm} ${rel} ${d}$`, mis: 'abs-un-caso' }]), {
+          q: `¿Qué expresión describe los números $x$ cuya distancia a $${m}$ es ${w === 0 ? 'menor' : 'mayor'} que $${d}$ (los del dibujo)?`, kind: 'concepto', fig: nlFig(I, ivAlt(I)),
+          sol: { piden: 'La expresión con valor absoluto.', txt: `La distancia entre $x$ y $${m}$ es $|x - (${m})| = |${xm}|$, y «${w === 0 ? 'menor' : 'mayor'} que ${d}» es $${rel} ${d}$.`, res: `|${xm}| ${rel} ${d}` },
+          key: `v4${m},${d},${w}`
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Valor absoluto igual a una expresión con x', micro: 'abs', gen: R => {
+        const p = R.int(-6, 6), k = R.pick([2, 3]), x2 = R.int(-6, 6), q = p - (1 + k) * x2, x1 = F(p + q, 1 - k);
+        if (!isInt(x1) || x1.n === x2 || Math.abs(q) > 20) return null;
+        const ok1 = k * x1.n + q >= 0, ok2 = k * x2 + q >= 0, S_ = [x1.n, x2].filter((_, i) => [ok1, ok2][i]);
+        const chk = (x, ok) => `con $x = ${x}$ el lado derecho vale $${k * x + q}$: ${ok ? 'sirve' : 'no sirve (es negativo)'}`;
+        return X(NS(S_.map(z => F(z)), [{ v: [x1, F(x2)], mis: 'raiz-extrana' }, { v: [ok1 ? F(x2) : x1], mis: 'raiz-extrana' }, { v: [neg(x1), F(-x2)], mis: 'signo' }], { extraMis: 'raiz-extrana' }), {
+          q: `Resuelve: $|${lf(1, -p)}| = ${lf(k, q)}$.`, kind: 'pasos',
+          sol: { piden: 'El conjunto solución, comprobando cada valor.', estrategia: 'Plantea los dos casos y comprueba: el lado derecho debe ser mayor o igual que 0.', pasos: [[tx`${lf(1, -p)} = ${lf(k, q)}`, 'caso 1'], [tx`x = ${x1.n}`, chk(x1.n, ok1)], [tx`-(${lf(1, -p)}) = ${lf(k, q)}`, 'caso 2'], [tx`x = ${x2}`, chk(x2, ok2)]], res: tx`S = ${SET(S_.sort((p_, q_) => p_ - q_).map(String))}` },
+          key: `v5${p},${k},${q}`, sy: { e: `solveset(Eq(Abs(x-(${p})),${k}*x+(${q})),x,S.Reals)` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const a = R.int(1, 3), b = nz(R, -7, 7), c = R.int(2, 9), v = R.pick([0, null]);
+        const x1 = F(c - b, a), x2 = F(-c - b, a);
+        if (x1.d > 1 || x2.d > 1) return null;
+        const st = v === 0 ? [tx`${lf(a, b)} = ${c}`, tx`${tm(a)} = ${c - b}`, tx`S = \{${fr(x1)}\}`] : [tx`${lf(a, b)} = ${c} \ \text{o}\ ${lf(a, b)} = -${c}`, tx`x = ${fr(x1)} \ \text{o}\ x = ${fr(x2)}`, tx`S = ${SET(sortV([x1, x2]))}`];
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $|${lf(a, b)}| = ${c}$:`, steps: st, bad: v, mis: 'abs-un-caso', why: v === 0 ? `Faltó el segundo caso, $${lf(a, b)} = -${c}$, que da $x = ${fr(x2)}$.` : 'Todo es correcto: se plantearon los dos casos.' }), { key: `se36${a},${b},${c},${v}` });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Tiene solución?', gen: R => {
+        const a = nz(R, -6, 6), b = R.int(1, 9), xa = a < 0 ? `x + ${-a}` : `x - ${a}`;
+        return X(CON(R, `$|${xa}| = -${b}$`, [{ t: `$-|${xa}| = -${b}$`, mis: 'lectura' }, `$|${xa}| = 0$`, `$|${xa}| = ${b}$`, `$|${xa}| - ${b} = 0$`, `$|-x| = ${b}$`]), {
+          q: '¿Cuál de estas ecuaciones NO tiene solución?', kind: 'concepto',
+          sol: { piden: 'La ecuación imposible.', txt: `Un valor absoluto nunca es negativo, así que $|${xa}| = -${b}$ no tiene solución. Ojo: $-|${xa}| = -${b}$ sí tiene, porque equivale a $|${xa}| = ${b}$.`, res: tx`|${xa}| = -${b}` },
+          key: `v7${a},${b}`
+        });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // UNIDAD 4 · Funciones (PAA)
+  // =====================================================================================
+  Object.assign(MIS, {
+    'funcion-def': { tipo: 'conceptual', t: 'Creer que si se repite un valor de y ya no es función', exp: 'Una función no puede dar DOS salidas para la MISMA entrada: lo prohibido es repetir $x$ con distinto $y$. Que dos entradas den la misma salida está permitido.' },
+    'traslacion': { tipo: 'signo', t: 'Trasladar hacia el lado contrario', exp: '$f(x - 3)$ mueve la gráfica 3 a la DERECHA y $f(x + 3)$ 3 a la izquierda (al revés de lo que parece). $f(x) + 2$ la sube 2.' },
+    'composicion': { tipo: 'procedimiento', t: 'Componer en el orden equivocado', exp: '$f(g(x))$: primero se aplica $g$ y a ese resultado se le aplica $f$. En general $f(g(x)) \\ne g(f(x))$.' },
+    'modelo-lineal': { tipo: 'lectura', t: 'Confundir el valor fijo con la tasa de cambio', exp: 'En $C = 15 + 2n$, el 15 es lo fijo (cuando $n = 0$) y el 2 es lo que aumenta por cada unidad (la pendiente).' }
+  });
+  const PTS = (xs, ys) => xs.map((x, i) => `(${x};\\ ${ys[i]})`).join(',\\ ');
+  const fx = (cs, v) => cs.reduce((s, c) => s * v + c, 0);
+
+  // ---------- 4.1 Concepto de función, notación, dominio y recorrido ----------
+  C.mt41 = {
+    objetivo: ['Reconocer cuándo una relación es función', 'Evaluar $f(x)$ y componer funciones', 'Hallar dominio y recorrido de funciones sencillas', 'Leer valores en una gráfica'],
+    teoria: BOARD({
+      idea: '<p>Una función es una máquina: a cada entrada $x$ le asigna UNA sola salida $f(x)$. El dominio son las entradas permitidas y el recorrido, las salidas que se obtienen.</p>',
+      regla: 'Evaluar es reemplazar con paréntesis: si $f(x) = x^2 - 3x$, entonces $f(-2) = (-2)^2 - 3(-2) = 10$. Dominio: se excluye lo que anula un denominador y lo que deja negativo un radicando de raíz cuadrada. Composición: $f(g(x))$ aplica primero $g$ y después $f$.',
+      si: '<p>Fórmulas que dependen de un dato (costo según cantidad, área según lado), tablas y gráficas que relacionan dos magnitudes.</p>',
+      no: '<p>$f(x + 1)$ no es $f(x) + 1$. Una relación con la misma $x$ y dos $y$ distintas no es función (falla la prueba de la recta vertical).</p>',
+      porque: '<p>Si una entrada tuviera dos salidas, $f(x)$ no tendría un valor definido. Un denominador 0 o una raíz de un número negativo no dan un número real.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [4, 5]],
+    errores: ['Olvidar los paréntesis al reemplazar un negativo: $-2^2 = -4$ ✗ en lugar de $(-2)^2 = 4$.', 'Componer en el orden equivocado.', 'Poner en el dominio un valor que anula el denominador.', 'Confundir dominio (las $x$) con recorrido (las $y$).'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Evaluar una función', micro: 'signos', gen: R => {
+        const a = nz(R, -3, 4), b = R.int(-6, 6), c = R.int(-9, 9), k = nz(R, -5, 5), ans = a * k * k + b * k + c;
+        return X(NX(ans, [{ v: k < 0 ? -a * k * k + b * k + c : null, mis: 'menos-cuadrado' }, { v: a * 2 * k + b * k + c, mis: 'calculo' }, { v: a * k * k - b * k + c, mis: 'signo' }, { v: (a * k) * (a * k) + b * k + c, mis: 'calculo' }]), {
+          q: `Si $f(x) = ${poly([a, b, c])}$, ¿cuánto vale $f(${k})$?`,
+          sol: { piden: `El valor de la función cuando $x = ${k}$.`, estrategia: 'Reemplaza cada $x$ por el número, ENTRE PARÉNTESIS.', pasos: [[tx`f(${k}) = ${a === 1 ? '' : a === -1 ? '-' : a + '\\cdot '}${P_(k)}^2 ${b ? pm(b) + '\\cdot ' + P_(k) : ''} ${c ? pm(c) : ''}`, 'reemplazar'], [tx`= ${a * k * k} ${b ? pm(b * k) : ''} ${c ? pm(c) : ''}`, ''], [tx`= ${ans}`, '']], res: tx`f(${k}) = ${ans}` },
+          key: `f1${a},${b},${c},${k}`, sy: { e: `Lambda(x, ${PYp([a, b, c])})(${k})` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Composición de funciones', gen: R => {
+        const m = nz(R, -4, 4), n = R.int(-6, 6), p = R.pick([1, 2, -1]), q = R.int(-5, 5), k = R.int(-4, 4);
+        // f(x) = m x + n ; g(x) = p x^2 + q
+        const g = p * k * k + q, ans = m * g + n, fk = m * k + n, wrong = p * fk * fk + q;
+        if (ans === wrong) return null;
+        const G = poly([p, 0, q]), Fx = lf(m, n);
+        return X(NX(ans, [{ v: wrong, mis: 'composicion' }, { v: fk * g, mis: 'lectura' }, { v: fk + g, mis: 'lectura' }, { v: m * k + n + q, mis: 'calculo' }]), {
+          q: `Si $f(x) = ${Fx}$ y $g(x) = ${G}$, ¿cuánto vale $f(g(${k}))$?`,
+          sol: { piden: `$f(g(${k}))$: primero $g$, luego $f$.`, estrategia: 'Trabaja de adentro hacia afuera.', pasos: [[tx`g(${k}) = ${p === 1 ? '' : p === -1 ? '-' : p + '\\cdot '}${P_(k)}^2 ${q ? pm(q) : ''} = ${g}`, 'primero g'], [tx`f(${g}) = ${m === 1 ? '' : m === -1 ? '-' : m + '\\cdot '}${P_(g)} ${n ? pm(n) : ''} = ${ans}`, 'luego f']], res: tx`f(g(${k})) = ${ans}` },
+          key: `f2${m},${n},${p},${q},${k}`, sy: { e: `Lambda(x, ${m}*x+(${n}))(Lambda(x, ${p}*x**2+(${q}))(${k}))` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Dominio', micro: 'frac', gen: R => {
+        const a = nz(R, -7, 7), w = R.int(0, 3);
+        const ex = [[tx`\sqrt{${lf(1, -a)}}`, `sqrt(x-(${a}))`, [{ a: F(a), b: null, ca: true }]], [tx`\sqrt{${lf(-1, a)}}`, `sqrt(${a}-x)`, [{ a: null, b: F(a), cb: true }]], [tx`\dfrac{${R.int(1, 9)}}{${lf(1, -a)}}`, `1/(x-(${a}))`, [{ a: null, b: F(a) }, { a: F(a), b: null }]], [tx`\dfrac{1}{\sqrt{${lf(1, -a)}}}`, `1/sqrt(x-(${a}))`, [{ a: F(a), b: null }]]][w];
+        const I = ex[2], dis = [{ v: [{ a: F(-a), b: null, ca: w !== 3 }], mis: 'signo' }, { v: [{ a: null, b: null }], mis: 'dominio-frac' }];
+        if (w === 0) dis.push({ v: [{ a: F(a), b: null }], mis: 'corchete' }, { v: [{ a: null, b: F(a), cb: true }], mis: 'lectura' });
+        if (w === 1) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'ineq-signo' }, { v: [{ a: null, b: F(a) }], mis: 'corchete' });
+        if (w === 2) dis.push({ v: [{ a: null, b: F(-a) }, { a: F(-a), b: null }], mis: 'signo' }, { v: [{ a: F(a), b: null }], mis: 'lectura' });
+        if (w === 3) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'dominio-frac' }, { v: [{ a: null, b: F(a) }, { a: F(a), b: null }], mis: 'lectura' });
+        return X(NI(I, dis), {
+          q: `¿Cuál es el dominio de $f(x) = ${ex[0]}$?`,
+          sol: { piden: 'Todos los $x$ para los que $f(x)$ es un número real.', estrategia: 'Excluye lo que anula un denominador y lo que deja negativo el radicando.', txt: w === 0 ? `Radicando $\\ge 0$: $x - ${P_(a)} \\ge 0$, o sea $x \\ge ${a}$.` : w === 1 ? `Radicando $\\ge 0$: $${a} - x \\ge 0$, o sea $x \\le ${a}$.` : w === 2 ? `El denominador no puede ser 0: $x \\ne ${a}$.` : `La raíz está en el denominador: el radicando debe ser POSITIVO (ni negativo ni 0): $x > ${a}$.`, res: tx`\text{Dom } f = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          key: `f3${w},${a}`, sy: { e: `continuous_domain(${ex[1]}, x, S.Reals)` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Es función?', gen: R => {
+        const xs = pickN(R, [-3, -2, -1, 0, 1, 2, 3, 4], 3).sort((p, q) => p - q), Y = () => R.int(-4, 6);
+        const fn = () => { const ys = xs.map(Y); return `$\\{${PTS(xs, ys)}\\}$`; };
+        const rep = xs[R.int(0, 2)], ysb = xs.map(Y), bad = `$\\{${PTS(xs.concat([rep]), ysb.concat([ysb[xs.indexOf(rep)] + R.int(1, 3)]))}\\}$`;
+        const same = R.int(-3, 5), yf = `$\\{${PTS(xs, xs.map(() => same))}\\}$`;
+        return X(CON(R, bad, [{ t: yf, mis: 'funcion-def' }, fn(), fn(), fn(), fn()]), {
+          q: '¿Cuál de estas relaciones NO es una función?', kind: 'concepto',
+          sol: { piden: 'La relación en la que una misma entrada tiene dos salidas.', txt: `En ${bad} la entrada $x = ${rep}$ aparece con dos valores distintos de $y$. Que varias entradas tengan la misma salida (como en ${yf}) sí está permitido.`, res: tx`x = ${rep}\ \text{tiene dos salidas}` },
+          key: `f4${bad}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Leer una gráfica', gen: R => {
+        const xs = [-4, -2, 0, 2, 4], ys = xs.map(() => R.int(-4, 4)), i = R.int(0, 4), w = R.int(0, 1);
+        if (new Set(ys).size < 4) return null;
+        const fig = { kind: 'cart', x: [-5, 5], y: [-5, 5], grid: true, curves: [{ pts: xs.map((x, j) => [x, ys[j]]) }], pts: xs.map((x, j) => ({ p: [x, ys[j]] })), alt: `Gráfica de f formada por segmentos que unen los puntos ${xs.map((x, j) => `(${x}, ${ys[j]})`).join(', ')}` };
+        if (w === 0 || ys.filter(y => y === ys[i]).length > 1) {
+          const ans = ys[i];
+          return X(NX(ans, [{ v: xs[i], mis: 'lectura' }, { v: ys[Math.min(4, i + 1)], mis: 'lectura' }, { v: -ans, mis: 'signo' }]), {
+            q: `En la figura está la gráfica de $f$. ¿Cuánto vale $f(${xs[i]})$?`, fig,
+            sol: { piden: `La altura de la gráfica cuando $x = ${xs[i]}$.`, estrategia: `Ubica $x = ${xs[i]}$ en el eje horizontal, sube (o baja) hasta la gráfica y lee el valor de $y$.`, pasos: [[tx`x = ${xs[i]} \;\to\; \text{punto } (${xs[i]};\ ${ys[i]})`, ''], [tx`f(${xs[i]}) = ${ans}`, '']], res: tx`f(${xs[i]}) = ${ans}` },
+            key: `f5a${ys.join(',')},${i}`, sy: { e: `Integer(${ys[i]})` }
+          });
+        }
+        const ans = xs[i];
+        return X(NX(ans, [{ v: ys[i], mis: 'lectura' }, { v: -ans, mis: 'signo' }, { v: xs[(i + 1) % 5], mis: 'lectura' }]), {
+          q: `En la figura está la gráfica de $f$. ¿Para qué valor de $x$ se cumple $f(x) = ${ys[i]}$?`, fig,
+          sol: { piden: `La entrada $x$ cuya salida es ${ys[i]}.`, estrategia: `Busca en la gráfica el punto de altura $y = ${ys[i]}$ y lee su $x$.`, pasos: [[tx`y = ${ys[i]} \;\to\; \text{punto } (${xs[i]};\ ${ys[i]})`, 'solo hay uno'], [tx`x = ${ans}`, '']], res: tx`x = ${ans}` },
+          key: `f5b${ys.join(',')},${i}`, sy: { e: `Integer(${xs[i]})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Recorrido', gen: R => {
+        const h = R.int(-5, 5), k = R.int(-6, 6), up = R.int(0, 1) === 1;
+        const f = up ? tx`(${lf(1, -h)})^2 ${k ? pm(k) : ''}` : tx`${k} - (${lf(1, -h)})^2`;
+        const I = up ? [{ a: F(k), b: null, ca: true }] : [{ a: null, b: F(k), cb: true }];
+        return X(NI(I, [{ v: up ? [{ a: F(h), b: null, ca: true }] : [{ a: null, b: F(h), cb: true }], mis: 'lectura' }, { v: up ? [{ a: F(k), b: null }] : [{ a: null, b: F(k) }], mis: 'corchete' }, { v: up ? [{ a: null, b: F(k), cb: true }] : [{ a: F(k), b: null, ca: true }], mis: 'signo' }]), {
+          q: `¿Cuál es el recorrido de $f(x) = ${f}$?`, kind: 'concepto',
+          sol: { piden: 'Todos los valores que puede tomar $f(x)$.', estrategia: 'Un cuadrado nunca es negativo: $(x - h)^2 \\ge 0$, y vale 0 en $x = h$.', txt: up ? `Como $(${lf(1, -h)})^2 \\ge 0$, entonces $f(x) \\ge ${k}$, y el valor $${k}$ sí se alcanza (en $x = ${h}$).` : `Como $(${lf(1, -h)})^2 \\ge 0$, a $${k}$ se le resta algo no negativo: $f(x) \\le ${k}$, y $${k}$ se alcanza en $x = ${h}$.`, res: tx`\text{Rec } f = ${IV(I)}` },
+          key: `f6${h},${k},${up}`, sy: { e: `function_range(${up ? `(x-(${h}))**2+(${k})` : `${k}-(x-(${h}))**2`}, x, S.Reals)` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 4.2 Gráficas y transformaciones ----------
+  C.mt42 = {
+    objetivo: ['Trasladar y reflejar gráficas', 'Reconocer la ecuación de una parábola por su vértice', 'Seguir un punto bajo una transformación'],
+    teoria: BOARD({
+      idea: '<p>Con pocas gráficas básicas ($y = x$, $y = x^2$, $y = |x|$) se obtienen muchas otras moviéndolas o reflejándolas.</p>',
+      regla: '$f(x) + k$: sube $k$. $f(x) - k$: baja $k$. $f(x - h)$: se mueve $h$ a la DERECHA. $f(x + h)$: $h$ a la IZQUIERDA. $-f(x)$: se refleja en el eje $x$. $f(-x)$: se refleja en el eje $y$. Así, $y = a(x - h)^2 + k$ es una parábola con vértice $(h;\\ k)$ que abre hacia arriba si $a > 0$.',
+      si: '<p>Para reconocer una gráfica sin tabular punto por punto y en las preguntas de la PAA que piden la nueva ecuación después de mover una gráfica.</p>',
+      no: '<p>El movimiento horizontal va al revés del signo: $(x - 3)^2$ tiene el vértice en $x = 3$, no en $x = -3$.</p>',
+      porque: '<p>En $g(x) = f(x - 3)$, la gráfica de $g$ hace en $x = 5$ lo que $f$ hacía en $x = 2$: todo ocurre 3 unidades más tarde, es decir, más a la derecha.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [5, 4]],
+    errores: ['Mover hacia el lado contrario en las traslaciones horizontales.', 'Confundir $-f(x)$ (refleja en el eje $x$) con $f(-x)$ (refleja en el eje $y$).', 'Leer el vértice de $(x + 2)^2 - 1$ como $(2;\\ -1)$.', 'Cambiar el orden de las coordenadas del vértice.'],
+    preguntas: [
+      { d: 1, kind: 'concepto', tipo: 'Vértice de una parábola', gen: R => {
+        const a = R.pick([1, -1, 2, -2, 3]), h = nz(R, -6, 6), k = nz(R, -6, 6); if (h === k) return null;
+        return X(NP([h, k], [{ v: [-h, k], mis: 'traslacion' }, { v: [k, h], mis: 'orden' }, { v: [h, -k], mis: 'signo' }], ['x', 'y']), {
+          q: `¿Cuál es el vértice de la parábola $y = ${a === 1 ? '' : a === -1 ? '-' : a}(${lf(1, -h)})^2 ${pm(k)}$?`, kind: 'concepto',
+          sol: { piden: 'Las coordenadas del vértice.', estrategia: 'En $y = a(x - h)^2 + k$ el vértice es $(h;\\ k)$: ojo con el signo de $h$.', pasos: [[tx`${lf(1, -h)} = x - ${P_(h)} \;\Rightarrow\; h = ${h}`, 'el número que anula el paréntesis'], [tx`k = ${k}`, '']], res: PT(F(h), F(k)) },
+          key: `g1${a},${h},${k}`, sy: { e: `Tuple(solve(diff(${a}*(x-(${h}))**2+(${k}),x),x)[0], (${a}*(x-(${h}))**2+(${k})).subs(x, solve(diff(${a}*(x-(${h}))**2+(${k}),x),x)[0]))` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Nueva ecuación después de trasladar', gen: R => {
+        const h = R.int(1, 6), k = R.int(1, 6), lr = R.sign(), ud = R.sign(), base = R.pick([['x^2', '(X)^2'], ['|x|', '|X|'], ['\\sqrt{x}', '\\sqrt{X}']]);
+        if (h === k) return null;
+        const ins = s => base[1].replace('X', s), ok = `$y = ${ins(lr > 0 ? `x - ${h}` : `x + ${h}`)} ${ud > 0 ? '+' : '-'} ${k}$`;
+        return X(CON(R, ok, [{ t: `$y = ${ins(lr > 0 ? `x + ${h}` : `x - ${h}`)} ${ud > 0 ? '+' : '-'} ${k}$`, mis: 'traslacion' }, { t: `$y = ${ins(lr > 0 ? `x - ${k}` : `x + ${k}`)} ${ud > 0 ? '+' : '-'} ${h}$`, mis: 'orden' }, `$y = ${ins(lr > 0 ? `x - ${h}` : `x + ${h}`)} ${ud > 0 ? '-' : '+'} ${k}$`, `$y = ${ins('x')} ${lr * h + ud * k < 0 ? '-' : '+'} ${Math.abs(lr * h + ud * k) || 1}$`]), {
+          q: `La gráfica de $y = ${base[0]}$ se traslada ${h} ${h === 1 ? 'unidad' : 'unidades'} hacia la ${lr > 0 ? 'derecha' : 'izquierda'} y ${k} ${k === 1 ? 'unidad' : 'unidades'} hacia ${ud > 0 ? 'arriba' : 'abajo'}. ¿Cuál es la ecuación de la nueva gráfica?`, kind: 'concepto',
+          sol: { piden: 'La ecuación trasladada.', txt: `Horizontal: hacia la ${lr > 0 ? 'derecha se RESTA' : 'izquierda se SUMA'} dentro: $x ${lr > 0 ? '-' : '+'} ${h}$. Vertical: hacia ${ud > 0 ? 'arriba se suma' : 'abajo se resta'} afuera: $${ud > 0 ? '+' : '-'}\\,${k}$.`, res: ok.replace(/\$/g, '') },
+          key: `g2${base[0]},${h},${k},${lr},${ud}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ecuación de la parábola de la figura', gen: R => {
+        const a = R.pick([1, -1, 2, -2]), h = R.int(-3, 3), k = R.int(-3, 3); if (!h && !k) return null;
+        const E = (A, H, K) => `$y = ${A === 1 ? '' : A === -1 ? '-' : A}${H ? `(${lf(1, -H)})^2` : 'x^2'}${K ? ' ' + pm(K) : ''}$`;
+        const fig = { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, curves: [{ f: 'par', a, h, k }], pts: [{ p: [h, k], l: 'V' }, { p: [h + 1, k + a] }], alt: `Parábola que abre hacia ${a > 0 ? 'arriba' : 'abajo'} con vértice V en (${h}, ${k}) y que pasa por (${h + 1}, ${k + a})` };
+        return X(CON(R, E(a, h, k), [{ t: E(a, -h, k), mis: 'traslacion' }, { t: E(-a, h, k), mis: 'lectura' }, { t: E(a, k, h), mis: 'orden' }, E(a, h, -k), E(2 * a, h, k)]), {
+          q: 'La figura muestra una parábola con su vértice $V$ y otro punto marcado. ¿Cuál es su ecuación?', fig, kind: 'problema',
+          sol: { piden: 'La ecuación $y = a(x - h)^2 + k$.', estrategia: 'Lee el vértice $(h;\\ k)$; con el otro punto calcula $a$.', pasos: [[tx`V = (${h};\ ${k})`, 'vértice'], [tx`${k + a} = a(${h + 1} - ${P_(h)})^2 ${pm(k)} \;\Rightarrow\; a = ${a}`, 'reemplazar el otro punto']], res: E(a, h, k).replace(/\$/g, '') },
+          key: `g3${a},${h},${k}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Seguir un punto en una traslación', gen: R => {
+        const a = R.int(-4, 4), b = R.int(-4, 6), h = nz(R, -5, 5), k = nz(R, -5, 5); if (h === k) return null;
+        return X(NP([a + h, b + k], [{ v: [a - h, b + k], mis: 'traslacion' }, { v: [a + k, b + h], mis: 'orden' }, { v: [a - h, b - k], mis: 'signo' }], ['x', 'y']), {
+          q: `El punto $(${a};\\ ${b})$ está en la gráfica de $y = f(x)$. ¿Qué punto está seguro en la gráfica de $y = f(${lf(1, -h)}) ${pm(k)}$?`, kind: 'problema',
+          sol: { piden: 'El punto trasladado.', estrategia: `$f(x ${h > 0 ? '-' : '+'} ${Math.abs(h)})$ mueve ${Math.abs(h)} a la ${h > 0 ? 'derecha' : 'izquierda'}; $${pm(k)}$ mueve ${Math.abs(k)} hacia ${k > 0 ? 'arriba' : 'abajo'}.`, pasos: [[tx`x = ${a} ${pm(h)} = ${a + h}`, `así $x - ${P_(h)} = ${a}$`], [tx`y = f(${a}) ${pm(k)} = ${b} ${pm(k)} = ${b + k}`, '']], res: PT(F(a + h), F(b + k)) },
+          key: `g4${a},${b},${h},${k}`, sy: { e: `Tuple(${a}+(${h}),${b}+(${k}))` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Reflexiones', gen: R => {
+        const w = R.int(0, 3), f = R.pick([['x^2 - 3x', 'x^2'], ['\\sqrt{x}', '\\sqrt{x}'], ['2^x', '2^x'], ['x^3 + 1', 'x^3']])[0];
+        const opt = ['Se refleja en el eje $x$', 'Se refleja en el eje $y$', 'Se traslada 1 unidad hacia abajo', 'Se traslada 1 unidad hacia la izquierda'];
+        const q = [`y = -f(x)`, `y = f(-x)`, `y = f(x) - 1`, `y = f(x + 1)`][w];
+        return X(CON(R, opt[w], opt.filter((_, i) => i !== w).map((t, i) => ({ t, mis: (w < 2 && t === opt[1 - w]) || (w > 1 && t === opt[5 - w]) ? 'lectura' : null })).concat(['No cambia']), true), {
+          q: `Si $f(x) = ${f}$, ¿qué le pasa a la gráfica de $f$ al dibujar $${q}$?`, kind: 'concepto',
+          sol: { piden: 'El efecto de la transformación.', txt: ['Cambiar el signo de TODA la salida voltea la gráfica de arriba abajo: reflejo en el eje $x$.', 'Cambiar el signo de la ENTRADA voltea la gráfica de izquierda a derecha: reflejo en el eje $y$.', 'Restar 1 afuera baja todos los puntos 1 unidad.', 'Sumar 1 dentro mueve la gráfica 1 unidad a la izquierda.'][w], res: tx`\text{${opt[w].replace(/\$/g, '')}}` },
+          key: `g5${w},${f}`
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Recta de la figura', micro: 'pend', gen: R => {
+        const x1 = R.int(-4, 0), y1 = R.int(-4, 4), dx = R.int(1, 4), dy = nz(R, -4, 4), x2 = x1 + dx, y2 = y1 + dy, k = R.int(5, 12);
+        if (Math.abs(y2) > 5 || x2 > 5) return null;
+        const m = F(dy, dx), b = sub(F(y1), mul(m, x1)), ans = add(mul(m, k), b);
+        if (ans.d > 4) return null;
+        return X(NX(ans, [{ v: add(mul(F(dx, dy), k), sub(F(y1), mul(F(dx, dy), x1))), mis: 'pendiente-inv' }, { v: add(mul(neg(m), k), add(F(y1), mul(m, x1))), mis: 'signo' }, { v: mul(m, k), mis: 'lectura' }]), {
+          q: `La recta de la figura es la gráfica de una función lineal $f$. ¿Cuánto vale $f(${k})$?`, fig: { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, lines: [{ p1: [x1, y1], p2: [x2, y2] }], pts: [{ p: [x1, y1] }, { p: [x2, y2] }], slope: { p1: [x1, y1], p2: [x2, y2] }, alt: `Recta que pasa por los puntos (${x1}, ${y1}) y (${x2}, ${y2})` },
+          sol: { piden: `El valor de la función en $x = ${k}$, fuera de la figura.`, estrategia: 'Halla la pendiente con dos puntos de la recta, luego la ecuación, y reemplaza.', pasos: [[tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}`, 'pendiente'], [tx`f(x) = ${fr(m)}\,x ${b.n < 0 ? '-' : '+'} ${fr(abs(b))}`, `pasa por $(${x1};\\ ${y1})$`], [tx`f(${k}) = ${fr(ans)}`, '']], res: tx`f(${k}) = ${fr(ans)}` },
+          key: `g6${x1},${y1},${dx},${dy},${k}`, sy: { e: `Rational(${dy},${dx})*(${k}-(${x1}))+(${y1})` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 4.3 Funciones lineal y cuadrática como modelos ----------
+  C.mt43 = {
+    objetivo: ['Plantear un modelo lineal a partir de un enunciado o una tabla', 'Interpretar la pendiente y el valor inicial', 'Hallar el máximo o el mínimo de un modelo cuadrático'],
+    teoria: BOARD({
+      idea: '<p>Un modelo lineal $y = mx + b$ describe algo que cambia a ritmo constante: $b$ es el valor inicial y $m$, cuánto cambia por cada unidad. Un modelo cuadrático $y = ax^2 + bx + c$ sube y baja (o baja y sube): tiene un máximo o un mínimo en el vértice.</p>',
+      regla: 'Lineal: $m = \\dfrac{y_2 - y_1}{x_2 - x_1}$ (cambio de $y$ por cada unidad de $x$). Cuadrática: el vértice está en $x = -\\dfrac{b}{2a}$; si $a < 0$ es un máximo y si $a > 0$, un mínimo. Ejemplo: $h = -5t^2 + 20t$ tiene su máximo en $t = 2$: $h = 20$.',
+      si: '<p>Tarifas con cargo fijo, crecimiento constante de una población, ganancias que aumentan y después disminuyen, alturas de objetos lanzados.</p>',
+      no: '<p>No confundas el cargo fijo con el costo por unidad. El máximo de una cuadrática no está donde $y = 0$, sino en el vértice (justo en medio de las raíces).</p>',
+      porque: '<p>Una parábola es simétrica: el vértice está a la misma distancia de las dos raíces. Completando el cuadrado, $ax^2 + bx + c = a\\left(x + \\dfrac{b}{2a}\\right)^2 + \\ldots$, que es mínimo (o máximo) cuando el paréntesis vale 0.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [2, 4]],
+    errores: ['Confundir el cargo fijo con el costo por unidad.', 'Calcular la pendiente al revés: $\\dfrac{\\Delta x}{\\Delta y}$.', 'Dar el tiempo del máximo cuando piden la altura máxima.', 'Usar $x = \\dfrac{b}{2a}$ sin el signo menos.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Modelo lineal con cargo fijo', gen: R => {
+        const ctx = R.pick([['Un gimnasio cobra una inscripción de', 'y una mensualidad de', 'meses', 'pagar en total quien se inscribe y asiste'], ['Un servicio de internet cobra una instalación de', 'y una tarifa mensual de', 'meses', 'pagar en total una familia que lo usa'], ['Un parqueadero cobra', 'por entrar y', 'horas', 'pagar quien deja su auto']]);
+        const I = R.pick([10, 15, 20, 25, 30, 40, 50]), m = R.int(3, 35), n = R.int(3, 14), ans = I + m * n;
+        const hora = ctx[2] === 'horas';
+        return X(NX(ans, [{ v: (I + m) * n, mis: 'modelo-lineal' }, { v: I * n + m, mis: 'modelo-lineal' }, { v: m * n, mis: 'lectura' }, { v: I + m * (n - 1), mis: 'calculo' }], { pos: true }), {
+          q: hora ? `Un parqueadero cobra ${I} dólares fijos por entrar y ${m} dólares por cada hora. ¿Cuánto debe pagar quien deja su auto ${n} horas?` : `${ctx[0]} ${I} dólares ${ctx[1]} ${m} dólares. ¿Cuánto debe ${ctx[3]} ${n} ${ctx[2]}?`,
+          sol: { piden: 'El costo total.', estrategia: 'Costo = lo fijo + (precio por unidad) por (número de unidades).', pasos: [[tx`C(n) = ${I} + ${m}n`, 'modelo lineal'], [tx`C(${n}) = ${I} + ${m}\cdot ${n} = ${ans}`, '']], res: tx`${ans}\ \text{dólares}` },
+          key: `m1${I},${m},${n},${hora}`, sy: { e: `${I}+${m}*${n}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Modelo desde una tabla', micro: 'pend', gen: R => {
+        const m = nz(R, -6, 9), b = R.int(-10, 20), x0 = R.int(0, 2), st = R.pick([1, 2]), xs = [0, 1, 2, 3].map(i => x0 + i * st), K = R.int(15, 60), ans = m * K + b;
+        const tab = tx`\begin{array}{c|c|c|c|c} x & ${xs.join(' & ')} \\ \hline y & ${xs.map(x => m * x + b).join(' & ')} \end{array}`;
+        return X(NX(ans, [{ v: m * K, mis: 'lectura' }, { v: (m * st) * K + b, mis: 'pendiente-inv' }, { v: m * (K - x0) + (m * x0 + b) + m, mis: 'calculo' }, { v: m * K - b, mis: 'signo' }]), {
+          q: `La tabla muestra valores de una función lineal. ¿Cuánto vale $y$ cuando $x = ${K}$? $$${tab}$$`,
+          sol: { piden: `El valor de $y$ para $x = ${K}$.`, estrategia: 'La pendiente es el cambio de $y$ dividido para el cambio de $x$ (no solo lo que cambia $y$ de una columna a otra).', pasos: [[tx`m = \dfrac{${m * xs[1] + b} - ${P_(m * xs[0] + b)}}{${xs[1]} - ${xs[0]}} = ${m}`, 'pendiente'], [tx`y = ${m}x ${b ? pm(b) : ''}`, x0 === 0 ? 'cuando $x = 0$, $y = ' + b + '$' : `$b = ${m * x0 + b} - ${P_(m)}\\cdot ${x0} = ${b}$`], [tx`y(${K}) = ${m}\cdot ${K} ${b ? pm(b) : ''} = ${ans}`, '']], res: String(ans) },
+          key: `m2${m},${b},${x0},${st},${K}`, sy: { e: `${m}*${K}+(${b})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Máximo de un modelo cuadrático', micro: 'cuad', gen: R => {
+        if (R.int(0, 1) === 0) {
+          const t = R.int(1, 5), v = 10 * t, h0 = R.pick([0, 5, 10, 15, 20, 25]), hm = h0 + 5 * t * t;
+          return X(NX(hm, [{ v: t, mis: 'lectura' }, { v: h0, mis: 'lectura' }, { v: h0 + v * t, mis: 'calculo' }, { v: h0 + 10 * t * t, mis: 'formula-general' }], { pos: true, u: 'm' }), {
+            q: `La altura de una piedra lanzada hacia arriba es $h(t) = -5t^2 + ${v}t${h0 ? ' + ' + h0 : ''}$ ($h$ en metros, $t$ en segundos). ¿Cuál es la altura máxima?`,
+            sol: { piden: 'La altura máxima (no el tiempo).', estrategia: 'El máximo está en el vértice: $t = -\\dfrac{b}{2a}$.', pasos: [[tx`t = -\dfrac{${v}}{2\cdot(-5)} = ${t}`, 'tiempo del máximo'], [tx`h(${t}) = -5\cdot ${t}^2 + ${v}\cdot ${t}${h0 ? ' + ' + h0 : ''} = ${hm}`, 'altura en ese tiempo']], res: tx`${hm}\ \mathrm{m}` },
+            key: `m3a${t},${h0}`, sy: { e: `maximum(-5*x**2+${v}*x+${h0}, x, S.Reals)` }
+          });
+        }
+        const a = 2 * R.int(10, 60), p = a / 2, I = p * p, u = R.pick([['precio', 'dólares', 'ingreso'], ['precio', 'dólares', 'ingreso diario']]);
+        return X(NX(I, [{ v: p, mis: 'lectura' }, { v: a * a, mis: 'calculo' }, { v: F(a * a, 2), mis: 'calculo' }], { pos: true }), {
+          q: `Si un producto se vende a $p$ dólares, se venden $${a} - p$ unidades, así que el ingreso es $I(p) = p(${a} - p)$. ¿Cuál es el ingreso máximo posible, en dólares?`,
+          sol: { piden: 'El valor máximo de $I(p)$.', estrategia: 'Las raíces son $p = 0$ y $p = ' + a + '$; por simetría el máximo está justo en medio.', pasos: [[tx`p = \dfrac{0 + ${a}}{2} = ${p}`, 'en medio de las raíces'], [tx`I(${p}) = ${p}\cdot(${a} - ${p}) = ${I}`, '']], res: tx`${I}\ \text{dólares}` },
+          key: `m3b${a},${u[2]}`, sy: { e: `maximum(x*(${a}-x), x, S.Reals)` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Interpretar un modelo lineal', gen: R => {
+        const b = R.int(5, 60), m = R.int(2, 25), ctx = R.pick([['C', 'n', 'el costo, en dólares, de imprimir $n$ camisetas'], ['V', 't', 'el valor, en dólares, de una cuenta de ahorros después de $t$ semanas'], ['L', 'd', 'el nivel de agua, en centímetros, de un tanque después de $d$ días']]), w = R.int(0, 1);
+        const qv = w === 0 ? b : m, ok = w === 0 ? `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 0$ (el valor inicial)` : `Lo que aumenta $${ctx[0]}$ por cada unidad de $${ctx[1]}$`;
+        const other = w === 0 ? `Lo que aumenta $${ctx[0]}$ por cada unidad de $${ctx[1]}$` : `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 0$ (el valor inicial)`;
+        return X(CON(R, ok, [{ t: other, mis: 'modelo-lineal' }, `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 1$`, `El valor máximo de $${ctx[0]}$`, `El número de unidades que hay que alcanzar`]), {
+          q: `La fórmula $${ctx[0]} = ${b} + ${m}${ctx[1]}$ da ${ctx[2]}. ¿Qué representa el número $${qv}$?`, kind: 'concepto',
+          sol: { piden: 'El significado del número en el contexto.', txt: `En $${ctx[0]} = ${b} + ${m}${ctx[1]}$: si $${ctx[1]} = 0$, $${ctx[0]} = ${b}$ (valor inicial); cada vez que $${ctx[1]}$ aumenta 1, $${ctx[0]}$ aumenta ${m} (la pendiente).`, res: tx`\text{${w === 0 ? 'valor inicial' : 'cambio por unidad'}}` },
+          key: `m4${b},${m},${ctx[0]},${w}`
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Modelo lineal con dos datos', micro: 'pend', gen: R => {
+        const y1 = R.pick([2014, 2016, 2018]), gap = R.pick([2, 4, 5]), y2 = y1 + gap, P1 = 10 * R.int(20, 80), r = R.int(1, 12) * 5, P2 = P1 + r * gap, yq = y2 + R.int(3, 10), ans = P2 + r * (yq - y2);
+        return X(NX(ans, [{ v: P2 + (P2 - P1) * (yq - y2), mis: 'pendiente-inv' }, { v: P1 + r * (yq - y2), mis: 'lectura' }, { v: P2 + r * (yq - y1), mis: 'calculo' }], { pos: true }), {
+          q: `Una ciudad tenía ${P1} mil habitantes en ${y1} y ${P2} mil en ${y2}. Si la población crece de forma lineal, ¿cuántos miles de habitantes tendrá en ${yq}?`,
+          sol: { piden: `La población en ${yq}, en miles.`, estrategia: 'Calcula cuánto crece por año (pendiente) y avanza desde el último dato.', pasos: [[tx`m = \dfrac{${P2} - ${P1}}{${y2} - ${y1}} = \dfrac{${P2 - P1}}{${gap}} = ${r}`, 'miles por año'], [tx`${yq} - ${y2} = ${yq - y2}\ \text{años}`, ''], [tx`P = ${P2} + ${r}\cdot ${yq - y2} = ${ans}`, '']], res: tx`${ans}\ \text{mil}` },
+          key: `m5${y1},${gap},${P1},${r},${yq}`, sy: { e: `${P2}+Rational(${P2 - P1},${gap})*(${yq}-${y2})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Mínimo de una cuadrática', micro: 'cuad', gen: R => {
+        const h = nz(R, -6, 6), k = R.int(-12, 10), b = -2 * h, c = h * h + k;
+        return X(NX(k, [{ v: c, mis: 'lectura' }, { v: h, mis: 'lectura' }, { v: c + h * h, mis: 'signo' }, { v: -h, mis: 'formula-general' }]), {
+          q: `¿Cuál es el valor mínimo de $f(x) = ${poly([1, b, c])}$?`,
+          sol: { piden: 'El menor valor de $f(x)$ (la altura del vértice).', estrategia: 'El vértice está en $x = -\\dfrac{b}{2a}$; el mínimo es $f$ en ese punto.', pasos: [[tx`x = -\dfrac{${b}}{2} = ${h}`, 'abscisa del vértice'], [tx`f(${h}) = ${P_(h)}^2 ${pm(b)}\cdot ${P_(h)} ${pm(c)} = ${k}`, '']], res: tx`f_{\min} = ${k}` },
+          key: `m6${h},${k}`, sy: { e: `minimum(${PYp([1, b, c])}, x, S.Reals)` }
+        });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // UNIDAD 5 · Geometría plana (Moise y Downs: postulados, congruencia, semejanza)
+  // =====================================================================================
+  Object.assign(MIS, {
+    'compl-supl': { tipo: 'conceptual', t: 'Confundir complementarios con suplementarios', exp: 'Complementarios: suman $90^\\circ$. Suplementarios: suman $180^\\circ$. Un par lineal (dos ángulos sobre una recta) es suplementario.' },
+    'paralelas-ang': { tipo: 'conceptual', t: 'Confundir ángulos congruentes con suplementarios entre paralelas', exp: 'Entre paralelas, los correspondientes, los alternos internos y los alternos externos son CONGRUENTES; los conjugados internos SUMAN $180^\\circ$.' },
+    'criterio': { tipo: 'conceptual', t: 'Creer que LLA o AAA aseguran congruencia', exp: 'Los criterios son LLL, LAL, ALA y LAA. Con LLA (el ángulo no está entre los lados) puede haber dos triángulos distintos, y con AAA solo se asegura semejanza.' },
+    'proporcion-aditiva': { tipo: 'conceptual', t: 'Sumar la diferencia en lugar de multiplicar por la razón', exp: 'En figuras semejantes los lados se MULTIPLICAN por la misma razón $k$; no se les suma la misma cantidad.' }
+  });
+  const DG = v => tx`${v}^{\circ}`;
+  const ESC = ' (La figura no está necesariamente a escala.)';
+  // Dos paralelas r y s cortadas por una transversal; ángulos numerados del 1 al 8 (1–4 arriba, 5–8 abajo).
+  const TR_CL = { 1: 0, 4: 0, 5: 0, 8: 0, 2: 1, 3: 1, 6: 1, 7: 1 };
+  const TR_REL = [['Correspondientes', [[1, 5], [2, 6], [3, 7], [4, 8]]], ['Alternos internos', [[3, 6], [4, 5]]], ['Alternos externos', [[1, 8], [2, 7]]], ['Conjugados internos', [[3, 5], [4, 6]]], ['Opuestos por el vértice', [[1, 4], [2, 3], [5, 8], [6, 7]]], ['Par lineal', [[1, 2], [1, 3], [2, 4], [3, 4], [5, 6], [5, 7], [6, 8], [7, 8]]]];
+  const trRel = (i, j) => { const e = TR_REL.find(r => r[1].some(([p, q]) => (p === i && q === j) || (p === j && q === i))); return e ? e[0] : null; };
+  const RAD = Math.PI / 180;
+  const apex = (a, b, L) => { L = L || 5; const r = L * Math.sin(b * RAD) / Math.sin((180 - a - b) * RAD); return [r * Math.cos(a * RAD), r * Math.sin(a * RAD)]; };
+  function transFig(lab, alt, th) {
+    th = th || 60; const u = [Math.cos(th * RAD), Math.sin(th * RAD)], k = 2 / u[1], Qx = u[0] * k, lo = Math.min(0, Qx) - 2.2, hi = Math.max(0, Qx) + 2.6;
+    const pts = { _a: [lo, 2], _b: [hi, 2], _c: [lo, 0], _d: [hi, 0], Q: [Qx, 2], P: [0, 0], _t1: [-u[0] * 1.1, -u[1] * 1.1], _t2: [Qx + u[0] * 1.1, 2 + u[1] * 1.1] };
+    const A = { 1: ['_t2', '_a', 'Q'], 2: ['_b', '_t2', 'Q'], 3: ['_a', 'P', 'Q'], 4: ['P', '_b', 'Q'], 5: ['Q', '_c', 'P'], 6: ['_d', 'Q', 'P'], 7: ['_c', '_t1', 'P'], 8: ['_t1', '_d', 'P'] };
+    return { kind: 'geo', pts, lab: false, seg: [['_a', '_b', { line: true, p: 1 }], ['_c', '_d', { line: true, p: 1 }], ['_t1', '_t2', { line: true }]], ang: Object.keys(lab).map(k => ({ v: A[k][2], a: A[k][0], b: A[k][1], l: lab[k], r: 13, lr: 10 })), txt: [[hi + 0.3, 2.3, 'r'], [hi + 0.3, 0.3, 's']], alt };
+  }
+  // Triángulo con rótulos de ángulos {A: '50°'} (R = ángulo recto) y de lados {AB: '7'}.
+  function triFig(nm, labA, labS, alt, c) {
+    const [A, B, C] = nm, P = { [A]: [0, 0], [B]: [5, 0], [C]: c || [1.7, 3] };
+    return { kind: 'geo', pts: P, h: Math.round(Math.max(220, 60 + 48 * P[C][1])), seg: [[A, B, { l: labS[A + B] }], [B, C, { l: labS[B + C] }], [C, A, { l: labS[C + A] }]], ang: Object.keys(labA).map(k => { const o = nm.filter(n => n !== k); return labA[k] === 'R' ? { v: k, a: o[0], b: o[1], right: true } : { v: k, a: o[0], b: o[1], l: labA[k] }; }), alt };
+  }
+  // Demostraciones en dos columnas (originales, al estilo de Moise y Downs). Razones cortas para que quepan en el celular.
+  const RZ = ['Dado', 'Definición de punto medio', 'Opuestos por el vértice', 'Definición de bisectriz', 'Propiedad reflexiva', 'Alternos internos entre paralelas', 'Ángulos rectos son congruentes', 'LAL', 'ALA', 'LLL', 'LAA', 'Partes correspondientes'];
+  const PROOFS = [
+    { dado: tx`M\ \text{es punto medio de}\ \overline{AB}\ \text{y de}\ \overline{CD}`, dem: tx`\triangle AMC \cong \triangle BMD`, rows: [[tx`\overline{AM} \cong \overline{MB}`, 'Definición de punto medio'], [tx`\overline{CM} \cong \overline{MD}`, 'Definición de punto medio'], [tx`\angle AMC \cong \angle BMD`, 'Opuestos por el vértice'], [tx`\triangle AMC \cong \triangle BMD`, 'LAL']], bad: [tx`\overline{AM} \cong \overline{MD}`, tx`\angle AMC \cong \angle AMD`, tx`\triangle AMC \cong \triangle MBD`],
+      fig: { kind: 'geo', pts: { A: [0, 2], B: [4, 0], C: [0, 0], D: [4, 2], M: [2, 1] }, lab: { M: 'n' }, seg: [['A', 'M', { t: 1 }], ['M', 'B', { t: 1 }], ['C', 'M', { t: 2 }], ['M', 'D', { t: 2 }], ['A', 'C'], ['B', 'D']], alt: 'Segmentos AB y CD que se cortan en su punto medio M, con los triángulos AMC y BMD' } },
+    { dado: tx`\overline{AB} \cong \overline{AC}\ \text{y}\ \overrightarrow{AD}\ \text{biseca}\ \angle BAC`, dem: tx`\triangle ABD \cong \triangle ACD`, rows: [[tx`\overline{AB} \cong \overline{AC}`, 'Dado'], [tx`\angle BAD \cong \angle CAD`, 'Definición de bisectriz'], [tx`\overline{AD} \cong \overline{AD}`, 'Propiedad reflexiva'], [tx`\triangle ABD \cong \triangle ACD`, 'LAL']], bad: [tx`\overline{BD} \cong \overline{AD}`, tx`\angle ABD \cong \angle CAD`, tx`\triangle ABD \cong \triangle ADC`],
+      fig: { kind: 'geo', pts: { A: [2, 3], B: [0, 0], C: [4, 0], D: [2, 0] }, seg: [['A', 'B', { t: 1 }], ['A', 'C', { t: 1 }], ['A', 'D'], ['B', 'D'], ['D', 'C']], ang: [{ v: 'A', a: 'B', b: 'D', r: 22 }, { v: 'A', a: 'D', b: 'C', r: 22 }], alt: 'Triángulo ABC con AB igual a AC y el segmento AD que biseca el ángulo A' } },
+    { dado: tx`\overline{AB} \parallel \overline{CD}\ \text{y}\ M\ \text{es punto medio de}\ \overline{AD}`, dem: tx`\triangle ABM \cong \triangle DCM`, rows: [[tx`\angle BAM \cong \angle CDM`, 'Alternos internos entre paralelas'], [tx`\overline{AM} \cong \overline{MD}`, 'Definición de punto medio'], [tx`\angle AMB \cong \angle DMC`, 'Opuestos por el vértice'], [tx`\triangle ABM \cong \triangle DCM`, 'ALA']], bad: [tx`\angle BAM \cong \angle DCM`, tx`\overline{AB} \cong \overline{MD}`, tx`\triangle ABM \cong \triangle CDM`],
+      fig: { kind: 'geo', pts: { A: [0, 2], B: [2, 2], C: [2, 0], D: [4, 0], M: [2, 1] }, lab: { M: 'e' }, seg: [['A', 'B', { p: 1 }], ['C', 'D', { p: 1 }], ['A', 'M', { t: 1 }], ['M', 'D', { t: 1 }], ['B', 'C']], alt: 'Segmentos paralelos AB y CD; los segmentos AD y BC se cortan en M, punto medio de AD' } },
+    { dado: tx`\overline{CD} \perp \overline{AB}\ \text{y}\ D\ \text{es punto medio de}\ \overline{AB}`, dem: tx`\overline{CA} \cong \overline{CB}`, rows: [[tx`\angle CDA \cong \angle CDB`, 'Ángulos rectos son congruentes'], [tx`\overline{AD} \cong \overline{DB}`, 'Definición de punto medio'], [tx`\overline{CD} \cong \overline{CD}`, 'Propiedad reflexiva'], [tx`\triangle CDA \cong \triangle CDB`, 'LAL'], [tx`\overline{CA} \cong \overline{CB}`, 'Partes correspondientes']], bad: [tx`\overline{AD} \cong \overline{CD}`, tx`\angle CAD \cong \angle CDB`, tx`\triangle CDA \cong \triangle BDC`],
+      fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], D: [2, 0], C: [2, 3] }, seg: [['A', 'D', { t: 1 }], ['D', 'B', { t: 1 }], ['C', 'D'], ['C', 'A'], ['C', 'B']], ang: [{ v: 'D', a: 'B', b: 'C', right: true }], alt: 'Triángulo ABC con el segmento CD perpendicular a AB en su punto medio D' } },
+    { dado: tx`\overline{AB} \cong \overline{CD}\ \text{y}\ \overline{BC} \cong \overline{DA}`, dem: tx`\angle B \cong \angle D`, rows: [[tx`\overline{AB} \cong \overline{CD}`, 'Dado'], [tx`\overline{BC} \cong \overline{DA}`, 'Dado'], [tx`\overline{AC} \cong \overline{CA}`, 'Propiedad reflexiva'], [tx`\triangle ABC \cong \triangle CDA`, 'LLL'], [tx`\angle B \cong \angle D`, 'Partes correspondientes']], bad: [tx`\overline{AB} \cong \overline{BC}`, tx`\triangle ABC \cong \triangle ACD`, tx`\angle A \cong \angle B`],
+      fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [5, 2.5], D: [1, 2.5] }, seg: [['A', 'B', { t: 1 }], ['C', 'D', { t: 1 }], ['B', 'C', { t: 2 }], ['D', 'A', { t: 2 }], ['A', 'C', { d: true }]], alt: 'Cuadrilátero ABCD con lados opuestos iguales y la diagonal AC' } }
+  ];
+  const proofTex = (pf, hide, what) => tx`\begin{array}{|l|l|} \hline \textbf{Afirmación} & \textbf{Razón} \\ \hline ${pf.rows.map((r, i) => `${i + 1}.\\ ${i === hide && what === 's' ? '\\boxed{\\;?\\;}' : r[0]} & ${i === hide && what === 'r' ? '\\boxed{\\;?\\;}' : `\\text{${r[1]}}`}`).join(' \\\\ \\hline ')} \\ \hline \end{array}`;
+
+  // ---------- 5.1 Punto, recta y distancia ----------
+  C.mt51 = {
+    objetivo: ['Usar el postulado de la regla para medir distancias', 'Usar «estar entre» y la adición de segmentos', 'Reconocer los postulados de punto, recta y plano'],
+    teoria: BOARD({
+      idea: '<p>La geometría de Moise y Downs empieza con pocas ideas aceptadas sin demostrar (postulados). Una de ellas: los puntos de una recta se pueden numerar como una regla.</p>',
+      regla: 'Postulado de la regla: si $P$ y $Q$ tienen coordenadas $p$ y $q$, entonces $PQ = |p - q|$. Si $B$ está entre $A$ y $C$, entonces $AB + BC = AC$. $M$ es punto medio de $\\overline{AB}$ si está entre $A$ y $B$ y $AM = MB$; su coordenada es $\\dfrac{a + b}{2}$. Por dos puntos distintos pasa exactamente una recta.',
+      si: '<p>Cuando hay puntos alineados con longitudes expresadas con $x$, o coordenadas en una recta numérica.</p>',
+      no: '<p>Una distancia nunca es negativa: por eso lleva valor absoluto. «Estar entre» exige que los tres puntos estén en la misma recta.</p>',
+      porque: '<p>Restar coordenadas mide cuántas unidades hay de un punto al otro; el valor absoluto quita el signo que depende del orden.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [4, 5]],
+    errores: ['Restar coordenadas sin valor absoluto y obtener una distancia negativa.', 'Usar $AB = BC$ cuando solo se sabe que $B$ está entre $A$ y $C$.', 'Dar $x$ cuando piden una longitud.', 'Calcular el punto medio como $\\dfrac{b - a}{2}$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Distancia con coordenadas', micro: 'signos', gen: R => {
+        const a = R.int(-9, 6), b = a + R.int(2, 12), sw = R.int(0, 1) === 1, P = sw ? b : a, Q = sw ? a : b, ans = b - a;
+        return X(NX(ans, [{ v: Math.abs(a + b), mis: 'signo' }, { v: Math.abs(Math.abs(a) - Math.abs(b)), mis: 'calculo' }, { v: ans + 1, mis: 'calculo' }], { pos: true }), {
+          q: `En una recta, al punto $P$ le corresponde la coordenada $${P}$ y al punto $Q$, la coordenada $${Q}$. ¿Cuánto mide $PQ$?`,
+          fig: { kind: 'nl', min: a - 2, max: b + 2, step: b - a > 12 ? 2 : 1, pts: [{ x: P, l: 'P' }, { x: Q, l: 'Q' }], alt: `Recta numérica con P en ${P} y Q en ${Q}` },
+          sol: { piden: 'La distancia entre $P$ y $Q$.', estrategia: 'Postulado de la regla: la distancia es el valor absoluto de la diferencia de coordenadas.', pasos: [[tx`PQ = |${P} - ${P_(Q)}|`, ''], [tx`= |${P - Q}| = ${ans}`, '']], res: tx`PQ = ${ans}` },
+          key: `d1${P},${Q}`, sy: { e: `Abs(${P}-(${Q}))` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Coordenada del punto medio', gen: R => {
+        const a = R.int(-12, 6), b = a + R.int(2, 15), ans = F(a + b, 2);
+        return X(NX(ans, [{ v: F(b - a, 2), mis: 'lectura' }, { v: a + b, mis: 'calculo' }, { v: add(ans, 1), mis: 'calculo' }], { dec: true }), {
+          q: `En una recta, $A$ tiene coordenada $${a}$ y $B$ tiene coordenada $${b}$. ¿Qué coordenada tiene el punto medio $M$ de $\\overline{AB}$?`,
+          sol: { piden: 'La coordenada de $M$.', estrategia: 'El punto medio es el promedio de las coordenadas de los extremos.', pasos: [[tx`m = \dfrac{${a} + ${P_(b)}}{2} = \dfrac{${a + b}}{2}`, ''], [tx`= ${num(val(ans))}`, '']], res: tx`m = ${num(val(ans))}`, comp: `$AM = MB = ${num((b - a) / 2)}$ ✓` },
+          key: `d2${a},${b}`, sy: { e: `Rational(${a}+(${b}),2)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Adición de segmentos', gen: R => {
+        const x0 = R.int(2, 9), p = R.int(1, 4), r = R.int(1, 4), q = R.int(-3, 6), s = R.int(-3, 6), AB = p * x0 + q, BC = r * x0 + s, T = AB + BC, w = R.int(0, 1);
+        if (AB < 2 || BC < 2) return null;
+        const ans = w ? AB : x0;
+        return X(NX(ans, w ? [{ v: x0, mis: 'lectura' }, { v: BC, mis: 'lectura' }, { v: T, mis: 'lectura' }] : [{ v: AB, mis: 'lectura' }, { v: F(T - q + s, p + r), mis: 'signo' }, { v: F(T, p + r), mis: 'calculo' }], { pos: true }), {
+          q: `Los puntos $A$, $B$ y $C$ están en una recta y $B$ está entre $A$ y $C$. Si $AB = ${lf(p, q)}$, $BC = ${lf(r, s)}$ y $AC = ${T}$, ¿cuánto ${w ? 'mide $AB$' : 'vale $x$'}?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [AB, 0], C: [T, 0] }, h: 110, seg: [['A', 'B', { l: lf(p, q) }], ['B', 'C', { l: lf(r, s) }]], txt: [[T / 2, -T * 0.12, `AC = ${T}`]], dotsOn: true, alt: `Puntos A, B y C alineados; AB = ${lf(p, q)}, BC = ${lf(r, s)} y AC = ${T}` },
+          sol: { piden: w ? 'La longitud de $\\overline{AB}$.' : 'El valor de $x$.', estrategia: '$B$ está entre $A$ y $C$: $AB + BC = AC$.', pasos: [[tx`(${lf(p, q)}) + (${lf(r, s)}) = ${T}`, 'adición de segmentos'], [tx`${tm(p + r)} ${pm(q + s)} = ${T}`, ''], [tx`x = ${x0}`, ''], w ? [tx`AB = ${p === 1 ? '' : p + '\\cdot '}${x0} ${pm(q)} = ${AB}`, 'reemplazar'] : null].filter(Boolean), res: w ? tx`AB = ${AB}` : tx`x = ${x0}` },
+          key: `d3${x0},${p},${q},${r},${s},${w}`, sy: { e: w ? `(lambda v: ${p}*v+(${q}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s}),${T}),x)[0])` : `solve(Eq(${p}*x+(${q})+${r}*x+(${s}),${T}),x)[0]` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Postulados y definiciones', gen: CV([
+        { q: 'Si $B$ está entre $A$ y $C$, ¿qué se cumple siempre?', ok: '$AB + BC = AC$', wr: [{ t: '$AB = BC$', mis: 'lectura' }, '$AB + AC = BC$', '$AC < AB$', '$AB \\cdot BC = AC$'], s: { txt: 'Estar entre significa que el camino de $A$ a $C$ pasa por $B$: las dos partes suman el total. $AB = BC$ solo si $B$ es el punto medio.', res: 'AB + BC = AC' }, k: 'po1' },
+        { q: 'Por dos puntos distintos pasa(n)…', ok: 'exactamente una recta', wr: ['infinitas rectas', 'exactamente dos rectas', 'ninguna recta', 'a lo más un plano'], s: { txt: 'Es un postulado: dos puntos distintos determinan una única recta.', res: '\\text{una recta}' }, k: 'po2' },
+        { q: 'Si dos rectas distintas se cortan, su intersección es…', ok: 'exactamente un punto', wr: ['dos puntos', 'infinitos puntos', 'un segmento', 'una recta'], s: { txt: 'Si tuvieran dos puntos en común, por el postulado anterior serían la misma recta.', res: '\\text{un punto}' }, k: 'po3' },
+        { q: 'Tres puntos que no están en una misma recta determinan…', ok: 'exactamente un plano', wr: ['una recta', 'infinitos planos', 'dos planos', 'ningún plano'], s: { txt: 'Postulado del plano: tres puntos no colineales están en un único plano (como un trípode que nunca cojea).', res: '\\text{un plano}' }, k: 'po4' },
+        { q: 'La distancia entre dos puntos distintos es…', ok: 'un número positivo', wr: [{ t: 'un número que puede ser negativo', mis: 'abs-neg' }, 'siempre un número entero', 'cero', 'la suma de sus coordenadas'], s: { txt: 'Postulado de la distancia: a cada par de puntos distintos le corresponde un número positivo. Por eso se usa valor absoluto.', res: '\\text{positiva}' }, k: 'po5' },
+        { q: 'Si $M$ es el punto medio de $\\overline{AB}$, ¿cuál afirmación es FALSA?', ok: '$AM = 2\\,AB$', wr: ['$AM = MB$', '$AB = 2\\,AM$', '$M$ está entre $A$ y $B$', '$AM + MB = AB$'], s: { txt: 'El punto medio divide al segmento en dos partes iguales: $AM = MB = \\dfrac{AB}{2}$, no el doble.', res: 'AM = \\dfrac{AB}{2}' }, k: 'po6' }
+      ]) },
+      { d: 2, kind: 'pasos', tipo: 'Punto medio con expresiones', gen: R => {
+        const x0 = R.int(2, 9), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-6, 6), d = a * x0 + b - c * x0, AM = a * x0 + b, AB = 2 * AM;
+        if (AM < 2) return null;
+        return X(NX(AB, [{ v: AM, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: AM + x0, mis: 'calculo' }], { pos: true }), {
+          q: `$M$ es el punto medio de $\\overline{AB}$. Si $AM = ${lf(a, b)}$ y $MB = ${lf(c, d)}$, ¿cuánto mide $AB$?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], M: [3, 0], B: [6, 0] }, h: 90, seg: [['A', 'M', { t: 1, l: lf(a, b) }], ['M', 'B', { t: 1, l: lf(c, d) }]], dotsOn: true, alt: `Segmento AB con su punto medio M; AM = ${lf(a, b)} y MB = ${lf(c, d)}` },
+          sol: { piden: 'La longitud de todo el segmento.', estrategia: 'Punto medio: $AM = MB$. Halla $x$ y después $AB = 2\\,AM$.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'definición de punto medio'], [tx`${tm(a - c)} = ${d - b}`, ''], [tx`x = ${x0}`, ''], [tx`AM = ${AM},\quad AB = 2\cdot ${AM} = ${AB}`, '']].filter((r, i, A) => !(A[i + 1] && A[i + 1][0] === r[0])), res: tx`AB = ${AB}` },
+          key: `d5${x0},${a},${b},${c}`, sy: { e: `2*(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Puntos a una distancia dada', micro: 'abs', gen: R => {
+        const p = R.int(-8, 8), d = R.int(2, 9);
+        return X(NS([F(p - d), F(p + d)], [{ v: [F(p + d)], mis: 'abs-un-caso' }, { v: [F(d - p), F(-d - p)], mis: 'signo' }, { v: [F(d)], mis: 'lectura' }], { missMis: 'abs-un-caso' }), {
+          q: `En una recta, $P$ tiene coordenada $${p}$. ¿Qué coordenadas puede tener un punto $Q$ tal que $PQ = ${d}$?`, kind: 'problema',
+          sol: { piden: 'Todas las coordenadas posibles de $Q$.', estrategia: 'Hay un punto a cada lado de $P$: $|q - p| = d$.', pasos: [[tx`|q - ${P_(p)}| = ${d}`, 'postulado de la regla'], [tx`q = ${p} + ${d} = ${p + d} \quad\text{o}\quad q = ${p} - ${d} = ${p - d}`, 'a la derecha o a la izquierda']], res: tx`q \in \{${p - d};\ ${p + d}\}` },
+          key: `d6${p},${d}`, sy: { e: `solveset(Eq(Abs(x-(${p})),${d}),x,S.Reals)` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 5.2 Ángulos ----------
+  const linFig = (th, l1, l2) => ({ kind: 'geo', h: 160, pts: { _W: [-3, 0], O: [0, 0], _E: [3, 0], _R: [3 * Math.cos(th * Math.PI / 180), 3 * Math.sin(th * Math.PI / 180)] }, lab: false, seg: [['_W', '_E', { line: true }], ['O', '_R', { ray: true }]], ang: [{ v: 'O', a: '_E', b: '_R', l: l1, r: 20 }, { v: 'O', a: '_R', b: '_W', l: l2, r: 26 }], alt: `Recta con un rayo desde un punto, que forma dos ángulos adyacentes: ${l1} y ${l2}` });
+  const vertFig = (labs, alt, A) => { A = A || 110; const d = a => [3 * Math.cos(a * Math.PI / 180), 3 * Math.sin(a * Math.PI / 180)]; return { kind: 'geo', h: 170, pts: { O: [0, 0], _a: d(25), _b: d(25 + A), _c: d(205), _d: d(205 + A) }, lab: false, seg: [['_a', '_c', { line: true }], ['_b', '_d', { line: true }]], ang: [['_a', '_b'], ['_b', '_c'], ['_c', '_d'], ['_d', '_a']].map(([a, b], i) => (labs[i] != null ? { v: 'O', a, b, l: labs[i], r: 18 } : null)).filter(Boolean), alt }; };
+  C.mt52 = {
+    objetivo: ['Usar par lineal, opuestos por el vértice, complementarios y suplementarios', 'Plantear ecuaciones con medidas de ángulos', 'Usar la bisectriz de un ángulo'],
+    teoria: BOARD({
+      idea: '<p>Muchos problemas de ángulos se resuelven con dos hechos: lo que está sobre una recta suma $180^\\circ$ y los ángulos opuestos por el vértice son iguales.</p>',
+      regla: 'Complementarios: $m\\angle A + m\\angle B = 90^\\circ$. Suplementarios: suman $180^\\circ$. Par lineal (adyacentes sobre una recta): suplementarios. Opuestos por el vértice: congruentes. Bisectriz de $\\angle ABC$: rayo $\\overrightarrow{BD}$ con $m\\angle ABD = m\\angle DBC = \\tfrac{1}{2}\\,m\\angle ABC$.',
+      si: '<p>Cuando dos rectas se cortan, cuando un rayo sale de una recta y en problemas de «el suplemento es el triple del complemento».</p>',
+      no: '<p>No confundas complemento ($90^\\circ$) con suplemento ($180^\\circ$). Que dos ángulos «se vean» iguales no prueba nada: la figura puede no estar a escala.</p>',
+      porque: '<p>Si $\\angle 1$ y $\\angle 2$ forman par lineal y $\\angle 2$ y $\\angle 3$ también, entonces $m\\angle 1 = 180^\\circ - m\\angle 2 = m\\angle 3$: por eso los opuestos por el vértice son iguales.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [3, 4]],
+    errores: ['Confundir complementarios con suplementarios.', 'Dar el valor de $x$ cuando piden el ángulo.', 'Creer que dos ángulos adyacentes cualesquiera suman $180^\\circ$.', 'Suponer medidas por cómo se ve la figura.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Par lineal', gen: R => {
+        const x0 = R.int(5, 30), a = R.int(1, 4), c = R.int(1, 5), b = R.int(-10, 30), A1 = a * x0 + b, d = 180 - A1 - c * x0, A2 = c * x0 + d, w = R.int(0, 1);
+        if (A1 < 25 || A1 > 155 || Math.abs(d) > 60) return null;
+        const ans = w ? A2 : x0;
+        return X(NX(ans, w ? [{ v: A1, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: 90 - A1 > 0 ? 90 - A1 : 360 - A2, mis: 'compl-supl' }] : [{ v: F(90 - b - d, a + c), mis: 'compl-supl' }, { v: A1, mis: 'lectura' }, { v: x0 + 2, mis: 'calculo' }], w ? { deg: true } : {}), {
+          q: `En la figura, los dos ángulos forman un par lineal. ¿Cuánto ${w ? `mide el ángulo de $(${lf(c, d)})^{\\circ}$` : 'vale $x$'}?` + ESC, fig: linFig(A1, `(${lf(a, b)})°`, `(${lf(c, d)})°`),
+          sol: { piden: w ? 'La medida del segundo ángulo.' : 'El valor de $x$.', estrategia: 'Par lineal: los dos ángulos suman $180^\\circ$.', pasos: [[tx`(${lf(a, b)}) + (${lf(c, d)}) = 180`, 'par lineal'], [tx`${tm(a + c)} ${pm(b + d)} = 180`, ''], [tx`x = ${x0}`, ''], w ? [tx`${c === 1 ? '' : c + '\\cdot '}${x0} ${pm(d)} = ${DG(A2)}`, 'reemplazar'] : null].filter(Boolean), res: w ? DG(A2) : tx`x = ${x0}` },
+          key: `a1${x0},${a},${b},${c},${w}`, sy: { e: w ? `(lambda v: ${c}*v+(${d}))(solve(Eq(${a}*x+(${b})+${c}*x+(${d}),180),x)[0])` : `solve(Eq(${a}*x+(${b})+${c}*x+(${d}),180),x)[0]` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Opuestos por el vértice', gen: R => {
+        const x0 = R.int(4, 25), a = R.int(2, 6), c = R.int(1, a - 1), b = R.int(-20, 20), A = a * x0 + b, d = A - c * x0, w = R.int(0, 1);
+        if (A < 20 || A > 160 || A === 90) return null;
+        const ans = w ? 180 - A : A;
+        return X(NX(ans, [{ v: w ? A : 180 - A, mis: w ? 'lectura' : 'compl-supl' }, { v: x0, mis: 'lectura' }, { v: 90 - A > 0 ? 90 - A : A + 10, mis: 'compl-supl' }], { deg: true }), {
+          q: `Dos rectas se cortan y forman los ángulos opuestos por el vértice de $(${lf(a, b)})^{\\circ}$ y $(${lf(c, d)})^{\\circ}$. ¿Cuánto mide ${w ? 'cada uno de los otros dos ángulos' : 'cada uno de esos dos ángulos'}?` + ESC,
+          fig: vertFig([`(${lf(a, b)})°`, w ? '?' : null, `(${lf(c, d)})°`, null], 'Dos rectas que se cortan; dos ángulos opuestos por el vértice rotulados con expresiones en x', A),
+          sol: { piden: w ? 'La medida de los ángulos adyacentes.' : 'La medida de los ángulos opuestos.', estrategia: 'Opuestos por el vértice: son iguales. Los adyacentes suman $180^\\circ$.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'opuestos por el vértice'], [tx`x = ${x0}`, ''], [tx`${a === 1 ? '' : a + '\\cdot '}${x0} ${pm(b)} = ${DG(A)}`, 'reemplazar'], w ? [tx`180^{\circ} - ${DG(A)} = ${DG(180 - A)}`, 'par lineal'] : null].filter(Boolean), res: DG(ans) },
+          key: `a2${x0},${a},${b},${c},${w}`, sy: { e: `${w ? '180-' : ''}(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Complementos y suplementos', gen: R => {
+        const w = R.int(0, 2);
+        if (w === 0) {
+          const k = R.pick([3, 4, 7, 10]), ans = (90 * k - 180) / (k - 1);
+          return X(NX(ans, [{ v: 90 - ans, mis: 'lectura' }, { v: F(180 * k - 90, k - 1) , mis: 'compl-supl' }, { v: 180 - ans, mis: 'lectura' }], { deg: true }), {
+            q: `El suplemento de un ángulo mide ${k} veces lo que mide su complemento. ¿Cuánto mide el ángulo?`,
+            sol: { piden: 'La medida del ángulo.', estrategia: 'Si el ángulo es $x$: complemento $90 - x$, suplemento $180 - x$.', pasos: [[tx`180 - x = ${k}(90 - x)`, 'plantear'], [tx`180 - x = ${90 * k} - ${k}x`, ''], [tx`${k - 1}x = ${90 * k - 180}`, ''], [tx`x = ${DG(ans)}`, '']], res: DG(ans), comp: `Complemento $${90 - ans}^{\\circ}$, suplemento $${180 - ans}^{\\circ}$ y $${180 - ans} = ${k}\\cdot ${90 - ans}$ ✓` },
+            key: `a3a${k}`, sy: { e: `solve(Eq(180-x,${k}*(90-x)),x)[0]` }
+          });
+        }
+        if (w === 1) {
+          const dd = 2 * R.int(3, 35), big = (90 + dd) / 2;
+          return X(NX(big, [{ v: big - dd, mis: 'lectura' }, { v: (180 + dd) / 2, mis: 'compl-supl' }, { v: 90 - dd, mis: 'calculo' }], { deg: true }), {
+            q: `Dos ángulos son complementarios y uno mide ${dd}° más que el otro. ¿Cuánto mide el mayor?`,
+            sol: { piden: 'El ángulo mayor.', estrategia: 'Menor: $x$; mayor: $x + ' + dd + '$; suman $90^\\circ$.', pasos: [[tx`x + (x + ${dd}) = 90`, 'complementarios'], [tx`2x = ${90 - dd}`, ''], [tx`x = ${(90 - dd) / 2},\quad x + ${dd} = ${DG(big)}`, '']], res: DG(big) },
+            key: `a3b${dd}`, sy: { e: `solve(Eq(2*x+${dd},90),x)[0]+${dd}` }
+          });
+        }
+        const c = R.int(10, 80), ans = 90 + c;
+        return X(NX(ans, [{ v: 180 - c, mis: 'compl-supl' }, { v: 90 - c, mis: 'compl-supl' }, { v: c, mis: 'lectura' }], { deg: true }), {
+          q: `El complemento de un ángulo mide ${c}°. ¿Cuánto mide su suplemento?`,
+          sol: { piden: 'El suplemento del ángulo (no del complemento).', estrategia: 'Primero halla el ángulo con el complemento; después su suplemento.', pasos: [[tx`x = 90^{\circ} - ${DG(c)} = ${DG(90 - c)}`, 'el ángulo'], [tx`180^{\circ} - ${DG(90 - c)} = ${DG(ans)}`, 'su suplemento']], res: DG(ans) },
+          key: `a3c${c}`, sy: { e: `180-(90-${c})` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Bisectriz de un ángulo', gen: R => {
+        const x0 = R.int(4, 20), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-10, 15), h = a * x0 + b, d = h - c * x0, tot = 2 * h;
+        if (h < 10 || tot > 170) return null;
+        return X(NX(tot, [{ v: h, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: 180 - tot, mis: 'compl-supl' }], { deg: true }), {
+          q: `$\\overrightarrow{BD}$ es la bisectriz de $\\angle ABC$. Si $m\\angle ABD = (${lf(a, b)})^{\\circ}$ y $m\\angle DBC = (${lf(c, d)})^{\\circ}$, ¿cuánto mide $\\angle ABC$?` + ESC,
+          fig: { kind: 'geo', h: 170, pts: { B: [0, 0], A: [4, 0], D: [4 * Math.cos(h * RAD), 4 * Math.sin(h * RAD)], C: [4 * Math.cos(tot * RAD), 4 * Math.sin(tot * RAD)] }, seg: [['B', 'A', { ray: true }], ['B', 'D', { ray: true }], ['B', 'C', { ray: true }]], ang: [{ v: 'B', a: 'A', b: 'D', r: 26 }, { v: 'B', a: 'D', b: 'C', r: 30 }], alt: 'Ángulo ABC con el rayo BD en su interior que lo divide en dos ángulos iguales' },
+          sol: { piden: 'La medida de todo el ángulo $ABC$.', estrategia: 'La bisectriz divide al ángulo en dos partes iguales.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'definición de bisectriz'], [tx`x = ${x0}`, ''], [tx`m\angle ABD = ${DG(h)}`, ''], [tx`m\angle ABC = 2\cdot ${DG(h)} = ${DG(tot)}`, '']], res: tx`m\angle ABC = ${DG(tot)}` },
+          key: `a4${x0},${a},${b},${c}`, sy: { e: `2*(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Reconocer pares de ángulos', gen: R => {
+        const w = R.int(0, 1), pr = [[1, 2], [2, 3], [3, 4], [4, 1]], vt = [[1, 3], [2, 4]], s = p => `$\\angle ${p[0]}$ y $\\angle ${p[1]}$`;
+        const fig = vertFig(['1', '2', '3', '4'], 'Dos rectas que se cortan y forman cuatro ángulos numerados del 1 al 4 en sentido antihorario');
+        if (w === 0) { const ok = R.pick(vt); return X(CON(R, s(ok), pr.map(p => ({ t: s(p), mis: 'lectura' })).concat(['Ninguna pareja'])), { q: '¿Qué pareja de ángulos de la figura son opuestos por el vértice?', fig, kind: 'concepto', sol: { piden: 'Dos ángulos con el mismo vértice cuyos lados son rayos opuestos.', txt: `Los opuestos por el vértice no comparten lado: ${s(vt[0])} y ${s(vt[1])}. Los que comparten un lado sobre una recta forman par lineal.`, res: tx`\angle ${ok[0]}\ \text{y}\ \angle ${ok[1]}` }, key: `a5a${ok.join('')}` }); }
+        const ok = R.pick(pr); return X(CON(R, s(ok), vt.map(p => ({ t: s(p), mis: 'lectura' })).concat([s(pr.find(p => p !== ok && p[0] !== ok[0] && p[1] !== ok[1]) || [1, 1]), 'Ninguna pareja']).filter(z => (z.t || z) !== s(ok))), { q: '¿Qué pareja de ángulos de la figura forma un par lineal?', fig, kind: 'concepto', sol: { piden: 'Dos ángulos adyacentes cuyos lados no comunes forman una recta.', txt: `Son vecinos y juntos forman media vuelta ($180^\\circ$): ${s(ok)}.`, res: tx`\angle ${ok[0]}\ \text{y}\ \angle ${ok[1]}` }, key: `a5b${ok.join('')}` });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
+        const c = R.int(12, 78), v = R.pick([0, null]);
+        const st = v === 0 ? [tx`m\angle A + m\angle B = 180^{\circ}`, tx`m\angle B = 180^{\circ} - ${DG(c)}`, tx`m\angle B = ${DG(180 - c)}`] : [tx`m\angle A + m\angle B = 90^{\circ}`, tx`m\angle B = 90^{\circ} - ${DG(c)}`, tx`m\angle B = ${DG(90 - c)}`];
+        return X(STEPERR(R, { intro: `$\\angle A$ y $\\angle B$ son complementarios y $m\\angle A = ${DG(c)}$. Un estudiante calculó $m\\angle B$:`, steps: st, bad: v, mis: 'compl-supl', why: v === 0 ? `Complementarios suman $90^\\circ$, no $180^\\circ$: $m\\angle B = ${DG(90 - c)}$.` : 'Todo es correcto: los complementarios suman $90^\\circ$.' }), { key: `se52${c},${v}` });
+      } }
+    ]
+  };
+
+  // ---------- 5.3 Paralelismo y suma de ángulos del triángulo ----------
+  C.mt53 = {
+    objetivo: ['Usar los ángulos que forman dos paralelas y una transversal', 'Usar la suma de los ángulos interiores de un triángulo', 'Usar el teorema del ángulo exterior'],
+    teoria: BOARD({
+      idea: '<p>Cuando una recta corta a dos paralelas, se forman 8 ángulos pero solo hay DOS medidas: los agudos son iguales entre sí y los obtusos también.</p>',
+      regla: 'Si $r \\parallel s$: correspondientes, alternos internos y alternos externos son congruentes; conjugados internos (mismo lado, entre las paralelas) suman $180^\\circ$. En todo triángulo: $m\\angle A + m\\angle B + m\\angle C = 180^\\circ$. Ángulo exterior = suma de los dos interiores no adyacentes.',
+      si: '<p>Figuras con rectas paralelas (marcadas con flechitas), triángulos con ángulos dados con $x$ y polígonos.</p>',
+      no: '<p>Si las rectas NO son paralelas, esas igualdades no valen. No midas con la vista: lee las marcas y los datos.</p>',
+      porque: '<p>Por un vértice del triángulo se traza la paralela al lado opuesto: los tres ángulos del triángulo quedan juntos sobre esa recta (alternos internos), y una recta mide $180^\\circ$.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [4, 4]],
+    errores: ['Tomar como iguales dos ángulos conjugados internos (suman 180°).', 'Usar las reglas de paralelas sin que las rectas sean paralelas.', 'Sumar al exterior el ángulo adyacente.', 'Suponer un ángulo recto porque «se ve» recto.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Paralelas cortadas por una transversal', gen: R => {
+        const k = R.int(1, 8), j = R.int(1, 8), v = R.int(40, 140); if (k === j || v === 90 || !trRel(k, j)) return null;
+        const th = TR_CL[k] ? v : 180 - v, ans = TR_CL[j] ? th : 180 - th, rel = trRel(k, j);
+        return X(NX(ans, [{ v: 180 - ans, mis: 'paralelas-ang' }, { v: 90 - ans > 0 ? 90 - ans : ans - 90, mis: 'compl-supl' }, { v: ans === v ? v + 10 : v, mis: 'lectura' }], { deg: true }), {
+          q: `En la figura, $r \\parallel s$. Si $m\\angle ${k} = ${DG(v)}$, ¿cuánto mide $\\angle ${j}$?` + ESC, fig: transFig({ [k]: v + '°', [j]: '?' }, `Rectas paralelas r y s cortadas por una transversal; están marcados el ángulo ${k}, de ${v} grados, y el ángulo ${j}`, th),
+          sol: { piden: `$m\\angle ${j}$.`, estrategia: 'Entre paralelas solo hay dos medidas: los ángulos agudos son iguales y los obtusos también; un agudo y un obtuso suman $180^\\circ$.', pasos: [[tx`\angle ${k}\ \text{y}\ \angle ${j}:\ \text{${rel.toLowerCase()}}`, ''], [ans === v ? tx`m\angle ${j} = m\angle ${k} = ${DG(v)}` : tx`m\angle ${j} = 180^{\circ} - ${DG(v)} = ${DG(ans)}`, ans === v ? 'son congruentes' : 'son suplementarios']], res: tx`m\angle ${j} = ${DG(ans)}` },
+          key: `p1${k},${j},${v}`, sy: { e: `${ans === v ? v : `180-${v}`}` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Suma de los ángulos de un triángulo', gen: R => {
+        const x0 = R.int(8, 30), p = R.int(1, 3), r = R.int(1, 4), q = R.int(-10, 20), s = R.int(-10, 20), A = p * x0 + q, B = r * x0 + s, Cc = 180 - A - B;
+        if (A < 15 || B < 15 || Cc < 15) return null;
+        const big = Math.max(A, B, Cc);
+        return X(NX(big, [{ v: x0, mis: 'lectura' }, { v: 180 - big, mis: 'lectura' }, { v: 360 - A - B > 180 ? 90 - A > 0 ? 90 - A : big + 5 : 360 - A - B, mis: 'calculo' }], { deg: true }), {
+          q: `En $\\triangle ABC$: $m\\angle A = (${lf(p, q)})^{\\circ}$, $m\\angle B = (${lf(r, s)})^{\\circ}$ y $m\\angle C = ${DG(Cc)}$. ¿Cuánto mide el MAYOR ángulo del triángulo?` + ESC,
+          fig: triFig(['A', 'B', 'C'], { A: `(${lf(p, q)})°`, B: `(${lf(r, s)})°`, C: Cc + '°' }, {}, `Triángulo ABC con los ángulos A = (${lf(p, q)}) grados, B = (${lf(r, s)}) grados y C = ${Cc} grados`, apex(60 + (A - 60) * 0.55, 60 + (B - 60) * 0.55)),
+          sol: { piden: 'El mayor de los tres ángulos.', estrategia: 'Los tres ángulos suman $180^\\circ$: plantea, halla $x$ y compara.', pasos: [[tx`(${lf(p, q)}) + (${lf(r, s)}) + ${Cc} = 180`, 'suma de ángulos'], [tx`x = ${x0}`, ''], [tx`m\angle A = ${DG(A)},\ m\angle B = ${DG(B)},\ m\angle C = ${DG(Cc)}`, '']], res: DG(big) },
+          key: `p2${x0},${p},${q},${r},${s}`, sy: { e: `Max((lambda v: ${p}*v+(${q}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s})+${Cc},180),x)[0]),(lambda v: ${r}*v+(${s}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s})+${Cc},180),x)[0]),${Cc})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ángulo exterior', gen: R => {
+        const a = R.int(25, 80), b = R.int(25, 80), ext = a + b; if (ext >= 170) return null;
+        return X(NX(ext, [{ v: 180 - ext, mis: 'lectura' }, { v: 180 - a, mis: 'lectura' }, { v: 360 - ext, mis: 'calculo' }], { deg: true }), {
+          q: `En la figura, $m\\angle A = ${DG(a)}$ y $m\\angle B = ${DG(b)}$. Se prolonga $\\overline{BC}$ hasta $D$. ¿Cuánto mide el ángulo exterior $\\angle ACD$?` + ESC,
+          fig: { kind: 'geo', pts: { A: apex(b, 180 - a - b, 4), B: [0, 0], C: [4, 0], D: [6, 0] }, seg: [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D', { d: true }]], ang: [{ v: 'A', a: 'B', b: 'C', l: a + '°' }, { v: 'B', a: 'C', b: 'A', l: b + '°' }, { v: 'C', a: 'D', b: 'A', l: '?', r: 16 }], alt: `Triángulo ABC con el lado BC prolongado hasta D; el ángulo A mide ${a} grados, el B mide ${b} grados y se pregunta el ángulo exterior en C` },
+          sol: { piden: 'El ángulo exterior en $C$.', estrategia: 'Teorema del ángulo exterior: es igual a la suma de los dos interiores no adyacentes.', pasos: [[tx`m\angle ACD = m\angle A + m\angle B`, 'ángulo exterior'], [tx`= ${DG(a)} + ${DG(b)} = ${DG(ext)}`, '']], res: tx`m\angle ACD = ${DG(ext)}`, comp: `Interior en $C$: $180^{\\circ} - ${ext}^{\\circ} = ${180 - ext}^{\\circ}$; con el exterior forman par lineal ✓` },
+          key: `p3${a},${b}`, sy: { e: `180-(180-${a}-${b})` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Nombre de los pares de ángulos', gen: R => {
+        const rel = R.pick(TR_REL.slice(0, 5)), pr = R.pick(rel[1]);
+        return X(CON(R, rel[0], TR_REL.filter(r => r !== rel).map(r => ({ t: r[0], mis: rel[0] === 'Conjugados internos' && r[0] === 'Alternos internos' ? 'paralelas-ang' : null })), false), {
+          q: `En la figura, $r \\parallel s$. ¿Cómo se llaman los ángulos $${pr[0]}$ y $${pr[1]}$?`, fig: transFig({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8' }, 'Rectas paralelas r y s cortadas por una transversal; los ocho ángulos están numerados: 1 a 4 en el cruce de arriba y 5 a 8 en el de abajo, en el orden arriba-izquierda, arriba-derecha, abajo-izquierda, abajo-derecha'),
+          sol: { piden: 'El nombre de la pareja.', txt: 'Internos: entre las paralelas (3, 4, 5, 6). Externos: afuera (1, 2, 7, 8). Alternos: a distinto lado de la transversal. Correspondientes: misma posición en cada cruce. Conjugados: del mismo lado y entre las paralelas.', res: tx`\text{${rel[0]}}` },
+          key: `p4${pr.join('')}`
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Triángulo isósceles', gen: R => {
+        const w = R.int(0, 1);
+        if (w === 0) { const a = 2 * R.int(10, 75), ans = (180 - a) / 2; return X(NX(ans, [{ v: 180 - a, mis: 'calculo' }, { v: a, mis: 'lectura' }, { v: 90 - a / 2 === ans ? ans + 10 : 90 - a / 2, mis: 'calculo' }], { deg: true }), { q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle A = ${DG(a)}$. ¿Cuánto mide $\\angle B$?` + ESC, fig: triFig(['B', 'C', 'A'], { A: a + '°', B: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo A de ${a} grados`, apex(ans, ans)), sol: { piden: '$m\\angle B$.', estrategia: 'En un isósceles, los ángulos opuestos a los lados iguales (los de la base) son iguales.', pasos: [[tx`m\angle B = m\angle C`, 'ángulos de la base'], [tx`2\,m\angle B + ${a} = 180`, 'suma de ángulos'], [tx`m\angle B = \dfrac{${180 - a}}{2} = ${DG(ans)}`, '']], res: tx`m\angle B = ${DG(ans)}` }, key: `p5a${a}`, sy: { e: `Rational(180-${a},2)` } }); }
+        const b = R.int(20, 85), ans = 180 - 2 * b;
+        return X(NX(ans, [{ v: 180 - b, mis: 'calculo' }, { v: b, mis: 'lectura' }, { v: 90 - b, mis: 'compl-supl' }], { deg: true }), { q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle B = ${DG(b)}$. ¿Cuánto mide $\\angle A$?` + ESC, fig: triFig(['B', 'C', 'A'], { B: b + '°', A: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo B de ${b} grados`, apex(b, b)), sol: { piden: '$m\\angle A$.', estrategia: 'Los ángulos de la base son iguales: $m\\angle C = m\\angle B$.', pasos: [[tx`m\angle C = m\angle B = ${DG(b)}`, 'ángulos de la base'], [tx`m\angle A = 180^{\circ} - 2\cdot ${DG(b)} = ${DG(ans)}`, 'suma de ángulos']], res: tx`m\angle A = ${DG(ans)}` }, key: `p5b${b}`, sy: { e: `180-2*${b}` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'La figura no está a escala', gen: R => {
+        const a = R.int(35, 60), b = R.int(32, 58), c = 180 - a - b; if (c === 90 || Math.abs(c - 90) > 12) return null;
+        return X(NX(c, [{ v: 90, mis: 'figura-escala' }, { v: 180 - c, mis: 'lectura' }, { v: a + b === c ? c + 5 : a + b, mis: 'calculo' }], { deg: true }), {
+          q: `En $\\triangle PQR$, $m\\angle P = ${DG(a)}$ y $m\\angle Q = ${DG(b)}$. ¿Cuánto mide $\\angle R$?` + ESC,
+          fig: { kind: 'geo', pts: { P: [0, 0], Q: [4, 0], R: apex(a, b, 4) }, seg: [['P', 'Q'], ['Q', 'R'], ['R', 'P']], ang: [{ v: 'P', a: 'Q', b: 'R', l: a + '°' }, { v: 'Q', a: 'R', b: 'P', l: b + '°' }, { v: 'R', a: 'P', b: 'Q', l: '?' }], alt: `Triángulo PQR; el ángulo P mide ${a} grados y el Q mide ${b} grados. El dibujo no está a escala` },
+          sol: { piden: '$m\\angle R$ según los DATOS, no según el dibujo.', estrategia: 'La figura no está a escala: usa solo la suma de ángulos.', pasos: [[tx`m\angle R = 180^{\circ} - ${DG(a)} - ${DG(b)}`, ''], [tx`= ${DG(c)}`, c > 90 ? 'obtuso, aunque el dibujo parezca de otra forma' : 'no es recto, aunque lo parezca']], res: tx`m\angle R = ${DG(c)}` },
+          key: `p6${a},${b}`, sy: { e: `180-${a}-${b}` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 5.4 Congruencia y demostraciones en dos columnas ----------
+  C.mt54 = {
+    objetivo: ['Reconocer los criterios LLL, LAL, ALA y LAA', 'Completar demostraciones en dos columnas eligiendo la razón', 'Usar las partes correspondientes de triángulos congruentes'],
+    teoria: BOARD({
+      idea: '<p>Dos triángulos congruentes ($\\cong$) son copias exactas: lados y ángulos correspondientes iguales. No hace falta comprobar las seis medidas: bastan tres bien elegidas (un criterio).</p>',
+      regla: 'Criterios: LLL (tres lados), LAL (dos lados y el ángulo ENTRE ellos), ALA (dos ángulos y el lado entre ellos), LAA (dos ángulos y un lado no incluido). NO son criterios: LLA y AAA. El orden de las letras importa: si $\\triangle ABC \\cong \\triangle DEF$, entonces $A \\leftrightarrow D$, $B \\leftrightarrow E$, $C \\leftrightarrow F$. Demostración en dos columnas: cada afirmación lleva su razón (dato, definición, postulado o teorema ya probado).',
+      si: '<p>Para probar que dos segmentos o dos ángulos son iguales: se encuentran dos triángulos que los contengan, se prueba que son congruentes y se concluye por partes correspondientes.</p>',
+      no: '<p>AAA da triángulos de la misma forma pero no necesariamente del mismo tamaño (semejantes). Un lado compartido es igual a sí mismo por la propiedad reflexiva: no lo olvides en la lista.</p>',
+      porque: '<p>Con LAL, por ejemplo, el ángulo fija la abertura y los dos lados fijan dónde terminan: el tercer lado queda determinado y no hay otra forma de armar el triángulo.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [4, 4]],
+    errores: ['Usar LLA o AAA como criterio de congruencia.', 'Escribir la congruencia con las letras en otro orden.', 'Olvidar la propiedad reflexiva para un lado común.', 'Llamar «dado» a algo que hay que demostrar.'],
+    preguntas: [
+      { d: 1, kind: 'concepto', tipo: 'Criterio de congruencia', tag: 'AMBOS', gen: R => {
+        const cases = [['LAL', [tx`\overline{AB} \cong \overline{DE}`, tx`\angle B \cong \angle E`, tx`\overline{BC} \cong \overline{EF}`], { s: ['AB', 'BC'], a: ['B'] }], ['ALA', [tx`\angle A \cong \angle D`, tx`\overline{AB} \cong \overline{DE}`, tx`\angle B \cong \angle E`], { s: ['AB'], a: ['A', 'B'] }], ['LLL', [tx`\overline{AB} \cong \overline{DE}`, tx`\overline{BC} \cong \overline{EF}`, tx`\overline{CA} \cong \overline{FD}`], { s: ['AB', 'BC', 'CA'], a: [] }], ['LAA', [tx`\angle A \cong \angle D`, tx`\angle B \cong \angle E`, tx`\overline{BC} \cong \overline{EF}`], { s: ['BC'], a: ['A', 'B'] }], ['No', [tx`\angle A \cong \angle D`, tx`\angle B \cong \angle E`, tx`\angle C \cong \angle F`], { s: [], a: ['A', 'B', 'C'] }], ['No', [tx`\overline{AB} \cong \overline{DE}`, tx`\overline{BC} \cong \overline{EF}`, tx`\angle A \cong \angle D`], { s: ['AB', 'BC'], a: ['A'] }]];
+        const k = R.int(0, 5), [cr, facts, mk] = cases[k], NO = 'No se puede asegurar que sean congruentes';
+        const map = { A: 'D', B: 'E', C: 'F' }, nT = { AB: 1, BC: 2, CA: 3 }, nA = { A: 1, B: 2, C: 3 };
+        const seg = [], ang = [];
+        [['A', 'B'], ['B', 'C'], ['C', 'A']].forEach(([p, q]) => { const t = mk.s.includes(p + q) ? nT[p + q] : 0; seg.push([p, q, t ? { t } : {}], [map[p], map[q], t ? { t } : {}]); });
+        const oth = (v, tri) => tri.filter(z => z !== v);
+        mk.a.forEach(v => { const o = oth(v, ['A', 'B', 'C']); ang.push({ v, a: o[0], b: o[1], n: nA[v] }, { v: map[v], a: map[o[0]], b: map[o[1]], n: nA[v] }); });
+        const fig = { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [1.4, 2.6], D: [6, 0], E: [10, 0], F: [7.4, 2.6] }, seg, ang, alt: `Triángulos ABC y DEF con marcas: ${facts.map(f => f.replace(/\\(overline|angle|cong)/g, m => ({ '\\overline': 'segmento ', '\\angle': 'ángulo ', '\\cong': 'congruente con' })[m])).join('; ')}` };
+        const ok = cr === 'No' ? NO : cr, wr = ['LAL', 'ALA', 'LLL', 'LAA', NO].filter(z => z !== ok).map(t => ({ t, mis: cr === 'No' ? 'criterio' : null }));
+        return X(CON(R, ok, wr, true), {
+          q: `En $\\triangle ABC$ y $\\triangle DEF$ se sabe que $${facts.join(',\\ ')}$. ¿Qué se puede concluir?`, fig, kind: 'concepto',
+          sol: { piden: 'El criterio que corresponde (si existe).', txt: cr === 'No' ? (k === 4 ? 'Con tres ángulos iguales los triángulos tienen la misma forma pero pueden ser de distinto tamaño (AAA no es criterio de congruencia).' : 'El ángulo conocido NO está entre los dos lados (LLA): puede haber dos triángulos distintos con esos datos.') : `Los datos coinciden con ${cr}: ${{ LAL: 'dos lados y el ángulo comprendido entre ellos', ALA: 'dos ángulos y el lado comprendido entre ellos', LLL: 'los tres lados', LAA: 'dos ángulos y un lado que no está entre ellos' }[cr]}.`, res: tx`\text{${ok}}` },
+          key: `c1${k}`
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Razón en una demostración', gen: R => {
+        const pi = R.int(0, PROOFS.length - 1), pf = PROOFS[pi], rows = pf.rows.map((r, i) => i).filter(i => pf.rows[i][1] !== 'Dado'), k = R.pick(rows), ok = pf.rows[k][1];
+        const crit = ['LAL', 'ALA', 'LLL', 'LAA'], pool = crit.includes(ok) ? crit.filter(z => z !== ok).concat(['Propiedad reflexiva']) : RZ.filter(z => z !== ok && z !== 'Dado');
+        return X(CON(R, ok, pool.map(t => ({ t, mis: crit.includes(ok) && crit.includes(t) ? 'criterio' : null }))), {
+          q: `Dado: $${pf.dado}$. Demostrar: $${pf.dem}$. ¿Qué razón va en el casillero vacío? $$${proofTex(pf, k, 'r')}$$`, fig: pf.fig, kind: 'concepto',
+          sol: { piden: `La razón del paso ${k + 1}.`, txt: `La afirmación $${pf.rows[k][0]}$ se justifica por: ${ok}.`, res: tx`\text{${ok}}`, demo: pf.rows.map(r => [r[0], r[1]]) },
+          key: `c2${pi},${k}`
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Partes correspondientes', tag: 'AMBOS', gen: R => {
+        const x0 = R.int(2, 12), a = R.int(2, 6), c = R.int(1, a - 1), b = R.int(-8, 10), v = a * x0 + b, d = v - c * x0, w = R.int(0, 1);
+        if (v < 3 || (w && (v < 20 || v > 160))) return null;
+        const S = w ? [tx`m\angle B = (${lf(a, b)})^{\circ}`, tx`m\angle E = (${lf(c, d)})^{\circ}`, 'mide $\\angle E$'] : [tx`AB = ${lf(a, b)}`, tx`DE = ${lf(c, d)}`, 'mide $\\overline{DE}$'];
+        return X(NX(v, [{ v: x0, mis: 'lectura' }, { v: w ? 180 - v : 2 * v, mis: 'calculo' }, { v: v + c, mis: 'calculo' }], w ? { deg: true } : { pos: true }), {
+          q: `$\\triangle ABC \\cong \\triangle DEF$. Si $${S[0]}$ y $${S[1]}$, ¿cuánto ${S[2]}?`,
+          sol: { piden: w ? 'La medida del ángulo $E$.' : 'La longitud de $\\overline{DE}$.', estrategia: `En $\\triangle ABC \\cong \\triangle DEF$ se corresponden ${w ? '$B$ y $E$' : '$\\overline{AB}$ y $\\overline{DE}$'} (mismo lugar en el nombre): miden lo mismo.`, pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'partes correspondientes'], [tx`x = ${x0}`, ''], [tx`${c === 1 ? '' : c + '\\cdot '}${x0} ${pm(d)} = ${w ? DG(v) : v}`, 'reemplazar']], res: w ? tx`m\angle E = ${DG(v)}` : tx`DE = ${v}` },
+          key: `c3${x0},${a},${b},${c},${w}`, sy: { e: `(lambda t: ${c}*t+(${d}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Correspondencia en la congruencia', gen: R => {
+        const L1 = ['A', 'B', 'C'], L2 = shuf(R, ['P', 'Q', 'R']), i = R.int(0, 2), j = (i + 1) % 3, w = R.int(0, 1);
+        const nm = `\\triangle ${L1.join('')} \\cong \\triangle ${L2.join('')}`;
+        if (w === 0) {
+          const ok = `$\\overline{${L1[i]}${L1[j]}}$`, wr = [[i, (i + 2) % 3], [j, (j + 1) % 3]].map(([p, q]) => `$\\overline{${L1[p]}${L1[q]}}$`).concat([{ t: `$\\overline{${L2[i]}${L2[j]}}$`, mis: 'lectura' }, { t: `$\\overline{${L1[j]}${L1[(j + 1) % 3]}}$`, mis: 'orden' }]);
+          return X(CON(R, ok, wr.filter(z => (z.t || z) !== ok)), { q: `Si $${nm}$, ¿qué segmento es congruente con $\\overline{${L2[i]}${L2[j]}}$?`, kind: 'concepto', sol: { piden: 'El lado correspondiente.', txt: `El orden de las letras da la correspondencia: $${L1[i]} \\leftrightarrow ${L2[i]}$ y $${L1[j]} \\leftrightarrow ${L2[j]}$. Por eso $\\overline{${L2[i]}${L2[j]}} \\cong \\overline{${L1[i]}${L1[j]}}$.`, res: tx`\overline{${L1[i]}${L1[j]}}` }, key: `c4a${L2.join('')},${i}` });
+        }
+        const ok = `$\\angle ${L1[i]}$`, wr = L1.filter((_, k) => k !== i).map(z => ({ t: `$\\angle ${z}$`, mis: 'orden' })).concat([`$\\angle ${L2[i]}$`, `$\\angle ${L2[j]}$`]);
+        return X(CON(R, ok, wr), { q: `Si $${nm}$, ¿qué ángulo es congruente con $\\angle ${L2[i]}$?`, kind: 'concepto', sol: { piden: 'El ángulo correspondiente.', txt: `$${L2[i]}$ ocupa el lugar ${i + 1} en el segundo nombre, igual que $${L1[i]}$ en el primero.`, res: tx`\angle ${L1[i]}` }, key: `c4b${L2.join('')},${i}` });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Afirmación que falta en una demostración', gen: R => {
+        const pi = R.int(0, PROOFS.length - 1), pf = PROOFS[pi], rows = pf.rows.map((r, i) => i).filter(i => pf.rows[i][1] !== 'Dado'), k = R.pick(rows), ok = `$${pf.rows[k][0]}$`;
+        const wr = pf.bad.map(t => ({ t: `$${t}$`, mis: 'orden' })).concat(pf.rows.filter((_, i) => i !== k).map(r => `$${r[0]}$`));
+        return X(CON(R, ok, wr.filter(z => (z.t || z) !== ok)), {
+          q: `Dado: $${pf.dado}$. Demostrar: $${pf.dem}$. ¿Qué afirmación va en el casillero vacío? $$${proofTex(pf, k, 's')}$$`, fig: pf.fig, kind: 'pasos',
+          sol: { piden: `La afirmación del paso ${k + 1}.`, txt: `La razón «${pf.rows[k][1]}» justifica exactamente $${pf.rows[k][0]}$. Fíjate en el orden de las letras.`, res: pf.rows[k][0], demo: pf.rows.map(r => [r[0], r[1]]) },
+          key: `c5${pi},${k}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Triángulo isósceles: perímetro', tag: 'AMBOS', gen: R => {
+        const x0 = R.int(2, 9), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-5, 6), L = a * x0 + b, d = L - c * x0, base = R.int(2, 2 * L - 1), P = 2 * L + base;
+        if (L < 3) return null;
+        return X(NX(P, [{ v: L + base, mis: 'calculo' }, { v: x0, mis: 'lectura' }, { v: 3 * L, mis: 'lectura' }], { pos: true }), {
+          q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$, con $AB = ${lf(a, b)}$, $AC = ${lf(c, d)}$ y $BC = ${base}$. ¿Cuál es el perímetro del triángulo?`,
+          sol: { piden: 'La suma de los tres lados.', estrategia: 'Los lados congruentes miden lo mismo: iguala, halla $x$ y suma.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'lados congruentes'], [tx`x = ${x0}`, ''], [tx`AB = AC = ${L}`, ''], [tx`P = ${L} + ${L} + ${base} = ${P}`, '']], res: tx`P = ${P}` },
+          key: `c6${x0},${a},${b},${c},${base}`, sy: { e: `2*(lambda t: ${a}*t+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])+${base}` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 5.5 Semejanza, Tales y Pitágoras ----------
+  const rtFig = (lab, alt) => ({ kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [0, 3] }, seg: [['A', 'B', { l: lab.c1 }], ['A', 'C', { l: lab.c2 }], ['B', 'C', { l: lab.h }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }], alt });
+  C.mt55 = {
+    objetivo: ['Usar el teorema de Pitágoras y su recíproco', 'Resolver proporciones en triángulos semejantes y con el teorema de Tales', 'Usar que las áreas de figuras semejantes cambian con $k^2$'],
+    teoria: BOARD({
+      idea: '<p>Figuras semejantes ($\\sim$) tienen la misma forma: sus ángulos son iguales y sus lados son proporcionales (se multiplican por la misma razón $k$).</p>',
+      regla: 'Pitágoras: en un triángulo rectángulo $c^2 = a^2 + b^2$ ($c$ = hipotenusa, opuesta al ángulo recto). Semejanza: $\\dfrac{a\'}{a} = \\dfrac{b\'}{b} = \\dfrac{c\'}{c} = k$. Tales: si $\\overline{DE} \\parallel \\overline{BC}$ en $\\triangle ABC$, entonces $\\dfrac{AD}{DB} = \\dfrac{AE}{EC}$. Si los lados se multiplican por $k$, el área se multiplica por $k^2$ (y el volumen por $k^3$).',
+      si: '<p>Alturas con sombras, escaleras apoyadas en paredes, maquetas y planos a escala, distancias en una cuadrícula.</p>',
+      no: '<p>$c \\ne a + b$: la hipotenusa es menor que la suma de los catetos. En semejanza no se suma la misma cantidad a todos los lados: se multiplica.</p>',
+      porque: '<p>Pitágoras: un cuadrado de lado $a + b$ se puede llenar con 4 triángulos iguales y un cuadrado de lado $c$, o con los mismos 4 triángulos, un cuadrado de lado $a$ y uno de lado $b$; las áreas que sobran son iguales: $c^2 = a^2 + b^2$.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [7, 4]],
+    errores: ['Sumar los catetos para obtener la hipotenusa.', 'Restar cuadrados cuando hay que sumarlos (o al revés).', 'Sumar la diferencia en lugar de multiplicar por la razón.', 'Multiplicar el área por $k$ en lugar de $k^2$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Pitágoras: hipotenusa', micro: 'pit', gen: R => {
+        const T = R.pick([[3, 4], [5, 12], [8, 15], [6, 8], [1, 2], [2, 3], [1, 3], [2, 5], [3, 5], [4, 7], [2, 4], [3, 6]]), k = R.pick([1, 1, 2, 3]), a = T[0] * k, b = T[1] * k, s = a * a + b * b, ans = { c: 1, r: s };
+        return X(NX(ans, [{ v: a + b, mis: 'pitagoras' }, { v: s, mis: 'calculo' }, { v: Math.abs(b * b - a * a) ? { c: 1, r: Math.abs(b * b - a * a) } : null, mis: 'pitagoras' }]), {
+          q: `Los catetos de un triángulo rectángulo miden ${a} y ${b}. ¿Cuánto mide la hipotenusa?`, fig: rtFig({ c1: String(b), c2: String(a), h: 'c' }, `Triángulo rectángulo con catetos ${a} y ${b} e hipotenusa c`),
+          sol: { piden: 'La hipotenusa $c$.', estrategia: 'Pitágoras: $c^2 = a^2 + b^2$.', pasos: [[tx`c^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${s}`, ''], [tx`c = \sqrt{${s}} = ${TX(ans)}`, 'raíz positiva (es una longitud)']].filter((r, i) => !(i === 1 && TX(ans) === tx`\sqrt{${s}}`) || true), res: tx`c = ${TX(ans)}` },
+          key: `s1${a},${b}`, sy: { e: `sqrt(${a}**2+${b}**2)` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Pitágoras: cateto', micro: 'pit', gen: R => {
+        const T = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [2, null, 3], [3, null, 4], [4, null, 6], [5, null, 7]]), k = R.pick([1, 1, 2]), a = T[0] * k, c = T[2] * k, d2 = c * c - a * a, ans = { c: 1, r: d2 };
+        return X(NX(ans, [{ v: { c: 1, r: c * c + a * a }, mis: 'pitagoras' }, { v: c - a, mis: 'pitagoras' }, { v: d2, mis: 'calculo' }]), {
+          q: `En un triángulo rectángulo la hipotenusa mide ${c} y un cateto mide ${a}. ¿Cuánto mide el otro cateto?`, fig: rtFig({ c1: 'b', c2: String(a), h: String(c) }, `Triángulo rectángulo con hipotenusa ${c}, un cateto ${a} y el otro cateto b`),
+          sol: { piden: 'El cateto $b$.', estrategia: 'Despeja de Pitágoras: $b^2 = c^2 - a^2$.', pasos: [[tx`b^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${d2}`, ''], [tx`b = \sqrt{${d2}} = ${TX(ans)}`, '']], res: tx`b = ${TX(ans)}` },
+          key: `s2${a},${c}`, sy: { e: `sqrt(${c}**2-${a}**2)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Triángulos semejantes', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 12), k = R.pick([F(2), F(3), F(3, 2), F(5, 2), F(4, 3), F(1, 2)]), a2 = mul(a, k), ans = mul(b, k);
+        if (!isInt(a2) || a === b || ans.d > 2) return null;
+        return X(NX(ans, [{ v: add(b, sub(a2, a)), mis: 'proporcion-aditiva' }, { v: div(mul(b, a), a2), mis: 'inversa-directa' }, { v: a2, mis: 'lectura' }], { dec: true }), {
+          q: `$\\triangle ABC \\sim \\triangle DEF$, con $AB = ${a}$, $BC = ${b}$ y $DE = ${fr(a2)}$. ¿Cuánto mide $EF$?` + ESC,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [0.9, 1.8], D: [4.5, 0], E: [4.5 + 3 * val(k), 0], F: [4.5 + 0.9 * val(k), 1.8 * val(k)] }, seg: [['A', 'B', { l: String(a) }], ['B', 'C', { l: String(b) }], ['C', 'A'], ['D', 'E', { l: num(val(a2)) }], ['E', 'F', { l: '?' }], ['F', 'D']], alt: `Triángulos semejantes ABC y DEF; AB = ${a}, BC = ${b}, DE = ${num(val(a2))} y se pregunta EF` },
+          sol: { piden: '$EF$, el lado que corresponde a $\\overline{BC}$.', estrategia: 'Los lados correspondientes son proporcionales: halla la razón con $\\dfrac{DE}{AB}$.', pasos: [[tx`k = \dfrac{DE}{AB} = \dfrac{${fr(a2)}}{${a}} = ${fr(k)}`, 'razón de semejanza'], [tx`EF = k\cdot BC = ${fr(k)}\cdot ${b} = ${num(val(ans))}`, '']], res: tx`EF = ${num(val(ans))}` },
+          key: `s3${a},${b},${fr(k)}`, sy: { e: `Rational(${a2.n},${a2.d})/${a}*${b}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Teorema de Tales', gen: R => {
+        const p = R.int(2, 9), q = R.int(2, 9), r = R.int(2, 12), ans = F(r * q, p);
+        if (p === q || ans.d > 2) return null;
+        return X(NX(ans, [{ v: F(r * p, q), mis: 'inversa-directa' }, { v: r + q - p > 0 ? r + q - p : null, mis: 'proporcion-aditiva' }, { v: add(ans, r), mis: 'lectura' }], { dec: true, pos: true }), {
+          q: `En $\\triangle ABC$, $\\overline{DE} \\parallel \\overline{BC}$ con $D$ en $\\overline{AB}$ y $E$ en $\\overline{AC}$. Si $AD = ${p}$, $DB = ${q}$ y $AE = ${r}$, ¿cuánto mide $EC$?` + ESC,
+          fig: { kind: 'geo', pts: { A: [1.5, 4], B: [0, 0], C: [5, 0], D: [0.75, 2], E: [3.25, 2] }, seg: [['A', 'D', { l: String(p) }], ['D', 'B', { l: String(q) }], ['A', 'E', { l: String(r) }], ['E', 'C', { l: '?' }], ['D', 'E', { p: 1 }], ['B', 'C', { p: 1 }]], alt: `Triángulo ABC con DE paralelo a BC; AD = ${p}, DB = ${q}, AE = ${r} y se pregunta EC` },
+          sol: { piden: '$EC$.', estrategia: 'Tales: la paralela corta los dos lados en la misma proporción.', pasos: [[tx`\dfrac{AD}{DB} = \dfrac{AE}{EC}`, 'teorema de Tales'], [tx`\dfrac{${p}}{${q}} = \dfrac{${r}}{EC}`, ''], [tx`EC = \dfrac{${r}\cdot ${q}}{${p}} = ${num(val(ans))}`, 'producto cruzado']], res: tx`EC = ${num(val(ans))}` },
+          key: `s4${p},${q},${r}`, sy: { e: `Rational(${r * q},${p})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Áreas de figuras semejantes', gen: R => {
+        const a = R.int(1, 4), b = R.int(a + 1, 6), A = R.pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]) * a * a, ans = F(A * b * b, a * a), fig = R.pick(['dos triángulos semejantes', 'dos rectángulos semejantes', 'dos terrenos con la misma forma (uno es ampliación del otro)']);
+        if (ans.d > 1 || gcd(a, b) !== 1) return null;
+        return X(NX(ans, [{ v: F(A * b, a), mis: 'area-k' }, { v: F(A * b * b * b, a * a * a), mis: 'calculo' }, { v: A + (b - a), mis: 'proporcion-aditiva' }], { pos: true }), {
+          q: `Se tienen ${fig}. Sus lados correspondientes están en la razón $${a} : ${b}$. Si el área de la figura menor es ${A} cm², ¿cuál es el área de la mayor, en cm²?`,
+          sol: { piden: 'El área de la figura mayor.', estrategia: 'Si los lados se multiplican por $k$, el área se multiplica por $k^2$.', pasos: [[tx`k = \dfrac{${b}}{${a}}`, 'razón de los lados'], [tx`A' = ${A}\cdot\left(\dfrac{${b}}{${a}}\right)^2 = ${A}\cdot\dfrac{${b * b}}{${a * a}} = ${fr(ans)}`, 'el área va con $k^2$']], res: tx`${fr(ans)}\ \mathrm{cm^2}` },
+          key: `s5${a},${b},${A}`, sy: { e: `${A}*Rational(${b},${a})**2` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Alturas con sombras', gen: R => {
+        const h = R.pick([F(3, 2), F(8, 5), F(17, 10), F(9, 5), F(2)]), s = R.pick([F(1), F(6, 5), F(2), F(5, 2), F(3)]), S = R.int(4, 20), ans = div(mul(h, S), s);
+        if (!M.terminating(ans) || ans.d > 20) return null;
+        return X(NX(ans, [{ v: div(mul(s, S), h), mis: 'inversa-directa' }, { v: add(S, sub(h, s)), mis: 'proporcion-aditiva' }, { v: mul(h, S), mis: 'calculo' }], { dec: true, u: 'm', pos: true }), {
+          q: `A la misma hora, una persona de $${num(val(h))}\\ \\mathrm{m}$ de estatura proyecta una sombra de $${num(val(s))}\\ \\mathrm{m}$ y un árbol proyecta una sombra de $${S}\\ \\mathrm{m}$. ¿Cuánto mide el árbol?`,
+          sol: { piden: 'La altura del árbol.', estrategia: 'Los rayos del sol llegan paralelos: los triángulos persona-sombra y árbol-sombra son semejantes.', pasos: [[tx`\dfrac{H}{${S}} = \dfrac{${num(val(h))}}{${num(val(s))}}`, 'altura entre sombra'], [tx`H = \dfrac{${num(val(h))}\cdot ${S}}{${num(val(s))}} = ${num(val(ans))}`, '']], res: tx`H = ${num(val(ans))}\ \mathrm{m}` },
+          key: `s6${fr(h)},${fr(s)},${S}`, sy: { e: `Rational(${h.n},${h.d})*${S}/Rational(${s.n},${s.d})` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Es un triángulo rectángulo?', micro: 'pit', gen: R => {
+        const T = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29]]), k = R.pick([1, 2, 3]), ok = T.map(v => v * k);
+        if (ok[2] > 60) return null;
+        const near = [[ok[0], ok[1], ok[2] + 1], [ok[0] + 1, ok[1], ok[2]], [ok[0], ok[1], ok[0] + ok[1] - 1], [ok[0] * 2, ok[1], ok[2] + ok[0]], [ok[0], ok[1] + 2, ok[2] + 1]];
+        const S = t => `${t[0]}, ${t[1]} y ${t[2]}`;
+        return X(CON(R, S(ok), near.filter(t => t[0] * t[0] + t[1] * t[1] !== t[2] * t[2] && t[0] + t[1] > t[2]).map(t => ({ t: S(t), mis: t[2] === ok[0] + ok[1] - 1 ? 'pitagoras' : null }))), {
+          q: '¿Con cuál de estas medidas se forma un triángulo RECTÁNGULO?', kind: 'concepto',
+          sol: { piden: 'La terna que cumple $c^2 = a^2 + b^2$ (recíproco de Pitágoras).', pasos: [[tx`${ok[0]}^2 + ${ok[1]}^2 = ${ok[0] * ok[0]} + ${ok[1] * ok[1]} = ${ok[2] * ok[2]} = ${ok[2]}^2`, 'se cumple']], res: tx`${ok[0]},\ ${ok[1]},\ ${ok[2]}` },
+          key: `s7${ok.join(',')}`
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Pitágoras en un problema', micro: 'pit', gen: R => {
+        const T = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]]), w = R.int(0, 1);
+        if (w === 0) return X(NX(T[1], [{ v: T[2] - T[0], mis: 'pitagoras' }, { v: { c: 1, r: T[2] * T[2] + T[0] * T[0] }, mis: 'pitagoras' }, { v: T[0], mis: 'lectura' }], { u: 'm', pos: true }), { q: `Una escalera de ${T[2]} m se apoya en una pared vertical. Su pie está a ${T[0]} m de la pared. ¿A qué altura de la pared llega la escalera?`, fig: { kind: 'geo', pts: { _s: [0, 0], _p: [0, 4], P: [3, 0], T: [0, 4] }, lab: false, seg: [['_s', 'P', { l: T[0] + ' m' }], ['_s', '_p', { w: true }], ['P', 'T', { l: T[2] + ' m' }]], ang: [{ v: '_s', a: 'P', b: '_p', right: true }], alt: `Escalera de ${T[2]} metros apoyada en una pared, con el pie a ${T[0]} metros de la pared` }, sol: { piden: 'La altura $h$ en la pared.', estrategia: 'Pared, piso y escalera forman un triángulo rectángulo; la escalera es la hipotenusa.', pasos: [[tx`h^2 + ${T[0]}^2 = ${T[2]}^2`, 'Pitágoras'], [tx`h^2 = ${T[2] * T[2]} - ${T[0] * T[0]} = ${T[1] * T[1]}`, ''], [tx`h = ${T[1]}`, '']], res: tx`${T[1]}\ \mathrm{m}` }, key: `s8a${T.join(',')}`, sy: { e: `sqrt(${T[2]}**2-${T[0]}**2)` } });
+        return X(NX(T[2], [{ v: T[0] + T[1], mis: 'pitagoras' }, { v: 2 * (T[0] + T[1]), mis: 'perim-area' }, { v: T[1], mis: 'lectura' }], { u: 'm', pos: true }), { q: `Un terreno rectangular mide ${T[0]} m por ${T[1]} m. ¿Cuánto mide el camino recto que lo cruza de una esquina a la esquina opuesta?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [4, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: T[1] + ' m' }], ['B', 'C', { l: T[0] + ' m' }], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: '?' }]], alt: `Rectángulo de ${T[0]} por ${T[1]} metros con su diagonal punteada` }, sol: { piden: 'La diagonal del rectángulo.', estrategia: 'La diagonal divide al rectángulo en dos triángulos rectángulos: es la hipotenusa.', pasos: [[tx`d^2 = ${T[0]}^2 + ${T[1]}^2 = ${T[2] * T[2]}`, 'Pitágoras'], [tx`d = ${T[2]}`, '']], res: tx`${T[2]}\ \mathrm{m}` }, key: `s8b${T.join(',')}`, sy: { e: `sqrt(${T[0]}**2+${T[1]}**2)` } });
+      } }
+    ]
+  };
+  // ---------- 5.6 Desigualdad triangular y triángulos especiales ----------
+  Object.assign(MIS, {
+    'desig-triang': { tipo: 'conceptual', t: 'Olvidar la desigualdad triangular', exp: 'Cada lado debe ser MENOR que la suma de los otros dos (y mayor que su diferencia). Con $3$, $4$ y $7$ no se forma triángulo: $3 + 4 = 7$ deja todo «aplastado».' },
+    'especiales': { tipo: 'procedimiento', t: 'Confundir las razones de los triángulos especiales', exp: '$45^\\circ$-$45^\\circ$-$90^\\circ$: lados $1 : 1 : \\sqrt{2}$. $30^\\circ$-$60^\\circ$-$90^\\circ$: lados $1 : \\sqrt{3} : 2$ (el menor frente a $30^\\circ$, la hipotenusa es el doble del menor).' },
+    'radio-diam': { tipo: 'lectura', t: 'Usar el diámetro como si fuera el radio', exp: 'El radio es la mitad del diámetro. $A = \\pi r^2$ y $C = 2\\pi r = \\pi d$.' },
+    'vol-escala': { tipo: 'conceptual', t: 'Creer que el volumen crece con k (y no con k³)', exp: 'Si todas las longitudes se multiplican por $k$, el área se multiplica por $k^2$ y el volumen por $k^3$: duplicar el lado de un cubo multiplica su volumen por 8.' },
+    'reflexion': { tipo: 'signo', t: 'Cambiar el signo de la coordenada equivocada', exp: 'Reflejar en el eje $x$ cambia el signo de $y$: $(x;\\ y) \\to (x;\\ -y)$. En el eje $y$ cambia el signo de $x$: $(-x;\\ y)$.' }
+  });
+  C.mt56 = {
+    objetivo: ['Decidir si tres medidas forman un triángulo', 'Usar los triángulos de $45^\\circ$-$45^\\circ$-$90^\\circ$ y $30^\\circ$-$60^\\circ$-$90^\\circ$', 'Relacionar el lado mayor con el ángulo mayor'],
+    teoria: BOARD({
+      idea: '<p>No con cualquier trío de palitos se arma un triángulo: los dos cortos tienen que alcanzar a cerrar sobre el largo. Además, dos triángulos aparecen tanto que conviene saberse sus lados de memoria.</p>',
+      regla: 'Desigualdad triangular: $|a - b| < c < a + b$. Mayor lado frente al mayor ángulo. $45^\\circ$-$45^\\circ$-$90^\\circ$: catetos $\\ell$ e hipotenusa $\\ell\\sqrt{2}$. $30^\\circ$-$60^\\circ$-$90^\\circ$: cateto menor $s$, cateto mayor $s\\sqrt{3}$, hipotenusa $2s$. Equilátero de lado $\\ell$: altura $\\dfrac{\\ell\\sqrt{3}}{2}$, área $\\dfrac{\\ell^2\\sqrt{3}}{4}$.',
+      si: '<p>Preguntas de «¿cuántos valores enteros puede tomar el tercer lado?», diagonales de cuadrados, alturas de triángulos equiláteros y figuras con ángulos de 30°, 45° o 60°.</p>',
+      no: '<p>Con $a + b = c$ NO hay triángulo. En el de $30^\\circ$-$60^\\circ$-$90^\\circ$, el lado con $\\sqrt{3}$ es el opuesto a $60^\\circ$, no la hipotenusa.</p>',
+      porque: '<p>El camino recto es el más corto: ir de $A$ a $C$ pasando por $B$ es más largo que ir directo. La diagonal de un cuadrado de lado 1 mide $\\sqrt{1 + 1} = \\sqrt{2}$; medio triángulo equilátero de lado 2 da los lados $1$, $\\sqrt{3}$ y $2$.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [3, 4]],
+    errores: ['Aceptar un triángulo con $a + b = c$.', 'Contar los extremos al buscar los valores enteros del tercer lado.', 'Poner $\\sqrt{3}$ en la hipotenusa del triángulo de 30-60-90.', 'Creer que el ángulo mayor está frente al lado menor.'],
+    preguntas: [
+      { d: 2, kind: 'problema', tipo: 'Valores posibles del tercer lado', micro: 'ineq', gen: R => {
+        const b = R.int(2, 9), a = b + R.int(1, 9), w = R.int(0, 2), ans = [2 * b - 1, a + b - 1, a - b + 1][w];
+        return X(NX(ans, w === 0 ? [{ v: 2 * b + 1, mis: 'corchete' }, { v: 2 * b, mis: 'corchete' }, { v: a + b - 1, mis: 'lectura' }] : w === 1 ? [{ v: a + b, mis: 'desig-triang' }, { v: a + b + 1, mis: 'desig-triang' }, { v: a - b + 1, mis: 'lectura' }] : [{ v: a - b, mis: 'desig-triang' }, { v: a - b - 1 || 1, mis: 'desig-triang' }, { v: a + b - 1, mis: 'lectura' }], { pos: true }), {
+          q: `Dos lados de un triángulo miden ${a} y ${b}. Si el tercer lado mide un número entero, ${['¿cuántos valores distintos puede tener?', '¿cuál es el MAYOR valor que puede tener?', '¿cuál es el MENOR valor que puede tener?'][w]}`,
+          sol: { piden: ['La cantidad de enteros posibles.', 'El mayor entero posible.', 'El menor entero posible.'][w], estrategia: 'Desigualdad triangular: el tercer lado está ESTRICTAMENTE entre la diferencia y la suma.', pasos: [[tx`${a} - ${b} < c < ${a} + ${b}`, ''], [tx`${a - b} < c < ${a + b}`, 'los extremos no sirven'], [w === 0 ? tx`c \in \{${a - b + 1},\ \ldots,\ ${a + b - 1}\}:\ ${2 * b - 1}\ \text{valores}` : tx`c = ${ans}`, '']], res: String(ans) },
+          key: `t1${a},${b},${w}`, sy: { e: `len([c for c in range(1,100) if ${a}-${b} < c < ${a}+${b}])` + (w === 1 ? '*0+max([c for c in range(1,100) if ' + (a - b) + ' < c < ' + (a + b) + '])' : w === 2 ? `*0+min([c for c in range(1,100) if ${a - b} < c < ${a + b}])` : '') }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Se forma un triángulo?', gen: R => {
+        const a = R.int(2, 9), b = R.int(2, 9), eqc = R.int(0, 1) === 1, bad = [a, b, eqc ? a + b : a + b + R.int(1, 4)];
+        const good = () => { const x = R.int(2, 12), y = R.int(2, 12), z = R.int(Math.abs(x - y) + 1, x + y - 1); return [x, y, z]; };
+        const S = t => `${t[0]}, ${t[1]} y ${t[2]}`;
+        return X(CON(R, S(bad), [good(), good(), good(), good(), good()].map(t => S(t))), {
+          q: '¿Con cuál de estas medidas NO se puede construir un triángulo?', kind: 'concepto',
+          sol: { piden: 'La terna que no cumple la desigualdad triangular.', txt: `Con ${S(bad)}: $${a} + ${b} = ${a + b}$, ${eqc ? 'que es IGUAL al tercer lado' : 'que es menor que el tercer lado'}; los dos lados cortos no alcanzan a cerrar el triángulo.`, res: tx`${a} + ${b} ${eqc ? '=' : '<'} ${bad[2]}` },
+          key: `t2${bad.join(',')}`
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Triángulo de 45°-45°-90°', gen: R => {
+        const w = R.int(0, 1), l = R.int(2, 12);
+        if (w === 0) return X(NX({ c: l, r: 2 }, [{ v: 2 * l, mis: 'especiales' }, { v: { c: l, r: 3 }, mis: 'especiales' }, { v: l * l * 2, mis: 'calculo' }]), { q: `Un cuadrado tiene lados de ${l} cm. ¿Cuánto mide su diagonal, en cm?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [3, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: l + ' cm' }], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: 'd' }]], alt: `Cuadrado de lado ${l} centímetros con una diagonal d` }, sol: { piden: 'La diagonal.', estrategia: 'La diagonal forma un triángulo de 45-45-90 con dos lados del cuadrado: hipotenusa $= \\ell\\sqrt{2}$.', pasos: [[tx`d^2 = ${l}^2 + ${l}^2 = ${2 * l * l}`, 'Pitágoras'], [tx`d = \sqrt{${2 * l * l}} = ${TX({ c: l, r: 2 })}`, '']], res: tx`${TX({ c: l, r: 2 })}\ \mathrm{cm}` }, key: `t3a${l}`, sy: { e: `sqrt(2*${l}**2)` } });
+        const H = { c: l, r: 2 }, leg = l;
+        return X(NX(leg, [{ v: F(l, 2), mis: 'especiales' }, { v: { c: l, r: 2 }, mis: 'lectura' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales' }]), { q: `La hipotenusa de un triángulo rectángulo isósceles mide $${TX(H)}$. ¿Cuánto mide cada cateto?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [0, 3] }, lab: false, seg: [['A', 'B', { l: 'x' }], ['A', 'C', { l: 'x' }], ['B', 'C', { l: TX(H).replace(/\\sqrt\{(\d+)\}/, '√$1') }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }, { v: 'B', a: 'C', b: 'A', l: '45°' }], alt: `Triángulo rectángulo isósceles con hipotenusa ${l} raíz de 2 y catetos x` }, sol: { piden: 'El cateto $x$.', estrategia: 'En 45-45-90 la hipotenusa es el cateto por $\\sqrt{2}$.', pasos: [[tx`x\sqrt{2} = ${TX(H)}`, ''], [tx`x = ${leg}`, 'dividir para $\\sqrt{2}$']], res: tx`x = ${leg}` }, key: `t3b${l}`, sy: { e: `${l}*sqrt(2)/sqrt(2)` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Triángulo de 30°-60°-90°', gen: R => {
+        const s = R.int(2, 12), w = R.int(0, 2);
+        const giv = [`el cateto menor (opuesto a $30^\\circ$) mide ${s}`, `la hipotenusa mide ${2 * s}`, `el cateto menor mide ${s}`][w], ask = ['la hipotenusa', 'el cateto menor', 'el cateto mayor (opuesto a $60^\\circ$)'][w];
+        const ans = [2 * s, s, { c: s, r: 3 }][w];
+        const dis = [[{ v: { c: s, r: 3 }, mis: 'especiales' }, { v: { c: s, r: 2 }, mis: 'especiales' }, { v: s + 1, mis: 'calculo' }], [{ v: { c: s, r: 3 }, mis: 'especiales' }, { v: 4 * s, mis: 'especiales' }, { v: { c: 2 * s, r: 3 }, mis: 'calculo' }], [{ v: 2 * s, mis: 'especiales' }, { v: { c: s, r: 2 }, mis: 'especiales' }, { v: { c: 2 * s, r: 3 }, mis: 'especiales' }]][w];
+        return X(NX(ans, dis), {
+          q: `En un triángulo rectángulo con ángulos de $30^\\circ$ y $60^\\circ$, ${giv}. ¿Cuánto mide ${ask}?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [3.46, 0], C: [0, 2] }, lab: false, seg: [['A', 'B'], ['A', 'C'], ['B', 'C']], ang: [{ v: 'A', a: 'B', b: 'C', right: true }, { v: 'B', a: 'C', b: 'A', l: '30°' }, { v: 'C', a: 'A', b: 'B', l: '60°' }], alt: 'Triángulo rectángulo con ángulos de 30 y 60 grados' },
+          sol: { piden: ask[0].toUpperCase() + ask.slice(1) + '.', estrategia: 'Lados en la razón $1 : \\sqrt{3} : 2$ (cateto menor : cateto mayor : hipotenusa).', pasos: [[tx`\text{menor} = ${s},\quad \text{mayor} = ${s}\sqrt{3},\quad \text{hipotenusa} = ${2 * s}`, 'razón 1 : √3 : 2']], res: TX(ans) },
+          key: `t4${s},${w}`, sy: { e: [`2*${s}`, `${2 * s}/2`, `${s}*sqrt(3)`][w] }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Triángulo equilátero', gen: R => {
+        const l = 2 * R.int(1, 8), w = R.int(0, 1), ans = w ? { c: F(l, 2), r: 3 } : { c: F(l * l, 4), r: 3 };
+        return X(NX(ans, w ? [{ v: { c: l, r: 3 }, mis: 'especiales' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales' }, { v: F(l, 2), mis: 'calculo' }] : [{ v: F(l * l, 2), mis: 'calculo' }, { v: { c: F(l * l, 2), r: 3 }, mis: 'calculo' }, { v: 3 * l, mis: 'perim-area' }]), {
+          q: `Un triángulo equilátero tiene lados de ${l} cm. ¿Cuánto mide su ${w ? 'altura, en cm' : 'área, en cm²'}?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [2, 3.46], _h: [2, 0] }, seg: [['A', 'B', { l: l + ' cm', ld: 16 }], ['B', 'C'], ['C', 'A'], ['C', '_h', { d: true, l: 'h', ls: true }]], ang: [{ v: '_h', a: 'B', b: 'C', right: true }], alt: `Triángulo equilátero de lado ${l} centímetros con su altura h` },
+          sol: { piden: w ? 'La altura $h$.' : 'El área.', estrategia: 'La altura divide al equilátero en dos triángulos de 30-60-90 con hipotenusa $\\ell$ y cateto menor $\\dfrac{\\ell}{2}$.', pasos: [[tx`h^2 + ${l / 2}^2 = ${l}^2 \;\Rightarrow\; h = ${TX({ c: F(l, 2), r: 3 })}`, 'Pitágoras'], w ? null : [tx`A = \dfrac{${l}\cdot ${TX({ c: F(l, 2), r: 3 })}}{2} = ${TX(ans)}`, 'base por altura sobre 2']].filter(Boolean), res: TX(ans) },
+          key: `t5${l},${w}`, sy: { e: w ? `sqrt(${l}**2-Rational(${l},2)**2)` : `${l}*sqrt(${l}**2-Rational(${l},2)**2)/2` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Lado mayor y ángulo mayor', gen: R => {
+        const s = pickN(R, [4, 5, 6, 7, 8, 9, 10, 11], 3), [ab, bc, ca] = s; if (ab + bc <= ca || bc + ca <= ab || ab + ca <= bc) return null;
+        const big = Math.max(...s), ok = big === bc ? 'A' : big === ca ? 'B' : 'C', w = R.int(0, 1), small = Math.min(...s), okS = small === bc ? 'A' : small === ca ? 'B' : 'C';
+        const ans = w ? okS : ok;
+        return X(CON(R, `$\\angle ${ans}$`, ['A', 'B', 'C'].filter(z => z !== ans).map(z => ({ t: `$\\angle ${z}$`, mis: 'lectura' })).concat(['Los tres son iguales', 'No se puede saber sin medir']), true), {
+          q: `En $\\triangle ABC$: $AB = ${ab}$, $BC = ${bc}$ y $CA = ${ca}$. ¿Cuál es el ángulo ${w ? 'MENOR' : 'MAYOR'}?`, kind: 'concepto',
+          sol: { piden: `El ángulo ${w ? 'menor' : 'mayor'}.`, txt: `El ángulo ${w ? 'menor' : 'mayor'} está frente al lado ${w ? 'menor' : 'mayor'}. El lado ${w ? 'menor' : 'mayor'} mide ${w ? small : big} y su opuesto es el vértice $${ans}$ (el que no toca ese lado).`, res: tx`\angle ${ans}` },
+          key: `t6${s.join(',')},${w}`
+        });
+      } }
+    ]
+  };
+
+  // ---------- 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas ----------
+  C.mt57 = {
+    objetivo: ['Calcular la suma de ángulos interiores y el ángulo de un polígono regular', 'Calcular perímetros y áreas de polígonos', 'Resolver áreas sombreadas restando o sumando figuras'],
+    teoria: BOARD({
+      idea: '<p>Todo polígono se puede partir en triángulos desde un vértice; por eso sus ángulos se calculan con los $180^\\circ$ del triángulo. Un área sombreada casi siempre es «figura grande menos figura pequeña».</p>',
+      regla: 'Suma de ángulos interiores: $(n - 2)\\cdot 180^\\circ$. Polígono regular: cada ángulo interior mide $\\dfrac{(n - 2)\\,180^\\circ}{n}$ y cada exterior $\\dfrac{360^\\circ}{n}$. Áreas: rectángulo $b\\,h$; triángulo $\\dfrac{b\\,h}{2}$; paralelogramo $b\\,h$; trapecio $\\dfrac{(B + b)\\,h}{2}$. Diagonales de un polígono de $n$ lados: $\\dfrac{n(n - 3)}{2}$.',
+      si: '<p>Baldosas, terrenos, figuras compuestas y preguntas con áreas sombreadas.</p>',
+      no: '<p>No confundas perímetro (contorno, en cm) con área (superficie, en cm²). En el paralelogramo la altura es perpendicular a la base, no el lado inclinado.</p>',
+      porque: '<p>Desde un vértice salen $n - 3$ diagonales que forman $n - 2$ triángulos; cada uno aporta $180^\\circ$. Los exteriores suman una vuelta completa, $360^\\circ$.</p>'
+    }),
+    ej: [[0, 2], [2, 3], [5, 4]],
+    errores: ['Usar $n \\cdot 180^\\circ$ en lugar de $(n - 2)\\cdot 180^\\circ$.', 'Confundir perímetro con área.', 'Usar el lado inclinado como altura.', 'Olvidar dividir para 2 en triángulos y trapecios.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Ángulos de un polígono', gen: R => {
+        const n = R.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), w = R.int(0, 1), S = (n - 2) * 180, ans = w ? S / n : S;
+        const nm = { 5: 'pentágono', 6: 'hexágono', 8: 'octógono', 9: 'eneágono', 10: 'decágono', 12: 'dodecágono', 15: 'polígono de 15 lados', 18: 'polígono de 18 lados', 20: 'polígono de 20 lados' }[n];
+        return X(NX(ans, w ? [{ v: 360 / n, mis: 'lectura' }, { v: F(n * 180, n), mis: 'calculo' }, { v: S, mis: 'lectura' }] : [{ v: n * 180, mis: 'calculo' }, { v: (n - 1) * 180, mis: 'calculo' }, { v: 360, mis: 'lectura' }], { deg: true }), {
+          q: w ? `¿Cuánto mide cada ángulo interior de un ${nm} regular?` : `¿Cuánto suman los ángulos interiores de un ${nm}?`,
+          sol: { piden: w ? 'Un ángulo interior.' : 'La suma de los ángulos interiores.', estrategia: `Desde un vértice el polígono se parte en $${n} - 2 = ${n - 2}$ triángulos.`, pasos: [[tx`S = (${n} - 2)\cdot 180^{\circ} = ${DG(S)}`, ''], w ? [tx`\dfrac{${S}^{\circ}}{${n}} = ${DG(ans)}`, 'todos iguales en un regular'] : null].filter(Boolean), res: DG(ans) },
+          key: `y1${n},${w}`, sy: { e: w ? `Rational((${n}-2)*180,${n})` : `(${n}-2)*180` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Número de lados', gen: R => {
+        const n = R.pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), w = R.int(0, 1), e = 360 / n, i = 180 - e;
+        return X(NX(n, [{ v: w ? F(360, i) : F(180, e), mis: 'calculo' }, { v: n + 2, mis: 'calculo' }, { v: n - 2, mis: 'calculo' }], { pos: true }), {
+          q: w ? `Cada ángulo interior de un polígono regular mide ${i}°. ¿Cuántos lados tiene?` : `Cada ángulo exterior de un polígono regular mide ${e}°. ¿Cuántos lados tiene?`,
+          sol: { piden: 'El número de lados $n$.', estrategia: 'Los ángulos exteriores suman $360^\\circ$; en uno regular son todos iguales.', pasos: [w ? [tx`\text{exterior} = 180^{\circ} - ${DG(i)} = ${DG(e)}`, 'par lineal con el interior'] : null, [tx`n = \dfrac{360^{\circ}}{${DG(e)}} = ${n}`, '']].filter(Boolean), res: tx`n = ${n}` },
+          key: `y2${n},${w}`, sy: { e: `360/(180-${i})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Área sombreada', gen: R => {
+        const w = R.int(0, 2);
+        if (w === 0) { const s = R.int(5, 14), t = R.int(2, s - 2), ans = s * s - t * t; return X(NX(ans, [{ v: (s - t) * (s - t), mis: 'binom2' }, { v: 4 * s - 4 * t, mis: 'perim-area' }, { v: s * s, mis: 'lectura' }], { pos: true }), { q: `Un cuadrado de ${s} cm de lado tiene recortado, en su interior, un cuadrado de ${t} cm de lado. ¿Cuál es el área de la parte sombreada, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _e: [(s - t) / 2, (s - t) / 2], _f: [(s + t) / 2, (s - t) / 2], _g: [(s + t) / 2, (s + t) / 2], _h: [(s - t) / 2, (s + t) / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_e', '_f', '_g', '_h'], fill: false }], circ: [], seg: [['_a', '_b', { l: s + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_e', '_f', { l: t + ' cm' }], ['_f', '_g'], ['_g', '_h'], ['_h', '_e']], alt: `Cuadrado sombreado de lado ${s} centímetros con un hueco cuadrado blanco de lado ${t} centímetros` }, sol: { piden: 'El área sombreada.', estrategia: 'Área grande menos área del hueco.', pasos: [[tx`${s}^2 - ${t}^2 = ${s * s} - ${t * t} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` }, key: `y3a${s},${t}`, sy: { e: `${s}**2-${t}**2` } }); }
+        if (w === 1) { const b = R.int(4, 16), h = R.int(3, 12), ans = F(b * h, 2); return X(NX(ans, [{ v: b * h, mis: 'calculo' }, { v: F(b * h, 4), mis: 'calculo' }, { v: 2 * (b + h), mis: 'perim-area' }], { pos: true }), { q: `En un rectángulo de ${b} cm por ${h} cm se dibuja un triángulo cuya base es el lado de abajo y cuyo vértice opuesto está en el lado de arriba. ¿Cuál es el área de la región sombreada (fuera del triángulo), en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b, h], _d: [0, h], _v: [b * 0.35, h] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_a', '_b', '_v'], fill: false }], seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c', { l: h + ' cm' }], ['_c', '_d'], ['_d', '_a'], ['_a', '_v'], ['_v', '_b']], alt: `Rectángulo de ${b} por ${h} centímetros con un triángulo blanco cuya base es el lado inferior y su vértice está en el lado superior; el resto está sombreado` }, sol: { piden: 'El área fuera del triángulo.', estrategia: 'El triángulo tiene la misma base y la misma altura que el rectángulo: ocupa la mitad.', pasos: [[tx`${b}\cdot ${h} - \dfrac{${b}\cdot ${h}}{2} = ${b * h} - ${fr(F(b * h, 2))}`, ''], [tx`= ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y3b${b},${h}`, sy: { e: `${b}*${h}-Rational(${b * h},2)` } }); }
+        const W = R.int(6, 16), H = R.int(5, 12), p = R.int(2, W - 2), q = R.int(2, H - 2), ans = F(2 * W * H - p * q, 2);
+        return X(NX(ans, [{ v: W * H - p * q, mis: 'calculo' }, { v: F(p * q, 2), mis: 'lectura' }, { v: 2 * (W + H), mis: 'perim-area' }], { pos: true }), { q: `A un rectángulo de ${W} cm por ${H} cm se le recorta en una esquina un triángulo rectángulo de catetos ${p} cm y ${q} cm. ¿Cuál es el área de la figura que queda, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [W, 0], _c: [W, H - q], _e: [W - p, H], _d: [0, H] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_e', '_d'], fill: true }], seg: [['_a', '_b', { l: W + ' cm' }], ['_b', '_c'], ['_c', '_e', { d: true }], ['_e', '_d'], ['_d', '_a', { l: H + ' cm' }]], txt: [[W - p / 2, H + 0.6, p + ' cm'], [W + 0.9, H - q / 2, q + ' cm']], alt: `Rectángulo de ${W} por ${H} centímetros al que le falta, en la esquina superior derecha, un triángulo rectángulo de catetos ${p} y ${q} centímetros` }, sol: { piden: 'El área que queda.', estrategia: 'Rectángulo completo menos el triángulo recortado.', pasos: [[tx`${W}\cdot ${H} - \dfrac{${p}\cdot ${q}}{2} = ${W * H} - ${fr(F(p * q, 2))}`, ''], [tx`= ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y3c${W},${H},${p},${q}`, sy: { e: `${W}*${H}-Rational(${p * q},2)` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Trapecio y paralelogramo', gen: R => {
+        if (R.int(0, 1) === 0) { const B = R.int(6, 16), b = R.int(2, B - 2), h = R.int(2, 10), ans = F((B + b) * h, 2); return X(NX(ans, [{ v: (B + b) * h, mis: 'calculo' }, { v: F(B * b * h, 2), mis: 'calculo' }, { v: B * h, mis: 'lectura' }], { pos: true }), { q: `Un trapecio tiene bases de ${B} cm y ${b} cm, y una altura de ${h} cm. ¿Cuál es su área, en cm²? (La figura no está necesariamente a escala.)`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [B, 0], _c: [(B + b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _d: [(B - b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _h: [(B - b) / 2 + 0.5, 0] }, lab: false, seg: [['_a', '_b', { l: B + ' cm' }], ['_b', '_c'], ['_c', '_d', { l: b + ' cm' }], ['_d', '_a'], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Trapecio de bases ${B} y ${b} centímetros y altura ${h} centímetros` }, sol: { piden: 'El área del trapecio.', estrategia: 'Área = semisuma de las bases por la altura.', pasos: [[tx`A = \dfrac{(${B} + ${b})\cdot ${h}}{2} = \dfrac{${(B + b) * h}}{2} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y4a${B},${b},${h}`, sy: { e: `Rational((${B}+${b})*${h},2)` } }); }
+        const T = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13]]), b = R.int(6, 15), h = T[1], sl = T[2], ans = b * h;
+        return X(NX(ans, [{ v: b * sl, mis: 'lectura' }, { v: F(b * h, 2), mis: 'calculo' }, { v: 2 * (b + sl), mis: 'perim-area' }], { pos: true }), { q: `Un paralelogramo tiene base de ${b} cm, lado inclinado de ${sl} cm y altura de ${h} cm. ¿Cuál es su área, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b + T[0], h], _d: [T[0], h], _h: [T[0], 0] }, lab: false, seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a', { l: sl + ' cm' }], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Paralelogramo de base ${b} centímetros, lado inclinado ${sl} y altura ${h}` }, sol: { piden: 'El área.', estrategia: 'Área = base por ALTURA (perpendicular a la base), no por el lado inclinado.', pasos: [[tx`A = ${b}\cdot ${h} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` }, key: `y4b${b},${T.join('')}`, sy: { e: `${b}*${h}` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Escala y área', gen: R => {
+        const k = R.pick([2, 3]), w = R.int(0, 1), shape = R.pick(['un rectángulo', 'un cuadrado', 'un triángulo']);
+        const opts = w ? [`Se multiplica por ${k * k}`, { t: `Se multiplica por ${k}`, mis: 'area-k' }, `Se multiplica por ${2 * k}`, `Aumenta en ${k} unidades`, 'No cambia'] : [`Se multiplica por ${k}`, { t: `Se multiplica por ${k * k}`, mis: 'perim-area' }, `Se multiplica por ${2 * k}`, `Aumenta en ${k} unidades`, 'No cambia'];
+        return X(CON(R, opts[0], opts.slice(1), true), {
+          q: `Si cada lado de ${shape} se multiplica por ${k}, ¿qué le pasa a su ${w ? 'área' : 'perímetro'}?`, kind: 'concepto',
+          sol: { piden: `El efecto en el ${w ? 'área' : 'perímetro'}.`, txt: w ? `El área es largo por ancho: los DOS factores se multiplican por ${k}, así que el área se multiplica por $${k}^2 = ${k * k}$.` : `El perímetro es una suma de lados: si cada uno se multiplica por ${k}, la suma también.`, res: tx`\times ${w ? k * k : k}` },
+          key: `y5${k},${w},${shape}`
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Del perímetro al área', gen: R => {
+        const L = R.int(5, 20), Wd = R.int(2, L - 1), P = 2 * (L + Wd), ans = L * Wd;
+        return X(NX(ans, [{ v: P * L, mis: 'perim-area' }, { v: L * (P - L), mis: 'calculo' }, { v: L * (P / 2), mis: 'calculo' }], { pos: true }), {
+          q: `Un rectángulo tiene un perímetro de ${P} cm y su largo mide ${L} cm. ¿Cuál es su área, en cm²?`,
+          sol: { piden: 'El área (necesitas primero el ancho).', estrategia: 'Del perímetro sale el ancho; después área = largo por ancho.', pasos: [[tx`2(${L} + a) = ${P}`, 'perímetro'], [tx`${L} + a = ${P / 2} \;\Rightarrow\; a = ${Wd}`, ''], [tx`A = ${L}\cdot ${Wd} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` },
+          key: `y6${L},${Wd}`, sy: { e: `${L}*(${P}/2-${L})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Diagonales de un polígono', gen: R => {
+        const n = R.int(5, 20), ans = n * (n - 3) / 2;
+        return X(NX(ans, [{ v: n * (n - 3), mis: 'calculo' }, { v: n - 3, mis: 'lectura' }, { v: n * (n - 1) / 2, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuántas diagonales tiene un polígono convexo de ${n} lados?`,
+          sol: { piden: 'El total de diagonales.', estrategia: 'Desde cada vértice salen $n - 3$ diagonales (no a sí mismo ni a sus dos vecinos); cada diagonal se cuenta dos veces.', pasos: [[tx`\dfrac{${n}(${n} - 3)}{2} = \dfrac{${n * (n - 3)}}{2} = ${ans}`, '']], res: String(ans) },
+          key: `y7${n}`, sy: { e: `${n}*(${n}-3)/2` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 5.8 Círculo ----------
+  const PI = k => ({ pi: F(k) });
+  C.mt58 = {
+    objetivo: ['Calcular longitud de circunferencia y área del círculo', 'Calcular longitudes de arco y áreas de sectores', 'Usar la relación entre ángulo central e inscrito'],
+    teoria: BOARD({
+      idea: '<p>Todo en el círculo depende del radio. Un arco o un sector es una FRACCIÓN de la vuelta completa: $\\dfrac{\\theta}{360^\\circ}$.</p>',
+      regla: 'Circunferencia: $C = 2\\pi r = \\pi d$. Área: $A = \\pi r^2$. Arco: $\\ell = \\dfrac{\\theta}{360^\\circ}\\cdot 2\\pi r$. Sector: $A_s = \\dfrac{\\theta}{360^\\circ}\\cdot \\pi r^2$. Un ángulo inscrito mide la mitad del ángulo central que abarca el mismo arco. Las respuestas se dejan en términos de $\\pi$ (sin calculadora).',
+      si: '<p>Ruedas, pistas, pizzas y relojes, figuras sombreadas con círculos dentro de cuadrados.</p>',
+      no: '<p>No uses el diámetro en $\\pi r^2$. No confundas la longitud (cm) con el área (cm²).</p>',
+      porque: '<p>$\\pi$ es, por definición, cuántas veces cabe el diámetro en la circunferencia: $C = \\pi d$. El área se obtiene cortando el círculo en tajadas finas y armando casi un rectángulo de base $\\pi r$ y altura $r$.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [3, 4]],
+    errores: ['Usar el diámetro como radio.', 'Confundir $2\\pi r$ con $\\pi r^2$.', 'Olvidar la fracción $\\dfrac{\\theta}{360^\\circ}$ en arcos y sectores.', 'Creer que el ángulo inscrito es igual al central.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Circunferencia y área', gen: R => {
+        const w = R.int(0, 3), r = R.int(2, 12);
+        const cfg = [[`Un círculo tiene radio ${r} cm. ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r * r, 'perim-area'], [r, 'calculo'], [4 * r, 'radio-diam']], tx`C = 2\pi\cdot ${r} = ${2 * r}\pi`], [`Un círculo tiene radio ${r} cm. ¿Cuál es su área, en cm²?`, r * r, [[2 * r, 'perim-area'], [4 * r * r, 'radio-diam'], [2 * r * r, 'calculo']], tx`A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`Un círculo tiene diámetro ${2 * r} cm. ¿Cuál es su área, en cm²?`, r * r, [[4 * r * r, 'radio-diam'], [2 * r, 'perim-area'], [2 * r * r, 'calculo']], tx`r = ${r},\quad A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`El área de un círculo es $${r * r}\\pi$ cm². ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r, 'calculo'], [r * r, 'lectura'], [4 * r, 'radio-diam']], tx`r^2 = ${r * r} \Rightarrow r = ${r},\quad C = 2\pi\cdot ${r} = ${2 * r}\pi`]][w];
+        return X(NX(PI(cfg[1]), cfg[2].map(([v, m]) => ({ v: PI(v), mis: m }))), {
+          q: cfg[0], fig: { kind: 'geo', pts: { O: [0, 0], _p: [w === 2 ? -2 : 0, 0], _q: [2, 0] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2 }], seg: [['_p', '_q', { l: w === 2 ? `${2 * r} cm` : w === 3 ? 'r' : `${r} cm`, ls: w === 2 }]], dotsOn: false, alt: `Círculo de centro O con ${w === 2 ? 'su diámetro de ' + 2 * r + ' cm' : w === 3 ? 'su radio r' : 'radio ' + r + ' cm'}` },
+          sol: { piden: w === 0 || w === 3 ? 'La longitud de la circunferencia.' : 'El área del círculo.', estrategia: 'Identifica el radio y usa la fórmula correcta: longitud $2\\pi r$, área $\\pi r^2$.', pasos: [[cfg[3], '']], res: tx`${cfg[1]}\pi` },
+          key: `o1${w},${r}`, sy: { e: `${cfg[1]}*pi` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Longitud de arco', gen: R => {
+        const th = R.pick([30, 40, 45, 60, 72, 90, 120, 135, 150, 180, 240, 270]), r = R.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18]), ans = F(th * 2 * r, 360);
+        if (ans.d > 4) return null;
+        return X(NX({ pi: ans }, [{ v: { pi: F(th * r * r, 360) }, mis: 'perim-area' }, { v: { pi: F(th * r, 360) }, mis: 'calculo' }, { v: { pi: F(2 * r) }, mis: 'lectura' }]), {
+          q: `En un círculo de radio ${r} cm, un ángulo central de $${DG(th)}$ abarca un arco. ¿Cuál es la longitud del arco, en cm?`,
+          fig: { kind: 'geo', pts: { O: [0, 0], _a: [2, 0], _b: [2 * Math.cos(th * RAD), 2 * Math.sin(th * RAD)] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2, dash: true }], sector: [{ c: 'O', r: 2, a1: 0, a2: th, fill: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], ang: [{ v: 'O', a: '_a', b: '_b', l: th + '°', r: 12 }], alt: `Círculo de radio ${r} cm con un sector de ${th} grados sombreado` },
+          sol: { piden: 'La longitud del arco.', estrategia: 'El arco es la fracción $\\dfrac{\\theta}{360^\\circ}$ de la circunferencia.', pasos: [[tx`\ell = \dfrac{${th}}{360}\cdot 2\pi\cdot ${r}`, ''], [tx`= ${TX({ pi: ans })}`, 'simplificar']], res: tx`${TX({ pi: ans })}\ \mathrm{cm}` },
+          key: `o2${th},${r}`, sy: { e: `Rational(${th},360)*2*pi*${r}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Área de un sector', gen: R => {
+        const th = R.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270, 300]), r = R.pick([2, 3, 4, 6, 8, 9, 10, 12]), ans = F(th * r * r, 360);
+        if (ans.d > 4) return null;
+        return X(NX({ pi: ans }, [{ v: { pi: F(th * 2 * r, 360) }, mis: 'perim-area' }, { v: { pi: F(r * r) }, mis: 'lectura' }, { v: { pi: F(th * r * r, 180) }, mis: 'calculo' }]), {
+          q: `¿Cuál es el área, en cm², de un sector circular de radio ${r} cm y ángulo central $${DG(th)}$?`,
+          fig: { kind: 'geo', pts: { O: [0, 0], _a: [2, 0], _b: [2 * Math.cos(th * RAD), 2 * Math.sin(th * RAD)] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2, dash: true }], sector: [{ c: 'O', r: 2, a1: 0, a2: th, fill: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], ang: [{ v: 'O', a: '_a', b: '_b', l: th + '°', r: 12 }], alt: `Sector circular de radio ${r} cm y ángulo de ${th} grados` },
+          sol: { piden: 'El área del sector.', estrategia: 'El sector es la fracción $\\dfrac{\\theta}{360^\\circ}$ del área del círculo.', pasos: [[tx`A_s = \dfrac{${th}}{360}\cdot\pi\cdot ${r}^2`, ''], [tx`= ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^2}` },
+          key: `o3${th},${r}`, sy: { e: `Rational(${th},360)*pi*${r}**2` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Área sombreada con círculos', gen: R => {
+        const w = R.int(0, 1), s = 2 * R.int(1, 7);
+        const T = (a, b) => `$${a} - ${b === 1 ? '' : b}\\pi$`;
+        if (w === 0) { const r = s / 2; return X(CON(R, T(s * s, r * r), [{ t: T(s * s, s * s), mis: 'radio-diam' }, { t: T(4 * s, s), mis: 'perim-area' }, { t: `$${r * r}\\pi - ${s * s}$`, mis: 'lectura' }, T(s * s, 2 * r)]), { q: `Un cuadrado de lado ${s} cm tiene dibujado adentro el círculo más grande posible. ¿Cuál es el área de la región del cuadrado que queda fuera del círculo, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _o: [s / 2, s / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }], circ: [{ c: '_o', r: s / 2, fill: 'w' }], seg: [['_a', '_b', { l: s + ' cm' }]], alt: `Cuadrado sombreado de lado ${s} centímetros con un círculo blanco inscrito` }, kind: 'pasos', sol: { piden: 'Área del cuadrado menos área del círculo.', estrategia: 'El diámetro del círculo es el lado del cuadrado: $r = ' + r + '$.', pasos: [[tx`A_\square = ${s}^2 = ${s * s}`, ''], [tx`A_\circ = \pi\cdot ${r}^2 = ${r * r}\pi`, `$r = \\dfrac{${s}}{2}$`], [tx`A = ${s * s} - ${r * r === 1 ? '' : r * r}\pi`, '']], res: T(s * s, r * r).replace(/\$/g, '') }, key: `o4a${s}`, sy: { e: `${s}**2-pi*${r}**2`, a: `${s * s}-${r * r}*pi` } }); }
+        const r = s / 2, sq = 2 * r * r;
+        return X(CON(R, `$${r * r === 1 ? '' : r * r}\\pi - ${sq}$`, [{ t: `$${r * r === 1 ? '' : r * r}\\pi - ${4 * r * r}$`, mis: 'radio-diam' }, { t: `$${4 * r * r}\\pi - ${sq}$`, mis: 'radio-diam' }, { t: `$${2 * r}\\pi - ${4 * r}$`, mis: 'perim-area' }, `$${sq} - ${r * r === 1 ? '' : r * r}\\pi$`]), { q: `Un círculo de radio ${r} cm tiene dibujado adentro un cuadrado cuyos vértices tocan la circunferencia. ¿Cuál es el área de la región del círculo que queda fuera del cuadrado, en cm²?`, fig: { kind: 'geo', pts: { _o: [0, 0], _a: [r, 0], _b: [0, r], _c: [-r, 0], _d: [0, -r] }, lab: false, circ: [{ c: '_o', r, fill: true }], poly: [{ p: ['_a', '_b', '_c', '_d'], fill: false }], seg: [['_a', '_b'], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_o', '_a', { d: true, l: r + ' cm' }]], alt: `Círculo sombreado de radio ${r} centímetros con un cuadrado blanco inscrito` }, kind: 'pasos', sol: { piden: 'Área del círculo menos área del cuadrado.', estrategia: 'Las diagonales del cuadrado son diámetros: miden $2r$; el área de un cuadrado es $\\dfrac{d^2}{2}$.', pasos: [[tx`A_\circ = \pi\cdot ${r}^2 = ${r * r}\pi`, ''], [tx`A_\square = \dfrac{(${2 * r})^2}{2} = ${sq}`, 'diagonal = diámetro'], [tx`A = ${r * r === 1 ? '' : r * r}\pi - ${sq}`, '']], res: tx`${r * r === 1 ? '' : r * r}\pi - ${sq}` }, key: `o4b${r}`, sy: { e: `pi*${r}**2-(2*${r})**2/2`, a: `${r * r}*pi-${sq}` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Ángulo inscrito y central', gen: R => {
+        const c = 2 * R.int(20, 80), w = R.int(0, 1), ans = w ? c : c / 2, given = w ? c / 2 : c;
+        const P = a => [2 * Math.cos(a * RAD), 2 * Math.sin(a * RAD)], a0 = -90 + (360 - c) / 2 - 180;
+        return X(NX(ans, [{ v: given, mis: 'lectura' }, { v: w ? c / 4 : 2 * c, mis: 'calculo' }, { v: 180 - ans, mis: 'compl-supl' }], { deg: true }), {
+          q: w ? `Un ángulo inscrito en una circunferencia mide $${DG(given)}$. ¿Cuánto mide el ángulo central que abarca el mismo arco?` : `En una circunferencia, un ángulo central mide $${DG(given)}$. ¿Cuánto mide un ángulo inscrito que abarca el mismo arco?`,
+          fig: { kind: 'geo', pts: { O: [0, 0], A: P(a0), B: P(a0 + c), V: P(a0 + c + (360 - c) / 2) }, lab: { O: 's' }, circ: [{ c: 'O', r: 2 }], seg: [['O', 'A'], ['O', 'B'], ['V', 'A'], ['V', 'B']], ang: [{ v: 'O', a: 'A', b: 'B', l: w ? '?' : given + '°', r: 12 }, { v: 'V', a: 'A', b: 'B', l: w ? given + '°' : '?', r: 16 }], alt: `Circunferencia de centro O con el ángulo central AOB y el ángulo inscrito AVB, que abarcan el mismo arco AB` },
+          sol: { piden: w ? 'El ángulo central.' : 'El ángulo inscrito.', estrategia: 'El ángulo inscrito mide la mitad del central que abarca el mismo arco.', pasos: [[w ? tx`m\angle AOB = 2\cdot ${DG(given)} = ${DG(ans)}` : tx`m\angle AVB = \dfrac{${DG(given)}}{2} = ${DG(ans)}`, '']], res: DG(ans) },
+          key: `o5${c},${w}`, sy: { e: w ? `2*${given}` : `Rational(${given},2)` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Del área a la circunferencia (y al revés)', gen: R => {
+        const r = R.int(2, 15), w = R.int(0, 1);
+        if (w === 0) return X(NX(PI(r * r), [{ v: PI(2 * r), mis: 'perim-area' }, { v: PI(4 * r * r), mis: 'radio-diam' }, { v: PI(r), mis: 'calculo' }]), { q: `La circunferencia de una rueda mide $${2 * r}\\pi$ cm. ¿Cuál es el área del círculo, en cm²?`, sol: { piden: 'El área.', estrategia: 'De la circunferencia sale el radio.', pasos: [[tx`2\pi r = ${2 * r}\pi \Rightarrow r = ${r}`, ''], [tx`A = \pi\cdot ${r}^2 = ${r * r}\pi`, '']], res: tx`${r * r}\pi\ \mathrm{cm^2}` }, key: `o6a${r}`, sy: { e: `pi*${r}**2` } });
+        const n = R.int(2, 10), d = 2 * r;
+        return X(NX(PI(n * d), [{ v: PI(n * r), mis: 'radio-diam' }, { v: PI(n * r * r), mis: 'perim-area' }, { v: PI(d), mis: 'lectura' }]), { q: `Una rueda de ${d} cm de diámetro da ${n} vueltas completas sin resbalar. ¿Qué distancia recorre, en cm?`, sol: { piden: 'La distancia recorrida.', estrategia: 'En cada vuelta la rueda avanza su circunferencia: $\\pi d$.', pasos: [[tx`C = \pi\cdot ${d} = ${d}\pi`, 'una vuelta'], [tx`${n}\cdot ${d}\pi = ${n * d}\pi`, `${n} vueltas`]], res: tx`${n * d}\pi\ \mathrm{cm}` }, key: `o6b${r},${n}`, sy: { e: `${n}*pi*${d}` } });
+      } }
+    ]
+  };
+
+  // ---------- 5.9 Sólidos: volumen ----------
+  C.mt59 = {
+    objetivo: ['Calcular volúmenes de prismas, cilindros, conos, pirámides y esferas', 'Usar que el volumen cambia con $k^3$ al escalar', 'Resolver problemas de capacidad'],
+    teoria: BOARD({
+      idea: '<p>El volumen mide cuántos cubitos de 1 unidad caben. Prismas y cilindros son «base por altura»; conos y pirámides son la tercera parte de eso.</p>',
+      regla: 'Prisma y cilindro: $V = A_{\\text{base}}\\cdot h$ (cilindro: $\\pi r^2 h$). Pirámide y cono: $V = \\dfrac{1}{3}A_{\\text{base}}\\cdot h$ (cono: $\\dfrac{1}{3}\\pi r^2 h$). Esfera: $V = \\dfrac{4}{3}\\pi r^3$. Si las longitudes se multiplican por $k$, el volumen se multiplica por $k^3$.',
+      si: '<p>Tanques, cajas, vasos, helados, piscinas y maquetas.</p>',
+      no: '<p>No olvides el $\\dfrac{1}{3}$ del cono y de la pirámide. Las unidades del volumen van al cubo (cm³).</p>',
+      porque: '<p>Un prisma se llena con capas iguales a la base, una por cada unidad de altura. Tres pirámides iguales llenan exactamente un prisma con la misma base y altura.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [5, 4]],
+    errores: ['Olvidar el $\\dfrac{1}{3}$ en conos y pirámides.', 'Usar el diámetro en lugar del radio.', 'Multiplicar el volumen por $k$ en lugar de $k^3$.', 'Confundir área de la base con perímetro de la base.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Volumen de un prisma', gen: R => {
+        const a = R.int(2, 12), b = R.int(2, 10), h = R.int(2, 15), ans = a * b * h;
+        return X(NX(ans, [{ v: 2 * (a * b + a * h + b * h), mis: 'perim-area' }, { v: a + b + h, mis: 'calculo' }, { v: F(ans, 3), mis: 'calculo' }], { pos: true }), {
+          q: `Una caja con forma de prisma rectangular mide ${a} cm de largo, ${b} cm de ancho y ${h} cm de alto. ¿Cuál es su volumen, en cm³?`, fig: { kind: 'solido', tipo: 'prisma', l: { a: a + ' cm', b: b + ' cm', h: h + ' cm' }, alt: `Prisma rectangular de ${a} por ${b} por ${h} centímetros` },
+          sol: { piden: 'El volumen.', estrategia: 'Prisma: área de la base por la altura.', pasos: [[tx`V = ${a}\cdot ${b}\cdot ${h} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^3}` },
+          key: `v1${a},${b},${h}`, sy: { e: `${a}*${b}*${h}` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Volumen de un cilindro', gen: R => {
+        const r = R.int(1, 10), h = R.int(2, 15), dia = R.int(0, 1) === 1, ans = r * r * h;
+        return X(NX(PI(ans), [{ v: PI(4 * r * r * h), mis: 'radio-diam' }, { v: PI(2 * r * h), mis: 'perim-area' }, { v: PI(F(ans, 3)), mis: 'calculo' }]), {
+          q: `Un tanque cilíndrico tiene ${dia ? `diámetro de ${2 * r} m` : `radio de ${r} m`} y altura de ${h} m. ¿Cuál es su volumen, en m³?`, fig: { kind: 'solido', tipo: 'cilindro', l: dia ? { d: 2 * r + ' m', h: h + ' m' } : { r: r + ' m', h: h + ' m' }, alt: `Cilindro de ${dia ? 'diámetro ' + 2 * r : 'radio ' + r} metros y altura ${h} metros` },
+          sol: { piden: 'El volumen.', estrategia: `Cilindro: $\\pi r^2 h$${dia ? ' (el radio es la mitad del diámetro)' : ''}.`, pasos: [[tx`V = \pi\cdot ${r}^2\cdot ${h} = ${ans}\pi`, '']], res: tx`${ans}\pi\ \mathrm{m^3}` },
+          key: `v2${r},${h},${dia}`, sy: { e: `pi*${r}**2*${h}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Cono y pirámide', gen: R => {
+        if (R.int(0, 1) === 0) { const r = R.int(1, 9), h = 3 * R.int(1, 6), ans = F(r * r * h, 3); return X(NX(PI(ans), [{ v: PI(r * r * h), mis: 'calculo' }, { v: PI(F(4 * r * r * h, 3)), mis: 'radio-diam' }, { v: PI(F(r * h, 3)), mis: 'calculo' }]), { q: `Un cono tiene radio de ${r} cm y altura de ${h} cm. ¿Cuál es su volumen, en cm³?`, fig: { kind: 'solido', tipo: 'cono', l: { r: r + ' cm', h: h + ' cm' }, alt: `Cono de radio ${r} centímetros y altura ${h} centímetros` }, sol: { piden: 'El volumen del cono.', estrategia: 'Cono: la tercera parte del cilindro con igual base y altura.', pasos: [[tx`V = \dfrac{1}{3}\pi\cdot ${r}^2\cdot ${h} = ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^3}` }, key: `v3a${r},${h}`, sy: { e: `pi*${r}**2*${h}/3` } }); }
+        const a = R.int(2, 12), h = R.int(2, 15), ans = F(a * a * h, 3);
+        if (ans.d > 1) return null;
+        return X(NX(ans, [{ v: a * a * h, mis: 'calculo' }, { v: F(4 * a * h, 3), mis: 'perim-area' }, { v: F(a * h, 3), mis: 'calculo' }], { pos: true }), { q: `Una pirámide de base cuadrada tiene lado de la base ${a} m y altura ${h} m. ¿Cuál es su volumen, en m³?`, sol: { piden: 'El volumen.', estrategia: 'Pirámide: un tercio del área de la base por la altura.', pasos: [[tx`V = \dfrac{1}{3}\cdot ${a}^2\cdot ${h} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{m^3}` }, key: `v3b${a},${h}`, sy: { e: `Rational(${a * a * h},3)` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Volumen de una esfera', gen: R => {
+        const r = R.pick([3, 6, 9, 1, 2, 4, 5]), ans = F(4 * r * r * r, 3);
+        return X(NX(PI(ans), [{ v: PI(4 * r * r), mis: 'perim-area' }, { v: PI(F(4 * r * r, 3)), mis: 'calculo' }, { v: PI(F(32 * r * r * r, 3)), mis: 'radio-diam' }]), {
+          q: `¿Cuál es el volumen, en cm³, de una esfera de radio ${r} cm?`, fig: { kind: 'solido', tipo: 'esfera', l: { r: r + ' cm' }, alt: `Esfera de radio ${r} centímetros` },
+          sol: { piden: 'El volumen de la esfera.', estrategia: 'Esfera: $\\dfrac{4}{3}\\pi r^3$.', pasos: [[tx`V = \dfrac{4}{3}\pi\cdot ${r}^3 = \dfrac{4\cdot ${r * r * r}}{3}\pi = ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^3}` },
+          key: `v4${r}`, sy: { e: `Rational(4,3)*pi*${r}**3` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Escala y volumen', gen: R => {
+        const k = R.pick([2, 3, F(1, 2)]), V = R.pick([5, 8, 10, 12, 20, 24, 40]), w = R.int(0, 1), kk = F(k), ans = mul(V, pow(kk, 3)), shape = R.pick(['un cubo', 'una esfera', 'un cilindro (radio y altura)']);
+        if (w === 0) return X(NX(pow(kk, 3), [{ v: kk, mis: 'vol-escala' }, { v: pow(kk, 2), mis: 'area-k' }, { v: mul(kk, 3), mis: 'calculo' }]), { q: `Si todas las medidas de ${shape} se multiplican por $${fr(kk)}$, ¿por cuánto se multiplica su volumen?`, kind: 'concepto', sol: { piden: 'El factor del volumen.', txt: `El volumen tiene tres dimensiones: cada una se multiplica por $${fr(kk)}$, así que el volumen se multiplica por $\\left(${fr(kk)}\\right)^3 = ${fr(pow(kk, 3))}$.`, res: fr(pow(kk, 3)) }, key: `v5a${fr(kk)},${shape}`, sy: { e: `Rational(${kk.n},${kk.d})**3` } });
+        return X(NX(ans, [{ v: mul(V, kk), mis: 'vol-escala' }, { v: mul(V, pow(kk, 2)), mis: 'area-k' }, { v: add(V, kk), mis: 'proporcion-aditiva' }], { pos: true }), { q: `Una maqueta tiene un volumen de ${V} cm³. Se construye otra igual pero con todas las medidas multiplicadas por $${fr(kk)}$. ¿Cuál es el volumen de la nueva, en cm³?`, kind: 'concepto', sol: { piden: 'El volumen nuevo.', txt: `Volumen nuevo $= ${V}\\cdot\\left(${fr(kk)}\\right)^3 = ${fr(ans)}$.`, res: fr(ans) }, key: `v5b${fr(kk)},${V}`, sy: { e: `${V}*Rational(${kk.n},${kk.d})**3` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Capacidad y nivel del agua', gen: R => {
+        if (R.int(0, 1) === 0) { const a = R.int(10, 40), b = R.int(10, 30), V = a * b * R.int(1, 6), ans = F(V, a * b); return X(NX(ans, [{ v: F(V, a + b), mis: 'calculo' }, { v: F(V, 2 * (a + b)), mis: 'perim-area' }, { v: V, mis: 'lectura' }], { pos: true, u: 'cm' }), { q: `Un acuario con base rectangular de ${a} cm por ${b} cm tiene agua. Se mete por completo una piedra de ${V} cm³. ¿Cuántos centímetros sube el nivel del agua?`, sol: { piden: 'La subida del nivel $s$.', estrategia: 'El agua desplazada ocupa un prisma con la misma base del acuario y altura $s$.', pasos: [[tx`${a}\cdot ${b}\cdot s = ${V}`, 'volumen desplazado'], [tx`s = \dfrac{${V}}{${a * b}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm}` }, key: `v6a${a},${b},${V}`, sy: { e: `Rational(${V},${a * b})` } }); }
+        const c = R.pick([2, 3]), a = c * R.int(2, 6), b = c * R.int(2, 6), h = c * R.int(2, 6), ans = (a * b * h) / (c * c * c);
+        return X(NX(ans, [{ v: (a * b * h) / c, mis: 'vol-escala' }, { v: (a * b * h) / (c * c), mis: 'area-k' }, { v: a * b * h, mis: 'lectura' }], { pos: true }), { q: `¿Cuántos cubitos de ${c} cm de arista caben exactamente en una caja de ${a} cm × ${b} cm × ${h} cm?`, sol: { piden: 'El número de cubitos.', estrategia: 'Cuenta cuántos cubitos caben a lo largo, a lo ancho y a lo alto, y multiplica.', pasos: [[tx`\dfrac{${a}}{${c}}\cdot\dfrac{${b}}{${c}}\cdot\dfrac{${h}}{${c}} = ${a / c}\cdot ${b / c}\cdot ${h / c}`, ''], [tx`= ${ans}`, '']], res: String(ans) }, key: `v6b${c},${a},${b},${h}`, sy: { e: `${a * b * h}/${c}**3` } });
+      } }
+    ]
+  };
+
+  // ---------- 5.10 Transformaciones geométricas y sentido espacial ----------
+  const planoPt = (P, l, alt) => ({ kind: 'cart', x: [-7, 7], y: [-7, 7], grid: true, pts: [{ p: P, l }], alt });
+  C.mt510 = {
+    objetivo: ['Reflejar, rotar y trasladar puntos en el plano', 'Reconocer ejes de simetría', 'Razonar con cubos, caras, aristas y vértices'],
+    teoria: BOARD({
+      idea: '<p>Las transformaciones mueven una figura sin deformarla. En el plano basta seguir qué les pasa a las coordenadas de cada punto.</p>',
+      regla: 'Reflexión en el eje $x$: $(x;\\ y) \\to (x;\\ -y)$. En el eje $y$: $(-x;\\ y)$. En la recta $y = x$: $(y;\\ x)$. Rotación de $90^\\circ$ antihoraria (centro en el origen): $(-y;\\ x)$; horaria: $(y;\\ -x)$; de $180^\\circ$: $(-x;\\ -y)$. Traslación por $(a;\\ b)$: $(x + a;\\ y + b)$. Prisma de base con $n$ lados: $n + 2$ caras, $3n$ aristas, $2n$ vértices.',
+      si: '<p>Preguntas de «¿dónde queda el punto después de…?», figuras simétricas, cubos pintados y desarrollos de sólidos.</p>',
+      no: '<p>Reflejar en el eje $x$ cambia la $y$ (no la $x$). En las rotaciones fíjate en el sentido: antihorario es el contrario a las agujas del reloj.</p>',
+      porque: '<p>Reflejar en el eje $x$ es mirar el punto en un espejo horizontal: queda a la misma distancia del eje pero del otro lado, con la misma $x$.</p>'
+    }),
+    ej: [[0, 2], [1, 3], [4, 4]],
+    errores: ['Cambiar el signo de la coordenada equivocada al reflejar.', 'Girar en el sentido contrario.', 'Olvidar que en un cubo pintado las esquinas tienen 3 caras pintadas.', 'Contar mal las aristas de un prisma.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Reflexiones de un punto', gen: R => {
+        const x = nz(R, -6, 6), y = nz(R, -6, 6), w = R.int(0, 2); if (x === y || x === -y) return null;
+        const img = [[x, -y], [-x, y], [y, x]][w], nm = ['el eje $x$', 'el eje $y$', 'la recta $y = x$'][w];
+        return X(NP(img, [{ v: w === 0 ? [-x, y] : w === 1 ? [x, -y] : [-y, -x], mis: 'reflexion' }, { v: [-x, -y], mis: 'reflexion' }, { v: w === 2 ? [x, -y] : [y, x], mis: 'orden' }], ['x', 'y']), {
+          q: `¿Cuáles son las coordenadas de la imagen del punto $P(${x};\\ ${y})$ al reflejarlo en ${nm}?`, fig: planoPt([x, y], 'P', `Punto P en (${x}, ${y}) en el plano cartesiano`),
+          sol: { piden: 'El punto reflejado.', estrategia: ['En el eje $x$ cambia el signo de $y$.', 'En el eje $y$ cambia el signo de $x$.', 'En $y = x$ se intercambian las coordenadas.'][w], pasos: [[tx`(${x};\ ${y}) \to (${img[0]};\ ${img[1]})`, '']], res: PT(F(img[0]), F(img[1])) },
+          key: `w1${x},${y},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Rotaciones de un punto', gen: R => {
+        const x = nz(R, -6, 6), y = nz(R, -6, 6), w = R.int(0, 2); if (Math.abs(x) === Math.abs(y)) return null;
+        const img = [[-y, x], [y, -x], [-x, -y]][w], nm = ['$90^\\circ$ en sentido antihorario', '$90^\\circ$ en sentido horario', '$180^\\circ$'][w];
+        return X(NP(img, [{ v: w === 0 ? [y, -x] : w === 1 ? [-y, x] : [x, -y], mis: w < 2 ? 'orden' : 'reflexion' }, { v: [-x, y], mis: 'reflexion' }, { v: [y, x], mis: 'orden' }], ['x', 'y']), {
+          q: `El punto $P(${x};\\ ${y})$ se rota ${nm} alrededor del origen. ¿Cuáles son las coordenadas de su imagen?`, fig: planoPt([x, y], 'P', `Punto P en (${x}, ${y}) en el plano cartesiano`),
+          sol: { piden: 'El punto rotado.', estrategia: ['Antihorario $90^\\circ$: $(x;\\ y) \\to (-y;\\ x)$.', 'Horario $90^\\circ$: $(x;\\ y) \\to (y;\\ -x)$.', '$180^\\circ$: $(x;\\ y) \\to (-x;\\ -y)$.'][w], pasos: [[tx`(${x};\ ${y}) \to (${img[0]};\ ${img[1]})`, '']], res: PT(F(img[0]), F(img[1])) },
+          key: `w2${x},${y},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
+        });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Dos transformaciones seguidas', gen: R => {
+        const x = R.int(-5, 5), y = nz(R, -5, 5), a = nz(R, -4, 4), b = nz(R, -4, 4), w = R.int(0, 1);
+        const img = w ? [x + a, -(y + b)] : [x + a, -y + b];
+        return X(NP(img, [{ v: w ? [x + a, -y + b] : [x + a, -(y + b)], mis: 'orden' }, { v: [x - a, -y - b], mis: 'signo' }, { v: [-(x + a), y + b], mis: 'reflexion' }], ['x', 'y']), {
+          q: w ? `El punto $P(${x};\\ ${y})$ se traslada $${a > 0 ? a + '$ unidades a la derecha' : -a + '$ unidades a la izquierda'} y $${b > 0 ? b + '$ hacia arriba' : -b + '$ hacia abajo'}, y LUEGO se refleja en el eje $x$. ¿Dónde queda?` : `El punto $P(${x};\\ ${y})$ se refleja en el eje $x$ y LUEGO se traslada $${a > 0 ? a + '$ unidades a la derecha' : -a + '$ unidades a la izquierda'} y $${b > 0 ? b + '$ hacia arriba' : -b + '$ hacia abajo'}. ¿Dónde queda?`,
+          sol: { piden: 'El punto final.', estrategia: 'Aplica las transformaciones en el orden dado, una por una.', pasos: w ? [[tx`(${x};\ ${y}) \to (${x + a};\ ${y + b})`, 'traslación'], [tx`\to (${x + a};\ ${-(y + b)})`, 'reflexión en el eje x']] : [[tx`(${x};\ ${y}) \to (${x};\ ${-y})`, 'reflexión en el eje x'], [tx`\to (${x + a};\ ${-y + b})`, 'traslación']], res: PT(F(img[0]), F(img[1])) },
+          key: `w3${x},${y},${a},${b},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Ejes de simetría', gen: R => {
+        const S = R.pick([['un cuadrado', 4], ['un rectángulo que no es cuadrado', 2], ['un triángulo equilátero', 3], ['un triángulo isósceles que no es equilátero', 1], ['un pentágono regular', 5], ['un hexágono regular', 6], ['un rombo que no es cuadrado', 2], ['un paralelogramo que no es rectángulo ni rombo', 0], ['un octógono regular', 8], ['un trapecio isósceles', 1]]);
+        return X(NX(S[1], [{ v: S[1] * 2, mis: 'lectura' }, { v: S[1] + 1, mis: 'calculo' }, { v: S[1] === 4 ? 2 : 4, mis: 'lectura' }]), {
+          q: `¿Cuántos ejes de simetría tiene ${S[0]}?`, kind: 'concepto',
+          sol: { piden: 'El número de rectas que dividen la figura en dos mitades que coinciden al doblar.', txt: S[1] === 0 ? 'Ninguna recta lo divide en dos mitades que coincidan al doblar: tiene simetría de rotación ($180^\\circ$), pero no ejes.' : `Tiene ${S[1]} ${S[1] === 1 ? 'eje' : 'ejes'}: imagina doblar la figura por cada recta y verifica que las dos mitades coinciden.`, res: String(S[1]) },
+          key: `w4${S[0]}`, sy: { e: `${S[1]}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Cubo pintado', gen: R => {
+        const n = R.int(3, 6), w = R.int(0, 3), vals = [8, 12 * (n - 2), 6 * (n - 2) * (n - 2), (n - 2) ** 3], nm = ['exactamente 3 caras pintadas', 'exactamente 2 caras pintadas', 'exactamente 1 cara pintada', 'ninguna cara pintada'][w], ans = vals[w];
+        return X(NX(ans, vals.filter((v, i) => i !== w).map(v => ({ v, mis: 'lectura' })).concat([{ v: n ** 3, mis: 'lectura' }]), { pos: true }), {
+          q: `Un cubo de ${n} cm de arista se pinta por fuera y luego se corta en cubitos de 1 cm. ¿Cuántos cubitos tienen ${nm}?`, fig: { kind: 'solido', tipo: 'cubo', l: { a: n + ' cm' }, alt: `Cubo de ${n} centímetros de arista` },
+          sol: { piden: `Los cubitos con ${nm}.`, estrategia: '3 caras: las esquinas. 2 caras: en las aristas, sin las esquinas. 1 cara: en el centro de cada cara. 0 caras: el interior.', pasos: [[[tx`8\ \text{esquinas}`, tx`12\cdot(${n} - 2) = ${vals[1]}`, tx`6\cdot(${n} - 2)^2 = ${vals[2]}`, tx`(${n} - 2)^3 = ${vals[3]}`][w], ''], [tx`8 + ${vals[1]} + ${vals[2]} + ${vals[3]} = ${n ** 3} = ${n}^3`, 'comprobación: suman todos']], res: String(ans) },
+          key: `w5${n},${w}`, sy: { e: `${['8', `12*(${n}-2)`, `6*(${n}-2)**2`, `(${n}-2)**3`][w]}` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Caras, aristas y vértices', gen: R => {
+        const n = R.int(3, 10), pr = R.int(0, 1) === 1, w = R.int(0, 2), nm = { 3: 'triangular', 4: 'cuadrangular', 5: 'pentagonal', 6: 'hexagonal', 7: 'heptagonal', 8: 'octagonal', 9: 'de base de 9 lados', 10: 'decagonal' }[n];
+        const v = pr ? [n + 2, 3 * n, 2 * n] : [n + 1, 2 * n, n + 1], ans = v[w], what = ['caras', 'aristas', 'vértices'][w];
+        return X(NX(ans, [{ v: v[(w + 1) % 3], mis: 'lectura' }, { v: pr ? [n + 1, 2 * n, n + 1][w] : [n + 2, 3 * n, 2 * n][w], mis: 'lectura' }, { v: ans + 2, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuántas ${what} tiene una ${pr ? 'prisma' : 'pirámide'} ${nm}?`.replace('una prisma', 'un prisma'), kind: 'concepto',
+          sol: { piden: `El número de ${what}.`, txt: pr ? `Un prisma ${nm} tiene dos bases de ${n} lados: ${n + 2} caras, ${3 * n} aristas (${n} arriba, ${n} abajo y ${n} laterales) y ${2 * n} vértices.` : `Una pirámide ${nm} tiene una base de ${n} lados y un vértice arriba: ${n + 1} caras, ${2 * n} aristas y ${n + 1} vértices.`, res: String(ans), comp: `Fórmula de Euler: caras + vértices − aristas $= ${v[0]} + ${v[2]} - ${v[1]} = 2$ ✓` },
+          key: `w6${n},${pr},${w}`, sy: { e: `${ans}` }
+        });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // UNIDAD 6 · Trigonometría [EPN] (al estilo de Stewart, Redlin y Watson: Precálculo)
+  // =====================================================================================
+  Object.assign(MIS, {
+    'cuadrante-signo': { tipo: 'signo', t: 'Olvidar el signo que da el cuadrante', exp: 'El número sale del ángulo de referencia, pero el SIGNO lo da el cuadrante: en el I todas son positivas; en el II solo el seno; en el III solo la tangente; en el IV solo el coseno. Ejemplo: $\\cos 120^\\circ = -\\cos 60^\\circ = -\\tfrac{1}{2}$.' },
+    'notables': { tipo: 'procedimiento', t: 'Cruzar los valores notables de seno y coseno', exp: '$\\operatorname{sen}30^\\circ = \\tfrac{1}{2}$ y $\\cos 30^\\circ = \\tfrac{\\sqrt{3}}{2}$; con $60^\\circ$ es al revés. Truco: el seno CRECE de $0^\\circ$ a $90^\\circ$: $\\tfrac{\\sqrt{0}}{2},\\ \\tfrac{\\sqrt{1}}{2},\\ \\tfrac{\\sqrt{2}}{2},\\ \\tfrac{\\sqrt{3}}{2},\\ \\tfrac{\\sqrt{4}}{2}$; el coseno hace lo mismo al revés.' },
+    'angulo-ref': { tipo: 'procedimiento', t: 'Calcular mal el ángulo de referencia', exp: 'El ángulo de referencia es el ángulo agudo que forma el lado terminal con el eje $x$ (nunca con el eje $y$): en el cuadrante II es $180^\\circ - \\theta$; en el III, $\\theta - 180^\\circ$; en el IV, $360^\\circ - \\theta$.' },
+    'identidad': { tipo: 'conceptual', t: 'Usar una identidad equivocada', exp: 'Las fundamentales: $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$, $1 + \\tan^2\\theta = \\sec^2\\theta$, $1 + \\cot^2\\theta = \\csc^2\\theta$, $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$, $\\sec\\theta = \\dfrac{1}{\\cos\\theta}$, $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.' },
+    'angulo-doble': { tipo: 'conceptual', t: 'Creer que sen 2θ = 2 sen θ', exp: 'El 2 no «sale» del seno: $\\operatorname{sen}2\\theta = 2\\operatorname{sen}\\theta\\cos\\theta$. Con $\\theta = 30^\\circ$: $\\operatorname{sen}60^\\circ = \\tfrac{\\sqrt{3}}{2}$, pero $2\\operatorname{sen}30^\\circ = 1$.' }
+  });
+  Object.assign(MICRO, {
+    notables: { t: 'Valores notables y círculo unitario', tema: 'mt61', html: '$\\operatorname{sen}$: $0,\\ \\tfrac{1}{2},\\ \\tfrac{\\sqrt{2}}{2},\\ \\tfrac{\\sqrt{3}}{2},\\ 1$ para $0^\\circ, 30^\\circ, 45^\\circ, 60^\\circ, 90^\\circ$; el coseno, al revés. Para otro ángulo: busca el ángulo de referencia (con el eje $x$) y pon el signo del cuadrante: en el II solo el seno es positivo, en el III la tangente, en el IV el coseno.' },
+    ident: { t: 'Identidades fundamentales', tema: 'mt63', html: 'Pasa todo a senos y cosenos y usa $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ (o sus formas $1 - \\cos^2\\theta = \\operatorname{sen}^2\\theta$ y $1 - \\operatorname{sen}^2\\theta = \\cos^2\\theta$). Ejemplo: $\\dfrac{1 - \\cos^2\\theta}{\\operatorname{sen}\\theta} = \\dfrac{\\operatorname{sen}^2\\theta}{\\operatorname{sen}\\theta} = \\operatorname{sen}\\theta$.' }
+  });
+  const SEN = tx`\operatorname{sen}`;
+  const FNT = { sen: SEN, cos: tx`\cos`, tan: tx`\tan`, csc: tx`\csc`, sec: tx`\sec`, cot: tx`\cot` };
+  const FPY = { sen: 'sin', cos: 'cos', tan: 'tan', csc: 'csc', sec: 'sec', cot: 'cot' };
+  const SWF = { sen: 'cos', cos: 'sen', tan: 'cot', cot: 'tan', sec: 'csc', csc: 'sec' };
+  const QR = ['', 'I', 'II', 'III', 'IV'];
+  const ACT6 = (T.activar || {}).identidadesSumaYAnguloDoble;
+  // Valor exacto c·√r (r = 1: racional) para operar sin redondear.
+  const QZ = x => { x = norm(x); return x.r ? { c: F(x.c), r: x.r } : { c: F(x), r: 1 }; };
+  const QV = q => (q == null ? null : !q.c.n ? F(0) : norm(q.r === 1 ? q.c : { c: q.c, r: q.r }));
+  const qmul = (a, b) => QZ({ c: mul(a.c, b.c), r: a.r * b.r });
+  const qdiv = (a, b) => (a && b && b.c.n ? QZ({ c: div(a.c, mul(b.c, b.r)), r: a.r * b.r }) : null);
+  const qadd = (a, b) => (!a || !b ? null : !a.c.n ? b : !b.c.n ? a : a.r === b.r ? QZ({ c: add(a.c, b.c), r: a.r }) : null);
+  const qneg = a => (a ? { c: neg(a.c), r: a.r } : null);
+  const qk = (k, a) => (a ? QZ({ c: mul(a.c, k), r: a.r }) : null);
+  const TAB6 = { 0: [0, 1], 30: [F(1, 2), { c: F(1, 2), r: 3 }], 45: [{ c: F(1, 2), r: 2 }, { c: F(1, 2), r: 2 }], 60: [{ c: F(1, 2), r: 3 }, F(1, 2)], 90: [1, 0] };
+  // [ángulo de referencia, signo del seno, signo del coseno, cuadrante]
+  const refOf = d => { d = ((d % 360) + 360) % 360; return d <= 90 ? [d, 1, 1, 1] : d <= 180 ? [180 - d, 1, -1, 2] : d <= 270 ? [d - 180, -1, -1, 3] : [360 - d, -1, 1, 4]; };
+  const refTex = d => { const q = refOf(d)[3]; return [null, DG(d), tx`180^{\circ} - ${DG(d)}`, tx`${DG(d)} - 180^{\circ}`, tx`360^{\circ} - ${DG(d)}`][q]; };
+  function TRIG(fn, d) {
+    const [r, ss, cs] = refOf(d); if (!TAB6[r]) return null;
+    let s = QZ(TAB6[r][0]), c = QZ(TAB6[r][1]); if (ss < 0) s = qneg(s); if (cs < 0) c = qneg(c);
+    return { sen: s, cos: c, tan: qdiv(s, c), cot: qdiv(c, s), sec: qdiv(QZ(1), c), csc: qdiv(QZ(1), s) }[fn];
+  }
+  const TPY = (fn, d) => `${FPY[fn]}(pi*${d}/180)`;
+  const co6 = k => (k === 1 ? '' : k === -1 ? '-' : String(k));
+  const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41]];
+  // Triángulo rectángulo en C con el ángulo agudo en A; a = BC (opuesto a A), b = CA (adyacente), c = AB (hipotenusa).
+  function rtTri(a, b, lab, alt, angA) {
+    const s = 4.5 / Math.max(a, b);
+    return { kind: 'geo', pts: { A: [0, 0], C: [b * s, 0], B: [b * s, a * s] }, seg: [['A', 'C', { l: lab.b }], ['C', 'B', { l: lab.a }], ['A', 'B', { l: lab.c }]], ang: [{ v: 'C', a: 'A', b: 'B', right: true }].concat(angA ? [{ v: 'A', a: 'C', b: 'B', l: angA }] : []), alt };
+  }
+  // Triángulo rectángulo con un ángulo notable: x = L·(lado buscado)/(lado conocido), con la hipotenusa como unidad.
+  const UNIT6 = (th, sw) => { const s = TRIG('sen', th), c = TRIG('cos', th); return { hip: QZ(1), op: sw ? c : s, ady: sw ? s : c }; };
+  const UPY6 = th => ({ hip: '1', op: `sin(pi*${th}/180)`, ady: `cos(pi*${th}/180)` });
+  const RELF = (kn, un) => ({ ophip: 'sen', hipop: 'sen', adyhip: 'cos', hipady: 'cos', opady: 'tan', adyop: 'tan' })[kn + un];
+  const NUMDEN = { sen: ['op', 'hip'], cos: ['ady', 'hip'], tan: ['op', 'ady'] };
+  const solveRt = (th, kn, un, L, sw) => { const U = UNIT6(th, sw); return qk(L, qdiv(U[un], U[kn])); };
+  function rtSteps(th, kn, un, L, ans, u) {
+    const f = RELF(kn, un), [nu, de] = NUMDEN[f], v = TRIG(f, th), up = nu === un;
+    return [[tx`${FNT[f]}\,${DG(th)} = \dfrac{${nu === un ? 'x' : L}}{${de === un ? 'x' : L}}`, 'SOH-CAH-TOA respecto al ángulo dado'],
+      [up ? tx`x = ${L}\cdot ${FNT[f]}\,${DG(th)} = ${L}\cdot ${TX(QV(v))}` : tx`x = \dfrac{${L}}{${FNT[f]}\,${DG(th)}} = \dfrac{${L}}{${TX(QV(v))}}`, up ? 'se despeja $x$' : 'se despeja $x$ (está abajo)'],
+      [tx`x = ${TX(QV(ans))}${u ? tx`\ \mathrm{${u}}` : ''}`, up ? 'valor notable' : 'se simplifica y se racionaliza']];
+  }
+  const SIDE_N = { hip: 'la hipotenusa', op: 'el cateto opuesto al ángulo', ady: 'el cateto adyacente al ángulo' };
+
+  // ---------- 6.1 Grados y radianes, valores notables, círculo unitario ----------
+  const NOTAB = tx`$$\begin{array}{c|ccccc} \theta & 0^{\circ} & 30^{\circ} & 45^{\circ} & 60^{\circ} & 90^{\circ}\\ \hline \operatorname{sen}\theta & 0 & \tfrac{1}{2} & \tfrac{\sqrt{2}}{2} & \tfrac{\sqrt{3}}{2} & 1\\ \cos\theta & 1 & \tfrac{\sqrt{3}}{2} & \tfrac{\sqrt{2}}{2} & \tfrac{1}{2} & 0\\ \tan\theta & 0 & \tfrac{\sqrt{3}}{3} & 1 & \sqrt{3} & \text{no existe} \end{array}$$`;
+  C.mt61 = {
+    objetivo: ['Pasar ángulos de grados a radianes y de radianes a grados', 'Usar sin calculadora los valores de $0^\\circ$, $30^\\circ$, $45^\\circ$, $60^\\circ$ y $90^\\circ$', 'Hallar seno, coseno y tangente de cualquier ángulo con el círculo unitario'],
+    teoria: BOARD({
+      idea: '<p>Un ángulo se mide en grados o en radianes: una vuelta completa son $360^\\circ$ o $2\\pi$ radianes. En la circunferencia de radio 1 con centro en el origen (círculo unitario), el lado terminal del ángulo $\\theta$ la corta en el punto $(\\cos\\theta;\\ \\operatorname{sen}\\theta)$. Así se definen seno y coseno para CUALQUIER ángulo, no solo para los agudos.</p>',
+      regla: tx`$180^{\circ} = \pi\ \text{rad}$: de grados a radianes se multiplica por $\dfrac{\pi}{180^{\circ}}$; de radianes a grados, por $\dfrac{180^{\circ}}{\pi}$. Longitud de arco: $s = r\,\theta$ ($\theta$ en radianes).` + NOTAB + tx`Para otro ángulo: valor del <b>ángulo de referencia</b> (agudo, con el eje $x$) y signo del <b>cuadrante</b>: en el I todas positivas; en el II solo $\operatorname{sen}$; en el III solo $\tan$; en el IV solo $\cos$.`,
+      si: '<p>Cada vez que el ángulo es múltiplo de $30^\\circ$ o de $45^\\circ$ (o de $\\tfrac{\\pi}{6}$ y $\\tfrac{\\pi}{4}$): el examen se resuelve sin calculadora.</p>',
+      no: '<p>No midas el ángulo de referencia desde el eje $y$. No olvides el signo: $\\operatorname{sen}210^\\circ$ es NEGATIVO aunque $\\operatorname{sen}30^\\circ$ sea positivo.</p>',
+      porque: '<p>Medio triángulo equilátero de lado 2 tiene lados $1$, $\\sqrt{3}$ y $2$: de ahí salen los valores de $30^\\circ$ y $60^\\circ$. Medio cuadrado de lado 1 tiene diagonal $\\sqrt{2}$: de ahí $45^\\circ$. En el círculo unitario, un ángulo y su ángulo de referencia dan puntos simétricos: mismas coordenadas salvo el signo.</p>'
+    }),
+    ej: [[0, 1], [2, 3], [4, 2]],
+    errores: ['Multiplicar por $\\dfrac{180^\\circ}{\\pi}$ cuando se pasa de grados a radianes.', 'Cruzar $\\operatorname{sen}30^\\circ$ con $\\cos 30^\\circ$.', 'Olvidar el signo del cuadrante: $\\cos 120^\\circ$ es negativo.', 'Medir el ángulo de referencia desde el eje $y$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Grados ↔ radianes', micro: 'notables', gen: R => {
+        const k = R.pick([15, 18, 20, 30, 36, 40, 45, 60, 72, 75, 90, 105, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330, 360, 540, 720]), th = { pi: F(k, 180) }, f = F(k, 180);
+        if (R.int(0, 1) === 0) return X(NX(th, [{ v: f, mis: 'radian' }, { v: { pi: F(180, k) }, mis: 'radian' }, { v: { pi: F(k, 360) }, mis: 'calculo' }, { v: { pi: F(k, 90) }, mis: 'calculo' }]), {
+          q: `Expresa el ángulo de $${DG(k)}$ en radianes.`,
+          sol: { piden: 'La medida del ángulo en radianes.', estrategia: 'Como $180^\\circ = \\pi$ rad, se multiplica por $\\dfrac{\\pi}{180^\\circ}$.', pasos: [[tx`${DG(k)}\cdot\dfrac{\pi}{180^{\circ}} = \dfrac{${k}\pi}{180}`, 'factor de conversión'], [tx`= ${TX(th)}`, 'se simplifica la fracción']], res: tx`${TX(th)}\ \text{rad}`, comp: `De regreso: $${TX(th)}\\cdot\\dfrac{180^\\circ}{\\pi} = ${DG(k)}$.` },
+          key: `g1a${k}`, sy: { e: `Rational(${k},180)*pi` } });
+        return X(NX(k, [{ v: f, mis: 'radian' }, { v: 2 * k, mis: 'calculo' }, { v: F(k, 2), mis: 'calculo' }, { v: k + 180, mis: 'calculo' }], { deg: true, pos: true }), {
+          q: `Expresa en grados el ángulo de $${TX(th)}$ radianes.`,
+          sol: { piden: 'La medida en grados.', estrategia: 'Se multiplica por $\\dfrac{180^\\circ}{\\pi}$: es lo mismo que cambiar $\\pi$ por $180^\\circ$.', pasos: [[tx`${TX(th)}\cdot\dfrac{180^{\circ}}{\pi} = ${f.d === 1 ? tx`${f.n}\cdot 180^{\circ}` : tx`\dfrac{${f.n === 1 ? '' : f.n + tx`\cdot `}180^{\circ}}{${f.d}}`}`, 'se cancela $\\pi$'], [tx`= ${DG(k)}`, '']], res: DG(k) },
+          key: `g1b${k}`, sy: { e: `Rational(${k},180)*pi*180/pi` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Valores notables sin calculadora', micro: 'notables', gen: R => {
+        for (let t = 0; t < 60; t++) {
+          const w = R.int(0, 3), f = R.pick(['sen', 'cos', 'tan']), g = R.pick(['sen', 'cos', 'tan']), A = R.int(0, 5) ? R.pick([30, 45, 60]) : R.pick([0, 90]), B = R.pick([30, 45, 60]);
+          const p = w === 1 ? R.pick([1, 2, 4, 6]) : R.int(1, 4), q = nz(R, -3, 4);
+          if (w === 2 && f === g && A === B) continue;
+          if ((A === 0 || A === 90) && w !== 0) continue;
+          const val = (sw, nosq) => { const a = TRIG(sw ? SWF[f] : f, A), b = TRIG(sw ? SWF[g] : g, B); if (!a || !b) return null;
+            if (w === 0) return nosq ? qadd(qk(p, a), qk(q, b)) : qadd(qk(p, qmul(a, a)), qk(q, qmul(b, b)));
+            if (w === 1) return qk(p, qmul(a, b));
+            if (w === 2) return qdiv(a, b);
+            return qadd(qk(p, a), qk(q, b)); };
+          const ans = val(false); if (!ans) continue;
+          const tf = (h, ang, sq) => tx`${FNT[h]}${sq ? '^2' : ''}${h === 'sen' && !sq ? tx`\,` : ' '}${DG(ang)}`, py = (h, ang) => TPY(h, ang);
+          const sgq = q < 0 ? '-' : '+', aq = Math.abs(q);
+          const E = [tx`${co6(p)}${tf(f, A, 1)} ${sgq} ${co6(aq)}${tf(g, B, 1)}`, tx`${co6(p)}${tf(f, A)}\cdot ${tf(g, B)}`, tx`\dfrac{${tf(f, A)}}{${tf(g, B)}}`, tx`${co6(p)}${tf(f, A)} ${sgq} ${co6(aq)}${tf(g, B)}`][w];
+          const EP = [`${p}*${py(f, A)}**2+(${q})*${py(g, B)}**2`, `${p}*${py(f, A)}*${py(g, B)}`, `${py(f, A)}/${py(g, B)}`, `${p}*${py(f, A)}+(${q})*${py(g, B)}`][w];
+          const va = QV(TRIG(f, A)), vb = QV(TRIG(g, B)), P_a = TX(va), P_b = TX(vb), par = s => (/^-|\\sqrt|dfrac/.test(s) ? tx`\left(${s}\right)` : s);
+          const S = [tx`${co6(p)}${par(P_a)}^2 ${sgq} ${co6(aq)}${par(P_b)}^2`, tx`${p === 1 ? '' : p + tx`\cdot `}${P_a}\cdot ${par(P_b)}`, tx`\dfrac{${P_a}}{${P_b}}`, tx`${p === 1 ? '' : p + tx`\cdot `}${par(P_a)} ${sgq} ${aq === 1 ? '' : aq + tx`\cdot `}${par(P_b)}`][w];
+          return X(NX(QV(ans), [{ v: QV(val(true)), mis: 'notables' }, { v: w === 0 ? QV(val(false, true)) : null, mis: 'calculo' }, { v: QV(qneg(ans)), mis: null }]), {
+            q: `Calcula el valor exacto (sin calculadora): $$${E}$$`,
+            sol: { piden: 'El valor exacto de la expresión.', estrategia: 'Se reemplaza cada razón por su valor notable y se opera con fracciones y radicales.', pasos: [[tx`${tf(f, A)} = ${P_a},\quad ${tf(g, B)} = ${P_b}`, 'valores notables'], [tx`${E} = ${S}`, 'se reemplaza'], [tx`= ${TX(QV(ans))}`, 'se opera']], res: TX(QV(ans)) },
+            key: `g2${w}${f}${A}${g}${B}${p}${q}`, sy: { e: EP } });
+        }
+        return null;
+      } },
+      { d: 2, kind: 'problema', tipo: 'Círculo unitario: referencia y signo', micro: 'notables', gen: R => {
+        const d = R.pick([120, 135, 150, 210, 225, 240, 300, 315, 330]), fn = R.pick(['sen', 'cos', 'tan']), v = TRIG(fn, d), [r, , , qd] = refOf(d);
+        const cx = Math.cos(d * RAD), cy = Math.sin(d * RAD), neg_ = v.c.n < 0, alt = TRIG(fn, 90 - r);
+        return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables' }, { v: QV(neg_ ? qneg(alt) : alt), mis: 'angulo-ref' }, { v: QV(qneg(TRIG(SWF[fn], d))), mis: 'notables' }]), {
+          q: `En el círculo unitario de la figura, el lado terminal del ángulo $\\theta = ${DG(d)}$ corta a la circunferencia en $P$. ¿Cuál es el valor exacto de $${FNT[fn]}\\,${DG(d)}$?`,
+          fig: { kind: 'cart', x: [-1.5, 1.5], y: [-1.5, 1.5], grid: false, labStep: 1, circles: [{ c: [0, 0], r: 1 }], segs: [{ p1: [0, 0], p2: [cx, cy] }, { p1: [cx, cy], p2: [cx, 0], d: true }], pts: [{ p: [cx, cy], l: 'P', pos: cx < 0 ? (cy < 0 ? 'so' : 'no') : (cy < 0 ? 'se' : 'ne') }], alt: `Círculo unitario con el punto P sobre el lado terminal de un ángulo de ${d} grados, en el cuadrante ${QR[qd]}` },
+          sol: { piden: `El valor de $${FNT[fn]}\\,${DG(d)}$.`, estrategia: 'Ángulo de referencia (con el eje $x$) y signo del cuadrante.', pasos: [[tx`${DG(d)}\ \text{está en el cuadrante ${QR[qd]}}`, ''], [tx`\theta_{\text{ref}} = ${refTex(d)} = ${DG(r)}`, 'ángulo agudo con el eje $x$'], [tx`${FNT[fn]}\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\,${DG(r)} = ${TX(QV(v))}`, `en el cuadrante ${QR[qd]} ${FNT[fn] === SEN ? 'el seno' : fn === 'cos' ? 'el coseno' : 'la tangente'} es ${neg_ ? 'negativ' : 'positiv'}${fn === 'tan' ? 'a' : 'o'}`]], res: TX(QV(v)), comp: `El punto $P$ está ${cx < 0 ? 'a la izquierda' : 'a la derecha'} del eje $y$ y ${cy < 0 ? 'debajo' : 'encima'} del eje $x$: su coseno es ${cx < 0 ? 'negativo' : 'positivo'} y su seno ${cy < 0 ? 'negativo' : 'positivo'}.` },
+          key: `g3${d}${fn}`, sy: { e: TPY(fn, d) } });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Cuadrantes, referencia y ángulos coterminales', gen: CV([
+        R => {
+          const qd = R.int(1, 4), sS = [1, 1, -1, -1][qd - 1], cS = [1, -1, -1, 1][qd - 1], useTan = R.int(0, 1) === 1, Q4 = ['Primer cuadrante', 'Segundo cuadrante', 'Tercer cuadrante', 'Cuarto cuadrante'];
+          const c2 = useTan ? tx`\tan\theta ${sS * cS > 0 ? '>' : '<'} 0` : tx`\cos\theta ${cS > 0 ? '>' : '<'} 0`;
+          return { q: `Si $${SEN}\\,\\theta ${sS > 0 ? '>' : '<'} 0$ y $${c2}$, ¿en qué cuadrante está el lado terminal de $\\theta$?`, ok: Q4[qd - 1], wr: Q4.filter((_, i) => i !== qd - 1).map(t => ({ t, mis: 'cuadrante-signo' })).concat(['Sobre uno de los ejes']),
+            s: { piden: 'El cuadrante a partir de los signos.', txt: `En el círculo unitario, $\\cos\\theta$ es la abscisa y $${SEN}\\,\\theta$ la ordenada del punto. Seno ${sS > 0 ? 'positivo: el punto está ARRIBA' : 'negativo: el punto está ABAJO'} del eje $x$. ${useTan ? `La tangente es seno entre coseno; como es ${sS * cS > 0 ? 'positiva' : 'negativa'}, el coseno ${cS > 0 ? 'es positivo' : 'es negativo'}` : `Coseno ${cS > 0 ? 'positivo' : 'negativo'}`}: el punto está a la ${cS > 0 ? 'DERECHA' : 'IZQUIERDA'} del eje $y$. Eso es el ${Q4[qd - 1].toLowerCase()}.`, res: tx`\text{${Q4[qd - 1]}}` }, k: `g4a${qd}${useTan}` };
+        },
+        R => {
+          let d; do { d = 5 * R.int(19, 71); } while (d % 90 === 0);
+          const [r, , , qd] = refOf(d), cand = [Math.abs(d - 90), 90 - r, 360 - d, d - 180, d, 90 + r, 180 - r + 90].filter(v => v > 0 && v !== r);
+          return { q: `¿Cuál es el ángulo de referencia de $${DG(d)}$?`, ok: '$' + DG(r) + '$', wr: cand.map((v, i) => ({ t: '$' + DG(v) + '$', mis: i < 2 ? 'angulo-ref' : 'calculo' })),
+            s: { piden: 'El ángulo agudo que forma el lado terminal con el eje $x$.', txt: `$${DG(d)}$ está en el cuadrante ${QR[qd]}, así que el ángulo de referencia es $${refTex(d)} = ${DG(r)}$. Se mide SIEMPRE con el eje $x$.`, res: DG(r) }, k: `g4b${d}` };
+        },
+        R => {
+          let b; do { b = 5 * R.int(2, 70); } while (b % 90 === 0);
+          const k = R.pick([1, -1, 2]), okv = b + 360 * k;
+          return { q: `¿Cuál de estos ángulos es coterminal con $${DG(b)}$ (tiene el mismo lado terminal)?`, ok: '$' + DG(okv) + '$', wr: [{ t: '$' + DG(b + 180) + '$', mis: 'calculo' }, { t: '$' + DG(180 - b) + '$', mis: 'angulo-ref' }, { t: '$' + DG(360 - b) + '$', mis: 'calculo' }, { t: '$' + DG(-b) + '$', mis: 'calculo' }, { t: '$' + DG(b + 90) + '$', mis: 'calculo' }],
+            s: { piden: 'Un ángulo que difiera en vueltas completas.', txt: `Dos ángulos son coterminales si difieren en un múltiplo de $360^\\circ$: $${DG(okv)} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + tx`\cdot `}360^\\circ = ${DG(b)}$.`, res: DG(okv) }, k: `g4c${b},${k}` };
+        }
+      ]) },
+      { d: 2, kind: 'pasos', tipo: 'Radianes: valor exacto y longitud de arco', micro: 'notables', gen: R => {
+        const w = R.int(0, 2);
+        if (w === 0) {
+          const den = R.pick([6, 4, 3]), n = R.pick({ 6: [5, 7, 11], 4: [3, 5, 7], 3: [2, 4, 5] }[den]), d = 180 * n / den, fn = R.pick(['sen', 'cos', 'tan']), v = TRIG(fn, d), [r, , , qd] = refOf(d), neg_ = v.c.n < 0;
+          return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables' }, { v: QV(TRIG(fn, r)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], r)), mis: 'notables' }]), {
+            q: `Calcula el valor exacto de $${FNT[fn]}\\left(\\dfrac{${n}\\pi}{${den}}\\right)$.`,
+            sol: { piden: 'El valor exacto.', estrategia: 'Se pasa a grados, se busca el ángulo de referencia y se pone el signo del cuadrante.', pasos: [[tx`\dfrac{${n}\pi}{${den}} = \dfrac{${n}\cdot 180^{\circ}}{${den}} = ${DG(d)}`, 'se cambia $\\pi$ por $180^\\circ$'], [tx`${DG(d)} \in \text{cuadrante ${QR[qd]}},\quad \theta_{\text{ref}} = ${DG(r)}`, ''], [tx`${FNT[fn]}\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\,${DG(r)} = ${TX(QV(v))}`, 'signo del cuadrante']], res: TX(QV(v)) },
+            key: `g5a${n},${den}${fn}`, sy: { e: `${FPY[fn]}(${n}*pi/${den})` } });
+        }
+        if (w === 1) {
+          const r = R.int(2, 12), den = R.pick([2, 3, 4, 6]); let n; do { n = R.int(1, 2 * den - 1); } while (gcd(n, den) !== 1);
+          const th = { pi: F(n, den) }, s = { pi: F(r * n, den) }, deg = 180 * n / den;
+          return X(NX(s, [{ v: { pi: F(2 * r * n, den) }, mis: 'radio-diam' }, { v: r * deg, mis: 'radian' }, { v: { pi: F(n, den * r) }, mis: 'calculo' }, { v: { pi: F(r * r * n, den) }, mis: 'perim-area' }], { u: 'cm' }), {
+            q: `En una circunferencia de radio ${r} cm, un ángulo central de $${TX(th)}$ radianes abarca un arco. ¿Cuánto mide el arco, en cm?`,
+            fig: { kind: 'geo', pts: { O: [0, 0], _a: [3, 0], _b: [3 * Math.cos(deg * RAD), 3 * Math.sin(deg * RAD)] }, lab: false, sector: [{ c: 'O', r: 3, a1: 0, a2: deg, fill: true }], circ: [{ c: 'O', r: 3, dash: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], alt: `Circunferencia de radio ${r} centímetros con un sector de ángulo central de ${deg} grados sombreado` },
+            sol: { piden: 'La longitud del arco $s$.', estrategia: 'Con el ángulo EN RADIANES, el arco es radio por ángulo.', pasos: [[tx`s = r\,\theta`, '$\\theta$ en radianes'], [tx`s = ${r}\cdot ${TX(th)} = ${TX(s)}`, '']], res: tx`${TX(s)}\ \mathrm{cm}` },
+            key: `g5b${r},${n},${den}`, sy: { e: `${r}*${n}*pi/${den}` } });
+        }
+        const r = R.int(2, 12), s = R.int(1, 30); if (s === r) return null;
+        const th = F(s, r);
+        return X(NX(th, [{ v: F(r, s), mis: 'calculo' }, { v: { pi: th }, mis: 'radian' }, { v: F(s, 2 * r), mis: 'radio-diam' }, { v: s * r, mis: 'calculo' }]), {
+          q: `En una circunferencia de radio ${r} cm, un arco mide ${s} cm. ¿Cuánto mide el ángulo central que lo abarca, en radianes?`,
+          sol: { piden: 'El ángulo central $\\theta$ en radianes.', estrategia: 'De $s = r\\,\\theta$ se despeja $\\theta$.', pasos: [[tx`${s} = ${r}\,\theta`, '$s = r\\,\\theta$'], [tx`\theta = \dfrac{${s}}{${r}} = ${fr(th)}`, '']], res: tx`${fr(th)}\ \text{rad}`, comp: 'Un radián es el ángulo cuyo arco mide lo mismo que el radio: por eso la respuesta no lleva $\\pi$.' },
+          key: `g5c${r},${s}`, sy: { e: `Rational(${s},${r})` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (círculo unitario)', gen: R => {
+        const d = R.pick([120, 135, 150, 210, 225, 240, 300, 315, 330]), fn = R.pick(['sen', 'cos']), [r, ss, cs, qd] = refOf(d);
+        let bad = R.pick([null, 1, 2, 3]); if (r === 45 && (bad === 1 || bad === 3)) bad = null;
+        const neg_ = (fn === 'sen' ? ss : cs) < 0, R1 = bad === 1 ? 90 - r : r, n1 = bad === 2 ? !neg_ : neg_;
+        let v = TRIG(bad === 3 ? SWF[fn] : fn, R1); if (n1) v = qneg(v);
+        const steps = [tx`${DG(d)}\ \text{está en el cuadrante ${QR[qd]}}`, bad === 1 ? tx`\theta_{\text{ref}} = ${Math.abs(d - (qd === 2 ? 90 : qd === 3 ? 270 : 270))}^{\circ}` : tx`\theta_{\text{ref}} = ${refTex(d)} = ${DG(r)}`,
+          tx`${FNT[fn]}\,${DG(d)} = ${n1 ? '-' : ''}${FNT[fn]}\,${DG(R1)}`, tx`${FNT[fn]}\,${DG(d)} = ${TX(QV(v))}`];
+        if (bad === 1 && Math.abs(d - (qd === 2 ? 90 : 270)) !== R1) return null;
+        const why = bad == null ? `Todo está bien: $${DG(d)}$ está en el cuadrante ${QR[qd]}, su referencia es $${DG(r)}$ y ahí ${fn === 'sen' ? 'el seno' : 'el coseno'} es ${neg_ ? 'negativo' : 'positivo'}.`
+          : bad === 1 ? `El paso 2 mide el ángulo desde el eje $y$. El ángulo de referencia se mide con el eje $x$: $${refTex(d)} = ${DG(r)}$.`
+            : bad === 2 ? `El paso 3 pone mal el signo: en el cuadrante ${QR[qd]} ${fn === 'sen' ? 'el seno' : 'el coseno'} es ${neg_ ? 'negativo' : 'positivo'}.`
+              : `El paso 4 cruza los valores notables: $${FNT[fn]}\\,${DG(r)} = ${TX(QV(TRIG(fn, r)))}$, no $${TX(QV(TRIG(SWF[fn], r)))}$.`;
+        return STEPERR(R, { intro: `Un estudiante calculó $${FNT[fn]}\\,${DG(d)}$ así.`, steps, bad, mis: [null, 'angulo-ref', 'cuadrante-signo', 'notables'][bad || 0], why });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Ángulo coterminal entre 0° y 360°', gen: R => {
+        let b; do { b = 5 * R.int(1, 71); } while (b % 90 === 0);
+        const k = R.pick([-2, -1, 1, 2, 3]), th = b + 360 * k;
+        return X(NX(b, [{ v: 360 - b, mis: 'calculo' }, { v: Math.abs(th) % 360, mis: 'calculo' }, { v: (b + 180) % 360, mis: 'calculo' }, { v: Math.abs(th) % 180 || 90, mis: 'calculo' }], { deg: true, pos: true }), {
+          q: `¿Qué ángulo entre $0^\\circ$ y $360^\\circ$ es coterminal con $${DG(th)}$?`,
+          sol: { piden: 'El ángulo coterminal en una sola vuelta.', estrategia: 'Se suman o restan vueltas completas ($360^\\circ$) hasta caer entre $0^\\circ$ y $360^\\circ$.', pasos: [[tx`${DG(th)} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + tx`\cdot `}360^{\circ} = ${DG(th)} ${k > 0 ? '-' : '+'} ${DG(360 * Math.abs(k))} = ${DG(b)}`, `${Math.abs(k) === 1 ? 'una vuelta' : Math.abs(k) + ' vueltas'}`]], res: DG(b) },
+          key: `g7${th}`, sy: { e: `Mod(${th},360)` } });
+      } }
+    ]
+  };
+
+  // ---------- 6.2 Razones trigonométricas en el triángulo rectángulo ----------
+  const RAT6 = (op, ad, hy) => ({ sen: [op, hy], cos: [ad, hy], tan: [op, ad], csc: [hy, op], sec: [hy, ad], cot: [ad, op] });
+  const CTX62 = [
+    { kn: 'ady', un: 'op', q: (L, th) => `Desde un punto del suelo, a ${L} m de la base de un edificio, se ve su parte más alta con un ángulo de elevación de $${DG(th)}$. ¿Cuál es la altura del edificio, en m?`, alt: 'Edificio vertical; desde el suelo se mira su parte más alta con un ángulo de elevación' },
+    { kn: 'op', un: 'ady', dep: true, q: (L, th) => `Desde lo alto de un faro de ${L} m de altura se observa un bote con un ángulo de depresión de $${DG(th)}$. ¿A qué distancia de la base del faro está el bote, en m?`, alt: 'Faro vertical y un bote en el mar; desde lo alto del faro se mira el bote hacia abajo' },
+    { kn: 'hip', un: 'op', q: (L, th) => `Una escalera de ${L} m está apoyada en una pared vertical y forma con el suelo un ángulo de $${DG(th)}$. ¿A qué altura de la pared llega la escalera, en m?`, alt: 'Escalera apoyada en una pared vertical, inclinada respecto al suelo' },
+    { kn: 'hip', un: 'ady', q: (L, th) => `Una escalera de ${L} m está apoyada en una pared vertical y forma con el suelo un ángulo de $${DG(th)}$. ¿A qué distancia de la pared está el pie de la escalera, en m?`, alt: 'Escalera apoyada en una pared vertical, inclinada respecto al suelo' },
+    { kn: 'op', un: 'hip', q: (L, th) => `Una rampa sube ${L} m de altura con una inclinación de $${DG(th)}$ respecto al suelo. ¿Cuánto mide la rampa, en m?`, alt: 'Rampa inclinada que sube cierta altura' },
+    { kn: 'hip', un: 'op', q: (L, th) => `Una cometa está sujeta con un hilo tenso de ${L} m que forma con el suelo un ángulo de $${DG(th)}$. ¿A qué altura está la cometa, en m?`, alt: 'Cometa sujeta con un hilo tenso desde el suelo' },
+    { kn: 'ady', un: 'hip', q: (L, th) => `Un cable tenso va desde lo alto de un poste hasta un punto del suelo situado a ${L} m de su base, y forma con el suelo un ángulo de $${DG(th)}$. ¿Cuánto mide el cable, en m?`, alt: 'Poste vertical con un cable tenso desde su punta hasta el suelo' }
+  ];
+  const EXP62 = [
+    [tx`${SEN}\,\theta + \cos\theta`, (s, c) => add(s, c), 'sin(TH)+cos(TH)'],
+    [tx`${SEN}\,\theta\cos\theta`, (s, c) => mul(s, c), 'sin(TH)*cos(TH)'],
+    [tx`\sec\theta + \tan\theta`, (s, c) => add(div(F(1), c), div(s, c)), '1/cos(TH)+tan(TH)'],
+    [tx`\dfrac{1 - \cos\theta}{${SEN}\,\theta}`, (s, c) => div(sub(F(1), c), s), '(1-cos(TH))/sin(TH)'],
+    [tx`\cos^2\theta - ${SEN}^2\theta`, (s, c) => sub(mul(c, c), mul(s, s)), 'cos(TH)**2-sin(TH)**2'],
+    [tx`\csc\theta + \cot\theta`, (s, c) => div(add(F(1), c), s), '1/sin(TH)+cos(TH)/sin(TH)'],
+    [tx`\dfrac{${SEN}\,\theta - \cos\theta}{\tan\theta}`, (s, c) => div(sub(s, c), div(s, c)), '(sin(TH)-cos(TH))/tan(TH)']
+  ];
+  C.mt62 = {
+    objetivo: ['Definir seno, coseno y tangente en un triángulo rectángulo (y sus recíprocas)', 'Hallar lados desconocidos con un ángulo notable', 'Resolver problemas de ángulos de elevación y de depresión'],
+    teoria: BOARD({
+      idea: '<p>En un triángulo rectángulo, si se fija un ángulo agudo $\\theta$, las razones entre sus lados NO dependen del tamaño del triángulo (todos los triángulos con ese ángulo son semejantes). Esas razones tienen nombre: seno, coseno y tangente.</p>',
+      regla: tx`Respecto al ángulo $\theta$: $\operatorname{sen}\theta = \dfrac{\text{opuesto}}{\text{hipotenusa}}$, $\cos\theta = \dfrac{\text{adyacente}}{\text{hipotenusa}}$, $\tan\theta = \dfrac{\text{opuesto}}{\text{adyacente}}$ (SOH-CAH-TOA). Recíprocas: $\csc\theta = \dfrac{1}{\operatorname{sen}\theta}$, $\sec\theta = \dfrac{1}{\cos\theta}$, $\cot\theta = \dfrac{1}{\tan\theta}$. Si $A$ y $B$ son los ángulos agudos: $\operatorname{sen}A = \cos B$.`,
+      si: '<p>Alturas de edificios, escaleras, rampas, cometas, sombras: cualquier situación con un ángulo recto, un ángulo agudo y un lado conocido. El ángulo de DEPRESIÓN (mirando hacia abajo) es igual al de elevación desde el otro punto (alternos internos).</p>',
+      no: '<p>«Opuesto» y «adyacente» cambian si cambias de ángulo: siempre di respecto a QUÉ ángulo. La hipotenusa nunca es cateto adyacente.</p>',
+      porque: '<p>Todos los triángulos rectángulos con el mismo ángulo agudo son semejantes (AA), así que sus lados son proporcionales y los cocientes no cambian. Por eso una razón trigonométrica es un número que depende solo del ángulo.</p>'
+    }),
+    ej: [[0, 1], [2, 4], [3, 2]],
+    errores: ['Tomar como opuesto el lado opuesto al OTRO ángulo agudo.', 'Usar el coseno cuando la relación es opuesto/hipotenusa.', 'Despejar mal: si $\\cos\\theta = \\dfrac{5}{x}$, entonces $x = \\dfrac{5}{\\cos\\theta}$, no $5\\cos\\theta$.', 'Olvidar que la hipotenusa es el lado frente al ángulo recto.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Razones a partir de los lados', micro: 'trig', gen: R => {
+        const [p, q, h] = R.pick(TRIPLES), k = R.int(1, 3), sw = R.int(0, 1), a = (sw ? q : p) * k, b = (sw ? p : q) * k, c = h * k;
+        const at = R.pick(['A', 'B']), fn = R.pick(['sen', 'cos', 'tan']), hide = R.int(0, 2);
+        const op = at === 'A' ? a : b, ad = at === 'A' ? b : a, RT = RAT6(op, ad, c), ans = F(RT[fn][0], RT[fn][1]);
+        const dis = ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => f !== fn).map(f => ({ v: F(RT[f][0], RT[f][1]), mis: f === SWF[fn] || ['sen', 'cos', 'tan'].includes(f) ? 'sohcahtoa' : 'lectura' }));
+        const pre = hide === 1 ? [[tx`c = \sqrt{${a}^2 + ${b}^2} = \sqrt{${a * a + b * b}} = ${c}`, 'Pitágoras']] : hide === 2 ? [[tx`a = \sqrt{${c}^2 - ${b}^2} = \sqrt{${c * c - b * b}} = ${a}`, 'Pitágoras']] : [];
+        return X(NX(ans, dis, { pos: true }), {
+          q: `En el triángulo $ABC$ de la figura (recto en $C$), ¿cuál es el valor de $${FNT[fn]}\\,${at}$?${hide ? ' (Primero calcula el lado que falta.)' : ''}`,
+          fig: rtTri(a, b, { a: hide === 2 ? '' : String(a), b: String(b), c: hide === 1 ? '' : String(c) }, `Triángulo rectángulo ABC, recto en C, con BC = ${hide === 2 ? 'desconocido' : a}, CA = ${b} y AB = ${hide === 1 ? 'desconocida' : c}`),
+          sol: { piden: `$${FNT[fn]}\\,${at}$.`, estrategia: `Respecto al ángulo $${at}$: identificar opuesto, adyacente e hipotenusa.`, pasos: pre.concat([[tx`\text{op} = ${op},\quad \text{ady} = ${ad},\quad \text{hip} = ${c}`, `respecto a $${at}$`], [tx`${FNT[fn]}\,${at} = \dfrac{${RT[fn][0]}}{${RT[fn][1]}} = ${fr(ans)}`, '']]), res: fr(ans) },
+          key: `r1${a},${b},${at},${fn},${hide}`, sy: { e: `${FPY[fn]}(atan(Rational(${op},${ad})))` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Dada una razón, hallar otra', micro: 'trig', gen: R => {
+        const gf = R.pick(['sen', 'cos', 'tan']), q0 = R.int(2, 9), p0 = gf === 'tan' ? R.int(1, 9) : R.int(1, q0 - 1); if (gcd(p0, q0) !== 1 || (gf === 'tan' && p0 === q0)) return null;
+        const sides = (bad) => { const m = gf === 'tan' ? p0 * p0 + q0 * q0 : q0 * q0 - p0 * p0, mq = bad ? QZ(m) : QZ({ c: 1, r: m });
+          return gf === 'sen' ? { op: QZ(p0), hy: QZ(q0), ad: mq, m, miss: 'ady' } : gf === 'cos' ? { ad: QZ(p0), hy: QZ(q0), op: mq, m, miss: 'op' } : { op: QZ(p0), ad: QZ(q0), hy: mq, m, miss: 'hip' }; };
+        const af = R.pick(['sen', 'cos', 'tan', 'sec', 'csc', 'cot'].filter(f => f !== gf)), S0 = sides(false), S1 = sides(true);
+        const val = (S, f) => { const RT = RAT6(S.op, S.ad, S.hy); return QV(qdiv(RT[f][0], RT[f][1])); };
+        const ans = val(S0, af), RT0 = RAT6(S0.op, S0.ad, S0.hy);
+        const nm = { op: 'op', ady: 'ady', hip: 'hip' }, gN = gf === 'cos' ? ['ady', 'hip'] : gf === 'sen' ? ['op', 'hip'] : ['op', 'ady'];
+        const missT = gf === 'tan' ? tx`\text{hip} = \sqrt{${p0}^2 + ${q0}^2}` : tx`\text{${S0.miss}} = \sqrt{${q0}^2 - ${p0}^2}`;
+        const sv = x => (x.r === 1 ? M.exVal(QV(x)) : Math.sqrt(x.r) * M.exVal(x.c)), opN = sv(S0.op), adN = sv(S0.ad);
+        const lb = (k, Q) => (S0.miss === k ? 'x' : TX(QV(Q)));
+        return X(NX(ans, [{ v: val(S0, SWF[af]), mis: 'sohcahtoa' }, { v: QV(qdiv(RT0[af][1], RT0[af][0])), mis: 'lectura' }, { v: val(S1, af), mis: 'pitagoras' }, { v: QV(qneg(QZ(ans))), mis: null }]), {
+          q: `Si $\\theta$ es un ángulo agudo y $${FNT[gf]}\\,\\theta = ${fr(F(p0, q0))}$, ¿cuánto vale $${FNT[af]}\\,\\theta$?`,
+          fig: rtTri(opN, adN, { a: lb('op', S0.op), b: lb('ady', S0.ad), c: lb('hip', S0.hy) }, `Triángulo rectángulo con el ángulo agudo θ en A; se conocen dos lados (${p0} y ${q0}) y falta el tercero`, 'θ'),
+          sol: { piden: `$${FNT[af]}\\,\\theta$.`, estrategia: 'Se dibuja un triángulo rectángulo con esos lados, se halla el tercero con Pitágoras y se lee la razón pedida.', pasos: [[tx`${FNT[gf]}\,\theta = \dfrac{${p0}}{${q0}} = \dfrac{\text{${nm[gN[0]]}}}{\text{${nm[gN[1]]}}}`, 'se toman esos lados'], [tx`${missT} = ${TX(QV(gf === 'tan' ? S0.hy : S0[S0.miss === 'ady' ? 'ad' : 'op']))}`, 'Pitágoras'], [tx`${FNT[af]}\,\theta = \dfrac{${TX(QV(RT0[af][0]))}}{${TX(QV(RT0[af][1]))}} = ${TX(ans)}`, 'se racionaliza si hace falta']], res: TX(ans) },
+          key: `r2${gf}${p0},${q0}${af}`, sy: { e: `${FPY[af]}(${{ sen: 'asin', cos: 'acos', tan: 'atan' }[gf]}(Rational(${p0},${q0})))` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Lado desconocido con un ángulo notable', micro: 'trig', gen: R => {
+        const th = R.pick([30, 45, 60]), kn = R.pick(['hip', 'ady', 'op']), un = R.pick(['hip', 'ady', 'op'].filter(z => z !== kn)), L = R.int(2, 12) * (kn === 'hip' && th !== 45 ? 2 : 1);
+        const ans = solveRt(th, kn, un, L), Up = UPY6(th);
+        const lab = { a: kn === 'op' ? String(L) : un === 'op' ? 'x' : '', b: kn === 'ady' ? String(L) : un === 'ady' ? 'x' : '', c: kn === 'hip' ? String(L) : un === 'hip' ? 'x' : '' };
+        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div' }, { v: L, mis: 'lectura' }, { v: QV(qk(L, qmul(UNIT6(th)[un], UNIT6(th)[kn]))), mis: 'calculo' }]), {
+          q: `En el triángulo rectángulo de la figura, el ángulo en $A$ mide $${DG(th)}$ y ${SIDE_N[kn]} $A$ mide ${L}. ¿Cuánto mide $x$?`,
+          fig: rtTri(Math.sin(th * RAD), Math.cos(th * RAD), lab, `Triángulo rectángulo con un ángulo de ${th} grados en A; ${SIDE_N[kn]} mide ${L} y el lado x es ${SIDE_N[un]}`, th + '°'),
+          sol: { piden: `El lado $x$ (${SIDE_N[un]}).`, estrategia: `Se elige la razón que relaciona ${SIDE_N[kn]} con ${SIDE_N[un]}.`, pasos: rtSteps(th, kn, un, L, ans), res: TX(QV(ans)) },
+          key: `r3${th}${kn}${un}${L}`, sy: { e: `${L}*(${Up[un]})/(${Up[kn]})` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Elevación, depresión, escaleras y rampas', micro: 'trig', gen: R => {
+        const cx = R.pick(CTX62), th = R.pick([30, 45, 60]), L = R.int(2, 25) * (cx.kn === 'hip' && th !== 45 ? 2 : 1), { kn, un } = cx;
+        const ans = solveRt(th, kn, un, L), Up = UPY6(th);
+        const lab = { a: kn === 'op' ? L + ' m' : un === 'op' ? 'x' : '', b: kn === 'ady' ? L + ' m' : un === 'ady' ? 'x' : '', c: kn === 'hip' ? L + ' m' : un === 'hip' ? 'x' : '' };
+        const steps = rtSteps(th, kn, un, L, ans, 'm');
+        if (cx.dep) steps.unshift([tx`\text{ángulo en el bote} = ${DG(th)}`, 'depresión = elevación (alternos internos)']);
+        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div' }, { v: L, mis: 'lectura' }], { u: 'm' }), {
+          q: cx.q(L, th),
+          fig: rtTri(Math.sin(th * RAD), Math.cos(th * RAD), lab, `${cx.alt}: triángulo rectángulo con un ángulo de ${th} grados en A`, th + '°'),
+          sol: { piden: `La medida $x$ (${SIDE_N[un]}).`, estrategia: 'Se dibuja el triángulo rectángulo, se marca el ángulo y se elige la razón que une el dato con la incógnita.', pasos: steps, res: tx`${TX(QV(ans))}\ \mathrm{m}` },
+          key: `r4${CTX62.indexOf(cx)},${th},${L}`, sy: { e: `${L}*(${Up[un]})/(${Up[kn]})` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Opuesto, adyacente y cofunciones', gen: CV([
+        R => {
+          const at = R.pick(['A', 'B']), fn = R.pick(['sen', 'cos', 'tan']), op = at === 'A' ? 'a' : 'b', ad = at === 'A' ? 'b' : 'a';
+          const RT = RAT6(op, ad, 'c'), T_ = f => tx`$\dfrac{${RT[f][0]}}{${RT[f][1]}}$`;
+          return { q: `En el triángulo $ABC$ de la figura (recto en $C$), los lados opuestos a $A$, $B$ y $C$ miden $a$, $b$ y $c$. ¿Cuál es igual a $${FNT[fn]}\\,${at}$?`, fig: rtTri(3, 4, { a: 'a', b: 'b', c: 'c' }, 'Triángulo rectángulo ABC, recto en C; a es el lado BC, b es el lado CA y c es la hipotenusa AB'),
+            ok: T_(fn), wr: ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => T_(f) !== T_(fn)).map(f => ({ t: T_(f), mis: 'sohcahtoa' })),
+            s: { piden: `$${FNT[fn]}\\,${at}$ en letras.`, txt: `Respecto a $${at}$: el opuesto es $${op}$, el adyacente es $${ad}$ y la hipotenusa es $c$. Entonces $${FNT[fn]}\\,${at} = ${T_(fn).replace(/\$/g, '')}$.`, res: T_(fn).replace(/\$/g, '') }, k: `r5a${at}${fn}` };
+        },
+        R => {
+          const TR = [tx`$${SEN}\,A = \cos B$`, tx`$\cos A = ${SEN}\,B$`, tx`$\tan A = \dfrac{1}{\tan B}$`, tx`$\tan A = \cot B$`], FA = [tx`$${SEN}\,A = ${SEN}\,B$`, tx`$\cos A = \cos B$`, tx`$\tan A = \tan B$`, tx`$${SEN}\,A + \cos B = 1$`, tx`$${SEN}\,A = \dfrac{1}{\cos B}$`, tx`$\tan A = -\tan B$`];
+          const ok = R.pick(TR);
+          return { q: 'Si $A$ y $B$ son los ángulos agudos de un triángulo rectángulo, ¿cuál igualdad es SIEMPRE verdadera?', ok, wr: FA.map(t => ({ t, mis: 'sohcahtoa' })),
+            s: { piden: 'La relación entre las razones de los dos ángulos agudos.', txt: 'El cateto opuesto a $A$ es el adyacente a $B$ (y al revés), y la hipotenusa es la misma. Por eso $\\operatorname{sen}A = \\cos B$, $\\cos A = \\operatorname{sen}B$ y $\\tan A = \\dfrac{1}{\\tan B} = \\cot B$ (cofunciones: $A + B = 90^\\circ$).', res: ok.replace(/\$/g, '') }, k: `r5b${TR.indexOf(ok)}` };
+        },
+        R => {
+          const f = R.pick(['sen', 'cos', 'tan']), up = f !== 'cos', Q = ['Aumenta', 'Disminuye', 'No cambia', 'Primero aumenta y luego disminuye', 'Depende del tamaño del triángulo'];
+          return { q: `En un triángulo rectángulo, si el ángulo agudo $\\theta$ crece (sin llegar a $90^\\circ$), ¿qué pasa con $${FNT[f]}\\,\\theta$?`, ok: up ? Q[0] : Q[1], wr: [up ? Q[1] : Q[0], Q[2], Q[3], { t: Q[4], mis: 'sohcahtoa' }],
+            s: { piden: 'Cómo cambia la razón con el ángulo.', txt: f === 'cos' ? 'Con la hipotenusa fija, al abrir el ángulo el cateto adyacente se acorta: el coseno disminuye ($\\cos 30^\\circ > \\cos 60^\\circ$).' : f === 'sen' ? 'Con la hipotenusa fija, al abrir el ángulo el cateto opuesto se alarga: el seno aumenta ($\\operatorname{sen}30^\\circ < \\operatorname{sen}60^\\circ$).' : 'Con el adyacente fijo, al abrir el ángulo el opuesto crece sin límite: la tangente aumenta ($\\tan 30^\\circ < \\tan 45^\\circ < \\tan 60^\\circ$). La razón NO depende del tamaño del triángulo.', res: tx`\text{${up ? Q[0] : Q[1]}}` }, k: `r5c${f}` };
+        }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Dada una razón, evaluar una expresión', micro: 'trig', gen: R => {
+        const [a, b, c] = R.pick(TRIPLES), sw = R.int(0, 1), op = sw ? b : a, ad = sw ? a : b, gf = R.pick(['tan', 'sen', 'cos']), E = R.pick(EXP62);
+        const s = F(op, c), co = F(ad, c), giv = { tan: F(op, ad), sen: s, cos: co }[gf], ans = E[1](s, co);
+        const TH = { tan: `atan(Rational(${op},${ad}))`, sen: `asin(Rational(${op},${c}))`, cos: `acos(Rational(${ad},${c}))` }[gf];
+        return X(NX(ans, [{ v: E[1](co, s), mis: 'sohcahtoa' }, { v: E[1](F(op, ad), co), mis: 'sohcahtoa' }, { v: E[1](s, F(ad, op)), mis: 'lectura' }]), {
+          q: `Si $\\theta$ es agudo y $${FNT[gf]}\\,\\theta = ${fr(giv)}$, calcula $$${E[0]}$$`,
+          sol: { piden: 'El valor de la expresión.', estrategia: 'Se dibuja el triángulo, se completa el lado que falta y se reemplazan seno y coseno.', pasos: [[tx`\text{op} = ${op},\quad \text{ady} = ${ad},\quad \text{hip} = \sqrt{${op}^2 + ${ad}^2} = ${c}`, 'Pitágoras'], [tx`${SEN}\,\theta = ${fr(s)},\quad \cos\theta = ${fr(co)}`, ''], [tx`${E[0]} = ${fr(ans)}`, 'se reemplaza y se simplifica']], res: fr(ans) },
+          key: `r6${op},${ad},${gf},${EXP62.indexOf(E)}`, sy: { e: E[2].replace(/TH/g, TH) } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (triángulo rectángulo)', gen: R => {
+        const th = R.pick([30, 60, 45]), h = 2 * R.int(2, 9); let bad = R.pick([null, 0, 1, 2, 3]);
+        if (th === 45 && (bad === 0 || bad === 2)) bad = null;
+        const f1 = bad === 0 ? 'cos' : 'sen', dv = bad === 1, v3 = TRIG(bad === 2 ? SWF[f1] : f1, th);
+        let r4 = dv ? qdiv(QZ(h), v3) : qk(h, v3); if (bad === 3) r4 = qk(2, r4);
+        const steps = [tx`${FNT[f1]}\,${DG(th)} = \dfrac{x}{${h}}`, dv ? tx`x = \dfrac{${h}}{${FNT[f1]}\,${DG(th)}}` : tx`x = ${h}\cdot ${FNT[f1]}\,${DG(th)}`, dv ? tx`x = \dfrac{${h}}{${TX(QV(v3))}}` : tx`x = ${h}\cdot ${TX(QV(v3))}`, tx`x = ${TX(QV(r4))}`];
+        const ok = qk(h, TRIG('sen', th));
+        const why = bad == null ? `Todo está bien: $x$ es el opuesto a $${DG(th)}$ y $${h}$ es la hipotenusa, así que se usa el seno: $x = ${TX(QV(ok))}$.` : [`El paso 1 usa el coseno, pero $x$ es el cateto OPUESTO al ángulo y ${h} la hipotenusa: opuesto/hipotenusa es el SENO.`, `El paso 2 despeja mal: si $\\dfrac{x}{${h}} = ${SEN}\\,${DG(th)}$, entonces $x = ${h}\\cdot ${SEN}\\,${DG(th)}$ (se multiplica, no se divide).`, `El paso 3 usa el valor de $\\cos ${DG(th)}$: $${SEN}\\,${DG(th)} = ${TX(QV(TRIG('sen', th)))}$.`, `El paso 4 opera mal: $${h}\\cdot ${TX(QV(TRIG('sen', th)))} = ${TX(QV(ok))}$.`][bad];
+        return STEPERR(R, { intro: `En un triángulo rectángulo, la hipotenusa mide ${h} y el cateto $x$ es opuesto al ángulo de $${DG(th)}$. Un estudiante calculó $x$ así.`, steps, bad, mis: [null, 'sohcahtoa', 'despeje-div', 'notables', 'calculo'][bad == null ? 0 : bad + 1], why });
+      } }
+    ]
+  };
+
+  // ---------- 6.3 Identidades trigonométricas fundamentales ----------
+  const RES6 = { sen: [tx`${SEN}\,\theta`, 'sin(theta)'], cos: [tx`\cos\theta`, 'cos(theta)'], tan: [tx`\tan\theta`, 'tan(theta)'], cot: [tx`\cot\theta`, 'cot(theta)'], sec: [tx`\sec\theta`, 'sec(theta)'], csc: [tx`\csc\theta`, 'csc(theta)'], uno: ['1', '1'], sen2: [tx`${SEN}^2\theta`, 'sin(theta)**2'], cos2: [tx`\cos^2\theta`, 'cos(theta)**2'], tan2: [tx`\tan^2\theta`, 'tan(theta)**2'], sec2: [tx`\sec^2\theta`, 'sec(theta)**2'] };
+  const SIMP6 = [
+    [tx`\dfrac{1 - \cos^2\theta}{${SEN}\,\theta}`, '(1-cos(theta)**2)/sin(theta)', 'sen', [[tx`= \dfrac{${SEN}^2\theta}{${SEN}\,\theta}`, 'pitagórica: $1 - \\cos^2\\theta = \\operatorname{sen}^2\\theta$'], [tx`= ${SEN}\,\theta`, 'se simplifica']]],
+    [tx`\tan\theta\cos\theta`, 'tan(theta)*cos(theta)', 'sen', [[tx`= \dfrac{${SEN}\,\theta}{\cos\theta}\cdot\cos\theta`, 'de cociente'], [tx`= ${SEN}\,\theta`, 'se simplifica']]],
+    [tx`\dfrac{${SEN}\,\theta}{\tan\theta}`, 'sin(theta)/tan(theta)', 'cos', [[tx`= ${SEN}\,\theta\cdot\dfrac{\cos\theta}{${SEN}\,\theta}`, 'dividir es multiplicar por el recíproco'], [tx`= \cos\theta`, 'se simplifica']]],
+    [tx`(1 + \tan^2\theta)\cos^2\theta`, '(1+tan(theta)**2)*cos(theta)**2', 'uno', [[tx`= \sec^2\theta\cos^2\theta`, 'pitagórica'], [tx`= \dfrac{1}{\cos^2\theta}\cdot\cos^2\theta = 1`, 'recíproca']]],
+    [tx`\dfrac{\sec^2\theta - 1}{\tan\theta}`, '(sec(theta)**2-1)/tan(theta)', 'tan', [[tx`= \dfrac{\tan^2\theta}{\tan\theta}`, 'pitagórica'], [tx`= \tan\theta`, 'se simplifica']]],
+    [tx`\cos\theta\,(\sec\theta - \cos\theta)`, 'cos(theta)*(sec(theta)-cos(theta))', 'sen2', [[tx`= \cos\theta\sec\theta - \cos^2\theta`, 'distributiva'], [tx`= 1 - \cos^2\theta = ${SEN}^2\theta`, 'recíproca y pitagórica']]],
+    [tx`${SEN}\,\theta\csc\theta - \cos^2\theta`, 'sin(theta)*csc(theta)-cos(theta)**2', 'sen2', [[tx`= 1 - \cos^2\theta`, 'recíproca'], [tx`= ${SEN}^2\theta`, 'pitagórica']]],
+    [tx`(1 - ${SEN}^2\theta)\sec\theta`, '(1-sin(theta)**2)*sec(theta)', 'cos', [[tx`= \cos^2\theta\cdot\dfrac{1}{\cos\theta}`, 'pitagórica y recíproca'], [tx`= \cos\theta`, 'se simplifica']]],
+    [tx`(${SEN}\,\theta + \cos\theta)^2 - 2${SEN}\,\theta\cos\theta`, '(sin(theta)+cos(theta))**2-2*sin(theta)*cos(theta)', 'uno', [[tx`= ${SEN}^2\theta + 2${SEN}\,\theta\cos\theta + \cos^2\theta - 2${SEN}\,\theta\cos\theta`, 'cuadrado de un binomio'], [tx`= ${SEN}^2\theta + \cos^2\theta = 1`, 'pitagórica']]],
+    [tx`\dfrac{\csc\theta}{\sec\theta}`, 'csc(theta)/sec(theta)', 'cot', [[tx`= \dfrac{1}{${SEN}\,\theta}\cdot\cos\theta`, 'recíprocas'], [tx`= \dfrac{\cos\theta}{${SEN}\,\theta} = \cot\theta`, 'de cociente']]],
+    [tx`\cot\theta\,${SEN}\,\theta`, 'cot(theta)*sin(theta)', 'cos', [[tx`= \dfrac{\cos\theta}{${SEN}\,\theta}\cdot ${SEN}\,\theta`, 'de cociente'], [tx`= \cos\theta`, 'se simplifica']]],
+    [tx`\sec^2\theta - \tan^2\theta`, 'sec(theta)**2-tan(theta)**2', 'uno', [[tx`= (1 + \tan^2\theta) - \tan^2\theta`, 'pitagórica'], [tx`= 1`, '']]],
+    [tx`\dfrac{\tan\theta}{\sec\theta}`, 'tan(theta)/sec(theta)', 'sen', [[tx`= \dfrac{${SEN}\,\theta}{\cos\theta}\cdot\cos\theta`, 'de cociente y recíproca'], [tx`= ${SEN}\,\theta`, 'se simplifica']]],
+    [tx`${SEN}^2\theta\,(1 + \cot^2\theta)`, 'sin(theta)**2*(1+cot(theta)**2)', 'uno', [[tx`= ${SEN}^2\theta\csc^2\theta`, 'pitagórica'], [tx`= 1`, 'recíproca']]],
+    [tx`\sec\theta - ${SEN}\,\theta\tan\theta`, 'sec(theta)-sin(theta)*tan(theta)', 'cos', [[tx`= \dfrac{1}{\cos\theta} - \dfrac{${SEN}^2\theta}{\cos\theta}`, 'recíproca y de cociente'], [tx`= \dfrac{1 - ${SEN}^2\theta}{\cos\theta} = \dfrac{\cos^2\theta}{\cos\theta} = \cos\theta`, 'pitagórica']]],
+    [tx`\dfrac{1 - \cos^2\theta}{\cos^2\theta}`, '(1-cos(theta)**2)/cos(theta)**2', 'tan2', [[tx`= \dfrac{${SEN}^2\theta}{\cos^2\theta}`, 'pitagórica'], [tx`= \tan^2\theta`, 'de cociente']]],
+    [tx`\dfrac{\cos^4\theta - ${SEN}^4\theta}{\cos^2\theta - ${SEN}^2\theta}`, '(cos(theta)**4-sin(theta)**4)/(cos(theta)**2-sin(theta)**2)', 'uno', [[tx`= \dfrac{(\cos^2\theta - ${SEN}^2\theta)(\cos^2\theta + ${SEN}^2\theta)}{\cos^2\theta - ${SEN}^2\theta}`, 'diferencia de cuadrados'], [tx`= \cos^2\theta + ${SEN}^2\theta = 1`, 'pitagórica']]],
+    [tx`\csc\theta\tan\theta`, 'csc(theta)*tan(theta)', 'sec', [[tx`= \dfrac{1}{${SEN}\,\theta}\cdot\dfrac{${SEN}\,\theta}{\cos\theta}`, 'recíproca y de cociente'], [tx`= \dfrac{1}{\cos\theta} = \sec\theta`, 'recíproca']]],
+    [tx`1 + \dfrac{${SEN}^2\theta}{\cos^2\theta}`, '1+sin(theta)**2/cos(theta)**2', 'sec2', [[tx`= 1 + \tan^2\theta`, 'de cociente'], [tx`= \sec^2\theta`, 'pitagórica']]]
+  ];
+  const IDV = [tx`$${SEN}^2\theta + \cos^2\theta = 1$`, tx`$1 + \tan^2\theta = \sec^2\theta$`, tx`$1 + \cot^2\theta = \csc^2\theta$`, tx`$\tan\theta = \dfrac{${SEN}\,\theta}{\cos\theta}$`, tx`$\sec\theta = \dfrac{1}{\cos\theta}$`, tx`$\csc\theta = \dfrac{1}{${SEN}\,\theta}$`, tx`$\cot\theta = \dfrac{\cos\theta}{${SEN}\,\theta}$`];
+  const IDF = [tx`$${SEN}\,\theta + \cos\theta = 1$`, tx`$1 + \tan^2\theta = \csc^2\theta$`, tx`$\sec\theta = \dfrac{1}{${SEN}\,\theta}$`, tx`$\tan\theta = \dfrac{\cos\theta}{${SEN}\,\theta}$`, tx`$${SEN}^2\theta - \cos^2\theta = 1$`, tx`$1 + \cot^2\theta = \sec^2\theta$`, tx`$\csc\theta = \dfrac{1}{\cos\theta}$`, tx`$\cot\theta = \dfrac{${SEN}\,\theta}{\cos\theta}$`];
+  const PR6 = [[tx`1 - \cos^2\theta`, tx`${SEN}^2\theta`, 'Identidad pitagórica'], [tx`\sec^2\theta - 1`, tx`\tan^2\theta`, 'Identidad pitagórica'], [tx`1 + \cot^2\theta`, tx`\csc^2\theta`, 'Identidad pitagórica'],
+    [tx`\dfrac{${SEN}\,\theta}{\cos\theta}`, tx`\tan\theta`, 'Identidad de cociente'], [tx`\dfrac{\cos\theta}{${SEN}\,\theta}`, tx`\cot\theta`, 'Identidad de cociente'], [tx`\dfrac{1}{\cos\theta}`, tx`\sec\theta`, 'Identidad recíproca'], [tx`${SEN}\,\theta\csc\theta`, '1', 'Identidad recíproca'],
+    [tx`(${SEN}\,\theta + \cos\theta)^2`, tx`${SEN}^2\theta + 2${SEN}\,\theta\cos\theta + \cos^2\theta`, 'Cuadrado de un binomio'], [tx`\cos^4\theta - ${SEN}^4\theta`, tx`(\cos^2\theta - ${SEN}^2\theta)(\cos^2\theta + ${SEN}^2\theta)`, 'Diferencia de cuadrados'], [tx`\cos\theta\,(\sec\theta - \cos\theta)`, tx`\cos\theta\sec\theta - \cos^2\theta`, 'Propiedad distributiva']];
+  const NAMES6 = ['Identidad pitagórica', 'Identidad de cociente', 'Identidad recíproca', 'Cuadrado de un binomio', 'Diferencia de cuadrados', 'Propiedad distributiva'];
+  // Suma de radicales {r: c} → TeX con denominador común y expresión para SymPy.
+  function radSum(terms) {
+    const m = {}; terms.forEach(q => { if (q && q.c.n) m[q.r] = add(m[q.r] || F(0), q.c); });
+    const ks = Object.keys(m).map(Number).filter(r => m[r].n).sort((a, b) => b - a); if (!ks.length) return { t: '0', py: '0', key: '0' };
+    const D = ks.reduce((l, r) => lcm(l, m[r].d), 1), parts = ks.map(r => [mul(m[r], D).n, r]);
+    const py = '(' + parts.map(([n, r]) => `(${n})*sqrt(${r})`).join('+') + `)/${D}`;
+    if (parts.length === 1) { const t1 = TX(QV(QZ({ c: m[ks[0]], r: ks[0] }))); return { t: t1, py, key: t1 }; }
+    const allNeg = parts.every(([n]) => n < 0), ord = parts.slice().sort((a, b) => (b[0] > 0) - (a[0] > 0));
+    let t = ''; ord.forEach(([n, r], i) => { const an = Math.abs(n), body = r === 1 ? String(an) : (an === 1 ? '' : an) + tx`\sqrt{${r}}`; t += (allNeg ? (i ? '+' : '') : n < 0 ? '-' : i ? '+' : '') + body; });
+    const t2 = D === 1 ? (allNeg ? tx`-\left(${t}\right)` : t) : (allNeg ? '-' : '') + tx`\dfrac{${t}}{${D}}`;
+    return { t: t2, py, key: t2 };
+  }
+  C.mt63 = {
+    objetivo: ['Usar las identidades pitagóricas, recíprocas y de cociente', 'Simplificar expresiones trigonométricas', 'Hallar todas las razones a partir de una, con el signo del cuadrante'].concat(ACT6 ? ['Usar las fórmulas de suma, resta y ángulo doble'] : []),
+    teoria: BOARD({
+      idea: '<p>Una identidad es una igualdad que se cumple para TODO ángulo donde ambos lados existen. Sirven para cambiar una expresión por otra más simple: casi siempre conviene pasar todo a senos y cosenos.</p>',
+      regla: tx`Pitagóricas: $\operatorname{sen}^2\theta + \cos^2\theta = 1$, $\ 1 + \tan^2\theta = \sec^2\theta$, $\ 1 + \cot^2\theta = \csc^2\theta$. De cociente: $\tan\theta = \dfrac{\operatorname{sen}\theta}{\cos\theta}$, $\cot\theta = \dfrac{\cos\theta}{\operatorname{sen}\theta}$. Recíprocas: $\csc\theta = \dfrac{1}{\operatorname{sen}\theta}$, $\sec\theta = \dfrac{1}{\cos\theta}$, $\cot\theta = \dfrac{1}{\tan\theta}$.` + (ACT6 ? tx` Suma y resta: $\operatorname{sen}(\alpha \pm \beta) = \operatorname{sen}\alpha\cos\beta \pm \cos\alpha\operatorname{sen}\beta$, $\ \cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \operatorname{sen}\alpha\operatorname{sen}\beta$. Ángulo doble: $\operatorname{sen}2\theta = 2\operatorname{sen}\theta\cos\theta$, $\ \cos 2\theta = \cos^2\theta - \operatorname{sen}^2\theta$.` : ''),
+      si: '<p>Para simplificar, para comprobar que dos expresiones son iguales y para hallar todas las razones cuando se conoce una sola (con el cuadrante para el signo).</p>',
+      no: '<p>El seno no se reparte: $\\operatorname{sen}(\\alpha + \\beta) \\ne \\operatorname{sen}\\alpha + \\operatorname{sen}\\beta$. Tampoco $\\operatorname{sen}\\theta + \\cos\\theta = 1$: lo que vale 1 es la suma de los CUADRADOS. Al despejar con una raíz, el signo lo decide el cuadrante.</p>',
+      porque: '<p>En el círculo unitario el punto $(\\cos\\theta;\\ \\operatorname{sen}\\theta)$ está a distancia 1 del origen: por Pitágoras, $\\cos^2\\theta + \\operatorname{sen}^2\\theta = 1$. Dividiendo esa igualdad para $\\cos^2\\theta$ sale $1 + \\tan^2\\theta = \\sec^2\\theta$; dividiéndola para $\\operatorname{sen}^2\\theta$ sale la tercera.</p>'
+    }),
+    ej: [[0, 1], [1, 2], [4, 3]],
+    errores: ['Escribir $\\operatorname{sen}\\theta + \\cos\\theta = 1$.', 'Elevar al cuadrado un binomio sin el doble producto.', 'Olvidar el signo del cuadrante al sacar la raíz.', 'Confundir $\\sec\\theta$ con $\\dfrac{1}{\\operatorname{sen}\\theta}$.'],
+    preguntas: [
+      { d: 2, kind: 'problema', tipo: 'Simplificar con identidades', micro: 'ident', gen: R => {
+        const i = R.int(0, SIMP6.length - 1), [e, py, rk, st] = SIMP6[i], k = R.pick([1, 1, 2, 3]), K = s => (k === 1 ? s : s === '1' ? String(k) : k + s);
+        const others = Object.keys(RES6).filter(z => z !== rk);
+        return X(EX(R, K(RES6[rk][0]), others.map(z => ({ t: K(RES6[z][0]), mis: z === SWF[rk] || (rk === 'sen2' && z === 'cos2') || (rk === 'cos' && z === 'sen') ? 'identidad' : null }))), {
+          q: `Simplifica por completo: $$${k === 1 ? e : tx`${k}\left(${e}\right)`}$$`,
+          sol: { piden: 'La expresión más simple equivalente.', estrategia: 'Pasar a senos y cosenos y usar $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$.', pasos: [[k === 1 ? e : tx`${k}\left(${e}\right)`, '']].concat(st.map(([t, a]) => [k === 1 ? t : t.replace(/^= /, tx`= ${k}\cdot\left(`) + tx`\right)`, a])).concat(k === 1 ? [] : [[tx`= ${K(RES6[rk][0])}`, '']]), res: K(RES6[rk][0]) },
+          key: `i1${i},${k}`, sy: { e: `${k}*(${py})`, a: `${k}*(${RES6[rk][1]})` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Todas las razones a partir de una (con cuadrante)', micro: 'ident', gen: R => {
+        const gf = R.pick(['sen', 'cos']), q0 = R.int(2, 9), p0 = R.int(1, q0 - 1); if (gcd(p0, q0) !== 1) return null;
+        const qd = R.int(1, 4), sS = [1, 1, -1, -1][qd - 1], cS = [1, -1, -1, 1][qd - 1], m = q0 * q0 - p0 * p0;
+        let s = gf === 'sen' ? QZ(F(p0, q0)) : QZ({ c: F(1, q0), r: m }), c = gf === 'cos' ? QZ(F(p0, q0)) : QZ({ c: F(1, q0), r: m });
+        if (sS < 0) s = qneg(s); if (cS < 0) c = qneg(c);
+        const RT = { sen: s, cos: c, tan: qdiv(s, c), cot: qdiv(c, s), sec: qdiv(QZ(1), c), csc: qdiv(QZ(1), s) };
+        const af = R.pick(['sen', 'cos', 'tan', 'sec', 'csc', 'cot'].filter(f => f !== gf)), ans = QV(RT[af]), giv = RT[gf];
+        const nosq = gf === 'sen' ? { s, c: QZ({ c: mul(F(1, q0), m * cS), r: 1 }) } : { s: QZ({ c: mul(F(1, q0), m * sS), r: 1 }), c };
+        const RN = { sen: nosq.s, cos: nosq.c, tan: qdiv(nosq.s, nosq.c), cot: qdiv(nosq.c, nosq.s), sec: qdiv(QZ(1), nosq.c), csc: qdiv(QZ(1), nosq.s) };
+        const thPy = { sen: ['', 'asin(A)', 'pi - asin(A)', 'pi + asin(A)', '2*pi - asin(A)'], cos: ['', 'acos(A)', 'pi - acos(A)', 'pi + acos(A)', '2*pi - acos(A)'] }[gf][qd].replace(/A/g, `Rational(${p0},${q0})`);
+        const other = gf === 'sen' ? 'cos' : 'sen', ov = RT[other];
+        return X(NX(ans, [{ v: QV(qneg(RT[af])), mis: 'cuadrante-signo' }, { v: QV(RT[SWF[af]]), mis: 'identidad' }, { v: QV(RN[af]), mis: 'pitagoras' }, { v: QV(qdiv(QZ(1), RT[af])), mis: 'identidad' }]), {
+          q: `Si $${FNT[gf]}\\,\\theta = ${TX(QV(giv))}$ y $\\theta$ está en el cuadrante ${QR[qd]}, ¿cuánto vale $${FNT[af]}\\,\\theta$?`,
+          sol: { piden: `$${FNT[af]}\\,\\theta$ con su signo.`, estrategia: 'Pitagórica para la otra razón (el signo lo da el cuadrante) y luego cociente o recíproca.', pasos: [[tx`${FNT[other]}^2\theta = 1 - \left(${TX(QV(giv))}\right)^2 = ${fr(F(m, q0 * q0))}`, '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$'], [tx`${FNT[other]}\,\theta = ${(other === 'sen' ? sS : cS) < 0 ? '-' : '+'}\sqrt{${fr(F(m, q0 * q0))}} = ${TX(QV(ov))}`, `en el cuadrante ${QR[qd]} ${other === 'sen' ? 'el seno' : 'el coseno'} es ${(other === 'sen' ? sS : cS) < 0 ? 'negativo' : 'positivo'}`], [tx`${FNT[af]}\,\theta = ${TX(ans)}`, af === 'tan' || af === 'cot' ? 'de cociente' : af === 'sen' || af === 'cos' ? '' : 'recíproca']], res: TX(ans) },
+          key: `i2${gf}${p0},${q0}${qd}${af}`, sy: { e: `${FPY[af]}(${thPy})` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Cuál es una identidad?', gen: CV([
+        R => { const ok = R.pick(IDV); return { q: '¿Cuál de estas igualdades es una identidad (se cumple para todo ángulo $\\theta$ donde ambos lados existen)?', ok, wr: pickN(R, IDF, 4).map(t => ({ t, mis: 'identidad' })), s: { piden: 'La igualdad que siempre se cumple.', txt: `${ok} es una de las identidades fundamentales. Las otras fallan: por ejemplo, con $\\theta = 45^\\circ$, $\\operatorname{sen}\\theta + \\cos\\theta = \\sqrt{2} \\ne 1$; y la secante es $\\dfrac{1}{\\cos\\theta}$, no $\\dfrac{1}{\\operatorname{sen}\\theta}$.`, res: ok.replace(/\$/g, '') }, k: `i3a${IDV.indexOf(ok)}` }; },
+        R => { const ok = R.pick(IDF); return { q: '¿Cuál de estas igualdades NO es una identidad?', ok, wr: pickN(R, IDV, 4).map(t => ({ t, mis: 'identidad' })), s: { piden: 'La igualdad que falla para algún ángulo.', txt: `${ok} es falsa: basta probar un ángulo concreto, por ejemplo $\\theta = 30^\\circ$ o $\\theta = 45^\\circ$, y los dos lados no coinciden. Las demás son identidades fundamentales.`, res: ok.replace(/\$/g, '') }, k: `i3b${IDF.indexOf(ok)}` }; }
+      ]) },
+      { d: 1, kind: 'concepto', tipo: '¿Qué identidad se usó?', gen: R => {
+        const [f, t, ok] = R.pick(PR6);
+        return PROP(R, { from: f, to: t, ok, wr: NAMES6.filter(n => n !== ok).map(n => ({ t: n, mis: /Identidad/.test(n) ? 'identidad' : null })), why: `Se usó la ${ok.toLowerCase()}: ${{ 'Identidad pitagórica': '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ o una de sus formas ($1 + \\tan^2\\theta = \\sec^2\\theta$, $1 + \\cot^2\\theta = \\csc^2\\theta$).', 'Identidad de cociente': '$\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.', 'Identidad recíproca': '$\\sec\\theta = \\dfrac{1}{\\cos\\theta}$, $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.', 'Cuadrado de un binomio': '$(a + b)^2 = a^2 + 2ab + b^2$.', 'Diferencia de cuadrados': '$a^2 - b^2 = (a - b)(a + b)$ con $a = \\cos^2\\theta$ y $b = \\operatorname{sen}^2\\theta$.', 'Propiedad distributiva': '$a(b - c) = ab - ac$.' }[ok]}` });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Si sen θ + cos θ = k, hallar sen θ · cos θ', micro: 'ident', gen: R => {
+        const w = R.int(0, 3);
+        if (w <= 1) {
+          const q = R.int(2, 7), p = R.int(1, Math.floor(q * 1.41)); if (p === q || gcd(p, q) !== 1) return null;
+          const k = F(p, q), k2 = mul(k, k), ans = w === 0 ? div(sub(k2, 1), 2) : div(sub(F(1), k2), 2), op = w === 0 ? '+' : '-';
+          return X(NX(ans, [{ v: w === 0 ? sub(k2, 1) : sub(F(1), k2), mis: 'calculo' }, { v: div(k2, 2), mis: 'binom2' }, { v: neg(ans), mis: 'menos-parentesis' }, { v: div(k, 2), mis: 'binom2' }]), {
+            q: `Si $${SEN}\\,\\theta ${op} \\cos\\theta = ${fr(k)}$, ¿cuánto vale $${SEN}\\,\\theta\\cos\\theta$?`,
+            sol: { piden: 'El producto $\\operatorname{sen}\\theta\\cos\\theta$.', estrategia: 'Elevar al cuadrado: aparece $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ y el doble producto.', pasos: [[tx`(${SEN}\,\theta ${op} \cos\theta)^2 = \left(${fr(k)}\right)^2`, 'se eleva al cuadrado'], [tx`${SEN}^2\theta ${op} 2${SEN}\,\theta\cos\theta + \cos^2\theta = ${fr(k2)}`, 'cuadrado de un binomio'], [tx`1 ${op} 2${SEN}\,\theta\cos\theta = ${fr(k2)}`, 'pitagórica'], [tx`${SEN}\,\theta\cos\theta = ${w === 0 ? tx`\dfrac{${fr(k2)} - 1}{2}` : tx`\dfrac{1 - ${fr(k2)}}{2}`} = ${fr(ans)}`, 'se despeja']], res: fr(ans) },
+            key: `i5${w}${p},${q}`, sy: { e: `(lambda S: simplify(S[0][0]*S[0][1]))(solve([Eq(x${op}y,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
+        }
+        if (w === 2) {
+          const q = R.int(1, 5), p = R.int(2 * q, 9 * q); if (gcd(p, q) !== 1) return null;
+          const k = F(p, q), ans = div(F(1), k);
+          return X(NX(ans, [{ v: k, mis: 'identidad' }, { v: div(F(1), mul(k, 2)), mis: 'calculo' }, { v: sub(k, 1), mis: 'identidad' }]), {
+            q: `Si $\\tan\\theta + \\cot\\theta = ${fr(k)}$, ¿cuánto vale $${SEN}\\,\\theta\\cos\\theta$?`,
+            sol: { piden: 'El producto $\\operatorname{sen}\\theta\\cos\\theta$.', estrategia: 'Pasar a senos y cosenos y sumar las fracciones.', pasos: [[tx`\dfrac{${SEN}\,\theta}{\cos\theta} + \dfrac{\cos\theta}{${SEN}\,\theta} = ${fr(k)}`, 'de cociente'], [tx`\dfrac{${SEN}^2\theta + \cos^2\theta}{${SEN}\,\theta\cos\theta} = ${fr(k)}`, 'denominador común'], [tx`\dfrac{1}{${SEN}\,\theta\cos\theta} = ${fr(k)} \;\Rightarrow\; ${SEN}\,\theta\cos\theta = ${fr(ans)}`, 'pitagórica']], res: fr(ans) },
+            key: `i5c${p},${q}`, sy: { e: `(lambda S: simplify(S[0][0]*S[0][1]))(solve([Eq(x/y+y/x,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
+        }
+        const q = R.int(2, 9), p = nz(R, -Math.floor(q / 2), Math.floor(q / 2)); if (gcd(Math.abs(p), q) !== 1) return null;
+        const m = F(p, q), ans = add(F(1), mul(m, 2));
+        return X(NX(ans, [{ v: F(1), mis: 'binom2' }, { v: add(F(1), m), mis: 'calculo' }, { v: sub(F(1), mul(m, 2)), mis: 'menos-parentesis' }, { v: mul(m, 2), mis: 'identidad' }]), {
+          q: `Si $${SEN}\\,\\theta\\cos\\theta = ${fr(m)}$, ¿cuánto vale $(${SEN}\\,\\theta + \\cos\\theta)^2$?`,
+          sol: { piden: 'El cuadrado de la suma.', estrategia: 'Desarrollar el cuadrado y usar la pitagórica.', pasos: [[tx`(${SEN}\,\theta + \cos\theta)^2 = ${SEN}^2\theta + 2${SEN}\,\theta\cos\theta + \cos^2\theta`, 'cuadrado de un binomio'], [tx`= 1 + 2\left(${fr(m)}\right) = ${fr(ans)}`, 'pitagórica']], res: fr(ans) },
+          key: `i5d${p},${q}`, sy: { e: `(lambda S: simplify((S[0][0]+S[0][1])**2))(solve([Eq(x*y,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Dada la tangente, evaluar un cociente', micro: 'ident', gen: R => {
+        const q = R.int(1, 4), p = nz(R, -6, 6); if (gcd(Math.abs(p), q) !== 1) return null;
+        const k = F(p, q), a = nz(R, -5, 5), b = nz(R, -5, 5), c = nz(R, -5, 5), d = nz(R, -5, 5);
+        const den = add(mul(k, c), d); if (!den.n || (a === c && b === d)) return null;
+        const ans = div(add(mul(k, a), b), den), cd = add(F(c), mul(k, d));
+        const L_ = (u, v) => M.lin([[u, tx`${SEN}\,\theta`], [v, tx`\cos\theta`]]), Lt = (u, v) => M.lin([[u, tx`\tan\theta`], [v, '']]);
+        return X(NX(ans, [{ v: cd.n ? div(add(F(a), mul(k, b)), cd) : null, mis: 'identidad' }, { v: F(a + b, c + d || 1), mis: 'cancela-terminos' }, { v: F(a, c), mis: 'cancela-terminos' }]), {
+          q: `Si $\\tan\\theta = ${fr(k)}$, calcula $$\\dfrac{${L_(a, b)}}{${L_(c, d)}}$$`,
+          sol: { piden: 'El valor del cociente.', estrategia: 'Dividir numerador y denominador para $\\cos\\theta$: aparece $\\tan\\theta$.', pasos: [[tx`\dfrac{${L_(a, b)}}{${L_(c, d)}} = \dfrac{${Lt(a, b)}}{${Lt(c, d)}}`, 'se divide todo para $\\cos\\theta$'], [tx`= \dfrac{${a}\cdot ${P_(fr(k))} ${pm(b)}}{${c}\cdot ${P_(fr(k))} ${pm(d)}} = \dfrac{${fr(add(mul(k, a), b))}}{${fr(den)}}`, 'se reemplaza'], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          key: `i6${p},${q},${a},${b},${c},${d}`, sy: { e: `(lambda t: (${a}*sin(t)+(${b})*cos(t))/(${c}*sin(t)+(${d})*cos(t)))(atan(Rational(${p},${q})))` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (identidades)', gen: R => {
+        const SC = [
+          { e: tx`(${SEN}\,\theta + \cos\theta)^2`, ok: [tx`= ${SEN}^2\theta + 2${SEN}\,\theta\cos\theta + \cos^2\theta`, tx`= 1 + 2${SEN}\,\theta\cos\theta`], bad: [[0, tx`= ${SEN}^2\theta + \cos^2\theta`, tx`= 1`, 'binom2', 'El paso 1 olvida el doble producto: $(a + b)^2 = a^2 + 2ab + b^2$.']] },
+          { e: tx`\tan\theta\cos\theta`, ok: [tx`= \dfrac{${SEN}\,\theta}{\cos\theta}\cdot\cos\theta`, tx`= ${SEN}\,\theta`], bad: [[0, tx`= \dfrac{\cos\theta}{${SEN}\,\theta}\cdot\cos\theta`, tx`= \dfrac{\cos^2\theta}{${SEN}\,\theta}`, 'identidad', 'El paso 1 invierte la tangente: $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$.']] },
+          { e: tx`(1 - ${SEN}^2\theta)\sec\theta`, ok: [tx`= \cos^2\theta\sec\theta`, tx`= \cos^2\theta\cdot\dfrac{1}{\cos\theta}`, tx`= \cos\theta`], bad: [[1, tx`= \cos^2\theta\cdot\dfrac{1}{${SEN}\,\theta}`, tx`= \dfrac{\cos^2\theta}{${SEN}\,\theta}`, 'identidad', 'El paso 2 confunde la secante con la cosecante: $\\sec\\theta = \\dfrac{1}{\\cos\\theta}$.'], [0, tx`= \cos\theta\sec\theta`, tx`= 1`, 'identidad', 'El paso 1 olvida el cuadrado: $1 - \\operatorname{sen}^2\\theta = \\cos^2\\theta$, no $\\cos\\theta$.']] },
+          { e: tx`\dfrac{\sec^2\theta - 1}{\tan\theta}`, ok: [tx`= \dfrac{\tan^2\theta}{\tan\theta}`, tx`= \tan\theta`], bad: [[0, tx`= \dfrac{\sec^2\theta}{\tan\theta} - 1`, tx`= \dfrac{\sec^2\theta - \tan\theta}{\tan\theta}`, 'frac-suma', 'El paso 1 reparte mal la fracción: $\\dfrac{a - 1}{b} = \\dfrac{a}{b} - \\dfrac{1}{b}$, no $\\dfrac{a}{b} - 1$.'], [0, tx`= \dfrac{\cot^2\theta}{\tan\theta}`, tx`= \cot^3\theta`, 'identidad', 'El paso 1 usa una pitagórica falsa: $\\sec^2\\theta - 1 = \\tan^2\\theta$.']] }
+        ];
+        const sc = R.pick(SC), useBad = R.int(0, 3) > 0 ? R.pick(sc.bad) : null;
+        let steps = sc.ok.slice(), bad = null, mis = null, why = 'Todos los pasos son válidos: cada uno usa una identidad fundamental o una regla del álgebra.';
+        if (useBad) { const [at, s1, s2, m_, w_] = useBad; steps = sc.ok.slice(0, at).concat([s1, s2]); bad = at; mis = m_; why = w_; }
+        return STEPERR(R, { intro: `Un estudiante simplificó $${sc.e}$ así.`, steps, bad, mis, why });
+      } },
+      { d: 3, kind: 'problema', act: 'identidadesSumaYAnguloDoble', tipo: 'Fórmulas de suma y resta', micro: 'ident', gen: R => {
+        for (let t = 0; t < 50; t++) {
+          const al = R.pick([30, 60, 90, 120, 150, 180]), be = R.pick([45, 135]), sw = R.int(0, 1), A = sw ? be : al, B = sw ? al : be, op = R.pick(['+', '-']), tg = op === '+' ? A + B : A - B;
+          if (tg <= 0 || tg >= 360 || tg % 30 === 0 || tg % 45 === 0) continue;
+          const fn = R.pick(['sen', 'cos']), sA = TRIG('sen', A), cA = TRIG('cos', A), sB = TRIG('sen', B), cB = TRIG('cos', B), sg = op === '+' ? 1 : -1;
+          const form = (f, s) => (f === 'sen' ? [qmul(sA, cB), qk(s, qmul(cA, sB))] : [qmul(cA, cB), qk(-s, qmul(sA, sB))]);
+          const ans = radSum(form(fn, sg));
+          const W = [{ t: radSum([TRIG(fn, A), qk(sg, TRIG(fn, B))]).t, mis: 'sen-suma' }, { t: radSum(form(fn, -sg)).t, mis: 'identidad' }, { t: radSum(form(SWF[fn], sg)).t, mis: 'identidad' }, { t: radSum(form(fn, sg).map(qneg)).t, mis: 'cuadrante-signo' }, { t: radSum([qmul(sA, sB), qmul(cA, cB)]).t, mis: 'identidad' }];
+          const r = X(EX(R, ans.t, W), {
+            q: `Usa $${DG(tg)} = ${DG(A)} ${op} ${DG(B)}$ para calcular el valor exacto de $${FNT[fn]}\\,${DG(tg)}$.`,
+            sol: { piden: `$${FNT[fn]}\\,${DG(tg)}$ exacto.`, estrategia: fn === 'sen' ? 'Seno de una suma o resta: el signo del medio es el mismo de la operación.' : 'Coseno de una suma o resta: el signo del medio es el CONTRARIO.', pasos: [[fn === 'sen' ? tx`${SEN}(${DG(A)} ${op} ${DG(B)}) = ${SEN}\,${DG(A)}\cos ${DG(B)} ${op} \cos ${DG(A)}\,${SEN}\,${DG(B)}` : tx`\cos(${DG(A)} ${op} ${DG(B)}) = \cos ${DG(A)}\cos ${DG(B)} ${op === '+' ? '-' : '+'} ${SEN}\,${DG(A)}\,${SEN}\,${DG(B)}`, 'fórmula'], [tx`= ${radSum(form(fn, sg).slice(0, 1)).t} ${op === (fn === 'sen' ? '+' : '-') ? '+' : '-'} \left(${radSum([qk(fn === 'sen' ? 1 : 1, fn === 'sen' ? qmul(cA, sB) : qmul(sA, sB))]).t}\right)`, 'valores notables'], [tx`= ${ans.t}`, '']], res: ans.t },
+            key: `i8${A}${op}${B}${fn}`, sy: { e: TPY(fn, tg), a: ans.py } });
+          if (r) return r;
+        }
+        return null;
+      } },
+      { d: 3, kind: 'pasos', act: 'identidadesSumaYAnguloDoble', tipo: 'Ángulo doble', micro: 'ident', gen: R => {
+        const [a, b, c] = R.pick(TRIPLES), sw = R.int(0, 1), op = sw ? b : a, ad = sw ? a : b, qd = R.pick([1, 2]), gf = R.pick(['sen', 'cos']), af = R.pick(['sen', 'cos', 'tan']);
+        const s = F(op, c), co = F(qd === 2 ? -ad : ad, c), s2 = mul(F(2), mul(s, co)), c2 = sub(mul(co, co), mul(s, s)), ans = af === 'sen' ? s2 : af === 'cos' ? c2 : (c2.n ? div(s2, c2) : null);
+        if (!ans) return null;
+        const giv = gf === 'sen' ? s : co, thPy = gf === 'sen' ? (qd === 1 ? `asin(Rational(${op},${c}))` : `pi - asin(Rational(${op},${c}))`) : `acos(Rational(${co.n},${co.d}))`;
+        return X(NX(ans, [{ v: af === 'sen' ? mul(F(2), s) : af === 'cos' ? mul(F(2), co) : div(mul(F(2), s), co), mis: 'angulo-doble' }, { v: neg(ans), mis: 'cuadrante-signo' }, { v: af === 'cos' ? sub(mul(s, s), mul(co, co)) : mul(s, co), mis: 'identidad' }]), {
+          q: `Si $${FNT[gf]}\\,\\theta = ${fr(giv)}$ y $\\theta$ está en el cuadrante ${QR[qd]}, ¿cuánto vale $${FNT[af]}\\,2\\theta$?`,
+          sol: { piden: `$${FNT[af]}\\,2\\theta$.`, estrategia: 'Hallar seno y coseno de $\\theta$ (con el signo del cuadrante) y usar la fórmula del ángulo doble.', pasos: [[tx`${SEN}\,\theta = ${fr(s)},\quad \cos\theta = ${fr(co)}`, `pitagórica; cuadrante ${QR[qd]}`], [af === 'sen' ? tx`${SEN}\,2\theta = 2${SEN}\,\theta\cos\theta = 2\cdot ${P_(fr(s))}\cdot ${P_(fr(co))}` : af === 'cos' ? tx`\cos 2\theta = \cos^2\theta - ${SEN}^2\theta = ${fr(mul(co, co))} - ${fr(mul(s, s))}` : tx`\tan 2\theta = \dfrac{${SEN}\,2\theta}{\cos 2\theta} = \dfrac{${fr(s2)}}{${fr(c2)}}`, 'ángulo doble'], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          key: `i9${op},${ad},${qd},${gf},${af}`, sy: { e: `${FPY[af]}(2*(${thPy}))` } });
+      } }
+    ]
+  };
+  // ---------- 6.4 Ley de senos (caso ambiguo) y ley de cosenos ----------
+  Object.assign(MIS, {
+    'ley-senos-inv': { tipo: 'procedimiento', t: 'Invertir la proporción de la ley de senos', exp: 'Cada lado va con el seno de SU ángulo opuesto: $\\dfrac{a}{\\operatorname{sen}A} = \\dfrac{b}{\\operatorname{sen}B}$, así que $a = \\dfrac{b\\,\\operatorname{sen}A}{\\operatorname{sen}B}$.' },
+    'angulos-lados': { tipo: 'conceptual', t: 'Creer que los lados son proporcionales a los ángulos', exp: 'Los lados son proporcionales a los SENOS de los ángulos opuestos, no a los ángulos: un ángulo el doble de grande no tiene enfrente un lado el doble de largo.' },
+    'coseno-signo': { tipo: 'signo', t: 'Error de signo en la ley de cosenos', exp: '$c^2 = a^2 + b^2 - 2ab\\cos C$. Si $C$ es obtuso, $\\cos C < 0$ y el término queda SUMANDO: con $C = 120^\\circ$, $-2ab\\left(-\\tfrac{1}{2}\\right) = +ab$.' },
+    'perp-paral': { tipo: 'conceptual', t: 'Confundir paralelas con perpendiculares', exp: 'Paralelas: MISMA pendiente ($m_1 = m_2$). Perpendiculares: pendientes inversas y de signo contrario ($m_1 m_2 = -1$, o sea $m_2 = -\\dfrac{1}{m_1}$).' },
+    'radio-cuadrado': { tipo: 'procedimiento', t: 'Tomar r² como si fuera el radio', exp: 'En $(x - h)^2 + (y - k)^2 = r^2$ el número de la derecha es el radio AL CUADRADO: si dice 49, el radio es 7; si dice 20, el radio es $\\sqrt{20} = 2\\sqrt{5}$.' },
+    'tangente-radio': { tipo: 'conceptual', t: 'Usar la pendiente del radio para la tangente', exp: 'La recta tangente es PERPENDICULAR al radio en el punto de tangencia: su pendiente es $-\\dfrac{1}{m_{\\text{radio}}}$.' }
+  });
+  Object.assign(MICRO, {
+    leyes: { t: 'Leyes de senos y de cosenos', tema: 'mt64', html: 'Senos: $\\dfrac{a}{\\operatorname{sen}A} = \\dfrac{b}{\\operatorname{sen}B} = \\dfrac{c}{\\operatorname{sen}C}$ (cuando conoces un lado y su ángulo opuesto). Cosenos: $c^2 = a^2 + b^2 - 2ab\\cos C$ (dos lados y el ángulo entre ellos, o los tres lados). Con dos lados y un ángulo NO comprendido puede haber 0, 1 o 2 triángulos.' },
+    circ: { t: 'Ecuación de la circunferencia', tema: 'mt66', html: '$(x - h)^2 + (y - k)^2 = r^2$: centro $(h;\\ k)$ (signos cambiados respecto a la ecuación) y radio $r$ (raíz del número de la derecha). Desde $x^2 + y^2 + Dx + Ey + F = 0$ se completan cuadrados: $h = -\\dfrac{D}{2}$, $k = -\\dfrac{E}{2}$, $r^2 = h^2 + k^2 - F$.' }
+  });
+  // Triángulo ABC con base AB y ángulos A y B (en grados, para dibujar); lab: rótulos de los lados a = BC, b = CA, c = AB.
+  function lawFig(Aa, Bb, lab, alt, angLab) {
+    const Cp = apex(Aa, Bb, 5);
+    return { kind: 'geo', pts: { A: [0, 0], B: [5, 0], C: Cp }, seg: [['A', 'B', { l: lab.c }], ['B', 'C', { l: lab.a }], ['C', 'A', { l: lab.b }]], ang: Object.keys(angLab || {}).filter(k => angLab[k]).map(k => { const o = ['A', 'B', 'C'].filter(n => n !== k); return { v: k, a: o[0], b: o[1], l: angLab[k] }; }), alt };
+  }
+  const angFromSides = (a, b, c) => Math.acos((b * b + c * c - a * a) / (2 * b * c)) / RAD;   // ángulo opuesto a "a"
+  const NOT6 = [30, 45, 60, 90, 120, 135, 150];
+  // Ternas con un ángulo de 60°, 90° o 120° y lados enteros.
+  const TRI3 = []; for (let a = 2; a <= 15; a++) for (let b = a + 1; b <= 16; b++) [[60, -1], [120, 1], [90, 0]].forEach(([C, s]) => { const c2 = a * a + b * b + s * a * b, c = Math.round(Math.sqrt(c2)); if (c * c === c2 && (C !== 90 || b <= 12)) TRI3.push([a, b, c, C]); });
+  const CASOS = ['No existe ningún triángulo', 'Exactamente uno', 'Exactamente dos', 'Infinitos', 'No se puede saber con esos datos'];
+  C.mt64 = {
+    objetivo: ['Usar la ley de senos para hallar lados y ángulos', 'Reconocer el caso ambiguo (0, 1 o 2 triángulos)', 'Usar la ley de cosenos y la fórmula del área con dos lados y el ángulo comprendido'],
+    teoria: BOARD({
+      idea: '<p>En un triángulo cualquiera (no necesariamente rectángulo) los lados y los ángulos siguen relacionados: a mayor ángulo, mayor lado opuesto. Dos leyes convierten esa idea en igualdades exactas.</p>',
+      regla: tx`Ley de senos: $\dfrac{a}{\operatorname{sen}A} = \dfrac{b}{\operatorname{sen}B} = \dfrac{c}{\operatorname{sen}C}$. Ley de cosenos: $c^2 = a^2 + b^2 - 2ab\cos C$ (y sus versiones para $a$ y $b$). Área: $\dfrac{1}{2}ab\operatorname{sen}C$. <b>Caso ambiguo</b> (dos lados y un ángulo NO comprendido, LLA): con $A$ agudo y $h = b\operatorname{sen}A$: si $a < h$, ningún triángulo; si $a = h$, uno (rectángulo); si $h < a < b$, DOS; si $a \ge b$, uno.`,
+      si: '<p>Senos: conoces un lado y su ángulo opuesto (ALA, LAA, LLA). Cosenos: conoces dos lados y el ángulo entre ellos (LAL) o los tres lados (LLL).</p>',
+      no: '<p>Los lados NO son proporcionales a los ángulos, sino a sus senos. En la ley de cosenos, si el ángulo es obtuso el coseno es negativo y el último término termina sumando. Si $\\operatorname{sen}B = 0{,}5$, $B$ puede ser $30^\\circ$ o $150^\\circ$: revisa ambos.</p>',
+      porque: '<p>La altura desde $C$ se puede escribir de dos formas: $b\\operatorname{sen}A = a\\operatorname{sen}B$, y de ahí sale la ley de senos. La ley de cosenos es Pitágoras corregido: si $C = 90^\\circ$, $\\cos C = 0$ y queda $c^2 = a^2 + b^2$.</p>'
+    }),
+    ej: [[0, 1], [1, 2], [7, 3]],
+    errores: ['Poner cada lado con el seno de un ángulo que no es el opuesto.', 'Olvidar que $\\cos 120^\\circ = -\\tfrac{1}{2}$ y restar en lugar de sumar.', 'Dar un solo triángulo en el caso ambiguo cuando hay dos.', 'Usar la ley de senos sin conocer ningún par lado-ángulo opuesto.'],
+    preguntas: [
+      { d: 2, kind: 'problema', tipo: 'Ley de senos: hallar un lado', micro: 'leyes', gen: R => {
+        const w = R.int(0, 1);
+        if (w === 0) {
+          const A = R.pick(NOT6), B = R.pick(NOT6.filter(v => v !== A && A + v <= 165)); if (!B) return null;
+          const b = R.int(2, 12), sA = TRIG('sen', A), sB = TRIG('sen', B), ans = qk(b, qdiv(sA, sB)), cB = TRIG('cos', B);
+          return X(NX(QV(ans), [{ v: QV(qk(b, qdiv(sB, sA))), mis: 'ley-senos-inv' }, { v: QV(qk(b, sA)), mis: 'calculo' }, { v: F(b * A, B), mis: 'angulos-lados' }, { v: cB && cB.c.n ? QV(qk(b, qdiv(TRIG('cos', A), cB))) : null, mis: 'sohcahtoa' }]), {
+            q: `En el triángulo $ABC$, $A = ${DG(A)}$, $B = ${DG(B)}$ y $b = ${b}$. ¿Cuánto mide el lado $a$?`,
+            fig: lawFig(A, B, { a: 'a', b: String(b), c: '' }, `Triángulo ABC con ángulos de ${A} grados en A y ${B} grados en B; el lado b mide ${b}`, { A: A + '°', B: B + '°' }),
+            sol: { piden: 'El lado $a$ (opuesto a $A$).', estrategia: 'Se conoce el par $b$, $B$: ley de senos.', pasos: [[tx`\dfrac{a}{${SEN}\,A} = \dfrac{b}{${SEN}\,B}`, 'ley de senos'], [tx`a = \dfrac{${b}\cdot ${SEN}\,${DG(A)}}{${SEN}\,${DG(B)}} = \dfrac{${b}\cdot ${TX(QV(sA))}}{${TX(QV(sB))}}`, 'se despeja $a$'], [tx`a = ${TX(QV(ans))}`, 'se simplifica']], res: TX(QV(ans)) },
+            key: `l1a${A},${B},${b}`, sy: { e: `${b}*sin(pi*${A}/180)/sin(pi*${B}/180)` } });
+        }
+        const A = R.pick([30, 45, 60, 120, 135]), Cc = R.pick(NOT6.filter(v => v !== A && A + v <= 165 && v !== 90)), B = 180 - A - Cc, c = R.int(2, 12);
+        const sA = TRIG('sen', A), sC = TRIG('sen', Cc), ans = qk(c, qdiv(sA, sC));
+        return X(NX(QV(ans), [{ v: QV(qk(c, qdiv(sC, sA))), mis: 'ley-senos-inv' }, { v: QV(qk(c, sA)), mis: 'calculo' }, { v: F(c * A, Cc), mis: 'angulos-lados' }, { v: c, mis: 'lectura' }]), {
+          q: `En el triángulo $ABC$, $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $c = ${c}$. ¿Cuánto mide el lado $a$?`,
+          fig: lawFig(A, B, { a: 'a', b: '', c: String(c) }, `Triángulo ABC con ángulos de ${A} grados en A y ${B} grados en B; el lado c mide ${c}`, { A: A + '°', B: B + '°' }),
+          sol: { piden: 'El lado $a$.', estrategia: 'Primero el ángulo $C$ (suma $180^\\circ$); luego ley de senos con el par $c$, $C$.', pasos: [[tx`C = 180^{\circ} - ${DG(A)} - ${DG(B)} = ${DG(Cc)}`, 'suma de ángulos'], [tx`a = \dfrac{c\,${SEN}\,A}{${SEN}\,C} = \dfrac{${c}\cdot ${TX(QV(sA))}}{${TX(QV(sC))}}`, 'ley de senos'], [tx`a = ${TX(QV(ans))}`, 'se simplifica']], res: TX(QV(ans)) },
+          key: `l1b${A},${B},${c}`, sy: { e: `${c}*sin(pi*${A}/180)/sin(pi*(180-${A}-${B})/180)` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Ley de cosenos: hallar un lado', micro: 'leyes', gen: R => {
+        const Cc = R.pick([60, 120]), a = R.int(2, 12), b = R.int(2, 12); if (a === b && Cc === 60) return null;
+        const s = Cc === 60 ? -1 : 1, c2 = a * a + b * b + s * a * b, ans = { c: 1, r: c2 }, w = R.int(0, 2), cosC = F(-s, 2);
+        const cN = Math.sqrt(c2), An = angFromSides(a, b, cN), Bn = angFromSides(b, a, cN);
+        const ctx = [`En el triángulo $ABC$, $a = ${a}$, $b = ${b}$ y el ángulo comprendido $C = ${DG(Cc)}$. ¿Cuánto mide el lado $c$?`,
+          `Dos caminos rectos salen del mismo punto y forman un ángulo de $${DG(Cc)}$. Ana camina ${a} km por uno y Beto ${b} km por el otro. ¿A qué distancia en línea recta quedan, en km?`,
+          `Dos barcos salen del mismo puerto en rumbos que forman un ángulo de $${DG(Cc)}$. Uno recorre ${a} km y el otro ${b} km. ¿Qué distancia los separa, en km?`][w];
+        return X(NX(ans, [{ v: { c: 1, r: a * a + b * b - s * a * b }, mis: 'coseno-signo' }, { v: { c: 1, r: a * a + b * b }, mis: 'pitagoras' }, { v: c2, mis: 'calculo' }, { v: Math.abs(a - b) || a + b, mis: 'calculo' }], w ? { u: 'km' } : {}), {
+          q: ctx, fig: lawFig(An, Bn, { a: String(a) + (w ? ' km' : ''), b: String(b) + (w ? ' km' : ''), c: w ? 'd' : 'c' }, `Triángulo con lados de ${a} y ${b} que forman un ángulo de ${Cc} grados; se busca el tercer lado`, { C: Cc + '°' }),
+          sol: { piden: w ? 'La distancia $d$ (el tercer lado).' : 'El lado $c$.', estrategia: 'Dos lados y el ángulo entre ellos (LAL): ley de cosenos.', pasos: [[tx`c^2 = a^2 + b^2 - 2ab\cos C`, 'ley de cosenos'], [tx`c^2 = ${a}^2 + ${b}^2 - 2\cdot ${a}\cdot ${b}\cdot ${P_(fr(cosC))}`, `$\\cos ${DG(Cc)} = ${fr(cosC)}$`], [tx`c^2 = ${a * a} + ${b * b} ${s > 0 ? '+' : '-'} ${a * b} = ${c2}`, s > 0 ? 'menos por menos: suma' : ''], [tx`c = \sqrt{${c2}} = ${TX(ans)}`, '']], res: TX(ans) + (w ? tx`\ \mathrm{km}` : '') },
+          key: `l2${a},${b},${Cc},${w}`, sy: { e: `sqrt(${a}**2+${b}**2-2*${a}*${b}*cos(pi*${Cc}/180))` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ley de cosenos: hallar un ángulo', micro: 'leyes', gen: R => {
+        const [a0, b0, c, Cc] = R.pick(TRI3), sw = R.int(0, 1), a = sw ? b0 : a0, b = sw ? a0 : b0, num = a * a + b * b - c * c, cosC = F(num, 2 * a * b);
+        const dis = [{ v: 180 - Cc, mis: 'coseno-signo' }, { v: 30, mis: 'notables' }, { v: 45, mis: 'calculo' }, { v: 150, mis: 'notables' }];
+        return X(NX(Cc, dis, { deg: true }), {
+          q: `Los lados de un triángulo miden ${a}, ${b} y ${c}. ¿Cuánto mide el ángulo opuesto al lado de ${c}?`,
+          fig: lawFig(angFromSides(a, b, c), angFromSides(b, a, c), { a: String(a), b: String(b), c: String(c) }, `Triángulo de lados ${a}, ${b} y ${c}; se busca el ángulo C, opuesto al lado de ${c}`, { C: '?' }),
+          sol: { piden: 'El ángulo $C$, opuesto al lado de ' + c + '.', estrategia: 'Tres lados (LLL): ley de cosenos despejando $\\cos C$.', pasos: [[tx`\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}`, 'ley de cosenos despejada'], [tx`\cos C = \dfrac{${a * a} + ${b * b} - ${c * c}}{2\cdot ${a}\cdot ${b}} = \dfrac{${num}}{${2 * a * b}} = ${fr(cosC)}`, ''], [tx`C = ${DG(Cc)}`, `ángulo entre $0^\\circ$ y $180^\\circ$ con coseno $${fr(cosC)}$`]], res: DG(Cc), comp: Cc === 120 ? 'Es el ángulo mayor, frente al lado mayor, y es obtuso porque el coseno salió negativo.' : 'Coseno positivo: ángulo agudo; coseno cero: recto.' },
+          key: `l3${a},${b},${c}`, sy: { e: `acos(Rational(${num},${2 * a * b}))*180/pi` } });
+      } },
+      { d: 3, kind: 'problema', tipo: 'Caso ambiguo: ¿cuántos triángulos?', micro: 'leyes', gen: R => {
+        const A = R.pick([30, 30, 45, 60, 120, 150]), b = 2 * R.int(2, 7), cs = R.int(0, 3);
+        let a, n;
+        if (A > 90) { a = cs < 2 ? R.int(1, b) : R.int(b + 1, b + 6); n = a > b ? 1 : 0; }
+        else {
+          const h2 = A === 30 ? F(b * b, 4) : A === 45 ? F(b * b, 2) : F(3 * b * b, 4), cmp = v => M.cmp(F(v * v), h2);
+          if (cs === 0) { a = R.int(1, b - 1); while (a > 1 && cmp(a) >= 0) a--; }
+          else if (cs === 1 && A === 30) a = b / 2;
+          else if (cs === 2) { a = R.int(1, b - 1); let t = 0; while (cmp(a) <= 0 && t++ < 20) a++; if (a >= b) return null; }
+          else a = R.int(b, b + 5);
+          if (A !== 30 && cmp(a) === 0) return null;
+          n = cmp(a) < 0 ? 0 : cmp(a) === 0 ? 1 : a < b ? 2 : 1;
+        }
+        if (a < 1) return null;
+        const sA = TRIG('sen', A), h = qk(b, sA), ok = CASOS[n];
+        const wr = CASOS.filter(x => x !== ok).map(x => ({ t: x, mis: (n === 2 && x === CASOS[1]) || (n === 1 && x === CASOS[2]) || (n === 0 && x !== CASOS[4]) ? 'caso-ambiguo' : x === CASOS[4] ? 'criterio' : null }));
+        const cmpT = A > 90 ? (a > b ? tx`a = ${a} > b = ${b}` : tx`a = ${a} \le b = ${b}`) : n === 0 ? tx`a = ${a} < h` : n === 1 && a < b ? tx`a = h` : n === 2 ? tx`h < a = ${a} < b = ${b}` : tx`a = ${a} \ge b = ${b}`;
+        return X(CON(R, ok, wr), {
+          q: `En un triángulo $ABC$ se sabe que $A = ${DG(A)}$, $a = ${a}$ y $b = ${b}$. ¿Cuántos triángulos distintos cumplen esos datos?`, kind: 'problema',
+          sol: { piden: 'El número de triángulos posibles (caso LLA).', estrategia: A > 90 ? 'Con $A$ obtuso, el lado $a$ tiene que ser el MAYOR: si $a \\le b$ no hay triángulo; si $a > b$ hay uno.' : 'Se compara $a$ con la altura $h = b\\operatorname{sen}A$ y con $b$.', pasos: (A > 90 ? [] : [[tx`h = b\,${SEN}\,A = ${b}\cdot ${TX(QV(sA))} = ${TX(QV(h))}`, 'altura desde $C$']]).concat([[cmpT, ''], [tx`\text{${ok}}`, n === 2 ? 'el lado $a$ «cae» en dos lugares' : '']]), res: tx`\text{${ok}}` },
+          key: `l4${A},${a},${b}`, sy: { e: `(lambda k: 0 if k > 1 else len(set([B for B in [asin(k), pi - asin(k)] if (B + pi*${A}/180 < pi) == True])))(${b}*sin(pi*${A}/180)/${a})`, a: `${n}` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Ley de senos o de cosenos?', gen: R => {
+        const OP = ['Ley de senos', 'Ley de cosenos', 'Ley de senos, revisando el caso ambiguo', 'Teorema de Pitágoras', 'Ninguna: los datos no alcanzan'];
+        const a = R.int(3, 15), b = R.int(3, 15), c = R.int(3, 15), A = R.pick([35, 40, 50, 70, 80, 100]), B = R.pick([25, 30, 55, 65]);
+        const D = [
+          [`se conocen $a = ${a}$, $b = ${b}$ y el ángulo $C = ${DG(A)}$, comprendido entre ellos`, 1, 'hallar el lado $c$', 'Dos lados y el ángulo ENTRE ellos (LAL): no hay ningún par lado-ángulo opuesto conocido, así que se usa la ley de cosenos.'],
+          [`se conocen los tres lados: $a = ${a}$, $b = ${a + b}$ y $c = ${a + b + 1}$`, 1, 'hallar el ángulo $A$', 'Tres lados (LLL): la ley de cosenos despejada da $\\cos A$.'],
+          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $c = ${c}$`, 0, 'hallar el lado $a$', 'Con dos ángulos sale el tercero ($C = 180^\\circ - A - B$) y ya hay un par lado-ángulo opuesto ($c$ y $C$): ley de senos.'],
+          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $a = ${a}$`, 0, 'hallar el lado $b$', 'Se conoce el par $a$, $A$ y el ángulo $B$: ley de senos.'],
+          [`se conocen $a = ${a}$, $b = ${b + a}$ y el ángulo $A = ${DG(B)}$, opuesto al lado $a$`, 2, 'hallar el ángulo $B$', 'Dos lados y un ángulo NO comprendido (LLA): ley de senos, pero puede haber dos ángulos con el mismo seno (caso ambiguo).'],
+          [`el ángulo $C$ es recto y se conocen los catetos $a = ${a}$ y $b = ${b}$`, 3, 'hallar la hipotenusa $c$', 'Triángulo rectángulo con los dos catetos: basta Pitágoras (la ley de cosenos con $\\cos 90^\\circ = 0$ da lo mismo).'],
+          [`se conocen los tres ángulos: $A = ${DG(A)}$, $B = ${DG(B)}$ y $C = ${DG(180 - A - B)}$`, 4, 'hallar el lado $a$', 'Con solo los ángulos se conoce la FORMA pero no el tamaño: hay infinitos triángulos semejantes. Falta al menos un lado.']
+        ];
+        const i = R.int(0, D.length - 1), [txt, k, goal, why] = D[i], ok = OP[k];
+        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => ({ t: o, mis: k === 2 && o === OP[0] ? 'caso-ambiguo' : k === 4 ? 'criterio' : null }))), {
+          q: `En un triángulo $ABC$ ${txt}. Para ${goal}, ¿qué conviene usar?`, kind: 'concepto',
+          sol: { piden: 'La herramienta adecuada según los datos.', txt: why, res: tx`\text{${ok}}` }, key: `l5${i},${a},${b},${c},${A},${B}` });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Área con dos lados y el ángulo comprendido', micro: 'leyes', gen: R => {
+        const Cc = R.pick(NOT6), a = R.int(2, 14), b = R.int(2, 14), sC = TRIG('sen', Cc), ans = qk(F(a * b, 2), sC), cC = TRIG('cos', Cc);
+        const An = Math.atan2(b * Math.sin(Cc * RAD), a - b * Math.cos(Cc * RAD)) / RAD;
+        return X(NX(QV(ans), [{ v: QV(qk(a * b, sC)), mis: 'tri-mitad' }, { v: cC.c.n ? QV(qk(F(a * b, 2), cC)) : null, mis: 'sohcahtoa' }, { v: F(a * b, 2), mis: 'lectura' }], { pos: true }), {
+          q: `Dos lados de un triángulo miden ${a} cm y ${b} cm, y el ángulo comprendido entre ellos mide $${DG(Cc)}$. ¿Cuál es el área del triángulo, en cm²?`,
+          fig: lawFig(An > 0 ? An : An + 180, 180 - Cc - (An > 0 ? An : An + 180), { a: a + ' cm', b: b + ' cm', c: '' }, `Triángulo con lados de ${a} y ${b} centímetros que forman un ángulo de ${Cc} grados`, { C: Cc + '°' }),
+          sol: { piden: 'El área del triángulo.', estrategia: 'Área $= \\dfrac{1}{2}ab\\operatorname{sen}C$ (la altura sobre $a$ es $b\\operatorname{sen}C$).', pasos: [[tx`A = \dfrac{1}{2}\,ab\,${SEN}\,C`, 'dos lados y el ángulo comprendido'], [tx`A = \dfrac{1}{2}\cdot ${a}\cdot ${b}\cdot ${TX(QV(sC))}`, `$${SEN}\\,${DG(Cc)} = ${TX(QV(sC))}$`], [tx`A = ${TX(QV(ans))}`, '']], res: tx`${TX(QV(ans))}\ \mathrm{cm^2}` },
+          key: `l6${a},${b},${Cc}`, sy: { e: `Rational(1,2)*${a}*${b}*sin(pi*${Cc}/180)` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (ley de cosenos)', gen: R => {
+        const Cc = R.pick([60, 120]), a = R.int(2, 9), b = R.int(2, 9), s = Cc === 60 ? -1 : 1, c2 = a * a + b * b + s * a * b;
+        let bad = R.pick([null, 0, 1, 2, 3]); if (bad === 2 && Cc === 60) bad = 1;
+        const plus0 = bad === 0, cv = bad === 1 ? F(s, 2) : F(-s, 2);
+        let t = plus0 ? -s : s; if (bad === 1) t = -s; if (bad === 2) t = -1;
+        const c2b = a * a + b * b + t * a * b, steps = [plus0 ? tx`c^2 = a^2 + b^2 + 2ab\cos C` : tx`c^2 = a^2 + b^2 - 2ab\cos C`, tx`c^2 = ${a}^2 + ${b}^2 ${plus0 ? '+' : '-'} 2\cdot ${a}\cdot ${b}\cdot ${P_(fr(cv))}`, tx`c^2 = ${a * a} + ${b * b} ${t > 0 ? '+' : '-'} ${a * b} = ${c2b}`, bad === 3 ? tx`c = ${c2b}` : tx`c = \sqrt{${c2b}} = ${TX({ c: 1, r: c2b })}`];
+        if (c2b <= 0) return null;
+        const why = bad == null ? `Todo está bien: $\\cos ${DG(Cc)} = ${fr(F(-s, 2))}$ y $c = ${TX({ c: 1, r: c2 })}$.` : [`El paso 1 escribe mal la ley: es $c^2 = a^2 + b^2 - 2ab\\cos C$ (con MENOS).`, `El paso 2 usa mal el coseno: $\\cos ${DG(Cc)} = ${fr(F(-s, 2))}$.`, `El paso 3 se equivoca de signo: $-2\\cdot ${a}\\cdot ${b}\\cdot\\left(-\\tfrac{1}{2}\\right) = +${a * b}$.`, `El paso 4 olvida sacar la raíz: $c^2 = ${c2b}$, así que $c = ${TX({ c: 1, r: c2b })}$.`][bad];
+        return STEPERR(R, { intro: `En un triángulo, $a = ${a}$, $b = ${b}$ y $C = ${DG(Cc)}$. Un estudiante calculó el lado $c$ así.`, steps, bad, mis: [null, 'coseno-signo', 'cuadrante-signo', 'menos-parentesis', 'calculo'][bad == null ? 0 : bad + 1], why });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Caso ambiguo: hallar los ángulos posibles', micro: 'leyes', gen: R => {
+        const A = R.pick([30, 45, 60]), B1 = R.pick([30, 45, 60, 90].filter(v => v !== A || R.int(0, 3) === 0)), a = R.int(2, 10);
+        const sA = TRIG('sen', A), sB = TRIG('sen', B1), b = QV(qk(a, qdiv(sB, sA))), two = B1 !== 90 && B1 > A, B2 = 180 - B1;
+        const both = tx`$B = ${DG(B1)}$ o $B = ${DG(B2)}$`, one1 = tx`Solo $B = ${DG(B1)}$`, one2 = tx`Solo $B = ${DG(B2)}$`, ok = two ? both : one1;
+        const wr = [{ t: two ? one1 : both, mis: 'caso-ambiguo' }, { t: one2, mis: 'caso-ambiguo' }, { t: tx`Solo $B = ${DG(A)}$`, mis: 'ley-senos-inv' }, 'No existe ningún triángulo', { t: tx`Solo $B = ${DG(90 - B1 || 45)}$`, mis: 'notables' }];
+        const ks = two ? `${B1}, ${B2}` : `${B1}`;
+        return X(CON(R, ok, wr), {
+          q: `En el triángulo $ABC$, $A = ${DG(A)}$, $a = ${a}$ y $b = ${TX(b)}$. ¿Cuánto puede medir el ángulo $B$?`, kind: 'pasos',
+          sol: { piden: 'Todos los valores posibles de $B$.', estrategia: 'Ley de senos para $\\operatorname{sen}B$; luego se revisan los DOS ángulos con ese seno.', pasos: [[tx`${SEN}\,B = \dfrac{b\,${SEN}\,A}{a} = \dfrac{${TX(b)}\cdot ${TX(QV(sA))}}{${a}} = ${TX(QV(sB))}`, 'ley de senos'], [B1 === 90 ? tx`B = 90^{\circ}` : tx`B = ${DG(B1)}\ \text{o}\ B = 180^{\circ} - ${DG(B1)} = ${DG(B2)}`, 'mismo seno'], [B1 === 90 ? tx`\text{un solo triángulo (rectángulo)}` : tx`${DG(A)} + ${DG(B2)} = ${DG(A + B2)} ${A + B2 < 180 ? '<' : '\\ge'} 180^{\circ}`, B1 === 90 ? '' : A + B2 < 180 ? 'también sirve: caso ambiguo' : 'no sirve: no queda ángulo para C']], res: ok.replace(/\$/g, '') },
+          key: `l8${A},${B1},${a}`, sy: { e: `(lambda k: FiniteSet(*[Bx*180/pi for Bx in set([asin(k), pi - asin(k)]) if (Bx + pi*${A}/180 < pi) == True]))((${PY(b)})*sin(pi*${A}/180)/${a})`, a: `FiniteSet(${ks})` } });
+      } }
+    ]
+  };
+
+  // ---------- 6.5 Rectas en el plano (Lehmann) ----------
+  const LINE = (m, b) => tx`y = ${M.lin([[m, 'x'], [b, '']])}`;
+  const RHS = (m, b) => M.lin([[m, 'x'], [b, '']]);
+  const GEN = (A, B, C) => tx`${M.lin([[A, 'x'], [B, 'y'], [C, '']])} = 0`;
+  const ptT = (x, y) => PT(x, y);
+  const lineOpt = (m, b, mis) => ({ t: '$' + LINE(m, b) + '$', rhs: RHS(m, b), mis: mis || null });
+  const withRhs = r => { if (r) r.sy = Object.assign({}, r.sy, { o: r.o.map(o => '$' + o.rhs + '$') }); return r; };
+  C.mt65 = {
+    objetivo: ['Calcular la pendiente entre dos puntos e interpretarla', 'Escribir la ecuación de una recta (punto-pendiente, pendiente-ordenada y general)', 'Usar paralelismo y perpendicularidad, distancias y punto medio'],
+    teoria: BOARD({
+      idea: '<p>Una recta queda determinada por un punto y su inclinación. La inclinación se mide con la pendiente: cuánto sube (o baja) $y$ por cada unidad que avanza $x$.</p>',
+      regla: tx`Pendiente: $m = \dfrac{y_2 - y_1}{x_2 - x_1}$. Punto-pendiente: $y - y_1 = m(x - x_1)$. Pendiente-ordenada: $y = mx + b$. General: $Ax + By + C = 0$, con $m = -\dfrac{A}{B}$. Paralelas: $m_1 = m_2$. Perpendiculares: $m_1 m_2 = -1$. Distancia entre puntos: $\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$. Punto medio: $\left(\dfrac{x_1 + x_2}{2};\ \dfrac{y_1 + y_2}{2}\right)$. Distancia de $(x_0;\ y_0)$ a la recta: $\dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$.`,
+      si: '<p>Cuando conoces dos puntos, o un punto y una dirección (paralela o perpendicular a otra recta). La forma general sirve para distancias; la de pendiente-ordenada, para graficar.</p>',
+      no: '<p>La pendiente es $\\dfrac{\\Delta y}{\\Delta x}$, no al revés. Perpendicular NO es solo cambiar el signo: también se invierte ($2 \\to -\\tfrac{1}{2}$). En $y - y_1 = m(x - x_1)$ los signos de las coordenadas cambian.</p>',
+      porque: '<p>Entre dos puntos de una recta, el triángulo «avance–subida» siempre es semejante: por eso la pendiente no depende de qué puntos elijas. Girar una recta $90^\\circ$ intercambia avance y subida y cambia un signo: de ahí $m_2 = -\\dfrac{1}{m_1}$.</p>'
+    }),
+    ej: [[0, 1], [1, 2], [5, 3]],
+    errores: ['Calcular $\\dfrac{\\Delta x}{\\Delta y}$ en lugar de $\\dfrac{\\Delta y}{\\Delta x}$.', 'Usar la misma pendiente para una perpendicular.', 'Equivocarse de signo al reemplazar en $y - y_1 = m(x - x_1)$.', 'Olvidar el valor absoluto o la raíz en la distancia de un punto a una recta.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Pendiente entre dos puntos', micro: 'pend', gen: R => {
+        const x1 = R.int(-7, 7), y1 = R.int(-7, 7), x2 = R.int(-7, 7), y2 = R.int(-7, 7); if (x1 === x2 || y1 === y2) return null;
+        const dy = y2 - y1, dx = x2 - x1, m = F(dy, dx), w = R.int(0, 1);
+        return X(NX(m, [{ v: F(dx, dy), mis: 'pendiente-inv' }, { v: neg(m), mis: 'signo-sust' }, { v: x1 + x2 ? F(y1 + y2, x1 + x2) : null, mis: 'calculo' }, { v: F(-dx, dy), mis: 'pendiente-inv' }]), {
+          q: w ? 'Los puntos $P$ y $Q$ de la figura están sobre una recta. ¿Cuál es su pendiente?' : `¿Cuál es la pendiente de la recta que pasa por $P${ptT(x1, y1)}$ y $Q${ptT(x2, y2)}$?`,
+          fig: w ? { kind: 'cart', x: [-8, 8], y: [-8, 8], grid: true, labStep: 2, pts: [{ p: [x1, y1], l: 'P' }, { p: [x2, y2], l: 'Q' }], lines: [{ p1: [x1, y1], p2: [x2, y2] }], slope: { p1: [x1, y1], p2: [x2, y2] }, alt: `Recta que pasa por P en (${x1}; ${y1}) y por Q en (${x2}; ${y2}), con el triángulo de avance y subida` } : undefined,
+          sol: { piden: 'La pendiente $m$.', estrategia: 'Subida entre avance: $\\dfrac{\\Delta y}{\\Delta x}$, en el mismo orden arriba y abajo.', pasos: [[tx`m = \dfrac{y_2 - y_1}{x_2 - x_1} = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = \dfrac{${dy}}{${dx}}`, w ? 'se leen las coordenadas en la cuadrícula' : ''], [tx`m = ${fr(m)}`, '']], res: fr(m), comp: `${m.n > 0 ? 'Positiva: la recta sube hacia la derecha.' : 'Negativa: la recta baja hacia la derecha.'}` },
+          key: `p1${x1},${y1},${x2},${y2},${w}`, sy: { e: `Rational(${y2}-(${y1}),${x2}-(${x1}))` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ecuación de la recta', micro: 'pend', gen: R => {
+        const q = R.pick([1, 1, 2, 3]), p = nz(R, -6, 6); if (gcd(Math.abs(p), q) !== 1) return null;
+        const m = F(p, q), x1 = R.int(-6, 6), y1 = R.int(-6, 6), t = R.pick([1, 2, -1]), x2 = x1 + q * t, y2 = y1 + p * t, b = sub(F(y1), mul(m, x1)), w = R.int(0, 1);
+        const W = [lineOpt(m, add(F(y1), mul(m, x1)), 'signo-sust'), lineOpt(div(F(1), m), sub(F(y1), div(F(x1), m)), 'pendiente-inv'), lineOpt(neg(m), add(F(y1), mul(m, x1)), 'signo-sust'), lineOpt(m, F(y1), 'lectura'), lineOpt(neg(m), b, 'signo-sust'), lineOpt(m, neg(b), 'signo-sust')];
+        const r = X(CON(R, '$' + LINE(m, b) + '$', W), {
+          q: w ? `¿Cuál es la ecuación de la recta que pasa por $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$?` : `¿Cuál es la ecuación de la recta con pendiente $${fr(m)}$ que pasa por $${ptT(x1, y1)}$?`,
+          sol: { piden: 'La ecuación en la forma $y = mx + b$.', estrategia: w ? 'Pendiente con los dos puntos y luego punto-pendiente.' : 'Punto-pendiente y se despeja $y$.', pasos: (w ? [[tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}`, 'pendiente']] : []).concat([[tx`y - ${P_(y1)} = ${fr(m)}\left(x - ${P_(x1)}\right)`, 'punto-pendiente'], [tx`${LINE(m, b)}`, 'se despeja $y$']]), res: LINE(m, b), comp: `Con $x = ${x1}$: $y = ${fr(add(mul(m, x1), b))}$ ✓.` },
+          key: `p2${p},${q},${x1},${y1},${w}`, sy: { e: `expand(${y1} + Rational(${y2 - y1},${x2 - x1})*(x - (${x1})))`, a: `${PY(m)}*x + ${PY(b)}` } });
+        if (r) r.o[0].rhs = RHS(m, b);
+        return withRhs(r);
+      } },
+      { d: 2, kind: 'problema', tipo: 'Paralela o perpendicular por un punto', micro: 'pend', gen: R => {
+        const A = nz(R, -6, 6), B = nz(R, -6, 6), Cc = R.int(-9, 9); if (gcd(Math.abs(A), Math.abs(B)) !== 1) return null;
+        const x0 = R.int(-6, 6), y0 = R.int(-6, 6), per = R.int(0, 1) === 1, m0 = F(-A, B), m = per ? div(F(-1), m0) : m0, b = sub(F(y0), mul(m, x0));
+        const bOf = mm => sub(F(y0), mul(mm, x0)), other = per ? m0 : div(F(-1), m0);
+        const W = [lineOpt(other, bOf(other), 'perp-paral'), lineOpt(neg(m), bOf(neg(m)), 'signo-sust'), lineOpt(per ? div(F(1), m0) : neg(m0), bOf(per ? div(F(1), m0) : neg(m0)), per ? 'signo-sust' : 'perp-paral'), lineOpt(m, add(F(y0), mul(m, x0)), 'signo-sust'), lineOpt(m, F(Cc), 'lectura')];
+        const r = X(CON(R, '$' + LINE(m, b) + '$', W), {
+          q: `¿Cuál es la ecuación de la recta que pasa por $${ptT(x0, y0)}$ y es ${per ? 'PERPENDICULAR' : 'PARALELA'} a la recta $${GEN(A, B, Cc)}$?`,
+          sol: { piden: 'La recta pedida en la forma $y = mx + b$.', estrategia: per ? 'Pendiente de la dada: $-\\dfrac{A}{B}$; la perpendicular tiene la inversa con signo contrario.' : 'Paralela: la misma pendiente que la dada, $-\\dfrac{A}{B}$.', pasos: [[tx`m_1 = -\dfrac{${A}}{${B}} = ${fr(m0)}`, 'pendiente de la recta dada'], [per ? tx`m = -\dfrac{1}{m_1} = ${fr(m)}` : tx`m = m_1 = ${fr(m)}`, per ? '$m_1 m = -1$' : 'paralelas'], [tx`y - ${P_(y0)} = ${fr(m)}\left(x - ${P_(x0)}\right)\ \Rightarrow\ ${LINE(m, b)}`, 'punto-pendiente']], res: LINE(m, b) },
+          key: `p3${A},${B},${Cc},${x0},${y0},${per}`, sy: { e: per ? `expand(${y0} + (-1/Rational(${-A},${B}))*(x - (${x0})))` : `expand(${y0} + Rational(${-A},${B})*(x - (${x0})))`, a: `${PY(m)}*x + ${PY(b)}` } });
+        if (r) r.o[0].rhs = RHS(m, b);
+        return withRhs(r);
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Posición relativa de dos rectas', gen: R => {
+        const OP = ['Paralelas (no se cortan)', 'La misma recta (coincidentes)', 'Perpendiculares', 'Se cortan, pero no son perpendiculares', 'No se puede saber sin graficarlas'];
+        const A1 = nz(R, -5, 5), B1 = nz(R, -5, 5), C1 = R.int(-8, 8), rel = R.int(0, 3), k = R.pick([2, 3, -2, -1]);
+        let A2, B2, C2;
+        if (rel === 0) { A2 = k * A1; B2 = k * B1; C2 = k * C1 + nz(R, -4, 4); }
+        else if (rel === 1) { A2 = k * A1; B2 = k * B1; C2 = k * C1; }
+        else if (rel === 2) { const s = R.pick([1, -1, 2]); A2 = s * B1; B2 = -s * A1; C2 = R.int(-8, 8); }
+        else { A2 = nz(R, -5, 5); B2 = nz(R, -5, 5); C2 = R.int(-8, 8); if (A1 * B2 === A2 * B1 || A1 * A2 + B1 * B2 === 0) return null; }
+        const m1 = F(-A1, B1), m2 = F(-A2, B2), ok = OP[rel];
+        const why = rel === 0 ? `Misma pendiente ($${fr(m1)}$) y distinta ordenada: nunca se cortan.` : rel === 1 ? `La segunda ecuación es la primera multiplicada por $${k}$: es la misma recta.` : rel === 2 ? `$m_1 = ${fr(m1)}$ y $m_2 = ${fr(m2)}$: su producto es $-1$.` : `$m_1 = ${fr(m1)}$ y $m_2 = ${fr(m2)}$: son distintas (se cortan) y su producto no es $-1$.`;
+        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => ({ t: o, mis: (rel === 1 && o === OP[0]) || (rel === 0 && o === OP[1]) ? 'lectura' : (rel === 3 && o === OP[2]) || (rel === 2 && o === OP[0]) ? 'perp-paral' : null }))), {
+          q: `¿Cómo son las rectas $${GEN(A1, B1, C1)}$ y $${GEN(A2, B2, C2)}$?`, kind: 'concepto',
+          sol: { piden: 'La posición relativa de las dos rectas.', txt: `Pendientes: $m = -\\dfrac{A}{B}$. ${why}`, res: tx`\text{${ok}}` }, key: `p4${A1},${B1},${C1},${A2},${B2},${C2}` });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Distancia entre puntos y punto medio', gen: R => {
+        const x1 = R.int(-8, 8), y1 = R.int(-8, 8), x2 = R.int(-8, 8), y2 = R.int(-8, 8), w = R.int(0, 2), dx = x2 - x1, dy = y2 - y1; if (!dx || !dy) return null;
+        if (w === 0) {
+          const d2 = dx * dx + dy * dy, ans = { c: 1, r: d2 };
+          return X(NX(ans, [{ v: Math.abs(dx) + Math.abs(dy), mis: 'pitagoras' }, { v: d2, mis: 'calculo' }, { v: dx * dx !== dy * dy ? { c: 1, r: Math.abs(dx * dx - dy * dy) } : null, mis: 'signo-sust' }, { v: { c: 1, r: (x1 + x2) ** 2 + (y1 + y2) ** 2 || 2 }, mis: 'signo-sust' }], { pos: true }), {
+            q: `¿Cuál es la distancia entre los puntos $A${ptT(x1, y1)}$ y $B${ptT(x2, y2)}$?`,
+            sol: { piden: 'La distancia $AB$.', estrategia: 'Pitágoras con los catetos $\\Delta x$ y $\\Delta y$.', pasos: [[tx`\Delta x = ${x2} - ${P_(x1)} = ${dx},\quad \Delta y = ${y2} - ${P_(y1)} = ${dy}`, ''], [tx`d = \sqrt{${P_(dx)}^2 + ${P_(dy)}^2} = \sqrt{${d2}} = ${TX(ans)}`, 'Pitágoras']], res: TX(ans) },
+            key: `p5a${x1},${y1},${x2},${y2}`, sy: { e: `Point(${x1},${y1}).distance(Point(${x2},${y2}))` } });
+        }
+        if (w === 1) {
+          const Mx = F(x1 + x2, 2), My = F(y1 + y2, 2);
+          return X(NP([Mx, My], [{ v: [F(dx, 2), F(dy, 2)], mis: 'signo-sust' }, { v: [F(x1 + x2), F(y1 + y2)], mis: 'calculo' }]), {
+            q: `¿Cuál es el punto medio del segmento con extremos $A${ptT(x1, y1)}$ y $B${ptT(x2, y2)}$?`,
+            sol: { piden: 'El punto medio $M$.', estrategia: 'Promedio de las $x$ y promedio de las $y$.', pasos: [[tx`M = \left(\dfrac{${x1} ${pm(x2)}}{2};\ \dfrac{${y1} ${pm(y2)}}{2}\right) = ${ptT(Mx, My)}`, 'promedios']], res: ptT(Mx, My) },
+            key: `p5b${x1},${y1},${x2},${y2}`, sy: { e: `Tuple(*Segment(Point(${x1},${y1}),Point(${x2},${y2})).midpoint)` } });
+        }
+        const mx = x1, my = y1, ax = x2, ay = y2, bx = 2 * mx - ax, by = 2 * my - ay;
+        return X(NP([F(bx), F(by)], [{ v: [F(mx + ax, 2), F(my + ay, 2)], mis: 'lectura' }, { v: [F(mx - ax), F(my - ay)], mis: 'calculo' }, { v: [F(2 * ax - mx), F(2 * ay - my)], mis: 'lectura' }]), {
+          q: `El punto medio del segmento $AB$ es $M${ptT(mx, my)}$ y uno de sus extremos es $A${ptT(ax, ay)}$. ¿Cuál es el otro extremo $B$?`,
+          sol: { piden: 'El extremo $B$.', estrategia: 'Desde $A$ hasta $M$ hay el mismo avance que desde $M$ hasta $B$: $B = 2M - A$.', pasos: [[tx`\dfrac{${ax} + x}{2} = ${mx} \Rightarrow x = ${bx}`, ''], [tx`\dfrac{${ay} + y}{2} = ${my} \Rightarrow y = ${by}`, '']], res: ptT(bx, by) },
+          key: `p5c${mx},${my},${ax},${ay}`, sy: { e: `(lambda S: Tuple(S[x], S[y]))(solve([Eq((${ax}+x)/2, ${mx}), Eq((${ay}+y)/2, ${my})], [x, y]))` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Distancia de un punto a una recta', gen: R => {
+        const A = nz(R, -8, 8), B = nz(R, -8, 8), Cc = R.int(-12, 12), x0 = R.int(-6, 6), y0 = R.int(-6, 6); if (gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(Cc) || 1) !== 1) return null;
+        const v = A * x0 + B * y0 + Cc, s = A * A + B * B; if (!v) return null;
+        const ans = QZ({ c: F(Math.abs(v), s), r: s }), v0 = Math.abs(A * x0 + B * y0);
+        return X(NX(QV(ans), [{ v: F(Math.abs(v), s), mis: 'calculo' }, { v: v0 ? QV(QZ({ c: F(v0, s), r: s })) : null, mis: 'lectura' }, { v: F(Math.abs(v), Math.abs(A) + Math.abs(B)), mis: 'pitagoras' }, { v: Math.abs(v), mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es la distancia del punto $P${ptT(x0, y0)}$ a la recta $${GEN(A, B, Cc)}$?`,
+          sol: { piden: 'La distancia (perpendicular) de $P$ a la recta.', estrategia: 'Fórmula de la distancia con la recta en forma general.', pasos: [[tx`d = \dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}`, 'fórmula'], [tx`d = \dfrac{|${A}\cdot ${P_(x0)} ${pm(B)}\cdot ${P_(y0)} ${pm(Cc)}|}{\sqrt{${P_(A)}^2 + ${P_(B)}^2}} = \dfrac{${Math.abs(v)}}{\sqrt{${s}}}`, 'se reemplaza'], [tx`d = ${TX(QV(ans))}`, 'se simplifica y se racionaliza']], res: TX(QV(ans)) },
+          key: `p6${A},${B},${Cc},${x0},${y0}`, sy: { e: `Line(Point(0, Rational(${-Cc},${B})), Point(1, Rational(${-Cc - A},${B}))).distance(Point(${x0},${y0}))` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Triángulo que forma una recta con los ejes', gen: R => {
+        const xi = nz(R, -8, 8), yi = nz(R, -8, 8), L = lcm(Math.abs(xi), Math.abs(yi));
+        let A = L / xi, B = L / yi, Cc = L; const g = gcd(gcd(Math.abs(A), Math.abs(B)), Cc); A /= g; B /= g; Cc /= g;
+        const ans = F(Math.abs(xi * yi), 2);
+        return X(NX(ans, [{ v: Math.abs(xi * yi), mis: 'tri-mitad' }, { v: Math.abs(xi) + Math.abs(yi), mis: 'perim-area' }, { v: F(Math.abs(xi * yi), 4), mis: 'calculo' }, { v: { c: 1, r: xi * xi + yi * yi }, mis: 'perim-area' }], { pos: true }), {
+          q: `La recta $${M.lin([[A, 'x'], [B, 'y']])} = ${Cc}$ forma con los ejes coordenados un triángulo. ¿Cuál es su área?`,
+          fig: { kind: 'cart', x: [Math.min(0, xi) - 2, Math.max(0, xi) + 2], y: [Math.min(0, yi) - 2, Math.max(0, yi) + 2], grid: true, labStep: 2, lines: [{ p1: [xi, 0], p2: [0, yi] }], polys: [{ pts: [[0, 0], [xi, 0], [0, yi]], fill: true }], alt: `Recta que corta a los ejes y forma con ellos un triángulo sombreado` },
+          sol: { piden: 'El área del triángulo rectángulo formado con los ejes.', estrategia: 'Los catetos son los cortes con los ejes ($x = 0$ y $y = 0$).', pasos: [[tx`y = 0:\ ${A}x = ${Cc} \Rightarrow x = ${xi}`, 'corte con el eje $x$'], [tx`x = 0:\ ${B}y = ${Cc} \Rightarrow y = ${yi}`, 'corte con el eje $y$'], [tx`A = \dfrac{${Math.abs(xi)}\cdot ${Math.abs(yi)}}{2} = ${fr(ans)}`, 'catetos en valor absoluto']], res: fr(ans) },
+          key: `p7${xi},${yi}`, sy: { e: `Abs(Rational(${Cc},${A})*Rational(${Cc},${B}))/2` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Valor de k para paralelas o perpendiculares', micro: 'pend', gen: R => {
+        const B1 = nz(R, -6, 6), A2 = nz(R, -6, 6), B2 = nz(R, -6, 6), C1 = R.int(-9, 9), C2 = R.int(-9, 9), per = R.int(0, 1) === 1;
+        const kPer = F(-B1 * B2, A2), kPar = F(A2 * B1, B2), ans = per ? kPer : kPar, oth = per ? kPar : kPer; if (!ans.n || eq(kPer, kPar)) return null;
+        return X(NX(ans, [{ v: oth, mis: 'perp-paral' }, { v: neg(ans), mis: 'signo-sust' }, { v: div(F(1), ans), mis: 'pendiente-inv' }]), {
+          q: `¿Para qué valor de $k$ las rectas $${M.lin([[1, 'kx'], [B1, 'y'], [C1, '']])} = 0$ y $${GEN(A2, B2, C2)}$ son ${per ? 'PERPENDICULARES' : 'PARALELAS'}?`,
+          sol: { piden: 'El valor de $k$.', estrategia: per ? 'Producto de pendientes igual a $-1$.' : 'Pendientes iguales.', pasos: [[tx`m_1 = -\dfrac{k}{${B1}},\quad m_2 = -\dfrac{${A2}}{${B2}} = ${fr(F(-A2, B2))}`, '$m = -\\dfrac{A}{B}$'], [per ? tx`\left(-\dfrac{k}{${B1}}\right)\cdot\left(${fr(F(-A2, B2))}\right) = -1` : tx`-\dfrac{k}{${B1}} = ${fr(F(-A2, B2))}`, per ? 'perpendiculares' : 'paralelas'], [tx`k = ${fr(ans)}`, 'se despeja']], res: tx`k = ${fr(ans)}` },
+          key: `p8${B1},${A2},${B2},${per}`, sy: { e: per ? `solve(Eq((-x/(${B1}))*Rational(${-A2},${B2}), -1), x)[0]` : `solve(Eq(-x/(${B1}), Rational(${-A2},${B2})), x)[0]` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (ecuación de la recta)', gen: R => {
+        const x1 = R.int(-6, 6), y1 = R.int(-6, 6), x2 = R.int(-6, 6), y2 = R.int(-6, 6); if (x1 === x2 || y1 === y2 || !x1 || !y1) return null;
+        const m = F(y2 - y1, x2 - x1); let bad = R.pick([null, 0, 1, 2]);
+        const mU = bad === 0 ? F(x2 - x1, y2 - y1) : m, xs = bad === 1 ? -x1 : x1, ys = bad === 1 ? -y1 : y1, bU = sub(F(ys), mul(mU, xs));
+        let bFinal = bU; if (bad === 2) bFinal = add(F(ys), mul(mU, xs));
+        if (bad === 2 && eq(bFinal, bU)) bad = null;
+        const steps = [bad === 0 ? tx`m = \dfrac{${x2} - ${P_(x1)}}{${y2} - ${P_(y1)}} = ${fr(mU)}` : tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(mU)}`, tx`y ${pm(-ys)} = ${fr(mU)}\left(x ${pm(-xs)}\right)`, tx`${LINE(mU, bad === 2 ? bFinal : bU)}`];
+        const why = bad == null ? 'Todo está bien: pendiente $\\dfrac{\\Delta y}{\\Delta x}$, punto-pendiente con los signos cambiados y despeje correcto.' : [`El paso 1 invierte la pendiente: $m = \\dfrac{\\Delta y}{\\Delta x} = ${fr(m)}$.`, `El paso 2 no cambia los signos: con el punto $${ptT(x1, y1)}$ se escribe $y ${pm(-y1)} = m\\left(x ${pm(-x1)}\\right)$.`, 'El paso 3 despeja mal: al pasar el número al otro lado cambia de signo.'][bad];
+        return STEPERR(R, { intro: `Un estudiante buscó la recta que pasa por $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$.`, steps, bad, mis: [null, 'pendiente-inv', 'signo-sust', 'transponer'][bad == null ? 0 : bad + 1], why });
+      } }
+    ]
+  };
+
+  // ---------- 6.6 Circunferencia (Lehmann) ----------
+  const sq = (v, h) => (h === 0 ? tx`${v}^2` : tx`(${v} ${h > 0 ? '-' : '+'} ${Math.abs(h)})^2`);
+  const CIRC = (h, k, R2) => tx`${sq('x', h)} + ${sq('y', k)} = ${R2}`;
+  const CIRCX = (h, k, R2) => tx`${sq('x', h)} + ${sq('y', k)} - ${R2}`;
+  const CGEN = (D, E, Fv) => tx`${M.lin([[1, 'x^2'], [1, 'y^2'], [D, 'x'], [E, 'y'], [Fv, '']])} = 0`;
+  const cPy = (h, k, R2) => `expand((x-(${h}))**2+(y-(${k}))**2-${R2})`;
+  const circOpt = (h, k, R2, mis) => ({ t: '$' + CIRC(h, k, R2) + '$', ex: CIRCX(h, k, R2), mis: mis || null });
+  const circFig = (h, k, r, extra) => Object.assign({ kind: 'cart', x: [Math.min(-1, h - r) - 1, Math.max(1, h + r) + 1], y: [Math.min(-1, k - r) - 1, Math.max(1, k + r) + 1], grid: true, labStep: 2, circles: [{ c: [h, k], r }], pts: [{ p: [h, k], l: 'C' }] }, extra);
+  const TRIP2 = [[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [12, 5]];
+  C.mt66 = {
+    objetivo: ['Escribir la ecuación ordinaria de una circunferencia', 'Pasar de la forma general a la ordinaria completando cuadrados', 'Usar la circunferencia con puntos y rectas (tangentes)'],
+    teoria: BOARD({
+      idea: '<p>Una circunferencia es el conjunto de puntos que están a la misma distancia $r$ de un centro $C(h;\\ k)$. Su ecuación es solo la fórmula de la distancia, elevada al cuadrado.</p>',
+      regla: tx`Ordinaria: $(x - h)^2 + (y - k)^2 = r^2$, centro $(h;\ k)$ y radio $r$. General: $x^2 + y^2 + Dx + Ey + F = 0$, con $h = -\dfrac{D}{2}$, $k = -\dfrac{E}{2}$ y $r^2 = h^2 + k^2 - F$ (si sale $r^2 > 0$ es circunferencia; si $r^2 = 0$, un punto; si $r^2 < 0$, ningún punto). La tangente en un punto $P$ es perpendicular al radio $CP$.`,
+      si: '<p>Cuando la ecuación tiene $x^2$ y $y^2$ con el MISMO coeficiente y no hay término $xy$. Para pasar de general a ordinaria se completan cuadrados sumando lo mismo a ambos lados.</p>',
+      no: '<p>En $(x + 3)^2$ el centro tiene $h = -3$, no $3$. El número de la derecha es $r^2$, no $r$. Al completar cuadrados no olvides sumar también del otro lado.</p>',
+      porque: '<p>Un punto $(x;\\ y)$ está en la circunferencia si su distancia al centro es $r$: $\\sqrt{(x - h)^2 + (y - k)^2} = r$. Elevando al cuadrado sale la ecuación ordinaria; desarrollando los cuadrados sale la general.</p>'
+    }),
+    ej: [[0, 1], [1, 2], [4, 3]],
+    errores: ['Leer el centro de $(x + 2)^2 + (y - 5)^2 = 9$ como $(2;\\ -5)$.', 'Decir que el radio es 9 en lugar de 3.', 'Completar cuadrados sin sumar lo mismo al otro lado.', 'Usar la pendiente del radio como pendiente de la tangente.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Centro y radio (forma ordinaria)', micro: 'circ', gen: R => {
+        const h = R.int(-8, 8), k = R.int(-8, 8), sqr = R.int(0, 2) > 0, r = R.int(1, 9); let R2 = sqr ? r * r : R.int(2, 60); if (!sqr && M.isSquare(R2)) R2++;
+        if (R.int(0, 1) === 0) {
+          if (h === 0 && k === 0) return null;
+          return X(NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo' }, { v: [F(h), F(-k)], mis: 'centro-signo' }, { v: [F(-h), F(k)], mis: 'centro-signo' }, { v: [F(k), F(h)], mis: 'lectura' }]), {
+            q: `¿Cuál es el centro de la circunferencia $${CIRC(h, k, R2)}$?`,
+            sol: { piden: 'El centro $(h;\\ k)$.', estrategia: 'Se compara con $(x - h)^2 + (y - k)^2 = r^2$: el centro tiene los signos CONTRARIOS a los que se ven.', pasos: [[tx`${sq('x', h)} = (x - ${P_(h)})^2 \Rightarrow h = ${h}`, ''], [tx`${sq('y', k)} = (y - ${P_(k)})^2 \Rightarrow k = ${k}`, '']], res: ptT(h, k) },
+            key: `c1a${h},${k},${R2}`, sy: { e: `Tuple(*Circle(${cPy(h, k, R2)}).center)` } });
+        }
+        const ans = { c: 1, r: R2 };
+        return X(NX(ans, [{ v: R2, mis: 'radio-cuadrado' }, { v: F(R2, 2), mis: 'calculo' }, { v: { c: 2, r: R2 }, mis: 'radio-diam' }, { v: { c: F(1, 2), r: R2 }, mis: 'radio-diam' }], { pos: true }), {
+          q: `¿Cuánto mide el radio de la circunferencia $${CIRC(h, k, R2)}$?`,
+          sol: { piden: 'El radio $r$.', estrategia: 'El número de la derecha es $r^2$: se saca la raíz.', pasos: [[tx`r^2 = ${R2} \Rightarrow r = \sqrt{${R2}} = ${TX(ans)}`, 'el radio es positivo']], res: TX(ans) },
+          key: `c1b${h},${k},${R2}`, sy: { e: `Circle(${cPy(h, k, R2)}).radius` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'De la forma general a la ordinaria', micro: 'circ', gen: R => {
+        const h = R.int(-7, 7), k = R.int(-7, 7); if (!h || !k) return null;
+        const sqr = R.int(0, 1) === 0; let R2 = sqr ? R.int(1, 8) ** 2 : R.int(2, 50); if (!sqr && M.isSquare(R2)) R2++;
+        const D = -2 * h, E = -2 * k, Fv = h * h + k * k - R2, w = R.int(0, 1);
+        const steps = [[tx`\left(x^2 ${pm(D)}x\right) + \left(y^2 ${pm(E)}y\right) = ${-Fv}`, 'se agrupa y el número pasa al otro lado'], [tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv} + ${h * h} + ${k * k}`, 'se completan cuadrados en AMBOS lados'], [tx`${CIRC(h, k, R2)}`, ''], [w ? tx`r = \sqrt{${R2}} = ${TX({ c: 1, r: R2 })}` : tx`C = ${ptT(h, k)}`, '']];
+        const base = w ? NX({ c: 1, r: R2 }, [{ v: R2, mis: 'radio-cuadrado' }, { v: Fv < 0 ? { c: 1, r: -Fv } : Fv > 0 ? { c: 1, r: Fv } : null, mis: 'lectura' }, { v: 2 * h * h + 2 * k * k - R2 > 0 ? { c: 1, r: 2 * h * h + 2 * k * k - R2 } : null, mis: 'signo-sust' }], { pos: true }) : NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo' }, { v: [F(D), F(E)], mis: 'calculo' }, { v: [F(-D), F(-E)], mis: 'calculo' }]);
+        return X(base, {
+          q: `¿Cuál es ${w ? 'el radio' : 'el centro'} de la circunferencia $${CGEN(D, E, Fv)}$?`,
+          sol: { piden: w ? 'El radio.' : 'El centro.', estrategia: 'Completar cuadrados: a cada grupo se le suma el cuadrado de la mitad de su coeficiente.', pasos: steps, res: w ? TX({ c: 1, r: R2 }) : ptT(h, k) },
+          key: `c2${h},${k},${R2},${w}`, sy: { e: w ? `Circle(${cPy(h, k, R2)}).radius` : `Tuple(*Circle(${cPy(h, k, R2)}).center)` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Ecuación de la circunferencia', micro: 'circ', gen: R => {
+        const w = R.int(0, 2), h = R.int(-6, 6), k = R.int(-6, 6); if (!h && !k) return null;
+        let R2, q, steps, e;
+        if (w === 0) { const r = R.int(1, 9); R2 = r * r; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ y radio ${r}?`; steps = [[tx`(x - ${P_(h)})^2 + (y - ${P_(k)})^2 = ${r}^2`, 'forma ordinaria'], [CIRC(h, k, R2), '']]; e = `Circle(Point(${h},${k}),${r}).equation(x, y)`; }
+        else if (w === 1) { const a = nz(R, -5, 5), b = R.int(-5, 5), px = h + a, py = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ que pasa por el punto $${ptT(px, py)}$?`; steps = [[tx`r^2 = (${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${a * a} + ${b * b} = ${R2}`, 'el radio es la distancia del centro al punto'], [CIRC(h, k, R2), '']]; e = `Circle(Point(${h},${k}),Point(${h},${k}).distance(Point(${px},${py}))).equation(x, y)`; }
+        else { const a = nz(R, -5, 5), b = R.int(-5, 5), x1 = h - a, y1 = k - b, x2 = h + a, y2 = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia que tiene como diámetro el segmento de extremos $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$?`; steps = [[tx`C = \left(\dfrac{${x1} ${pm(x2)}}{2};\ \dfrac{${y1} ${pm(y2)}}{2}\right) = ${ptT(h, k)}`, 'el centro es el punto medio'], [tx`r^2 = (${x2} - ${P_(h)})^2 + (${y2} - ${P_(k)})^2 = ${R2}`, 'el radio es la mitad del diámetro'], [CIRC(h, k, R2), '']]; e = `(lambda S: Circle(S.midpoint, S.length/2).equation(x, y))(Segment(Point(${x1},${y1}),Point(${x2},${y2})))`; }
+        const W = [circOpt(-h, -k, R2, 'centro-signo'), circOpt(h, k, 4 * R2, 'radio-diam'), circOpt(-h, k, R2, 'centro-signo'), circOpt(h, -k, R2, 'centro-signo'), circOpt(k, h, R2, 'lectura'), circOpt(h, k, R2 + 2 * Math.abs(h) + 1, 'calculo')];
+        if (w === 0 && R2 > 1) W.unshift(circOpt(h, k, Math.round(Math.sqrt(R2)), 'radio-cuadrado'));
+        const r = X(CON(R, '$' + CIRC(h, k, R2) + '$', W), { q, sol: { piden: 'La ecuación ordinaria.', estrategia: 'Hace falta el centro y $r^2$.', pasos: steps, res: CIRC(h, k, R2) }, key: `c3${w},${h},${k},${R2}`, sy: { e, a: `(x-(${h}))**2+(y-(${k}))**2-${R2}` } });
+        if (r) { r.o[0].ex = CIRCX(h, k, R2); r.sy.o = r.o.map(o => '$' + o.ex + '$'); }
+        return r;
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Circunferencia, punto o nada; posición de un punto', gen: CV([
+        R => {
+          const h = R.int(-5, 5), k = R.int(-5, 5), D = -2 * h, E = -2 * k, t = R.int(0, 2), R2 = [R.int(1, 30), 0, -R.int(1, 20)][t], Fv = h * h + k * k - R2;
+          const OP = ['Una circunferencia', 'Un solo punto', 'Ningún punto del plano', 'Una recta', 'Una parábola'], ok = OP[t];
+          return { q: `¿Qué representa en el plano la ecuación $${CGEN(D, E, Fv)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: o === OP[0] ? 'radio-cuadrado' : 'lectura' })),
+            s: { piden: 'El tipo de conjunto que describe la ecuación.', txt: `Completando cuadrados: $${sq('x', h)} + ${sq('y', k)} = ${R2}$. ${t === 0 ? 'El lado derecho es positivo: es una circunferencia.' : t === 1 ? `Una suma de cuadrados vale 0 solo si ambos son 0: es el punto $${ptT(h, k)}$.` : 'Una suma de cuadrados nunca es negativa: ningún punto la cumple.'}`, res: tx`\text{${ok}}` }, k: `c4a${h},${k},${R2}` };
+        },
+        R => {
+          const h = R.int(-5, 5), k = R.int(-5, 5), r = R.int(2, 7), t = R.int(0, 2), [a, b] = R.pick([[3, 4], [0, 1], [1, 0], [6, 8], [5, 12]]);
+          const sc = t === 1 ? r / Math.hypot(a, b) : 0;
+          let px, py;
+          if (t === 1) { if (!Number.isInteger(a * sc) || !Number.isInteger(b * sc)) { px = h + r; py = k; } else { px = h + a * sc; py = k + b * sc; } }
+          else { const dd = t === 0 ? R.int(0, r - 1) : R.int(r + 1, r + 4); px = h + dd; py = k + (R.int(0, 1) && dd > 0 ? 0 : 0); }
+          const d2 = (px - h) ** 2 + (py - k) ** 2, rel = d2 < r * r ? 0 : d2 === r * r ? 1 : 2, OP = ['Dentro de la circunferencia', 'Sobre la circunferencia', 'Fuera de la circunferencia', 'En el centro de la circunferencia', 'No se puede saber sin graficar'], ok = d2 === 0 ? OP[3] : OP[rel];
+          return { q: `¿Dónde está el punto $P${ptT(px, py)}$ respecto a la circunferencia $${CIRC(h, k, r * r)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: o === OP[4] ? null : 'radio-cuadrado' })),
+            s: { piden: 'La posición del punto.', txt: `Se compara la distancia al centro con el radio: $(${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${d2} ${d2 < r * r ? '<' : d2 === r * r ? '=' : '>'} ${r * r} = r^2$.`, res: tx`\text{${ok}}` }, k: `c4b${h},${k},${r},${px},${py}` };
+        }
+      ]) },
+      { d: 3, kind: 'pasos', tipo: 'Recta tangente en un punto', micro: 'circ', gen: R => {
+        const h = R.int(-5, 5), k = R.int(-5, 5), [a0, b0] = R.pick(TRIP2), a = a0 * R.sign(), b = b0 * R.sign(), r = Math.hypot(a, b), px = h + a, py = k + b, mr = F(b, a), m = F(-a, b), c = sub(F(py), mul(m, px)), w = R.int(0, 1);
+        const ctx = `La circunferencia $${CIRC(h, k, r * r)}$ pasa por el punto $P${ptT(px, py)}$.`;
+        const steps = [[tx`m_{CP} = \dfrac{${py} - ${P_(k)}}{${px} - ${P_(h)}} = ${fr(mr)}`, 'pendiente del radio $CP$'], [tx`m_t = -\dfrac{1}{m_{CP}} = ${fr(m)}`, 'la tangente es perpendicular al radio']];
+        const fig = circFig(h, k, r, { pts: [{ p: [h, k], l: 'C' }, { p: [px, py], l: 'P' }], segs: [{ p1: [h, k], p2: [px, py], d: true }], lines: [{ m: Number(m.n) / m.d, b: c.n / c.d }], alt: `Circunferencia de centro C en (${h}; ${k}), radio ${r} y la recta tangente en P (${px}; ${py})` });
+        if (w === 0) return X(NX(m, [{ v: mr, mis: 'tangente-radio' }, { v: neg(m), mis: 'signo-sust' }, { v: neg(mr), mis: 'pendiente-inv' }]), {
+          q: `${ctx} ¿Cuál es la pendiente de la recta tangente en $P$?`, fig,
+          sol: { piden: 'La pendiente de la tangente en $P$.', estrategia: 'La tangente es perpendicular al radio que llega a $P$.', pasos: steps, res: fr(m) },
+          key: `c5a${h},${k},${a},${b}`, sy: { e: `Circle(Point(${h},${k}),${r}).tangent_lines(Point(${px},${py}))[0].slope` } });
+        const W = [lineOpt(mr, sub(F(py), mul(mr, px)), 'tangente-radio'), lineOpt(m, add(F(py), mul(m, px)), 'signo-sust'), lineOpt(neg(m), sub(F(py), mul(neg(m), px)), 'signo-sust'), lineOpt(neg(mr), sub(F(py), mul(neg(mr), px)), 'pendiente-inv'), lineOpt(m, sub(F(k), mul(m, h)), 'lectura')];
+        const res = X(CON(R, '$' + LINE(m, c) + '$', W), {
+          q: `${ctx} ¿Cuál es la ecuación de la recta tangente en $P$?`, fig, kind: 'pasos',
+          sol: { piden: 'La recta tangente en $P$.', estrategia: 'Pendiente perpendicular al radio y punto-pendiente con $P$.', pasos: steps.concat([[tx`y ${pm(-py)} = ${fr(m)}\left(x ${pm(-px)}\right)\ \Rightarrow\ ${LINE(m, c)}`, 'punto-pendiente']]), res: LINE(m, c) },
+          key: `c5b${h},${k},${a},${b}`, sy: { e: `(lambda Lt: solve(Lt.equation(x, y), y)[0])(Circle(Point(${h},${k}),${r}).tangent_lines(Point(${px},${py}))[0])`, a: `${PY(m)}*x + ${PY(c)}` } });
+        if (res) res.o[0].rhs = RHS(m, c);
+        return withRhs(res);
+      } },
+      { d: 2, kind: 'problema', tipo: 'Rectas horizontales o verticales tangentes', micro: 'circ', gen: R => {
+        const h = R.int(-6, 6), k = R.int(-6, 6), r = R.int(1, 7), vert = R.int(0, 1) === 1, gen = R.int(0, 2) === 0, c0 = vert ? h : k, o0 = vert ? k : h; if (!c0) return null;
+        const eqT = gen ? CGEN(-2 * h, -2 * k, h * h + k * k - r * r) : CIRC(h, k, r * r), v = vert ? 'x' : 'y';
+        return X(NS([F(c0 - r), F(c0 + r)], [{ v: [F(-c0 - r), F(-c0 + r)], mis: 'centro-signo' }, { v: r > 1 ? [F(c0 - r * r), F(c0 + r * r)] : [F(c0 - 2), F(c0 + 2)], mis: r > 1 ? 'radio-cuadrado' : 'calculo' }, { v: [F(c0 + r)], mis: 'una-raiz' }, { v: o0 !== c0 ? [F(o0 - r), F(o0 + r)] : [F(c0)], mis: 'lectura' }]), {
+          q: `¿Para qué valores de $c$ la recta $${v} = c$ es tangente a la circunferencia $${eqT}$?`,
+          sol: { piden: 'Los valores de $c$.', estrategia: `Una recta ${vert ? 'vertical' : 'horizontal'} es tangente cuando está a una distancia igual al radio del centro: ${vert ? 'a la izquierda o a la derecha' : 'arriba o abajo'}.`, pasos: (gen ? [[CIRC(h, k, r * r), 'se completan cuadrados']] : []).concat([[tx`C = ${ptT(h, k)},\quad r = ${r}`, ''], [tx`c = ${c0} \pm ${r}`, 'a un radio del centro'], [tx`c = ${c0 - r}\ \text{o}\ c = ${c0 + r}`, '']]), res: tx`c \in \{${c0 - r};\ ${c0 + r}\}` },
+          key: `c6${h},${k},${r},${vert},${gen}`, sy: { e: `FiniteSet(*solve(Eq(${r * r} - (z - (${c0}))**2, 0), z))` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (completar cuadrados)', gen: R => {
+        const h = nz(R, -6, 6), k = nz(R, -6, 6), r = R.int(2, 7), D = -2 * h, E = -2 * k, Fv = h * h + k * k - r * r;
+        let bad = R.pick([null, 1, 3, 3]); const two = R.int(0, 1);
+        const rhs = bad === 1 ? -Fv : r * r;
+        if (bad === 1 && rhs <= 0) bad = null;
+        const R2 = bad === 1 ? -Fv : r * r;
+        const steps = [tx`\left(x^2 ${pm(D)}x\right) + \left(y^2 ${pm(E)}y\right) = ${-Fv}`, bad === 1 ? tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv}` : tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv} + ${h * h} + ${k * k}`, CIRC(h, k, R2), bad === 3 ? (two ? tx`C = ${ptT(-h, -k)},\quad r = ${TX({ c: 1, r: R2 })}` : tx`C = ${ptT(h, k)},\quad r = ${R2}`) : tx`C = ${ptT(h, k)},\quad r = ${TX({ c: 1, r: R2 })}`];
+        const why = bad == null ? 'Todo está bien: se completan cuadrados sumando lo mismo en ambos lados, el centro lleva los signos contrarios y el radio es la raíz.' : bad === 1 ? `El paso 2 suma $${h * h}$ y $${k * k}$ solo a la izquierda; hay que sumarlos también a la derecha.` : two ? `El paso 4 lee mal el centro: de $${sq('x', h)}$ sale $h = ${h}$, no $${-h}$.` : `El paso 4 toma $r^2$ como radio: $r = \\sqrt{${R2}}$.`;
+        return STEPERR(R, { intro: `Un estudiante buscó el centro y el radio de $${CGEN(D, E, Fv)}$.`, steps, bad, mis: bad === 1 ? 'calculo' : bad === 3 ? (two ? 'centro-signo' : 'radio-cuadrado') : null, why });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // UNIDAD 7 · Datos y probabilidad [PAA] (análisis de datos de la PAA de la USFQ)
+  // =====================================================================================
+  Object.assign(MIS, {
+    'escala': { tipo: 'lectura', t: 'Leer mal la escala del gráfico', exp: 'Mira cuánto vale cada línea de la cuadrícula antes de leer una barra: si las líneas van de 5 en 5, una barra que llega a la cuarta línea vale 20, no 4.' },
+    'orden-datos': { tipo: 'procedimiento', t: 'Buscar la mediana sin ordenar los datos', exp: 'La mediana es el dato del centro de la lista ORDENADA de menor a mayor. Si la cantidad de datos es par, es el promedio de los dos centrales.' },
+    'media-ponderada': { tipo: 'conceptual', t: 'Promediar promedios sin tomar en cuenta cuántos hay', exp: 'Si un grupo tiene más personas, pesa más: la media conjunta es $\\dfrac{n_1 m_1 + n_2 m_2}{n_1 + n_2}$, no $\\dfrac{m_1 + m_2}{2}$. En una tabla de frecuencias, cada valor se multiplica por su frecuencia.' },
+    'prob-casos': { tipo: 'conceptual', t: 'Dividir para los casos desfavorables', exp: 'La probabilidad es $\\dfrac{\\text{casos favorables}}{\\text{casos POSIBLES}}$. Con 3 rojas y 5 azules, $P(\\text{roja}) = \\dfrac{3}{8}$, no $\\dfrac{3}{5}$.' },
+    'prob-complemento': { tipo: 'lectura', t: 'Calcular el complemento en lugar del evento', exp: '$P(\\text{no } A) = 1 - P(A)$. Lee bien si piden que ocurra o que NO ocurra.' },
+    'independencia': { tipo: 'conceptual', t: 'Creer que lo que ya salió cambia la probabilidad', exp: 'Una moneda o un dado no tienen memoria: aunque hayan salido cinco caras seguidas, la probabilidad de cara en el siguiente lanzamiento sigue siendo $\\dfrac{1}{2}$.' },
+    'orden-casos': { tipo: 'procedimiento', t: 'Olvidar que con dos dados el orden cuenta', exp: 'Con dos dados (uno rojo y uno azul) hay 36 resultados igual de probables: $(1;\\ 4)$ y $(4;\\ 1)$ son DOS resultados distintos.' }
+  });
+  Object.assign(MICRO, {
+    datos: { t: 'Leer gráficos y tablas', tema: 'mt71', html: 'Primero el título, los ejes y la escala (cuánto vale cada línea). Luego responde exactamente lo que piden: ¿diferencia, total, fracción del total o porcentaje de cambio? El porcentaje de cambio se calcula sobre el valor ORIGINAL.' },
+    centro: { t: 'Media, mediana y moda', tema: 'mt72', html: 'Media: suma de los datos entre cuántos son. Mediana: el del centro con los datos ORDENADOS. Moda: el que más se repite. Si conoces la media y cuántos datos hay, conoces la SUMA: suma $=$ media $\\cdot n$.' },
+    prob: { t: 'Probabilidad simple', tema: 'mt73', html: '$P = \\dfrac{\\text{casos favorables}}{\\text{casos posibles}}$ cuando todos son igual de probables. Siempre $0 \\le P \\le 1$ y $P(\\text{no } A) = 1 - P(A)$. Con dos dados hay 36 casos.' }
+  });
+  // Tabla en KaTeX (las celdas de texto van en \text).
+  const TBL = (head, rows) => tx`$$\begin{array}{|l|${'c|'.repeat(head.length - 1)}}\hline ${head.map(h => tx`\text{${h}}`).join(' & ')}\\ \hline ${rows.map(r => r.map((c, i) => (i === 0 ? tx`\text{${c}}` : String(c))).join(' & ') + tx`\\ \hline`).join(' ')}\end{array}$$`;
+  const CTX71 = [
+    { title: 'Libros prestados por mes', yl: 'Libros', cats: ['Ene', 'Feb', 'Mar', 'Abr', 'May'], u: 'libros', de: 'en' },
+    { title: 'Bicicletas alquiladas por día', yl: 'Bicicletas', cats: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], u: 'bicicletas', de: 'el' },
+    { title: 'Votos por candidato', yl: 'Votos', cats: ['A', 'B', 'C', 'D', 'E'], u: 'votos', de: 'el candidato' },
+    { title: 'Árboles sembrados por curso', yl: 'Árboles', cats: ['1.º', '2.º', '3.º', '4.º', '5.º'], u: 'árboles', de: 'el curso' }
+  ];
+  const barVals = (R, st) => { const v = []; while (v.length < 5) { const x = R.int(1, 9) * st; if (!v.includes(x)) v.push(x); } return v; };
+  const barFig = (cx, vals, st, extra) => Object.assign({ kind: 'barras2', title: cx.title, cats: cx.cats.slice(0, vals.length), vals, yl: cx.yl, step: st, ymax: Math.ceil(Math.max(...vals) / st) * st }, extra || {});
+
+  // ---------- 7.1 Lectura de tablas y gráficos ----------
+  C.mt71 = {
+    objetivo: ['Leer valores en gráficos de barras, de líneas y circulares, y en tablas', 'Calcular diferencias, totales, fracciones y porcentajes a partir de un gráfico', 'Decidir qué afirmaciones se apoyan en los datos'],
+    teoria: BOARD({
+      idea: '<p>Un gráfico es una tabla dibujada. Antes de calcular, hay que saber QUÉ mide (título y ejes) y CUÁNTO vale cada línea (escala). La mayoría de errores no son de cuentas: son de lectura.</p>',
+      regla: tx`Barras y líneas: el valor es la altura, leída en la escala del eje vertical. Circular: cada sector es un porcentaje del total; su ángulo es $\text{porcentaje}\cdot 3{,}6^{\circ}$ (porque $100\,\% \to 360^{\circ}$). Fracción del total: $\dfrac{\text{parte}}{\text{total}}$. Cambio porcentual: $\dfrac{\text{nuevo} - \text{original}}{\text{original}}\cdot 100\,\%$.`,
+      si: '<p>En la PAA aparecen gráficos con preguntas de «cuántos más», «qué fracción», «en qué porcentaje aumentó» y «cuál afirmación es verdadera».</p>',
+      no: '<p>No confundas la diferencia (en unidades) con el porcentaje de cambio. El porcentaje se calcula sobre el valor ORIGINAL, no sobre el nuevo. En una tabla de doble entrada, fíjate si piden la fracción de una fila, de una columna o del total.</p>',
+      porque: '<p>Un porcentaje compara con una base: «aumentó 25 %» significa que el aumento es la cuarta parte de lo que había ANTES. Un sector circular de $25\\,\\%$ ocupa la cuarta parte de la vuelta: $90^\\circ$.</p>'
+    }),
+    ej: [[0, 1], [2, 2], [5, 3]],
+    errores: ['Contar cuadritos en lugar de leer la escala.', 'Calcular el porcentaje de cambio sobre el valor nuevo.', 'Usar el total general cuando piden la fracción de una fila.', 'Responder la diferencia cuando piden el porcentaje.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Gráfico de barras: diferencia, total y fracción', micro: 'datos', gen: R => {
+        const cx = R.pick(CTX71), st = R.pick([2, 5, 10, 20, 50]), v = barVals(R, st), i = R.int(0, 4), j = R.pick([0, 1, 2, 3, 4].filter(z => z !== i)), w = R.int(0, 2), tot = v.reduce((a, b) => a + b, 0);
+        const L = `[${v.join(',')}]`;
+        if (w === 0) { const d = Math.abs(v[i] - v[j]), hi = v[i] > v[j] ? i : j, lo = hi === i ? j : i;
+          return X(NX(d, [{ v: v[i] + v[j], mis: 'calculo' }, { v: d / st, mis: 'escala' }, { v: v[hi], mis: 'lectura' }, { v: d + st, mis: 'escala' }], { pos: true }), {
+            q: `Según el gráfico, ¿cuántos ${cx.u} más hubo ${cx.de} ${cx.cats[hi]} que ${cx.de} ${cx.cats[lo]}?`, fig: barFig(cx, v, st),
+            sol: { piden: 'La diferencia entre dos barras.', estrategia: 'Leer cada barra en la escala y restar.', pasos: [[tx`\text{${cx.cats[hi]}} = ${v[hi]},\quad \text{${cx.cats[lo]}} = ${v[lo]}`, `la escala va de ${st} en ${st}`], [tx`${v[hi]} - ${v[lo]} = ${d}`, '']], res: String(d) },
+            key: `d1a${v.join(',')},${hi},${lo}`, sy: { e: `abs(${L}[${i}]-${L}[${j}])` } }); }
+        if (w === 1) return X(NX(tot, [{ v: tot - v[i], mis: 'lectura' }, { v: tot / st, mis: 'escala' }, { v: Math.max(...v) * 5, mis: 'calculo' }, { v: tot + st, mis: 'calculo' }], { pos: true }), {
+          q: `Según el gráfico, ¿cuántos ${cx.u} hubo en total?`, fig: barFig(cx, v, st),
+          sol: { piden: 'La suma de todas las barras.', estrategia: 'Leer las cinco barras y sumar.', pasos: [[tx`${v.join(' + ')} = ${tot}`, `escala de ${st} en ${st}`]], res: String(tot) },
+          key: `d1b${v.join(',')}`, sy: { e: `sum(${L})` } });
+        const ans = F(v[i], tot);
+        return X(NX(ans, [{ v: F(v[i], tot - v[i]), mis: 'prob-casos' }, { v: F(v[i], Math.max(...v)), mis: 'lectura' }, { v: F(1, 5), mis: 'lectura' }, { v: F(tot - v[i], tot), mis: 'prob-complemento' }], { pos: true, max: 1 }), {
+          q: `Según el gráfico, ¿qué fracción del total corresponde a ${cx.de} ${cx.cats[i]}?`, fig: barFig(cx, v, st, { hl: i }),
+          sol: { piden: 'Parte entre total.', estrategia: 'Total de todas las barras; luego la barra pedida sobre ese total.', pasos: [[tx`\text{total} = ${v.join(' + ')} = ${tot}`, ''], [tx`\dfrac{${v[i]}}{${tot}} = ${fr(ans)}`, 'se simplifica']], res: fr(ans) },
+          key: `d1c${v.join(',')},${i}`, sy: { e: `Rational(${L}[${i}], sum(${L}))` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Gráfico de líneas: cambio y porcentaje de cambio', micro: 'datos', gen: R => {
+        const xs = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'], A = R.pick([20, 40, 50, 80, 100, 200]), p = R.pick([10, 20, 25, 50, 75, -10, -20, -25, -50]), B = A * (100 + p) / 100;
+        if (!Number.isInteger(B)) return null;
+        const ys = [A]; for (let i = 1; i < 5; i++) ys.push(R.int(1, 10) * (A >= 100 ? 20 : 10)); ys.push(B);
+        const w = R.int(0, 1), ttl = R.pick(['Ventas de una tienda (unidades)', 'Visitantes de un museo (cientos)', 'Mensajes enviados por un grupo']);
+        if (w === 0) {
+          const d = Math.abs(B - A), ans = Math.abs(p);
+          return X(NX(ans, [{ v: d, mis: 'lectura' }, { v: F(100 * d, B), mis: 'pct-base' }, { v: ans + 10, mis: 'calculo' }, { v: F(B, A) * 1 === 0 ? null : F(100 * B, A), mis: 'pct-base' }], { pos: true, u: '\\%' }), {
+            q: `Según el gráfico, ¿en qué porcentaje ${p > 0 ? 'aumentó' : 'disminuyó'} el valor de enero a junio?`, fig: { kind: 'lineas', title: ttl, xs, ys, step: A >= 100 ? 40 : 20, ymax: Math.ceil(Math.max(...ys) / (A >= 100 ? 40 : 20)) * (A >= 100 ? 40 : 20) },
+            sol: { piden: 'El cambio porcentual de enero a junio.', estrategia: 'Cambio dividido para el valor ORIGINAL (enero), por 100.', pasos: [[tx`\text{cambio} = ${B} - ${A} = ${B - A}`, ''], [tx`\dfrac{${B - A}}{${A}}\cdot 100\,\% = ${p}\,\%`, 'sobre el valor de enero']], res: tx`${ans}\,\%` },
+            key: `d2a${ys.join(',')}`, sy: { e: `abs(Rational(${B}-${A},${A})*100)` } });
+        }
+        const inc = ys.slice(1).map((y, i) => y - ys[i]), mx = Math.max(...inc), k = inc.indexOf(mx); if (mx <= 0 || inc.filter(z => z === mx).length > 1) return null;
+        const lab = i => `De ${xs[i]} a ${xs[i + 1]}`, ok = lab(k), imax = ys.indexOf(Math.max(...ys));
+        const wr = [0, 1, 2, 3, 4].filter(i => i !== k).map(i => ({ t: lab(i), mis: i === imax - 1 || i === imax ? 'lectura' : 'calculo' }));
+        return X(CON(R, ok, wr), {
+          q: 'Según el gráfico, ¿entre qué meses consecutivos hubo el MAYOR aumento?', kind: 'problema', fig: { kind: 'lineas', title: ttl, xs, ys, step: A >= 100 ? 40 : 20, ymax: Math.ceil(Math.max(...ys) / (A >= 100 ? 40 : 20)) * (A >= 100 ? 40 : 20) },
+          sol: { piden: 'El tramo con la subida más grande.', txt: `Cambios mes a mes: ${inc.map((z, i) => `$${xs[i]}\\to ${xs[i + 1]}$: $${z > 0 ? '+' : ''}${z}$`).join(', ')}. El mayor aumento es $+${mx}$, ${lab(k).toLowerCase()}. No es lo mismo que el mes con el valor más alto.`, res: tx`\text{${ok}}` }, key: `d2b${ys.join(',')}` });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Gráfico circular: cantidades y ángulos', micro: 'datos', gen: R => {
+        const OPTS = [['Fútbol', 'Básquet', 'Vóley', 'Natación'], ['Bus', 'Caminando', 'Auto', 'Bicicleta'], ['Ciencias', 'Arte', 'Deportes', 'Música']];
+        const names = R.pick(OPTS), a = 5 * R.int(2, 8), b = 5 * R.int(2, 8), c = 5 * R.int(1, 6), d = 100 - a - b - c; if (d < 5) return null;
+        const P = [a, b, c, d], N = 20 * R.int(2, 15), i = R.int(0, 3), j = R.pick([0, 1, 2, 3].filter(z => z !== i)), w = R.int(0, 2);
+        const fig = { kind: 'circular', title: `Preferencias de ${N} estudiantes`, parts: names.map((l, k) => ({ l, v: P[k] })) };
+        if (w === 0) { const ans = P[i] * N / 100;
+          return X(NX(ans, [{ v: P[i], mis: 'lectura' }, { v: F(N, P[i]), mis: 'calculo' }, { v: N - ans, mis: 'prob-complemento' }, { v: P[i] * N / 10, mis: 'calculo' }], { pos: true }), {
+            q: `En la encuesta del gráfico participaron ${N} estudiantes. ¿Cuántos eligieron ${names[i]}?`, fig,
+            sol: { piden: 'Cuántas personas son ese porcentaje.', estrategia: `El ${P[i]} % de ${N}.`, pasos: [[tx`\dfrac{${P[i]}}{100}\cdot ${N} = ${fr(F(ans))}`, '']], res: String(ans) },
+            key: `d3a${P.join(',')},${N},${i}`, sy: { e: `Rational(${P[i]},100)*${N}` } }); }
+        if (w === 1) { const ans = P[i] * 18 / 5;
+          return X(NX(ans, [{ v: P[i], mis: 'lectura' }, { v: P[i] * 2, mis: 'calculo' }, { v: 360 - ans, mis: 'prob-complemento' }, { v: P[i] * 18 / 10, mis: 'calculo' }], { deg: true, pos: true }), {
+            q: `¿Cuánto mide el ángulo central del sector de ${names[i]} en el gráfico?`, fig,
+            sol: { piden: 'El ángulo del sector.', estrategia: 'El círculo completo, $360^\\circ$, es el $100\\,\\%$.', pasos: [[tx`\dfrac{${P[i]}}{100}\cdot 360^{\circ} = ${DG(ans)}`, '']], res: DG(ans) },
+            key: `d3b${P.join(',')},${i}`, sy: { e: `Rational(${P[i]},100)*360` } }); }
+        const ans = (P[i] - P[j]) * N / 100; if (ans <= 0) return null;
+        return X(NX(ans, [{ v: P[i] - P[j], mis: 'lectura' }, { v: P[i] * N / 100, mis: 'lectura' }, { v: (P[i] + P[j]) * N / 100, mis: 'calculo' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
+          q: `En la encuesta del gráfico participaron ${N} estudiantes. ¿Cuántos estudiantes más eligieron ${names[i]} que ${names[j]}?`, fig,
+          sol: { piden: 'Una diferencia en personas (no en porcentaje).', estrategia: 'Diferencia de porcentajes y luego ese porcentaje del total.', pasos: [[tx`${P[i]}\,\% - ${P[j]}\,\% = ${P[i] - P[j]}\,\%`, ''], [tx`\dfrac{${P[i] - P[j]}}{100}\cdot ${N} = ${fr(F(ans))}`, '']], res: String(ans) },
+          key: `d3c${P.join(',')},${N},${i},${j}`, sy: { e: `Rational(${P[i]}-${P[j]},100)*${N}` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Tabla de doble entrada', micro: 'datos', gen: R => {
+        const rowsN = R.pick([['Primero', 'Segundo'], ['Mañana', 'Tarde'], ['Hombres', 'Mujeres']]), cols = R.pick([['Fútbol', 'Básquet', 'Ajedrez'], ['Pizza', 'Sushi', 'Ensalada'], ['Bus', 'Auto', 'A pie']]);
+        const T_ = rowsN.map(() => cols.map(() => R.int(3, 25))), r = R.int(0, 1), c = R.int(0, 2), rowT = T_[r].reduce((a, b) => a + b, 0), colT = T_[0][c] + T_[1][c], tot = rowT + T_[1 - r].reduce((a, b) => a + b, 0), cell = T_[r][c], w = R.int(0, 1);
+        const tbl = TBL(['', ...cols], rowsN.map((n, k) => [n, ...T_[k]]));
+        const ans = w ? F(cell, colT) : F(cell, rowT);
+        return X(NX(ans, [{ v: F(cell, tot), mis: 'pct-base' }, { v: w ? F(cell, rowT) : F(cell, colT), mis: 'lectura' }, { v: w ? F(colT, tot) : F(rowT, tot), mis: 'lectura' }, { v: F(cell, (w ? colT : rowT) - cell), mis: 'prob-casos' }], { pos: true, max: 1 }), {
+          q: `La tabla muestra la preferencia de un grupo de personas.${tbl}${w ? `De quienes eligieron ${cols[c]}, ¿qué fracción es del grupo «${rowsN[r]}»?` : `Del grupo «${rowsN[r]}», ¿qué fracción eligió ${cols[c]}?`}`,
+          sol: { piden: w ? `Fracción dentro de la columna «${cols[c]}».` : `Fracción dentro de la fila «${rowsN[r]}».`, estrategia: 'El denominador es el total del grupo del que se habla, no el total general.', pasos: [[w ? tx`\text{total de la columna} = ${T_[0][c]} + ${T_[1][c]} = ${colT}` : tx`\text{total de la fila} = ${T_[r].join(' + ')} = ${rowT}`, ''], [tx`\dfrac{${cell}}{${w ? colT : rowT}} = ${fr(ans)}`, '']], res: fr(ans) },
+          key: `d4${T_.flat().join(',')},${r},${c},${w}`, sy: { e: `Rational(${cell},${w ? `${T_[0][c]}+${T_[1][c]}` : T_[r].join('+')})` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Qué afirmación se apoya en el gráfico?', gen: R => {
+        const cx = R.pick(CTX71), st = R.pick([5, 10, 20]), v = barVals(R, st), tot = v.reduce((a, b) => a + b, 0), im = v.indexOf(Math.max(...v)), i = R.int(0, 4), j = R.pick([0, 1, 2, 3, 4].filter(z => z !== i));
+        const C_ = cx.cats, other = R.pick([0, 1, 2, 3, 4].filter(z => z !== im)), hi = v[i] > v[j] ? i : j, lo = hi === i ? j : i, d = v[hi] - v[lo];
+        const S = [
+          [`${C_[im]} tiene el valor más alto.`, `${C_[other]} tiene el valor más alto.`, 'lectura'],
+          [`${C_[hi]} superó a ${C_[lo]} en ${d}.`, `${C_[hi]} superó a ${C_[lo]} en ${d + st}.`, 'escala'],
+          [`En total hubo ${tot}.`, `En total hubo ${tot - st}.`, 'calculo'],
+          [`${C_[lo]} tuvo menos que ${C_[hi]}.`, `${C_[lo]} tuvo más que ${C_[hi]}.`, 'lectura'],
+          [`El total fue mayor que ${tot - 1}.`, `${C_[hi]} tuvo exactamente ${d / st} ${cx.u}.`, 'escala']
+        ];
+        const k = R.int(0, 3), ok = S[k][0], wr = S.filter((_, z) => z !== k).map(s => ({ t: s[1], mis: s[2] })).concat([{ t: `${C_[lo]} tuvo ${v[lo] + st} ${cx.u}.`, mis: 'escala' }]);
+        return X(CON(R, ok, wr), {
+          q: 'Según el gráfico, ¿cuál de estas afirmaciones es VERDADERA?', kind: 'concepto', fig: barFig(cx, v, st),
+          sol: { piden: 'La única afirmación que coincide con los datos.', txt: `Valores leídos con la escala (de ${st} en ${st}): ${C_.map((c, z) => `${c}: ${v[z]}`).join('; ')}. Total: ${tot}. Por eso: «${ok}»`, res: tx`\text{${ok.replace(/\.$/, '')}}` }, key: `d5${v.join(',')},${k},${i},${j}` });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'Proyectar con el mismo porcentaje', micro: 'datos', gen: R => {
+        const [p, base] = R.pick([[10, 100], [20, 25], [25, 16], [50, 4]]), A = base * R.int(1, 6), B = A * (100 + p) / 100, Cv = B * (100 + p) / 100;
+        if (!Number.isInteger(Cv) || A > 600) return null;
+        const cx = R.pick(CTX71), st = A >= 200 ? 50 : A >= 50 ? 20 : 5;
+        return X(NX(Cv, [{ v: 2 * B - A, mis: 'proporcion-aditiva' }, { v: A * (100 + 2 * p) / 100, mis: 'calculo' }, { v: B * p / 100, mis: 'lectura' }, { v: B, mis: 'lectura' }], { pos: true }), {
+          q: `El gráfico muestra ${cx.title.toLowerCase()} en ${cx.cats[0]} y ${cx.cats[1]}. Si de ${cx.cats[1]} a ${cx.cats[2]} hay el MISMO porcentaje de aumento que de ${cx.cats[0]} a ${cx.cats[1]}, ¿cuántos ${cx.u} habrá en ${cx.cats[2]}?`,
+          fig: barFig(cx, [A, B], st),
+          sol: { piden: `El valor de ${cx.cats[2]}.`, estrategia: 'Hallar el porcentaje de aumento y aplicarlo al nuevo valor (no sumar la misma cantidad).', pasos: [[tx`\dfrac{${B} - ${A}}{${A}}\cdot 100\,\% = ${p}\,\%`, 'porcentaje de aumento'], [tx`${B}\cdot\left(1 + \dfrac{${p}}{100}\right) = ${B}\cdot ${fr(F(100 + p, 100))} = ${Cv}`, 'se aplica al nuevo valor']], res: String(Cv), comp: `Aumentar la misma CANTIDAD (${B - A}) daría ${2 * B - A}, que es un aumento menor en porcentaje.` },
+          key: `d6${A},${p}`, sy: { e: `${B}*(1+Rational(${B}-${A},${A}))` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (porcentaje de cambio)', gen: R => {
+        const A = R.pick([20, 40, 50, 80, 200]), p = R.pick([25, 50, -20, -25, 75]), B = A * (100 + p) / 100; if (!Number.isInteger(B)) return null;
+        let bad = R.pick([null, 1, 1, 2]); const d = B - A, base = bad === 1 ? B : A, pr = F(100 * d, base);
+        if (bad === 1 && !isInt(pr)) bad = null;
+        const prv = bad === 1 ? pr : F(100 * d, A), shown = bad === 2 ? F(d) : prv;
+        const steps = [tx`\text{cambio} = ${B} - ${A} = ${d}`, tx`\dfrac{${d}}{${bad === 1 ? B : A}}\cdot 100\,\% = ${fr(prv)}\,\%`, bad === 2 ? tx`\text{cambió}\ ${fr(shown)}\,\%` : tx`\text{${p > 0 ? 'aumentó' : 'disminuyó'}}\ ${fr(abs(prv))}\,\%`];
+        const why = bad == null ? 'Todo está bien: el cambio se divide para el valor ORIGINAL.' : bad === 1 ? `El paso 2 divide para el valor nuevo (${B}); el porcentaje de cambio se calcula sobre el ORIGINAL (${A}).` : `El paso 3 confunde el cambio en unidades (${d}) con el porcentaje (${p} %).`;
+        return STEPERR(R, { intro: `Un valor pasó de ${A} a ${B}. Un estudiante calculó el porcentaje de cambio así.`, steps, bad, mis: bad === 1 ? 'pct-base' : bad === 2 ? 'lectura' : null, why });
+      } }
+    ]
+  };
+
+  // ---------- 7.2 Media, mediana y moda ----------
+  const median = L => { const s = L.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? F(s[(n - 1) / 2]) : F(s[n / 2 - 1] + s[n / 2], 2); };
+  const PYmed = L => `(lambda L: (L[(len(L)-1)//2] + L[len(L)//2])*Rational(1,2))(sorted([${L.join(',')}]))`;
+  const listT = L => L.join(';\\ ');
+  C.mt72 = {
+    objetivo: ['Calcular media, mediana, moda y rango', 'Usar la relación suma = media × cantidad', 'Elegir la medida adecuada y prever cómo cambia'],
+    teoria: BOARD({
+      idea: '<p>Media, mediana y moda resumen una lista de datos con un solo número «típico», pero cada una mira algo distinto: la media reparte por igual, la mediana busca el centro y la moda lo más frecuente.</p>',
+      regla: tx`Media: $\bar{x} = \dfrac{\text{suma de los datos}}{n}$, así que $\text{suma} = \bar{x}\cdot n$. Mediana: el dato central de la lista ORDENADA (si $n$ es par, el promedio de los dos centrales). Moda: el dato que más se repite. Rango: mayor $-$ menor. Media de dos grupos: $\dfrac{n_1\bar{x}_1 + n_2\bar{x}_2}{n_1 + n_2}$.`,
+      si: '<p>En la PAA: «el promedio de 5 notas es 8, ¿cuánto debe sacar en la sexta…?», tablas de frecuencias, y preguntas de qué pasa con la media o la mediana si cambia un dato.</p>',
+      no: '<p>No busques la mediana sin ordenar. No promedies dos promedios de grupos de distinto tamaño. En una tabla de frecuencias, la moda es el VALOR con mayor frecuencia, no la frecuencia.</p>',
+      porque: '<p>Si todos los datos fueran iguales a la media, la suma sería la misma: por eso suma $=$ media $\\cdot n$. Un dato muy grande arrastra la media, pero casi no mueve la mediana: la mediana solo mira la posición.</p>'
+    }),
+    ej: [[0, 1], [3, 2], [4, 3]],
+    errores: ['Buscar la mediana en la lista sin ordenar.', 'Dividir para $n - 1$ en lugar de $n$.', 'Promediar los promedios de dos grupos de distinto tamaño.', 'Dar la frecuencia en lugar del valor como moda.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Media de una lista', micro: 'centro', gen: R => {
+        const n = R.int(5, 8), L = [], m = R.int(6, 14); for (let i = 0; i < n - 1; i++) L.push(R.int(Math.max(1, m - 6), m + 6)); const last = m * n - L.reduce((a, b) => a + b, 0); if (last < 1 || last > 25) return null; L.push(last);
+        const Ls = shuf(R, L), sum = m * n, md = median(Ls);
+        return X(NX(m, [{ v: eq(md, m) ? null : md, mis: 'media-mediana' }, { v: F(sum, n - 1), mis: 'calculo' }, { v: sum, mis: 'lectura' }, { v: F(Math.max(...L) + Math.min(...L), 2), mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es la media (promedio) de estos datos? $$${listT(Ls)}$$`,
+          sol: { piden: 'La media.', estrategia: 'Sumar todo y dividir para la cantidad de datos.', pasos: [[tx`\text{suma} = ${Ls.join(' + ')} = ${sum}`, ''], [tx`\bar{x} = \dfrac{${sum}}{${n}} = ${m}`, `son ${n} datos`]], res: String(m) },
+          key: `e1${Ls.join(',')}`, sy: { e: `Rational(${Ls.join('+')},${n})` } });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Mediana (con datos desordenados)', micro: 'centro', gen: R => {
+        const n = R.int(5, 8), L = []; for (let i = 0; i < n; i++) L.push(R.int(1, 30)); const s = L.slice().sort((a, b) => a - b), md = median(L);
+        const raw = n % 2 ? F(L[(n - 1) / 2]) : F(L[n / 2 - 1] + L[n / 2], 2), mean = F(L.reduce((a, b) => a + b, 0), n);
+        if (eq(raw, md)) return null;
+        return X(NX(md, [{ v: raw, mis: 'orden-datos' }, { v: mean, mis: 'media-mediana' }, { v: F(s[0] + s[n - 1], 2), mis: 'calculo' }, { v: n % 2 ? F(s[(n - 1) / 2 + 1]) : F(s[n / 2]), mis: 'orden-datos' }], { pos: true }), {
+          q: `¿Cuál es la mediana de estos datos? $$${listT(L)}$$`,
+          sol: { piden: 'La mediana.', estrategia: 'Ordenar de menor a mayor y tomar el centro.', pasos: [[tx`${listT(s)}`, 'datos ordenados'], [n % 2 ? tx`\text{central (posición ${(n + 1) / 2})} = ${fr(md)}` : tx`\dfrac{${s[n / 2 - 1]} + ${s[n / 2]}}{2} = ${fr(md)}`, n % 2 ? `$n = ${n}$ es impar` : `$n = ${n}$ es par: promedio de los dos centrales`]], res: fr(md) },
+          key: `e2${L.join(',')}`, sy: { e: PYmed(L) } });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Moda y rango', micro: 'centro', gen: R => {
+        const n = R.int(7, 10), L = []; for (let i = 0; i < n; i++) L.push(R.int(1, 15)); const mo = R.pick(L); L.push(mo, mo);
+        const cnt = v => L.filter(z => z === v).length, mx = Math.max(...L.map(cnt)); if (L.filter(v => cnt(v) === mx && v !== mo).length) return null;
+        const Ls = shuf(R, L), w = R.int(0, 1), rg = Math.max(...L) - Math.min(...L);
+        if (w === 0) return X(NX(mo, [{ v: mx, mis: 'lectura' }, { v: Math.max(...L) === mo ? null : Math.max(...L), mis: 'lectura' }, { v: median(L), mis: 'media-mediana' }, { v: Ls[Math.floor(Ls.length / 2)], mis: 'orden-datos' }], { pos: true }), {
+          q: `¿Cuál es la moda de estos datos? $$${listT(Ls)}$$`,
+          sol: { piden: 'El dato que más se repite.', estrategia: 'Contar cuántas veces aparece cada valor.', pasos: [[tx`${mo}\ \text{aparece ${mx} veces (más que cualquier otro)}`, '']], res: String(mo) },
+          key: `e3a${Ls.join(',')}`, sy: { e: `max(set([${Ls.join(',')}]), key=[${Ls.join(',')}].count)` } });
+        return X(NX(rg, [{ v: Math.max(...L), mis: 'lectura' }, { v: Math.max(...L) + Math.min(...L), mis: 'calculo' }, { v: Math.abs(Ls[Ls.length - 1] - Ls[0]) === rg ? null : Math.abs(Ls[Ls.length - 1] - Ls[0]), mis: 'orden-datos' }, { v: rg + 1, mis: 'calculo' }], { pos: true }), {
+          q: `¿Cuál es el rango de estos datos? $$${listT(Ls)}$$`,
+          sol: { piden: 'El rango: mayor menos menor.', estrategia: 'Buscar el mayor y el menor de TODA la lista.', pasos: [[tx`${Math.max(...L)} - ${Math.min(...L)} = ${rg}`, 'mayor $-$ menor']], res: String(rg) },
+          key: `e3b${Ls.join(',')}`, sy: { e: `max([${Ls.join(',')}])-min([${Ls.join(',')}])` } });
+      } },
+      { d: 2, kind: 'pasos', tipo: 'El dato que falta para un promedio', micro: 'centro', gen: R => {
+        const n = R.int(4, 7), m = R.int(6, 18), others = []; for (let i = 0; i < n - 1; i++) others.push(R.int(Math.max(1, m - 6), m + 6));
+        const x0 = n * m - others.reduce((a, b) => a + b, 0); if (x0 < 0 || x0 > 30) return null;
+        const ctx = R.pick([[`El promedio de ${n} notas de un estudiante es ${m}. Las primeras ${n - 1} son`, '¿cuál es la última nota?'], [`Un equipo jugó ${n} partidos y anotó en promedio ${m} puntos por partido. En los primeros ${n - 1} anotó`, '¿cuántos puntos anotó en el último?'], [`En ${n} días se vendieron en promedio ${m} helados por día. Los primeros ${n - 1} días se vendieron`, '¿cuántos se vendieron el último día?']]);
+        const sO = others.reduce((a, b) => a + b, 0);
+        return X(NX(x0, [{ v: m, mis: 'lectura' }, { v: n * m, mis: 'lectura' }, { v: (n - 1) * m - sO >= 0 ? (n - 1) * m - sO : null, mis: 'calculo' }, { v: x0 + n, mis: 'calculo' }, { v: Math.round(sO / (n - 1)), mis: 'media-mediana' }]), {
+          q: `${ctx[0]} $${listT(others)}$. ${ctx[1][0].toUpperCase() + ctx[1].slice(1)}`,
+          sol: { piden: 'El dato que falta.', estrategia: 'La media por la cantidad da la suma total; se resta lo que ya se conoce.', pasos: [[tx`\text{suma total} = ${m}\cdot ${n} = ${n * m}`, 'suma $=$ media $\\cdot n$'], [tx`\text{suma conocida} = ${others.join(' + ')} = ${sO}`, ''], [tx`x = ${n * m} - ${sO} = ${x0}`, '']], res: String(x0), comp: `Con ${x0}: $\\dfrac{${sO} + ${x0}}{${n}} = ${m}$ ✓.` },
+          key: `e4${n},${m},${others.join(',')}`, sy: { e: `solve(Eq((${others.join('+')}+x)/${n}, ${m}), x)[0]` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Media de dos grupos', micro: 'centro', gen: R => {
+        const nA = R.int(5, 30), nB = R.int(5, 30), mA = R.int(5, 18), mB = R.int(5, 18); if (nA === nB || mA === mB) return null;
+        const ans = F(nA * mA + nB * mB, nA + nB), g = R.pick([['En un paralelo de', 'estudiantes el promedio de la prueba fue', 'y en otro paralelo de', 'estudiantes fue', '¿cuál es el promedio de todos los estudiantes juntos?'], ['Un grupo de', 'personas tiene una edad promedio de', 'años y otro grupo de', 'personas, de', 'años. ¿Cuál es la edad promedio de todas las personas juntas?']]);
+        return X(NX(ans, [{ v: F(mA + mB, 2), mis: 'media-ponderada' }, { v: F(nA * mB + nB * mA, nA + nB), mis: 'calculo' }, { v: nA * mA + nB * mB, mis: 'lectura' }]), {
+          q: `${g[0]} ${nA} ${g[1]} ${mA} ${g[2]} ${nB} ${g[3]} ${mB}${g === undefined ? '' : g[4].startsWith('¿') ? ', ' : ' '}${g[4]}`,
+          sol: { piden: 'La media de todos juntos.', estrategia: 'Sumar los totales de cada grupo y dividir para el número total de personas.', pasos: [[tx`${nA}\cdot ${mA} + ${nB}\cdot ${mB} = ${nA * mA} + ${nB * mB} = ${nA * mA + nB * mB}`, 'suma de todos'], [tx`\dfrac{${nA * mA + nB * mB}}{${nA + nB}} = ${fr(ans)}`, `${nA + nB} personas`]], res: fr(ans), comp: `Queda más cerca de ${nA > nB ? mA : mB}, el promedio del grupo más grande.` },
+          key: `e5${nA},${mA},${nB},${mB}`, sy: { e: `Rational(${nA}*${mA}+${nB}*${mB},${nA}+${nB})` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Qué pasa con la media y la mediana?', gen: CV([
+        R => { const k = R.int(2, 9), n = R.int(5, 12); return { q: `A cada uno de ${n} datos se le SUMA ${k}. ¿Qué pasa con la media?`, ok: `Aumenta en ${k}`, wr: ['No cambia', { t: `Aumenta en ${k * n}`, mis: 'calculo' }, { t: `Se multiplica por ${k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: { piden: 'El efecto de sumar una constante.', txt: `La suma aumenta en $${k}\\cdot ${n}$, y al dividir para $${n}$ la media aumenta exactamente en ${k}. Lo mismo pasa con la mediana y la moda.`, res: tx`\text{Aumenta en ${k}}` }, k: `e6a${k},${n}` }; },
+        R => { const k = R.int(2, 6); return { q: `Cada dato de una lista se MULTIPLICA por ${k}. ¿Qué pasa con la media?`, ok: `Se multiplica por ${k}`, wr: [{ t: `Aumenta en ${k}`, mis: 'proporcion-aditiva' }, 'No cambia', { t: `Se multiplica por ${k * k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: { piden: 'El efecto de multiplicar por una constante.', txt: `La suma se multiplica por ${k} y la cantidad de datos no cambia: la media se multiplica por ${k}.`, res: tx`\text{Se multiplica por ${k}}` }, k: `e6b${k}` }; },
+        R => { const n = R.int(6, 15); return { q: `A una lista de ${n} sueldos parecidos se agrega el sueldo del gerente, que es muchísimo mayor. ¿Qué medida cambia MÁS?`, ok: 'La media', wr: [{ t: 'La mediana', mis: 'media-mediana' }, { t: 'La moda', mis: 'media-mediana' }, 'Ninguna cambia', 'Las tres cambian lo mismo'], s: { piden: 'La medida más sensible a un valor extremo.', txt: 'La media usa el VALOR de todos los datos: un dato enorme la arrastra hacia arriba. La mediana solo se corre medio lugar y la moda puede ni moverse.', res: tx`\text{La media}` }, k: `e6c${n}` }; },
+        R => { const L = []; for (let i = 0; i < 5; i++) L.push(R.int(1, 12)); L.push(R.int(30, 60)); const me = F(L.reduce((a, b) => a + b, 0), 6), md = median(L), OP = ['La media es mayor que la mediana', 'La mediana es mayor que la media', 'Son iguales', 'No se puede saber sin ordenar', 'Depende del orden de los datos'];
+          const ok = M.cmp(me, md) > 0 ? OP[0] : M.cmp(me, md) < 0 ? OP[1] : OP[2];
+          return { q: `Sin calcular con detalle, compara la media y la mediana de: $$${listT(shuf(R, L))}$$`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: 'media-mediana' })), s: { piden: 'Cuál es mayor.', txt: `La mediana es $${fr(md)}$ y la media es $${fr(me)}$: el dato grande (${L[5]}) arrastra la media hacia arriba.`, res: tx`\text{${ok}}` }, k: `e6d${L.join(',')}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Tabla de frecuencias', micro: 'centro', gen: R => {
+        const ctx = R.pick([['Número de hermanos', 'Estudiantes', 0], ['Nota (sobre 10)', 'Estudiantes', 5], ['Goles por partido', 'Partidos', 0]]), vals = [0, 1, 2, 3, 4].map(z => z + ctx[2]), fq = vals.map(() => R.int(1, 9)), N = fq.reduce((a, b) => a + b, 0), w = R.int(0, 2);
+        const tbl = TBL([ctx[0], ...vals.map(String)], [[ctx[1], ...fq]]), L = [].concat(...vals.map((v, k) => Array(fq[k]).fill(v))), mx = Math.max(...fq);
+        if (w === 0) { const S = vals.reduce((a, v, k) => a + v * fq[k], 0), ans = F(S, N);
+          return X(NX(ans, [{ v: F(vals.reduce((a, b) => a + b, 0), 5), mis: 'media-ponderada' }, { v: F(N, 5), mis: 'lectura' }, { v: F(S, 5), mis: 'media-ponderada' }, { v: median(L), mis: 'media-mediana' }], { pos: true }), {
+            q: `La tabla resume unos datos.${tbl}¿Cuál es la media?`,
+            sol: { piden: 'La media de todos los datos.', estrategia: 'Cada valor se multiplica por su frecuencia; se divide para el total de datos.', pasos: [[tx`\text{suma} = ${vals.map((v, k) => `${v}\\cdot ${fq[k]}`).join(' + ')} = ${S}`, ''], [tx`n = ${fq.join(' + ')} = ${N}`, ''], [tx`\bar{x} = \dfrac{${S}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+            key: `e7a${ctx[0]}${fq.join(',')}`, sy: { e: `Rational(${vals.map((v, k) => `${v}*${fq[k]}`).join('+')},${N})` } }); }
+        if (w === 1) { if (fq.filter(f => f === mx).length > 1) return null; const mo = vals[fq.indexOf(mx)];
+          return X(NX(mo, [{ v: mx, mis: 'lectura' }, { v: vals[4] === mo ? vals[3] : vals[4], mis: 'lectura' }, { v: median(L), mis: 'media-mediana' }, { v: vals[2] === mo ? vals[1] : vals[2], mis: 'orden-datos' }]), {
+            q: `La tabla resume unos datos.${tbl}¿Cuál es la moda?`,
+            sol: { piden: 'El VALOR más frecuente.', estrategia: 'Buscar la mayor frecuencia y responder el valor que le corresponde.', pasos: [[tx`\text{mayor frecuencia} = ${mx}\ \Rightarrow\ \text{moda} = ${mo}`, 'la moda es el valor, no la frecuencia']], res: String(mo) },
+            key: `e7b${ctx[0]}${fq.join(',')}`, sy: { e: `${JSON.stringify(vals)}[${JSON.stringify(fq)}.index(max(${JSON.stringify(fq)}))]` } }); }
+        const md = median(L);
+        return X(NX(md, [{ v: vals[2], mis: 'orden-datos' }, { v: F(L.reduce((a, b) => a + b, 0), N), mis: 'media-mediana' }, { v: F(N + 1, 2), mis: 'lectura' }, { v: vals[fq.indexOf(mx)], mis: 'media-mediana' }], { pos: true }), {
+          q: `La tabla resume unos datos.${tbl}¿Cuál es la mediana?`,
+          sol: { piden: 'El dato del centro.', estrategia: 'Hay que ubicar la posición central acumulando las frecuencias.', pasos: [[tx`n = ${N}\ \Rightarrow\ \text{posición${N % 2 ? '' : 'es'} central${N % 2 ? '' : 'es'}: } ${N % 2 ? (N + 1) / 2 : N / 2 + tx`\ \text{y}\ ` + (N / 2 + 1)}`, ''], [tx`\text{acumuladas: } ${fq.map((_, k) => fq.slice(0, k + 1).reduce((a, b) => a + b, 0)).join(',\\ ')}`, ''], [tx`\text{mediana} = ${fr(md)}`, '']], res: fr(md) },
+          key: `e7c${ctx[0]}${fq.join(',')}`, sy: { e: PYmed(L) } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (mediana y media)', gen: R => {
+        const n = R.pick([5, 7]), L = []; for (let i = 0; i < n; i++) L.push(R.int(1, 25)); const s = L.slice().sort((a, b) => a - b), md = s[(n - 1) / 2], raw = L[(n - 1) / 2];
+        let bad = R.pick([null, 0, 1]); if (bad === 0 && raw === md) bad = null;
+        const sum = L.reduce((a, b) => a + b, 0);
+        if (R.int(0, 1)) {
+          const steps = bad === 0 ? [tx`${listT(L)}`, tx`\text{mediana} = ${raw}`] : [tx`${listT(s)}`, bad === 1 ? tx`\text{mediana} = ${s[(n - 1) / 2 + 1]}` : tx`\text{mediana} = ${md}`];
+          if (bad === 1 && s[(n - 1) / 2 + 1] === md) bad = null;
+          return STEPERR(R, { intro: `Un estudiante buscó la mediana de $${listT(L)}$.`, steps: bad === null ? [tx`${listT(s)}`, tx`\text{mediana} = ${md}`] : steps, bad, mis: bad === 0 ? 'orden-datos' : bad === 1 ? 'lectura' : null, why: bad == null ? 'Todo está bien: primero se ordena y luego se toma el central.' : bad === 0 ? 'El paso 1 no ordena los datos: la mediana se busca en la lista ORDENADA.' : `El paso 2 toma un dato que no está en el centro: con ${n} datos, el central es el de la posición ${(n + 1) / 2}.` });
+        }
+        const dv = bad === 1 ? n - 1 : n, steps = [tx`\text{suma} = ${L.join(' + ')} = ${sum}`, tx`\bar{x} = \dfrac{${sum}}{${dv}} = ${fr(F(sum, dv))}`];
+        return STEPERR(R, { intro: `Un estudiante calculó la media de $${listT(L)}$.`, steps, bad: bad === 1 ? 1 : null, mis: bad === 1 ? 'calculo' : null, why: bad === 1 ? `El paso 2 divide para ${n - 1}; son ${n} datos.` : 'Todo está bien: suma de los datos entre la cantidad de datos.' });
+      } }
+    ]
+  };
+
+  // ---------- 7.3 Probabilidad de un evento simple ----------
+  const COL = [['rojas', 'roja'], ['azules', 'azul'], ['verdes', 'verde'], ['amarillas', 'amarilla']];
+  const DIE = [['un número par', n => n % 2 === 0], ['un número impar', n => n % 2 === 1], ['un número primo', n => [2, 3, 5].includes(n)], ['un múltiplo de 3', n => n % 3 === 0], ['un número mayor que 4', n => n > 4], ['un número menor que 3', n => n < 3], ['un divisor de 6', n => 6 % n === 0]];
+  C.mt73 = {
+    objetivo: ['Calcular probabilidades como casos favorables entre casos posibles', 'Usar el complemento y contar con tablas o diagramas', 'Interpretar probabilidades (frecuencia esperada, valores posibles)'],
+    teoria: BOARD({
+      idea: '<p>Cuando todos los resultados son igual de probables, la probabilidad de un evento es qué fracción de los resultados posibles lo cumple. Es un número entre 0 (imposible) y 1 (seguro).</p>',
+      regla: tx`$P(A) = \dfrac{\text{casos favorables}}{\text{casos posibles}}$. $\ 0 \le P(A) \le 1$. $\ P(\text{no }A) = 1 - P(A)$. $\ P(A\ \text{o}\ B) = P(A) + P(B) - P(A\ \text{y}\ B)$. Con dos dados hay $6\cdot 6 = 36$ resultados. Frecuencia esperada en $n$ repeticiones: $n\cdot P(A)$.`,
+      si: '<p>Bolsas con bolas de colores, dados, ruletas, encuestas en tablas y dardos que caen al azar en una figura (probabilidad como fracción de área).</p>',
+      no: '<p>El denominador son TODOS los casos, no los «otros». Con dos dados, $(2;\\ 3)$ y $(3;\\ 2)$ son resultados distintos. Lo que ya salió no cambia una moneda ni un dado.</p>',
+      porque: '<p>Si repites un experimento muchas veces, el evento ocurre aproximadamente en la fracción $P(A)$ de las veces. Por eso la probabilidad se calcula como una fracción del total.</p>'
+    }),
+    ej: [[0, 1], [1, 2], [3, 3]],
+    errores: ['Dividir para los casos desfavorables en lugar de los posibles.', 'Contar una sola vez $(2;\\ 3)$ y $(3;\\ 2)$ con dos dados.', 'Sumar $P(A) + P(B)$ sin restar los que cumplen ambos.', 'Creer que después de varias caras seguidas «toca» sello.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Bolsa con bolas de colores', micro: 'prob', gen: R => {
+        const k = R.int(2, 4), cols = pickN(R, COL, k), ns = cols.map(() => R.int(1, 12)), N = ns.reduce((a, b) => a + b, 0), i = R.int(0, k - 1), w = R.int(0, 2);
+        const desc = cols.map((c, z) => `${ns[z]} ${c[0]}`).join(', ').replace(/, ([^,]*)$/, ' y $1');
+        const fav = w === 0 ? ns[i] : w === 1 ? N - ns[i] : ns[i] + ns[(i + 1) % k], ans = F(fav, N), ev = w === 0 ? `sea ${cols[i][1]}` : w === 1 ? `NO sea ${cols[i][1]}` : `sea ${cols[i][1]} o ${cols[(i + 1) % k][1]}`;
+        if (fav === 0 || fav === N) return null;
+        return X(NX(ans, [{ v: F(fav, N - fav), mis: 'prob-casos' }, { v: F(N - fav, N), mis: 'prob-complemento' }, { v: F(1, k), mis: 'lectura' }, { v: F(fav, N + 1), mis: 'calculo' }], { pos: true, max: 1 }), {
+          q: `Una bolsa tiene ${desc}. Si se saca una al azar, ¿cuál es la probabilidad de que ${ev}?`,
+          sol: { piden: `$P(\\text{${ev}})$.`, estrategia: 'Casos favorables sobre el TOTAL de bolas.', pasos: [[tx`\text{total} = ${ns.join(' + ')} = ${N}`, ''], [tx`\text{favorables} = ${fav}`, w === 1 ? 'todas menos esas' : ''], [tx`P = \dfrac{${fav}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+          key: `b1${ns.join(',')},${i},${w}`, sy: { e: `Rational(${fav},${ns.join('+')})` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Dados y ruletas', micro: 'prob', gen: R => {
+        const w = R.int(0, 2);
+        if (w === 0) { const [d, f] = R.pick(DIE), fav = [1, 2, 3, 4, 5, 6].filter(f), ans = F(fav.length, 6);
+          return X(NX(ans, [{ v: F(fav.length, 6 - fav.length), mis: 'prob-casos' }, { v: F(6 - fav.length, 6), mis: 'prob-complemento' }, { v: F(1, 6), mis: 'lectura' }, { v: F(fav.length, 12), mis: 'calculo' }], { pos: true, max: 1 }), {
+            q: `Se lanza un dado normal de seis caras. ¿Cuál es la probabilidad de obtener ${d}?`,
+            sol: { piden: `$P(\\text{${d}})$.`, estrategia: 'Listar los resultados favorables entre los 6 posibles.', pasos: [[tx`\text{favorables: } \{${fav.join(';\\ ')}\}`, ''], [tx`P = \dfrac{${fav.length}}{6} = ${fr(ans)}`, '']], res: fr(ans) },
+            key: `b2a${d}`, sy: { e: `Rational(len([n for n in range(1,7) if ${f.toString().replace(/^n => /, '').replace(/===/g, '==').replace(/\[2, 3, 5\]\.includes\(n\)/, 'n in [2,3,5]')}]),6)` } }); }
+        if (w === 1) { const s = R.int(3, 11), pairs = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) pairs.push([a, b]); const ans = F(pairs.length, 36), un = pairs.filter(([a, b]) => a <= b).length;
+          return X(NX(ans, [{ v: F(un, 36), mis: 'orden-casos' }, { v: F(pairs.length, 12), mis: 'conteo-suma' }, { v: F(1, 11), mis: 'orden-casos' }, { v: F(un, 21), mis: 'orden-casos' }], { pos: true, max: 1 }), {
+            q: `Se lanzan dos dados normales. ¿Cuál es la probabilidad de que la suma sea ${s}?`,
+            sol: { piden: `$P(\\text{suma} = ${s})$.`, estrategia: 'Hay $6\\cdot 6 = 36$ resultados igual de probables; el orden cuenta.', pasos: [[tx`${pairs.map(([a, b]) => `(${a};\\ ${b})`).join(',\\ ')}`, `${pairs.length} favorables`], [tx`P = \dfrac{${pairs.length}}{36} = ${fr(ans)}`, '']], res: fr(ans) },
+            key: `b2b${s}`, sy: { e: `Rational(len([1 for a in range(1,7) for b in range(1,7) if a+b==${s}]),36)` } }); }
+        const n = R.int(8, 20), k = R.int(2, 5), fav = Math.floor(n / k), ans = F(fav, n);
+        return X(NX(ans, [{ v: F(fav, n - fav), mis: 'prob-casos' }, { v: F(1, k), mis: 'lectura' }, { v: F(n - fav, n), mis: 'prob-complemento' }, { v: F(fav + 1, n), mis: 'calculo' }], { pos: true, max: 1 }), {
+          q: `Una ruleta tiene ${n} sectores iguales numerados del 1 al ${n}. ¿Cuál es la probabilidad de que salga un múltiplo de ${k}?`,
+          sol: { piden: `$P(\\text{múltiplo de ${k}})$.`, estrategia: 'Contar los múltiplos de ' + k + ' entre 1 y ' + n + '.', pasos: [[tx`${Array.from({ length: fav }, (_, z) => k * (z + 1)).join(',\\ ')}`, `${fav} favorables`], [tx`P = \dfrac{${fav}}{${n}} = ${fr(ans)}`, '']], res: fr(ans) },
+          key: `b2c${n},${k}`, sy: { e: `Rational(len([m for m in range(1,${n + 1}) if m % ${k} == 0]),${n})` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Probabilidad con dos grupos (o, y, ninguno)', micro: 'prob', gen: R => {
+        const N = R.int(25, 60), A = R.int(6, 25), B = R.int(6, 25), Cb = R.int(1, Math.min(A, B) - 1), none = N - A - B + Cb; if (none < 1) return null;
+        const w = R.int(0, 2), show = R.int(0, 1) === 1, ctx = R.pick([['fútbol', 'básquet', 'F', 'B'], ['inglés', 'francés', 'I', 'Fr'], ['guitarra', 'piano', 'G', 'P']]);
+        const fav = [A + B - Cb, A - Cb, none][w], ev = [`practique ${ctx[0]} o ${ctx[1]} (al menos uno)`, `practique SOLO ${ctx[0]}`, `no practique ninguno de los dos`][w], ans = F(fav, N);
+        const dis = [[{ v: F(A + B, N), mis: 'prob-union' }, { v: F(Cb, N), mis: 'lectura' }, { v: F(none, N), mis: 'prob-complemento' }], [{ v: F(A, N), mis: 'prob-union' }, { v: F(Cb, N), mis: 'lectura' }, { v: F(A - Cb, A), mis: 'pct-base' }], [{ v: F(N - A - B, N), mis: 'prob-union' }, { v: F(A + B - Cb, N), mis: 'prob-complemento' }, { v: F(Cb, N), mis: 'lectura' }]][w];
+        return X(NX(ans, dis.filter(d => d.v.n > 0), { pos: true, max: 1 }), {
+          q: `En un grupo de ${N} estudiantes, ${A} practican ${ctx[0]}, ${B} practican ${ctx[1]} y ${Cb} practican ambos. ${show ? 'El diagrama ya está lleno. ' : ''}Si se elige un estudiante al azar, ¿cuál es la probabilidad de que ${ev}?`,
+          fig: show ? { kind: 'venn', sets: [ctx[2], ctx[3]], n: { A: A - Cb, AB: Cb, B: B - Cb, U: none }, U: 'U', alt: `Diagrama de Venn: solo ${ctx[0]} ${A - Cb}, ambos ${Cb}, solo ${ctx[1]} ${B - Cb}, ninguno ${none}` } : undefined,
+          sol: { piden: `$P(\\text{${ev.replace(/\(.*\)/, '').trim()}})$.`, estrategia: 'Llenar el diagrama desde la intersección y contar.', pasos: [[tx`\text{solo ${ctx[0]}} = ${A} - ${Cb} = ${A - Cb},\quad \text{solo ${ctx[1]}} = ${B} - ${Cb} = ${B - Cb}`, 'se empieza por los que hacen ambos'], [tx`\text{favorables} = ${fav}`, w === 0 ? `$${A} + ${B} - ${Cb}$` : w === 2 ? `$${N} - (${A} + ${B} - ${Cb})$` : ''], [tx`P = \dfrac{${fav}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+          key: `b3${N},${A},${B},${Cb},${w},${show}`, sy: { e: `Rational(${['A+B-C', 'A-C', 'N-A-B+C'][w].replace(/A/g, A).replace(/B/g, B).replace(/C/g, Cb).replace(/N/g, N)},${N})` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Cuántas agregar para lograr una probabilidad', micro: 'prob', gen: R => {
+        const r = R.int(1, 8), o = R.int(2, 12), x0 = R.int(1, 12), N = r + o, ans0 = F(r + x0, N + x0); if (ans0.d > 12) return null;
+        const p = ans0.n, q = ans0.d, wrong = mul(F(p, q), N);
+        return X(NX(x0, [{ v: isInt(wrong) && wrong.n - r > 0 && wrong.n - r !== x0 ? wrong.n - r : null, mis: 'calculo' }, { v: x0 + 1, mis: 'calculo' }, { v: p, mis: 'lectura' }, { v: q - p > 0 ? q - p : null, mis: 'lectura' }], { pos: true }), {
+          q: `Una caja tiene ${r} fichas rojas y ${o} blancas. ¿Cuántas fichas rojas hay que AGREGAR para que la probabilidad de sacar una roja sea $${fr(ans0)}$?`,
+          sol: { piden: 'Las fichas rojas que se agregan ($x$).', estrategia: 'Al agregar $x$ rojas, aumentan las rojas Y el total.', pasos: [[tx`\dfrac{${r} + x}{${N} + x} = ${fr(ans0)}`, 'favorables y total cambian'], [tx`${q}(${r} + x) = ${p}(${N} + x)`, 'productos cruzados'], [tx`${q * r} + ${q}x = ${p * N} + ${p}x \Rightarrow ${q - p}x = ${p * N - q * r}`, ''], [tx`x = ${x0}`, '']], res: String(x0), comp: `$\\dfrac{${r + x0}}{${N + x0}} = ${fr(ans0)}$ ✓.` },
+          key: `b4${r},${o},${x0}`, sy: { e: `solve(Eq((${r}+x)/(${N}+x), Rational(${p},${q})), x)[0]` } });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Qué es (y qué no es) una probabilidad', gen: CV([
+        R => { const bad = R.pick([['\\dfrac{5}{4}', 'mayor que 1'], ['-0{,}2', 'negativo'], ['1{,}3', 'mayor que 1'], ['\\dfrac{7}{6}', 'mayor que 1'], ['120\\,\\%', 'más del 100 %']]), good = ['0', '1', '\\dfrac{3}{7}', '0{,}25', '\\dfrac{1}{100}', '99\\,\\%'];
+          return { q: '¿Cuál de estos valores NO puede ser la probabilidad de un evento?', ok: `$${bad[0]}$`, wr: pickN(R, good, 4).map(g => `$${g}$`), s: { piden: 'El valor imposible.', txt: `Una probabilidad está siempre entre 0 y 1 (entre 0 % y 100 %). $${bad[0]}$ es ${bad[1]}. El 0 (imposible) y el 1 (seguro) sí son posibles.`, res: bad[0] }, k: `b5a${bad[0]}` }; },
+        R => { const q = R.int(3, 12), p = R.int(1, q - 1); if (gcd(p, q) !== 1) return null; return { q: `Si la probabilidad de que llueva mañana es $${fr(F(p, q))}$, ¿cuál es la probabilidad de que NO llueva?`, ok: `$${fr(F(q - p, q))}$`, wr: [{ t: `$${fr(F(q, p))}$`, mis: 'prob-complemento' }, { t: `$${fr(F(p, q))}$`, mis: 'prob-complemento' }, { t: `$${fr(F(q - p, p))}$`, mis: 'prob-casos' }, { t: `$${fr(F(1, q))}$`, mis: 'calculo' }], s: { piden: 'El complemento.', txt: `$P(\\text{no}) = 1 - ${fr(F(p, q))} = ${fr(F(q - p, q))}$.`, res: fr(F(q - p, q)) }, k: `b5b${p},${q}` }; },
+        R => { const k = R.int(3, 7); return { q: `Una moneda normal se lanzó ${k} veces y salió cara las ${k}. ¿Cuál es la probabilidad de que en el siguiente lanzamiento salga cara?`, ok: '$\\dfrac{1}{2}$', wr: [{ t: 'Menos de $\\dfrac{1}{2}$, porque ya salieron muchas caras', mis: 'independencia' }, { t: 'Más de $\\dfrac{1}{2}$, porque está en racha', mis: 'independencia' }, { t: `$\\dfrac{1}{${2 ** (k + 1)}}$`, mis: 'independencia' }, '$0$'], s: { piden: 'La probabilidad de cara en UN lanzamiento.', txt: 'La moneda no tiene memoria: cada lanzamiento es independiente de los anteriores y tiene probabilidad $\\dfrac{1}{2}$ de cara.', res: tx`\dfrac{1}{2}` }, k: `b5c${k}` }; }
+      ]) },
+      { d: 2, kind: 'problema', tipo: 'Probabilidad con áreas (dardos)', micro: 'prob', gen: R => {
+        if (R.int(0, 1) === 0) {
+          const m = R.int(3, 5), n = R.int(3, 6), tot = m * n, s = R.int(1, tot - 1), cells = shuf(R, Array.from({ length: tot }, (_, z) => z)).slice(0, s), ans = F(s, tot), pts = {}, poly = [];
+          for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const z = i * n + j; pts['_' + z + 'a'] = [j, i]; pts['_' + z + 'b'] = [j + 1, i]; pts['_' + z + 'c'] = [j + 1, i + 1]; pts['_' + z + 'd'] = [j, i + 1]; poly.push({ p: ['a', 'b', 'c', 'd'].map(c => '_' + z + c), fill: cells.includes(z) }); }
+          return X(NX(ans, [{ v: F(s, tot - s), mis: 'prob-casos' }, { v: F(tot - s, tot), mis: 'prob-complemento' }, { v: F(s, m + n), mis: 'calculo' }, { v: F(1, s), mis: 'lectura' }], { pos: true, max: 1 }), {
+            q: `Un dardo cae al azar dentro del tablero rectangular de la figura, formado por cuadrados iguales. ¿Cuál es la probabilidad de que caiga en una zona sombreada?`,
+            fig: { kind: 'geo', pts, lab: false, poly, alt: `Tablero de ${m} por ${n} cuadrados iguales; ${s} de los ${tot} están sombreados` },
+            sol: { piden: 'Área sombreada entre área total.', estrategia: 'Como los cuadrados son iguales, basta contarlos.', pasos: [[tx`\text{sombreados} = ${s},\quad \text{total} = ${m}\cdot ${n} = ${tot}`, ''], [tx`P = \dfrac{${s}}{${tot}} = ${fr(ans)}`, '']], res: fr(ans) },
+            key: `b6a${m},${n},${cells.sort((a, b) => a - b).join(',')}`, sy: { e: `Rational(${s},${m}*${n})` } });
+        }
+        const r1 = R.int(1, 5), r2 = r1 + R.int(1, 6), ans = F(r1 * r1, r2 * r2), w = R.int(0, 1), a2 = w ? sub(F(1), ans) : ans;
+        return X(NX(a2, [{ v: w ? F(r2 - r1, r2) : F(r1, r2), mis: 'area-k' }, { v: w ? ans : sub(F(1), ans), mis: 'prob-complemento' }, { v: F(r1 * r1, r2 * r2 - r1 * r1), mis: 'prob-casos' }, { v: F(r1, r2 - r1), mis: 'calculo' }], { pos: true, max: 1 }), {
+          q: `Una diana está formada por dos círculos con el mismo centro, de radios ${r1} cm y ${r2} cm. Si un dardo cae al azar dentro de la diana, ¿cuál es la probabilidad de que caiga ${w ? 'en el anillo exterior (fuera del círculo pequeño)' : 'en el círculo pequeño'}?`,
+          fig: { kind: 'geo', pts: { O: [0, 0], _a: [r2, 0], _b: [-r1 * 0.5, r1 * 0.866] }, lab: false, circ: [{ c: 'O', r: r2, fill: w ? true : false }, { c: 'O', r: r1, fill: w ? 'w' : true }], seg: [['O', '_a'], ['O', '_b', { d: true }]], txt: [[r2 * 1.06, 0.02 * r2, 'R', { anchor: 'start' }], [-r1 * 0.25 + r2 * 0.11, r1 * 0.433 + r2 * 0.02, 'r', { anchor: 'start' }], [0, -r2 * 1.3, `r = ${r1} cm,  R = ${r2} cm`, {}]], alt: `Dos círculos concéntricos de radios ${r1} y ${r2} centímetros; está sombreado ${w ? 'el anillo exterior' : 'el círculo pequeño'}` },
+          sol: { piden: 'La fracción del área.', estrategia: 'Probabilidad $=$ área favorable entre área total; las áreas van con el CUADRADO del radio.', pasos: [[tx`\dfrac{\pi\cdot ${r1}^2}{\pi\cdot ${r2}^2} = \dfrac{${r1 * r1}}{${r2 * r2}}`, 'se cancela $\\pi$'], ...(w ? [[tx`1 - \dfrac{${r1 * r1}}{${r2 * r2}} = ${fr(a2)}`, 'el anillo es el resto']] : [[tx`= ${fr(a2)}`, '']])], res: fr(a2) },
+          key: `b6b${r1},${r2},${w}`, sy: { e: w ? `1-(pi*${r1}**2)/(pi*${r2}**2)` : `(pi*${r1}**2)/(pi*${r2}**2)` } });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Frecuencia esperada', micro: 'prob', gen: R => {
+        const q = R.pick([2, 3, 4, 5, 6, 8, 10]), p = R.int(1, q - 1); if (gcd(p, q) !== 1) return null;
+        const n = q * R.int(5, 40), ans = n * p / q, ctx = R.pick([`Un jugador encesta con probabilidad $${fr(F(p, q))}$. Si lanza ${n} veces, ¿cuántas canastas se espera que haga?`, `La probabilidad de que una pieza salga defectuosa es $${fr(F(p, q))}$. En un lote de ${n} piezas, ¿cuántas defectuosas se esperan?`, `Una ruleta cae en verde con probabilidad $${fr(F(p, q))}$. Si se gira ${n} veces, ¿cuántas veces se espera que caiga en verde?`]);
+        return X(NX(ans, [{ v: n - ans, mis: 'prob-complemento' }, { v: n * q / p !== ans && Number.isInteger(n * q / p) ? n * q / p : null, mis: 'calculo' }, { v: F(n, q), mis: 'calculo' }, { v: n * p, mis: 'calculo' }], { pos: true }), {
+          q: ctx,
+          sol: { piden: 'La cantidad esperada.', estrategia: 'Número de repeticiones por la probabilidad.', pasos: [[tx`${n}\cdot ${fr(F(p, q))} = ${ans}`, '']], res: String(ans) },
+          key: `b7${p},${q},${n}`, sy: { e: `${n}*Rational(${p},${q})` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (dos dados)', gen: R => {
+        const s = R.int(4, 10), pairs = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) pairs.push([a, b]);
+        const un = pairs.filter(([a, b]) => a <= b); let bad = R.pick([null, 0, 1]); if (bad === 0 && un.length === pairs.length) bad = null;
+        const favs = bad === 0 ? un : pairs, tot = bad === 1 ? 12 : 36;
+        const steps = [tx`\text{favorables: } ${favs.map(([a, b]) => `(${a};\\ ${b})`).join(',\\ ')}`, tx`\text{posibles} = ${bad === 1 ? '6 + 6' : '6\\cdot 6'} = ${tot}`, tx`P = \dfrac{${favs.length}}{${tot}} = ${fr(F(favs.length, tot))}`];
+        const why = bad == null ? 'Todo está bien: los pares ordenados favorables sobre los 36 resultados.' : bad === 0 ? `El paso 1 olvida pares: con dos dados el orden cuenta, así que también van ${pairs.filter(([a, b]) => a > b).map(([a, b]) => `$(${a};\\ ${b})$`).join(', ')}.` : 'El paso 2 suma en lugar de multiplicar: cada resultado del primer dado se combina con los 6 del segundo, $6\\cdot 6 = 36$.';
+        return STEPERR(R, { intro: `Un estudiante calculó la probabilidad de que la suma de dos dados sea ${s}.`, steps, bad, mis: bad === 0 ? 'orden-casos' : bad === 1 ? 'conteo-suma' : null, why });
+      } }
+    ]
+  };
+  // =====================================================================================
+  // NIVEL 2 · Problemas combinados tipo examen (varios temas en un mismo problema)
+  // =====================================================================================
+  Object.assign(MICRO, {
+    combinado: { t: 'Resolver un problema combinado', tema: 'mt80', html: '1) Lee qué piden y nombra la incógnita. 2) Haz un dibujo o una tabla con los datos. 3) Escribe la ecuación (o el sistema) que une los datos. 4) Resuelve sin calculadora, con valores exactos. 5) Comprueba en el enunciado y descarta soluciones que no tengan sentido (longitudes negativas, por ejemplo).' }
+  });
+  C.mt80 = {
+    objetivo: ['Combinar álgebra, geometría, trigonometría y porcentajes en un mismo problema', 'Plantear la ecuación a partir de un enunciado largo', 'Comprobar y descartar soluciones sin sentido'],
+    teoria: BOARD({
+      idea: '<p>En el examen, los problemas difíciles casi nunca piden un tema nuevo: juntan dos o tres temas que ya sabes. La dificultad está en PLANTEAR. Un buen dibujo y nombrar bien la incógnita resuelven la mitad.</p>',
+      regla: tx`Método de cuatro pasos (Pólya): <b>comprender</b> (¿qué piden?, ¿qué datos hay?), <b>planear</b> (¿qué fórmula o ecuación los une?), <b>ejecutar</b> (resolver con valores exactos) y <b>revisar</b> (¿la respuesta tiene sentido?, ¿cumple el enunciado?). Si sale una ecuación cuadrática, revisa las DOS soluciones: muchas veces una no sirve.`,
+      si: '<p>En los últimos ítems del examen de la EPN y en los problemas de varios pasos de la PAA: áreas que llevan a una cuadrática, alturas con dos ángulos, precios con descuento e IVA, edades, rectas que cortan parábolas o circunferencias, ganancias máximas.</p>',
+      no: '<p>No empieces a operar sin saber qué piden. No mezcles unidades. No te quedes con una solución negativa si representa una longitud, una edad o una cantidad de objetos.</p>',
+      porque: '<p>Un problema combinado es una cadena: cada eslabón es un tema que ya dominas. Si se rompe uno, el resultado sale mal; por eso conviene comprobar al final con los datos originales.</p>'
+    }),
+    ej: [[0, 1], [2, 2], [3, 3]],
+    errores: ['Responder un valor intermedio (el ancho) cuando piden otro (la diagonal).', 'Aceptar una solución negativa para una longitud.', 'Aplicar descuento e IVA como si se sumaran los porcentajes.', 'Usar mal el ángulo de elevación al pasar de un punto de observación al otro.'],
+    preguntas: [
+      { d: 3, kind: 'pasos', tipo: 'Rectángulo: perímetro y área → diagonal', micro: 'combinado', gen: R => {
+        const b = R.int(2, 12), a = b + R.int(1, 9), P = 2 * (a + b), A = a * b, w = R.int(0, 2), d2 = a * a + b * b;
+        const ans = w === 0 ? { c: 1, r: d2 } : w === 1 ? a : a - b;
+        const dis = w === 0 ? [{ v: a + b, mis: 'pitagoras' }, { v: d2, mis: 'calculo' }, { v: a, mis: 'lectura' }] : w === 1 ? [{ v: b, mis: 'lectura' }, { v: a + b, mis: 'lectura' }, { v: F(P, 4), mis: 'perim-area' }] : [{ v: a + b, mis: 'lectura' }, { v: a, mis: 'lectura' }, { v: b, mis: 'lectura' }];
+        return X(NX(ans, dis, { pos: true }), {
+          q: `Un terreno rectangular tiene un perímetro de ${P} m y un área de ${A} m². ¿${['Cuánto mide su diagonal, en m', 'Cuánto mide su lado mayor, en m', 'Cuántos metros más mide el largo que el ancho'][w]}?`,
+          sol: { piden: ['La diagonal.', 'El lado mayor.', 'La diferencia entre largo y ancho.'][w], estrategia: 'Del perímetro sale la suma de los lados y del área, su producto: una cuadrática.', pasos: [[tx`x + y = ${P / 2},\quad x\,y = ${A}`, 'semiperímetro y área'], [tx`x(${P / 2} - x) = ${A} \Rightarrow x^2 - ${P / 2}x + ${A} = 0`, ''], [tx`(x - ${a})(x - ${b}) = 0 \Rightarrow \text{lados } ${a}\ \text{y}\ ${b}`, 'se factoriza'], [w === 0 ? tx`d = \sqrt{${a}^2 + ${b}^2} = \sqrt{${d2}} = ${TX(ans)}` : w === 1 ? tx`\text{lado mayor} = ${a}` : tx`${a} - ${b} = ${a - b}`, w === 0 ? 'Pitágoras' : '']], res: TX(ans) + tx`\ \mathrm{m}` },
+          key: `n1${a},${b},${w}`, sy: { e: w === 0 ? `(lambda S: sqrt(S[0]**2+S[1]**2))(solve(Eq(x*(${P / 2}-x), ${A}), x))` : w === 1 ? `max(solve(Eq(x*(${P / 2}-x), ${A}), x))` : `(lambda S: abs(S[0]-S[1]))(solve(Eq(x*(${P / 2}-x), ${A}), x))` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Triángulo rectángulo con lados en función de x', micro: 'combinado', gen: R => {
+        const [p, q, r] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [20, 21, 29]]), k = R.int(1, p === 3 ? 4 : 1), x0 = p * k, d1 = (q - p) * k, d2 = (r - p) * k, w = R.int(0, 1);
+        const A = x0 * (x0 + d1) / 2, Pm = x0 + (x0 + d1) + (x0 + d2), ans = w ? Pm : A;
+        return X(NX(ans, w ? [{ v: A, mis: 'perim-area' }, { v: 3 * x0, mis: 'lectura' }, { v: x0, mis: 'lectura' }] : [{ v: 2 * A, mis: 'tri-mitad' }, { v: Pm, mis: 'perim-area' }, { v: x0, mis: 'lectura' }], { pos: true }), {
+          q: `Los catetos de un triángulo rectángulo miden $x$ y $x + ${d1}$, y la hipotenusa mide $x + ${d2}$ (en cm). ¿Cuál es ${w ? 'su perímetro, en cm' : 'su área, en cm²'}?`,
+          sol: { piden: w ? 'El perímetro.' : 'El área.', estrategia: 'Pitágoras da una ecuación en $x$; la solución negativa no sirve.', pasos: [[tx`x^2 + (x + ${d1})^2 = (x + ${d2})^2`, 'Pitágoras'], [tx`x^2 + ${2 * d1 - 2 * d2}x + ${d1 * d1 - d2 * d2} = 0`, 'se desarrolla y se simplifica'], [tx`x = ${x0}\quad (\text{la otra raíz no es positiva})`, 'se resuelve'], [w ? tx`P = ${x0} + ${x0 + d1} + ${x0 + d2} = ${Pm}` : tx`A = \dfrac{${x0}\cdot ${x0 + d1}}{2} = ${A}`, '']], res: String(ans) },
+          key: `n2${x0},${d1},${d2},${w}`, sy: { e: w ? `(lambda s: s + (s+${d1}) + (s+${d2}))(max(solve(Eq(x**2+(x+${d1})**2,(x+${d2})**2),x)))` : `(lambda s: s*(s+${d1})/2)(max(solve(Eq(x**2+(x+${d1})**2,(x+${d2})**2),x)))` } });
+      } },
+      { d: 3, kind: 'pasos', tag: 'EPN', tipo: 'Altura con dos ángulos de elevación', micro: 'combinado', gen: R => {
+        const d = 2 * R.int(2, 30), w = R.int(0, 1), h = { c: F(d, 2), r: 3 }, xN = F(d, 2);
+        const ctx = R.pick(['un edificio', 'una torre', 'un árbol']);
+        return X(NX(w ? xN : h, w ? [{ v: d, mis: 'lectura' }, { v: { c: F(d, 2), r: 3 }, mis: 'lectura' }, { v: F(d, 3), mis: 'notables' }] : [{ v: { c: F(d, 3), r: 3 }, mis: 'notables' }, { v: { c: d, r: 3 }, mis: 'calculo' }, { v: F(d, 2), mis: 'sohcahtoa' }]), {
+          q: `Desde un punto $A$ del suelo se ve la parte más alta de ${ctx} con un ángulo de elevación de $30^\\circ$. Después de caminar ${d} m en línea recta hacia ${ctx}, el ángulo de elevación es $60^\\circ$. ¿${w ? `A qué distancia de la base de ${ctx} está el segundo punto, en m` : `Cuál es la altura de ${ctx}, en m`}?`,
+          fig: { kind: 'geo', pts: { A: [0, 0], B: [2, 0], _P: [3, 0], T: [3, 1.732] }, lab: { A: 's', B: 's', T: 'n' }, seg: [['A', 'B', { l: d + ' m' }], ['B', '_P', { l: 'x' }], ['_P', 'T', { l: 'h' }], ['A', 'T', { d: true }], ['B', 'T', { d: true }]], ang: [{ v: 'A', a: 'B', b: 'T', l: '30°' }, { v: 'B', a: '_P', b: 'T', l: '60°' }, { v: '_P', a: 'B', b: 'T', right: true }], alt: `Dos puntos del suelo separados ${d} metros desde los que se ve la punta T con ángulos de 30 y 60 grados` },
+          sol: { piden: w ? 'La distancia $x$ del segundo punto a la base.' : 'La altura $h$.', estrategia: 'Dos triángulos rectángulos con la misma altura: se escribe $h$ de dos formas con la tangente.', pasos: [[tx`h = x\tan 60^{\circ} = x\sqrt{3}`, 'desde el segundo punto'], [tx`h = (x + ${d})\tan 30^{\circ} = \dfrac{x + ${d}}{\sqrt{3}}`, 'desde el primer punto'], [tx`x\sqrt{3} = \dfrac{x + ${d}}{\sqrt{3}} \Rightarrow 3x = x + ${d} \Rightarrow x = ${fr(xN)}`, 'se igualan'], [w ? tx`x = ${fr(xN)}\ \mathrm{m}` : tx`h = ${fr(xN)}\sqrt{3} = ${TX(h)}\ \mathrm{m}`, '']], res: (w ? fr(xN) : TX(h)) + tx`\ \mathrm{m}` },
+          key: `n3${d},${w}`, sy: { e: w ? `solve(Eq(x*tan(pi/3), (x+${d})*tan(pi/6)), x)[0]` : `solve(Eq(x*tan(pi/3), (x+${d})*tan(pi/6)), x)[0]*tan(pi/3)` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Precio con descuento e IVA', micro: 'combinado', gen: R => {
+        const dsc = R.pick([10, 20, 25, 30, 40, 50]), stp = 2000 / gcd(2000, 100 - dsc), P0 = stp * R.int(1, Math.max(1, Math.floor(1000 / stp))), fin = F(P0 * (100 - dsc) * 115, 10000); if (!isInt(fin)) return null;
+        const f = fin.n, w = R.int(0, 1);
+        if (w === 0) return X(NX(P0, [{ v: F(f * (100 + dsc), 115), mis: 'pct-ida-vuelta' }, { v: F(f * 100, 115), mis: 'lectura' }, { v: F(f * 100, 100 + 15 - dsc), mis: 'pct-ida-vuelta' }, { v: F(f * (100 - 15 + dsc), 100), mis: 'pct-ida-vuelta' }], { pos: true }), {
+          q: `Una tienda rebaja un ${dsc} % el precio de un artículo y luego cobra el IVA del 15 % sobre el precio rebajado. Si se pagan $${f}$ dólares, ¿cuál era el precio original, en dólares?`,
+          sol: { piden: 'El precio original $x$.', estrategia: 'Los porcentajes sucesivos se MULTIPLICAN: rebajar es multiplicar por $1 - \\tfrac{d}{100}$ y el IVA, por $1{,}15$.', pasos: [[tx`x\cdot ${fr(F(100 - dsc, 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'rebaja y luego IVA'], [tx`x\cdot ${fr(F((100 - dsc) * 115, 10000))} = ${f}`, ''], [tx`x = ${f}\cdot ${fr(F(10000, (100 - dsc) * 115))} = ${P0}`, '']], res: String(P0), comp: `$${P0}\\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}$; con IVA: $${fr(F(P0 * (100 - dsc), 100))}\\cdot 1{,}15 = ${f}$ ✓.` },
+          key: `n4a${P0},${dsc}`, sy: { e: `solve(Eq(x*Rational(${100 - dsc},100)*Rational(115,100), ${f}), x)[0]` } });
+        return X(NX(f, [{ v: F(P0 * (100 - dsc + 15), 100), mis: 'pct-ida-vuelta' }, { v: F(P0 * (100 - dsc), 100), mis: 'lectura' }, { v: F(P0 * 115, 100), mis: 'lectura' }, { v: F(P0 * (100 - dsc) * 85, 10000), mis: 'calculo' }], { pos: true }), {
+          q: `Un artículo cuesta ${P0} dólares. Se rebaja un ${dsc} % y luego se cobra el IVA del 15 % sobre el precio rebajado. ¿Cuánto se paga, en dólares?`,
+          sol: { piden: 'El precio final.', estrategia: 'Rebaja y luego IVA: se multiplican los factores.', pasos: [[tx`${P0}\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}`, 'precio rebajado'], [tx`${fr(F(P0 * (100 - dsc), 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'con IVA']], res: String(f) },
+          key: `n4b${P0},${dsc}`, sy: { e: `${P0}*Rational(${100 - dsc},100)*Rational(115,100)` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Edades y mezclas (sistemas)', micro: 'combinado', gen: R => {
+        const w = R.int(0, 1);
+        if (w === 0) {
+          const B = R.int(4, 20), k = R.int(2, 3), n = R.int(2, 10), A = k * (B + n) - n; if (A <= B || A > 70) return null;
+          const S = A + B;
+          return X(NX(A, [{ v: B, mis: 'lectura' }, { v: k * B, mis: 'calculo' }, { v: A + n, mis: 'lectura' }, { v: S - k * B, mis: 'calculo' }], { pos: true }), {
+            q: `La suma de las edades de Ana y Bruno es ${S} años. Dentro de ${n} años, Ana tendrá ${k === 2 ? 'el doble' : 'el triple'} de la edad que tenga Bruno. ¿Cuántos años tiene Ana ahora?`,
+            sol: { piden: 'La edad actual de Ana ($a$).', estrategia: 'Dos incógnitas, dos ecuaciones: una de hoy y otra de dentro de ' + n + ' años.', pasos: [[tx`a + b = ${S}`, 'hoy'], [tx`a + ${n} = ${k}(b + ${n})`, `dentro de ${n} años`], [tx`(${S} - b) + ${n} = ${k}b + ${k * n} \Rightarrow b = ${B}`, 'sustitución'], [tx`a = ${S} - ${B} = ${A}`, '']], res: String(A), comp: `Dentro de ${n} años: Ana ${A + n} y Bruno ${B + n}; $${A + n} = ${k}\\cdot ${B + n}$ ✓.` },
+            key: `n5a${A},${B},${n},${k}`, sy: { e: `solve([Eq(x+y,${S}), Eq(x+${n}, ${k}*(y+${n}))], [x, y])[x]` } });
+        }
+        const p1 = R.pick([2, 3, 4, 5]), p2 = p1 + R.int(2, 6), x1 = R.int(2, 12), x2 = R.int(2, 12), T_ = x1 + x2, V = p1 * x1 + p2 * x2;
+        return X(NX(x2, [{ v: x1, mis: 'lectura' }, { v: F(V, p2), mis: 'calculo' }, { v: T_ - x1 + 1, mis: 'calculo' }, { v: F(V - p1 * T_, p2 + p1), mis: 'sistema-resta' }], { pos: true }), {
+          q: `Se mezclan dos tipos de café: uno de ${p1} dólares el kilo y otro de ${p2} dólares el kilo. Se obtienen ${T_} kg de mezcla que valen ${V} dólares en total. ¿Cuántos kilos del café de ${p2} dólares se usaron?`,
+          sol: { piden: `Los kilos del café de ${p2} dólares ($y$).`, estrategia: 'Una ecuación para los kilos y otra para el dinero.', pasos: [[tx`x + y = ${T_}`, 'kilos'], [tx`${p1}x + ${p2}y = ${V}`, 'dólares'], [tx`${p1}(${T_} - y) + ${p2}y = ${V} \Rightarrow ${p2 - p1}y = ${V - p1 * T_}`, 'sustitución'], [tx`y = ${x2}`, '']], res: String(x2) },
+          key: `n5b${p1},${p2},${x1},${x2}`, sy: { e: `solve([Eq(x+y,${T_}), Eq(${p1}*x+${p2}*y, ${V})], [x, y])[y]` } });
+      } },
+      { d: 3, kind: 'problema', tag: 'EPN', tipo: 'Recta que corta a una parábola', micro: 'combinado', gen: R => {
+        const r1 = R.int(-5, 3), r2 = r1 + R.int(1, 6), m = r1 + r2, b = -r1 * r2, w = R.int(0, 1);
+        if (w === 0) { const d = r2 - r1, ans = { c: d, r: 1 + m * m };
+          return X(NX(ans, [{ v: d, mis: 'lectura' }, { v: { c: 1, r: d * d + (r2 * r2 - r1 * r1) }, mis: 'calculo' }, { v: { c: d, r: 1 + m * m + 1 }, mis: 'calculo' }, { v: Math.abs(r2 * r2 - r1 * r1) || 2 * d, mis: 'lectura' }], { pos: true }), {
+            q: `La recta $${LINE(F(m), F(b))}$ corta a la parábola $y = x^2$ en dos puntos $P$ y $Q$. ¿Cuál es la distancia $PQ$?`,
+            fig: { kind: 'cart', x: [Math.min(-2, r1 - 1), Math.max(2, r2 + 1)], y: [-2, Math.max(r1 * r1, r2 * r2) + 2], grid: true, labStep: 2, curves: [{ f: 'par', a: 1, h: 0, k: 0 }], lines: [{ m, b }], pts: [{ p: [r1, r1 * r1], l: 'P' }, { p: [r2, r2 * r2], l: 'Q' }], alt: `Parábola y igual a x al cuadrado cortada por una recta en dos puntos P y Q` },
+            sol: { piden: 'La distancia entre los puntos de corte.', estrategia: 'Igualar para hallar los cortes; luego la distancia entre puntos.', pasos: [[tx`x^2 = ${RHS(F(m), F(b))} \Rightarrow ${M.poly([1, -m, -b])} = 0`, 'se igualan'], [tx`(x ${pm(-r1)})(x ${pm(-r2)}) = 0 \Rightarrow x = ${r1},\ x = ${r2}`, ''], [tx`P${ptT(r1, r1 * r1)},\quad Q${ptT(r2, r2 * r2)}`, '$y = x^2$'], [tx`PQ = \sqrt{${d}^2 + ${r2 * r2 - r1 * r1 < 0 ? `(${r2 * r2 - r1 * r1})` : r2 * r2 - r1 * r1}^2} = ${TX(ans)}`, 'distancia']], res: TX(ans) },
+            key: `n6a${r1},${r2}`, sy: { e: `(lambda S: Point(S[0], S[0]**2).distance(Point(S[1], S[1]**2)))(sorted(solve(Eq(x**2, ${m}*x + (${b})), x)))` } }); }
+        const Mx = F(r1 + r2, 2), My = F(r1 * r1 + r2 * r2, 2);
+        return X(NP([Mx, My], [{ v: [Mx, mul(Mx, Mx)], mis: 'lectura' }, { v: [F(r1 + r2), F(r1 * r1 + r2 * r2)], mis: 'calculo' }, { v: [My, Mx], mis: 'orden' }]), {
+          q: `La recta $${LINE(F(m), F(b))}$ corta a la parábola $y = x^2$ en los puntos $P$ y $Q$. ¿Cuál es el punto medio del segmento $PQ$?`,
+          sol: { piden: 'El punto medio de $PQ$.', estrategia: 'Hallar los cortes y promediar coordenadas.', pasos: [[tx`${M.poly([1, -m, -b])} = 0 \Rightarrow x = ${r1},\ x = ${r2}`, 'se igualan'], [tx`P${ptT(r1, r1 * r1)},\quad Q${ptT(r2, r2 * r2)}`, ''], [tx`M = ${ptT(Mx, My)}`, 'promedios']], res: ptT(Mx, My) },
+          key: `n6b${r1},${r2}`, sy: { e: `(lambda S: Tuple((S[0]+S[1])/2, (S[0]**2+S[1]**2)/2))(solve(Eq(x**2, ${m}*x + (${b})), x))` } });
+      } },
+      { d: 3, kind: 'problema', tag: 'EPN', tipo: 'Cuerda de una circunferencia', micro: 'combinado', gen: R => {
+        const r = R.int(3, 10), c = R.int(1, r - 1), h = R.int(-4, 4), k = R.int(-4, 4), ans = { c: 2, r: r * r - c * c }, vert = R.int(0, 1) === 1;
+        return X(NX(ans, [{ v: { c: 1, r: r * r - c * c }, mis: 'lectura' }, { v: 2 * (r - c), mis: 'calculo' }, { v: { c: 2, r: r * r + c * c }, mis: 'pitagoras' }, { v: 2 * r, mis: 'lectura' }], { pos: true }), {
+          q: `¿Cuánto mide la cuerda que la recta $${vert ? 'x' : 'y'} = ${(vert ? h : k) + c}$ determina en la circunferencia $${CIRC(h, k, r * r)}$?`,
+          fig: circFig(h, k, r, { lines: [vert ? { vx: h + c } : { m: 0, b: k + c }], alt: `Circunferencia de centro (${h}; ${k}) y radio ${r} cortada por una recta ${vert ? 'vertical' : 'horizontal'}` }),
+          sol: { piden: 'La longitud de la cuerda.', estrategia: 'La distancia del centro a la recta, el radio y media cuerda forman un triángulo rectángulo.', pasos: [[tx`\text{distancia del centro a la recta} = ${c}`, ''], [tx`\text{media cuerda} = \sqrt{${r}^2 - ${c}^2} = ${TX({ c: 1, r: r * r - c * c })}`, 'Pitágoras'], [tx`\text{cuerda} = ${TX(ans)}`, 'el doble']], res: TX(ans) },
+          key: `n7${r},${c},${h},${k},${vert}`, sy: { e: vert ? `(lambda S: abs(S[0]-S[1]))(solve(Eq((${c})**2 + (y-(${k}))**2, ${r * r}), y))` : `(lambda S: abs(S[0]-S[1]))(solve(Eq((x-(${h}))**2 + (${c})**2, ${r * r}), x))` } });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Ingreso máximo (modelo cuadrático)', micro: 'combinado', gen: R => {
+        const p0 = R.int(5, 20), k = R.int(2, 10), x0 = R.int(1, 15), q0 = k * (2 * x0 + p0), best = p0 + x0, Rmax = best * (q0 - k * x0), w = R.int(0, 1);
+        return X(NX(w ? Rmax : best, w ? [{ v: p0 * q0, mis: 'lectura' }, { v: best * q0, mis: 'calculo' }, { v: Rmax + k, mis: 'calculo' }] : [{ v: p0, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: p0 + 2 * x0, mis: 'calculo' }], { pos: true }), {
+          q: `Un cine cobra ${p0} dólares por entrada y vende ${q0} entradas por función. Por cada dólar que sube el precio, vende ${k} entradas menos. ¿${w ? 'Cuál es el ingreso máximo por función, en dólares' : 'Qué precio, en dólares, da el mayor ingreso'}?`,
+          sol: { piden: w ? 'El ingreso máximo.' : 'El precio que maximiza el ingreso.', estrategia: 'Ingreso = precio por cantidad; es una parábola que abre hacia abajo: el máximo está en el vértice.', pasos: [[tx`I(x) = (${p0} + x)(${q0} - ${k}x)`, '$x$: dólares que sube'], [tx`\text{raíces: } x = -${p0},\ x = ${q0 / k}`, ''], [tx`x_v = \dfrac{-${p0} + ${q0 / k}}{2} = ${x0}`, 'el vértice está en el punto medio de las raíces'], [w ? tx`I(${x0}) = ${best}\cdot ${q0 - k * x0} = ${Rmax}` : tx`\text{precio} = ${p0} + ${x0} = ${best}`, '']], res: String(w ? Rmax : best) },
+          key: `n8${p0},${k},${x0},${w}`, sy: { e: w ? `(lambda f: f.subs(x, solve(diff(f,x),x)[0]))((${p0}+x)*(${q0}-${k}*x))` : `${p0}+solve(diff((${p0}+x)*(${q0}-${k}*x),x),x)[0]` } });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Cuál es el planteamiento correcto?', gen: R => {
+        const a = R.int(2, 9), b = R.int(10, 60), c = R.int(2, 6);
+        const S = [
+          [`El largo de un rectángulo mide ${a} cm más que el ancho $x$ y su área es ${b} cm².`, tx`x(x + ${a}) = ${b}`, [[tx`2x + 2(x + ${a}) = ${b}`, 'perim-area'], [tx`x + (x + ${a}) = ${b}`, 'perim-area'], [tx`x(x - ${a}) = ${b}`, 'lectura'], [tx`x^2 + ${a} = ${b}`, 'calculo'], [tx`\dfrac{x(x + ${a})}{2} = ${b}`, 'tri-mitad']]],
+          [`La suma de un número $x$ y su cuadrado es ${b}.`, tx`x + x^2 = ${b}`, [[tx`(x + x)^2 = ${b}`, 'lectura'], [tx`2x = ${b}`, 'lectura'], [tx`x^2 = ${b} + x`, 'transponer'], [tx`x\cdot x^2 = ${b}`, 'lectura']]],
+          [`Un número $x$ aumentado en su ${c === 2 ? 'mitad' : c === 3 ? 'tercera parte' : c === 4 ? 'cuarta parte' : 'quinta parte'} da ${b}.`, tx`x + \dfrac{x}{${c}} = ${b}`, [[tx`\dfrac{x + ${b}}{${c}} = x`, 'lectura'], [tx`x + ${c}x = ${b}`, 'lectura'], [tx`\dfrac{x}{${c}} = ${b}`, 'lectura'], [tx`x - \dfrac{x}{${c}} = ${b}`, 'transponer']]],
+          [`Un precio $x$ con un aumento del ${a * 5} % es ${b * 10} dólares.`, tx`x\left(1 + \dfrac{${a * 5}}{100}\right) = ${b * 10}`, [[tx`x + ${a * 5} = ${b * 10}`, 'proporcion-aditiva'], [tx`\dfrac{${a * 5}}{100}x = ${b * 10}`, 'pct-base'], [tx`${b * 10}\left(1 - \dfrac{${a * 5}}{100}\right) = x`, 'pct-ida-vuelta'], [tx`x\left(1 - \dfrac{${a * 5}}{100}\right) = ${b * 10}`, 'signo-sust']]],
+          [`La hipotenusa de un triángulo rectángulo mide ${a + 10} cm y un cateto mide ${c} cm más que el otro, $x$.`, tx`x^2 + (x + ${c})^2 = ${(a + 10) ** 2}`, [[tx`x + (x + ${c}) = ${a + 10}`, 'pitagoras'], [tx`x^2 + x^2 + ${c * c} = ${(a + 10) ** 2}`, 'binom2'], [tx`x^2 + (x + ${c})^2 = ${a + 10}`, 'pitagoras'], [tx`(x + ${c})^2 - x^2 = ${(a + 10) ** 2}`, 'pitagoras']]]
+        ];
+        const [txt, ok, wr] = R.pick(S);
+        return X(EX(R, ok, wr.map(([t, mis]) => ({ t, mis }))), {
+          q: `${txt} ¿Qué ecuación representa la situación?`, kind: 'concepto',
+          sol: { piden: 'La ecuación que traduce el enunciado.', txt: `Se traduce cada frase: la ecuación correcta es $${ok}$. Las otras confunden área con perímetro, suman en lugar de multiplicar o cambian un signo.`, res: ok }, key: `n9${S.findIndex(s => s[0] === txt)},${a},${b},${c}` });
+      } }
+    ]
+  };
+
+  // =====================================================================================
+  // Armar la materia a partir del temario (temario-mat.js manda: qué subtemas hay, en qué orden y con qué etiqueta)
+  // =====================================================================================
+  // Cada plantilla se envuelve para completar lo que falte: pistas progresivas (idea → planteamiento → paso clave)
+  // a partir de la solución, y la versión de cuadrícula (PAA) cuando la respuesta es un número que cabe en 4 columnas.
+  const rowTxt = r => String(Array.isArray(r) ? r[0] : r).replace(/&/g, '');
+  const rowsOf = so => { const P = so.pasos || []; return P.length && Array.isArray(P[0]) && Array.isArray(P[0][0]) ? [].concat(...P) : P; };
+  function gridRep(a) {
+    if (!a || a.t !== 'num' || a.v == null || a.v.r || a.v.pi) return null;
+    const f = F(a.v); if (f.n < 0) return null;
+    const v = f.n / f.d, fs = f.d === 1 ? String(f.n) : f.n + '/' + f.d;
+    let ds = null; if (M.terminating(f)) { ds = String(+v.toFixed(6)); if (ds.startsWith('0.')) ds = ds.slice(1); }
+    const s = [fs, ds].filter(x => x && x.length <= 4);
+    if (!s.length && v < 10) return { v, s: v < 1 ? '.' + String(Math.round(v * 1000)).padStart(3, '0') : v.toFixed(2), approx: true };
+    return s.length ? { v, s: s[0], alt: s[1] && s[1] !== s[0] ? s[1] : null } : null;
+  }
+  function wrap(p, nopt, grid) {
+    const gen = p.gen;
+    return Object.assign({}, p, { nopt, gen: R => {
+      const out = gen(R); if (!out) return null;
+      const so = out.sol;
+      if (!out.h && so && typeof so === 'object') {
+        const P = rowsOf(so);
+        out.h = ['Idea: ' + (so.estrategia || 'Vuelve a la regla de la clase de este subtema.'), P[0] ? 'Planteamiento: $' + rowTxt(P[0]) + '$' : 'Escribe con símbolos lo que dice el enunciado.', P[1] ? 'Paso clave: $' + rowTxt(P[1]) + '$' : 'Comprueba tu resultado en el enunciado original.'];
+      }
+      if (!out.h) out.h = ['Idea: vuelve a la regla de la clase de este subtema.', 'Descarta las opciones que contradicen esa regla.', 'Si dudas entre dos, prueba cada una con un número sencillo.'];
+      if (!out.kind) out.kind = p.kind || (out.ans ? 'problema' : 'concepto');
+      if (grid) out.grid = gridRep(out.ans);
+      return out;
+    } });
+  }
+  const ACT = T.activar || {};
+  const TAGS = { EPN: ['EPN'], PAA: ['PAA'], AMBOS: ['EPN', 'PAA'] };
+  const SH = T.compartidoConFisica || {};
+  const topics = [], niveles = [];
+  T.niveles.forEach(nv => {
+    const ids = [];
+    nv.temas.forEach(tm => {
+      const c = C[tm.id], nopt = (T.opcionesPorEstilo || {})[tm.etiqueta] || 4;
+      const pre = c ? c.preguntas.filter(p => !p.act || ACT[p.act]) : [];
+      const main = pre.map(p => wrap(p, nopt, false));
+      // Versiones que solo usan los simulacros PAA: 5 opciones (A–E) y respuesta en cuadrícula.
+      const hid = [];
+      pre.forEach((p, i) => {
+        if ((p.tag || tm.etiqueta) === 'EPN') return;                  // la plantilla puede tener su propia etiqueta
+        const id = tm.id + '-' + (i + 1);
+        hid.push(Object.assign(wrap(p, 5, false), { id: id + 'p', hidden: true, of: id, grid: false }));
+        if (p.kind !== 'concepto' && p.grid !== false) hid.push(Object.assign(wrap(p, 5, true), { id: id + 'g', hidden: true, of: id, grid: true }));
+      });
+      const equiv = [];
+      if (SH.ambos && SH.ambos[tm.id]) equiv.push({ sid: 'fis', tid: SH.ambos[tm.id] });
+      topics.push({
+        id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).slice(), equiv,
+        etiqueta: nv.base ? 'AMBOS' : tm.etiqueta, notaEtiqueta: tm.notaEtiqueta || '', base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0', 'EPN', 'PAA'] : TAGS[tm.etiqueta] || ['EPN', 'PAA'],
+        objetivo: c ? c.objetivo : [], teoria: c ? c.teoria : '', ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
+        preguntas: main.concat(hid), pending: !c || !main.length
+      });
+      ids.push(tm.id);
+    });
+    niveles.push({ id: nv.id, name: nv.nombre, desc: nv.desc || '', topics: ids, base: !!nv.base });
+  });
+  window.RUMBO_SUBJECTS = window.RUMBO_SUBJECTS || [];
+  window.RUMBO_SUBJECTS.push({
+    id: 'mat', name: 'Matemática', short: 'MAT', color: 'mat', weight: 0.4, tags: ['EPN', 'USFQ'],
+    desc: 'Prioritaria: habilitante en la EPN (razonamiento algebraico, geométrico y trigonométrico) y la sección de razonamiento matemático de la PAA de la USFQ. Todo sin calculadora.',
+    why: 'Matemática es la materia prioritaria: habilitante en la EPN y la mitad de la PAA',
+    fisMode: true, niveles, topics, temario: T, MIS, ERR: {}, MICRO
+  });
 })();

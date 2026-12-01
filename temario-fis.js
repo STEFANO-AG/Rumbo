@@ -42,11 +42,11 @@ window.RUMBO_TEMARIO_FIS = {
     { "id": "n0", "nombre": "Nivel 0 · Herramientas para física", "base": true,
       "desc": "Solo se habilita si el diagnóstico lo pide. Si ya aprobaste el tema equivalente en Matemática, cuenta como aprobado.",
       "temas": [
-        { "id": "f01", "codigo": "0.1", "titulo": "Despeje de variables en fórmulas", "prereq": [], "equivMat": ["mb2"], "minutos": 35 },
-        { "id": "f02", "codigo": "0.2", "titulo": "Proporcionalidad directa, inversa y cuadrática", "prereq": ["f01"], "equivMat": [], "minutos": 35 },
-        { "id": "f03", "codigo": "0.3", "titulo": "Notación científica, prefijos SI y cifras significativas", "prereq": [], "equivMat": [], "minutos": 35 },
+        { "id": "f01", "codigo": "0.1", "titulo": "Despeje de variables en fórmulas", "prereq": [], "equivMat": ["mt31"], "minutos": 35 },
+        { "id": "f02", "codigo": "0.2", "titulo": "Proporcionalidad directa, inversa y cuadrática", "prereq": ["f01"], "equivMat": ["mt15"], "minutos": 35 },
+        { "id": "f03", "codigo": "0.3", "titulo": "Notación científica, prefijos SI y cifras significativas", "prereq": [], "equivMat": ["mt14"], "minutos": 35 },
         { "id": "f04", "codigo": "0.4", "titulo": "Magnitudes, unidades del SI y conversiones", "prereq": ["f03"], "equivMat": [], "minutos": 35 },
-        { "id": "f05", "codigo": "0.5", "titulo": "Trigonometría del triángulo rectángulo para física", "prereq": ["f01"], "equivMat": ["m8"], "minutos": 40 },
+        { "id": "f05", "codigo": "0.5", "titulo": "Trigonometría del triángulo rectángulo para física", "prereq": ["f01"], "equivMat": ["mt62"], "minutos": 40 },
         { "id": "f06", "codigo": "0.6", "titulo": "Lectura de gráficas: pendiente y área", "prereq": ["f02"], "equivMat": [], "minutos": 35 }
       ] },
     { "id": "u1", "nombre": "Unidad 1 · Inercia y movimiento",

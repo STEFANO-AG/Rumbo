@@ -1,0 +1,117 @@
+/* Rumbo · Química · paleta química y estilos de las figuras de partículas (T06).
+ * Se carga DESPUÉS de style.css. Tema claro por defecto; el oscuro se activa con [data-theme="dark"]
+ * (igual que el resto de la app). Los colores de esta paleta tienen SIGNIFICADO FIJO en toda la app:
+ *   - cada elemento tiene su color (--at-*) y es el mismo en partículas, tabla periódica y leyendas;
+ *   - bloques s, p, d, f (--q-s, --q-p, --q-d, --q-f);
+ *   - reactivo (azul) / producto (verde) / sobrante o exceso (naranja) / limitante (rojo);
+ *   - se oxida (rojo) / se reduce (azul); δ+ (azul) / δ− (rojo);
+ *   - flecha de tendencia periódica (violeta); resaltado de casilla o elemento (ámbar);
+ *   - relación molar (.qrel): color de la materia (--qui).
+ * Las esferas (átomos) llevan SIEMPRE texto oscuro encima: sus fondos son claros en ambos temas.
+ */
+:root{
+  /* Átomos (relleno) */
+  --at-H:#f1f5f9; --at-C:#a8b0bd; --at-N:#7db3ff; --at-O:#ff8a8a; --at-F:#a3e635; --at-Cl:#5fdc8a; --at-Br:#e8955a; --at-I:#c79bff;
+  --at-S:#fde047; --at-P:#fdba74; --at-Li:#e9c2ff; --at-Na:#c4b5fd; --at-K:#d8a8f0; --at-Mg:#9be8c4; --at-Ca:#7fdcd2; --at-Al:#cbd5e1;
+  --at-Fe:#e08a2e; --at-Cu:#d98a63; --at-Zn:#9fb0c6; --at-Ag:#e5e7eb; --at-Au:#f5cf47; --at-He:#d9f7ff; --at-Ne:#bdeeff; --at-Ar:#a5e3f5;
+  /* Familias (para los elementos sin color propio) */
+  --at-gn:#bdeeff; --at-alc:#d8b4fe; --at-alt:#86e3c5; --at-hal:#b6e86a; --at-met:#b7c3d4; --at-nm:#f0b27a; --at-mtd:#d3c79b;
+  --at-stroke:#334155; --at-ink:#0f172a;
+  /* Bloques de la tabla periódica */
+  --q-s:#fecaca; --q-p:#fde68a; --q-d:#bfdbfe; --q-f:#bbf7d0; --q-nocat:.55;
+  /* Significado fijo */
+  --q-reac:#1d5fd1; --q-prod:#0f8a4a; --q-sobra:#d9650a; --q-lim:#c42b2b;
+  --q-ox:#c42b2b; --q-red:#1d5fd1; --q-pos:#1d5fd1; --q-neg:#c42b2b;
+  --q-tend:#7c3aed; --q-hl:#e0891a; --q-enl:#334155; --q-lib:#7c3aed;
+  --q-liq:rgba(56,140,230,.20); --q-caja:#ffffff; --q-llama:#f59e0b; --q-llama2:#2563eb; --q-vidrio:rgba(148,163,184,.22);
+  --q-grid:#e3e8f0;
+}
+[data-theme="dark"]{
+  --at-H:#e2e8f0; --at-C:#9aa3b2; --at-N:#6aa6ff; --at-O:#ff7a7a; --at-F:#9bdc2e; --at-Cl:#4fd07d; --at-Br:#e0894a; --at-I:#b98bf5;
+  --at-S:#f4d63a; --at-P:#f5ab5e; --at-Li:#dcb0f5; --at-Na:#b3a2f0; --at-K:#c997e6; --at-Mg:#86dcb4; --at-Ca:#6dd0c6; --at-Al:#b8c4d4;
+  --at-Fe:#d9801f; --at-Cu:#cf7d55; --at-Zn:#8da0b9; --at-Ag:#d1d5db; --at-Au:#eac23a; --at-He:#c7f0fb; --at-Ne:#a9e4f7; --at-Ar:#93d8ee;
+  --at-gn:#a9e4f7; --at-alc:#c9a0f5; --at-alt:#74d6b5; --at-hal:#a5da58; --at-met:#a2afc2; --at-nm:#e3a468; --at-mtd:#c6ba8a;
+  --at-stroke:#0b1220; --at-ink:#0f172a;
+  --q-s:#7a2e3a; --q-p:#6b5a1a; --q-d:#254a80; --q-f:#1f5a3a; --q-nocat:.6;
+  --q-reac:#7fb0ff; --q-prod:#56d896; --q-sobra:#fb923c; --q-lim:#ff7a7a;
+  --q-ox:#ff7a7a; --q-red:#7fb0ff; --q-pos:#7fb0ff; --q-neg:#ff7a7a;
+  --q-tend:#c4a1ff; --q-hl:#ffb347; --q-enl:#cbd5e1; --q-lib:#c4a1ff;
+  --q-liq:rgba(96,165,250,.26); --q-caja:#0f1a2b; --q-llama:#fbbf24; --q-llama2:#60a5fa; --q-vidrio:rgba(148,163,184,.25);
+  --q-grid:#22314a;
+}
+
+/* Relación molar resaltada en las cadenas de factores (color fijo). */
+.qrel{color:var(--qui);font-weight:600}
+.qrel .katex,.qrel.katex{color:inherit}
+
+/* ---------- Figuras de Química ---------- */
+.fig:has(svg .qf){max-width:460px}
+.fig:has(svg .qf) svg{max-height:none}
+.qf-t{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;fill:var(--fink,#1e293b)}
+.qf-xs{font-size:9px}.qf-sm{font-size:10.5px}.qf-md{font-size:12px}.qf-lg{font-size:14px}
+.qf-b{font-weight:700}.qf-soft{fill:var(--fsoft,#64748b)}.qf-i{font-style:italic}
+.qf-mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.qsub,.qsup{font-size:70%}
+
+/* Átomos: esfera de color + letra oscura */
+.qa{stroke:var(--at-stroke);stroke-width:1;fill:var(--at-gn)}
+.qa-t{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;fill:var(--at-ink);pointer-events:none}
+.at-H{fill:var(--at-H)}.at-C{fill:var(--at-C)}.at-N{fill:var(--at-N)}.at-O{fill:var(--at-O)}.at-F{fill:var(--at-F)}.at-Cl{fill:var(--at-Cl)}
+.at-Br{fill:var(--at-Br)}.at-I{fill:var(--at-I)}.at-S{fill:var(--at-S)}.at-P{fill:var(--at-P)}.at-Li{fill:var(--at-Li)}.at-Na{fill:var(--at-Na)}
+.at-K{fill:var(--at-K)}.at-Mg{fill:var(--at-Mg)}.at-Ca{fill:var(--at-Ca)}.at-Al{fill:var(--at-Al)}.at-Fe{fill:var(--at-Fe)}.at-Cu{fill:var(--at-Cu)}
+.at-Zn{fill:var(--at-Zn)}.at-Ag{fill:var(--at-Ag)}.at-Au{fill:var(--at-Au)}.at-He{fill:var(--at-He)}.at-Ne{fill:var(--at-Ne)}.at-Ar{fill:var(--at-Ar)}
+.at-fam-gn{fill:var(--at-gn)}.at-fam-alc{fill:var(--at-alc)}.at-fam-alt{fill:var(--at-alt)}.at-fam-hal{fill:var(--at-hal)}
+.at-fam-met{fill:var(--at-met)}.at-fam-nm{fill:var(--at-nm)}.at-fam-mtd{fill:var(--at-mtd)}
+
+/* Recuadros de partículas */
+.qb{fill:var(--q-caja);stroke:var(--fink,#1e293b);stroke-width:1.6}
+.qb-liq{fill:var(--q-liq);stroke:none}
+.qp-sobra{fill:none;stroke:var(--q-sobra);stroke-width:1.8;stroke-dasharray:3 2.5}
+.qp-flecha{stroke:var(--fink,#1e293b);stroke-width:2.4;fill:none}
+.qp-flechah{fill:var(--fink,#1e293b)}
+.qp-leg-sobra{fill:none;stroke:var(--q-sobra);stroke-width:1.8;stroke-dasharray:3 2.5}
+
+/* Tabla periódica */
+.qt-b{stroke:var(--line-strong,#c9d3e0);stroke-width:.8;fill:var(--fboard,#fbfcfe)}
+.qt-s{fill:var(--q-s)}.qt-p{fill:var(--q-p)}.qt-d{fill:var(--q-d)}.qt-f{fill:var(--q-f)}.qt-n{fill:var(--fbody,#e8eef8)}
+.qt-ph{fill:var(--q-f);opacity:.55}
+.qt-dim{opacity:var(--q-nocat)}
+.qt-hl{fill:none;stroke:var(--q-hl);stroke-width:2.6}
+.qt-marca{font-weight:800;fill:var(--fink,#1e293b)}
+.qt-grp{stroke:var(--fsoft,#64748b);stroke-width:1;fill:none}
+.qt-tend{stroke:var(--q-tend);stroke-width:2.2;fill:none}
+.qt-tendh{fill:var(--q-tend)}
+.qt-tendt{fill:var(--q-tend);font-weight:600}
+
+/* Gráfica de tendencias */
+.qg-grid{stroke:var(--q-grid);stroke-width:1}
+.qg-eje{stroke:var(--fink,#1e293b);stroke-width:1.6;fill:none}
+.qg-line{stroke:var(--q-tend);stroke-width:1.8;fill:none;stroke-dasharray:4 3}
+.qg-pt{fill:var(--q-tend);stroke:var(--fboard,#fbfcfe);stroke-width:1.5}
+
+/* Orbitales y diagonales */
+.qo-box{fill:var(--fboard,#fbfcfe);stroke:var(--fink,#1e293b);stroke-width:1.6}
+.qo-e{stroke:var(--fink,#1e293b);stroke-width:2;fill:none}
+.qo-eh{fill:var(--fink,#1e293b)}
+.qo-en{stroke:var(--q-tend);stroke-width:2;fill:none}
+.qo-enh{fill:var(--q-tend)}
+.qd-cel{fill:var(--q-d);stroke:var(--fink,#1e293b);stroke-width:1.3}
+.qd-hl{fill:var(--q-hl);stroke:var(--fink,#1e293b);stroke-width:2}
+.qd-arr{stroke:var(--q-tend);stroke-width:2;fill:none}
+.qd-arrh{fill:var(--q-tend)}
+
+/* Laboratorio */
+.ql-vidrio{fill:var(--q-vidrio);stroke:var(--fink,#1e293b);stroke-width:1.8}
+.ql-liq{fill:var(--q-liq);stroke:var(--q-reac);stroke-width:1}
+.ql-marca{stroke:var(--fink,#1e293b);stroke-width:1.2}
+.ql-metal{fill:var(--fbody,#e8eef8);stroke:var(--fink,#1e293b);stroke-width:1.8}
+.ql-pant{fill:#14261c;stroke:var(--fink,#1e293b);stroke-width:1.6}
+.ql-num{fill:#7dffb0;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.ql-llama{fill:var(--q-llama)}.ql-llama2{fill:var(--q-llama2);opacity:.85}
+
+/* Leyenda HTML de la paleta (RQUI_FIG.leyendaHtml) */
+.qleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 12px;font-size:.85rem;color:var(--muted)}
+.qleg-i{display:inline-flex;align-items:center;gap:6px}
+.qleg-d{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--at-stroke)}
+.qleg-q{border-radius:3px}
+.qleg-l{display:inline-block;width:18px;height:0;border-top:3px solid currentColor}

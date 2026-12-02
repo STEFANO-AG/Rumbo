@@ -17,7 +17,7 @@
   const W = window, T = W.RUMBO_TEMARIO_QUI, Q = W.RQUI, K = W.RQUI_K;
   const falta = [];
   if (!T) falta.push('temario-qui.js');
-  if (!Q) falta.push('qui-motor.js (con qui-cat-*.js)');
+  if (!Q || !Q.masasTxt) falta.push('qui-motor.js (con qui-cat-*.js)');
   if (!K) falta.push('data-qui-comun.js');
   if (falta.length) { console.warn('Rumbo: data-qui.js necesita antes en index.html: ' + falta.join(', ') + '. La materia Química no se registra.'); return; }
 

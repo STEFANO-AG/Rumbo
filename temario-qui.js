@@ -32,7 +32,7 @@ window.RUMBO_TEMARIO_QUI = {
   "convenciones": {
     "espinPrimerElectron": "+1/2",
     "ordenMl": "de -l a +l",
-    "criterioIonico": { "fuente": "Chang", "deltaEN": 2.0, "zonaGrisDesde": 1.5, "zonaGrisHasta": 2.2 },
+    "criterioIonico": { "fuente": "Chang", "deltaEN": 2.0, "zonaGrisDesde": 1.5, "zonaGrisHasta": 2.0 },
     "escalaEN": "Pauling (valores de Chang)",
     "sistematicaOxacidos": "oxo"
   },

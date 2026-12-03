@@ -100,11 +100,19 @@
     const idx = o.map((_, i) => i);
     if (out.sort) idx.sort((a, b) => o[a].v - o[b].v);
     const g = out.g ? 'Usa $g = ' + (out.g === 9.8 ? '9{,}8' : '10') + '\\un{m/s^2}$.' : '';
+    // Ítem de tres niveles (Química): respuesta → razón ("¿Por qué?") → certeza. La razón correcta va primero
+    // (c = 0); curso.js baraja su orden. Sin why, null: el ítem es de opción múltiple normal (y así en los simulacros).
+    let why = null;
+    if (out.why && Array.isArray(out.why.o)) {
+      const wo = out.why.o.map(x => (typeof x === 'string' ? { t: x } : x)), wt = wo.map(x => x.t);
+      if (wo.length < 2 || new Set(wt).size !== wt.length) return null;
+      why = { q: out.why.q || '¿Por qué?', o: wt, mis: wo.map(x => x.mis || null), c: 0 };
+    }
     return Object.assign({}, base, {
       q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), vals: idx.map(i => o[i].v),
       c: idx.indexOf(0), fixed: !!out.sort, s: out.sol, h: (out.h || [])[0] || '', hints: out.h || [], fig: out.fig || null, num: out.num || null,
       kind: out.kind || base.kind || 'problema', key: out.key != null ? String(out.key) : out.q.length + '|' + texts.join('|').slice(0, 120), tex: true, seed,
-      ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null
+      ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null, why
     });
   }
   // Respuesta correcta de una pregunta guardada en un examen (en Física cambia de lugar al ordenar las opciones).
@@ -268,7 +276,13 @@
   const msol = q => (q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
-  const qhead = q => `${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p>${q.qk ? `<p class="qk">${mq(q, q.qk)}</p>` : ''}${qfig(q)}`;
+  // Al final, lo extra de la materia si lo declara (Química: botón "Tabla periódica" cuando el estudiante la activó).
+  const qhExtra = q => {
+    const sj = q && SUBJ[q.subj];
+    if (!sj || typeof sj.qhExtra !== 'function') return '';
+    try { return sj.qhExtra(q) || ''; } catch (e) { console.error('Rumbo: qhExtra de ' + q.subj, e); return ''; }
+  };
+  const qhead = q => `${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p>${q.qk ? `<p class="qk">${mq(q, q.qk)}</p>` : ''}${qfig(q)}${qhExtra(q)}`;
 
   // Nivel medio con coma decimal (0,8 en vez de 0.8), igual que en los ejercicios.
   const dec1 = x => x.toFixed(1).replace('.', ',');

@@ -65,6 +65,9 @@
   // ---------- KaTeX ----------
   const MACROS = { '\\un': '\\ \\mathrm{#1}', '\\uf': '\\ \\dfrac{\\mathrm{#1}}{\\mathrm{#2}}', '\\sen': '\\operatorname{sen}' };
   const cache = new Map();
+  // Solo se confía en \htmlClass (clases CSS como .qrel para resaltar la relación molar). Nada de \href, \url,
+  // \htmlId, \htmlStyle ni \htmlData. El nombre de la clase solo admite letras, cifras, guiones y espacios.
+  const TRUST = c => !!c && c.command === '\\htmlClass' && /^[A-Za-z][\w -]*$/.test(String(c.class || ''));
   let warned = false;
   function km(src, display) {
     // En los simulacros PAA los decimales van con punto (como en su cuadrícula) y las coordenadas con coma.
@@ -78,7 +81,7 @@
       if (!warned) { warned = true; console.warn('Rumbo: falta katex.min.js en index.html; las fórmulas se ven como texto.'); }
       h = `<code class="tex-raw">${esc(src)}</code>`;
     } else {
-      try { h = window.katex.renderToString(src, { displayMode: !!display, throwOnError: false, macros: Object.assign({}, MACROS), strict: 'ignore', output: 'htmlAndMathml' }); }
+      try { h = window.katex.renderToString(src, { displayMode: !!display, throwOnError: false, macros: Object.assign({}, MACROS), strict: 'ignore', output: 'htmlAndMathml', trust: TRUST }); }
       catch (e) { h = `<code class="tex-raw">${esc(src)}</code>`; }
     }
     if (cache.size > 4000) cache.clear();
@@ -109,8 +112,10 @@
   }
   L.amp = amp;
   L.sol = s => {
+    // Química: solución tipo pizarra propia (datos, ecuación balanceada, masas molares, factores en cadena, tabla I/C/F…).
+    if (s && typeof s === 'object' && s.qsol && window.RQUI && typeof window.RQUI.sol === 'function') return window.RQUI.sol(s);
     if (!s) return '';
-    if (typeof s === 'object' && (s.piden != null || s.estrategia != null) && window.RMAT) return window.RMAT.sol(s);
+    if (typeof s === 'object' && !s.qsol && (s.piden != null || s.estrategia != null) && window.RMAT) return window.RMAT.sol(s);
     if (typeof s === 'string') return L.tex(s);
     let h = '<div class="sol">';
     if (s.datos && s.datos.length) h += `<div class="sol-row"><b>Datos:</b><span class="sol-datos">${s.datos.map(d => `<span>${km(d)}</span>`).join('')}</span></div>`;

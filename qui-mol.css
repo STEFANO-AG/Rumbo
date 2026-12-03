@@ -1,0 +1,86 @@
+/* Rumbo · Química · estilos de las figuras de moléculas (T07: qui-fig-moleculas.js).
+ * Usa la paleta de qui.css (--at-*, --q-*) y las variables de figura de style.css (--fink, --fsoft, --fboard).
+ * Cada var() lleva un valor de respaldo por si este archivo se carga sin qui.css. Modo oscuro: [data-theme="dark"].
+ * Significado fijo de los colores: enlaces (--q-enl), pares libres (--q-lib), δ+/carga + (--q-pos), δ−/carga − (--q-neg),
+ * se oxida (--q-ox), se reduce (--q-red), electrones transferidos y puentes de H (--q-hl), dipolos de enlace (--q-tend).
+ */
+.fig:has(svg .qm){max-width:460px}
+.fig:has(svg .qm) svg{max-height:none}
+
+.qm-t{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;fill:var(--fink,#1e293b)}
+.qm-s{fill:var(--fink,#1e293b)}
+.qm-b6{font-weight:600}
+.qm-soft{fill:var(--fsoft,#64748b)}
+.qm-cap{fill:var(--fink,#1e293b)}
+.qm-pos{fill:var(--q-pos,#1d5fd1)}
+.qm-neg{fill:var(--q-neg,#c42b2b)}
+.qm-q{fill:var(--fink,#1e293b);font-weight:600}
+.qm .qsub,.qm .qsup{font-size:70%}
+
+/* Lewis */
+.qm-b{stroke:var(--q-enl,#334155);stroke-width:1.9;stroke-linecap:round}
+.qm-e{fill:var(--q-lib,#7c3aed)}
+.qm-eb{fill:var(--q-enl,#334155)}
+.qm-imp{fill:var(--q-hl,#e0891a)}
+.qm-et{fill:var(--q-hl,#e0891a)}
+.qm-cf{font-weight:600}
+.qm-br{fill:none;stroke:var(--fink,#1e293b);stroke-width:1.5}
+.qm-res{stroke:var(--fink,#1e293b);stroke-width:1.6}
+.qm-resh{fill:var(--fink,#1e293b)}
+.qm-tr{fill:none;stroke:var(--q-hl,#e0891a);stroke-width:1.6}
+.qm-trh{fill:var(--q-hl,#e0891a)}
+.qm-fl{stroke:var(--fink,#1e293b);stroke-width:2}
+.qm-flh{fill:var(--fink,#1e293b)}
+
+/* Geometría */
+.qm-ga{stroke:var(--at-stroke,#334155);stroke-width:1}
+:where(.qm-ga){fill:var(--at-gn,#bdeeff)}
+.qm-gt{fill:var(--at-ink,#0f172a);font-weight:700}
+.qm-gb{stroke:var(--q-enl,#334155);stroke-width:2.4;stroke-linecap:round}
+.qm-wedge{fill:var(--q-enl,#334155);stroke:var(--q-enl,#334155);stroke-width:.8;stroke-linejoin:round}
+.qm-hash{stroke:var(--q-enl,#334155);stroke-width:1.4}
+.qm-lobe{fill:var(--q-lib,#7c3aed);fill-opacity:.16;stroke:var(--q-lib,#7c3aed);stroke-width:1;stroke-opacity:.7}
+.qm-le{fill:var(--q-lib,#7c3aed)}
+.qm-arc{fill:none;stroke:var(--fsoft,#64748b);stroke-width:1.3}
+.qm-ang{fill:var(--fink,#1e293b);font-weight:600}
+
+/* Dipolos */
+.qm-dip{stroke:var(--q-tend,#7c3aed);stroke-width:1.7;fill:none}
+.qm-diph{fill:var(--q-tend,#7c3aed)}
+.qm-net{stroke:var(--q-hl,#e0891a);stroke-width:3;fill:none}
+.qm-neth{fill:var(--q-hl,#e0891a)}
+.qm-netl{fill:var(--q-hl,#e0891a);font-weight:600}
+
+/* Vista 3D (solo práctica) */
+.qm-3d{cursor:grab;touch-action:none;outline:none}
+.qm-3d.qm-3d-on{cursor:grabbing}
+.qm-3d:focus-visible .qm-3d-hit{stroke:var(--qui,#0f766e);stroke-width:2}
+.qm-3d-hit{fill:transparent;stroke:var(--line,#e3e8f0);stroke-width:1;stroke-dasharray:4 4}
+.qm-3b{stroke:var(--q-enl,#334155);stroke-width:3.4;stroke-linecap:round}
+
+/* Fuerzas intermoleculares */
+.qm-cov{stroke:var(--q-enl,#334155);stroke-width:2.4;stroke-linecap:round}
+.qm-hb{stroke:var(--q-hl,#e0891a);stroke-width:2.4;stroke-dasharray:1.5 4;stroke-linecap:round}
+.qm-idl{stroke:var(--q-tend,#7c3aed);stroke-width:2;stroke-dasharray:1.5 4;stroke-linecap:round}
+.qm-hbl{fill:var(--q-hl,#e0891a);font-weight:600}
+.qm-lead{stroke:var(--fsoft,#64748b);stroke-width:1}
+.qm-ion{stroke:var(--at-stroke,#334155);stroke-width:1.2}
+.qm-ionp{fill:var(--q-s,#fecaca)}.qm-ionn{fill:var(--q-d,#bfdbfe)}
+.fig .qm line.qm-hb,.fig .qm line.qm-idl{stroke-dasharray:1.5 4}
+
+/* Cruce */
+.qm-crp{stroke:var(--q-pos,#1d5fd1);stroke-width:1.8}
+.qm-crph{fill:var(--q-pos,#1d5fd1)}
+.qm-crn{stroke:var(--q-neg,#c42b2b);stroke-width:1.8}
+.qm-crnh{fill:var(--q-neg,#c42b2b)}
+.qm-uno{opacity:.55}
+
+/* Redox */
+text.qm-ox{fill:var(--q-ox,#c42b2b)}
+text.qm-red{fill:var(--q-red,#1d5fd1)}
+text.qm-ag{fill:var(--fink,#1e293b)}
+.qm-brk{fill:none;stroke-width:1.6}
+.qm-brk.qm-ox{stroke:var(--q-ox,#c42b2b)}
+.qm-brk.qm-red{stroke:var(--q-red,#1d5fd1)}
+.qm-brkh.qm-ox{fill:var(--q-ox,#c42b2b)}
+.qm-brkh.qm-red{fill:var(--q-red,#1d5fd1)}

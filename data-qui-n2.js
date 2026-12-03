@@ -39,6 +39,8 @@
   const gcd = (a, b) => (b ? gcd(b, a % b) : a);
   const ceT = id => '$' + Q.ce(id) + '$';
   const T = s => '\\text{' + s + '}';
+  // Texto con $…$ → TeX: lo de fuera va en \text{} y lo de dentro (\ce…) queda como fórmula.
+  const mix = s => String(s).split(/(\$[^$]+\$)/).filter(x => x !== '').map(x => (x[0] === '$' && x.length > 2 ? x.slice(1, -1) : '\\text{' + x + '}')).join('\\ ');
   const nEl = el => CAT().elementos[el].nombre;
   const figSi = spec => (L.K && L.K[spec.kind] ? spec : undefined);
   const ND = (x, d) => Q.n(x, d == null ? K.dd(x) : d);
@@ -194,6 +196,15 @@
     });
     (N.distractores(t.id, sist) || []).forEach(x => { if (!nombreRaro(x.t, nombre)) wr.push({ t: opt(t.id, x.t), mis: x.mis }); });
     t.sib.forEach(s => wr.push({ t: opt(s, nombre), mis: 'e-empirica-redondeo' }));
+    const stk = N.nombre(t.id, 'stock');
+    if (stk && sist !== 'stock') { const sinR = stk.replace(/\([IVX]+\)/, '').trim(); if (sinR !== stk) { wr.push({ t: opt(t.id, sinR), mis: 'm-oso-ico-stock' }); t.sib.forEach(s => wr.push({ t: opt(s, sinR), mis: 'm-oso-ico-stock' })); } }
+    if (sist === 'sis') {
+      const pf = /^(mono|di|tri|tetra|penta|hexa|hepta)(ó|o)/.exec(nombre);
+      if (pf) ['mono', 'di', 'tri', 'tetra', 'penta'].filter(x => x !== pf[1]).forEach(x => wr.push({ t: opt(t.id, nombre.replace(pf[0], x + (x === 'mono' || x === 'di' || x === 'tri' ? 'ó' : 'a') + 'x').replace(/xx/, 'x').replace(/^(\w+)axido/, '$1óxido')), mis: 'e-prefijos-nomen' }));
+    }
+    const rm = /\((I|II|III|IV|V|VI|VII)\)/.exec(nombre);
+    if (rm) [1, -1, 2, -2].forEach(dl => { const nv = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].indexOf(rm[1]) + 1 + dl; if (nv >= 1 && nv <= 7) wr.push({ t: opt(t.id, nombre.replace(rm[0], '(' + roman(nv) + ')')), mis: 'e-numero-oxidacion' }); });
+    if (new Set(wr.map(x => x.t).filter(x => x !== opt(t.id, nombre))).size < 4) return null;
     // Solución
     const mol = ms.map((m, i) => m / Ms[i]), mn = Math.min(...mol), r = mol.map(x => x / mn);
     let k = 1; while (k < 5 && !r.every(x => entero(x * k, 1e-6))) k++;
@@ -206,7 +217,7 @@
       pasos.push([Q.ce(t.id) + ':\\ ' + (t.sub[i0] === 1 ? '' : t.sub[i0]) + 'x + ' + t.sub[i1] + '(' + ox[neg] + ') = 0 \\Rightarrow x = +' + ox[pos]]);
       verif = 'La suma de los números de oxidación debe ser cero: $' + t.sub[i0] + '(+' + ox[pos] + ') + ' + t.sub[i1] + '(' + ox[neg] + ') = 0$.';
     }
-    pasos.push([T('Nombre (' + SIST[sist] + '): ') + T(nombre)]);
+    pasos.push([T('Nombre (' + SIST[sist].split(' ')[0] + '): ') + T(nombre)]);
     return texto(R, { q, ok: opt(t.id, nombre), wr, masas: t.els, especies: [t.id].concat(t.sib), key: ['A1', t.id, sist, usarPct ? 'p' : esc].join('|'),
       verif: { f: 'empirica', args: [Object.fromEntries(t.els.map((e, i) => [e, ms[i]]))], res: { id: t.id } },
       sol: { qsol: true, datos: t.els.map((e, i) => 'm(' + Q.ce(e) + ') = ' + ND(ms[i]) + (usarPct ? '\\,\\% \\ (\\text{en } 100\\ \\mathrm{g})' : '\\ \\mathrm{g}')),
@@ -338,7 +349,8 @@
     const id = R.pick(v === 0 ? molPool('simple') : molPool('simple').concat(molPool('iones')));
     const m = dMol(id);
     if (!m.axe) return null;
-    const outros = G => shuf(R, GEOS.filter(g => g !== m.gM && g !== m.gE && g !== G));
+    const regs = nX(m.axe) + m.k, base = regs <= 4 ? GEOS.slice(0, 5) : GEOS;
+    const outros = G => shuf(R, base.filter(g => g !== m.gM && g !== m.gE && g !== G));
     const alt = outros();
     let q, ok, wr = [];
     const pol = m.ion ? null : E.polaridad(id);
@@ -436,7 +448,7 @@
     wr.push({ t: 'Hierven a la misma temperatura, porque las dos sustancias son moléculas covalentes', mis: 'e-fim-intramolecular' });
     const info = x => { const m = dMol(x); return [T(x === hi || true ? '' : '')]; };
     const lin = x => T('Molécula ') + Q.ce(x) + T(': ' + polTxt(E.polaridad(x)) + '; fuerzas: ' + E.fim(x).map(f => ({ london: 'London', dipolo: 'dipolo-dipolo', 'puente-h': 'puentes de hidrógeno' }[f])).join(', '));
-    return texto(R, { q: 'Se comparan dos sustancias moleculares de masas molares parecidas o distintas: ' + ceT(A) + ' y ' + ceT(B) + '. Analizando su Lewis, su polaridad y sus fuerzas intermoleculares, ¿cuál tiene el punto de ebullición ' + (menor ? 'MENOR' : 'MAYOR') + ' y por qué?',
+    return texto(R, { q: 'Se comparan dos sustancias moleculares: ' + ceT(A) + ' y ' + ceT(B) + '. Analizando su Lewis, su polaridad y sus fuerzas intermoleculares, ¿cuál tiene el punto de ebullición ' + (menor ? 'MENOR' : 'MAYOR') + ' y por qué?',
       ok, wr, masas: Q.elementos([hi, lo]), especies: [hi, lo], key: ['B3', hi, lo, orden, menor ? 'menor' : 'mayor'].join('|'),
       verif: { f: 'fim', args: [hi], res: E.fim(hi) },
       sol: { qsol: true, datos: [Q.ce(hi) + T(' y ') + Q.ce(lo)], piden: 'La sustancia de ' + (menor ? 'menor' : 'mayor') + ' punto de ebullición.',
@@ -705,7 +717,7 @@
       sol: { qsol: true, datos: rs.map(s => Q.ce(s.id) + ':\\ ' + n[s.id] + T(' moléculas')), piden: 'Qué queda al final de la reacción.', ecuacion: rx,
         idea: 'Los coeficientes son proporciones de partículas: se busca cuántas «veces» de la ecuación alcanza cada reactivo; la menor es la del limitante.',
         pasos: rs.map(s => [Q.ce(s.id) + ':\\ \\dfrac{' + n[s.id] + '}{' + s.coef + '} = ' + ND(n[s.id] / s.coef)]).concat([[T('Limitante: ') + Q.ce(L_.id) + T('; se completan ' + xL + ' veces la ecuación')]]),
-        fig: figSi({ kind: 'reaccionParticulas', rx, antes: n, despues: fin }), res: T(final(fin).replace(/\$/g, '')) .replace(/\\ce\{[^}]*\}/g, m => m) } });
+        fig: figSi({ kind: 'reaccionParticulas', rx, antes: n, despues: fin }), res: mix(final(fin)) } });
   } });
 
   // ---------- D1 · configuración → ubicación ----------
@@ -765,7 +777,7 @@
       verif: { f: 'desapareados', args: [id], res: desp },
       sol: { qsol: true, datos: [cfg.replace(/\$/g, '') + T(' con carga ') + q + '+'], piden: 'El elemento, su grupo y el magnetismo del ion.', idea: 'El átomo tiene q electrones más que el ion: se agregan primero los de 4s (los últimos en salir son los 3d). Así se halla Z y el elemento.',
         pasos: [[T('Electrones del ion: ' + sp.electrones + ' ⇒ Z = ' + sp.electrones + ' + ' + q + ' = ' + sp.z)], [T('Elemento: ') + Q.ce(el) + T(', grupo ' + gru)], [T('Electrones desapareados del ion: ' + desp + ' ⇒ ' + magn)]],
-        fig: figSi({ kind: 'orbitales', id, subs: ['3d'] }), res: T(ok.replace(/\$/g, '')) .replace(/\\ce\{[^}]*\}/g, m => m) } });
+        fig: figSi({ kind: 'orbitales', id, subs: ['3d'] }), res: mix(ok) } });
   } });
 
   // ---------- D3 · tres configuraciones → ordenar una propiedad periódica ----------
@@ -803,23 +815,25 @@
       return out;
     });
     if (!ions.length) return null;
-    const id = R.pick(ions), completa = R.int(0, 1) === 1;
+    const id = R.pick(ions), forma = R.int(0, 2), completa = forma;
     const sp = E.especie(id), el = sp.el, q = sp.carga, u = E.ubicar(el);
     const catn = q > 0;
-    const cfg = '$' + E.configTex(id, { abreviada: !completa }) + '$';
     const cargaTxt = Math.abs(q) + (catn ? '+' : '-');
+    const gn = E.isoelectronico(id);
+    const cfg = forma === 2 ? 'isoelectrónico con el ' + nEl(gn) + ' (' + sp.electrones + ' electrones)' : '$' + E.configTex(id, { abreviada: forma === 1 }) + '$';
     const mk = (x, mayor) => { const ub = E.ubicar(x); return txtEl(x) + ', grupo ' + ub.grupo + '; el radio del ion es ' + (mayor ? 'mayor' : 'menor') + ' que el del átomo neutro'; };
     function txtEl(x) { return ceT(x) + ' (' + nEl(x) + ')'; }
     const ok = mk(el, !catn), wr = [{ t: mk(el, catn), mis: catn ? 'm-cation-mas-grande' : null }];
     [sp.electrones, sp.electrones - q].forEach(zz => { const x = elDeZ(zz); if (x && x !== el && CAT().elementos[x].ubicar !== false) { wr.push({ t: mk(x, !catn), mis: 'e-electrones-ion' }, { t: mk(x, catn), mis: 'e-electrones-ion' }); } });
     wr.push({ t: txtEl(el) + ', grupo ' + (u.grupo + 1) + '; el radio del ion es ' + (catn ? 'menor' : 'mayor') + ' que el del átomo neutro', mis: null });
+    wr.push({ t: txtEl(el) + ', grupo ' + Math.max(1, u.grupo - 1) + '; el radio del ion es ' + (catn ? 'mayor' : 'menor') + ' que el del átomo neutro', mis: null });
     wr.push({ t: txtEl(el) + ', grupo ' + u.grupo + '; el radio del ion es igual al del átomo neutro, porque el núcleo no cambia', mis: null });
     return texto(R, { q: 'Un ion monoatómico de carga $' + cargaTxt + '$ tiene la configuración electrónica ' + cfg + '. ¿De qué elemento es el ion, en qué grupo está ese elemento y cómo es el radio del ion comparado con el del átomo neutro?', ok, wr,
       especies: [id, el], key: ['D4', id, completa].join('|'),
       verif: { f: 'ubicar', args: [el], res: { grupo: u.grupo } },
-      sol: { qsol: true, datos: [cfg.replace(/\$/g, '') + T(', carga ' + cargaTxt)], piden: 'El elemento, su grupo y la comparación de radios.', idea: 'Los electrones del ion más (o menos) la carga dan el número atómico. Un catión pierde electrones y es menor que su átomo; un anión los gana y es mayor.',
+      sol: { qsol: true, datos: [forma === 2 ? T('ion de carga ' + cargaTxt + ', isoelectrónico con ') + Q.ce(gn) : cfg.replace(/\$/g, '') + T(', carga ' + cargaTxt)], piden: 'El elemento, su grupo y la comparación de radios.', idea: 'Los electrones del ion más (o menos) la carga dan el número atómico. Un catión pierde electrones y es menor que su átomo; un anión los gana y es mayor.',
         pasos: [[T('Electrones del ion: ' + sp.electrones + ' ⇒ Z = ' + sp.electrones + (catn ? ' + ' : ' - ') + Math.abs(q) + ' = ' + sp.z)], [T('Elemento: ') + Q.ce(el) + T(', período ' + u.periodo + ', grupo ' + u.grupo)],
-          [T(catn ? 'Catión: menos electrones, misma carga nuclear: radio menor' : 'Anión: más electrones y más repulsión: radio mayor')]], res: T(ok.replace(/\$/g, '')).replace(/\\ce\{[^}]*\}/g, m => m) } });
+          [T(catn ? 'Catión: menos electrones, misma carga nuclear: radio menor' : 'Anión: más electrones y más repulsión: radio mayor')]], res: mix(ok) } });
   } });
 
   // ---------- D5 · configuraciones de dos elementos → compuesto, nombre y enlace ----------
@@ -862,6 +876,7 @@
       const vec = (lista, el) => { const i = lista.indexOf(el); return [lista[i + 1], lista[i - 1]].filter(Boolean); };
       vec(CAT_IONES, c).forEach(cc => { const f = compat(cc, a); if (f && f !== id && N.nombre(f, sist)) wr.push({ t: mk(f, N.nombre(f, sist), 'iónico'), mis: 'e-grupo-periodo' }); });
       vec(AN_IONES, a).forEach(aa => { const f = compat(c, aa); if (f && f !== id && N.nombre(f, sist)) wr.push({ t: mk(f, N.nombre(f, sist), 'iónico'), mis: 'e-grupo-periodo' }); });
+      parIonico().filter(p => p.id !== id).sort((x, y) => ((y.c === c || y.a === a) ? 1 : 0) - ((x.c === c || x.a === a) ? 1 : 0)).slice(0, 4).forEach(p => { const nn = N.nombre(p.id, sist); if (nn) wr.push({ t: mk(p.id, nn, 'iónico'), mis: 'e-grupo-periodo' }); });
       (N.distractores(id, sist) || []).forEach(x => { if (!nombreRaro(x.t, nombre)) wr.push({ t: mk(id, x.t, 'iónico'), mis: x.mis }); });
       wr.push({ t: mk(id, N.nombre(id, sist === 'sis' ? 'stock' : 'sis'), 'iónico'), mis: 'e-prefijos-nomen' });
     } else {
@@ -869,18 +884,19 @@
       wr.push({ t: mk(o, N.nombre(o, sist), tipo), mis: 'e-grupo-periodo' }, { t: mk(id, N.nombre(o, sist), tipo), mis: null }, { t: mk(id, nombre, 'covalente no polar'), mis: null });
       wr.push({ t: mk(id, nombre, 'metálico'), mis: null });
     }
-    const cfgs = [c, a].map(x => '$' + E.configTex(x, { abreviada: true }) + '$');
-    const cfgTxt = c === 'H' ? '$1s^{1}$' : cfgs[0];
-    const uc = E.ubicar(c), ua = E.ubicar(a);
-    const pas = [['\\mathrm{X}:\\ ' + T('período ' + uc.periodo + ', grupo ' + uc.grupo + ' ⇒ ') + Q.ce(c)], ['\\mathrm{Z}:\\ ' + T('período ' + ua.periodo + ', grupo ' + ua.grupo + ' ⇒ ') + Q.ce(a)]];
+    const ord = R.int(0, 1), ex = ord ? [a, c] : [c, a];
+    const cfgs = ex.map(x => '$' + E.configTex(x, { abreviada: true }) + '$');
+    const cfgTxt = cfgs[0];
+    const ub = x => E.ubicar(x);
+    const pas = [['\\mathrm{X}:\\ ' + T('período ' + ub(ex[0]).periodo + ', grupo ' + ub(ex[0]).grupo + ' ⇒ ') + Q.ce(ex[0])], ['\\mathrm{Z}:\\ ' + T('período ' + ub(ex[1]).periodo + ', grupo ' + ub(ex[1]).grupo + ' ⇒ ') + Q.ce(ex[1])]];
     if (!covalente) pas.push([cr.tex]);
-    pas.push(['\\Delta EN = ' + ND(Math.max(CAT().elementos[c].en, CAT().elementos[a].en)) + ' - ' + ND(Math.min(CAT().elementos[c].en, CAT().elementos[a].en)) + ' = ' + ND(te.dEN) + ' ⇒ ' + T('enlace ' + tipo)]);
-    pas.push([T('Nombre (' + SIST[sist] + '): ' + nombre)]);
+    pas.push(['\\Delta EN = ' + ND(Math.max(CAT().elementos[c].en, CAT().elementos[a].en)) + ' - ' + ND(Math.min(CAT().elementos[c].en, CAT().elementos[a].en)) + ' = ' + ND(te.dEN) + '\\ \\Rightarrow\\ ' + T('enlace ' + tipo)]);
+    pas.push([T('Nombre (' + SIST[sist].split(' ')[0] + '): ' + nombre)]);
     return texto(R, { q: 'El elemento $\\mathrm{X}$ tiene la configuración electrónica ' + cfgTxt + ' y el elemento $\\mathrm{Z}$ tiene ' + cfgs[1] + '. Forman un compuesto binario. ¿Cuáles son su fórmula, su nombre en el sistema ' + SIST[sist] + ' y su tipo de enlace? ' + E.criterioTex(),
-      ok, wr, especies: [id], key: ['D5', id, sist].join('|'),
+      ok, wr, especies: [id], key: ['D5', id, sist, ord].join('|'),
       verif: { f: 'nombre', args: [id, sist], res: nombre },
       sol: { qsol: true, datos: cfgs.map(s => s.replace(/\$/g, '')), piden: 'La fórmula, el nombre y el tipo de enlace.', idea: 'La configuración da el grupo; el grupo da la carga del ion (o los electrones que se comparten); el cruce de cargas da la fórmula; la diferencia de electronegatividad da el tipo de enlace.',
-        pasos: pas, fig: covalente || !cr ? undefined : figSi({ kind: 'cruce', cat: ci, an: ai }), res: T(ok.replace(/\$/g, '')).replace(/\\ce\{[^}]*\}/g, m => m) } });
+        pasos: pas, fig: covalente || !cr ? undefined : figSi({ kind: 'cruce', cat: ci, an: ai }), res: mix(ok) } });
   } });
 
   // ======================================================================================
@@ -922,7 +938,10 @@
     convenciones: [tx`Masas atómicas: las da cada problema (por ejemplo $\ce{H} = 1$; $\ce{O} = 16$; $\ce{Cl} = 35{,}5$). Sin calculadora.`, 'Rendimiento: $\\eta = \\dfrac{\\text{real}}{\\text{teórico}} \\times 100$. Pureza: porcentaje en masa de sustancia pura en la muestra.', 'Espín y orden de llenado: regla de las diagonales; los cationes de transición pierden primero los electrones $4s$.', E.criterioTex(), 'Se usa la regla escolar: puente de hidrógeno si hay H unido a N, O o F y un par libre en la molécula vecina.']
   });
 
-  const ej = [[0, 3], [1, 5], [14, 2]];
+  const ej = [[0, 3], [5, 5], [14, 2]];
+
+  // Si un intento no cuaja (números que no dan cuentas limpias), se reintenta con el mismo R: sigue siendo reproducible.
+  P.forEach(p => { const g = p.gen; p.gen = R => { for (let k = 0; k < 12; k++) { const o = g(R); if (o) return o; } return null; }; });
 
   C.qu50 = {
     objetivo: [

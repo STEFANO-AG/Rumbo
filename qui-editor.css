@@ -1,0 +1,78 @@
+/* Rumbo · Química · estilos de los editores de respuesta (qui-editor.js). Prefijo qe- (no choca con nada).
+ * Se carga DESPUÉS de style.css y qui.css. Usa las variables de style.css y la paleta de qui.css (con respaldo),
+ * así que sigue el tema claro/oscuro. Blancos táctiles de al menos 44 px.
+ */
+.qe{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:var(--r-md);background:var(--fboard,var(--surface2));margin-top:8px}
+.qe-help{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.qe-help code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--surface2);border-radius:var(--r-xs);padding:0 4px;color:var(--text)}
+.qe-conv{font-size:.82rem}
+.qe-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qe-in{font:inherit;font-size:max(16px,1.05rem);padding:10px 12px;min-height:44px;border:1px solid var(--input);border-radius:var(--r-sm);background:var(--surface);color:var(--text);min-width:0;width:100%}
+.qe-num .qe-in{width:auto;flex:1 1 130px}
+.qe-num .qe-u{flex:1 1 110px}
+.qe-in:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.qe-in:disabled{opacity:.75}
+
+/* Vista previa siempre visible */
+.qe-prev{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:52px;padding:8px 12px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);font-size:1.35rem;overflow-x:auto}
+.qe-prev-s{font-size:1.2rem;min-height:46px}
+.qe-ph{color:var(--muted);font-size:.9rem}
+.qe-warn{color:var(--warn);font-size:.85rem;flex-basis:100%}
+.qe-prev .qe-warn{flex-basis:100%}
+
+/* Fórmula: símbolos que cuesta teclear en el celular */
+.qe-chips{display:flex;gap:6px;flex-wrap:wrap}
+.qe-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-size:1.15rem;font-weight:600;cursor:pointer}
+.qe-chip:active{transform:scale(.96);background:var(--accent-soft)}
+
+/* Diagrama de orbitales */
+.qe-orbrow{display:flex;align-items:flex-start;gap:10px}
+.qe-sub{min-width:34px;padding-top:12px;font-weight:700;font-size:1.1rem}
+.qe-cajas{display:flex;flex-wrap:wrap;gap:6px}
+.qe-cw{display:flex;flex-direction:column;align-items:center;gap:2px}
+.qe-box{display:flex;align-items:center;justify-content:center;min-width:48px;height:56px;padding:0 4px;border:2px solid var(--text);border-radius:var(--r-xs);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.qe-box:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.qe-box:active:not(:disabled){background:var(--accent-soft)}
+.qe-box:disabled{opacity:.8;cursor:default}
+.qe-ar{font-size:1.6rem;line-height:1;font-weight:700}
+.qe-up{color:var(--q-reac,var(--accent))}
+.qe-dn{color:var(--q-lim,var(--bad))}
+.qe-none{width:1ch}
+.qe-ml{font-size:.75rem;color:var(--muted)}
+.qe-count{margin:0;font-size:.88rem;color:var(--muted)}
+.qe-count b{color:var(--text)}
+
+/* Balanceo: casilla delante de cada fórmula */
+.qe-eq{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;font-size:1.2rem}
+.qe-sp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.qe-op,.qe-arrow{color:var(--muted);padding:0 2px}
+.qe-coef{width:3.1rem;min-width:0;height:44px;text-align:center;font:inherit;font-size:1.1rem;font-weight:700;border:2px solid var(--input);border-radius:var(--r-sm);background:var(--surface);color:var(--text);padding:0}
+.qe-coef::placeholder{color:var(--muted);opacity:.55;font-weight:400}
+.qe-coef:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.qe-coef:disabled{opacity:.8}
+
+/* Lewis */
+.qe-lw-title{margin:0;font-weight:600}
+.qe-lw-fig{display:flex;justify-content:center;overflow-x:auto;padding:4px 0}
+.qe-lw-svg{max-width:100%;height:auto;touch-action:manipulation}
+.qe-lw-b,.qe-lw-a{cursor:pointer;outline:none}
+.qe-lw-b:focus-visible .qe-lw-hit{fill:var(--accent);fill-opacity:.2}
+.qe-lw-a:focus-visible .qe-lw-atom{stroke:var(--accent);stroke-width:3}
+.qe-lw-hit{fill:transparent;stroke:none}
+.qe-lw-bond{stroke:var(--q-enl,#334155);stroke-width:3;stroke-linecap:round}
+.qe-lw-none{stroke:var(--line-strong);stroke-width:2.5;stroke-dasharray:3 5;stroke-linecap:round}
+.qe-lw-atom{stroke:var(--at-stroke,#334155);stroke-width:1.5}
+.qe-lw-t{font:700 15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--at-ink,#0f172a);pointer-events:none}
+.qe-lw-dot{fill:var(--q-lib,#7c3aed)}
+.qe-lw-imp{fill:var(--q-lim,#c42b2b)}
+.qe-lw-ans{display:inline-block;vertical-align:middle;max-width:100%}
+.qe-modo{display:flex;gap:6px;flex-wrap:wrap}
+.qe-modobtn{min-height:44px;padding:0 12px;border-radius:var(--r-sm);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.qe-modobtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+
+@media (max-width:520px){
+  .qe{padding:10px;gap:8px}
+  .qe-box{min-width:44px;height:54px}
+  .qe-prev{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){.qe-chip:active,.qe-box:active{transform:none}}

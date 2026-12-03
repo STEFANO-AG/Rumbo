@@ -56,12 +56,12 @@
     i: .25, j: .25, l: .25, f: .32, t: .36, r: .38, m: .86, w: .76, ' ': .3, '(': .36, ')': .36, '[': .36, ']': .36,
     ',': .3, '.': .3, ':': .3, '·': .3, '+': .62, '−': .62, '-': .38, '=': .62, '→': 1, '↔': 1, '⇌': 1, '°': .42,
     'δ': .56, 'μ': .6, '⁻': .42, '⁺': .42, '×': .62, '≈': .62, '<': .62, '÷': .62, '•': .4, '/': .36 };
-  function tw(s, px) {
+  function tw(s, px, k) {
     let w = 0;
     for (const c of String(s)) {
       w += AN[c] != null ? AN[c] : /[A-ZÁÉÍÓÚÑ]/.test(c) ? .7 : /[a-záéíóúñü]/.test(c) ? .56 : /\d/.test(c) ? .58 : SUBS.includes(c) || SUPS.includes(c) ? .42 : .6;
     }
-    return w * px * 1.05;
+    return w * px * (k || 1.05);
   }
   // Ancho de una fórmula dibujada con RQUI.svgF (subíndices y carga al 70 %).
   function fw(id, px) {
@@ -127,7 +127,7 @@
   }
   function fin(d, alt, pad, minW) {
     pad = pad == null ? 8 : pad;
-    const b = d.bb, cw = b[2] - b[0], w = Math.ceil(Math.max(cw + 2 * pad, minW || 0)), h = Math.ceil(b[3] - b[1] + 2 * pad);
+    const b = d.bb, cw = b[2] - b[0], w = Math.ceil(Math.max(cw + 2 * pad, minW == null ? 300 : minW)), h = Math.ceil(b[3] - b[1] + 2 * pad);
     const tx = (w - cw) / 2 - b[0], ty = pad - b[1];
     return { svg: `<g class="qm" transform="translate(${f1(tx)},${f1(ty)})">${d.s}</g>`, w, h, alt };
   }
@@ -268,7 +268,7 @@
       else if (cnt[k] === 1) d.dot(c[0], c[1], 1.9, 'qm-e');
     });
     if (p.carga && n > 0) corchetes(d, p.carga);
-    else if (p.carga) d.tx(semi(el)[0] + 1, -4, cargaTxt(p.carga), { sz: 12, anchor: 'start', cls: 'qm-q' });
+    else if (p.carga) d.tx(tw(el, FS, 0.92) / 2 + 1, -4, cargaTxt(p.carga), { sz: 12, anchor: 'start', cls: 'qm-q' });
     return { d, e: n, el, carga: p.carga || 0 };
   }
 
@@ -417,7 +417,7 @@
           g.dot(c[0] + nx, c[1] + ny, 1.9, 'qm-e'); g.dot(c[0] - nx, c[1] - ny, 1.9, 'qm-e' + (nueva ? ' qm-et' : '')); eP += 2;
         });
         corchetes(g, qa);
-      } else g.tx(semi(u.el)[0] + 1, -4, cargaTxt(qc), { sz: 12, anchor: 'start', cls: 'qm-q' });
+      } else g.tx(tw(u.el, FS, 0.92) / 2 + 1, -4, cargaTxt(qc), { sz: 12, anchor: 'start', cls: 'qm-q' });
       P2.sub(g, x, y);
     });
     const yP = d.bb[3] + 50 - P2.bb[1];
@@ -641,8 +641,12 @@
     const pr = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp; return [x1 * S, -y1 * S, z2]; };
     const items = [];
     const A = D.a.map(q => pr(q[1], q[2], q[3]));
+    const rr = i => (D.a[i][0] === 'H' ? 10 : i === D.c ? 15 : 13) * (1 + A[i][2] * 0.08);
     D.b.forEach(([i, j, o]) => items.push({ z: (A[i][2] + A[j][2]) / 2 - 0.01, s: (() => {
-      const p = A[i], q = A[j], dx = q[0] - p[0], dy = q[1] - p[1], Lg = Math.hypot(dx, dy) || 1, nx = -dy / Lg, ny = dx / Lg;
+      const p0 = A[i], q0 = A[j], dx = q0[0] - p0[0], dy = q0[1] - p0[1], Lg = Math.hypot(dx, dy) || 1, nx = -dy / Lg, ny = dx / Lg;
+      const ri = rr(i) * 0.8, rj = rr(j) * 0.8;
+      if (Lg <= ri + rj) return '';
+      const p = [p0[0] + dx / Lg * ri, p0[1] + dy / Lg * ri], q = [q0[0] - dx / Lg * rj, q0[1] - dy / Lg * rj];
       const off = o === 1 ? [0] : o === 2 ? [-3.2, 3.2] : [-4.6, 0, 4.6];
       return off.map(s => `<line class="qm-3b" x1="${f1(p[0] + nx * s)}" y1="${f1(p[1] + ny * s)}" x2="${f1(q[0] + nx * s)}" y2="${f1(q[1] + ny * s)}"/>`).join('');
     })() }));
@@ -652,7 +656,7 @@
       items.push({ z: p[2] + c0[2], s: `<ellipse class="qm-lobe" cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="8.5" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})"/>` });
     });
     D.a.forEach((q, i) => {
-      const p = A[i], r = (q[0] === 'H' ? 10 : i === D.c ? 15 : 13) * (1 + p[2] * 0.08);
+      const p = A[i], r = rr(i);
       items.push({ z: p[2] + 0.02, s: `<circle class="qm-ga ${q[4]}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r)}"/><text class="qm-t qm-gt" x="${f1(p[0])}" y="${f1(p[1] + 4)}" font-size="${q[0].length > 1 ? 11 : 12}" text-anchor="middle">${esc(q[0])}</text>` });
     });
     return items.sort((a, b) => a.z - b.z).map(x => x.s).join('');
@@ -696,12 +700,12 @@
     const M = modelo2D(id, rec), d = Dib(), angOn = s.angulos !== false, nomOn = s.nombres !== false;
     const d3 = s.vista3d && M.tipo !== 'multi' ? datos3D(id, rec) : null;
     if (d3) {
-      const yaw = -28, pitch = 16, R = 80, r3 = z => Math.round(z * 1000) / 1000;
+      const yaw = 35, pitch = 22, R = 80, r3 = z => Math.round(z * 1000) / 1000;
       const m3 = { a: d3.a.map(x => [x[0], r3(x[1]), r3(x[2]), r3(x[3]), x[4]]), b: d3.b, l: d3.l.map(v => v.map(r3)), c: d3.c };
       d.put(`<g class="qm-3d" tabindex="0" role="img" aria-label="Modelo 3D de ${esc(uni(id))}: arrastra o usa las flechas para girarlo" data-m3d="${esc(JSON.stringify(m3))}" data-yaw="${yaw}" data-pitch="${pitch}"><rect class="qm-3d-hit" x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" rx="10"/><g class="qm-3d-c">${render3d(d3, yaw, pitch)}</g></g>`, -R, -R, R, R);
       d.tx(0, R + 14, 'Arrastra el modelo para girarlo', { sz: 11, cls: 'qm-soft' });
     } else {
-      const arcos = angOn && M.tipo === 'centro' ? etiquetasArco(rec, M.arcos) : [];
+      const arcos = angOn && !s.dipolos && M.tipo === 'centro' ? etiquetasArco(rec, M.arcos) : [];
       dibujaModelo(d, M, { arcos });
       if (s.dipolos) dibujaDipolos(d, M, Object.assign({ id }, rec), { id });
     }
@@ -918,7 +922,7 @@
       const A = m0.at[objetivo.i], dd = RI + Rm * 0.45 + A.r;
       const m = colocar(F, th, ux * dd - A.x, uy * dd - A.y);
       const B = m.at[objetivo.i], L2 = Math.hypot(B.x, B.y);
-      if (polar) d.ln(ux * (RI + 2), -uy * (RI + 2), B.x - B.x / L2 * (B.r + 2), -(B.y - B.y / L2 * (B.r + 2)), 'qm-idl');
+      if (polar) d.ln(ux * (RI + 2), -uy * (RI + 2), B.x - B.x / L2 * (B.r + 2), -(B.y - B.y / L2 * (B.r + 2)), 'qm-idl', ' data-i="' + k + '"');
       dibujaMol(d, m, k + 1);
     }
     d.circ(0, 0, RI, 'qm-ion ' + (q > 0 ? 'qm-ionp' : 'qm-ionn'));
@@ -940,7 +944,7 @@
     const base = x => x.replace(/\^.*$/, '');
     const poli = p => { const ks = Object.keys(p.comp); return ks.length > 1 || p.comp[ks[0]] > 1; };
     const sC = -qa, sA = qc, g = (a, b) => (b ? g(b, a % b) : a), gg = g(sC, sA);
-    const d = Dib(), FZ = 20, y1 = 0, y2 = 78, gap = 70;
+    const d = Dib(), FZ = 20, y1 = 0, y2 = 70, gap = 56;
     // Fila 1: iones con su carga (número antes del signo)
     const wC = fw(base(cat), FZ), wA = fw(base(an), FZ), chC = cargaTxt(qc), chA = cargaTxt(qa);
     const xC = 0, xA = xC + wC + tw(chC, 13) + gap;
@@ -1021,11 +1025,11 @@
         x += 7; d.tx(x + w / 2, Y, sep, { sz: FZ, cls: 'qm-s' }); x += w + 7;
       }
       const x0 = x;
-      if (sp.coef !== 1) { const t = String(sp.coef); d.tx(x, Y, t, { sz: FZ, anchor: 'start', cls: 'qm-s' }); x += tw(t, FZ) + 1.5; }
+      if (sp.coef !== 1) { const t = String(sp.coef); d.tx(x, Y, t, { sz: FZ, anchor: 'start', cls: 'qm-s' }); x += tw(t, FZ, 0.95) + 1.5; }
       const xf = x, oxs = oxPorAparicion(sp.id); let ei = 0;
       fichas(sp.id).forEach(f => {
-        if (f.t === 'el') { const w = tw(f.s, FZ); d.tx(x + w / 2, Y, f.s, { sz: FZ, cls: 'qm-s' }); occ.push({ sp: sp.id, lado: sp.lado, k, el: f.s, ox: oxs[ei++], x: x + w / 2 }); x += w + 1.5; }
-        else if (f.t === 'sub') { const w = tw(f.s, SZ); d.tx(x, Y + 4.5, f.s, { sz: SZ, anchor: 'start', cls: 'qm-s' }); x += w + 1; }
+        if (f.t === 'el') { const w = tw(f.s, FZ, 0.95); d.tx(x + w / 2, Y, f.s, { sz: FZ, cls: 'qm-s', w }); occ.push({ sp: sp.id, lado: sp.lado, k, el: f.s, ox: oxs[ei++], x: x + w / 2 }); x += w + 0.5; }
+        else if (f.t === 'sub') { const w = tw(f.s, SZ, 0.95); d.tx(x - 0.5, Y + 4.5, f.s, { sz: SZ, anchor: 'start', cls: 'qm-s', w }); x += w; }
         else if (f.t === 'q') { const w = tw(f.s, SZ); d.tx(x, Y - 8, f.s, { sz: SZ, anchor: 'start', cls: 'qm-s' }); x += w + 1; }
         else { const w = tw(f.s, FZ); d.tx(x, Y, f.s, { sz: FZ, anchor: 'start', cls: 'qm-s' }); x += w; }
       });
@@ -1042,12 +1046,12 @@
     // Números de oxidación sobre cada elemento (suben un renglón si se tocan)
     let ult = -Infinity, nOx = 0;
     occ.forEach(o => {
-      const t = oxTxt(o.ox), w = tw(t, 10.5); let yy = OXY;
-      if (o.x - w / 2 < ult + 1) yy = OXY - 11;
+      const t = oxTxt(o.ox), w = tw(t, 10.5, 0.95); let yy = OXY;
+      if (o.x - w / 2 < ult + 3) yy = OXY - 11;
       d.tx(o.x, yy, t, { sz: 10.5, cls: 'qm-oxn ' + (o.cls || 'qm-soft') + (o.cls ? ' qm-b6' : '') });
       if (yy === OXY) ult = o.x + w / 2; nOx++;
     });
-    const altoOx = occ.some((o, i) => i && o.x - tw(oxTxt(o.ox), 10.5) / 2 < occ[i - 1].x + tw(oxTxt(occ[i - 1].ox), 10.5) / 2 + 1) ? 11 : 0;
+    const altoOx = occ.some((o, i) => i && o.x - tw(oxTxt(o.ox), 10.5, 0.95) / 2 < occ[i - 1].x + tw(oxTxt(occ[i - 1].ox), 10.5, 0.95) / 2 + 3) ? 11 : 0;
     // Corchetes: oxidación arriba, reducción abajo
     const W0 = d.bb[0], W1 = d.bb[2];
     const corchete = (o, k, arriba) => {

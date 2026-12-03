@@ -144,8 +144,9 @@
         }
         return null;
       }
-      const inter = A.cats.filter(i => B.cats.includes(i)).length + A.ans.filter(i => B.ans.includes(i)).length;
-      return inter >= 1 ? 'tiposal' : null;
+      // Sales de más de dos iones: solo se relacionan si comparten un anión Y un catión (sal doble/básica/ácida frente a la neutra).
+      const cat = A.cats.some(i => B.cats.includes(i)), an = A.ans.some(i => B.ans.includes(i));
+      return cat && an ? 'tiposal' : null;
     }
     if (!A.u && !B.u && A.els.join() === B.els.join()) return 'cov';
     return null;
@@ -387,6 +388,13 @@
     if (wr.length < 4) return null;
     return [{ t: '$' + sg(x) + '$', v: x }].concat(wr.map(c => ({ t: '$' + sg(c.v) + '$', v: c.v, mis: c.mis || null })));
   }
+  // K.tt baraja los distractores; aquí se devuelven al orden de prioridad de `wr` (los primeros son los que se muestran).
+  const ttOrd = (R, o) => {
+    const out = K.tt(R, o); if (!out) return out;
+    const pos = t => o.wr.findIndex(w => (typeof w === 'string' ? w : w.t) === t);
+    out.o = [out.o[0]].concat(out.o.slice(1).sort((a, b) => pos(a.t) - pos(b.t)));
+    return out;
+  };
   // Ítem de concepto con opciones numéricas ordenadas (K.tt + v + sort).
   const ordenarOx = out => { if (out && out.o.every(x => /^\$[+-]?\d+\$$/.test(x.t))) { out.o.forEach(x => { x.v = +x.t.replace(/\$/g, ''); }); out.sort = true; } return out; };
 
@@ -655,15 +663,14 @@
       const cands = [{ t: '$' + sg(otro) + '$', mis: 'm-oso-ico-stock' }];
       [2, 3].forEach(w => { if (w !== x && w !== otro) cands.push({ t: '$+' + w + '$', mis: 'm-oso-ico-stock' }); });
       [sub, subA].forEach(w => { if (w !== x) cands.push({ t: '$+' + w + '$', mis: 'm-carga-vs-oxidacion' }); });
-      [1, 2, 3, 4].forEach(w => cands.push({ t: '$+' + w + '$', mis: null }));
+      cands.push({ t: '$' + sg(-x) + '$', mis: 'e-numero-oxidacion' });
+      [1, 2, 3, 4, 5].forEach(w => cands.push({ t: '$+' + w + '$', mis: null }));
       return ordenarOx(K.tt(R, { q: 'El nombre tradicional de un compuesto es «' + trad + '». ¿Qué número de oxidación tiene el ' + elNom(m) + '?', ok: '$' + sg(x) + '$', wr: cands, why,
         key: 'osoico|' + id + '|num', especies: [id], sol }));
     }
-    const d = disNom(id, 'stock').filter(z => !z.fake);
-    const rel = relacionados(id, 'stock').filter(r => r.mis).map(r => ({ t: nom(r.id, 'stock'), mis: r.mis }));
-    const wr = d.concat(rel);
-    if (wr.length < 4) return null;
-    return K.tt(R, { q: '¿Cuál es el nombre Stock del «' + trad + '»?', ok: stock, wr: d.concat(K.shuf(R, rel)).slice(0, Math.max(4, d.length)), why,
+    const wr = disNombres(R, id, 'stock', stock);
+    if (!wr) return null;
+    return ttOrd(R, { q: '¿Cuál es el nombre Stock del «' + trad + '»?', ok: stock, wr, why,
       key: 'osoico|' + id + '|stock', especies: [id], sol });
   } });
 
@@ -704,7 +711,7 @@
       if (!w2) return null;
       o = { q: '¿Qué fórmula corresponde al «' + ok + '»?', ok: okF, wr: w2 };
     }
-    return K.tt(R, Object.assign(o, { why, key: 'acido|' + id + '|' + st + '|' + dir, especies: [id],
+    return ttOrd(R, Object.assign(o, { why, key: 'acido|' + id + '|' + st + '|' + dir, especies: [id],
       sol: solNombre(id, ok, hidra ? (st === 'g' ? 'sis' : 'ac') : 'trad', ce(id, { estado: st })) }));
   } });
 
@@ -738,14 +745,20 @@
     const out = [], I = ION();
     METALES_G.forEach(m => { const c = ionDeEl(m); if (!c) return; Object.keys(I).filter(a => I[a].carga < 0 && a !== 'H^-').forEach(a => { const id = compDe(c, a); if (id && INFO()[id]) out.push(['metal', m, c, a, id]); }); });
     NOMETALES_G.forEach(x => { const a = ionDeEl(x); if (!a) return; Object.keys(I).filter(c => I[c].carga > 0 && c !== 'H^+' && c !== 'H3O^+').forEach(c => { const id = compDe(c, a); if (id && INFO()[id]) out.push(['nometal', x, c, a, id]); }); });
-    return out;
+    return out.filter(x => otrosP17.apply(null, x).length >= 4);
   });
+  // Distractores del ítem de la tabla: el mismo ion con otro elemento (otro grupo: carga distinta; mismo grupo: otro período).
+  function otrosP17(v, el, c, a) {
+    const grupo = e => (ELS()[e] || {}).grupo;
+    const lst = v === 'metal'
+      ? METALES_G.filter(m => m !== el).map(m => ({ m, id: compDe(ionDeEl(m), a) }))
+      : NOMETALES_G.filter(m => m !== el).map(m => ({ m, id: ionDeEl(m) && compDe(c, ionDeEl(m)) }));
+    const vis = new Set();
+    return lst.filter(x => x.id && !vis.has(x.id) && vis.add(x.id)).map(x => ({ t: F(x.id), mis: grupo(x.m) === grupo(el) ? 'e-grupo-periodo' : 'e-carga-al-armar' }));
+  }
   P.push({ d: 2, kind: 'grafica', tipo: 'Ubicar el elemento en la tabla y armar la fórmula', micro: 'mc-cruce', gen: R => {
     const [v, el, c, a, id] = pk(R, P17());
-    const grupo = e => (ELS()[e] || {}).grupo;
-    let otros;
-    if (v === 'metal') otros = METALES_G.filter(m => m !== el).map(m => ({ m, id: compDe(ionDeEl(m), a) })).filter(x => x.id).map(x => ({ t: F(x.id), mis: grupo(x.m) === grupo(el) ? 'e-grupo-periodo' : 'e-carga-al-armar' }));
-    else otros = NOMETALES_G.filter(m => m !== el).map(m => ({ m, id: ionDeEl(m) && compDe(c, ionDeEl(m)) })).filter(x => x.id).map(x => ({ t: F(x.id), mis: grupo(x.m) === grupo(el) ? 'e-grupo-periodo' : 'e-carga-al-armar' }));
+    const grupo = e => (ELS()[e] || {}).grupo, otros = otrosP17(v, el, c, a);
     const fuertes = otros.filter(x => x.mis === 'e-carga-al-armar'), grp = otros.filter(x => x.mis === 'e-grupo-periodo');
     const wr = escoger(R, F(id), [[fuertes, 2], [grp, 1], [fuertes, 9], [grp, 9]], 4, kRaw);
     if (!wr) return null;
@@ -778,7 +791,7 @@
       o: [{ t: ok }].concat(wr), key: 'part2|' + id + '|' + v + '|' + k, especies: [id, cat, an], ans: v === 'formula' ? { t: 'formula', id } : { t: 'nombre', id, sistema: 'stock' },
       sol: { qsol: true, datos: ['n(' + ce(cat) + ') = ' + nc * k, 'n(' + ce(an) + ') = ' + na * k], piden: v === 'formula' ? 'La fórmula del compuesto.' : 'Su nombre Stock.',
         idea: 'Primero se reconoce cada ion por sus átomos (por ejemplo, un azufre con cuatro oxígenos es el sulfato); luego la proporción entre iones da los subíndices.',
-        pasos: [[(nc * k) + ' : ' + (na * k) + ' = ' + nc + ' : ' + na + '\\;\\Rightarrow\\; ' + ce(id)], [tabla4Tex([id])]],
+        pasos: [[(nc * k) + ' : ' + (na * k) + ' = ' + nc + ' : ' + na + '\\;\\Rightarrow\\; ' + ce(id), nc + '(' + sg(carga(cat)) + ') + ' + na + '(' + sg(carga(an)) + ') = 0'], [tabla4Tex([id])]],
         res: v === 'formula' ? ce(id) : T(ok), verif: 'Las cargas suman cero: $' + nc + '(' + sg(carga(cat)) + ') + ' + na + '(' + sg(carga(an)) + ') = 0$ ✓' }
     };
   } });
@@ -859,7 +872,7 @@
     return K.tt(R, {
       q: '¿Qué tipo de sal es ' + (v === 'nombre' ? 'el «' + nombre + '»' : F(id)) + '?', ok: SAL_TXT[cl],
       wr: SALES.filter(c => c !== cl).map(c => ({ t: SAL_TXT[c], mis: [c, cl].sort().join(' ') === 'oxisal sal-binaria' ? 'u2n-uro-ato' : 'u2n-tipo-sal' })),
-      why: { ok: WHY_SAL[cl], wr: SALES.filter(c => c !== cl).slice(0, 3).map(c => ({ t: 'Porque ' + WHY_SAL[c].charAt(0).toLowerCase() + WHY_SAL[c].slice(1), mis: 'u2n-tipo-sal' })) },
+      why: { ok: WHY_SAL[cl], wr: SALES.filter(c => c !== cl).map(c => ({ t: WHY_SAL[c], mis: 'u2n-tipo-sal' })) },
       key: 'sal|' + id + '|' + v + '|' + (v === 'nombre' ? s : ''), especies: [id], sol: solNombre(id, nombre, s)
     });
   } });

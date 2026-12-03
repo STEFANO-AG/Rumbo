@@ -92,7 +92,7 @@
     s = s.replace(/[^A-Za-zµμÅ°º%/\s\d\-^·*.,áéíóúüñÁÉÍÓÚÜÑ⁻¹²³]/g, '').replace(/⁻¹/g, '^-1').replace(/²/g, '^2').replace(/³/g, '^3').replace(/μ/g, 'µ');
     if (/[áéíóúüñÁÉÍÓÚÜÑ]/.test(s)) return '\\text{' + s + '}';
     s = s.replace(/%/g, '\\%').replace(/[·*]/g, '\\cdot ').replace(/\^\{?(-?\d+)\}?/g, '^{$1}').replace(/([A-Za-zµÅ°º])(-?\d+)/g, '$1^{$2}');
-    return '\\mathrm{' + s + '}';
+    return '\\mathrm{' + s.replace(/\s+/g, '\\,') + '}';
   }
   function numTex(v) {
     let s = String(v == null ? '' : v).trim().replace(/[−–]/g, '-');
@@ -247,14 +247,14 @@
         if ((t.carga || 0) === 0 && u.carga) return R(false, 'Los átomos están bien, pero esta sustancia es neutra: no lleva carga.', 'e-carga-al-armar');
         return R(false, 'Los átomos están bien, pero la carga no es la correcta.', 'e-carga-al-armar');
       }
+      const els = Object.keys(t.comp);
+      if (els.length === 1 && Object.keys(u.comp).length === 1 && u.comp[els[0]] != null && t.comp[els[0]] > 1 && u.comp[els[0]] < t.comp[els[0]]) return R(false, 'Recuerda cómo existe este elemento en la naturaleza.', 'e-o-vs-o2');
       const eu = Object.keys(u.comp).sort().join(), et = Object.keys(t.comp).sort().join();
       if (eu === et) {
         const iones = NOM() && NOM().iones ? (() => { try { return NOM().iones(id); } catch (e) { return null; } })() : null;
         const hid = t.hidrato && !u.hidrato ? ' ¿Falta el agua de hidratación?' : '';
         return R(false, 'Tienes los elementos correctos, pero revisa los subíndices.' + hid, iones && iones.length > 1 ? 'e-carga-al-armar' : null);
       }
-      const els = Object.keys(t.comp);
-      if (els.length === 1 && Object.keys(u.comp).length === 1 && u.comp[els[0]] != null && t.comp[els[0]] > 1 && u.comp[els[0]] < t.comp[els[0]]) return R(false, 'Recuerda cómo existe este elemento en la naturaleza.', 'e-o-vs-o2');
       return R(false, 'Revisa los elementos de la fórmula.');
     },
     yours(st) { const raw = S(st).f; if (!String(raw || '').trim()) return ''; return '$' + ce(leerF(raw).src) + '$'; },
@@ -579,7 +579,8 @@
       let lines = '';
       if (o === 0) lines = `<line class="qe-lw-none" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
       else for (let k = 0; k < o; k++) { const off_ = (k - (o - 1) / 2) * 5.5; lines += `<line class="qe-lw-bond" x1="${(x1 + nx * off_).toFixed(1)}" y1="${(y1 + ny * off_).toFixed(1)}" x2="${(x2 + nx * off_).toFixed(1)}" y2="${(y2 + ny * off_).toFixed(1)}"/>`; }
-      const hit = activo ? `<line class="qe-lw-hit" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>` : '';
+      const hw = 17, f1 = v => v.toFixed(1);
+      const hit = activo ? `<polygon class="qe-lw-hit" points="${f1(x1 + nx * hw)},${f1(y1 + ny * hw)} ${f1(x2 + nx * hw)},${f1(y2 + ny * hw)} ${f1(x2 - nx * hw)},${f1(y2 - ny * hw)} ${f1(x1 - nx * hw)},${f1(y1 - ny * hw)}"/>` : '';
       g += activo ? `<g class="qe-lw-b" role="button" tabindex="0" data-b="${bk(i, j)}" aria-label="Enlace entre ${nombre}: ${ord}. Toca para cambiarlo.">${hit}${lines}</g>` : `<g>${lines}</g>`;
     });
     at.forEach((a, i) => {
@@ -657,8 +658,10 @@
       const alrededor = at.map((a, i) => 2 * libres[i] + impar[i] + 2 * ord[i]);
       const f0 = base.formas[0], ordT = at.map(() => 0); f0.enlaces.forEach(([i, j, o]) => { ordT[i] += o; ordT[j] += o; });
       const aroT = at.map((a, i) => 2 * f0.libres[i] + (a.impar || 0) + 2 * ordT[i]);
-      const mal = at.findIndex((a, i) => alrededor[i] < aroT[i] && (a.el === 'H' ? alrededor[i] !== 2 : aroT[i] >= 8));
-      if (mal >= 0 && !impar.some(Boolean)) return R(false, 'Tiene el número correcto de electrones, pero el átomo de $' + ce(at[mal].el) + '$ no queda con su octeto (el hidrógeno, con 2 electrones). Revisa dónde van los pares libres y los enlaces.');
+      const mal = at.findIndex((a, i) => (a.el === 'H' ? alrededor[i] !== 2 : alrededor[i] < aroT[i] && aroT[i] >= 8));
+      if (mal >= 0 && !impar.some(Boolean)) return R(false, at[mal].el === 'H'
+        ? 'Tiene el número correcto de electrones, pero el hidrógeno solo puede tener 2 electrones a su alrededor (un enlace simple).'
+        : 'Tiene el número correcto de electrones, pero el átomo de $' + ce(at[mal].el) + '$ no queda con su octeto. Revisa dónde van los pares libres y los enlaces.');
       return R(false, 'Tiene el número correcto de electrones, pero no es la mejor estructura: busca la distribución que deja las cargas formales más cercanas a cero.', 'e-carga-formal');
     },
     yours(st, q) {

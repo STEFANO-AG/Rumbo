@@ -593,4 +593,816 @@
     ]
   };
 
+  // =====================================================================================================
+  // qu12 · Clasificación de la materia, propiedades y cambios
+  // =====================================================================================================
+  const EL_G = ['He', 'Ne', 'Ar', 'H2', 'O2', 'N2', 'Cl2', 'O3'], EL_MOL = ['H2', 'O2', 'N2', 'Cl2', 'O3'], CP_G = ['H2O', 'CO2', 'NH3', 'CH4', 'HCl', 'CO'];
+  const CLS = { E: 'Un elemento', C: 'Un compuesto', ME: 'Una mezcla de elementos', MC: 'Una mezcla de compuestos', MEC: 'Una mezcla de un elemento y un compuesto' };
+  const CLSm = { E: 'un elemento', C: 'un compuesto', ME: 'una mezcla de elementos', MC: 'una mezcla de compuestos', MEC: 'una mezcla de un elemento y un compuesto' };
+  // Recuadro de partículas de una clase dada: { estado, especies: [{id, n}] }
+  function caja(R, cl) {
+    if (cl === 'E') { if (!R.int(0, 3)) return { estado: 's', especies: [{ id: pk(R, ['Fe', 'Cu']), n: R.int(9, 14) }] }; return { estado: 'g', especies: [{ id: pk(R, EL_G), n: R.int(5, 9) }] }; }
+    if (cl === 'C') { const id = pk(R, CP_G); return { estado: id === 'H2O' && R.int(0, 1) ? 'l' : 'g', especies: [{ id, n: R.int(4, 8) }] }; }
+    if (cl === 'ME') { const [a, b] = K.pickN(R, R.int(0, 2) ? ['N2', 'O2', 'Ar', 'He', 'H2', 'Ne'] : EL_G, 2); return { estado: 'g', especies: [{ id: a, n: R.int(2, 5) }, { id: b, n: R.int(2, 5) }] }; }
+    if (cl === 'MC') { const [a, b] = K.pickN(R, CP_G, 2); return { estado: 'g', especies: [{ id: a, n: R.int(2, 5) }, { id: b, n: R.int(2, 5) }] }; }
+    return { estado: 'g', especies: [{ id: pk(R, EL_G), n: R.int(2, 5) }, { id: pk(R, CP_G), n: R.int(2, 5) }] };
+  }
+  const cajaKey = c => c.estado + ':' + c.especies.map(e => e.id + e.n).join('+');
+  const esAire = c => c.especies.length === 2 && c.especies.every(e => e.id === 'N2' || e.id === 'O2');
+  const molElem = c => c.especies.length === 1 && EL_MOL.indexOf(c.especies[0].id) >= 0;
+  // Error típico al confundir la clase correcta `ok` con la clase `cl`.
+  function misClase(ok, cl, c) {
+    if (cl === 'C' && ok === 'E' && molElem(c)) return 'u1-molecula-elemento';
+    if (cl === 'C' && ok === 'ME') return esAire(c) ? 'm-aire-compuesto' : 'u1-mezcla-compuesto';
+    if (cl === 'C' && (ok === 'MEC' || ok === 'MC')) return 'u1-mezcla-compuesto';
+    if ((cl === 'ME' || cl === 'MC') && ok === 'C') return 'u1-compuesto-mezcla';
+    if (cl === 'MC' && ok === 'MEC') return 'u1-molecula-elemento';
+    return null;
+  }
+  const SUST = {
+    E: [['el oro de una medalla', 'Au'], ['el oxígeno de un tanque de buceo puro', 'O2'], ['un diamante (carbono)', 'C'], ['el mercurio de un termómetro antiguo', 'Hg'], ['un alambre de cobre puro', 'Cu'], ['el helio de un globo', 'He'], ['el azufre en polvo', 'S'], ['el ozono', 'O3'], ['el nitrógeno gaseoso', 'N2']],
+    C: [['el agua destilada', 'H2O'], ['la sal de mesa pura', 'NaCl'], ['el dióxido de carbono', 'CO2'], ['el azúcar de mesa (sacarosa)', 'C12H22O11'], ['el amoníaco gaseoso', 'NH3'], ['el bicarbonato de sodio', 'NaHCO3'], ['el etanol puro', 'C2H5OH'], ['el metano', 'CH4'], ['la cal viva', 'CaO']],
+    MHO: [['el aire'], ['el agua de mar filtrada'], ['el vinagre'], ['el latón (cobre y cinc)'], ['el acero'], ['la gasolina'], ['el agua potable'], ['el suero fisiológico (agua con sal)'], ['el alcohol antiséptico (etanol y agua)'], ['el bronce (cobre y estaño)']],
+    MHE: [['la arena con agua'], ['el granito'], ['una ensalada'], ['el aceite con agua'], ['las limaduras de hierro con azufre'], ['la arena con sal'], ['el agua turbia con barro'], ['el concreto'], ['la sopa de verduras']]
+  };
+  const SUSTn = { E: 'un elemento', C: 'un compuesto', MHO: 'una mezcla homogénea', MHE: 'una mezcla heterogénea' };
+  const sustTxt = x => x[0] + (x[1] ? ' (' + F(x[1]) + ')' : '');
+  const FIS = [['hervir agua', 'm-hervir-rompe-enlaces'], ['disolver azúcar en agua', 'm-disolver-quimico'], ['fundir un cubo de hielo', 'u1-estado-cambia'], ['triturar sal gruesa', null],
+    ['evaporar alcohol', 'u1-estado-cambia'], ['cortar una hoja de papel', null], ['disolver sal en agua', 'm-disolver-quimico'], ['sublimar hielo seco', 'u1-estado-cambia'],
+    ['doblar un alambre de cobre', null], ['condensar vapor de agua sobre un vidrio frío', 'u1-estado-cambia'], ['filtrar arena del agua', null]];
+  const QUIM = ['oxidarse un clavo de hierro al aire', 'quemar papel', 'cocinar un huevo', 'fermentar jugo de uva', 'agriarse la leche', 'hornear pan', 'arder una cinta de magnesio',
+    'descomponer agua por electrólisis en hidrógeno y oxígeno', 'burbujear una pastilla antiácida en agua', 'ennegrecerse una cuchara de plata'];
+  const PROP = {
+    int: ['la densidad', 'el punto de ebullición', 'el punto de fusión', 'el color', 'la temperatura', 'la dureza', 'la conductividad eléctrica', 'la solubilidad en agua'],
+    ext: ['la masa', 'el volumen', 'la longitud', 'el peso', 'la cantidad de sustancia (moles)'],
+    qui: ['la inflamabilidad (si arde)', 'la capacidad de oxidarse al aire', 'la reactividad con los ácidos', 'la capacidad de descomponerse al calentarla', 'la reactividad con el agua']
+  };
+  const SEP = [
+    ['arena y agua', 'Filtración', 'La arena no se disuelve y sus granos son más grandes que los poros del papel de filtro.'],
+    ['sal disuelta en agua, para recuperar la sal', 'Evaporación', 'El agua se evapora al calentar y la sal, que no se evapora, queda en el recipiente.'],
+    ['agua y etanol', 'Destilación', 'El etanol hierve a menor temperatura que el agua: se evapora primero y se condensa aparte.'],
+    ['aceite y agua', 'Decantación', 'No se mezclan y tienen distinta densidad: el aceite queda arriba y el agua se deja salir por abajo.'],
+    ['limaduras de hierro y azufre en polvo', 'Imantación', 'El hierro es atraído por un imán y el azufre no.'],
+    ['los pigmentos de una tinta', 'Cromatografía', 'Cada pigmento avanza a distinta velocidad con el disolvente sobre el papel.'],
+    ['piedras pequeñas y arena', 'Tamizado', 'Las piedras no pasan por la malla y la arena fina sí.'],
+    ['agua de mar, para obtener agua pura', 'Destilación', 'El agua se evapora y se condensa aparte; las sales no se evaporan.'],
+    ['el nitrógeno, el oxígeno y el argón del aire licuado', 'Destilación fraccionada', 'Cada gas licuado hierve a una temperatura distinta.']];
+  const METODOS = ['Filtración', 'Evaporación', 'Destilación', 'Decantación', 'Imantación', 'Cromatografía', 'Tamizado', 'Destilación fraccionada', 'Electrólisis'];
+
+  C.qu12 = {
+    objetivo: [
+      'Clasificar la materia en sustancias puras (elementos y compuestos) y mezclas (homogéneas y heterogéneas) desde ejemplos, diagramas de partículas y fórmulas.',
+      'Reconocer los estados de agregación por el orden y el movimiento de las partículas.',
+      'Distinguir propiedades físicas y químicas, intensivas y extensivas.',
+      'Distinguir cambios físicos y químicos, y explicar por qué disolver o hervir no forma sustancias nuevas.',
+      'Elegir el método físico para separar una mezcla y aplicar la conservación de la masa.'
+    ],
+    teoria: K.teo({
+      intro: tx`<p>Todo lo que tiene masa y ocupa lugar es materia. Para estudiarla, los químicos la ordenan en grupos según de qué está hecha y cómo se comporta. En este subtema mirarás cada idea de tres maneras: lo que se ve en el laboratorio, lo que hacen las partículas y cómo se escribe con símbolos. Los diagramas de partículas son la herramienta clave: cada esfera es un átomo y cada color, un elemento.</p>`,
+      ideas: [
+        { t: '1. Sustancias puras: elementos y compuestos',
+          macro: tx`El cobre de un cable, el oxígeno de un tanque y el agua destilada tienen composición fija y propiedades fijas: el agua pura hierve siempre a $100\ ^{\circ}\mathrm{C}$ a nivel del mar. Un compuesto tiene propiedades muy distintas de las de sus elementos: el sodio es un metal que reacciona con el agua y el cloro es un gas tóxico, pero el cloruro de sodio es la sal de mesa.`,
+          submicro: tx`Un ELEMENTO tiene una sola clase de átomo: pueden estar sueltos ($\ce{He}$) o unidos en moléculas de átomos iguales ($\ce{O2}$, $\ce{N2}$, $\ce{O3}$). Un COMPUESTO tiene átomos de dos o más elementos UNIDOS en proporción fija: cada molécula de agua tiene 2 de hidrógeno y 1 de oxígeno.`,
+          simbolico: tx`Un elemento se escribe con un solo símbolo, con o sin subíndice: $\ce{Fe}$, $\ce{O2}$, $\ce{P4}$. Un compuesto lleva dos o más símbolos distintos: $\ce{H2O}$, $\ce{CO2}$, $\ce{NaCl}$. ¡Ojo! $\ce{O2}$ es un elemento aunque sea una molécula.`,
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Elemento (átomos)', estado: 'g', especies: [{ id: 'He', n: 6 }] }, { titulo: 'Elemento (moléculas)', estado: 'g', especies: [{ id: 'O2', n: 5 }] }, { titulo: 'Compuesto', estado: 'g', especies: [{ id: 'H2O', n: 5 }] }] } },
+        { t: '2. Mezclas homogéneas y heterogéneas',
+          macro: tx`El aire, el agua de mar filtrada y el latón se ven uniformes: son mezclas HOMOGÉNEAS (una sola fase; también se llaman disoluciones). La arena con agua o el granito muestran partes distintas: son mezclas HETEROGÉNEAS. En una mezcla la proporción puede variar: puedes poner más o menos sal en el agua.`,
+          submicro: tx`En una mezcla hay partículas de dos o más sustancias que NO están enlazadas entre sí: cada una conserva su identidad. En el aire hay moléculas $\ce{N2}$, $\ce{O2}$ y átomos de $\ce{Ar}$ revueltos, pero ninguna molécula «$\ce{N}$ con $\ce{O}$».`,
+          simbolico: tx`Una mezcla no tiene fórmula química propia; se describe por sus componentes y su proporción: aire $\approx 78\,\%$ de $\ce{N2}$, $21\,\%$ de $\ce{O2}$ y $1\,\%$ de $\ce{Ar}$. En un diagrama de partículas, una mezcla muestra dos o más tipos distintos de partículas.`,
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Aire (mezcla de elementos)', estado: 'g', especies: [{ id: 'N2', n: 8 }, { id: 'O2', n: 2 }, { id: 'Ar', n: 1 }] }, { titulo: 'Mezcla de compuestos', estado: 'g', especies: [{ id: 'CO2', n: 3 }, { id: 'H2O', n: 4 }] }] } },
+        { t: '3. Estados de agregación',
+          macro: tx`Un sólido tiene forma y volumen propios; un líquido tiene volumen propio pero toma la forma del recipiente; un gas no tiene forma ni volumen propios y llena todo el recipiente. Al calentar, un sólido se funde, un líquido hierve y un gas se dilata.`,
+          submicro: tx`En el sólido las partículas están muy juntas y ordenadas y VIBRAN en su lugar. En el líquido están juntas pero desordenadas y se deslizan unas sobre otras. En el gas están muy separadas y se mueven rápido en todas direcciones. Al calentar, las partículas se mueven más rápido y se separan más; NO se hacen más grandes ni se rompen.`,
+          simbolico: tx`El estado se escribe entre paréntesis después de la fórmula: $\ce{H2O(s)}$, $\ce{H2O(l)}$, $\ce{H2O(g)}$ y, si está disuelta en agua, $\ce{NaCl(ac)}$. Fusión: $\ce{H2O(s) -> H2O(l)}$; ebullición: $\ce{H2O(l) -> H2O(g)}$. La fórmula no cambia.`,
+          fig: { kind: 'particulas', cajas: [{ estado: 's', especies: [{ id: 'H2O', n: 12 }] }, { estado: 'l', especies: [{ id: 'H2O', n: 10 }] }, { estado: 'g', especies: [{ id: 'H2O', n: 6 }] }] } },
+        { t: '4. Propiedades físicas y químicas, intensivas y extensivas',
+          macro: tx`El color, la densidad o el punto de fusión del cobre se miden sin cambiarlo (propiedades FÍSICAS). Que el papel arda o que el hierro se oxide solo se observa transformándolos (propiedades QUÍMICAS). La masa y el volumen dependen de cuánto material tomes (EXTENSIVAS); la densidad y la temperatura no (INTENSIVAS).`,
+          submicro: tx`Una propiedad física se mide con las mismas partículas al principio y al final. Una propiedad química describe cómo se reorganizan los átomos para formar partículas nuevas. Una propiedad intensiva describe a cada «porción» de la sustancia; por eso sirve para identificarla.`,
+          simbolico: tx`Densidad (intensiva): $\rho = \dfrac{m}{V}$, el cociente de dos extensivas. Una propiedad química se escribe como una ecuación: la inflamabilidad del metano es $\ce{CH4 + 2O2 -> CO2 + 2H2O}$.` },
+        { t: '5. Cambios físicos y químicos',
+          macro: tx`Fundir, hervir, cortar o DISOLVER son cambios FÍSICOS: no aparece una sustancia nueva y a menudo se pueden revertir (la sal se recupera evaporando el agua). Quemar, oxidar, cocinar o fermentar son cambios QUÍMICOS: aparecen sustancias nuevas; suelen notarse por gas, cambio de color, luz o calor, o un precipitado.`,
+          submicro: tx`En un cambio físico las partículas son las mismas antes y después; solo cambian su distancia o su orden (al hervir el agua NO se rompen los enlaces $\ce{O-H}$: las burbujas son vapor de agua). En un cambio químico los átomos se reorganizan y forman partículas nuevas, pero ningún átomo aparece ni desaparece.`,
+          simbolico: tx`Cambio físico: $\ce{H2O(l) -> H2O(g)}$ o $\ce{NaCl(s) -> Na+(ac) + Cl-(ac)}$ (la misma sustancia, separada en iones dentro del agua). Cambio químico: $\ce{2H2(g) + O2(g) -> 2H2O(l)}$; los átomos se cuentan igual a ambos lados.`,
+          fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 2 }, despues: { H2O: 4 } } },
+        { t: '6. Separar mezclas y conservar la masa',
+          macro: tx`Las mezclas se separan con procesos FÍSICOS: filtración (arena y agua), evaporación (sal del agua de mar), destilación (agua y etanol), decantación (aceite y agua), imantación (hierro y azufre), tamizado y cromatografía. Al disolver $10\ \mathrm{g}$ de sal en $90\ \mathrm{g}$ de agua se obtienen $100\ \mathrm{g}$ de disolución.`,
+          submicro: tx`Cada método aprovecha una diferencia de propiedades físicas entre las partículas: tamaño, punto de ebullición, densidad, magnetismo o solubilidad. Como en una mezcla las partículas no están enlazadas, no hace falta romper enlaces. En cualquier cambio el número de átomos de cada elemento se mantiene, y por eso la masa total también.`,
+          simbolico: tx`Conservación de la masa: $m_{\text{inicial}} = m_{\text{final}}$. En $\ce{CaCO3(s) ->[\Delta] CaO(s) + CO2(g)}$, $100\ \mathrm{g}$ de carbonato dan $56\ \mathrm{g}$ de óxido y $44\ \mathrm{g}$ de gas: el sólido «pierde» masa solo porque el gas escapa.` }
+      ],
+      regla: tx`¿Una sola clase de partícula? Sustancia pura: elemento si esa partícula tiene un solo tipo de átomo, compuesto si tiene varios. ¿Dos o más clases de partículas sin enlazar? Mezcla: homogénea si se ve una sola fase, heterogénea si se ven partes distintas.`,
+      si: ['Para clasificar desde un diagrama: cuenta cuántas CLASES de partículas hay y mira si cada partícula tiene átomos iguales o distintos.', 'Para decidir si un cambio es químico: pregúntate si aparece una sustancia nueva (partículas distintas).'],
+      no: ['No uses «se ve un solo color» para decidir que algo es puro: el aire y el agua salada se ven uniformes y son mezclas.', 'No confundas «tiene dos átomos» con «es un compuesto»: $\\ce{O2}$ y $\\ce{N2}$ son elementos.', 'Un cambio de estado o una disolución no forman sustancias nuevas.'],
+      porque: tx`Lo que define a una sustancia son sus partículas. Si las partículas no cambian, la sustancia es la misma aunque cambie su aspecto (estado, forma, tamaño de los trozos, si está disuelta). Si los átomos se reorganizan en partículas distintas, hay una sustancia nueva con propiedades nuevas.`,
+      convenciones: tx`<ul><li>En los diagramas, cada esfera es un átomo y cada color, un elemento (ver la leyenda); esferas unidas forman una molécula.</li><li>Estados en español: (s), (l), (g) y (ac) para disuelto en agua.</li><li>En los diagramas de disoluciones no siempre se dibujan las moléculas de agua.</li></ul>`
+    }),
+    errores: [
+      'Decir que el aire es un compuesto: es una mezcla homogénea de $\\ce{N2}$, $\\ce{O2}$, $\\ce{Ar}$ y otros gases, que no están enlazados entre sí.',
+      'Creer que $\\ce{O2}$, $\\ce{N2}$ u $\\ce{O3}$ son compuestos porque son moléculas: tienen un solo tipo de átomo, así que son elementos.',
+      'Pensar que disolver sal o azúcar es un cambio químico: no se forma ninguna sustancia nueva y el soluto se recupera evaporando el agua.',
+      'Decir que al hervir el agua se rompen las moléculas en hidrógeno y oxígeno: las burbujas son vapor de agua, $\\ce{H2O(g)}$.',
+      'Creer que al calentar las partículas crecen: se mueven más rápido y se separan más.',
+      'Creer que las partículas de un sólido están quietas: vibran en su lugar.',
+      'Confundir intensiva con extensiva: la densidad y la temperatura no dependen de la cantidad de muestra.',
+      'Olvidar la masa de los gases al aplicar la conservación de la masa.'
+    ],
+    ej: [[0, 4], [4, 9], [9, 2]],
+    preguntas: [
+      // 1 · d1 · clasificar un recuadro de partículas (gráfica)
+      { d: 1, kind: 'grafica', tipo: 'Clasificar desde un diagrama de partículas', gen: R => {
+        const ok = pk(R, ['E', 'E', 'C', 'ME', 'MC', 'MEC']), c = caja(R, ok);
+        return opc(R, {
+          q: '¿Qué representa el recuadro de partículas? (Cada color es un elemento; las esferas unidas forman una molécula.)', ok: CLS[ok],
+          wr: Object.keys(CLS).filter(k => k !== ok).map(k => ({ t: CLS[k], mis: misClase(ok, k, c) })),
+          fig: { kind: 'particulas', cajas: [c] },
+          sol: 'Hay ' + c.especies.length + ' clase' + (c.especies.length > 1 ? 's' : '') + ' de partícula: ' + c.especies.map(e => F(e.id) + ' (' + (e.id.replace(/[^A-Z]/g, '').length > 1 && new Set(e.id.match(/[A-Z][a-z]?/g)).size > 1 ? 'átomos distintos: compuesto' : 'un solo tipo de átomo: elemento') + ')').join(' y ') + '. Por eso es ' + CLSm[ok] + '.',
+          h: H('cuenta cuántas CLASES distintas de partículas hay.', 'mira si cada partícula tiene un solo tipo de átomo (elemento) o varios (compuesto).', 'una clase de partícula es sustancia pura; dos o más clases son una mezcla.'),
+          key: 'cl|' + cajaKey(c) }, 'grafica');
+      } },
+      // 2 · d1 · ejemplos cotidianos (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Sustancias puras y mezclas cotidianas (dos niveles)', gen: R => {
+        const cl = pk(R, ['E', 'C', 'C', 'MHO', 'MHO', 'MHE']), ok = pk(R, SUST[cl]);
+        const otras = Object.keys(SUST).filter(k => k !== cl);
+        const wr = [];
+        K.shuf(R, otras.concat(otras)).forEach(k => { if (wr.length >= 5) return; const x = pk(R, SUST[k]); if (wr.some(w => w.x === x)) return;
+          let mis = null;
+          if (cl === 'C' && k === 'MHO') mis = x[0] === 'el aire' ? 'm-aire-compuesto' : 'u1-mezcla-compuesto';
+          else if (cl === 'C' && k === 'E' && ['O2', 'N2', 'O3'].indexOf(x[1]) >= 0) mis = 'u1-molecula-elemento';
+          else if (cl === 'MHO' && k === 'C') mis = 'u1-compuesto-mezcla';
+          wr.push({ x, t: sustTxt(x), mis }); });
+        const WHY = {
+          E: ['Está formado por una sola clase de átomo, aunque esos átomos estén unidos en moléculas.', [['Tiene una fórmula química, así que es un compuesto.', 'u1-molecula-elemento'], ['Las moléculas de dos átomos iguales son compuestos.', 'u1-molecula-elemento'], ['Todo lo que es puro es un elemento.', 'u1-compuesto-mezcla']]],
+          C: ['Es una sola sustancia formada por dos o más elementos unidos químicamente en proporción fija.', [['Contiene dos o más sustancias revueltas que conservan sus propiedades.', 'u1-compuesto-mezcla'], ['Su composición es siempre la misma, como la del aire.', 'm-aire-compuesto'], ['Basta con que tenga dos elementos, aunque no estén enlazados.', 'u1-mezcla-compuesto']]],
+          MHO: ['Tiene dos o más sustancias sin enlazar repartidas uniformemente: se ve una sola fase.', [['Se ve una sola fase, así que es una sustancia pura.', 'u1-compuesto-mezcla'], ['Sus componentes reaccionaron y formaron una sustancia nueva.', 'm-disolver-quimico'], ['Su composición es fija, como la de un compuesto.', 'm-aire-compuesto']]],
+          MHE: ['Se distinguen a simple vista partes con propiedades distintas: tiene más de una fase.', [['Es heterogénea porque tiene más de un elemento.', null], ['Sus componentes están unidos químicamente.', 'u1-mezcla-compuesto'], ['Toda mezcla de un sólido con un líquido forma una sola sustancia.', 'm-disolver-quimico']]]
+        }[cl];
+        return tt(R, {
+          q: '¿Cuál de los siguientes es ' + SUSTn[cl] + '?', ok: sustTxt(ok), wr: wr.map(w => ({ t: w.t, mis: w.mis })),
+          why: { ok: WHY[0], wr: WHY[1].map(x => ({ t: x[0], mis: x[1] })) },
+          sol: sustTxt(ok) + ' es ' + SUSTn[cl] + ': ' + WHY[0].charAt(0).toLowerCase() + WHY[0].slice(1) + ' Las demás opciones son ' + wr.slice(0, 4).map(w => w.x[0] + ' (' + SUSTn[Object.keys(SUST).find(k => SUST[k].indexOf(w.x) >= 0)] + ')').join(', ') + '.',
+          h: H('una sustancia pura tiene composición fija; una mezcla, no.', 'decide primero si es pura o mezcla, y luego el tipo.', 'el aire, el agua de mar y las aleaciones son mezclas homogéneas.'),
+          key: 'sc|' + cl + '|' + ok[0] + '|' + wr.map(w => w.x[0].slice(3, 9)).join(',') });
+      } },
+      // 3 · d1 · cambio físico o químico (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Cambio físico o químico (dos niveles)', gen: R => {
+        const quim = R.int(0, 1) === 1;
+        if (quim) {
+          const ok = pk(R, QUIM), wr = K.pickN(R, FIS, 5).map(x => ({ t: x[0].charAt(0).toUpperCase() + x[0].slice(1), mis: x[1] }));
+          return tt(R, { q: '¿Cuál de estos procesos es un cambio químico?', ok: ok.charAt(0).toUpperCase() + ok.slice(1), wr,
+            why: { ok: 'Se forma al menos una sustancia nueva, con otra composición y otras propiedades.', wr: [{ t: 'Cambia el estado de la sustancia, así que cambia la sustancia.', mis: 'u1-estado-cambia' }, { t: 'Al disolverse, el soluto desaparece y se forma otra sustancia.', mis: 'm-disolver-quimico' }, { t: 'Al hervir se rompen los enlaces dentro de las moléculas.', mis: 'm-hervir-rompe-enlaces' }] },
+            sol: 'En «' + ok + '» aparecen sustancias nuevas: es un cambio químico. Los demás procesos solo cambian el estado, la forma o el tamaño de los trozos, o forman una mezcla: son cambios físicos.',
+            h: H('un cambio químico forma sustancias nuevas.', 'pregúntate en cada caso si al final hay una sustancia distinta.', 'cambiar de estado, cortar o disolver no forman sustancias nuevas.'),
+            key: 'fq|q|' + ok + '|' + wr.map(w => w.t.slice(0, 6)).join(',') });
+        }
+        const okx = pk(R, FIS), wr = K.pickN(R, QUIM, 5).map(x => ({ t: x.charAt(0).toUpperCase() + x.slice(1), mis: null }));
+        return tt(R, { q: '¿Cuál de estos procesos es un cambio físico?', ok: okx[0].charAt(0).toUpperCase() + okx[0].slice(1), wr,
+          why: { ok: 'Las partículas siguen siendo las mismas: solo cambian su distancia, su orden o el tamaño de los trozos; no hay sustancia nueva.', wr: [{ t: 'Todo cambio que se puede ver a simple vista es químico.', mis: null }, { t: 'Si cambia la forma o el estado, cambia la sustancia.', mis: 'u1-estado-cambia' }, { t: 'Si se desprende gas, calor o luz, el cambio siempre es físico.', mis: null }] },
+          sol: 'En «' + okx[0] + '» las partículas no cambian: es un cambio físico. En los demás procesos se forman sustancias nuevas (cambios químicos).',
+          h: H('un cambio físico no forma sustancias nuevas.', 'busca el proceso en el que la sustancia sigue siendo la misma al final.', 'hervir, fundir, cortar o disolver son cambios físicos.'),
+          key: 'fq|f|' + okx[0] + '|' + wr.map(w => w.t.slice(0, 6)).join(',') });
+      } },
+      // 4 · d1 · estados de agregación (gráfica)
+      { d: 1, kind: 'grafica', tipo: 'Estados de agregación en partículas', gen: R => {
+        const sp = pk(R, ['H2O', 'CO2', 'N2', 'O2', 'Br2', 'I2', 'Fe', 'Cu', 'Ar', 'CH4']), est = pk(R, ['s', 'l', 'g']), n = est === 's' ? R.int(10, 16) : est === 'l' ? R.int(9, 13) : R.int(5, 9);
+        const D = { s: 'Sólido: partículas muy juntas y ordenadas que vibran en su lugar', l: 'Líquido: partículas juntas pero desordenadas, que se deslizan unas sobre otras', g: 'Gas: partículas muy separadas que se mueven rápido en todas direcciones' };
+        const mol = !/^(Fe|Cu|Ar)$/.test(sp);
+        const wr = Object.keys(D).filter(k => k !== est).map(k => ({ t: D[k], mis: null }));
+        if (est === 's') wr.push({ t: 'Sólido: partículas juntas que no se mueven en absoluto', mis: 'u1-solido-quieto' }, { t: 'Sólido: partículas más pequeñas que las del líquido', mis: 'm-particulas-crecen' });
+        if (est === 'l') wr.push({ t: 'Líquido: partículas más grandes que en el sólido', mis: 'm-particulas-crecen' }, { t: mol ? 'Líquido: moléculas que se rompieron al fundirse' : 'Líquido: átomos que se derritieron por dentro', mis: mol ? 'm-hervir-rompe-enlaces' : 'm-particulas-crecen' });
+        if (est === 'g') wr.push({ t: 'Gas: partículas que se hicieron más grandes al calentarse', mis: 'm-particulas-crecen' }, { t: mol ? 'Gas: moléculas que se rompieron en átomos sueltos' : 'Gas: partículas que se multiplicaron al calentarse', mis: mol ? 'm-hervir-rompe-enlaces' : 'u1-mas-particulas' });
+        return opc(R, { q: 'El recuadro muestra una muestra de ' + nomSus(sp) + ' (' + F(sp) + '). ¿Qué descripción le corresponde?', ok: D[est], wr,
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Muestra', estado: est, especies: [{ id: sp, n }] }] },
+          sol: 'En el recuadro las partículas están ' + { s: 'juntas y ordenadas en una red: es un sólido; vibran en su lugar.', l: 'juntas pero sin orden: es un líquido.', g: 'muy separadas: es un gas.' }[est] + ' En ningún estado cambian el tamaño ni la identidad de las partículas.',
+          h: H('el estado depende de la distancia y el orden entre las partículas.', 'mira si están juntas o separadas, y ordenadas o no.', 'las partículas nunca cambian de tamaño entre estados.'),
+          key: 'es|' + sp + '|' + est + '|' + n }, 'grafica');
+      } },
+      // 5 · d2 · antes y después: ¿físico o químico? (gráfica)
+      { d: 2, kind: 'grafica', tipo: 'Cambio físico o químico en un diagrama antes/después', gen: R => {
+        const quim = R.int(0, 1) === 1;
+        if (quim) {
+          const RX = [['h2-o2', { H2: 2, O2: 1 }, { H2O: 2 }], ['n2-h2', { N2: 1, H2: 3 }, { NH3: 2 }], ['h2-cl2', { H2: 1, Cl2: 1 }, { HCl: 2 }], ['co-c', { CO: 2, O2: 1 }, { CO2: 2 }],
+            ['so2-o2', { SO2: 2, O2: 1 }, { SO3: 2 }], ['ch4-c', { CH4: 1, O2: 2 }, { CO2: 1, H2O: 2 }], ['h2o2-d', { H2O2: 2 }, { H2O: 2, O2: 1 }]];
+          const [rx, a, d] = pk(R, RX), k = R.int(1, 3), sob = R.int(0, 2), r0 = Object.keys(a)[0];
+          const antes = {}, despues = {};
+          Object.keys(a).forEach(id => { antes[id] = a[id] * k + (id === r0 && Object.keys(a).length > 1 ? sob : 0); });
+          Object.keys(d).forEach(id => { despues[id] = d[id] * k; });
+          if (sob && Object.keys(a).length > 1) despues[r0] = sob;
+          return opc(R, { q: 'El diagrama muestra un sistema antes y después de un proceso. ¿Qué tipo de cambio representa?',
+            ok: 'Cambio químico: los átomos se reorganizaron y formaron moléculas nuevas; ningún átomo apareció ni desapareció',
+            wr: [{ t: 'Cambio físico: solo cambió la distancia entre las partículas', mis: null }, { t: 'Cambio químico: algunos átomos desaparecieron durante el proceso', mis: 'm-masa-desaparece' },
+              { t: 'Cambio físico: los átomos son los mismos, así que no hay sustancia nueva', mis: null }, { t: 'Cambio químico: aparecieron átomos nuevos para formar los productos', mis: 'm-masa-desaparece' }],
+            fig: { kind: 'reaccionParticulas', rx, antes, despues }, rx,
+            sol: { qsol: true, idea: 'Las partículas de después son distintas de las de antes: hay sustancias nuevas. Los átomos se conservan.', ecuacion: rx, res: T('Cambio químico') },
+            h: H('compara las partículas de antes y de después.', '¿hay moléculas que antes no existían?', 'si hay partículas nuevas, el cambio es químico; los átomos se cuentan igual.'),
+            key: 'ad|q|' + rx + '|' + k + '|' + sob }, 'grafica');
+        }
+        const FC = [['H2O', 's', 'l', 'la fusión del hielo'], ['H2O', 'l', 'g', 'la ebullición del agua'], ['H2O', 'g', 'l', 'la condensación del vapor de agua'], ['CO2', 's', 'g', 'la sublimación del hielo seco'],
+          ['I2', 's', 'g', 'la sublimación del yodo'], ['Br2', 'l', 'g', 'la evaporación del bromo'], ['N2', 'l', 'g', 'la ebullición del nitrógeno líquido'], ['NaCl', 's', 'ac', 'la disolución de sal en agua']];
+        const [sp, e1, e2, nom] = pk(R, FC), n = R.int(5, 9);
+        const cajas = sp === 'NaCl' ? [{ titulo: 'Antes', estado: 's', especies: [{ id: 'Na^+', n }, { id: 'Cl^-', n }] }, { titulo: 'Después (no se dibuja el agua)', estado: 'ac', especies: [{ id: 'Na^+', n }, { id: 'Cl^-', n }] }]
+          : [{ titulo: 'Antes', estado: e1, especies: [{ id: sp, n: e1 === 's' ? n + 4 : n }] }, { titulo: 'Después', estado: e2, especies: [{ id: sp, n: e1 === 's' ? n + 4 : n }] }];
+        const dis = sp === 'NaCl';
+        return opc(R, { q: 'El diagrama muestra ' + nom + ', antes y después. ¿Qué tipo de cambio representa?',
+          ok: 'Cambio físico: las partículas son las mismas antes y después; solo cambiaron su orden y su distancia',
+          wr: [{ t: 'Cambio químico: se formaron sustancias nuevas', mis: dis ? 'm-disolver-quimico' : 'u1-estado-cambia' },
+            { t: dis ? 'Cambio químico: la sal desapareció al disolverse' : 'Cambio químico: las moléculas se rompieron en sus átomos', mis: dis ? 'u1-soluto-desaparece' : 'm-hervir-rompe-enlaces' },
+            { t: 'Cambio físico: las partículas se hicieron más grandes al separarse', mis: 'm-particulas-crecen' },
+            { t: 'Cambio químico: cambió el estado, así que cambió la sustancia', mis: 'u1-estado-cambia' }],
+          fig: { kind: 'particulas', cajas },
+          sol: 'Antes y después hay las mismas partículas (' + (dis ? F('Na^+') + ' y ' + F('Cl^-') : F(sp)) + ') y en el mismo número: solo cambió cómo están ordenadas y qué tan separadas están. ' + (dis ? '$\\ce{NaCl(s) -> Na+(ac) + Cl-(ac)}$ es un cambio físico: evaporando el agua se recupera la sal.' : 'Es un cambio de estado, un cambio físico.'),
+          h: H('compara las partículas de antes y de después.', '¿son las mismas partículas, o hay moléculas nuevas?', 'si solo cambian el orden y la distancia, el cambio es físico.'),
+          key: 'ad|f|' + sp + '|' + e1 + e2 + '|' + n }, 'grafica');
+      } },
+      // 6 · d2 · propiedades (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Propiedades físicas, químicas, intensivas y extensivas (dos niveles)', gen: R => {
+        const sus = pk(R, ['el cobre', 'el etanol', 'el hierro', 'el azufre', 'el agua', 'el magnesio', 'el aluminio']), modo = pk(R, ['ext', 'int', 'qui', 'fis']);
+        const fis = PROP.int.concat(PROP.ext);
+        let ok, wr, why, mis;
+        if (modo === 'ext') { ok = pk(R, PROP.ext); wr = K.pickN(R, PROP.int, 5); mis = 'u1-intensiva-extensiva'; why = ['Depende de cuánta muestra se tome: el doble de muestra tiene el doble de ' + ok.replace(/^la |^el /, '') + '.', [['No depende de la cantidad de muestra, por eso sirve para identificar la sustancia.', 'u1-intensiva-extensiva'], ['Se mide sin cambiar la sustancia, así que es extensiva.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide con un instrumento es extensiva.', 'u1-intensiva-extensiva']]]; }
+        else if (modo === 'int') { ok = pk(R, PROP.int); wr = K.pickN(R, PROP.ext, 5); mis = 'u1-intensiva-extensiva'; why = ['No depende de la cantidad de muestra: una gota y un litro tienen el mismo valor.', [['Depende del tamaño de la muestra.', 'u1-intensiva-extensiva'], ['Solo se puede medir cambiando la sustancia.', 'u1-fisica-quimica-prop'], ['Es intensiva porque se mide con mucha precisión.', null]]]; }
+        else if (modo === 'qui') { ok = pk(R, PROP.qui); wr = K.pickN(R, fis, 5); mis = 'u1-fisica-quimica-prop'; why = ['Solo se observa cuando la sustancia se transforma en otras (cambio químico).', [['Se puede medir sin cambiar la sustancia.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide en el laboratorio es química.', 'u1-fisica-quimica-prop'], ['Es química porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva']]]; }
+        else { ok = pk(R, fis); wr = K.pickN(R, PROP.qui, 5); mis = 'u1-fisica-quimica-prop'; why = ['Se mide u observa sin que la sustancia se transforme en otra.', [['Para medirla hay que provocar una reacción.', 'u1-fisica-quimica-prop'], ['Es física porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva'], ['Las propiedades físicas son las que cambian con el tiempo.', null]]]; }
+        const NOM = { ext: 'una propiedad extensiva', int: 'una propiedad intensiva', qui: 'una propiedad química', fis: 'una propiedad física' };
+        const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+        return tt(R, { q: '¿Cuál de las siguientes es ' + NOM[modo] + ' de ' + sus + '?', ok: cap(ok), wr: wr.map(x => ({ t: cap(x), mis })),
+          why: { ok: why[0], wr: why[1].map(x => ({ t: x[0], mis: x[1] })) },
+          sol: cap(ok) + ' es ' + NOM[modo] + ': ' + why[0].charAt(0).toLowerCase() + why[0].slice(1),
+          h: H('intensiva/extensiva: ¿depende de la cantidad? Física/química: ¿hay que transformar la sustancia?', 'imagina que duplicas la muestra o que la sustancia reacciona.', 'la masa y el volumen son extensivas; la densidad y la temperatura, intensivas.'),
+          key: 'pp|' + modo + '|' + sus + '|' + ok + '|' + wr.map(x => x.slice(3, 7)).join(',') });
+      } },
+      // 7 · d2 · contar en un diagrama de partículas (gráfica, ans)
+      { d: 2, kind: 'grafica', tipo: 'Contar sustancias, moléculas y átomos en un diagrama', gen: R => {
+        const pool = ['H2O', 'CO2', 'O2', 'N2', 'He', 'CH4', 'NH3', 'H2', 'Ar', 'CO'], ks = K.pickN(R, pool, R.int(2, 3));
+        const esp = ks.map(id => ({ id, n: R.int(2, 5) }));
+        const nat = id => Object.values(Q.parse(id).comp).reduce((a, b) => a + b, 0);
+        const part = esp.reduce((s, e) => s + e.n, 0), atom = esp.reduce((s, e) => s + e.n * nat(e.id), 0);
+        const els = []; esp.forEach(e => Object.keys(Q.parse(e.id).comp).forEach(x => { if (els.indexOf(x) < 0) els.push(x); }));
+        const elX = pk(R, els), nX = esp.reduce((s, e) => s + e.n * (Q.parse(e.id).comp[elX] || 0), 0);
+        const modo = pk(R, ['sust', 'part', 'atom', 'elX', 'elem']);
+        const Pq = { sust: '¿Cuántas sustancias distintas hay?', part: '¿Cuántas partículas (moléculas y átomos sueltos) hay en total?', atom: '¿Cuántos átomos hay en total?', elX: '¿Cuántos átomos de ' + nomEl(elX) + ' hay en total?', elem: '¿Cuántos elementos distintos hay?' }[modo];
+        const V = { sust: ks.length, part, atom, elX: nX, elem: els.length };
+        const ans = V[modo];
+        const dis = { sust: [{ v: els.length, mis: 'u1-compuesto-mezcla' }, { v: part, mis: 'e-atomos-vs-moleculas' }], part: [{ v: atom, mis: 'e-atomos-vs-moleculas' }, { v: ks.length, mis: null }],
+          atom: [{ v: part, mis: 'e-atomos-vs-moleculas' }, { v: els.length, mis: null }], elX: [{ v: esp.reduce((s, e) => s + (Q.parse(e.id).comp[elX] ? e.n : 0), 0), mis: 'e-atomos-vs-moleculas' }, { v: atom, mis: null }],
+          elem: [{ v: ks.length, mis: 'u1-compuesto-mezcla' }, { v: atom, mis: null }] }[modo];
+        return num(R, { q: 'Observa el recuadro. ' + Pq, ans, u: '', ent: true, dis, fmt: v => nf(v), kind: 'grafica',
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Mezcla', estado: 'g', especies: esp }] },
+          sol: { qsol: true, piden: Pq.replace(/^¿|\?$/g, ''), idea: 'Una sustancia es una clase de partícula; una molécula es un grupo de átomos unidos; un elemento es una clase de átomo.',
+            pasos: [esp.map(e => e.n + '\\ ' + T('partículas de') + '\\ \\ce{' + e.id + '}\\ (' + nat(e.id) + '\\ ' + T('átomo' + (nat(e.id) > 1 ? 's' : '') + ' cada una') + ')')
+              .concat([T('sustancias: ') + ks.length + ',\\ ' + T('partículas: ') + part + ',\\ ' + T('átomos: ') + atom + ',\\ ' + T('elementos: ') + els.length])],
+            res: T(Pq.replace(/^¿Cuánt[oa]s /, '').replace(/ hay.*$/, '')) + ' = ' + ans },
+          key: 'cn|' + modo + '|' + elX + '|' + esp.map(e => e.id + e.n).join('+') });
+      } },
+      // 8 · d2 · método de separación (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Métodos de separación de mezclas (dos niveles)', gen: R => {
+        const [mz, met, por] = pk(R, SEP);
+        const wr = K.pickN(R, METODOS.filter(m => m !== met && !(met === 'Destilación' && m === 'Destilación fraccionada') && !(met === 'Destilación fraccionada' && m === 'Destilación')), 5)
+          .map(m => ({ t: m, mis: m === 'Electrólisis' ? 'u1-separacion-quimica' : null }));
+        return tt(R, { q: '¿Qué método conviene para separar ' + mz + '?', ok: met, wr,
+          why: { ok: por, wr: [{ t: 'Hay que romper los enlaces que unen a los componentes de la mezcla.', mis: 'u1-separacion-quimica' }, { t: 'Se separan porque uno de los componentes reacciona con el aire.', mis: 'u1-separacion-quimica' },
+            { t: 'Cualquier método sirve, porque todas las mezclas se separan igual.', mis: null }] },
+          sol: met + ': ' + por + ' Es un proceso físico: los componentes no cambian.',
+          h: H('separar una mezcla es un proceso físico.', 'busca en qué propiedad se diferencian los componentes.', 'el método aprovecha esa diferencia (tamaño, ebullición, densidad, magnetismo…).'),
+          key: 'sp|' + mz.slice(0, 12) + '|' + wr.map(w => w.t.slice(0, 4)).join(',') });
+      } },
+      // 9 · d1 · conservación de la masa al disolver (ans)
+      { d: 1, kind: 'problema', tipo: 'Masa de una disolución', gen: R => {
+        const sol = pk(R, ['sal', 'azúcar', 'bicarbonato de sodio', 'sulfato de cobre']), m1 = pk(R, [10, 12, 15, 20, 25, 30, 40, 50]), m2 = pk(R, [50, 80, 100, 150, 200, 250]);
+        const ans = m1 + m2;
+        return num(R, { q: 'Se disuelven por completo $' + m1 + '\\ \\mathrm{g}$ de ' + sol + ' en $' + m2 + '\\ \\mathrm{g}$ de agua. ¿Qué masa tiene la disolución?', ans, u: 'g',
+          dis: [{ v: m2, mis: 'u1-soluto-desaparece' }, { v: m2 - m1, mis: 'u1-soluto-desaparece' }, { v: m1, mis: null }, { v: m1 * m2 / 10, mis: null }],
+          sol: { qsol: true, datos: ['m_{\\text{soluto}} = ' + m1 + '\\ \\mathrm{g}', 'm_{\\text{agua}} = ' + m2 + '\\ \\mathrm{g}'], piden: 'La masa de la disolución.', idea: 'Disolver es un cambio físico: el soluto no desaparece, sus partículas se reparten entre las del agua. La masa se conserva.',
+            pasos: [['m_{\\text{disolución}} = m_{\\text{soluto}} + m_{\\text{agua}} = ' + m1 + ' + ' + m2 + ' = ' + ans + '\\ \\mathrm{g}']], res: ans + '\\ \\mathrm{g}', verif: 'Si se evapora el agua, quedan de nuevo $' + m1 + '\\ \\mathrm{g}$ de ' + sol + '. ✓' },
+          key: 'md|' + sol + '|' + m1 + '|' + m2 });
+      } },
+      // 10 · d3 · conservación de la masa en un cambio químico (pasos, ans)
+      { d: 3, kind: 'pasos', tipo: 'Conservación de la masa en una reacción', gen: R => {
+        const k = pk(R, [0.25, 0.5, 1, 1.5, 2, 2.5, 3]), cs = pk(R, ['mg', 'caco3', 'h2o2', 'c', 'nahco3']);
+        const g = x => Q.clean(x * k);
+        let q, ans, dis, rx, pasos, datos;
+        if (cs === 'mg') { rx = 'mg-o2'; q = 'En un recipiente cerrado, $' + nf(g(24)) + '\\ \\mathrm{g}$ de magnesio reaccionan con $' + nf(g(16)) + '\\ \\mathrm{g}$ de oxígeno y no sobra ninguno de los dos. ¿Qué masa de óxido de magnesio se forma?';
+          ans = g(40); dis = [{ v: g(24), mis: 'u1-gas-no-pesa' }, { v: g(8), mis: 'm-masa-desaparece' }, { v: g(16), mis: null }, { v: g(20), mis: null }]; datos = ['m(\\ce{Mg}) = ' + nf(g(24)) + '\\ \\mathrm{g}', 'm(\\ce{O2}) = ' + nf(g(16)) + '\\ \\mathrm{g}'];
+          pasos = [['m(\\ce{MgO}) = m(\\ce{Mg}) + m(\\ce{O2}) = ' + nf(g(24)) + ' + ' + nf(g(16)) + ' = ' + nf(ans) + '\\ \\mathrm{g}']]; }
+        else if (cs === 'c') { rx = 'c-o2'; q = 'En un recipiente cerrado arden $' + nf(g(12)) + '\\ \\mathrm{g}$ de carbono con $' + nf(g(32)) + '\\ \\mathrm{g}$ de oxígeno, sin que sobre nada. ¿Qué masa de dióxido de carbono se forma?';
+          ans = g(44); dis = [{ v: g(12), mis: 'u1-gas-no-pesa' }, { v: g(20), mis: 'm-masa-desaparece' }, { v: g(32), mis: null }, { v: g(22), mis: null }]; datos = ['m(\\ce{C}) = ' + nf(g(12)) + '\\ \\mathrm{g}', 'm(\\ce{O2}) = ' + nf(g(32)) + '\\ \\mathrm{g}'];
+          pasos = [['m(\\ce{CO2}) = ' + nf(g(12)) + ' + ' + nf(g(32)) + ' = ' + nf(ans) + '\\ \\mathrm{g}']]; }
+        else if (cs === 'caco3') { rx = 'caco3-d'; q = 'Se calientan $' + nf(g(100)) + '\\ \\mathrm{g}$ de carbonato de calcio en un crisol abierto hasta que se descompone por completo; en el crisol quedan $' + nf(g(56)) + '\\ \\mathrm{g}$ de óxido de calcio. ¿Qué masa de dióxido de carbono escapó?';
+          ans = g(44); dis = [{ v: g(56), mis: null }, { v: g(156), mis: null }, { v: g(100), mis: 'u1-gas-no-pesa' }, { v: g(22), mis: null }]; datos = ['m(\\ce{CaCO3}) = ' + nf(g(100)) + '\\ \\mathrm{g}', 'm(\\ce{CaO}) = ' + nf(g(56)) + '\\ \\mathrm{g}'];
+          pasos = [['m(\\ce{CO2}) = m(\\ce{CaCO3}) - m(\\ce{CaO}) = ' + nf(g(100)) + ' - ' + nf(g(56)) + ' = ' + nf(ans) + '\\ \\mathrm{g}']]; }
+        else if (cs === 'h2o2') { rx = 'h2o2-d'; q = 'Una muestra de $' + nf(g(68)) + '\\ \\mathrm{g}$ de peróxido de hidrógeno puro se descompone por completo en un recipiente abierto; quedan $' + nf(g(36)) + '\\ \\mathrm{g}$ de agua. ¿Qué masa de oxígeno se liberó?';
+          ans = g(32); dis = [{ v: g(36), mis: null }, { v: g(104), mis: null }, { v: g(68), mis: 'u1-gas-no-pesa' }, { v: g(16), mis: 'e-o-vs-o2' }]; datos = ['m(\\ce{H2O2}) = ' + nf(g(68)) + '\\ \\mathrm{g}', 'm(\\ce{H2O}) = ' + nf(g(36)) + '\\ \\mathrm{g}'];
+          pasos = [['m(\\ce{O2}) = ' + nf(g(68)) + ' - ' + nf(g(36)) + ' = ' + nf(ans) + '\\ \\mathrm{g}']]; }
+        else { rx = 'nahco3-d'; q = 'Se calientan $' + nf(g(168)) + '\\ \\mathrm{g}$ de bicarbonato de sodio hasta su descomposición completa; queda un sólido de $' + nf(g(106)) + '\\ \\mathrm{g}$ de carbonato de sodio. ¿Qué masa total de gases (vapor de agua y dióxido de carbono) se desprendió?';
+          ans = g(62); dis = [{ v: g(44), mis: null }, { v: g(106), mis: null }, { v: g(274), mis: null }, { v: g(168), mis: 'u1-gas-no-pesa' }, { v: g(18), mis: null }]; datos = ['m(\\ce{NaHCO3}) = ' + nf(g(168)) + '\\ \\mathrm{g}', 'm(\\ce{Na2CO3}) = ' + nf(g(106)) + '\\ \\mathrm{g}'];
+          pasos = [['m_{\\text{gases}} = ' + nf(g(168)) + ' - ' + nf(g(106)) + ' = ' + nf(ans) + '\\ \\mathrm{g}']]; }
+        return num(R, { q, ans, u: 'g', dis, rx,
+          sol: { qsol: true, datos, piden: 'La masa que falta en el balance.', ecuacion: rx, idea: 'Conservación de la masa: la masa de los reactivos es igual a la de los productos, incluidos los gases.', pasos, res: nf(ans) + '\\ \\mathrm{g}',
+            verif: 'La masa total antes es igual a la masa total después (contando los gases). ✓' },
+          key: 'cm|' + cs + '|' + k });
+      } },
+      // 11 · d3 · dos recuadros (gráfica)
+      { d: 3, kind: 'grafica', tipo: 'Comparar dos diagramas de partículas', gen: R => {
+        const [a, b] = K.pickN(R, Object.keys(CLS), 2), ca = caja(R, a), cb = caja(R, b);
+        const fr = (x, y) => 'A es ' + CLSm[x] + ' y B es ' + CLSm[y];
+        const otras = Object.keys(CLS);
+        const wr = [{ t: fr(b, a), mis: misClase(a, b, ca) || misClase(b, a, cb) }];
+        otras.filter(k => k !== a).forEach(k => wr.push({ t: fr(k, b), mis: misClase(a, k, ca) }));
+        otras.filter(k => k !== b).forEach(k => wr.push({ t: fr(a, k), mis: misClase(b, k, cb) }));
+        return opc(R, { q: 'Observa los recuadros A y B. ¿Qué afirmación es correcta?', ok: fr(a, b), wr: shuf(R, wr),
+          fig: { kind: 'particulas', cajas: [Object.assign({ titulo: 'A' }, ca), Object.assign({ titulo: 'B' }, cb)] },
+          sol: 'En A: ' + ca.especies.map(e => F(e.id)).join(' y ') + ', así que A es ' + CLSm[a] + '. En B: ' + cb.especies.map(e => F(e.id)).join(' y ') + ', así que B es ' + CLSm[b] + '.',
+          h: H('analiza cada recuadro por separado.', 'cuenta las clases de partículas y mira si cada una tiene átomos iguales o distintos.', 'una molécula de átomos iguales es un elemento.'),
+          key: 'ab|' + cajaKey(ca) + '|' + cajaKey(cb) }, 'grafica');
+      } },
+      // 12 · d3 · el aire y otras mezclas de gases (concepto)
+      { d: 3, kind: 'concepto', tipo: 'El aire es una mezcla (dos niveles)', gen: R => {
+        const GAS = [['aire seco', [['N2', 8], ['O2', 2], ['Ar', 1]], 'una mezcla homogénea de elementos'], ['aire con un poco de dióxido de carbono', [['N2', 7], ['O2', 2], ['Ar', 1], ['CO2', 1]], 'una mezcla homogénea de elementos y un compuesto'],
+          ['el gas de un tanque de buceo de helio y oxígeno', [['He', 6], ['O2', 2]], 'una mezcla homogénea de elementos'], ['el gas natural (metano y etano)', [['CH4', 7], ['C2H6', 2]], 'una mezcla homogénea de compuestos']];
+        const [nom, esp0, cls] = pk(R, GAS), esp = esp0.map(e => ({ id: e[0], n: e[1] + R.int(-1, 1) || 1 }));
+        const modo = R.int(0, 1);
+        const c = { titulo: nom.charAt(0).toUpperCase() + nom.slice(1), estado: 'g', especies: esp };
+        const okT = modo ? 'Que es una mezcla: sus componentes se separan por un proceso físico' : 'Es ' + cls;
+        const wr = modo ? [{ t: 'Que es un compuesto que se descompone al enfriarse', mis: 'm-aire-compuesto' }, { t: 'Que al enfriarse se rompieron los enlaces entre sus componentes', mis: 'm-aire-compuesto' },
+          { t: 'Que es un elemento con varias formas', mis: null }, { t: 'Que se produjo una reacción química al licuarlo', mis: 'u1-separacion-quimica' }]
+          : [{ t: 'Es un compuesto de composición fija', mis: 'm-aire-compuesto' }, { t: 'Es una sustancia pura, porque se ve uniforme', mis: 'm-aire-compuesto' }, { t: 'Es una mezcla heterogénea, porque tiene varios gases', mis: null },
+            { t: 'Es un elemento, porque está formado por moléculas', mis: 'u1-molecula-elemento' }, { t: 'Es un compuesto, porque sus moléculas están unidas entre sí', mis: 'u1-mezcla-compuesto' }];
+        return tt(R, { q: modo ? 'El recuadro representa ' + nom + '. Si se enfría hasta licuarlo, sus componentes pueden separarse por destilación fraccionada. ¿Qué indica eso?' : 'El recuadro representa ' + nom + '. ¿Cómo se clasifica?',
+          ok: okT, wr, fig: { kind: 'particulas', cajas: [c] },
+          why: { ok: 'Sus componentes no están unidos químicamente: cada molécula conserva sus propiedades y la proporción puede variar.',
+            wr: [{ t: 'Su composición es siempre la misma, como la de un compuesto.', mis: 'm-aire-compuesto' }, { t: 'Las moléculas de los distintos gases están enlazadas formando una sola sustancia.', mis: 'm-aire-compuesto' },
+              { t: 'Una mezcla de gases siempre es heterogénea.', mis: null }] },
+          sol: 'En el recuadro hay ' + esp.length + ' clases de partículas sin enlazar entre sí (' + esp.map(e => F(e.id)).join(', ') + '): es ' + cls + '. Por eso sus componentes se separan con procesos físicos.',
+          h: H('cuenta las clases de partículas y mira si están unidas entre sí.', '¿hay alguna molécula que contenga átomos de dos gases distintos?', 'si no hay enlaces entre componentes, es una mezcla.'),
+          key: 'ai|' + nom.slice(0, 10) + '|' + modo + '|' + esp.map(e => e.n).join(',') });
+      } },
+      // 13 · d3 · al calentar, ¿qué pasa con las partículas? (concepto)
+      { d: 3, kind: 'concepto', tipo: 'Calentar sin que las partículas crezcan (dos niveles)', gen: R => {
+        const CX = [['el mercurio de un termómetro sube al calentarse', 'Hg', 'l'], ['un globo inflado se agranda al dejarlo al sol', 'N2', 'g'], ['un riel de hierro se alarga en un día caluroso', 'Fe', 's'],
+          ['el aire de una jeringa sellada empuja el émbolo al calentarse', 'O2', 'g'], ['el alcohol de un termómetro sube al calentarse', 'C2H5OH', 'l'], ['una tapa de metal se afloja al calentarla bajo el chorro de agua caliente', 'Cu', 's']];
+        const [cx, sp, est] = pk(R, CX), t1 = 5 * R.int(2, 6), t2 = t1 + 5 * R.int(3, 8), n = est === 's' ? 12 : est === 'l' ? (sp === 'C2H5OH' ? 6 : 9) : 6;
+        return tt(R, { q: 'Entre $' + t1 + '\\ ^{\\circ}\\mathrm{C}$ y $' + t2 + '\\ ^{\\circ}\\mathrm{C}$, ' + cx + '. ¿Qué ocurre con sus partículas?',
+          ok: 'Se mueven más rápido y aumenta la distancia media entre ellas; su tamaño no cambia',
+          wr: [{ t: 'Cada partícula se hace más grande', mis: 'm-particulas-crecen' }, { t: 'Aparecen más partículas', mis: 'u1-mas-particulas' },
+            { t: 'Las partículas se rompen en átomos más pequeños', mis: 'm-hervir-rompe-enlaces' }, { t: 'Las partículas se quedan quietas y se separan por el calor', mis: 'u1-solido-quieto' }],
+          fig: { kind: 'particulas', cajas: [{ titulo: t1 + ' °C', estado: est, especies: [{ id: sp, n }] }, { titulo: t2 + ' °C', estado: est, especies: [{ id: sp, n }] }] },
+          why: { ok: 'La temperatura mide qué tan rápido se mueven las partículas; al calentar chocan con más fuerza y se separan más, pero siguen siendo las mismas.',
+            wr: [{ t: 'El calor se acumula dentro de cada partícula y la infla.', mis: 'm-particulas-crecen' }, { t: 'El calor es una sustancia que se agrega a la muestra y la hace crecer.', mis: 'u1-mas-particulas' },
+              { t: 'Al calentar se forma una sustancia nueva que ocupa más espacio.', mis: 'u1-estado-cambia' }] },
+          sol: 'Las partículas (' + F(sp) + ') son las mismas y del mismo tamaño a ambas temperaturas; al calentarse se mueven más rápido y la distancia media entre ellas aumenta, por eso la muestra se dilata.',
+          h: H('la temperatura está relacionada con el movimiento de las partículas.', '¿cambian el número o el tamaño de las partículas?', 'la dilatación se debe a que aumenta el espacio entre partículas.'),
+          key: 'ca|' + sp + '|' + t1 + '|' + t2 });
+      } },
+      // 14 · d3 · separar una mezcla de tres componentes (pasos)
+      { d: 3, kind: 'pasos', tipo: 'Separar una mezcla en varios pasos', gen: R => {
+        const MZ = [
+          { m: 'arena, sal y limaduras de hierro', ok: 'Pasar un imán, disolver el resto en agua, filtrar la arena y evaporar el agua para recuperar la sal', filtro: 'La arena', evap: 'La sal', agua: 'Para disolver la sal y separarla de la arena, que no se disuelve',
+            wr: ['Disolver todo en agua y evaporar: así se separan los tres componentes', 'Filtrar la mezcla seca, pasar un imán y destilar la arena', 'Calentar hasta que reaccionen y luego destilar el producto', 'Evaporar primero, luego filtrar y al final pasar un imán por el agua', 'Pasar un imán y luego decantar la arena y la sal sin agua'] },
+          { m: 'arena y sal', ok: 'Disolver en agua, filtrar la arena y evaporar el agua para recuperar la sal', filtro: 'La arena', evap: 'La sal', agua: 'Para disolver la sal y separarla de la arena, que no se disuelve',
+            wr: ['Filtrar la mezcla seca y luego evaporar', 'Evaporar el agua primero y luego filtrar', 'Pasar un imán para retirar la sal', 'Calentar hasta que la sal reaccione con la arena', 'Destilar la mezcla seca'] },
+          { m: 'arena, agua y etanol', ok: 'Filtrar la arena y luego destilar el líquido: primero se evapora el etanol', filtro: 'La arena', evap: 'El etanol (sale primero al destilar)', agua: 'No hace falta agregar agua: ya hay un líquido',
+            wr: ['Destilar primero con la arena y luego filtrar el vapor', 'Decantar el etanol del agua y luego evaporar', 'Pasar un imán y luego filtrar', 'Calentar hasta que el etanol reaccione con el agua', 'Filtrar el etanol del agua con papel de filtro'] },
+          { m: 'azufre en polvo, sal y limaduras de hierro', ok: 'Pasar un imán, disolver el resto en agua, filtrar el azufre y evaporar el agua para recuperar la sal', filtro: 'El azufre', evap: 'La sal', agua: 'Para disolver la sal y separarla del azufre, que no se disuelve',
+            wr: ['Calentar hasta que el hierro y el azufre reaccionen, y luego filtrar', 'Disolver todo en agua y pasar un imán por la disolución', 'Filtrar la mezcla seca y destilar el azufre', 'Evaporar, filtrar y al final pasar un imán por el agua', 'Pasar un imán y decantar el azufre de la sal sin agua'] }];
+        const mz = pk(R, MZ), ask = pk(R, ['ok', 'ok', 'filtro', 'evap']);
+        const misW = t => (/reaccion/.test(t) ? 'u1-separacion-quimica' : null);
+        if (ask === 'ok') return opc(R, { q: 'Se tiene una mezcla de ' + mz.m + '. ¿Qué secuencia permite separar sus componentes?', ok: mz.ok, wr: mz.wr.map(t => ({ t, mis: misW(t) })),
+          sol: 'Cada paso aprovecha una propiedad física: ' + mz.ok.toLowerCase() + '. Ningún paso es una reacción química.', h: H('cada paso aprovecha una diferencia de propiedades físicas.', 'piensa qué componente se puede retirar primero sin afectar a los otros.', 'el orden importa: no se puede filtrar algo que todavía no se ha disuelto.'),
+          key: 'ss|' + mz.m.slice(0, 10) + '|ok|' + mz.wr.map((t, i) => i).join('') + R.int(0, 9) }, 'pasos');
+        const comp = ['La arena', 'La sal', 'El azufre', 'El hierro', 'El etanol (sale primero al destilar)', 'El agua'];
+        const okA = mz[ask];
+        return opc(R, { q: 'Se separa una mezcla de ' + mz.m + ' así: ' + mz.ok.charAt(0).toLowerCase() + mz.ok.slice(1) + '. ' + (ask === 'filtro' ? '¿Qué queda en el papel de filtro?' : '¿Qué se recupera al final por evaporación o destilación?'),
+          ok: okA, wr: comp.filter(c => c !== okA).map(t => ({ t, mis: null })).concat([{ t: 'Un compuesto nuevo formado al mezclar', mis: 'u1-separacion-quimica' }]),
+          sol: (ask === 'filtro' ? 'En el filtro queda el sólido que no se disolvió: ' : 'Lo que se recupera al evaporar o destilar es ') + okA.toLowerCase() + '.',
+          h: H('cada método separa un componente según una propiedad.', 'filtrar retiene lo que no se disuelve; evaporar deja lo disuelto.', 'sigue la secuencia paso a paso.'),
+          key: 'ss|' + mz.m.slice(0, 10) + '|' + ask + '|' + R.int(0, 9) }, 'pasos');
+      } },
+      // 15 · d2 · disolver o reaccionar con agua (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Disolver es un cambio físico (dos niveles)', gen: R => {
+        const SOL = [['sal de mesa', 'NaCl', [['Na^+', 1], ['Cl^-', 1]]], ['cloruro de potasio', 'KCl', [['K^+', 1], ['Cl^-', 1]]], ['nitrato de potasio', 'KNO3', [['K^+', 1], ['NO3^-', 1]]], ['glucosa', 'C6H12O6', [['C6H12O6', 1]]],
+          ['sulfato de cobre', 'CuSO4', [['Cu^2+', 1], ['SO4^2-', 1]]], ['cloruro de calcio', 'CaCl2', [['Ca^2+', 1], ['Cl^-', 2]]], ['nitrato de sodio', 'NaNO3', [['Na^+', 1], ['NO3^-', 1]]], ['bromuro de potasio', 'KBr', [['K^+', 1], ['Br^-', 1]]], ['yoduro de sodio', 'NaI', [['Na^+', 1], ['I^-', 1]]]];
+        const reac = R.int(0, 4) === 0;
+        if (reac) {
+          const k = R.int(1, 3);
+          return tt(R, { q: 'Un trocito de sodio metálico se deja caer en agua: burbujea y se forma una disolución básica. El diagrama muestra las partículas antes y después. ¿Qué tipo de cambio es?',
+            ok: 'Químico: se forman sustancias nuevas, hidróxido de sodio e hidrógeno gaseoso',
+            wr: [{ t: 'Físico: el sodio solo se disuelve, como la sal', mis: null }, { t: 'Físico: las burbujas son vapor de agua por el calor', mis: null }, { t: 'Químico: el sodio desaparece y su masa se pierde', mis: 'm-masa-desaparece' }, { t: 'Físico: el sodio se derrite y se mezcla con el agua', mis: 'u1-estado-cambia' }],
+            fig: { kind: 'reaccionParticulas', rx: 'na-h2o', antes: { Na: 2 * k, H2O: 2 * k }, despues: { NaOH: 2 * k, H2: k } }, rx: 'na-h2o',
+            why: { ok: 'Aparecen partículas que antes no existían ($\\ce{NaOH}$ y $\\ce{H2}$): los átomos se reorganizaron.', wr: [{ t: 'Toda sustancia que se mete en agua solo se disuelve.', mis: 'm-disolver-quimico' }, { t: 'Si no se ve un sólido al final, el cambio es físico.', mis: null }, { t: 'Las burbujas siempre indican ebullición.', mis: 'm-hervir-rompe-enlaces' }] },
+            sol: '$\\ce{2Na(s) + 2H2O(l) -> 2NaOH(ac) + H2(g)}$: se forman sustancias nuevas, es un cambio químico. Compáralo con disolver sal, donde las partículas no cambian.',
+            h: H('busca si aparecen partículas nuevas.', 'compara las partículas de antes y de después.', 'si hay moléculas nuevas, el cambio es químico.'),
+            key: 'dq|na|' + k });
+        }
+        const [nom, id, io] = pk(R, SOL), n = io.length > 1 ? R.int(2, 6) : R.int(2, 4);
+        const ant = io.map(x => ({ id: x[0], n: n * x[1] }));
+        return tt(R, { q: 'Se disuelve ' + nom + ' (' + F(id) + ') en agua. El diagrama muestra el soluto antes y después (no se dibuja el agua). ¿Qué tipo de cambio es?',
+          ok: 'Físico: se forma una mezcla homogénea y el soluto se recupera al evaporar el agua',
+          wr: [{ t: 'Químico: el soluto desaparece y se forma una sustancia nueva', mis: 'm-disolver-quimico' }, { t: io.length > 1 ? 'Químico: los iones se separan, así que cambia la sustancia' : 'Químico: las moléculas se rompen en átomos al disolverse', mis: 'm-disolver-quimico' },
+            { t: 'Físico: las partículas del soluto se encogen hasta desaparecer', mis: 'u1-soluto-desaparece' }, { t: 'Químico: la masa del soluto se pierde en el agua', mis: 'u1-soluto-desaparece' }],
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Antes', estado: 's', especies: ant }, { titulo: 'Después (en agua)', estado: 'ac', especies: ant }] },
+          why: { ok: 'Las partículas del soluto siguen siendo las mismas: solo se separan y se reparten entre las moléculas de agua.',
+            wr: [{ t: 'Si el soluto deja de verse, es que se transformó en otra sustancia.', mis: 'm-disolver-quimico' }, { t: 'Al disolverse el soluto deja de tener masa.', mis: 'u1-soluto-desaparece' }, { t: 'Toda mezcla con agua produce una reacción química.', mis: 'm-disolver-quimico' }] },
+          sol: (io.length > 1 ? '$\\ce{' + id + '(s) -> ' + io.map(x => (x[1] > 1 ? x[1] + ' ' : '') + x[0].replace(/\^(.*)$/, '^{$1}') + '(ac)').join(' + ') + '}$: son las mismas partículas que formaban el sólido.' : 'Las moléculas de ' + F(id) + ' quedan enteras, rodeadas de agua.') + ' Es un cambio físico; evaporando el agua se recupera el soluto.',
+          h: H('compara las partículas del soluto antes y después.', '¿hay partículas nuevas o son las mismas, más separadas?', 'disolver forma una mezcla homogénea: es un cambio físico.'),
+          key: 'dq|' + id + '|' + n });
+      } },
+      // 16 · d3 · composición de una mezcla separada (pasos, ans)
+      { d: 3, kind: 'pasos', tipo: 'Porcentaje de un componente tras separar una mezcla', micro: 'mc-regla3', gen: R => {
+        const M = pk(R, [20, 25, 40, 50, 80, 100, 200, 250]), p = pk(R, [10, 15, 20, 25, 30, 40, 60, 75, 80]), sal = Q.clean(M * p / 100), arena = Q.clean(M - sal);
+        if (decs(sal) > 1) return null;
+        const pideSal = R.int(0, 1), ans = pideSal ? p : 100 - p;
+        return num(R, { q: 'Una mezcla de arena y sal tiene una masa de $' + M + '\\ \\mathrm{g}$. Se disuelve en agua, se filtra, y la arena seca del filtro pesa $' + nf(arena) + '\\ \\mathrm{g}$. ¿Qué porcentaje en masa de la mezcla es ' + (pideSal ? 'sal' : 'arena') + '?',
+          ans, u: '%', uAns: '%', fmt: v => nx(v) + '\\ \\%',
+          dis: [{ v: 100 - ans, mis: null }, { v: (pideSal ? sal / arena : arena / sal) * 100, mis: 'e-porcentaje-base' }, { v: pideSal ? sal : arena, mis: null }, { v: (pideSal ? arena / sal : sal / arena) * 100, mis: 'e-porcentaje-base' }],
+          sol: { qsol: true, datos: ['m_{\\text{mezcla}} = ' + M + '\\ \\mathrm{g}', 'm_{\\text{arena}} = ' + nf(arena) + '\\ \\mathrm{g}'], piden: 'El porcentaje en masa de ' + (pideSal ? 'sal.' : 'arena.'),
+            idea: 'La masa se conserva al separar: $m_{\\text{sal}} = m_{\\text{mezcla}} - m_{\\text{arena}}$. El porcentaje se calcula sobre la masa TOTAL de la mezcla.',
+            pasos: [['m_{\\text{sal}} = ' + M + ' - ' + nf(arena) + ' = ' + nf(sal) + '\\ \\mathrm{g}', '\\%\\,' + T(pideSal ? 'sal' : 'arena') + ' = \\dfrac{' + nf(pideSal ? sal : arena) + '}{' + M + '} \\times 100 = ' + nf(ans) + '\\ \\%']],
+            res: nf(ans) + '\\ \\%', verif: 'Los porcentajes de sal y arena suman $' + nf(p) + ' + ' + nf(100 - p) + ' = 100\\ \\%$. ✓' },
+          key: 'pm|' + M + '|' + p + '|' + pideSal });
+      } }
+    ]
+  };
+  function nomSus(sp) { const n = { H2O: 'agua', CO2: 'dióxido de carbono', N2: 'nitrógeno', O2: 'oxígeno', Br2: 'bromo', I2: 'yodo', Fe: 'hierro', Cu: 'cobre', Ar: 'argón', CH4: 'metano' }; return n[sp] || sp; }
+
+  // =====================================================================================================
+  // qu13 · Partículas fundamentales, modelos atómicos, isótopos e iones
+  // =====================================================================================================
+  // Isótopos reales (número másico) de elementos del catálogo.
+  const ISO = { H: [1, 2, 3], He: [4], Li: [6, 7], Be: [9], B: [10, 11], C: [12, 13, 14], N: [14, 15], O: [16, 17, 18], F: [19], Ne: [20, 22], Na: [23], Mg: [24, 25, 26], Al: [27],
+    Si: [28, 29, 30], P: [31], S: [32, 34], Cl: [35, 37], Ar: [40], K: [39, 40, 41], Ca: [40, 44], Sc: [45], Ti: [48], V: [51], Cr: [52], Mn: [55], Fe: [54, 56, 57], Co: [59], Ni: [58, 60],
+    Cu: [63, 65], Zn: [64, 66], Ga: [69, 71], Ge: [74], As: [75], Se: [80], Br: [79, 81], Kr: [84], Rb: [85, 87], Sr: [88], Ag: [107, 109], Sn: [118, 120], I: [127], Xe: [132], Cs: [133],
+    Ba: [138], Au: [197], Hg: [200, 202], Pb: [206, 207, 208] };
+  const ISOL = []; Object.keys(ISO).forEach(el => ISO[el].forEach(A => ISOL.push([el, A])));
+  const ACOM = { Li: 7, Na: 23, K: 39, Ag: 107, Cu: 63, Mg: 24, Ca: 40, Ba: 138, Sr: 88, Zn: 64, Fe: 56, Co: 59, Ni: 58, Mn: 55, Cr: 52, Pb: 208, Sn: 120, Hg: 202, Al: 27, F: 19, Cl: 35, Br: 79, I: 127, O: 16, S: 32, N: 14, P: 31, H: 1 };
+  const IONES1 = ['Li^+', 'Na^+', 'K^+', 'Ag^+', 'Cu^+', 'Mg^2+', 'Ca^2+', 'Ba^2+', 'Sr^2+', 'Zn^2+', 'Cu^2+', 'Fe^2+', 'Fe^3+', 'Co^2+', 'Co^3+', 'Ni^2+', 'Mn^2+', 'Cr^3+', 'Pb^2+', 'Sn^2+', 'Hg^2+', 'Al^3+',
+    'F^-', 'Cl^-', 'Br^-', 'I^-', 'O^2-', 'S^2-', 'N^3-', 'P^3-'];
+  const ionEl = id => id.replace(/\^.*$/, '');
+  const ionQ = id => E.especie(id).carga;
+  const qTex = q => (q === 0 ? '' : '^{' + (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '-') + '}');
+  const qTxt = q => (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '-');
+  const nuc = (el, A, q) => '\\ce{^{' + A + '}_{' + zDe(el) + '}' + el + (q ? qTex(q) : '') + '}';
+  const tabla = filas => '\\begin{array}{|l|c|c|c|}\\hline ' + T('Especie') + ' & ' + T('Protones') + ' & ' + T('Neutrones') + ' & ' + T('Electrones') + '\\\\\\hline ' +
+    filas.map(f => f.join(' & ')).join('\\\\\\hline ') + '\\\\\\hline\\end{array}';
+  const MODELOS = {
+    Dalton: { d: ['la materia está formada por átomos indivisibles que no se crean ni se destruyen', 'todos los átomos de un mismo elemento son idénticos en masa y propiedades', 'en una reacción los átomos solo se reordenan', 'los compuestos se forman al unirse átomos en proporciones de números enteros sencillos'],
+      p: 'Se apoyó en la conservación de la masa y en las proporciones fijas de los compuestos, sin conocer partículas más pequeñas que el átomo.',
+      lim: ['No explica la existencia de los electrones ni la de los iones: el átomo sí es divisible.', 'Los isótopos muestran que no todos los átomos de un elemento tienen la misma masa.'] },
+    Thomson: { d: ['el átomo es una esfera de carga positiva con electrones incrustados, como pasas en un pudín', 'el átomo contiene partículas negativas mucho más livianas que él: los electrones', 'los rayos catódicos están formados por partículas negativas presentes en todos los átomos'],
+      p: 'Los rayos catódicos se desviaban hacia la placa positiva y eran iguales con cualquier metal: eran partículas negativas comunes a todos los átomos.',
+      lim: ['No explica que algunas partículas alfa reboten al chocar con una lámina delgada de oro.'] },
+    Rutherford: { d: ['el átomo tiene un núcleo muy pequeño, denso y con carga positiva', 'la mayor parte del volumen del átomo es espacio vacío', 'los electrones giran alrededor de un núcleo diminuto, como planetas alrededor del Sol'],
+      p: 'Casi todas las partículas alfa atravesaron la lámina de oro, pero unas pocas se desviaron mucho o rebotaron: la carga positiva y la masa están concentradas en un núcleo diminuto.',
+      lim: ['No explica por qué el electrón que gira no pierde energía y cae al núcleo, ni las líneas de los espectros.'] },
+    Bohr: { d: ['los electrones giran en órbitas con energías definidas (niveles)', 'un electrón absorbe o emite energía solo al saltar de un nivel a otro', 'explica las líneas del espectro del hidrógeno'],
+      p: 'El hidrógeno emite luz solo de ciertos colores (espectro de líneas): la energía del electrón está cuantizada.',
+      lim: ['Solo funciona bien para el hidrógeno, que tiene un electrón; no sirve para átomos con varios electrones.', 'Supone órbitas fijas, incompatibles con el comportamiento ondulatorio del electrón.'] },
+    'Mecánico-cuántico (actual)': { d: ['los electrones ocupan orbitales, regiones donde es más probable encontrarlos', 'no se puede conocer la trayectoria exacta del electrón, solo la probabilidad de hallarlo', 'cada electrón se describe con cuatro números cuánticos'],
+      p: 'El electrón se comporta también como una onda: solo se puede calcular la probabilidad de encontrarlo en cada región.', lim: [] }
+  };
+  const MOD = Object.keys(MODELOS);
+
+  C.qu13 = {
+    objetivo: [
+      'Describir el protón, el neutrón y el electrón por su carga, su masa y su ubicación.',
+      'Relacionar cada modelo atómico (Dalton, Thomson, Rutherford, Bohr y el actual) con la evidencia que lo originó y con sus límites.',
+      'Usar $Z$ y $A$ para contar protones, neutrones y electrones de átomos e iones, y escribir la notación nuclear.',
+      'Reconocer isótopos y calcular la masa atómica promedio a partir de las abundancias.',
+      'Explicar cómo se forman cationes y aniones y distinguir la carga de un ion de un número de oxidación.'
+    ],
+    teoria: K.teo({
+      intro: tx`<p>Todo lo que ves está hecho de átomos, y los átomos están hechos de tres partículas. Con solo dos números, $Z$ y $A$, sabrás cuántas de cada una tiene un átomo o un ion. Antes de llegar ahí, verás cómo se fue descubriendo el átomo: cada modelo nació de un experimento y fue reemplazado cuando otro experimento no encajó.</p>`,
+      ideas: [
+        { t: '1. Del átomo indivisible al átomo con núcleo',
+          macro: tx`La masa se conserva en las reacciones y los compuestos tienen composición fija (Dalton, 1808). Los rayos de un tubo de descarga se desvían hacia la placa positiva (Thomson, 1897). Una lámina finísima de oro deja pasar casi todas las partículas alfa, pero hace rebotar a unas pocas (Rutherford, 1911). El hidrógeno caliente emite luz solo de algunos colores (Bohr, 1913).`,
+          submicro: tx`<ul><li><b>Dalton:</b> esferas indivisibles, iguales para cada elemento.</li><li><b>Thomson:</b> esfera positiva con electrones incrustados («pudín de pasas»).</li><li><b>Rutherford:</b> núcleo diminuto, denso y positivo; alrededor, mucho espacio vacío con los electrones.</li><li><b>Bohr:</b> los electrones están en niveles de energía definidos y solo cambian de nivel absorbiendo o emitiendo energía.</li><li><b>Modelo actual:</b> el electrón ocupa orbitales, regiones donde es probable encontrarlo; no tiene trayectoria fija.</li></ul>`,
+          simbolico: tx`Rutherford se dio cuenta de que el núcleo es unas $10^{5}$ veces más pequeño que el átomo: si el átomo fuera un estadio, el núcleo sería una canica en el centro. Bohr numeró los niveles con $n = 1, 2, 3, \ldots$; el modelo actual agrega los subniveles $s$, $p$, $d$ y $f$ (subtema 1.4).` },
+        { t: '2. Protón, neutrón y electrón',
+          macro: tx`Al frotar un globo, este atrae papelitos: los electrones pasan de un cuerpo a otro. La masa de un objeto, en cambio, viene casi toda de los núcleos de sus átomos.`,
+          submicro: tx`<ul><li><b>Protón</b> ($\ce{p+}$): carga $+1$, masa $\approx 1\ \mathrm{u}$, en el núcleo.</li><li><b>Neutrón</b> ($\ce{n^0}$): sin carga, masa $\approx 1\ \mathrm{u}$, en el núcleo (Chadwick, 1932).</li><li><b>Electrón</b> ($\ce{e-}$): carga $-1$, masa unas 1836 veces menor que la del protón, fuera del núcleo.</li></ul>`,
+          simbolico: tx`Número atómico $Z$ = número de protones (identifica al elemento). Número másico $A$ = protones + neutrones. Neutrones $= A - Z$. Notación nuclear: $\ce{^{A}_{Z}X}$, por ejemplo $\ce{^{35}_{17}Cl}$: 17 protones, $35 - 17 = 18$ neutrones y, si es neutro, 17 electrones.` },
+        { t: '3. Isótopos y masa atómica promedio',
+          macro: tx`El cloro de la sal es siempre el mismo elemento, pero en una muestra hay átomos de dos masas distintas. La masa atómica que aparece en la tabla periódica ($35{,}5$ para el cloro) es un promedio, por eso no es un número entero.`,
+          submicro: tx`Los ISÓTOPOS son átomos del mismo elemento (mismo número de protones) con distinto número de neutrones. Tienen las mismas propiedades químicas, porque esas dependen de los electrones, pero distinta masa. $\ce{^{12}_{6}C}$ y $\ce{^{14}_{6}C}$ son isótopos; $\ce{^{40}_{18}Ar}$ y $\ce{^{40}_{20}Ca}$ NO (tienen distinto $Z$).`,
+          simbolico: tx`Masa atómica promedio $= \sum (\text{masa del isótopo} \times \text{fracción de abundancia})$. Para el cloro, con $75\,\%$ de $\ce{^{35}Cl}$ y $25\,\%$ de $\ce{^{37}Cl}$: $$\bar{M} = 0{,}75 \times 35 + 0{,}25 \times 37 = 26{,}25 + 9{,}25 = 35{,}5\ \mathrm{u}$$ El promedio queda más cerca del isótopo más abundante.` },
+        { t: '4. Iones: se ganan o se pierden electrones',
+          macro: tx`La sal disuelta en agua conduce la electricidad: contiene partículas con carga, los iones. Los metales tienden a formar iones positivos y los no metales, negativos.`,
+          submicro: tx`Un átomo forma un ion ganando o perdiendo ELECTRONES; el núcleo no cambia. Un CATIÓN perdió electrones (más protones que electrones); un ANIÓN ganó electrones. $\ce{Na}$: 11 protones y 11 electrones $\to$ $\ce{Na+}$: 11 protones y 10 electrones. $\ce{Cl}$: 17 y 17 $\to$ $\ce{Cl-}$: 17 y 18.`,
+          simbolico: tx`Carga $=$ protones $-$ electrones, y electrones $= Z - \text{carga}$. La carga se escribe arriba a la derecha con el número ANTES del signo: $\ce{Mg^2+}$, $\ce{O^2-}$. El número de oxidación, en cambio, se escribe con el signo ANTES del número, sobre el símbolo: $\overset{+2}{\ce{Mg}}$. En un ion monoatómico coinciden en valor; en uno poliatómico no: en $\ce{SO4^2-}$ la carga es $2-$ y el azufre tiene $+6$.` }
+      ],
+      regla: tx`$Z$ = protones $\quad$ $A$ = protones $+$ neutrones $\quad$ neutrones $= A - Z$ $\quad$ electrones $= Z - \text{carga}$`,
+      si: ['Para contar partículas de cualquier átomo o ion a partir de $\\ce{^{A}_{Z}X^{carga}}$.', 'Para decidir si dos especies son isótopos (mismo $Z$, distinto $A$).', 'Para calcular la masa atómica promedio con abundancias.'],
+      no: ['No uses $A$ para identificar el elemento: lo identifica $Z$.', 'No cambies el número de protones al formar un ion: solo cambian los electrones.', 'No promedies las masas de los isótopos sin ponderar por su abundancia.'],
+      porque: tx`Los protones determinan la carga del núcleo y, con ella, cuántos electrones tiene el átomo neutro y cómo se comporta químicamente: por eso $Z$ define al elemento. Los neutrones solo agregan masa (y estabilidad al núcleo), así que cambiarlos da un isótopo del mismo elemento. Los electrones son los únicos que se intercambian en las reacciones químicas.`,
+      convenciones: tx`<ul><li>Masa de cada isótopo $\approx$ su número másico, en unidades de masa atómica ($\mathrm{u}$), salvo que el problema diga otra cosa.</li><li>Carga de un ion: número antes del signo ($2+$); número de oxidación: signo antes del número ($+2$).</li></ul>`
+    }),
+    errores: [
+      'Calcular los neutrones con $Z$ o sumando: neutrones $= A - Z$.',
+      'Contar los electrones de un ion igual que los del átomo, o con el signo al revés: $\\ce{Mg^2+}$ tiene $12 - 2 = 10$ electrones y $\\ce{Cl-}$ tiene $17 + 1 = 18$.',
+      'Creer que un ion se forma ganando o perdiendo protones: solo cambian los electrones.',
+      'Creer que los isótopos tienen distinto número de protones, o que dos átomos con el mismo $A$ son isótopos.',
+      'Calcular la masa atómica promedio con un promedio simple, sin las abundancias.',
+      'Escribir la carga como un número de oxidación ($+2$ en lugar de $2+$) o confundirlos en un ion poliatómico.',
+      'Atribuir a un modelo atómico lo que propuso otro: el núcleo es de Rutherford; los niveles de energía, de Bohr.'
+    ],
+    ej: [[0, 3], [4, 6], [12, 2]],
+    preguntas: [
+      // 1 · d1 · contar partículas de un átomo (ans)
+      { d: 1, kind: 'problema', tipo: 'Protones, neutrones y electrones de un átomo', micro: 'mc-z-a', gen: R => {
+        const [el, A] = pk(R, ISOL), Z = zDe(el), n = A - Z, modo = pk(R, ['n', 'n', 'n', 'p', 'e', 'tot']);
+        const ans = { n, p: Z, e: Z, tot: A + Z }[modo];
+        const P = { n: '¿Cuántos neutrones tiene?', p: '¿Cuántos protones tiene?', e: '¿Cuántos electrones tiene el átomo neutro?', tot: '¿Cuántas partículas subatómicas (protones, neutrones y electrones) tiene en total el átomo neutro?' }[modo];
+        const dis = [{ v: A, mis: 'e-neutrones-z' }, { v: Z, mis: 'e-neutrones-z' }, { v: A + Z, mis: 'e-neutrones-z' }, { v: n, mis: 'e-neutrones-z' }, { v: Math.abs(A - 2 * Z), mis: null }, { v: A + n, mis: null }].filter(x => x.v !== ans && x.v > 0);
+        return num(R, { q: 'Un átomo se representa como $' + nuc(el, A) + '$. ' + P, ans, u: '', ent: true, dis, fmt: v => nf(v),
+          sol: { qsol: true, datos: ['Z = ' + Z, 'A = ' + A], piden: P.replace(/^¿|\?$/g, ''), idea: '$Z$ (abajo) cuenta protones; $A$ (arriba) cuenta protones más neutrones; en el átomo neutro, electrones $= Z$.',
+            pasos: [[T('protones') + ' = Z = ' + Z, T('neutrones') + ' = A - Z = ' + A + ' - ' + Z + ' = ' + n, T('electrones') + ' = Z = ' + Z].concat(modo === 'tot' ? [T('total') + ' = ' + Z + ' + ' + n + ' + ' + Z + ' = ' + (A + Z)] : [])],
+            res: T({ n: 'neutrones', p: 'protones', e: 'electrones', tot: 'partículas' }[modo]) + ' = ' + ans, verif: 'Protones $+$ neutrones $= ' + Z + ' + ' + n + ' = ' + A + ' = A$. ✓' },
+          key: 'za|' + el + A + '|' + modo });
+      } },
+      // 2 · d1 · partículas de un ion (ans)
+      { d: 1, kind: 'problema', tipo: 'Electrones de un ion', micro: 'mc-z-a', gen: R => {
+        const id = pk(R, IONES1), el = ionEl(id), q = ionQ(id), Z = zDe(el), A = ACOM[el], e = Z - q, modo = pk(R, ['e', 'e', 'e', 'p', 'n']);
+        const ans = { e, p: Z, n: A - Z }[modo];
+        const P = { e: '¿Cuántos electrones tiene?', p: '¿Cuántos protones tiene?', n: '¿Cuántos neutrones tiene?' }[modo];
+        const dis = (modo === 'e' ? [{ v: Z, mis: 'e-electrones-ion' }, { v: Z + q, mis: 'e-electrones-ion' }, { v: Math.abs(q), mis: null }, { v: A - e, mis: null }]
+          : modo === 'p' ? [{ v: e, mis: 'e-electrones-ion' }, { v: Z + q, mis: 'u1-ion-protones' }, { v: A, mis: 'e-neutrones-z' }, { v: A - Z, mis: 'e-neutrones-z' }]
+            : [{ v: A - e, mis: 'e-electrones-ion' }, { v: A, mis: 'e-neutrones-z' }, { v: Z, mis: 'e-neutrones-z' }, { v: A + Z, mis: 'e-neutrones-z' }]).filter(x => x.v !== ans && x.v > 0);
+        return num(R, { q: 'El ion $' + nuc(el, A, q) + '$ es ' + (q > 0 ? 'un catión' : 'un anión') + ' de ' + nomEl(el) + '. ' + P, ans, u: '', ent: true, dis, fmt: v => nf(v),
+          sol: { qsol: true, datos: ['Z = ' + Z, 'A = ' + A, T('carga') + ' = ' + qTxt(q)], piden: P.replace(/^¿|\?$/g, ''), idea: 'Al formar un ion solo cambian los electrones: electrones $= Z - \\text{carga}$.',
+            pasos: [[T('protones') + ' = Z = ' + Z, T('electrones') + ' = Z - (' + (q > 0 ? '+' : '') + q + ') = ' + e, T('neutrones') + ' = A - Z = ' + (A - Z)]],
+            res: T({ e: 'electrones', p: 'protones', n: 'neutrones' }[modo]) + ' = ' + ans, verif: (q > 0 ? 'Un catión tiene menos electrones que protones' : 'Un anión tiene más electrones que protones') + ': $' + Z + ' - ' + e + ' = ' + q + '$. ✓' },
+          key: 'ie|' + id + '|' + modo });
+      } },
+      // 3 · d1 · identificar la partícula (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Protón, neutrón y electrón (dos niveles)', micro: 'mc-z-a', gen: R => {
+        const P = {
+          Protón: [['tiene carga eléctrica positiva', 1], ['está en el núcleo', 0], ['tiene una masa cercana a $1\\ \\mathrm{u}$', 0], ['su número, $Z$, identifica al elemento', 1], ['su número no cambia cuando el átomo forma un ion', 0]],
+          Neutrón: [['no tiene carga eléctrica', 1], ['está en el núcleo', 0], ['tiene una masa cercana a $1\\ \\mathrm{u}$', 0], ['lo descubrió Chadwick en 1932', 1], ['su número es $A - Z$', 1], ['su número cambia de un isótopo a otro', 1]],
+          Electrón: [['tiene carga eléctrica negativa', 1], ['se encuentra fuera del núcleo', 1], ['su masa es unas 1836 veces menor que la del protón', 1], ['lo descubrió Thomson con los rayos catódicos', 1], ['se gana o se pierde al formar iones', 1]]
+        };
+        const WHY = { Protón: 'El protón es la partícula del núcleo con carga positiva; su número ($Z$) define el elemento y no cambia en las reacciones.', Neutrón: 'El neutrón está en el núcleo, no tiene carga y su número ($A - Z$) es lo que cambia entre isótopos.', Electrón: 'El electrón tiene carga negativa, masa casi despreciable y está fuera del núcleo; es la partícula que se transfiere al formar iones.' };
+        const ok = pk(R, Object.keys(P)), props = P[ok];
+        let a, b; do { [a, b] = K.pickN(R, props, 2); } while (!a[1] && !b[1]);
+        const masa = /masa cercana/.test(a[0] + b[0]);
+        const wr = Object.keys(P).filter(x => x !== ok).map(x => ({ t: x, mis: x === 'Electrón' && masa ? 'u1-masa-electron' : 'u1-particulas' })).concat([{ t: 'Núcleo atómico', mis: 'u1-particulas' }, { t: 'Partícula alfa', mis: 'u1-modelo-atomico' }]);
+        return tt(R, { q: '¿Qué partícula subatómica ' + a[0] + ' y, además, ' + b[0] + '?', ok, wr,
+          why: { ok: WHY[ok], wr: Object.keys(WHY).filter(x => x !== ok).map(x => ({ t: WHY[x], mis: 'u1-particulas' })).concat([{ t: 'Los electrones están dentro del núcleo, junto con los protones.', mis: 'u1-particulas' }]) },
+          sol: 'Solo el ' + ok.toLowerCase() + ' cumple ambas condiciones. ' + WHY[ok],
+          h: H('compara carga, masa y ubicación de las tres partículas.', 'descarta las partículas que no cumplen la primera condición.', 'comprueba la segunda condición con las que quedan.'),
+          key: 'pa|' + ok + '|' + a[0].slice(0, 12) + '|' + b[0].slice(0, 12) });
+      } },
+      // 4 · d1 · modelos atómicos (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Modelos atómicos (dos niveles)', gen: R => {
+        const m = pk(R, MOD), inv = R.int(0, 1);
+        const whyO = { ok: MODELOS[m].p, wr: MOD.filter(x => x !== m).map(x => ({ t: MODELOS[x].p, mis: 'u1-modelo-atomico' })) };
+        if (!inv) {
+          const d = pk(R, MODELOS[m].d);
+          return tt(R, { q: '¿Qué modelo atómico propuso que ' + d + '?', ok: m, wr: MOD.filter(x => x !== m).map(x => ({ t: x, mis: x === 'Bohr' && m !== 'Bohr' && /orbital/.test(d) ? 'u1-orbital-orbita' : 'u1-modelo-atomico' })), why: whyO,
+            sol: 'Fue el modelo de ' + m + ': ' + d + '. ' + MODELOS[m].p, h: H('cada modelo nació de un experimento.', 'recuerda el orden: Dalton, Thomson, Rutherford, Bohr, modelo actual.', 'relaciona la idea con el descubrimiento que la originó.'),
+            key: 'mo|' + m + '|' + d.slice(0, 20) });
+        }
+        const d = pk(R, MODELOS[m].d), otras = [];
+        MOD.filter(x => x !== m).forEach(x => otras.push({ t: pk(R, MODELOS[x].d), mis: 'u1-modelo-atomico', x }));
+        const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+        return tt(R, { q: '¿Cuál de estas ideas corresponde al modelo de ' + m + '?', ok: cap(d), wr: otras.map(o => ({ t: cap(o.t), mis: o.mis })), why: whyO,
+          sol: 'El modelo de ' + m + ' propuso que ' + d + '. Las demás ideas son de otros modelos: ' + otras.map(o => o.x).join(', ') + '.',
+          h: H('cada modelo agregó algo que el anterior no explicaba.', 'piensa qué experimento se asocia con ' + m + '.', 'descarta las ideas que pertenecen a modelos posteriores o anteriores.'),
+          key: 'mi|' + m + '|' + d.slice(0, 16) + '|' + otras.map(o => o.t.slice(0, 6)).join(',') });
+      } },
+      // 5 · d2 · masa atómica promedio (ans)
+      { d: 2, kind: 'problema', tipo: 'Masa atómica promedio', gen: R => {
+        const CS = [['B', [[10, 20], [11, 80]]], ['Li', [[6, 8], [7, 92]]], ['C', [[12, 99], [13, 1]]], ['Ne', [[20, 90], [22, 10]]], ['Cl', [[35, 75], [37, 25]]], ['K', [[39, 93], [41, 7]]],
+          ['Mg', [[24, 79], [25, 10], [26, 11]]], ['Si', [[28, 92], [29, 5], [30, 3]]]];
+        const [el, iso0] = pk(R, CS), fr = pk(R, ['pct', 'frac', 'cien', 'pct']);
+        // abundancias de la muestra: las naturales con un pequeño corrimiento (variedad de instancias)
+        const iso = iso0.map(x => x.slice()), im = iso.reduce((m, x, i) => (x[1] > iso[m][1] ? i : m), 0), io = pk(R, iso.map((x, i) => i).filter(i => i !== im)), dl = R.int(0, 4);
+        iso[im][1] -= dl; iso[io][1] += dl;
+        const ans = Q.clean(iso.reduce((s, x) => s + x[0] * x[1] / 100, 0));
+        const ab = x => (fr === 'pct' ? '$' + x[1] + '\\ \\%$' : fr === 'frac' ? 'una fracción de $' + nf(x[1] / 100) + '$' : x[1] + ' de cada 100 átomos');
+        const simple = iso.reduce((s, x) => s + x[0], 0) / iso.length;
+        const dis = [{ v: simple, mis: 'e-isotopo-promedio-simple' }, { v: iso.reduce((s, x) => s + x[0] * x[1], 0), mis: null }, { v: iso[iso.length - 1][0], mis: null },
+          { v: iso.length === 2 ? iso[0][0] * iso[1][1] / 100 + iso[1][0] * iso[0][1] / 100 : iso[0][0] * iso[0][1] / 100, mis: iso.length === 2 ? null : null }, { v: iso.reduce((s, x) => s + x[0], 0), mis: null }];
+        return num(R, { q: 'Una muestra de ' + nomEl(el) + ' está formada por ' + (L2 => L2.slice(0, -1).join(', ') + ' y ' + L2[L2.length - 1])(iso.map(x => '$\\ce{^{' + x[0] + '}' + el + '}$ (' + ab(x) + ')')) + '. Tomando la masa de cada isótopo igual a su número másico, ¿cuál es la masa atómica promedio de los átomos de esa muestra?',
+          ans, u: '', fmt: v => nx(v) + '\\ \\mathrm{u}', dis,
+          sol: { qsol: true, datos: iso.map(x => 'm(\\ce{^{' + x[0] + '}' + el + '}) = ' + x[0] + '\\ \\mathrm{u};\\ ' + nf(x[1] / 100)), piden: 'La masa atómica promedio.', idea: 'Es un promedio PONDERADO: cada masa se multiplica por su abundancia en forma de fracción.',
+            pasos: [['\\bar{M} = ' + iso.map(x => nf(x[1] / 100) + ' \\times ' + x[0]).join(' + '), '= ' + iso.map(x => nf(Q.clean(x[0] * x[1] / 100))).join(' + ') + ' = ' + nx(ans) + '\\ \\mathrm{u}']],
+            res: '\\bar{M} = ' + nx(ans) + '\\ \\mathrm{u}', verif: 'El resultado queda entre las masas de los isótopos y más cerca de la del más abundante. ✓' },
+          key: 'mp|' + el + '|' + fr + '|' + iso.map(x => x[1]).join('-') });
+      } },
+      // 6 · d2 · isótopos (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Isótopos (dos niveles)', micro: 'mc-z-a', gen: R => {
+        const modo = pk(R, ['comun', 'dif', 'isobaro']);
+        const WHY = { ok: 'Los isótopos son átomos del mismo elemento: igual número de protones ($Z$) y distinto número de neutrones, por eso distinto $A$.',
+          wr: [{ t: 'Los isótopos tienen el mismo número másico.', mis: 'u1-isotopo-masico' }, { t: 'Los isótopos se diferencian en el número de protones.', mis: 'u1-isotopo-protones' }, { t: 'Los isótopos son iones del mismo elemento.', mis: 'u1-ion-protones' }] };
+        if (modo === 'isobaro') {
+          const PARES = [['Ar', 40, 'Ca', 40], ['C', 14, 'N', 14], ['K', 40, 'Ca', 40], ['Ar', 40, 'K', 40], ['Fe', 54, 'Cr', 54], ['Ni', 58, 'Fe', 58], ['Zn', 64, 'Ni', 64], ['Se', 80, 'Kr', 80]];
+          const [a, A, b] = pk(R, PARES);
+          return tt(R, { q: '¿Son isótopos los átomos $' + nuc(a, A) + '$ y $' + nuc(b, A) + '$?', ok: 'No: tienen distinto número de protones, así que son elementos distintos',
+            wr: [{ t: 'Sí: tienen el mismo número másico', mis: 'u1-isotopo-masico' }, { t: 'Sí: tienen la misma masa, así que son el mismo elemento', mis: 'u1-isotopo-masico' }, { t: 'No: tienen distinto número de electrones, pero el mismo elemento', mis: 'u1-isotopo-protones' }, { t: 'Sí: tienen el mismo número de neutrones', mis: 'e-neutrones-z' }],
+            why: WHY, sol: '$' + nuc(a, A) + '$ tiene ' + zDe(a) + ' protones y $' + nuc(b, A) + '$ tiene ' + zDe(b) + ': son elementos distintos (' + nomEl(a) + ' y ' + nomEl(b) + '). Solo comparten $A$.',
+            h: H('los isótopos comparten $Z$.', 'compara los números de abajo (Z).', 'mismo $A$ con distinto $Z$ no son isótopos.'), key: 'is|b|' + a + b + A });
+        }
+        const el = pk(R, Object.keys(ISO).filter(k => ISO[k].length > 1)), [A1, A2] = K.pickN(R, ISO[el], 2).sort((x, y) => x - y);
+        const par = '$' + nuc(el, A1) + '$ y $' + nuc(el, A2) + '$';
+        if (modo === 'comun') return tt(R, { q: 'Los átomos ' + par + ' son isótopos. ¿Qué tienen en común?', ok: 'El mismo número de protones',
+          wr: [{ t: 'El mismo número de neutrones', mis: 'u1-isotopo-protones' }, { t: 'El mismo número másico', mis: 'u1-isotopo-masico' }, { t: 'La misma masa', mis: 'u1-isotopo-masico' }, { t: 'Nada: son elementos distintos', mis: 'u1-isotopo-protones' }],
+          why: WHY, sol: 'Ambos tienen $Z = ' + zDe(el) + '$ protones (son ' + nomEl(el) + '); tienen ' + (A1 - zDe(el)) + ' y ' + (A2 - zDe(el)) + ' neutrones.',
+          h: H('los isótopos son el mismo elemento.', 'compara $Z$ y $A$ de ambos.', 'lo que cambia entre isótopos son los neutrones.'), key: 'is|c|' + el + A1 + A2 });
+        return tt(R, { q: 'Los átomos ' + par + ' son isótopos. ¿En qué se diferencian?', ok: 'En el número de neutrones (y, por eso, en su masa)',
+          wr: [{ t: 'En el número de protones', mis: 'u1-isotopo-protones' }, { t: 'En el número de electrones del átomo neutro', mis: 'e-electrones-ion' }, { t: 'En su carga eléctrica', mis: 'u1-ion-protones' }, { t: 'En sus propiedades químicas', mis: 'u1-isotopo-protones' }],
+          why: WHY, sol: 'Neutrones: $' + A1 + ' - ' + zDe(el) + ' = ' + (A1 - zDe(el)) + '$ y $' + A2 + ' - ' + zDe(el) + ' = ' + (A2 - zDe(el)) + '$. Protones y electrones son iguales, por eso su química es la misma.',
+          h: H('los isótopos tienen el mismo $Z$.', 'calcula los neutrones de cada uno con $A - Z$.', 'lo único distinto son los neutrones.'), key: 'is|d|' + el + A1 + A2 });
+      } },
+      // 7 · d2 · tabla de partículas → notación (gráfica)
+      { d: 2, kind: 'grafica', tipo: 'De la tabla de partículas a la notación nuclear', micro: 'mc-z-a', gen: R => {
+        const ion = R.int(0, 2) > 0, id = ion ? pk(R, IONES1) : null, el = ion ? ionEl(id) : pk(R, Object.keys(ACOM)), q = ion ? ionQ(id) : 0;
+        const A = ion ? ACOM[el] : pk(R, ISO[el]), Z = zDe(el), e = Z - q, n = A - Z;
+        const nt = (x, a, z, c) => '$\\ce{^{' + a + '}_{' + z + '}' + x + qTex(c) + '}$';
+        const wr = [{ t: nt(el, Z + e, Z, q), mis: 'e-neutrones-z' }, { t: nt(el, n + e, Z, q), mis: 'e-neutrones-z' }, { t: nt(el, A, Z, 0), mis: 'e-electrones-ion' }];
+        if (q) wr.push({ t: nt(el, A, Z, -q), mis: 'e-electrones-ion' });
+        const ez = deZ(e); if (ez && ez !== el) wr.push({ t: nt(ez, A, e, q), mis: 'e-electrones-ion' });
+        wr.push({ t: nt(el, Z, A, q), mis: 'e-neutrones-z' }, { t: nt(el, A + 1, Z, q), mis: null });
+        return opc(R, { q: 'Una especie tiene las partículas de la tabla. ¿Cuál es su notación?\n$$' + tabla([['X', Z, n, e]]) + '$$', ok: nt(el, A, Z, q), wr,
+          sol: { qsol: true, datos: ['p = ' + Z, 'n = ' + n, 'e = ' + e], piden: 'El símbolo con $A$, $Z$ y la carga.',
+            pasos: [['Z = p = ' + Z + '\\ \\Rightarrow\\ ' + T(nomEl(el)) + '\\ (\\ce{' + el + '})', 'A = p + n = ' + Z + ' + ' + n + ' = ' + A, T('carga') + ' = p - e = ' + Z + ' - ' + e + ' = ' + (q > 0 ? '+' : '') + q]],
+            res: nt(el, A, Z, q).slice(1, -1), verif: 'El elemento lo da el número de protones, no el de electrones. ✓' },
+          h: H('los protones identifican al elemento.', 'calcula $A = p + n$ y la carga $= p - e$.', 'la carga va con el número antes del signo.'),
+          key: 'nt|' + el + A + '|' + q }, 'grafica');
+      } },
+      // 8 · d2 · especies isoelectrónicas
+      { d: 2, kind: 'problema', tipo: 'Especies con el mismo número de electrones', micro: 'mc-z-a', gen: R => {
+        const GR = { 10: ['Ne', 'Na^+', 'Mg^2+', 'Al^3+', 'F^-', 'O^2-', 'N^3-'], 18: ['Ar', 'K^+', 'Ca^2+', 'Cl^-', 'S^2-', 'P^3-'], 36: ['Kr', 'Br^-', 'Sr^2+'], 2: ['He', 'Li^+', 'H^-'] };
+        const ne = pk(R, [10, 10, 18, 18, 36, 2]), [x, ok] = K.pickN(R, GR[ne], 2);
+        const pool = ['Ne', 'Ar', 'He', 'Na', 'Mg', 'Al', 'F', 'O', 'N', 'K', 'Ca', 'Cl', 'S', 'P', 'Li', 'Br', 'Sr', 'Kr'].concat(IONES1, ['H^-']);
+        const elec = id => E.electrones(id);
+        const cand = pool.filter(id => elec(id) !== ne);
+        const ignora = cand.filter(id => GR[ne].some(g => zDe(ionEl(g)) === elec(id) || ionEl(g) === id));
+        const wr = K.pickN(R, ignora, 2).map(id => ({ t: F(id), mis: 'e-electrones-ion' })).concat(K.pickN(R, cand.filter(id => ignora.indexOf(id) < 0), 4).map(id => ({ t: F(id), mis: null })));
+        return opc(R, { q: '¿Cuál de estas especies tiene el mismo número de electrones que ' + F(x) + '?', ok: F(ok), wr,
+          sol: { qsol: true, piden: 'Una especie con el mismo número de electrones (isoelectrónica).', idea: 'Electrones $= Z - \\text{carga}$; hay que tener en cuenta la carga de cada ion.',
+            pasos: [['\\ce{' + x + '}:\\ ' + zDe(ionEl(x)) + ' - (' + E.especie(x).carga + ') = ' + ne, '\\ce{' + ok + '}:\\ ' + zDe(ionEl(ok)) + ' - (' + E.especie(ok).carga + ') = ' + ne]],
+            res: '\\ce{' + ok + '}\\ ' + T('tiene ' + ne + ' electrones') },
+          h: H('compara electrones, no protones.', 'calcula electrones $= Z - \\text{carga}$ para cada opción.', 'un catión tiene menos electrones que su átomo; un anión, más.'),
+          key: 'ie2|' + x + '|' + ok + '|' + wr.map(w => w.t).join('') }, 'problema');
+      } },
+      // 9 · d2 · experimento → conclusión (concepto)
+      { d: 2, kind: 'concepto', tipo: 'De la evidencia al modelo (dos niveles)', gen: R => {
+        const EV = [
+          ['La mayoría de las partículas alfa atravesaron una lámina delgada de oro sin desviarse.', 'La mayor parte del átomo es espacio vacío.', 'Rutherford'],
+          ['Unas pocas partículas alfa se desviaron mucho, y algunas rebotaron hacia atrás al chocar con la lámina de oro.', 'La carga positiva y casi toda la masa están concentradas en un núcleo muy pequeño.', 'Rutherford'],
+          ['Los rayos catódicos se desvían hacia la placa positiva de un campo eléctrico.', 'Los rayos catódicos están formados por partículas con carga negativa (electrones).', 'Thomson'],
+          ['Los rayos catódicos tienen las mismas propiedades con cualquier metal en el cátodo.', 'Los electrones forman parte de los átomos de todos los elementos.', 'Thomson'],
+          ['El hidrógeno caliente emite luz solo de algunos colores (un espectro de líneas).', 'El electrón solo puede tener ciertas energías: los niveles están cuantizados.', 'Bohr'],
+          ['En una reacción química la masa total se conserva.', 'Los átomos no se crean ni se destruyen; solo se reordenan.', 'Dalton'],
+          ['La masa de los núcleos es mayor que la suma de las masas de sus protones.', 'En el núcleo hay partículas sin carga: los neutrones.', 'Chadwick'],
+          ['Un compuesto siempre tiene la misma proporción en masa de sus elementos.', 'Los compuestos se forman con números enteros y fijos de átomos de cada elemento.', 'Dalton']];
+        const i = R.int(0, EV.length - 1), [ob, con, quien] = EV[i];
+        const otras = K.pickN(R, EV.filter((x, j) => j !== i && x[1] !== con), 5);
+        return tt(R, { q: 'Observación: «' + ob + '» ¿Qué conclusión se obtuvo de ella?', ok: con, wr: otras.map(x => ({ t: x[1], mis: 'u1-modelo-atomico' })),
+          why: { ok: 'La conclusión es la explicación más sencilla de esa observación concreta (' + quien + ').',
+            wr: [{ t: 'Porque los electrones están dentro del núcleo, junto con los protones.', mis: 'u1-particulas' }, { t: 'Porque el átomo es una esfera maciza de carga positiva.', mis: 'u1-modelo-atomico' }, { t: 'Porque los átomos de un elemento son indivisibles.', mis: 'u1-modelo-atomico' }] },
+          sol: ob + ' ' + con + ' (' + quien + ').', h: H('cada observación llevó a una idea nueva sobre el átomo.', '¿qué tendría que pasar dentro del átomo para observar eso?', 'relaciona el experimento con su autor.'),
+          key: 'ev|' + i + '|' + otras.map(x => EV.indexOf(x)).join('') });
+      } },
+      // 10 · d2 · identificar un ion desde sus partículas (pasos)
+      { d: 2, kind: 'pasos', tipo: 'Identificar un ion por sus partículas', micro: 'mc-z-a', gen: R => {
+        const id = pk(R, IONES1), el = ionEl(id), q = ionQ(id), Z = zDe(el), A = pk(R, ISO[el] || [ACOM[el]]), e = Z - q, n = A - Z;
+        const tipo = q > 0 ? 'Un catión' : 'Un anión', otro = q > 0 ? 'Un anión' : 'Un catión';
+        const nt = (x, a, z, c) => '$\\ce{^{' + a + '}_{' + z + '}' + x + qTex(c) + '}$';
+        const ez = deZ(e);
+        const wr = [{ t: otro + ' de ' + nomEl(el) + ': ' + nt(el, A, Z, -q), mis: 'e-electrones-ion' },
+          { t: tipo + ' de ' + nomEl(el) + ' que se escribe $\\ce{^{' + A + '}_{' + Z + '}' + el + '}^{' + (q > 0 ? '+' : '-') + Math.abs(q) + '}$', mis: 'm-carga-vs-oxidacion' },
+          { t: 'Un átomo neutro de ' + nomEl(el) + ': ' + nt(el, A, Z, 0), mis: 'e-electrones-ion' },
+          { t: tipo + ' de ' + nomEl(el) + ': ' + nt(el, Z + e, Z, q), mis: 'e-neutrones-z' }];
+        if (ez && ez !== el) wr.push({ t: tipo + ' de ' + nomEl(ez) + ': ' + nt(ez, A, e, q), mis: 'e-electrones-ion' });
+        return opc(R, { q: 'Una especie tiene ' + Z + ' protones, ' + n + ' neutrones y ' + e + ' electrones. ¿Qué es y cómo se escribe?', ok: tipo + ' de ' + nomEl(el) + ': ' + nt(el, A, Z, q), wr,
+          sol: { qsol: true, datos: ['p = ' + Z, 'n = ' + n, 'e = ' + e], piden: 'El elemento, la carga y la notación.',
+            pasos: [['Z = ' + Z + '\\ \\Rightarrow\\ \\ce{' + el + '}', 'A = ' + Z + ' + ' + n + ' = ' + A, T('carga') + ' = ' + Z + ' - ' + e + ' = ' + (q > 0 ? '+' : '') + q + '\\ \\Rightarrow\\ ' + qTxt(q)]],
+            res: nt(el, A, Z, q).slice(1, -1), verif: 'La carga se escribe con el número antes del signo ($' + qTxt(q) + '$); la forma con el signo antes es la de un número de oxidación.' },
+          h: H('los protones dan el elemento; protones menos electrones dan la carga.', 'calcula $A = p + n$ y la carga.', 'si hay más electrones que protones es un anión.'),
+          key: 'ii|' + id + '|' + A }, 'pasos');
+      } },
+      // 11 · d3 · abundancia de un isótopo (pasos, ans)
+      { d: 3, kind: 'pasos', tipo: 'Abundancia de un isótopo desde la masa promedio', gen: R => {
+        const CS = [['Cl', 35, 37, 35.5], ['B', 10, 11, 10.8], ['Cu', 63, 65, 63.6], ['Ga', 69, 71, 69.8], ['Li', 6, 7, 6.92], ['K', 39, 41, 39.14], ['Rb', 85, 87, 85.56], ['Ag', 107, 109, 107.96], ['Ne', 20, 22, 20.2]];
+        const [el, A1, A2, M] = pk(R, CS), lig = R.int(0, 1), fr = pk(R, ['tabla', 'medida']);
+        const x1 = Q.clean((A2 - M) / (A2 - A1) * 100), ans = lig ? x1 : Q.clean(100 - x1), Ai = lig ? A1 : A2;
+        return num(R, { q: 'El ' + nomEl(el) + ' tiene dos isótopos, $\\ce{^{' + A1 + '}' + el + '}$ y $\\ce{^{' + A2 + '}' + el + '}$ (toma su masa igual al número másico). Si su masa atómica promedio ' + (fr === 'tabla' ? 'es' : 'medida es') + ' $' + nf(M) + '\\ \\mathrm{u}$, ¿qué porcentaje de los átomos es $\\ce{^{' + Ai + '}' + el + '}$?',
+          ans, u: '%', uAns: '%', fmt: v => nx(v) + '\\ \\%',
+          dis: [{ v: 100 - ans, mis: null }, { v: 50, mis: 'e-isotopo-promedio-simple' }, { v: Q.clean((M - A1) * 100), mis: null }, { v: Q.clean((A2 - M) * 100), mis: null }, { v: Q.clean(A1 / (A1 + A2) * 100), mis: null }],
+          sol: { qsol: true, datos: ['\\bar{M} = ' + nf(M) + '\\ \\mathrm{u}', 'A_1 = ' + A1, 'A_2 = ' + A2], piden: 'El porcentaje de $\\ce{^{' + Ai + '}' + el + '}$.',
+            idea: 'Si $x$ es la fracción del isótopo ligero, la del pesado es $1 - x$ y el promedio ponderado debe dar la masa atómica.',
+            pasos: [[A1 + '\\,x + ' + A2 + '\\,(1 - x) = ' + nf(M), A2 + ' - ' + (A2 - A1) + '\\,x = ' + nf(M), 'x = \\dfrac{' + A2 + ' - ' + nf(M) + '}{' + (A2 - A1) + '} = ' + nf(x1 / 100) + '\\ \\Rightarrow\\ ' + nf(x1) + '\\ \\%'].concat(lig ? [] : ['1 - x = ' + nf(ans / 100) + '\\ \\Rightarrow\\ ' + nf(ans) + '\\ \\%'])],
+            res: nf(ans) + '\\ \\%', verif: 'Comprobación: $' + nf(x1 / 100) + ' \\times ' + A1 + ' + ' + nf(Q.clean(1 - x1 / 100)) + ' \\times ' + A2 + ' = ' + nf(M) + '$. ✓' },
+          key: 'ab|' + el + '|' + lig + '|' + fr });
+      } },
+      // 12 · d3 · cómo se forma un ion (concepto)
+      { d: 3, kind: 'concepto', tipo: 'Formación de iones (dos niveles)', micro: 'mc-z-a', gen: R => {
+        const id = pk(R, IONES1), el = ionEl(id), q = ionQ(id), k = Math.abs(q), e = k === 1 ? 'un electrón' : k + ' electrones', pr = k === 1 ? 'un protón' : k + ' protones';
+        const modo = R.int(0, 1);
+        const okT = modo ? 'El número de protones: sigue siendo ' + zDe(el) : (q > 0 ? 'Pierde ' : 'Gana ') + e + '; el número de protones no cambia';
+        const wr = modo ? [{ t: 'El número de electrones', mis: 'e-electrones-ion' }, { t: 'La carga eléctrica total', mis: 'e-electrones-ion' }, { t: 'El tamaño de la partícula', mis: 'm-cation-mas-grande' }, { t: 'Nada: un ion es lo mismo que su átomo', mis: 'e-electrones-ion' }]
+          : [{ t: (q > 0 ? 'Gana ' : 'Pierde ') + pr, mis: 'u1-ion-protones' }, { t: (q > 0 ? 'Gana ' : 'Pierde ') + e, mis: 'e-electrones-ion' }, { t: (q > 0 ? 'Pierde ' : 'Gana ') + pr, mis: 'u1-ion-protones' }, { t: 'Pierde ' + (k === 1 ? 'un neutrón' : k + ' neutrones'), mis: 'u1-ion-protones' }, { t: 'Se convierte en otro elemento', mis: 'u1-ion-protones' }];
+        return tt(R, { q: 'Cuando un átomo de ' + nomEl(el) + ' (' + F(el) + ') forma el ion ' + F(id) + ', ' + (modo ? '¿qué NO cambia?' : '¿qué ocurre?'), ok: okT, wr,
+          why: { ok: 'La carga es protones menos electrones; en una reacción química el núcleo no cambia, así que solo varían los electrones.',
+            wr: [{ t: 'Una carga positiva indica que el átomo ganó cargas positivas, es decir, protones.', mis: 'u1-ion-protones' }, { t: 'Al ganar electrones la carga se vuelve más positiva.', mis: 'e-electrones-ion' },
+              { t: 'La carga $' + qTxt(q) + '$ y el número de oxidación se escriben igual, así que el ion cambió su número de oxidación al perder protones.', mis: 'm-carga-vs-oxidacion' }] },
+          sol: F(el) + ' tiene ' + zDe(el) + ' protones y ' + zDe(el) + ' electrones; ' + F(id) + ' tiene ' + zDe(el) + ' protones y ' + (zDe(el) - q) + ' electrones: ' + (q > 0 ? 'perdió ' : 'ganó ') + e + '.',
+          h: H('carga $=$ protones $-$ electrones.', 'compara los electrones del átomo y del ion.', 'el número de protones nunca cambia en una reacción química.'),
+          key: 'fi|' + id + '|' + modo });
+      } },
+      // 13 · d3 · número másico de un ion sin símbolo (pasos, ans)
+      { d: 3, kind: 'pasos', tipo: 'Número másico de un ion a partir de sus partículas', micro: 'mc-z-a', gen: R => {
+        const id = pk(R, IONES1.filter(x => zDe(ionEl(x)) <= 56)), el = ionEl(id), q = ionQ(id), Z = zDe(el), A = pk(R, ISO[el] || [ACOM[el]]), e = Z - q, n = A - Z;
+        const modo = R.int(0, 2) ? 'A' : 'Z';
+        const ans = modo === 'A' ? A : Z;
+        const dis = modo === 'A' ? [{ v: e + n, mis: 'e-electrones-ion' }, { v: e - q + n, mis: 'e-electrones-ion' }, { v: Z, mis: 'e-neutrones-z' }, { v: n, mis: null }, { v: e, mis: null }]
+          : [{ v: e, mis: 'e-electrones-ion' }, { v: e - q, mis: 'e-electrones-ion' }, { v: e + n, mis: 'e-neutrones-z' }, { v: n, mis: null }];
+        return num(R, { q: (q > 0 ? 'Un catión' : 'Un anión') + ' con carga $' + qTxt(q) + '$ tiene ' + e + ' electrones y ' + n + ' neutrones. ' + (modo === 'A' ? '¿Cuál es su número másico $A$?' : '¿Cuál es su número atómico $Z$?'),
+          ans, u: '', ent: true, dis: dis.filter(x => x.v !== ans && x.v > 0), fmt: v => nf(v),
+          sol: { qsol: true, datos: ['e = ' + e, 'n = ' + n, T('carga') + ' = ' + qTxt(q)], piden: modo === 'A' ? 'El número másico.' : 'El número atómico.', idea: 'Primero los protones: carga $= p - e$, así que $p = e + \\text{carga}$.',
+            pasos: [['Z = p = e + (' + (q > 0 ? '+' : '') + q + ') = ' + e + (q > 0 ? ' + ' : ' - ') + Math.abs(q) + ' = ' + Z, 'A = Z + n = ' + Z + ' + ' + n + ' = ' + A]],
+            res: (modo === 'A' ? 'A = ' + A : 'Z = ' + Z) + '\\ (\\ce{^{' + A + '}_{' + Z + '}' + el + qTex(q) + '})', verif: 'Con $Z = ' + Z + '$ el elemento es ' + nomEl(el) + ', que forma el ion $\\ce{' + id + '}$. ✓' },
+          key: 'ma|' + id + '|' + A + '|' + modo });
+      } },
+      // 14 · d2 · ¿qué par son isótopos? (gráfica, tabla)
+      { d: 2, kind: 'grafica', tipo: 'Reconocer isótopos en una tabla de partículas', micro: 'mc-z-a', gen: R => {
+        const el = pk(R, Object.keys(ISO).filter(k => ISO[k].length > 1 && zDe(k) <= 38)), [A1, A2] = K.pickN(R, ISO[el], 2), Z = zDe(el);
+        const filas = [{ p: Z, n: A1 - Z, e: Z, t: 'iso' }, { p: Z, n: A2 - Z, e: Z, t: 'iso' }];
+        const isob = ISOL.find(x => x[0] !== el && x[1] === A1 && zDe(x[0]) <= 56);
+        if (isob) filas.push({ p: zDe(isob[0]), n: A1 - zDe(isob[0]), e: zDe(isob[0]), t: 'isob' });
+        const ion = IONES1.find(x => E.electrones(x) === Z && ionEl(x) !== el && ISO[ionEl(x)]);
+        if (ion) { const ie = ionEl(ion); filas.push({ p: zDe(ie), n: ACOM[ie] - zDe(ie), e: Z, t: 'ione' }); }
+        const resto = K.shuf(R, ISOL.filter(x => zDe(x[0]) !== Z && zDe(x[0]) <= 38 && !filas.some(f => f.p === zDe(x[0]))));
+        for (const x of resto) { if (filas.length >= 5) break; if (filas.some(f => f.p === zDe(x[0]) || (f.n === x[1] - zDe(x[0]) && f.t === 'otro'))) continue; filas.push({ p: zDe(x[0]), n: x[1] - zDe(x[0]), e: zDe(x[0]), t: 'otro' }); }
+        const ord = K.shuf(R, filas.map((f, i) => i)), F5 = ord.map(i => filas[i]), num1 = f => F5.indexOf(f) + 1;
+        const par = (a, b) => 'Las especies ' + Math.min(num1(a), num1(b)) + ' y ' + Math.max(num1(a), num1(b));
+        const ok = par(filas[0], filas[1]), wr = [];
+        for (let i = 0; i < F5.length; i++) for (let j = i + 1; j < F5.length; j++) {
+          const a = F5[i], b = F5[j]; if (a.t === 'iso' && b.t === 'iso') continue;
+          let mis = null; if (a.p + a.n === b.p + b.n) mis = 'u1-isotopo-masico'; else if (a.e === b.e) mis = 'e-electrones-ion'; else if (a.n === b.n) mis = 'u1-isotopo-protones';
+          wr.push({ t: par(a, b), mis, pri: mis ? 0 : 1 });
+        }
+        wr.sort((a, b) => a.pri - b.pri);
+        const o = opc(R, { q: '¿Qué par de especies de la tabla son isótopos del mismo elemento?\n$$' + tabla(F5.map((f, i) => [i + 1, f.p, f.n, f.e])) + '$$', ok, wr: wr.slice(0, 4).concat(K.shuf(R, wr.slice(4)).slice(0, 2)),
+          sol: { qsol: true, piden: 'Dos especies con el mismo número de protones y distinto número de neutrones.', pasos: [F5.map((f, i) => T('especie ' + (i + 1) + ': ') + 'Z = ' + f.p + ',\\ A = ' + (f.p + f.n))],
+            res: T(ok + ' (Z = ' + Z + ')'), verif: 'Mismo $A$ o mismos electrones no basta: los isótopos comparten $Z$.' },
+          h: H('los isótopos tienen el mismo número de protones.', 'busca dos filas con los mismos protones.', 'comprueba que sus neutrones sean distintos.'),
+          key: 'ti|' + F5.map(f => f.p + '-' + f.n + '-' + f.e).join(',') }, 'grafica');
+        return o;
+      } },
+      // 15 · d1 · Z identifica al elemento (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Número atómico y número másico (dos niveles)', micro: 'mc-z-a', gen: R => {
+        const [el, A] = pk(R, ISOL), Z = zDe(el), modo = R.int(0, 1);
+        if (!modo) return tt(R, { q: 'En el átomo $' + nuc(el, A) + '$, ¿qué número indica de qué elemento se trata?', ok: 'El número atómico, $Z = ' + Z + '$',
+          wr: [{ t: 'El número másico, $A = ' + A + '$', mis: 'u1-isotopo-masico' }, { t: 'El número de neutrones, $' + (A - Z) + '$', mis: 'e-neutrones-z' }, { t: 'La suma $A + Z = ' + (A + Z) + '$', mis: 'e-neutrones-z' }, { t: 'La masa atómica promedio del elemento', mis: 'u1-isotopo-masico' }],
+          why: { ok: 'Todos los átomos de un elemento tienen el mismo número de protones; los isótopos cambian $A$, no $Z$.', wr: [{ t: 'El número másico es propio de cada elemento y no se repite.', mis: 'u1-isotopo-masico' }, { t: 'Los neutrones determinan las propiedades químicas del átomo.', mis: 'u1-isotopo-protones' }, { t: 'Lo que define al elemento es su masa.', mis: 'u1-isotopo-masico' }] },
+          sol: '$Z = ' + Z + '$: todo átomo con ' + Z + ' protones es ' + nomEl(el) + ', tenga ' + (A - Z) + ' neutrones o cualquier otro número.',
+          h: H('el elemento lo define el número de protones.', 'identifica qué número de la notación cuenta protones.', '$Z$ va abajo a la izquierda.'), key: 'zi|' + el + A });
+        return tt(R, { q: 'En el átomo $' + nuc(el, A) + '$, ¿qué indica el número ' + A + '?', ok: 'La suma de protones y neutrones (número másico)',
+          wr: [{ t: 'El número de protones', mis: 'e-neutrones-z' }, { t: 'El número de neutrones', mis: 'e-neutrones-z' }, { t: 'La masa atómica promedio del elemento', mis: 'e-isotopo-promedio-simple' }, { t: 'La suma de protones y electrones', mis: 'u1-masa-electron' }],
+          why: { ok: 'Protones y neutrones están en el núcleo y tienen masa cercana a $1\\ \\mathrm{u}$; $A$ los cuenta a ambos. Los electrones casi no aportan masa.', wr: [{ t: 'El número de arriba siempre cuenta los protones.', mis: 'e-neutrones-z' }, { t: 'Los electrones pesan lo mismo que los protones y también cuentan en $A$.', mis: 'u1-masa-electron' }, { t: 'Es la masa que aparece en la tabla periódica.', mis: 'e-isotopo-promedio-simple' }] },
+          sol: '$A = ' + A + '$ es el número másico: ' + Z + ' protones $+$ ' + (A - Z) + ' neutrones.',
+          h: H('arriba va $A$, abajo $Z$.', '$A$ cuenta las partículas del núcleo.', 'neutrones $= A - Z$.'), key: 'zm|' + el + A });
+      } },
+      // 16 · d3 · límites de los modelos (concepto)
+      { d: 3, kind: 'concepto', tipo: 'Límites de los modelos atómicos (dos niveles)', gen: R => {
+        const m = pk(R, ['Dalton', 'Thomson', 'Rutherford', 'Bohr']), ok = pk(R, MODELOS[m].lim);
+        const otros = [];
+        ['Dalton', 'Thomson', 'Rutherford', 'Bohr'].filter(x => x !== m).forEach(x => MODELOS[x].lim.forEach(l => otros.push({ t: l, mis: 'u1-modelo-atomico' })));
+        otros.push({ t: 'No explica la conservación de la masa en las reacciones químicas.', mis: 'u1-modelo-atomico' });
+        const wr = K.pickN(R, otros, 5);
+        return tt(R, { q: '¿Qué limitación tenía el modelo atómico de ' + m + '?', ok, wr,
+          why: { ok: 'El modelo siguiente nació para explicar justamente ese hecho. ' + MODELOS[m].p,
+            wr: MOD.filter(x => x !== m).slice(0, 3).map(x => ({ t: MODELOS[x].p, mis: 'u1-modelo-atomico' })) },
+          sol: 'Modelo de ' + m + ': ' + ok.charAt(0).toLowerCase() + ok.slice(1) + ' El modelo siguiente lo corrigió.',
+          h: H('cada modelo fue reemplazado cuando un experimento no encajaba.', '¿qué experimento vino después de ' + m + '?', 'la limitación es lo que ese experimento mostró.'),
+          key: 'li|' + m + '|' + ok.slice(0, 12) + '|' + wr.map(w => w.t.slice(3, 8)).join(',') });
+      } },
+      // 17 · d2 · carga de un ion y número de oxidación (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Carga de un ion y número de oxidación (dos niveles)', gen: R => {
+        const poli = R.int(0, 1);
+        const WHY = { ok: 'La carga de un ion se escribe con el número antes del signo ($2+$, $3-$); el número de oxidación lleva el signo antes del número ($+2$) y es una cuenta formal para cada átomo.',
+          wr: [{ t: 'Es lo mismo escribir $2+$ que $+2$: la carga y el número de oxidación son idénticos.', mis: 'm-carga-vs-oxidacion' }, { t: 'En un ion poliatómico, la carga es el número de oxidación del átomo central.', mis: 'm-carga-vs-oxidacion' },
+            { t: 'Si un átomo pierde electrones, su carga se vuelve negativa.', mis: 'e-electrones-ion' }] };
+        if (poli) {
+          const PI = ['SO4^2-', 'NO3^-', 'CO3^2-', 'PO4^3-', 'ClO3^-', 'MnO4^-', 'SO3^2-', 'NO2^-', 'ClO^-', 'CrO4^2-', 'ClO4^-', 'NH4^+'];
+          const id = pk(R, PI), ox = Q.ox(id), cen = Object.keys(ox).find(x => x !== 'O' && x !== 'H'), q = Q.parse(id).carga, v = ox[cen];
+          const sg = x => (x > 0 ? '+' : x < 0 ? '-' : '') + Math.abs(x);
+          const opt = (c, n) => 'Carga del ion $' + c + '$; número de oxidación del ' + nomEl(cen) + ' $' + n + '$';
+          const qs = qTxt(q);
+          return tt(R, { q: 'Para el ion ' + F(id) + ', ¿cuál es la carga del ion y cuál el número de oxidación del ' + nomEl(cen) + '?', ok: opt(qs, sg(v)),
+            wr: [{ t: opt(qs, sg(q)), mis: 'm-carga-vs-oxidacion' }, { t: opt(sg(v), sg(v)), mis: 'm-carga-vs-oxidacion' }, { t: opt(qs, sg(-v)), mis: 'e-numero-oxidacion' }, { t: opt(sg(q), qs), mis: 'm-carga-vs-oxidacion' }],
+            why: WHY, verif: { f: 'ox', args: [id], res: ox },
+            sol: 'La carga del ion es $' + qs + '$ (todo el ion). Para el ' + nomEl(cen) + ': ' + (cen === 'N' && id === 'NH4^+' ? '$x + 4(+1) = +1 \\Rightarrow x = -3$' : '$x + ' + (Q.parse(id).comp.O || 0) + '(-2) = ' + q + ' \\Rightarrow x = ' + sg(v) + '$') + '. En un ion poliatómico carga y número de oxidación no coinciden.',
+            h: H('la carga es de todo el ion; el número de oxidación, de cada átomo.', 'usa $\\ce{O} = -2$ (y $\\ce{H} = +1$) y que la suma da la carga.', 'escribe la carga con el número antes del signo.'),
+            key: 'cq|p|' + id });
+        }
+        const id = pk(R, IONES1.filter(x => Math.abs(ionQ(x)) > 1)), el = ionEl(id), q = ionQ(id), k = Math.abs(q), s = q > 0 ? '+' : '-';
+        return tt(R, { q: 'Un átomo de ' + nomEl(el) + ' ' + (q > 0 ? 'pierde ' : 'gana ') + k + ' electrones. ¿Cómo se escribe correctamente el ion que se forma?', ok: '$\\ce{' + id + '}$',
+          wr: [{ t: '$\\overset{' + s + k + '}{\\ce{' + el + '}}$', mis: 'm-carga-vs-oxidacion' }, { t: '$\\ce{' + el + '}^{' + s + k + '}$', mis: 'm-carga-vs-oxidacion' }, { t: '$\\ce{' + el + '}^{' + k + (q > 0 ? '-' : '+') + '}$', mis: 'e-electrones-ion' }, { t: '$\\ce{' + el + '}$, porque los electrones no cambian la carga', mis: 'e-electrones-ion' }],
+          why: WHY, sol: (q > 0 ? 'Perder' : 'Ganar') + ' ' + k + ' electrones deja una carga $' + qTxt(q) + '$: $\\ce{' + id + '}$. La forma $\\overset{' + s + k + '}{\\ce{' + el + '}}$ es la notación de un número de oxidación, no de una carga.',
+          h: H('carga $=$ protones $-$ electrones.', '¿perder electrones deja carga positiva o negativa?', 'la carga se escribe arriba a la derecha, con el número antes del signo.'),
+          key: 'cq|m|' + id });
+      } }
+    ]
+  };
+
 })();

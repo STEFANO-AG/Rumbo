@@ -484,17 +484,16 @@
     // 4 · d2 · bloque y último subnivel (casilla marcada)
     { d: 2, kind: 'grafica', tipo: 'Bloque y último subnivel de una casilla', micro: 'mc-config',
       gen: R => {
-        const el = pick(R, SIMB().filter(s => ELS()[s].bloque !== 'f' && ELS()[s].z <= 56));
+        const el = pick(R, SIMB().filter(s => ELS()[s].bloque !== 'f' && ELS()[s].z <= 56 && ELS()[s].z > 2));
         const u = posi(el), b = u.bloque, p = u.periodo;
         const subDe = bb => (bb === 'd' ? p - 1 : bb === 'f' ? p - 2 : p) + bb;
         const txtOp = bb => 'bloque $' + bb + '$, subnivel $' + subDe(bb) + '$';
         const ok = txtOp(b), wr = [];
         const minN = { s: 1, p: 2, d: 3, f: 4 };
-        ['s', 'p', 'd', 'f'].forEach(bb => [p - 1, p, p + 1].forEach(n => {
-          if (n < minN[bb] || n > 7 || (bb === b && n === +subDe(b).charAt(0))) return;
-          const mis = (bb === 's' && b === 'd' && n === p) ? 'e-config-3d-antes-4s' : (bb === 'd' && b === 'd') ? 'u2-n-subnivel-d' : null;
-          wr.push({ t: 'bloque $' + bb + '$, subnivel $' + n + bb + '$', mis });
-        }));
+        const addW = (bb, n, mis) => { if (n >= minN[bb] && n <= 7 && !(bb === b && n === +subDe(b).charAt(0))) wr.push({ t: 'bloque $' + bb + '$, subnivel $' + n + bb + '$', mis: mis || null }); };
+        ['s', 'p', 'd', 'f'].filter(bb => bb !== b).forEach(bb => addW(bb, Math.max(minN[bb], +subDe(bb).charAt(0)), bb === 's' && b === 'd' ? 'e-config-3d-antes-4s' : null));
+        if (b === 'd') addW('d', p, 'u2-n-subnivel-d'); else { addW(b, p + 1, null); addW(b, p - 1, null); }
+        addW(b === 'd' ? 'd' : b, b === 'd' ? p - 2 : p + 2, null);
         return K.rep(R, {
           q: 'La casilla marcada con «?» corresponde a un elemento. ¿A qué bloque pertenece y cuál es el último subnivel que se llena en su átomo neutro?',
           ok, wr, fig: tabMarcas({ [el]: '?' }),
@@ -714,7 +713,7 @@
           ok: v.t, wr: fs.map(x => ({ t: x.f.t, mis: x.f.mis })),
           why: { ok: v.r, wr: v.rw },
           sol: sol({ idea: 'Revisa cada afirmación contra las reglas de ubicación: período = mayor $n$, grupo = electrones de valencia, bloque = último subnivel.',
-            pasos: [], res: txt('La correcta es la que concuerda con las reglas de ubicación'), verif: 'Razón: ' + v.r }),
+            pasos: [], res: txt('Afirmación correcta'), verif: 'La afirmación correcta es: «' + v.t + '» Razón: ' + v.r }),
           key: 'u2-banco|' + i + '|' + fs.map(x => x.j).sort().join('.')
         });
       } },
@@ -753,8 +752,8 @@
         const per = ELS()[b].periodo - 1;
         return K.num(R, {
           kind: 'problema', q, ans: res, u: '', d: 0, dis: vals.concat([{ v: res + 3 }, { v: res - 3 }, { v: res + 5 }, { v: res - 5 }, { v: res + 6 }]).filter(x => x.v !== res && x.v > 0), noExtra: true,
-          sol: sol({ idea: 'Entre dos elementos consecutivos de un grupo hay tantas casillas como elementos tiene el período del primero (' + [0, 2, 8, 8, 18, 18, 32][ELS()[a].periodo] + ' casillas en el período ' + ELS()[a].periodo + ').',
-            pasos: [[txt('Casillas entre ellos: ') + [0, 2, 8, 8, 18, 18, 32][ELS()[a].periodo]], dir === 0 ? ['Z = ' + za + ' + ' + dif + ' = ' + zb] : ['Z = ' + zb + ' - ' + dif + ' = ' + za]],
+          sol: sol({ idea: 'Al bajar un período en un grupo, $Z$ aumenta en el número de elementos del período: en los grupos 1 y 2 el del período de arriba, y en los grupos 13 a 18 el del período de abajo (porque se agrega el bloque d).',
+            pasos: [[txt('Casillas entre ellos: ') + dif], dir === 0 ? ['Z = ' + za + ' + ' + dif + ' = ' + zb] : ['Z = ' + zb + ' - ' + dif + ' = ' + za]],
             res: 'Z = ' + res, verif: 'El elemento buscado es el ' + nomce(dir === 0 ? b : a) + ', en el período ' + (dir === 0 ? ELS()[b].periodo : ELS()[a].periodo) + ' y grupo ' + ELS()[a].grupo + '.' }),
           key: 'u2-zdif|' + a + '|' + b + '|' + dir, especies: [a, b]
         });
@@ -1058,8 +1057,9 @@
     { d: 1, kind: 'concepto', tipo: 'Carga nuclear efectiva y tendencia a lo largo de un período o grupo (dos niveles)', micro: 'mc-en',
       gen: R => {
         const tr = pick(R, TRAMOS), prop = pick(R, ['radio', 'ei1', 'en', 'metalico']);
-        const a = pick(R, tr.ids), b = pick(R, tr.ids);
-        if (a === b || !E.coincide(prop, a, b)) return null;
+        let a, b, ok = false;
+        for (let t = 0; t < 12 && !ok; t++) { a = pick(R, tr.ids); b = pick(R, tr.ids); ok = a !== b && E.coincide(prop, a, b); }
+        if (!ok) return null;
         const ea = ELS()[a], eb = ELS()[b];
         const sube = E.comparar(prop, a, b) === b;
         const avanza = eb.z > ea.z;   // período: hacia la derecha; grupo: hacia abajo
@@ -1079,7 +1079,7 @@
         const wrWhy = [{ t: tr.tipo === 'periodo' ? PORQUE_TIPO.grupo : PORQUE_TIPO.periodo, mis: tr.tipo === 'periodo' ? 'u2-periodo-mas-capas' : 'u2-carga-nuclear-total' },
           { t: 'Porque cambia la masa atómica y los átomos más pesados atraen más.', mis: null }, { t: 'Porque cambia el número de neutrones del núcleo.', mis: null }];
         return K.tt(R, {
-          q: 'Los elementos ' + nomce(a) + ' y ' + nomce(b) + ' están en el mismo ' + tr.lab + '. ¿Qué ocurre al pasar del ' + nombre(a) + ' al ' + nombre(b) + '?',
+          q: 'Los elementos ' + nomce(a) + ' y ' + nomce(b) + ' están en el mismo ' + tr.lab + '. ¿Qué ocurre con ' + EFEC[prop][0] + ' al pasar del ' + nombre(a) + ' al ' + nombre(b) + '?',
           ok: f(causaV, efecto(prop, sube)), wr,
           why: { ok: PORQUE_TIPO[tr.tipo], wr: wrWhy },
           sol: sol({ idea: tr.tipo === 'periodo' ? 'En un período los electrones nuevos entran en la misma capa: lo que cambia es la carga nuclear efectiva.' : 'En un grupo cada fila agrega un nivel de energía: lo que cambia es la distancia al núcleo.',
@@ -1236,7 +1236,7 @@
         return K.tt(R, {
           q: '¿Cuál de las siguientes afirmaciones sobre las propiedades periódicas es correcta?',
           ok: v.t, wr: fs.map(x => ({ t: x.f.t, mis: x.f.mis })), why: { ok: v.r, wr: v.rw },
-          sol: sol({ idea: 'Aplica las tendencias: radio ↑ abajo y ← izquierda; $EI$, $EN$ ↑ arriba y → derecha; catión menor y anión mayor que su átomo.', pasos: [], res: txt('La correcta es la que concuerda con las tendencias'), verif: 'Razón: ' + v.r }),
+          sol: sol({ idea: 'Aplica las tendencias: radio ↑ abajo y ← izquierda; $EI$, $EN$ ↑ arriba y → derecha; catión menor y anión mayor que su átomo.', pasos: [], res: txt('Afirmación correcta'), verif: 'La afirmación correcta es: «' + v.t + '» Razón: ' + v.r }),
           key: 'u2-banco|' + i + '|' + fs.map(x => x.j).sort().join('.')
         });
       } },

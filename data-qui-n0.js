@@ -189,6 +189,9 @@
     'n0-ion-grupo': { tipo: 'lectura', tema: 'qu03', micro: 'mc-tabla',
       t: 'Usar el número del grupo como carga del ion sin pensar si el átomo pierde o gana electrones.',
       exp: tx`El grupo 1 forma iones $1+$ y el grupo 2 forma $2+$ (pierden electrones), pero el grupo 17 forma iones $1-$ y el grupo 16 forma $2-$ (ganan electrones): $\ce{Cl^-}$, $\ce{S^2-}$. La carga de los no metales se cuenta desde el gas noble siguiente: grupo 17, a 1 del 18; grupo 16, a 2; grupo 15, a 3.` },
+    'n0-carga-signo': { tipo: 'cálculo', tema: 'qu03', micro: 'mc-tabla',
+      t: 'Dar el signo contrario al estado de oxidación: positivo a un no metal o negativo a un metal.',
+      exp: tx`Los metales pierden electrones y quedan con estado de oxidación POSITIVO: $\ce{Na}$ es $+1$ y $\ce{Mg}$ es $+2$. Los no metales suelen ganar electrones frente a los metales y quedan NEGATIVOS: $\ce{Cl}$ es $-1$ y $\ce{O}$ es $-2$.` },
     'n0-metaloide-metal': { tipo: 'conceptual', tema: 'qu03', micro: 'mc-tabla',
       t: 'No distinguir los metaloides y tratarlos siempre como metales (o siempre como no metales).',
       exp: tx`Los metaloides ($\ce{B}$, $\ce{Si}$, $\ce{Ge}$, $\ce{As}$) tienen propiedades intermedias: brillo metálico pero frágiles, y conducen la electricidad solo un poco (semiconductores). Se ubican en la escalera que separa metales de no metales.` }
@@ -1083,5 +1086,373 @@
       'Pensar que solo es materia lo que se ve o se toca (el aire también es materia).'
     ],
     preguntas: Q02
+  };
+
+  // ======================================================================================
+  // qu03 · Uso de la tabla periódica
+  // ======================================================================================
+  const catEls = () => Object.keys(CAT().elementos);
+  const ubicables = () => catEls().filter(e => EL(e).ubicar);
+  const clase = el => EL(el).clase;
+  const elEn = (p, g) => Q.est.desdeUbicacion({ periodo: p, grupo: g });
+  const etq = el => cap(nombre(el)) + ', ' + sym(el);                 // «Sodio, $\ce{Na}$»
+  const vecinos = el => {
+    const e = EL(el), out = [];
+    [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1], [0, 2], [2, 0]].forEach(([dp, dg]) => { const x = elEn(e.periodo + dp, e.grupo + dg); if (x && x !== el && out.indexOf(x) < 0) out.push(x); });
+    return out;
+  };
+  const familiaDe = el => { const e = EL(el); if (e.familia) return e.familia; if (e.clase === 'metaloide') return 'metaloide'; if (e.bloque === 'd' && e.clase === 'metal') return 'transicion'; return null; };
+  const FAM_NOM = { alcalino: 'Alcalinos', alcalinoterreo: 'Alcalinotérreos', halogeno: 'Halógenos', 'gas-noble': 'Gases nobles', transicion: 'Metales de transición', metaloide: 'Metaloides' };
+  const FAM_UNO = { alcalino: 'un metal alcalino', alcalinoterreo: 'un metal alcalinotérreo', halogeno: 'un halógeno', 'gas-noble': 'un gas noble', transicion: 'un metal de transición', metaloide: 'un metaloide' };
+  const FAM_PARES = { alcalino: 'alcalinoterreo', alcalinoterreo: 'alcalino', halogeno: 'gas-noble', 'gas-noble': 'halogeno' };
+  const enFamilia = f => catEls().filter(e => familiaDe(e) === f);
+  const ION = { Li: 'Li^+', Na: 'Na^+', K: 'K^+', Ag: 'Ag^+', Mg: 'Mg^2+', Ca: 'Ca^2+', Ba: 'Ba^2+', Zn: 'Zn^2+', Al: 'Al^3+', F: 'F^-', Cl: 'Cl^-', Br: 'Br^-', I: 'I^-', O: 'O^2-', S: 'S^2-', N: 'N^3-', P: 'P^3-' };
+  const OXT = { Li: 1, Na: 1, K: 1, Ag: 1, Mg: 2, Ca: 2, Ba: 2, Zn: 2, Al: 3, F: -1, Cl: -1, Br: -1, I: -1, O: -2, S: -2, N: -3, P: -3 };
+  const cargaTxt = v => Math.abs(v) + (v > 0 ? '+' : '-');
+  const posTxt = el => 'período ' + EL(el).periodo + ', grupo ' + EL(el).grupo;
+  const verifPos = el => ({ f: 'ubicar', args: [el], res: { grupo: EL(el).grupo, periodo: EL(el).periodo } });
+  const MISPOS = 'e-grupo-periodo';
+
+  const Q03 = [];
+
+  // ---- d1 ----
+  Q03.push(P(1, 'grafica', 'Qué elemento está marcado en la tabla', 'mc-tabla', R => {
+    const el = pick(R, ubicables()), dir = R.int(0, 1);
+    const cand = vecinos(el).map(x => ({ x, mis: MISPOS })).concat(baraja(R, ubicables().filter(x => x !== el)).map(x => ({ x, mis: null })));
+    const vistos = new Set([el]), wr = [];
+    cand.forEach(c => { if (!vistos.has(c.x) && wr.length < 6) { vistos.add(c.x); wr.push({ t: dir ? sym(c.x) : etq(c.x), mis: c.mis }); } });
+    return K.rep(R, {
+      q: 'En la tabla periódica vacía, la casilla marcada con X corresponde a un elemento. ¿' + (dir ? 'Cuál es su símbolo?' : 'Cuál es el elemento?'),
+      ok: dir ? sym(el) : etq(el), wr,
+      fig: { kind: 'tablaPeriodica', vacia: true, marcas: { [el]: 'X' }, bloques: true },
+      key: key('marca', el, dir), especies: [el], verif: verifPos(el),
+      sol: { qsol: true, datos: ['\\text{casilla X: } ' + posTxt(el).replace(',', ',\\ ')], piden: 'El elemento de esa casilla.', idea: 'Se cuenta la columna (grupo) y la fila (período) de la casilla y se recuerda qué elemento común ocupa ese lugar.',
+        pasos: [pt('La casilla está en el ' + posTxt(el) + '.')], res: '\\ce{' + el + '}\\ (\\text{' + nombre(el) + '})', verif: 'Es ' + ({ metal: 'un metal', 'no metal': 'un no metal', metaloide: 'un metaloide' }[clase(el)]) + ' del bloque ' + EL(el).bloque + ' ✓' }
+    });
+  }));
+
+  Q03.push(P(1, 'problema', 'Período y grupo de un elemento', 'mc-tabla', R => {
+    const el = pick(R, ubicables()), e = EL(el), orden = R.int(0, 1);
+    const f = (p, g) => (orden ? 'grupo ' + g + ', período ' + p : 'período ' + p + ', grupo ' + g);
+    const wr = [{ t: f(e.grupo <= 7 ? e.grupo : e.periodo + 1, e.periodo), mis: MISPOS }, { t: f(e.periodo, e.grupo + 1), mis: null }, { t: f(e.periodo, e.grupo - 1), mis: null }, { t: f(e.periodo + 1, e.grupo), mis: null }, { t: f(e.periodo - 1 || 7, e.grupo), mis: null }, { t: f(e.periodo + 1, e.grupo + 1), mis: null }].filter(w => w.t !== f(e.periodo, e.grupo));
+    const o = Q.optsTxt(f(e.periodo, e.grupo), wr, 5);
+    if (!o) return null;
+    return { q: '¿En qué ' + (orden ? 'grupo y período' : 'período y grupo') + ' de la tabla periódica está el elemento ' + nombre(el) + ' ' + sym(el) + '? (Los grupos se numeran de 1 a 18.)',
+      o, kind: 'problema', key: key('ubic', el, orden), especies: [el], verif: verifPos(el),
+      sol: { qsol: true, datos: ['\\ce{' + el + '}'], piden: 'Su período (fila) y su grupo (columna).', idea: 'El período es la fila (1 a 7) y el grupo es la columna (1 a 18).',
+        pasos: [pt('Ubicación: ' + posTxt(el) + '.')], res: '\\text{' + f(e.periodo, e.grupo) + '}', verif: 'No confundir la fila con la columna ✓' } };
+  }));
+
+  Q03.push(P(1, 'problema', 'Número de grupo o de período', 'mc-tabla', R => {
+    const el = pick(R, ubicables()), e = EL(el), modo = R.int(0, 1), ans = modo === 0 ? e.grupo : e.periodo;
+    const dis = modo === 0 ? [D(e.periodo, MISPOS), D(e.grupo + 1), D(e.grupo - 1), D(e.grupo > 12 ? e.grupo - 10 : e.grupo + 10), D(e.grupo + 2)] : [D(e.grupo, MISPOS), D(e.periodo + 1), D(e.periodo + 2), D(e.periodo - 1 || 8), D(e.periodo * 2)];
+    return K.num(R, {
+      q: modo === 0 ? '¿En qué grupo (columna, numerada de 1 a 18) de la tabla periódica está el elemento ' + nombre(el) + ' ' + sym(el) + '?' : '¿En qué período (fila) de la tabla periódica está el elemento ' + nombre(el) + ' ' + sym(el) + '?',
+      ans, u: '', d: 0, f: dec, dis, key: key('gp', el, modo), especies: [el], verif: verifPos(el),
+      sol: { qsol: true, datos: ['\\ce{' + el + '}'], piden: modo === 0 ? 'El número de grupo.' : 'El número de período.', idea: 'Grupo = columna (1 a 18); período = fila (1 a 7).',
+        pasos: [pt('El ' + nombre(el) + ' está en el ' + posTxt(el) + '.')], res: (modo === 0 ? '\\text{grupo } ' : '\\text{período } ') + ans, verif: 'Los grupos no pasan de 18 y los períodos no pasan de 7 ✓' }
+    });
+  }));
+
+  Q03.push(P(1, 'concepto', 'Metal, no metal o metaloide', 'mc-tabla', R => {
+    const modo = pick(R, ['metal', 'no metal', 'metaloide']);
+    const todos = catEls(), conocidos = ubicables();
+    const delClase = (c, base) => base.filter(x => clase(x) === c);
+    const ok = pick(R, modo === 'metaloide' ? todos.filter(x => clase(x) === 'metaloide') : delClase(modo, conocidos));
+    const mala = x => {
+      if (modo === 'metal') return x === 'H' ? 'n0-h-metal' : clase(x) === 'metaloide' ? 'n0-metaloide-metal' : 'n0-zona-invertida';
+      if (modo === 'no metal') return clase(x) === 'metal' ? 'n0-zona-invertida' : 'n0-metaloide-metal';
+      return clase(x) === 'metal' ? 'n0-metaloide-metal' : null;
+    };
+    let pool = (modo === 'metal' ? conocidos.filter(x => clase(x) !== 'metal') : modo === 'no metal' ? conocidos.filter(x => clase(x) !== 'no metal') : conocidos.filter(x => clase(x) !== 'metaloide').concat(['Ge']).filter(x => x !== ok));
+    if (modo === 'metal' || modo === 'no metal') pool = pool.concat(todos.filter(x => clase(x) === 'metaloide'));
+    pool = pool.filter((x, i) => pool.indexOf(x) === i);
+    const wr = toma(R, pool.filter(x => x !== ok), 4).map(x => ({ t: etq(x), mis: mala(x) }));
+    const nom = { metal: 'un METAL', 'no metal': 'un NO METAL', metaloide: 'un METALOIDE' }[modo];
+    return K.tt(R, {
+      q: '¿Cuál de los siguientes elementos es ' + nom + '?', ok: etq(ok), wr,
+      why: { ok: { metal: 'Los metales ocupan la izquierda y el centro de la tabla; brillan, conducen la electricidad y se deforman sin romperse.', 'no metal': 'Los no metales están en la esquina superior derecha (más el hidrógeno); no brillan, no conducen y suelen ser gases o sólidos frágiles.', metaloide: 'Los metaloides forman la escalera entre metales y no metales y tienen propiedades intermedias.' }[modo],
+        wr: [{ t: 'Los metales están en la parte derecha de la tabla y los no metales en la izquierda.', mis: 'n0-zona-invertida' }, { t: 'El hidrógeno está en el grupo 1, así que es un metal.', mis: 'n0-h-metal' }, { t: 'Los metaloides son metales con otro nombre.', mis: 'n0-metaloide-metal' }, { t: 'Todo elemento sólido es un metal.', mis: null }] },
+      key: key('clase', modo, ok, wr.map(w => w.t).sort().join(',')), especies: [ok],
+      sol: solC('Se ubica cada elemento en la tabla: metales a la izquierda y al centro, no metales arriba a la derecha y metaloides en la escalera.', ['$\\ce{' + ok + '}$ está en el ' + posTxt(ok) + ': ' + (clase(ok) === 'metal' ? 'es un metal.' : clase(ok) === 'no metal' ? 'es un no metal.' : 'es un metaloide.')], txt(cap(nombre(ok))), 'Los otros cuatro elementos pertenecen a otra clase ✓')
+    });
+  }));
+
+  Q03.push(P(1, 'grafica', 'Familia resaltada en la tabla', 'mc-tabla', R => {
+    const fam = pick(R, ['alcalino', 'alcalinoterreo', 'halogeno', 'gas-noble', 'transicion']);
+    const lista = enFamilia(fam), tam = R.int(Math.min(3, lista.length), Math.min(lista.length, fam === 'transicion' ? 6 : 5)), sel = toma(R, lista, tam);
+    const FAMS = ['alcalino', 'alcalinoterreo', 'halogeno', 'gas-noble', 'transicion'];
+    const wr = FAMS.filter(f => f !== fam).map(f => ({ t: FAM_NOM[f], mis: FAM_PARES[fam] === f ? 'n0-familia-confusion' : null }));
+    return K.rep(R, {
+      q: 'En la tabla periódica se han resaltado algunos elementos de una misma familia. ¿Qué familia es?',
+      ok: FAM_NOM[fam], wr,
+      fig: { kind: 'tablaPeriodica', resaltar: sel, bloques: false },
+      key: key('fam', fam, sel.slice().sort().join(',')), especies: sel,
+      sol: solC('Se mira en qué columna están los elementos resaltados: grupo 1 alcalinos, grupo 2 alcalinotérreos, grupo 17 halógenos, grupo 18 gases nobles, grupos 3 a 12 metales de transición.', ['Los elementos resaltados ($' + sel.map(x => '\\ce{' + x + '}').join(',\\ ') + '$) están todos en ' + (fam === 'transicion' ? 'el bloque central (grupos 3 a 12)' : 'el grupo ' + EL(sel[0]).grupo) + '.'], txt(FAM_NOM[fam]), 'Cada familia ocupa una columna completa de la tabla ✓')
+    });
+  }));
+
+  Q03.push(P(1, 'grafica', 'Zona de la tabla: metales, no metales o metaloides', 'mc-tabla', R => {
+    const c = pick(R, ['metal', 'no metal', 'metaloide']);
+    const base = catEls().filter(x => clase(x) === c);
+    let sel;
+    if (c === 'metaloide') sel = toma(R, base, R.int(2, 4));
+    else { sel = toma(R, base, R.int(4, 6)); if (c === 'no metal' && (new Set(sel.map(x => EL(x).familia || 'otro')).size < 2)) return null; }
+    const T3 = { metal: 'Metales', 'no metal': 'No metales', metaloide: 'Metaloides' };
+    const wr = Object.keys(T3).filter(x => x !== c).map(x => ({ t: T3[x], mis: (c === 'metal' && x === 'no metal') || (c === 'no metal' && x === 'metal') ? 'n0-zona-invertida' : 'n0-metaloide-metal' })).concat([{ t: 'Gases nobles', mis: null }, { t: 'Halógenos', mis: null }]);
+    return K.rep(R, {
+      q: 'Los elementos resaltados en la tabla pertenecen todos a la misma clase. ¿Qué clase es?', ok: T3[c], wr,
+      fig: { kind: 'tablaPeriodica', resaltar: sel, bloques: false },
+      key: key('zona', c, sel.slice().sort().join(',')), especies: sel,
+      sol: solC('Zonas de la tabla: metales (izquierda y centro), no metales (arriba a la derecha), metaloides (escalera entre ambas).', ['Elementos resaltados: $' + sel.map(x => '\\ce{' + x + '}').join(',\\ ') + '$.'], txt(T3[c]), 'Todos comparten la misma zona de la tabla ✓')
+    });
+  }));
+
+  // ---- d2 ----
+  Q03.push(P(2, 'grafica', 'Relación de ubicación entre dos elementos', 'mc-tabla', R => {
+    const tipo = R.int(0, 2), us = ubicables();
+    let a = pick(R, us), b;
+    const mismoG = us.filter(x => x !== a && EL(x).grupo === EL(a).grupo), mismoP = us.filter(x => x !== a && EL(x).periodo === EL(a).periodo), dist = us.filter(x => x !== a && EL(x).grupo !== EL(a).grupo && EL(x).periodo !== EL(a).periodo);
+    b = pick(R, [mismoG, mismoP, dist][tipo].length ? [mismoG, mismoP, dist][tipo] : dist);
+    const g = EL(a).grupo === EL(b).grupo, p = EL(a).periodo === EL(b).periodo;
+    const S = ['Están en el mismo grupo, pero en distinto período.', 'Están en el mismo período, pero en distinto grupo.', 'Están en distinto grupo y en distinto período.', 'Están en el mismo grupo y en el mismo período.', 'No se puede decidir sin conocer sus masas atómicas.'];
+    const iOk = g ? 0 : p ? 1 : 2;
+    const wr = S.map((t, i) => ({ t, mis: (iOk === 0 && i === 1) || (iOk === 1 && i === 0) ? MISPOS : null })).filter((x, i) => i !== iOk);
+    return K.rep(R, {
+      q: 'En la tabla periódica vacía están marcados dos elementos, X e Y. ¿Qué afirmación describe su ubicación?', ok: S[iOk], wr,
+      fig: { kind: 'tablaPeriodica', vacia: true, marcas: { [a]: 'X', [b]: 'Y' }, bloques: true },
+      key: key('rel', a, b), especies: [a, b],
+      sol: { qsol: true, datos: ['\\text{X: ' + posTxt(a) + '}', '\\text{Y: ' + posTxt(b) + '}'], piden: 'Si coinciden en grupo (columna) o en período (fila).', idea: 'Mismo grupo = misma columna; mismo período = misma fila.',
+        pasos: [pt('X está en el ' + posTxt(a) + ' e Y en el ' + posTxt(b) + '.')], res: '\\text{' + S[iOk].replace(/\.$/, '') + '}', verif: iOk === 0 ? 'Los elementos de un mismo grupo tienen propiedades químicas parecidas ✓' : 'Los elementos de un mismo período no se parecen entre sí como los de un grupo ✓' }
+    });
+  }));
+
+  Q03.push(P(2, 'problema', 'Elemento a partir de su período y grupo', 'mc-tabla', R => {
+    const el = pick(R, ubicables()), e = EL(el), rom = R.int(0, 1);
+    const cand = vecinos(el).map(x => ({ t: etq(x), mis: MISPOS })).concat(baraja(R, ubicables().filter(x => x !== el)).map(x => ({ t: etq(x), mis: null })));
+    const o = Q.optsTxt(etq(el), cand, 5);
+    if (!o) return null;
+    return { q: 'Un elemento está en el período ' + e.periodo + ' y en el ' + (rom ? 'grupo ' + e.grupoAB + ' (notación con letras)' : 'grupo ' + e.grupo + ' (numerado de 1 a 18)') + ' de la tabla periódica. ¿Cuál es?',
+      o, kind: 'problema', key: key('desde', el, rom), especies: [el], verif: verifPos(el),
+      sol: { qsol: true, datos: ['\\text{período } ' + e.periodo, '\\text{grupo } ' + (rom ? e.grupoAB : e.grupo)], piden: 'El elemento que ocupa esa casilla.', idea: 'Se busca la fila (período) y la columna (grupo) y se lee el elemento que está en el cruce.',
+        pasos: [pt('La casilla de la fila ' + e.periodo + ' y la columna ' + e.grupo + ' es el ' + nombre(el) + '.')], res: '\\ce{' + el + '}\\ (\\text{' + nombre(el) + '})', verif: 'Es ' + ({ metal: 'un metal', 'no metal': 'un no metal', metaloide: 'un metaloide' }[clase(el)]) + ' ✓' } };
+  }));
+
+  Q03.push(P(2, 'concepto', 'Propiedades parecidas: mismo grupo', 'mc-tabla', R => {
+    const us = catEls().filter(x => catEls().some(y => y !== x && EL(y).grupo === EL(x).grupo && EL(x).grupo !== 8 && familiaDe(x)));
+    const x = pick(R, us.filter(a => EL(a).ubicar)), mates = catEls().filter(y => y !== x && EL(y).grupo === EL(x).grupo);
+    const ok = pick(R, mates);
+    const mismoP = vecinos(x).filter(v => EL(v).periodo === EL(x).periodo), zv = catEls().filter(v => Math.abs(EL(v).z - EL(x).z) === 1 && EL(v).grupo !== EL(x).grupo);
+    const otros = catEls().filter(v => v !== x && EL(v).grupo !== EL(x).grupo && !mismoP.includes(v) && !zv.includes(v));
+    const wr = [];
+    if (mismoP.length) wr.push({ t: etq(pick(R, mismoP)), mis: 'n0-periodo-parecido' });
+    if (zv.length) wr.push({ t: etq(pick(R, zv)), mis: 'n0-z-vecino' });
+    toma(R, otros, 4).forEach(v => wr.push({ t: etq(v), mis: null }));
+    return K.tt(R, {
+      q: '¿Con cuál de estos elementos se parece MÁS, en sus propiedades químicas, el ' + nombre(x) + ' ' + sym(x) + '?', ok: etq(ok), wr,
+      why: { ok: 'Los elementos de un mismo grupo (columna) tienen propiedades químicas parecidas.',
+        wr: [{ t: 'Los elementos de un mismo período (fila) son los que más se parecen.', mis: 'n0-periodo-parecido' }, { t: 'Se parece el elemento que tiene el número atómico más cercano.', mis: 'n0-z-vecino' }, { t: 'Se parecen los elementos que están en estado sólido, sin importar su ubicación.', mis: null }, { t: 'Se parece el que tiene el símbolo con la misma inicial.', mis: null }] },
+      key: key('parec', x, ok, wr.map(w => w.t).sort().join(',').length), especies: [x, ok],
+      sol: solC('Los elementos de un mismo grupo se parecen porque tienen el mismo número de electrones de valencia; por eso comparten propiedades.', ['$\\ce{' + x + '}$ está en el grupo $' + EL(x).grupo + '$, igual que $\\ce{' + ok + '}$.'], txt(cap(nombre(ok))), 'En un período, en cambio, se pasa de metales a no metales ✓')
+    });
+  }));
+
+  Q03.push(P(2, 'problema', 'Estado de oxidación y carga del ion más comunes', 'mc-tabla', R => {
+    const el = pick(R, Object.keys(OXT)), v = OXT[el], modo = R.int(0, 1), g = EL(el).grupo, estilo = R.int(0, 2);
+    if (modo === 0) {
+      const q = ['¿Cuál es el estado de oxidación más común del elemento ' + nombre(el) + ' ' + sym(el) + ' en sus compuestos típicos? (Escribe el signo antes del número.)', 'En los compuestos típicos del ' + nombre(el) + ' ' + sym(el) + ', ¿qué estado de oxidación tiene este elemento?', 'Sin tabla, a partir de su grupo, ¿qué estado de oxidación se espera para el ' + nombre(el) + ' ' + sym(el) + '?'][estilo];
+      return K.num(R, { q, ans: v, u: '', d: 0, f: x => sg(x), dis: [D(-v, 'n0-carga-signo'), D(g > 12 ? g - 10 : g, 'n0-ion-grupo'), D(v + 1), D(v - 1), D(v + 2), D(0)], key: key('ox', el, modo, estilo), especies: [el],
+        sol: { qsol: true, datos: ['\\ce{' + el + '}: \\text{grupo } ' + g], piden: 'El estado de oxidación más común.', idea: 'Los metales de los grupos 1, 2 y 13 pierden 1, 2 y 3 electrones (positivo). Los no metales de los grupos 15, 16 y 17 ganan 3, 2 y 1 (negativo).',
+          pasos: [pt('Grupo ' + g + ': ' + (v > 0 ? 'pierde ' + v + ' electrón(es), queda con estado de oxidación $' + sg(v) + '$.' : 'gana ' + (-v) + ' electrón(es), queda con estado de oxidación $' + sg(v) + '$.'))], res: '\\ce{' + el + '}: ' + sg(v), verif: 'En $\\ce{' + ION[el] + '}$ la carga del ion es $' + cargaTxt(v) + '$ y el número de oxidación se escribe $' + sg(v) + '$ ✓' } });
+    }
+    return K.num(R, { q: '¿Qué carga tiene el ion monoatómico más común del ' + nombre(el) + ' ' + sym(el) + '? (Escribe primero el número y después el signo: $2+$, $1-$…)', ans: v, u: '', d: 0, f: x => cargaTxt(x), dis: [D(-v, 'n0-carga-signo'), D(g > 12 ? g - 10 : g, 'n0-ion-grupo'), D(v + 1), D(v - 1), D(v + 2)], key: key('oxi', el, modo), especies: [ION[el]],
+      sol: { qsol: true, datos: ['\\ce{' + el + '}: \\text{grupo } ' + g], piden: 'La carga del ion.', idea: 'Cada átomo gana o pierde los electrones que le permiten parecerse al gas noble más cercano.',
+        pasos: [pt('Grupo ' + g + ': forma el ion $' + Q.ce(ION[el]) + '$.')], res: '\\ce{' + ION[el] + '}', verif: 'Los metales forman cationes (positivos) y los no metales, aniones (negativos) ✓' } });
+  }));
+
+  Q03.push(P(2, 'grafica', 'Familias en casillas marcadas', 'mc-tabla', R => {
+    const fams = toma(R, ['alcalino', 'alcalinoterreo', 'halogeno', 'gas-noble', 'transicion', 'metaloide'], 4);
+    const els = fams.map(f => pick(R, enFamilia(f))), objetivo = R.int(0, 3), L4 = ['A', 'B', 'C', 'D'];
+    const marcas = {}; els.forEach((e, i) => { marcas[e] = L4[i]; });
+    const wr = [0, 1, 2, 3].filter(i => i !== objetivo).map(i => ({ t: 'Casilla ' + L4[i], mis: FAM_PARES[fams[objetivo]] === fams[i] ? 'n0-familia-confusion' : null })).concat([{ t: 'Ninguna de las cuatro', mis: null }]);
+    return K.rep(R, {
+      q: 'En la tabla periódica vacía hay cuatro casillas marcadas con las letras A, B, C y D. ¿Cuál de ellas es ' + FAM_UNO[fams[objetivo]] + '?',
+      ok: 'Casilla ' + L4[objetivo], wr,
+      fig: { kind: 'tablaPeriodica', vacia: true, marcas, bloques: false },
+      key: key('fam4', fams.join(','), els.join(','), objetivo), especies: els,
+      sol: { qsol: true, datos: els.map((e, i) => L4[i] + ': ' + posTxt(e).replace(',', ',\\ ')).map(x => '\\text{' + x + '}'), piden: 'La casilla de ' + FAM_UNO[fams[objetivo]] + '.', idea: 'Se identifica la columna de cada casilla: grupo 1, 2, 17, 18, grupos 3 a 12 o la escalera de metaloides.',
+        pasos: els.map((e, i) => pt(L4[i] + ' es ' + nombre(e) + ' (' + FAM_UNO[fams[i]] + ').')), res: '\\text{Casilla ' + L4[objetivo] + '}', verif: 'Las otras tres casillas son de familias distintas ✓' }
+    });
+  }));
+
+  Q03.push(P(2, 'problema', 'Contar metales o no metales en una lista', 'mc-tabla', R => {
+    const us = ubicables(), lista = toma(R, us, 5), modo = R.int(0, 1) ? 'no metal' : 'metal';
+    const ans = lista.filter(x => clase(x) === modo).length;
+    if (ans < 1 || ans > 4) return null;
+    const hay = lista.includes('H'), tieneMtd = lista.some(x => clase(x) === 'metaloide');
+    const alt = lista.filter(x => modo === 'metal' ? (clase(x) === 'metal' || x === 'H' || clase(x) === 'metaloide') : (clase(x) === 'no metal' || clase(x) === 'metaloide' || clase(x) === 'metal' && false)).length;
+    const dis = [D(alt, hay && modo === 'metal' ? 'n0-h-metal' : tieneMtd ? 'n0-metaloide-metal' : null), D(5 - ans, 'n0-zona-invertida'), D(ans + 1), D(ans - 1), D(ans + 2)];
+    return K.num(R, {
+      q: 'De los elementos ' + lista.map(sym).join(', ') + ', ¿cuántos son ' + (modo === 'metal' ? 'metales' : 'no metales') + '? (Los metaloides no cuentan como ' + (modo === 'metal' ? 'metales' : 'no metales') + '.)',
+      ans, u: '', d: 0, f: dec, dis, key: key('cuenta', modo, lista.slice().sort().join(',')), especies: lista,
+      sol: { qsol: true, datos: lista.map(x => '\\ce{' + x + '}: ' + clase(x)).map(x => x.replace(/: (.*)$/, ': \\text{$1}')), piden: 'El número de ' + (modo === 'metal' ? 'metales' : 'no metales') + '.', idea: 'Se ubica cada elemento: metales a la izquierda y al centro; no metales arriba a la derecha.',
+        pasos: [pt('Son ' + (modo === 'metal' ? 'metales' : 'no metales') + ': ' + lista.filter(x => clase(x) === modo).map(x => '$\\ce{' + x + '}$').join(', ') + '.')], res: 'n = ' + ans, verif: 'Revisa el hidrógeno: está en el grupo 1 pero es un no metal ✓' }
+    });
+  }));
+
+  // ---- d3 ----
+  Q03.push(P(3, 'pasos', 'Ion más común a partir de período y grupo', 'mc-tabla', R => {
+    const el = pick(R, Object.keys(ION).filter(x => x !== 'Ag' && x !== 'Zn')), e = EL(el), estilo = R.int(0, 2), ion = ION[el];
+    const mismoP = Object.keys(ION).filter(x => x !== el && EL(x).periodo === e.periodo && x !== 'Ag' && x !== 'Zn'), mismoG = Object.keys(ION).filter(x => x !== el && EL(x).grupo === e.grupo), otros = Object.keys(ION).filter(x => x !== el && !mismoP.includes(x) && !mismoG.includes(x));
+    const wr = baraja(R, mismoG).slice(0, 2).map(x => ({ t: ce(ION[x]), mis: MISPOS })).concat(baraja(R, mismoP).slice(0, 2).map(x => ({ t: ce(ION[x]), mis: MISPOS }))).concat(baraja(R, otros).slice(0, 3).map(x => ({ t: ce(ION[x]), mis: null })));
+    const o = Q.optsTxt(ce(ion), wr, 5);
+    if (!o) return null;
+    const cl = clase(el) === 'metal' ? 'metal' : 'no metal';
+    const q = ['Un elemento está en el período ' + e.periodo + ' y en el grupo ' + e.grupo + '. ¿Qué ion monoatómico forma con más facilidad?', 'Un ' + cl + ' del período ' + e.periodo + ' y del grupo ' + e.grupo + ' forma un ion monoatómico. ¿Cuál?', 'Se ubica un elemento en el grupo ' + e.grupoAB + ' (notación con letras) y en el período ' + e.periodo + '. ¿Cuál es el ion monoatómico más común de ese elemento?'][estilo];
+    return { q, o, kind: 'pasos', key: key('ionp', el, estilo), especies: [ion],
+      sol: { qsol: true, datos: ['\\text{período } ' + e.periodo, '\\text{grupo } ' + e.grupo], piden: 'El ion monoatómico más común.', idea: 'Primero se ubica el elemento; después, su grupo dice si pierde electrones (grupos 1, 2, 13) o gana (15, 16, 17).',
+        pasos: [pt('La casilla del período ' + e.periodo + ' y grupo ' + e.grupo + ' es el ' + nombre(el) + ' $' + Q.ce(el) + '$.'), pt('Como ' + (OXT[el] > 0 ? 'pierde ' + OXT[el] + ' electrón(es)' : 'gana ' + (-OXT[el]) + ' electrón(es)') + ', forma el ion $' + Q.ce(ion) + '$.')], res: Q.ce(ion), verif: 'Carga del ion: $' + cargaTxt(OXT[el]) + '$; estado de oxidación: $' + sg(OXT[el]) + '$ ✓' } };
+  }));
+
+  Q03.push(P(3, 'pasos', 'Contar elementos con dos criterios', 'mc-tabla', R => {
+    const us = ubicables(), lista = toma(R, us, 6), per = pick(R, [2, 3, 4]), cl = R.int(0, 1) ? 'no metal' : 'metal';
+    const cum = lista.filter(x => clase(x) === cl && EL(x).periodo === per), ans = cum.length;
+    if (ans < 1 || ans > 4) return null;
+    const soloClase = lista.filter(x => clase(x) === cl).length, soloPer = lista.filter(x => EL(x).periodo === per).length;
+    return K.num(R, {
+      q: 'De los elementos ' + lista.map(sym).join(', ') + ', ¿cuántos son ' + (cl === 'metal' ? 'metales' : 'no metales') + ' Y están en el período ' + per + '?',
+      kind: 'pasos', ans, u: '', d: 0, f: dec, dis: [D(soloClase, null), D(soloPer, MISPOS), D(ans + 1), D(ans - 1 || 6), D(soloClase + soloPer)], key: key('cuenta2', cl, per, lista.slice().sort().join(',')), especies: lista,
+      sol: { qsol: true, datos: lista.map(x => '\\ce{' + x + '}: ' + 'p=' + EL(x).periodo + ',\\ \\text{' + clase(x) + '}'), piden: 'Los que cumplen las dos condiciones.', idea: 'Se revisa cada elemento con las dos condiciones a la vez; solo cuentan los que cumplen ambas.',
+        pasos: [pt('Cumplen las dos: ' + cum.map(x => '$\\ce{' + x + '}$').join(', ') + '.')], res: 'n = ' + ans, verif: 'Solo la clase: ' + soloClase + '; solo el período: ' + soloPer + '; ambas: ' + ans + ' ✓' }
+    });
+  }));
+
+  const CATS = ['Li^+', 'Na^+', 'K^+', 'Mg^2+', 'Ca^2+', 'Ba^2+', 'Al^3+', 'Zn^2+'], ANS = ['F^-', 'Cl^-', 'Br^-', 'I^-', 'O^2-', 'S^2-', 'N^3-', 'P^3-'];
+  const elDeIon = ion => Object.keys(ION).find(k => ION[k] === ion);
+  let PARES = null;
+  const pares = () => { if (PARES) return PARES; PARES = []; CATS.forEach(c => ANS.forEach(a => { try { PARES.push({ c, a, id: Q.nom.cruce(c, a).id }); } catch (e) { /* no está en el catálogo */ } })); return PARES; };
+  Q03.push(P(3, 'grafica', 'Fórmula de un compuesto a partir de la tabla', 'mc-tabla', R => {
+    const pr = pick(R, pares()), orden = R.int(0, 1), eC = elDeIon(pr.c), eA = elDeIon(pr.a);
+    const marcas = orden ? { [eC]: 'Y', [eA]: 'X' } : { [eC]: 'X', [eA]: 'Y' };
+    const otros = pares().filter(x => x.id !== pr.id);
+    const cand = baraja(R, otros.filter(x => x.c === pr.c || x.a === pr.a)).slice(0, 4).concat(baraja(R, otros).slice(0, 3));
+    const wr = cand.map(x => ({ t: ce(x.id), mis: 'e-carga-al-armar' }));
+    const cr = Q.nom.cruce(pr.c, pr.a);
+    return K.rep(R, {
+      q: 'Los elementos marcados X e Y, un metal y un no metal, forman un compuesto iónico. ¿Cuál es la fórmula del compuesto?', ok: ce(pr.id), wr,
+      fig: { kind: 'tablaPeriodica', vacia: true, marcas, bloques: true },
+      key: key('xy', pr.id, orden), especies: [pr.id, eC, eA],
+      sol: solC('Se identifica cada elemento en la tabla, se escribe su ion según su grupo y se igualan las cargas con el cruce.', ['El metal es $' + Q.ce(eC) + '$ (grupo ' + EL(eC).grupo + ') y forma $' + Q.ce(pr.c) + '$; el no metal es $' + Q.ce(eA) + '$ (grupo ' + EL(eA).grupo + ') y forma $' + Q.ce(pr.a) + '$.'].concat(cr.pasos.slice(1)), Q.ce(pr.id), 'Neutralidad: la suma de las cargas del compuesto es cero ✓')
+    });
+  }));
+
+  Q03.push(P(3, 'concepto', 'Propiedades del elemento y zona de la tabla', 'mc-tabla', R => {
+    const D3 = [
+      ['Fe', 'metal', 'es gris, brilla, conduce la electricidad y es atraído por un imán'], ['Cu', 'metal', 'es rojizo, brilla, conduce muy bien la electricidad y se estira en hilos'],
+      ['Al', 'metal', 'es ligero, brillante, conduce la electricidad y se puede laminar'], ['Ag', 'metal', 'brilla mucho y es el mejor conductor de la electricidad'],
+      ['Pb', 'metal', 'es gris, muy denso, blando y maleable'], ['Hg', 'metal', 'es un líquido brillante que conduce la electricidad'],
+      ['S', 'no metal', 'es un sólido amarillo, quebradizo, que no conduce la electricidad'], ['Br', 'no metal', 'es un líquido rojizo, volátil, que no conduce la electricidad'],
+      ['I', 'no metal', 'es un sólido oscuro, quebradizo y que no conduce la electricidad'], ['Cl', 'no metal', 'es un gas verdoso que no conduce la electricidad'],
+      ['N', 'no metal', 'es un gas incoloro que no conduce la electricidad'], ['P', 'no metal', 'es un sólido que no conduce la electricidad y se enciende con facilidad'],
+      ['Si', 'metaloide', 'brilla como un metal, pero es quebradizo y conduce la electricidad solo un poco'], ['As', 'metaloide', 'es un sólido gris con brillo, quebradizo, que conduce poco la electricidad'],
+      ['Ge', 'metaloide', 'es un sólido gris brillante, quebradizo y semiconductor'], ['B', 'metaloide', 'es un sólido oscuro, duro y quebradizo que conduce poco la electricidad']
+    ];
+    const [el, cl, desc] = pick(R, D3), estilo = R.int(0, 2);
+    const Z = ['A la izquierda y en el centro de la tabla (metales)', 'Arriba a la derecha de la tabla (no metales)', 'En la «escalera» que separa a los metales de los no metales (metaloides)', 'En el grupo 18, el último de la derecha (gases nobles)', 'En las filas de los lantánidos, debajo de la tabla'];
+    const iOk = { metal: 0, 'no metal': 1, metaloide: 2 }[cl];
+    const wr = Z.map((t, i) => ({ t, mis: (iOk === 0 && i === 1) || (iOk === 1 && i === 0) ? 'n0-zona-invertida' : (iOk === 2 && i === 0) || (iOk === 0 && i === 2) ? 'n0-metaloide-metal' : null })).filter((x, i) => i !== iOk);
+    const q = ['Se estudia el ' + nombre(el) + '. Una muestra ' + desc + '. ¿En qué zona de la tabla periódica se ubica este elemento?', 'Una muestra de ' + nombre(el) + ' ' + desc + '. ¿Qué zona de la tabla ocupa el elemento?', 'Un elemento que ' + desc.replace(/^es /, 'es ') + ' es el ' + nombre(el) + '. ¿En qué zona de la tabla periódica está?'][estilo];
+    return K.tt(R, {
+      q, ok: Z[iOk], wr,
+      why: { ok: { metal: 'Brilla, conduce la electricidad y se deforma sin romperse: son propiedades de los metales.', 'no metal': 'No brilla como un metal ni conduce la electricidad: son propiedades de los no metales.', metaloide: 'Mezcla propiedades de metales y de no metales: es un metaloide, de la escalera.' }[cl],
+        wr: [{ t: 'Todo elemento sólido es un metal.', mis: null }, { t: 'Los metales están a la derecha de la tabla.', mis: 'n0-zona-invertida' }, { t: 'Los metaloides se consideran metales sin excepción.', mis: 'n0-metaloide-metal' }, { t: 'Si un elemento brilla, es un no metal.', mis: null }] },
+      key: key('zonaP', el, estilo), especies: [el],
+      sol: solC('Las propiedades que se ven (brillo, conducción, fragilidad) indican la clase de elemento y, con ella, su zona en la tabla.', ['El ' + nombre(el) + ' $\\ce{' + el + '}$ ' + desc + ': es ' + ({ metal: 'un metal.', 'no metal': 'un no metal.', metaloide: 'un metaloide.' }[cl])], txt(Z[iOk].split(' (')[0]), 'El $\\ce{' + el + '}$ está en el ' + posTxt(el) + ' ✓')
+    });
+  }));
+
+  Q03.push(P(3, 'pasos', 'Identificar un elemento con tres pistas', 'mc-tabla', R => {
+    const els = catEls(), objetivo = pick(R, Object.keys(ION).concat(['Fe', 'Cu', 'Si', 'C', 'Cr', 'Mn', 'Ni', 'Co', 'Sn', 'Pb', 'Hg', 'Au'])), e = EL(objetivo);
+    const pistas = [{ k: 'clase', t: 'es ' + { metal: 'un metal', 'no metal': 'un no metal', metaloide: 'un metaloide' }[e.clase], f: x => EL(x).clase === e.clase }, { k: 'per', t: 'está en el período ' + e.periodo, f: x => EL(x).periodo === e.periodo }, { k: 'grp', t: 'está en el grupo ' + e.grupo, f: x => EL(x).grupo === e.grupo }];
+    if (ION[objetivo]) pistas.push({ k: 'ion', t: 'forma el ion monoatómico ' + ce(ION[objetivo]), f: x => ION[x] === ION[objetivo] });
+    const sel = toma(R, pistas, 3);
+    const cumple = x => sel.every(p => p.f(x));
+    if (els.filter(cumple).length !== 1) return null;
+    const cercanos = els.filter(x => x !== objetivo && sel.filter(p => p.f(x)).length === 2);
+    const resto = baraja(R, els.filter(x => x !== objetivo && !cercanos.includes(x) && !EL(x).familia && EL(x).clase !== 'metaloide'));
+    const wr = baraja(R, cercanos).slice(0, 3).map(x => ({ t: etq(x), mis: MISPOS })).concat(resto.slice(0, 3).map(x => ({ t: etq(x), mis: null })));
+    const o = Q.optsTxt(etq(objetivo), wr, 5);
+    if (!o) return null;
+    return { q: 'Un elemento de la tabla periódica cumple estas tres pistas: ' + sel.map((p, i) => (i + 1) + ') ' + p.t).join('; ') + '. ¿De qué elemento se trata?',
+      o, kind: 'pasos', key: key('pistas', objetivo, sel.map(p => p.k).sort().join('')), especies: [objetivo],
+      sol: { qsol: true, datos: sel.map(p => '\\text{' + p.k + '}').map((x, i) => '\\text{pista ' + (i + 1) + '}'), piden: 'El elemento que cumple las tres pistas.', idea: 'Cada pista descarta elementos: se cruzan hasta que queda uno solo.',
+        pasos: sel.map((p, i) => pt('Pista ' + (i + 1) + ': ' + p.t.replace(/\$/g, '$') + '.')).concat([pt('Solo cumple las tres el ' + nombre(objetivo) + ', que está en el ' + posTxt(objetivo) + '.')]), res: '\\ce{' + objetivo + '}\\ (\\text{' + nombre(objetivo) + '})', verif: 'Los elementos vecinos cumplen solo dos pistas ✓' } };
+  }));
+
+  Q03.push(P(3, 'concepto', 'Estado de oxidación y carga del ion', 'mc-tabla', R => {
+    const casos = [['Na', 'NaCl'], ['K', 'KCl'], ['Mg', 'MgO'], ['Ca', 'CaCl2'], ['Al', 'Al2O3'], ['Li', 'Li2O'], ['Ba', 'BaCl2'], ['Zn', 'ZnCl2'], ['Cl', 'NaCl'], ['O', 'MgO'], ['Br', 'KBr'], ['S', 'Na2S'], ['F', 'CaF2'], ['N', 'Mg3N2'], ['P', 'Ca3P2'], ['I', 'KI']];
+    const [el, cmp] = pick(R, casos), v = Q.ox(cmp)[el], estilo = R.int(0, 2);
+    const wr = [{ t: '$' + sg(-v) + '$', mis: 'n0-carga-signo' }, { t: '$' + sg(v > 0 ? v + 1 : v - 1) + '$', mis: null }, { t: '$0$', mis: null }, { t: '$' + sg(v > 0 ? v - 1 || 4 : v + 1 || -4) + '$', mis: null }, { t: '$' + sg(v > 0 ? v + 2 : v - 2) + '$', mis: null }];
+    const q = ['¿Cuál es el estado de oxidación del ' + nombre(el) + ' en ' + ce(cmp) + '?', 'En el compuesto ' + ce(cmp) + ', ¿qué estado de oxidación tiene el ' + nombre(el) + ' ' + sym(el) + '?', 'El elemento ' + nombre(el) + ' ' + sym(el) + ' forma parte de ' + ce(cmp) + '. ¿Qué número de oxidación tiene en él? (El signo va antes del número.)'][estilo];
+    return K.tt(R, {
+      q, ok: '$' + sg(v) + '$', wr,
+      why: { ok: 'El número de oxidación se escribe con el signo antes ($' + sg(v) + '$) y coincide en valor con la carga del ion ($' + cargaTxt(v) + '$): los metales dan positivo y los no metales, negativo.',
+        wr: [{ t: 'Es el número de átomos del elemento que hay en la fórmula.', mis: null }, { t: 'La carga del ion y el número de oxidación se escriben igual, sin ninguna diferencia.', mis: 'm-carga-vs-oxidacion' }, { t: 'Es siempre el número del grupo, para cualquier elemento.', mis: 'n0-ion-grupo' }, { t: 'Los metales siempre tienen número de oxidación negativo.', mis: 'n0-carga-signo' }] },
+      key: key('oxc', el, cmp, estilo), especies: [cmp, el], verif: { f: 'ox', args: [cmp], res: { [el]: v } },
+      sol: solC('En un compuesto neutro la suma de los números de oxidación es cero; el grupo del elemento indica su valor típico.', ['En $' + Q.ce(cmp) + '$, el $' + Q.ce(el) + '$ es del grupo ' + EL(el).grupo + ' y su estado de oxidación es $' + sg(v) + '$.'], sg(v), 'Se escribe $' + sg(v) + '$ (número de oxidación) y la carga del ion, $' + cargaTxt(v) + '$ (se escribe distinto) ✓')
+    });
+  }));
+
+  C.qu03 = {
+    objetivo: [
+      'Ubicar los elementos comunes en la tabla periódica vacía: período (fila) y grupo (columna).',
+      'Distinguir metales, no metales y metaloides, y reconocer las familias (alcalinos, alcalinotérreos, halógenos y gases nobles).',
+      'Predecir sin tabla el estado de oxidación y el ion más comunes de los elementos de los grupos representativos.'
+    ],
+    teoria: K.teo({
+      intro: '<p>La tabla periódica ordena los elementos de modo que la posición dice mucho: si es metal o no metal, con quién se parece y qué ion suele formar. Como la guía de estudio no menciona la tabla, aquí se entrena a <b>ubicar los elementos comunes sin tabla</b> y a deducir su estado de oxidación más común. Cada idea se mira como siempre: lo que se ve (propiedades), lo que pasa con los átomos (electrones) y cómo se escribe (símbolo, grupo, período, ion).</p>',
+      ideas: [
+        { t: '1. Períodos, grupos y cómo ubicar un elemento',
+          macro: 'Los elementos se ordenan en 7 filas (períodos) y 18 columnas (grupos). Los elementos de una misma columna se comportan parecido: $\\ce{Li}$, $\\ce{Na}$ y $\\ce{K}$ son metales blandos que reaccionan con el agua.',
+          submicro: 'Los átomos de un mismo grupo tienen el mismo número de electrones en su capa más externa (electrones de valencia), y por eso reaccionan de forma parecida. El período indica cuántas capas de electrones tiene el átomo. (Los detalles se estudian en 1.4 y 2.1.)',
+          simbolico: 'Un elemento se ubica con dos números: período y grupo. $\\ce{Na}$: período 3, grupo 1. $\\ce{Cl}$: período 3, grupo 17. $\\ce{Fe}$: período 4, grupo 8. Los grupos también se escriben con letras: IA, IIA, … VIIA, VIIIA y IB … VIIIB.',
+          fig: { kind: 'tablaPeriodica', vacia: true, marcas: { Na: 'X' }, bloques: true } },
+        { t: '2. Metales, no metales y metaloides',
+          macro: 'Los metales brillan, conducen la electricidad y el calor, y se deforman sin romperse ($\\ce{Fe}$, $\\ce{Cu}$, $\\ce{Al}$). Los no metales no brillan, no conducen y son gases o sólidos frágiles ($\\ce{S}$, $\\ce{Cl}$, $\\ce{N}$). Los metaloides están en medio: brillan pero son frágiles y conducen poco ($\\ce{Si}$).',
+          submicro: 'Los átomos de los metales ceden electrones con facilidad y forman cationes. Los átomos de los no metales tienden a ganar o compartir electrones y forman aniones o moléculas.',
+          simbolico: 'Zonas de la tabla: los METALES ocupan la izquierda y el centro; los NO METALES, la esquina superior derecha; los METALOIDES ($\\ce{B}$, $\\ce{Si}$, $\\ce{Ge}$, $\\ce{As}$) forman la escalera entre ambos. Excepción conocida: el $\\ce{H}$ está en el grupo 1, pero es un NO METAL (un gas formado por moléculas $\\ce{H2}$).' },
+        { t: '3. Familias de elementos',
+          macro: 'Los alcalinos ($\\ce{Li}$, $\\ce{Na}$, $\\ce{K}$) son metales blandos muy reactivos; los alcalinotérreos ($\\ce{Mg}$, $\\ce{Ca}$, $\\ce{Ba}$) son metales algo más duros; los halógenos ($\\ce{F}$, $\\ce{Cl}$, $\\ce{Br}$, $\\ce{I}$) son no metales muy reactivos; los gases nobles ($\\ce{He}$, $\\ce{Ne}$, $\\ce{Ar}$) casi no reaccionan.',
+          submicro: 'Los gases nobles son gases formados por átomos sueltos, sin enlazarse: cada átomo ya tiene completa su capa externa. Los halógenos forman moléculas de dos átomos, como $\\ce{Cl2}$.',
+          simbolico: 'Grupo 1 (sin $\\ce{H}$): alcalinos. Grupo 2: alcalinotérreos. Grupo 17: halógenos. Grupo 18: gases nobles. Grupos 3 a 12: metales de transición ($\\ce{Fe}$, $\\ce{Cu}$, $\\ce{Zn}$, $\\ce{Ag}$, $\\ce{Au}$, $\\ce{Hg}$…).',
+          fig: { kind: 'tablaPeriodica', resaltar: ['Li', 'Na', 'K'], bloques: false } },
+        { t: '4. Cómo recordar la tabla sin verla',
+          macro: 'En el examen puede no haber tabla. Una estrategia práctica es memorizar los 18 primeros elementos por filas y unos pocos más de uso frecuente.',
+          submicro: 'Cada fila empieza con un metal alcalino y termina con un gas noble: período 2, $\\ce{Li}$ a $\\ce{Ne}$ (8 elementos); período 3, $\\ce{Na}$ a $\\ce{Ar}$ (8 elementos).',
+          simbolico: 'Período 1: $\\ce{H}$ (grupo 1), $\\ce{He}$ (18). Período 2: $\\ce{Li}$ 1, $\\ce{Be}$ 2, $\\ce{B}$ 13, $\\ce{C}$ 14, $\\ce{N}$ 15, $\\ce{O}$ 16, $\\ce{F}$ 17, $\\ce{Ne}$ 18. Período 3: $\\ce{Na}$ 1, $\\ce{Mg}$ 2, $\\ce{Al}$ 13, $\\ce{Si}$ 14, $\\ce{P}$ 15, $\\ce{S}$ 16, $\\ce{Cl}$ 17, $\\ce{Ar}$ 18. Período 4: $\\ce{K}$ 1, $\\ce{Ca}$ 2, luego los de transición $\\ce{Cr}$ 6, $\\ce{Mn}$ 7, $\\ce{Fe}$ 8, $\\ce{Co}$ 9, $\\ce{Ni}$ 10, $\\ce{Cu}$ 11, $\\ce{Zn}$ 12 y, al final, $\\ce{Br}$ 17. Más abajo: $\\ce{Ag}$ (5, grupo 11), $\\ce{Sn}$ (5, grupo 14), $\\ce{I}$ (5, grupo 17), $\\ce{Ba}$ (6, grupo 2), $\\ce{Au}$ (6, grupo 11), $\\ce{Hg}$ (6, grupo 12), $\\ce{Pb}$ (6, grupo 14).' },
+        { t: '5. Estado de oxidación e ion más comunes según el grupo',
+          macro: 'El sodio forma sales como $\\ce{NaCl}$ y el calcio, $\\ce{CaO}$: cada elemento participa en sus compuestos con una «capacidad de combinación» característica que depende de su grupo.',
+          submicro: 'Para parecerse al gas noble más cercano, los metales pierden electrones (grupo 1: 1; grupo 2: 2; grupo 13: 3) y los no metales ganan (grupo 17: 1; grupo 16: 2; grupo 15: 3). Así se forman los iones $\\ce{Na^+}$, $\\ce{Mg^2+}$, $\\ce{Al^3+}$, $\\ce{Cl^-}$, $\\ce{O^2-}$, $\\ce{N^3-}$.',
+          simbolico: 'Estado de oxidación (signo ANTES del número): grupo 1, $+1$; grupo 2, $+2$; $\\ce{Al}$, $+3$; grupo 17, $-1$; grupo 16, $-2$; grupo 15, $-3$. Carga del ion (número ANTES del signo): $1+$, $2+$, $3+$, $1-$, $2-$, $3-$. Los metales de transición pueden tener varios: $\\ce{Fe}$ ($+2$ y $+3$), $\\ce{Cu}$ ($+1$ y $+2$); $\\ce{Zn}$ ($+2$) y $\\ce{Ag}$ ($+1$) solo uno. Ejemplo: en $\\ce{MgO}$, el $\\ce{Mg}$ tiene estado de oxidación $+2$ y el $\\ce{O}$, $-2$.' }
+      ],
+      regla: '<p><b>Mapa de memoria.</b> Metales: izquierda y centro. No metales: arriba a la derecha (y el $\\ce{H}$). Metaloides: $\\ce{B}$, $\\ce{Si}$, $\\ce{Ge}$, $\\ce{As}$. Familias: grupo 1 alcalinos, 2 alcalinotérreos, 17 halógenos, 18 gases nobles. Iones: grupo 1 → $1+$; 2 → $2+$; $\\ce{Al}$ → $3+$; 17 → $1-$; 16 → $2-$; 15 → $3-$.</p>',
+      si: ['Cuando se pide ubicar un elemento común o decidir si es metal o no metal.', 'Cuando hay que predecir el ion o el estado de oxidación de un elemento de los grupos 1, 2, 13, 15, 16 o 17.'],
+      no: ['No uses el número de grupo como estado de oxidación para los no metales: el grupo 17 forma $-1$, no $+17$.', 'No esperes un único estado de oxidación en los metales de transición (el $\\ce{Fe}$ tiene $+2$ y $+3$).'],
+      porque: '<p>Las columnas se parecen porque los átomos de un mismo grupo tienen igual número de electrones de valencia. Perder o ganar electrones hasta tener la capa externa completa (como un gas noble) explica por qué el grupo determina el ion: los del grupo 1 pierden 1, los del grupo 17 ganan 1.</p>',
+      convenciones: ['Los grupos se numeran del 1 al 18 (también se muestran con letras IA a VIIIA y IB a VIIIB).', 'El estado de oxidación se escribe con el signo antes del número ($+2$); la carga de un ion con el número antes del signo ($2+$).', 'El hidrógeno se considera un no metal. El examen entrena SIN tabla periódica (el interruptor «tabla periódica disponible en el examen» está apagado por defecto).']
+    }),
+    ej: [[0, 2], [3, 5], [11, 5]],
+    errores: [
+      'Confundir fila con columna: el período es la fila y el grupo es la columna.',
+      'Pensar que los elementos de una misma fila se parecen entre sí; los que se parecen son los de una misma columna (grupo).',
+      'Creer que el hidrógeno es un metal alcalino solo porque está en el grupo 1: es un no metal.',
+      'Ubicar los metales a la derecha y los no metales a la izquierda de la tabla.',
+      'Confundir las familias: alcalinos (grupo 1), alcalinotérreos (grupo 2), halógenos (17) y gases nobles (18).',
+      'Dar el signo contrario al estado de oxidación: los metales son positivos y los no metales (frente a metales) son negativos.',
+      'Usar el número del grupo como carga del ion: el grupo 17 forma $1-$, no $17+$.',
+      'Confundir el estado de oxidación ($+2$, signo antes) con la carga del ion ($2+$, número antes).',
+      'Suponer que los metales de transición tienen un solo estado de oxidación.'
+    ],
+    preguntas: Q03
   };
 })();

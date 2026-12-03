@@ -781,5 +781,725 @@
     ]
   };
 
-  // @@FIN
+  // ======================================================================================
+  // qu43 · Reacciones químicas: ecuaciones, tipos, balanceo y redox
+  // ======================================================================================
+  K.mis({
+    'u4-ecuacion-sobrante': { tipo: 'procedimiento', tema: 'qu43', micro: 'mc-balanceo', t: 'Escribir la ecuación con las cantidades del dibujo, incluido el reactivo que sobra.',
+      exp: tx`La ecuación cuenta solo lo que REACCIONA, en la proporción más simple. Si antes hay 6 moléculas de $\ce{H2}$ y 2 de $\ce{O2}$ y después quedan 4 de $\ce{H2O}$ y 2 de $\ce{H2}$ sin reaccionar, reaccionaron $4\,\ce{H2}$ con $2\,\ce{O2}$: la ecuación es $\ce{2H2 + O2 -> 2H2O}$; el $\ce{H2}$ sobrante no se escribe.` }
+  });
+  const TIPOS = ['sintesis', 'descomposicion', 'desplazamiento-simple', 'doble-desplazamiento', 'combustion', 'neutralizacion'];
+  const TNOM = { sintesis: 'Síntesis', descomposicion: 'Descomposición', 'desplazamiento-simple': 'Desplazamiento simple', 'doble-desplazamiento': 'Doble desplazamiento', combustion: 'Combustión', neutralizacion: 'Neutralización' };
+  const TDEF = { sintesis: 'Dos o más sustancias se combinan y forman un solo producto.', descomposicion: 'Un solo reactivo se separa en dos o más sustancias.',
+    'desplazamiento-simple': 'Un elemento libre reemplaza a otro elemento dentro de un compuesto.', 'doble-desplazamiento': 'Dos compuestos intercambian sus iones y se forma un precipitado, un gas o agua.',
+    combustion: 'Un combustible reacciona con oxígeno y forma dióxido de carbono y agua.', neutralizacion: 'Un ácido reacciona con una base y forma una sal y agua.' };
+  const RX_TIPO = {
+    sintesis: ['n2-h2', 'na-cl2', 'cao-h2o', 'na2o-h2o', 'so3-h2o', 'co2-h2o', 'h2-cl2', 'al-cl2'],
+    descomposicion: ['caco3-d', 'mgco3-d', 'kclo3-d', 'h2o2-d', 'hgo-d', 'h2o-e', 'nahco3-d', 'nan3-d', 'nh4no3-d'],
+    'desplazamiento-simple': ['zn-hcl', 'mg-hcl', 'al-hcl', 'fe-cuso4', 'zn-cuso4', 'cu-agno3', 'na-h2o', 'cl2-kbr', 'al-fe2o3'],
+    'doble-desplazamiento': ['agno3-nacl', 'bacl2-na2so4', 'pbno3-ki', 'cacl2-na2co3', 'fecl3-naoh', 'cuso4-naoh', 'na2co3-hcl'],
+    neutralizacion: ['hcl-naoh', 'h2so4-naoh', 'hno3-caoh2', 'h3po4-koh', 'hcl-mgoh2', 'h2so4-caoh2', 'hcl-aloh3'],
+    combustion: ['ch4-c', 'c2h6-c', 'c3h8-c', 'c4h10-c', 'c2h4-c', 'c2h2-c', 'ch3oh-c', 'c2h5oh-c', 'glucosa-c']
+  };
+  const tipoDe = rx => TIPOS.find(t => RX_TIPO[t].includes(rx));
+  // Tipos que también serían correctos (no se ofrecen como distractores).
+  const excl = rx => { const t = tipoDe(rx); return t === 'neutralizacion' ? ['doble-desplazamiento'] : rx === 'na2co3-hcl' ? ['neutralizacion'] : []; };
+  const RX_TODAS = [].concat(...TIPOS.map(t => RX_TIPO[t]));
+  const RX_BAL = RX_TODAS.concat(['h2-o2', 'mg-o2', 'fe-o2', 'al-o2', 'ca-o2', 'co-c', 'kmno4-hcl', 'cu-hno3c', 'cu-hno3d', 'mno2-hcl', 'fe2o3-co', 'h2s-so2', 'nh3-o2', 'c-hno3', 'fecl3-sncl2'])
+    .filter(rx => !Q.rx(rx).rev && Math.max(...Q.coefRx(rx)) > 1);
+  const RX_O2 = ['h2-o2', 'mg-o2', 'fe-o2', 'al-o2', 'ca-o2', 'c-o2', 's-o2', 'ch4-c', 'c2h6-c', 'c3h8-c', 'c2h4-c', 'c2h2-c', 'ch3oh-c', 'c2h5oh-c', 'glucosa-c', 'co-c', 'nh3-o2'];
+  const RX_PART = ['h2-o2', 'h2-cl2', 'co-c', 'ch4-c', 'c-o2', 's-o2', 'mg-o2', 'na-cl2', 'c2h4-c', 'h2o2-d', 'h2o-e', 'hgo-d'];
+  const RX_RED1 = ['zn-hcl', 'mg-hcl', 'al-hcl', 'fe-cuso4', 'zn-cuso4', 'cu-agno3', 'na-h2o', 'cl2-kbr', 'al-fe2o3', 'na-cl2', 'mg-o2', 'fe-o2', 'al-o2', 'ca-o2', 'al-cl2', 'h2-cl2', 's-o2', 'c-o2'];
+  const RX_RED2 = ['kmno4-hcl', 'cu-hno3c', 'cu-hno3d', 'mno2-hcl', 'fe2o3-co', 'h2s-so2', 'nh3-o2', 'c-hno3', 'fecl3-sncl2', 'kclo3-d', 'hgo-d', 'h2o-e', 'h2o2-d', 'nh4no3-d', 'ch4-c', 'c2h6-c', 'c2h4-c', 'c2h2-c', 'ch3oh-c', 'co-c'];
+  const RX_CNO = ['kmno4-hcl', 'cu-hno3d', 'cu-hno3c', 'mno2-hcl', 'fe2o3-co', 'h2s-so2', 'nh3-o2', 'c-hno3', 'fecl3-sncl2', 'al-fe2o3', 'al-hcl', 'fe-o2', 'al-o2', 'kclo3-d', 'zn-hcl', 'cu-agno3', 'al-cl2', 'ch4-c', 'c2h4-c', 'co-c'];
+  const rxC = (rx, coefs) => '$' + Q.rxTex(rx, { coefs, estados: false, cond: false, marcas: false }) + '$';
+  const rxSin = rx => '$' + Q.rxTex(rx, { coef: false, estados: false, cond: false, marcas: false }) + '$';
+  const oxs = v => Q.oxTex(v);
+  const redoxRen = rd => [
+    '\\text{Se oxida: } \\ce{' + rd.oxida.el + '}\\ (' + oxs(rd.oxida.de) + ' \\to ' + oxs(rd.oxida.a) + '),\\ \\text{pierde } ' + rd.oxida.ePorAtomo + '\\,e^{-}\\ \\text{por átomo}',
+    '\\text{Se reduce: } \\ce{' + rd.reduce.el + '}\\ (' + oxs(rd.reduce.de) + ' \\to ' + oxs(rd.reduce.a) + '),\\ \\text{gana } ' + rd.reduce.ePorAtomo + '\\,e^{-}\\ \\text{por átomo}'];
+  const ejCNO = 'cu-hno3d', rdCNO = Q.redox(ejCNO);
+
+  const teo43 = K.teo({
+    intro: tx`<p>Una reacción química es un reordenamiento de átomos: se rompen enlaces de los reactivos y se forman enlaces nuevos en los productos. La <b>ecuación química</b> lo resume con fórmulas, coeficientes, estados y condiciones. En esta clase aprenderás a leerla, a reconocer el tipo de reacción, a balancearla (por tanteo, por el método algebraico y por cambio del número de oxidación) y a identificar qué se oxida y qué se reduce.</p>`,
+    ideas: [
+      { t: 'La ecuación química',
+        macro: tx`Sabemos que ocurrió una reacción cuando aparece algo nuevo: burbujas de un gas, un sólido que se forma en un líquido transparente (precipitado), un cambio de color, luz o calor. Si mezclamos hidrógeno y oxígeno y aplicamos una chispa, se forma agua.`,
+        submicro: tx`Las moléculas de $\ce{H2}$ y de $\ce{O2}$ chocan, sus enlaces se rompen y los átomos se unen de otra manera, formando moléculas de $\ce{H2O}$. En el dibujo hay los MISMOS átomos antes y después (8 de $\ce{H}$ y 4 de $\ce{O}$): solo cambió cómo están unidos.`,
+        simbolico: tx`${'$' + Q.rxTex('h2-o2') + '$'}. A la izquierda los reactivos, a la derecha los productos. Estados: (s) sólido, (l) líquido, (g) gas, (ac) disuelto en agua. Una flecha hacia arriba indica un gas que escapa y una hacia abajo, un precipitado: ${'$' + Q.rxTex('agno3-nacl') + '$'}. Sobre la flecha, las condiciones: $\Delta$ (calor), catalizador, electrólisis: ${'$' + Q.rxTex('caco3-d') + '$'}.`,
+        fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 2 }, despues: { H2O: 4 } } },
+      { t: 'Conservación de la masa',
+        macro: tx`Cuando arde una vela o un papel, parece que la masa desaparece; cuando un clavo se oxida, parece que aumenta. En un recipiente CERRADO sobre una balanza, la lectura no cambia durante la reacción: lo que «desaparecía» eran gases que se iban al aire y lo que «aparecía» era oxígeno que venía del aire.`,
+        submicro: tx`En una reacción los átomos no se crean ni se destruyen: solo se reordenan. Por eso el número de átomos de cada elemento es el mismo antes y después, y la masa total también (ley de Lavoisier).`,
+        simbolico: tx`$\ce{CH4 + 2O2 -> CO2 + 2H2O}$: $16\ \mathrm{g} + 64\ \mathrm{g} = 44\ \mathrm{g} + 36\ \mathrm{g} = 80\ \mathrm{g}$. Una ecuación balanceada es la forma simbólica de la conservación de la masa.` },
+      { t: 'Coeficientes y subíndices',
+        macro: tx`El agua y el agua oxigenada son sustancias distintas: una se bebe, la otra se usa como desinfectante. Su única diferencia en la fórmula es un subíndice.`,
+        submicro: tx`El SUBÍNDICE cuenta átomos dentro de una molécula: $\ce{H2O}$ tiene 2 de $\ce{H}$ y 1 de $\ce{O}$. El COEFICIENTE cuenta moléculas enteras: $\ce{3H2O}$ son 3 moléculas, con 6 átomos de $\ce{H}$ y 3 de $\ce{O}$. Los elementos $\ce{H2}$, $\ce{N2}$, $\ce{O2}$, $\ce{F2}$, $\ce{Cl2}$, $\ce{Br2}$ e $\ce{I2}$ existen como moléculas de dos átomos.`,
+        simbolico: tx`Para balancear SOLO se cambian coeficientes. Cambiar $\ce{H2O}$ por $\ce{H2O2}$ para que «cuadre» el oxígeno describe otra reacción. Tampoco se escribe $\ce{O}$ suelto en lugar de $\ce{O2}$: $\ce{2H2 + O2 -> 2H2O}$, no $\ce{H2 + O -> H2O}$.` },
+      { t: 'Balanceo por tanteo',
+        macro: tx`Es como equilibrar una balanza de dos platos: se agregan «unidades» (moléculas enteras) a un lado o al otro hasta que todo coincida.`,
+        submicro: tx`Se cuentan los átomos de cada elemento a cada lado y se ajustan los coeficientes. Conviene empezar por el elemento que aparece en menos sustancias y dejar para el final el $\ce{O}$ y el $\ce{H}$, y sobre todo los elementos libres (como el $\ce{O2}$), porque cambiar su coeficiente no altera nada más.`,
+        simbolico: tx`Propano: $\ce{C3H8 + O2 -> CO2 + H2O}$. 1) $\ce{C}$: 3 a la izquierda, ponemos $3\,\ce{CO2}$. 2) $\ce{H}$: 8, ponemos $4\,\ce{H2O}$. 3) $\ce{O}$ a la derecha: $3(2) + 4(1) = 10$, ponemos $5\,\ce{O2}$. Resultado: ${'$' + Q.rxTex('c3h8-c', { estados: false }) + '$'} y la tabla de verificación: $$${Q.tablaVerif('c3h8-c')}$$ Los coeficientes finales deben ser los enteros MÁS PEQUEÑOS.` },
+      { t: 'Balanceo algebraico',
+        macro: tx`Cuando el tanteo se enreda (muchas sustancias, el mismo elemento en varias), conviene un método sistemático que siempre funciona.`,
+        submicro: tx`Cada coeficiente es una incógnita. Como los átomos de cada elemento se conservan, cada elemento da una ecuación: átomos a la izquierda $=$ átomos a la derecha.`,
+        simbolico: tx`$a\,\ce{CH4} + b\,\ce{O2} \longrightarrow c\,\ce{CO2} + d\,\ce{H2O}$. $\ce{C}$: $a = c$. $\ce{H}$: $4a = 2d$. $\ce{O}$: $2b = 2c + d$. Con $a = 1$: $c = 1$, $d = 2$, $2b = 2 + 2 \Rightarrow b = 2$. Si sale una fracción, se multiplican todos por el denominador.` },
+      { t: 'Tipos de reacción',
+        macro: tx`Muchas reacciones se parecen entre sí: el hierro que se oxida y el sodio que arde en cloro «juntan» sustancias; la piedra caliza que se calienta «separa» una. Clasificarlas ayuda a predecir los productos.`,
+        submicro: tx`Se miran los reactivos y productos: cuántas sustancias hay a cada lado y si son elementos o compuestos, y qué partes intercambian.`,
+        simbolico: [tx`Síntesis ($\ce{A + B -> AB}$): ${'$' + Q.rxTex('na-cl2', { estados: false, cond: false }) + '$'}.`, tx`Descomposición ($\ce{AB -> A + B}$): ${'$' + Q.rxTex('hgo-d', { estados: false, cond: false }) + '$'}.`,
+          tx`Desplazamiento simple ($\ce{A + BC -> AC + B}$): ${'$' + Q.rxTex('zn-cuso4', { estados: false }) + '$'}.`, tx`Doble desplazamiento ($\ce{AB + CD -> AD + CB}$): ${'$' + Q.rxTex('pbno3-ki', { estados: false, marcas: false }) + '$'}.`,
+          tx`Combustión (combustible $+$ $\ce{O2}$ $\to$ $\ce{CO2}$ $+$ $\ce{H2O}$): ${'$' + Q.rxTex('ch4-c', { estados: false }) + '$'}.`, tx`Neutralización (ácido $+$ base $\to$ sal $+$ agua): ${'$' + Q.rxTex('hcl-naoh', { estados: false }) + '$'}; es un caso de doble desplazamiento.`] },
+      { t: 'Números de oxidación',
+        macro: tx`Al hierro oxidado lo llamamos «óxido de hierro(III)»: ese III es un número de oxidación. Indica cuántos electrones «perdió» el hierro, contándolos como si todos los enlaces fueran iónicos.`,
+        submicro: tx`Es una carga formal asignada a cada átomo con reglas: el elemento libre tiene 0; el $\ce{H}$, $+1$ (en hidruros metálicos, $-1$); el $\ce{O}$, $-2$ (en peróxidos, $-1$); los alcalinos, $+1$; los alcalinotérreos, $+2$. La suma vale 0 en un compuesto neutro y es igual a la carga en un ion.`,
+        simbolico: tx`Se escribe con el SIGNO ANTES del número, sobre el símbolo: $\overset{+7}{\ce{Mn}}$ en $\ce{KMnO4}$: $+1 + x + 4(-2) = 0 \Rightarrow x = +7$. La carga de un ion se escribe con el número antes del signo: $\ce{SO4^2-}$ tiene carga $2-$, y su azufre, número de oxidación $+6$.` },
+      { t: 'Oxidación, reducción y agentes',
+        macro: tx`Al sumergir un clavo de hierro en una solución azul de sulfato de cobre(II), el clavo se cubre de cobre rojizo y el azul se aclara: el hierro «le entrega» electrones a los iones de cobre.`,
+        submicro: tx`Oxidación: un átomo PIERDE electrones y su número de oxidación SUBE. Reducción: GANA electrones y su número de oxidación BAJA. Ocurren siempre juntas: los electrones que uno pierde los gana otro. El agente OXIDANTE es la sustancia que se reduce (le quita electrones al otro); el agente REDUCTOR es la que se oxida.`,
+        simbolico: tx`${'$' + Q.rxTex('fe-cuso4', { estados: false }) + '$'}: $\overset{0}{\ce{Fe}} \to \overset{+2}{\ce{Fe}}$ (pierde $2e^{-}$, se oxida, agente reductor); $\overset{+2}{\ce{Cu}} \to \overset{0}{\ce{Cu}}$ (gana $2e^{-}$, se reduce: el $\ce{CuSO4}$ es el agente oxidante).`,
+        fig: figRedox('fe-cuso4') },
+      { t: 'Balanceo por cambio del número de oxidación',
+        macro: tx`En reacciones redox complicadas, como la del cobre con ácido nítrico diluido (se desprende un gas incoloro que en el aire se vuelve pardo), el tanteo es lento. El método redox empieza por lo esencial: los electrones.`,
+        submicro: tx`Los electrones que se pierden deben ser los mismos que se ganan. Se buscan los átomos que cambian de número de oxidación, se calcula cuántos electrones pierde o gana cada uno y se multiplica para igualar; luego se termina por tanteo (primero los demás elementos, al final $\ce{H}$ y $\ce{O}$).`,
+        simbolico: tx`${'$' + Q.rxTex(ejCNO, { coef: false, estados: false }) + '$'}. 1) $\ce{Cu}$: $0 \to +2$, pierde $2e^{-}$. $\ce{N}$: $+5 \to +2$ (en $\ce{NO}$), gana $3e^{-}$. 2) Igualar: $3 \times 2 = 2 \times 3 = 6\,e^{-}$: $3\,\ce{Cu}$ y $2\,\ce{NO}$. 3) Tanteo: $3\,\ce{Cu(NO3)2}$ lleva 6 $\ce{N}$ más; en total $8\,\ce{HNO3}$; los 8 $\ce{H}$ dan $4\,\ce{H2O}$. Resultado: ${'$' + Q.rxTex(ejCNO, { estados: false }) + '$'}.` }
+    ].concat(K.act('balanceoIonElectron') ? [{ t: 'Método del ion-electrón (ampliación)',
+      macro: tx`En disolución acuosa las reacciones redox ocurren entre iones; en medio ácido participan iones $\ce{H+}$ y moléculas de agua.`,
+      submicro: tx`Se separa la reacción en dos semirreacciones (oxidación y reducción); en cada una se balancean los átomos, luego el $\ce{O}$ con $\ce{H2O}$, el $\ce{H}$ con $\ce{H+}$ y por último la carga con electrones.`,
+      simbolico: tx`$\ce{MnO4^- + 8H+ + 5e- -> Mn^2+ + 4H2O}$: carga a la izquierda $-1 + 8 - 5 = +2$, igual que a la derecha. Se multiplican las semirreacciones para igualar electrones y se suman.` }] : []),
+    regla: tx`Átomos de cada elemento: reactivos $=$ productos. Solo se cambian coeficientes (enteros mínimos). En redox: electrones perdidos $=$ electrones ganados.`,
+    si: [tx`Antes de cualquier cálculo estequiométrico: la ecuación debe estar balanceada.`, tx`Método redox cuando hay átomos que cambian de número de oxidación y el tanteo se complica.`],
+    no: [tx`No cambies subíndices ni agregues sustancias que no participan.`, tx`No confundas la carga de un ion ($2+$) con el número de oxidación ($+2$).`],
+    porque: tx`Los átomos son las piezas que se conservan; las moléculas no. Por eso la ecuación puede tener distinto número de moléculas a cada lado ($3 \to 2$ en ${'$' + Q.rxTex('n2-h2', { estados: false, cond: false }) + '$'}) pero siempre el mismo número de átomos de cada elemento.`,
+    convenciones: [tx`Estados en español: (s), (l), (g), (ac). Flecha hacia arriba: gas que se desprende; hacia abajo: precipitado.`, tx`Coeficientes: enteros mínimos; el 1 no se escribe.`, tx`Números de oxidación con signo antes del número ($+3$); cargas con el número antes del signo ($3+$).`]
+  });
+
+  const ERR_TXT = { sub: 'Cambió un subíndice: escribió otra sustancia.', o: 'Escribió átomos de oxígeno sueltos en lugar de la molécula de oxígeno.', nomin: 'Balanceó, pero no usó los enteros más pequeños.', unbal: 'La ecuación no conserva los átomos: no está balanceada.', ok: 'No cometió ningún error: la ecuación está bien balanceada.' };
+  const ERR_MIS = { sub: 'm-cambiar-subindices', o: 'e-o-vs-o2', nomin: 'u4-coef-no-minimos', unbal: 'm-masa-desaparece', ok: null };
+  const ERR_WHY = { sub: 'Los subíndices definen qué sustancia es; para balancear solo se cambian los coeficientes.', o: 'El oxígeno elemental es una molécula diatómica: el coeficiente va delante de la molécula, no de átomos sueltos.',
+    nomin: 'Todos los coeficientes tienen un divisor común: hay que dividirlos hasta los enteros más pequeños.', unbal: 'Al contar los átomos de cada elemento a cada lado, no coinciden: los átomos no se crean ni se destruyen.',
+    ok: 'Cada elemento tiene el mismo número de átomos a cada lado y los coeficientes son los enteros más pequeños.' };
+  // Ecuación «del estudiante» con un error dado; null si ese error no se puede escribir con especies del catálogo.
+  function ecEstudiante(rx, v) {
+    const s = sps(rx), co = s.map(x => x.coef), R_ = s.filter(x => x.lado === 'r'), P_ = s.filter(x => x.lado === 'p');
+    const arr = (l, f) => l.map(x => [f ? f(x) : x.coef, x.id]);
+    if (v === 'ok') return rxC(rx);
+    if (v === 'nomin') { const k = R_.length + P_.length > 3 ? 2 : 2; return rxC(rx, co.map(c => c * k)); }
+    if (v === 'unbal') { const uno = co.map(() => 1); return Q.balanceada(R_.map(x => x.id), P_.map(x => x.id), uno) ? null : rxC(rx, uno); }
+    if (v === 'o') { if (!R_.some(x => x.id === 'O2')) return null; return '$' + eqTex(R_.map(x => (x.id === 'O2' ? [x.coef * 2, 'O'] : [x.coef, x.id])), arr(P_)) + '$'; }
+    if (v === 'sub') {
+      if (rx === 'h2-o2') return '$' + eqTex([[1, 'H2'], [1, 'O2']], [[1, 'H2O2']]) + '$';
+      if (rx === 'h2o-e') return '$' + eqTex([[1, 'H2O2']], [[1, 'H2'], [1, 'O2']]) + '$';
+      return null;
+    }
+    return null;
+  }
+
+  C.qu43 = {
+    objetivo: [
+      'Leer y escribir ecuaciones químicas con estados físicos, condiciones y marcas de gas y precipitado.',
+      'Aplicar la conservación de la masa y distinguir coeficientes de subíndices.',
+      'Clasificar reacciones: síntesis, descomposición, desplazamiento simple, doble desplazamiento, combustión y neutralización.',
+      'Balancear ecuaciones por tanteo y por el método algebraico.',
+      'Asignar números de oxidación, reconocer qué se oxida y qué se reduce, los agentes, y balancear por cambio del número de oxidación.'
+    ],
+    teoria: teo43,
+    ej: [[6, 4], [14, 2], [9, 7]],
+    errores: [
+      tx`Cambiar subíndices para balancear: $\ce{H2 + O2 -> H2O2}$ «cuadra», pero ya no es la formación de agua.`,
+      tx`Confundir coeficiente con subíndice: $\ce{3H2O}$ tiene 6 átomos de $\ce{H}$, no 5.`,
+      tx`Escribir $\ce{O}$ en lugar de $\ce{O2}$ (y lo mismo con $\ce{H2}$, $\ce{N2}$, $\ce{Cl2}$…).`,
+      tx`Dejar coeficientes que no son los mínimos, como $\ce{4H2 + 2O2 -> 4H2O}$.`,
+      tx`Creer que en una combustión la masa desaparece: los productos son gases que se van al aire.`,
+      tx`Confundir $(\mathrm{ac})$ con «ácido» o con «líquido»: significa disuelto en agua.`,
+      tx`Llamar agente oxidante a la sustancia que se oxida: el agente oxidante es la que se REDUCE.`,
+      tx`Confundir ganar electrones con subir el número de oxidación: ganar electrones lo BAJA.`
+    ],
+    preguntas: [
+      // 1 · tipo de reacción (dos niveles)
+      { d: 1, kind: 'concepto', tipo: 'Tipo de reacción (dos niveles)', gen: R => {
+        const rx = R.pick(RX_TODAS), t = tipoDe(rx), ex = excl(rx);
+        const otros = TIPOS.filter(x => x !== t && !ex.includes(x));
+        return K.tt(R, { q: '¿Qué tipo de reacción es ' + rxT(rx) + '?', ok: TNOM[t], wr: otros.map(x => ({ t: TNOM[x], mis: 'u4-tipo-reaccion' })),
+          why: { ok: TDEF[t], wr: otros.map(x => ({ t: TDEF[x], mis: 'u4-tipo-reaccion' })) },
+          especies: Q.especiesRx(rx).map(x => x.id), rx, key: 'tipo|' + rx,
+          sol: { qsol: true, idea: 'Mira cuántas sustancias hay a cada lado y si son elementos o compuestos.', ecuacion: rx, tablaVerif: false, res: '\\text{' + TNOM[t] + '}' } });
+      } },
+      // 2 · coeficiente de una especie
+      { d: 1, kind: 'problema', tipo: 'Coeficiente al balancear', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(RX_BAL), s = sps(rx), x = R.pick(s.filter(y => y.coef > 1).concat(s)), c = x.coef;
+        const subMax = Math.max(...Object.values(comp(x.id)));
+        const dis = [{ v: subMax, mis: 'm-coef-igual-subindice' }, { v: c * 2, mis: 'u4-coef-no-minimos' }].concat(s.filter(y => y.id !== x.id).map(y => ({ v: y.coef, mis: null }))).concat([{ v: c + 1, mis: null }, { v: c + 2, mis: null }, { v: 1, mis: null }]);
+        return num(R, { q: 'Balancea con los enteros más pequeños: ' + rxSin(rx) + '. ¿Qué coeficiente lleva ' + cd(x.id) + '?', ans: c, u: '', d: 0, dis,
+          especies: s.map(y => y.id), rx, key: 'coef|' + rx + '|' + x.id, verif: { f: 'coefRx', args: [rx], res: s.map(y => y.coef) },
+          sol: { qsol: true, idea: 'Cuenta los átomos de cada elemento a cada lado y ajusta solo los coeficientes.', ecuacion: rx, ecOpc: { estados: false }, res: '\\text{coeficiente de } ' + ce(x.id) + ' = ' + c } });
+      } },
+      // 3 · gráfica: diagrama antes/después → ecuación
+      { d: 1, kind: 'grafica', tipo: 'Del diagrama de partículas a la ecuación', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(RX_PART), s = sps(rx), k = R.int(1, 3), co = s.map(x => x.coef);
+        if (Math.max(...co) * k > 12) return null;
+        const antes = {}, despues = {}; s.forEach(x => { (x.lado === 'r' ? antes : despues)[x.id] = x.coef * k; });
+        const wr = [{ t: rxC(rx, co.map(c => c * (k > 1 ? k : 2))), mis: 'u4-coef-no-minimos' }];
+        ['o', 'sub', 'unbal'].forEach(v => { const e = ecEstudiante(rx, v); if (e) wr.push({ t: e, mis: ERR_MIS[v] }); });
+        const r0 = s.filter(x => x.lado === 'r');
+        co.forEach((c, i) => { const a = co.slice(); a[i] = c + 1; if (!Q.balanceada(s.filter(x => x.lado === 'r').map(x => x.id), s.filter(x => x.lado === 'p').map(x => x.id), a)) wr.push({ t: rxC(rx, a), mis: 'm-masa-desaparece' }); });
+        void r0;
+        return K.rep(R, { q: 'El diagrama muestra las partículas antes y después de una reacción completa (cada esfera es un átomo). ¿Qué ecuación balanceada la representa?',
+          ok: rxC(rx), wr, fig: { kind: 'reaccionParticulas', rx, antes, despues }, especies: s.map(x => x.id), rx, key: 'figec|' + rx + '|' + k,
+          sol: { qsol: true, idea: 'Cuenta las moléculas de cada clase antes y después y simplifica a la proporción más pequeña.', pasos: [['\\text{Dibujo: } ' + Q.rxTex(rx, { coefs: co.map(c => c * k), estados: false, cond: false, marcas: false }).replace(/^\\ce/, '\\ce'), '\\text{Simplificando: } ' + Q.rxTex(rx, { estados: false, cond: false, marcas: false })]],
+            ecuacion: rx, ecOpc: { estados: false }, res: Q.rxTex(rx, { estados: false, cond: false }) } });
+      } },
+      // 4 · conservación de la masa (dos niveles)
+      { d: 1, kind: 'concepto', tipo: 'Conservación de la masa (dos niveles)', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(['caco3-d', 'mgco3-d', 'h2o2-d', 'nahco3-d', 'zn-hcl', 'mg-hcl', 'na2co3-hcl', 'kclo3-d', 'hgo-d']), s = sps(rx), k = R.pick([0.1, 0.2, 0.25, 0.5]);
+        const gas = s.find(x => x.lado === 'p' && (x.marca === '^' || x.estado === 'g'));
+        const mR = cl(s.filter(x => x.lado === 'r').reduce((a, x) => a + k * x.coef * MM(x.id), 0)), mG = cl(k * gas.coef * MM(gas.id));
+        if (!limpio(mR) || !limpio(mG)) return null;
+        const v = R.pick(['cerrado', 'abierto']), fin = v === 'cerrado' ? mR : cl(mR - mG);
+        const opc = [[mR, v === 'abierto' ? null : null], [cl(mR - mG), 'm-masa-desaparece'], [cl(mR + mG), null], [mG, null], [cl(mR / 2), 'm-masa-desaparece']];
+        const wr = opc.filter(o => o[0] !== fin).map(o => ({ t: $G(o[0], 'g'), mis: v === 'cerrado' && o[0] < mR ? 'm-masa-desaparece' : o[1] }));
+        return K.tt(R, { q: 'En un recipiente ' + (v === 'cerrado' ? 'CERRADO herméticamente' : 'ABIERTO') + ' colocado sobre una balanza ocurre por completo la reacción ' + rxT(rx) + '. Los reactivos pesan ' + $G(mR, 'g') + ' (sin contar el recipiente). Al terminar, ¿cuánto marca la balanza (sin el recipiente)?',
+          ok: $G(fin, 'g'), wr,
+          why: { ok: v === 'cerrado' ? 'Los átomos solo se reordenan y en un recipiente cerrado ninguno entra ni sale: la masa total no cambia.' : 'La masa se conserva, pero el gas que se forma sale del recipiente abierto: su masa ya no está sobre la balanza.',
+            wr: [{ t: 'En la reacción parte de la materia se destruye.', mis: 'm-masa-desaparece' }, { t: 'Los gases no tienen masa.', mis: 'm-masa-desaparece' },
+              { t: v === 'cerrado' ? 'El gas que se forma sale de la balanza aunque el recipiente esté cerrado.' : 'La masa no cambia nunca, aunque el gas salga del recipiente.', mis: null }] },
+          masas: mas(s.map(x => x.id)), especies: s.map(x => x.id), rx, key: 'masa|' + rx + '|' + k + '|' + v,
+          sol: { qsol: true, idea: 'Ley de conservación de la masa: masa de reactivos $=$ masa de productos.', ecuacion: rx, masasMolares: [gas.id],
+            pasos: [['m(' + ce(gas.id) + ') = ' + N(cl(k * gas.coef)) + ' \\times ' + N(MM(gas.id)) + ' = ' + G(mG, 'g'), v === 'cerrado' ? 'm_{\\text{final}} = m_{\\text{inicial}} = ' + G(mR, 'g') : 'm_{\\text{balanza}} = ' + N(mR) + ' - ' + N(mG) + ' = ' + G(fin, 'g')]],
+            res: G(fin, 'g') } });
+      } },
+      // 5 · símbolos de estado (dos niveles)
+      { d: 1, kind: 'concepto', tipo: 'Estados físicos en una ecuación (dos niveles)', gen: R => {
+        const rx = R.pick(RX_TODAS.concat(['h2-o2', 'mg-o2', 'fe-o2', 'c-o2', 's-o2'])), s = sps(rx).filter(x => x.estado), x = R.pick(s);
+        if (!x) return null;
+        const SIG = { s: 'Que la sustancia está en estado sólido.', l: 'Que la sustancia es un líquido.', g: 'Que la sustancia está en estado gaseoso.', ac: 'Que la sustancia está disuelta en agua (acuosa).' };
+        const WHY = { s: 'La «s» es la inicial de sólido: partículas fijas en su lugar, que solo vibran.', l: 'La «l» es la inicial de líquido: la sustancia pura en estado líquido, no disuelta.',
+          g: 'La «g» es la inicial de gas: partículas separadas que se mueven libremente.', ac: '«ac» abrevia «acuoso»: la sustancia está mezclada con agua, rodeada de moléculas de agua.' };
+        const wr = Object.keys(SIG).filter(e => e !== x.estado).map(e => ({ t: SIG[e], mis: 'u4-estados' })).concat([{ t: 'Que la sustancia es un ácido.', mis: x.estado === 'ac' ? 'u4-estados' : null }, { t: 'Que la reacción necesita calor.', mis: 'u4-estados' }]);
+        return K.tt(R, { q: 'En la ecuación ' + rxT(rx) + ', ¿qué indica el símbolo $(\\mathrm{' + x.estado + '})$ junto a ' + cd(x.id) + '?', ok: SIG[x.estado], wr,
+          why: { ok: WHY[x.estado], wr: [{ t: '«ac» es la abreviatura de ácido.', mis: 'u4-estados' }, { t: 'Disolver una sustancia en agua la convierte en un líquido puro.', mis: 'm-disolver-quimico' }, { t: 'El símbolo indica las condiciones en que ocurre la reacción.', mis: 'u4-estados' }].filter(w => !(x.estado === 'l' && w.mis === 'm-disolver-quimico')) },
+          especies: sps(rx).map(y => y.id), rx, key: 'estado|' + rx + '|' + x.id,
+          sol: { qsol: true, idea: 'Estados en español: (s) sólido, (l) líquido, (g) gas, (ac) acuoso, es decir, disuelto en agua.', res: '(\\mathrm{' + x.estado + '}):\\ \\text{' + { s: 'sólido', l: 'líquido', g: 'gas', ac: 'disuelto en agua' }[x.estado] + '}' } });
+      } },
+      // 6 · átomos con coeficiente y subíndice
+      { d: 1, kind: 'problema', tipo: 'Átomos con coeficiente y subíndice', micro: 'mc-subindices', gen: R => {
+        const id = R.pick(['H2O', 'CO2', 'NH3', 'CH4', 'H2SO4', 'Ca(OH)2', 'Al2(SO4)3', 'Fe2O3', 'C6H12O6', 'HNO3', 'Mg(OH)2', 'C3H8', 'KClO3', 'Ca(NO3)2', 'Al(OH)3', 'O2', '(NH4)2SO4', 'CaCO3', 'C2H5OH', 'H3PO4']);
+        const k = R.int(2, 6), c = comp(id), el = R.pick(Object.keys(c)), s = c[el], ans = k * s;
+        const pa = Mparen(id) != null ? Q.parse(id.replace(/\)(\d+)/g, ')')).comp[el] : null;
+        const dis = [{ v: s, mis: 'm-coef-igual-subindice' }, { v: k + s, mis: 'm-coef-igual-subindice' }, { v: k, mis: 'm-coef-igual-subindice' }, pa && pa !== s ? { v: k * pa, mis: 'e-masa-molar-subindice' } : null, { v: k * totAt(id), mis: 'e-atomos-vs-moleculas' }].filter(Boolean);
+        return num(R, { q: '¿Cuántos átomos de ' + cd(el) + ' representa ' + cd(id, { coef: k }) + '?', ans, u: '', d: 0, dis, especies: [id], key: 'atcoef|' + id + '|' + k + '|' + el,
+          sol: { qsol: true, idea: 'El coeficiente multiplica TODA la fórmula; el subíndice cuenta átomos en una sola fórmula (y el de un paréntesis multiplica todo lo de dentro).', pasos: [['\\text{átomos de } ' + ce(el) + ' = ' + k + ' \\times ' + s + ' = ' + ans]], res: ans + '\\ \\text{átomos de } ' + ce(el) } });
+      } },
+      // 7 · suma de coeficientes (tanteo)
+      { d: 2, kind: 'problema', tipo: 'Balanceo por tanteo: suma de coeficientes', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(RX_BAL), s = sps(rx), co = s.map(x => x.coef), S = co.reduce((a, b) => a + b, 0);
+        const dis = [{ v: 2 * S, mis: 'u4-coef-no-minimos' }, { v: s.length, mis: 'm-masa-desaparece' }, { v: S - 1, mis: null }, { v: S + 1, mis: null }, { v: s.filter(x => x.lado === 'r').reduce((a, x) => a + x.coef, 0), mis: null }];
+        return num(R, { q: 'Al balancear ' + rxSin(rx) + ' con los enteros más pequeños, ¿cuánto vale la suma de TODOS los coeficientes (reactivos y productos)?', ans: S, u: '', d: 0, dis,
+          especies: s.map(x => x.id), rx, key: 'suma|' + rx, verif: { f: 'coefRx', args: [rx], res: co },
+          sol: { qsol: true, idea: 'Balancea por tanteo (deja el $\\ce{O}$, el $\\ce{H}$ y los elementos libres para el final) y comprueba con la tabla de verificación.', ecuacion: rx, ecOpc: { estados: false },
+            pasos: [[co.join(' + ') + ' = ' + S]], res: '\\text{suma} = ' + S } });
+      } },
+      // 8 · ¿qué coeficientes balancean? (respuesta abierta con casillas)
+      { d: 2, kind: 'problema', tipo: 'Elegir los coeficientes correctos', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(RX_BAL), s = sps(rx), co = s.map(x => x.coef), rI = s.filter(x => x.lado === 'r').map(x => x.id), pI = s.filter(x => x.lado === 'p').map(x => x.id);
+        const wr = [{ t: rxC(rx, co.map(c => c * 2)), mis: 'u4-coef-no-minimos' }];
+        const uno = co.map(() => 1); if (!Q.balanceada(rI, pI, uno)) wr.push({ t: rxC(rx, uno), mis: 'm-masa-desaparece' });
+        co.forEach((c, i) => [c + 1, c - 1].forEach(v => { if (v < 1) return; const a = co.slice(); a[i] = v; if (!Q.balanceada(rI, pI, a)) wr.push({ t: rxC(rx, a), mis: null }); }));
+        return txtOpts(R, { q: '¿Cuál es la ecuación ' + rxSin(rx) + ' balanceada correctamente con los enteros más pequeños?', ok: rxC(rx), wr, ans: { t: 'coef', rx },
+          especies: s.map(x => x.id), rx, key: 'cajas|' + rx,
+          sol: { qsol: true, idea: 'Comprueba elemento por elemento; si todos los coeficientes tienen un divisor común, simplifica.', ecuacion: rx, ecOpc: { estados: false }, res: Q.rxTex(rx, { estados: false }) } });
+      } },
+      // 9 · balanceo algebraico
+      { d: 2, kind: 'pasos', tipo: 'Balanceo algebraico: ecuaciones del sistema', micro: 'mc-balanceo', gen: R => {
+        const RX_ALG = ['ch4-c', 'c2h6-c', 'c3h8-c', 'c2h4-c', 'c2h2-c', 'ch3oh-c', 'c2h5oh-c', 'glucosa-c', 'nahco3-d', 'kclo3-d', 'al-hcl', 'na-h2o', 'fecl3-naoh', 'cuso4-naoh', 'h2so4-naoh', 'hno3-caoh2', 'h3po4-koh', 'hcl-mgoh2', 'hcl-aloh3', 'na2co3-hcl', 'cu-hno3d', 'cu-hno3c', 'mno2-hcl', 'fe2o3-co', 'nh3-o2', 'c-hno3', 'al-fe2o3', 'h2s-so2', 'fe-o2', 'al-o2'];
+        const rx = R.pick(RX_ALG), s = sps(rx), L_ = 'abcdefgh'.split('');
+        const elsRx = []; s.forEach(x => Object.keys(comp(x.id)).forEach(e => { if (!elsRx.includes(e)) elsRx.push(e); }));
+        const cand = elsRx.filter(e => s.filter(x => comp(x.id)[e]).length >= 2);
+        if (!cand.length) return null;
+        const el = R.pick(cand);
+        const lado = (l, f) => s.map((x, i) => [x, i]).filter(([x]) => x.lado === l && comp(x.id)[f.el || el]).map(([x, i]) => f(x, i)).join(' + ');
+        const term = (x, i, e) => { const n = comp(x.id)[e]; return (n > 1 ? n : '') + L_[i]; };
+        const ecu = (e, f) => '$\\ce{' + e + '}:\\ ' + s.map((x, i) => [x, i]).filter(([x]) => x.lado === 'r' && comp(x.id)[e]).map(([x, i]) => f(x, i, e)).join(' + ') + ' = ' + s.map((x, i) => [x, i]).filter(([x]) => x.lado === 'p' && comp(x.id)[e]).map(([x, i]) => f(x, i, e)).join(' + ') + '$';
+        void lado;
+        const ok = ecu(el, term);
+        const wr = [{ t: ecu(el, (x, i) => L_[i]), mis: 'u4-algebra-subindice' }, { t: ecu(el, (x, i, e) => { const n = comp(x.id)[e]; return (n > 1 ? n + ' + ' : '') + L_[i]; }), mis: 'm-coef-igual-subindice' }];
+        // un término del lado equivocado
+        const ts = s.map((x, i) => [x, i]).filter(([x]) => comp(x.id)[el]);
+        if (ts.length >= 3) { const mv = ts[ts.length - 1]; const izq = ts.filter(([x]) => x.lado === 'r').map(([x, i]) => term(x, i, el)).concat([term(mv[0], mv[1], el)]); const der = ts.filter(([x]) => x.lado === 'p' && x !== mv[0]).map(([x, i]) => term(x, i, el)); if (der.length) wr.push({ t: '$\\ce{' + el + '}:\\ ' + izq.join(' + ') + ' = ' + der.join(' + ') + '$', mis: 'u4-algebra-subindice' }); }
+        elsRx.filter(e => e !== el).forEach(e => wr.push({ t: ecu(e, term).replace('\\ce{' + e + '}', '\\ce{' + el + '}'), mis: null }));
+        const letras = s.map((x, i) => L_[i] + '\\,' + ce(x.id));
+        const nR = s.filter(x => x.lado === 'r').length;
+        const plantilla = '$' + letras.slice(0, nR).join(' + ') + ' \\longrightarrow ' + letras.slice(nR).join(' + ') + '$';
+        const co = s.map(x => x.coef);
+        return txtOpts(R, { kind: 'pasos', q: 'Para balancear por el método algebraico se escribe ' + plantilla + '. ¿Cuál es la ecuación que corresponde a la conservación de los átomos de ' + cd(el) + '?', ok, wr,
+          especies: s.map(x => x.id), rx, key: 'alg|' + rx + '|' + el,
+          sol: { qsol: true, idea: 'Para cada elemento: (subíndice × letra) sumado en los reactivos $=$ lo mismo en los productos.', pasos: [elsRx.map(e => ecu(e, term).slice(1, -1))], ecuacion: rx, ecOpc: { estados: false },
+            res: s.map((x, i) => L_[i] + ' = ' + co[i]).join(',\\ ') } });
+      } },
+      // 10 · ¿qué error cometió? (dos niveles)
+      { d: 2, kind: 'concepto', tipo: 'Diagnosticar un balanceo (dos niveles)', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(RX_O2.concat(['h2o-e'])), v = R.pick(['sub', 'o', 'nomin', 'unbal', 'ok']), e = ecEstudiante(rx, v);
+        if (!e) return null;
+        const wr = Object.keys(ERR_TXT).filter(x => x !== v).map(x => ({ t: ERR_TXT[x], mis: ERR_MIS[x] }));
+        return K.tt(R, { q: 'Un estudiante escribió esta ecuación para la reacción ' + rxSin(rx) + ': ' + e + '. ¿Qué opinas?', ok: ERR_TXT[v], wr,
+          why: { ok: ERR_WHY[v], wr: [{ t: 'Para balancear se puede cambiar cualquier número de las fórmulas.', mis: 'm-cambiar-subindices' }, { t: 'El coeficiente y el subíndice significan lo mismo.', mis: 'm-coef-igual-subindice' },
+            { t: 'Basta que aparezcan los mismos elementos a cada lado, aunque no el mismo número de átomos.', mis: 'm-masa-desaparece' }] },
+          especies: sps(rx).map(x => x.id).concat(v === 'o' ? ['O'] : v === 'sub' ? ['H2O2'] : []), rx, key: 'diag|' + rx + '|' + v,
+          sol: { qsol: true, idea: 'Revisa en orden: ¿las fórmulas son las correctas?, ¿cada elemento tiene los mismos átomos a cada lado?, ¿los coeficientes son los mínimos?', ecuacion: rx, ecOpc: { estados: false }, res: '\\text{' + ERR_TXT[v].replace(/:.*/, '') + '}' } });
+      } },
+      // 11 · número de oxidación
+      { d: 2, kind: 'problema', tipo: 'Número de oxidación de un elemento', micro: 'mc-oxidacion', gen: R => {
+        const POOL = ['KMnO4', 'K2Cr2O7', 'H2SO4', 'HNO3', 'NH3', 'CH4', 'H2O2', 'Fe2O3', 'SO2', 'SO3', 'NO2', 'N2O5', 'KClO3', 'HClO4', 'NaClO', 'Cr2O7^2-', 'MnO4^-', 'SO4^2-', 'NO3^-', 'PO4^3-', 'ClO3^-', 'CO3^2-', 'NH4^+', 'Na2O2', 'CaH2', 'NaH', 'HNO2', 'H3PO4', 'Cl2O7', 'MnO2', 'PbO2', 'SnCl4', 'FeCl3', 'CuCl', 'Cu2O', 'N2H4', 'N2O', 'Cl2', 'O3', 'Fe', 'H2S', 'SO3^2-', 'NO2^-', 'CrO4^2-', 'K2CrO4'];
+        const id = R.pick(POOL), ox = Q.ox(id), P = Q.parse(id), es = Object.keys(ox);
+        const fijo = e => (e === 'O' && ox[e] === -2) || (e === 'H' && ox[e] === 1) || ['K', 'Na', 'Ca'].includes(e);
+        const el = es.find(e => !fijo(e)) || es[0], v = ox[el], n = P.comp[el];
+        const otros = es.filter(e => e !== el).reduce((a, e) => a + ox[e] * P.comp[e], 0);
+        const dis = [{ v: -v, mis: 'e-redox-signo' }];
+        if (P.carga) dis.push({ v: cl(-otros / n), mis: 'm-carga-vs-oxidacion' });
+        const sinSub = cl(P.carga - es.filter(e => e !== el).reduce((a, e) => a + ox[e], 0));
+        dis.push({ v: sinSub, mis: 'e-numero-oxidacion' });
+        if (n > 1) dis.push({ v: cl(v * n), mis: 'e-numero-oxidacion' });
+        dis.push({ v: P.carga || 0, mis: 'm-carga-vs-oxidacion' });
+        [v + 1, v - 1, v + 2, v - 2].forEach(x => dis.push({ v: x, mis: null }));
+        const vistos = new Set([v]); const dd = dis.filter(x => Number.isInteger(x.v) && Math.abs(x.v) <= 8 && !vistos.has(x.v) && vistos.add(x.v));
+        return K.num(R, { q: '¿Cuál es el número de oxidación de ' + cd(el) + ' en ' + cd(id) + '?', ans: v, u: '', d: 0, f: x => oxs(x), dis: dd, noExtra: true,
+          especies: [id], key: 'nox|' + id + '|' + el, verif: { f: 'ox', args: [id], res: { [el]: v } },
+          sol: { qsol: true, idea: 'La suma de los números de oxidación (cada uno por su subíndice) es 0 en un compuesto neutro e igual a la carga en un ion.',
+            pasos: [[es.map(e => (P.comp[e] > 1 ? P.comp[e] : '') + (e === el ? 'x' : '(' + oxs(ox[e]) + ')')).join(' + ') + ' = ' + (P.carga || 0), 'x = ' + oxs(v)]], res: '\\overset{' + oxs(v) + '}{\\ce{' + el + '}}\\ \\text{en } ' + ce(id) } });
+      } },
+      // 12 · agentes en redox sencillas (dos niveles)
+      { d: 2, kind: 'concepto', tipo: 'Agente oxidante y reductor (dos niveles)', micro: 'mc-oxidacion', gen: R => {
+        const rx = R.pick(RX_RED1), rd = Q.redox(rx), s = sps(rx), v = R.pick(['agenteOx', 'agenteRed', 'oxida', 'reduce']);
+        const ok = v === 'agenteOx' || v === 'reduce' ? rd.agenteOx : rd.agenteRed, inv = v === 'agenteOx' || v === 'reduce' ? rd.agenteRed : rd.agenteOx;
+        const PREG = { agenteOx: '¿qué sustancia actúa como agente oxidante?', agenteRed: '¿qué sustancia actúa como agente reductor?', oxida: '¿qué reactivo se oxida (contiene el elemento que pierde electrones)?', reduce: '¿qué reactivo se reduce (contiene el elemento que gana electrones)?' };
+        const WOK = { agenteOx: 'Contiene el elemento que GANA electrones: su número de oxidación baja (se reduce) y así oxida a la otra sustancia.', agenteRed: 'Contiene el elemento que PIERDE electrones: su número de oxidación sube (se oxida) y así reduce a la otra sustancia.',
+          oxida: 'Contiene el elemento cuyo número de oxidación SUBE: pierde electrones.', reduce: 'Contiene el elemento cuyo número de oxidación BAJA: gana electrones.' };
+        const wr = s.filter(x => x.id !== ok).map(x => ({ t: cd(x.id), mis: x.id === inv ? 'e-agente-invertido' : null })).concat([{ t: 'Ninguna: no es una reacción redox.', mis: null }, { t: 'Las dos sustancias reactivas por igual.', mis: 'e-agente-invertido' }]);
+        return K.tt(R, { q: 'En la reacción ' + rxT(rx) + ', ' + PREG[v], ok: cd(ok), wr,
+          why: { ok: WOK[v], wr: [{ t: v === 'agenteOx' || v === 'reduce' ? 'Es la sustancia que pierde electrones.' : 'Es la sustancia que gana electrones.', mis: 'e-agente-invertido' },
+            { t: v === 'agenteOx' || v === 'reduce' ? 'Contiene el elemento cuyo número de oxidación aumenta.' : 'Contiene el elemento cuyo número de oxidación disminuye.', mis: 'e-redox-signo' }, { t: 'Es siempre la sustancia que contiene oxígeno.', mis: null }] },
+          fig: figRedox(rx), especies: s.map(x => x.id), rx, key: 'ag|' + rx + '|' + v,
+          sol: { qsol: true, idea: 'Asigna números de oxidación: el que sube se oxida (agente reductor); el que baja se reduce (agente oxidante).', ecuacion: rx, tablaVerif: false, pasos: [redoxRen(rd)],
+            res: '\\text{agente oxidante: } ' + ce(rd.agenteOx) + ';\\ \\text{agente reductor: } ' + ce(rd.agenteRed) } });
+      } },
+      // 13 · gráfica: tipo de reacción desde el diagrama
+      { d: 2, kind: 'grafica', tipo: 'Tipo de reacción desde un diagrama de partículas', gen: R => {
+        const rx = R.pick(['h2-cl2', 'h2o-e', 'h2o2-d', 'hgo-d', 'na-cl2', 'cl2-kbr', 'ch4-c', 'c2h4-c', 'c2h2-c', 'al-cl2', 'cao-h2o', 'zn-hcl', 'mg-hcl', 'agno3-nacl', 'hcl-naoh', 'kclo3-d', 'n2-h2', 'fe-cuso4']);
+        const t = tipoDe(rx), ex = excl(rx), k = R.int(1, 2), s = sps(rx);
+        if (Math.max(...s.map(x => x.coef)) * k > 10) return null;
+        const antes = {}, despues = {}; s.forEach(x => { (x.lado === 'r' ? antes : despues)[x.id] = x.coef * k; });
+        return K.rep(R, { q: 'El diagrama muestra las partículas antes y después de una reacción (mira la leyenda de colores). ¿De qué tipo de reacción se trata?', ok: TNOM[t],
+          wr: TIPOS.filter(x => x !== t && !ex.includes(x)).map(x => ({ t: TNOM[x], mis: 'u4-tipo-reaccion' })), fig: { kind: 'reaccionParticulas', rx, antes, despues },
+          especies: s.map(x => x.id), rx, key: 'figtipo|' + rx + '|' + k,
+          sol: { qsol: true, idea: TDEF[t], ecuacion: rx, tablaVerif: false, res: '\\text{' + TNOM[t] + '}' } });
+      } },
+      // 14 · electrones transferidos
+      { d: 3, kind: 'pasos', tipo: 'Electrones transferidos en una reacción redox', micro: 'mc-oxidacion', gen: R => {
+        const rx = R.pick(RX_CNO.concat(['na-cl2', 'mg-o2', 'zn-cuso4', 'fe-cuso4', 'h2-o2', 'ca-o2', 'na-h2o', 'cl2-kbr'])), rd = Q.redox(rx), s = sps(rx);
+        const e = rd.e, ox = rd.oxida, rdd = rd.reduce;
+        const dis = [{ v: ox.ePorAtomo, mis: 'u4-electrones-por-atomo' }, { v: rdd.ePorAtomo, mis: 'u4-electrones-por-atomo' }, { v: 2 * e, mis: null }, { v: cl(e / 2), mis: null }, { v: ox.ePorAtomo * coef(rx, ox.sp), mis: 'u4-electrones-por-atomo' }, { v: e + 1, mis: null }];
+        const c14 = R.int(0, 1);
+        return num(R, { kind: 'pasos', q: 'En la reacción balanceada ' + rxT(rx, { estados: false }) + (c14 ? ', ¿cuántos electrones en total gana la especie que se reduce (y pierde la que se oxida)?' : ', ¿cuántos electrones en total pierde la especie que se oxida (y gana la que se reduce)?'), ans: e, u: '', d: 0, dis,
+          especies: s.map(x => x.id), rx, key: 'elec|' + rx + '|' + c14, verif: { f: 'redox', args: [rx], res: { e } },
+          sol: { qsol: true, idea: 'Electrones $=$ (cambio del número de oxidación por átomo) $\\times$ (número de átomos que cambian según coeficientes y subíndices).', ecuacion: rx, tablaVerif: false,
+            pasos: [redoxRen(rd), ['e^{-}\\ \\text{transferidos} = ' + e]], res: e + '\\ e^{-}', verif: 'Electrones perdidos $=$ electrones ganados $= ' + e + '$ ✓' } });
+      } },
+      // 15 · balanceo por cambio del número de oxidación
+      { d: 3, kind: 'pasos', tipo: 'Balanceo por cambio del número de oxidación', micro: 'mc-oxidacion', gen: R => {
+        const rx = R.pick(RX_CNO), rd = Q.redox(rx), s = sps(rx), x = R.pick(s.filter(y => y.coef > 1)), c = x.coef;
+        const subMax = Math.max(...Object.values(comp(x.id)));
+        const dis = [{ v: rd.oxida.ePorAtomo, mis: 'u4-electrones-por-atomo' }, { v: rd.reduce.ePorAtomo, mis: 'u4-electrones-por-atomo' }, { v: 2 * c, mis: 'u4-coef-no-minimos' }, { v: subMax, mis: 'm-coef-igual-subindice' }].concat(s.filter(y => y.id !== x.id).map(y => ({ v: y.coef, mis: null }))).concat([{ v: c + 1, mis: null }, { v: c - 1, mis: null }]);
+        return num(R, { kind: 'pasos', q: 'Balancea por el método del cambio del número de oxidación: ' + rxSin(rx) + '. Con los enteros más pequeños, ¿qué coeficiente lleva ' + cd(x.id) + '?', ans: c, u: '', d: 0, dis,
+          especies: s.map(y => y.id), rx, key: 'cno|' + rx + '|' + x.id, verif: { f: 'coefRx', args: [rx], res: s.map(y => y.coef) },
+          sol: { qsol: true, idea: '1) Números de oxidación; 2) electrones perdidos y ganados; 3) multiplicar para igualarlos; 4) terminar por tanteo ($\\ce{H}$ y $\\ce{O}$ al final).',
+            pasos: [redoxRen(rd), ['\\text{electrones igualados: } ' + rd.e + '\\,e^{-}']], ecuacion: rx, ecOpc: { estados: false }, res: '\\text{coeficiente de } ' + ce(x.id) + ' = ' + c } });
+      } },
+      // 16 · agentes en redox complejas (dos niveles)
+      { d: 3, kind: 'concepto', tipo: 'Agentes en reacciones redox complejas (dos niveles)', micro: 'mc-oxidacion', gen: R => {
+        const rx = R.pick(RX_RED2), rd = Q.redox(rx), s = sps(rx), v = R.pick(['agenteOx', 'agenteRed']), mismo = rd.agenteOx === rd.agenteRed;
+        const AMB = 'La misma sustancia actúa a la vez como agente oxidante y como agente reductor.';
+        const okSp = v === 'agenteOx' ? rd.agenteOx : rd.agenteRed, inv = v === 'agenteOx' ? rd.agenteRed : rd.agenteOx;
+        const ok = mismo ? AMB : cd(okSp);
+        const wr = s.filter(x => mismo || x.id !== okSp).map(x => ({ t: cd(x.id), mis: !mismo && x.id === inv ? 'e-agente-invertido' : null })).concat(mismo ? [] : [{ t: AMB, mis: null }]).concat([{ t: 'Ninguna: no es una reacción redox.', mis: null }]);
+        return K.tt(R, { q: 'En la reacción ' + rxT(rx, { estados: false }) + ', ¿cuál es el agente ' + (v === 'agenteOx' ? 'oxidante' : 'reductor') + '?', ok, wr,
+          why: { ok: v === 'agenteOx' ? 'El agente oxidante contiene el elemento que se reduce: su número de oxidación baja porque gana electrones.' : 'El agente reductor contiene el elemento que se oxida: su número de oxidación sube porque pierde electrones.',
+            wr: [{ t: v === 'agenteOx' ? 'El agente oxidante es el que se oxida.' : 'El agente reductor es el que se reduce.', mis: 'e-agente-invertido' }, { t: 'Ganar electrones hace subir el número de oxidación.', mis: 'e-redox-signo' },
+              { t: 'El agente oxidante es siempre el oxígeno o la sustancia que lo contiene.', mis: null }] },
+          fig: figRedox(rx), especies: s.map(x => x.id), rx, key: 'ag2|' + rx + '|' + v,
+          sol: { qsol: true, idea: 'Busca los elementos que cambian de número de oxidación y en qué sustancia están ANTES de reaccionar.', ecuacion: rx, tablaVerif: false, pasos: [redoxRen(rd)],
+            res: mismo ? ce(okSp) + '\\ \\text{es oxidante y reductor}' : '\\text{agente ' + (v === 'agenteOx' ? 'oxidante' : 'reductor') + ': } ' + ce(okSp) } });
+      } },
+      // 17 · gráfica: diagrama con sobrante → ecuación
+      { d: 3, kind: 'grafica', tipo: 'Ecuación desde un diagrama con reactivo sobrante', micro: 'mc-balanceo', gen: R => {
+        const rx = R.pick(['h2-o2', 'h2-cl2', 'co-c', 'ch4-c', 'c-o2', 's-o2', 'mg-o2', 'na-cl2', 'c2h4-c']), s = sps(rx), k = R.int(1, 2), r2 = s.filter(x => x.lado === 'r'), sob = R.pick(r2), L0 = R.int(1, 3);
+        const antes = {}, despues = {}; s.forEach(x => { (x.lado === 'r' ? antes : despues)[x.id] = x.coef * k; }); antes[sob.id] += L0; despues[sob.id] = L0;
+        if (Object.values(antes).some(v => v > 12)) return null;
+        const co = s.map(x => x.coef), nR = r2.length;
+        const dibu = s.map(x => (x.lado === 'r' ? antes[x.id] : despues[x.id]));
+        const wr = [{ t: '$' + eqTex(r2.map(x => [antes[x.id], x.id]), s.filter(x => x.lado === 'p').map(x => [despues[x.id], x.id]).concat([[L0, sob.id]])) + '$', mis: 'u4-ecuacion-sobrante' },
+          { t: rxC(rx, dibu), mis: 'm-masa-desaparece' }, { t: rxC(rx, co.map(c => c * 2)), mis: 'u4-coef-no-minimos' }];
+        const eo = ecEstudiante(rx, 'o'); if (eo) wr.push({ t: eo, mis: 'e-o-vs-o2' });
+        co.forEach((c, i) => { const a = co.slice(); a[i] = c + 1; if (!Q.balanceada(r2.map(x => x.id), s.slice(nR).map(x => x.id), a)) wr.push({ t: rxC(rx, a), mis: null }); });
+        return K.rep(R, { q: 'El diagrama muestra una mezcla antes y después de reaccionar (los círculos punteados marcan lo que sobró). ¿Qué ecuación balanceada representa la reacción?',
+          ok: rxC(rx), wr, fig: { kind: 'reaccionParticulas', rx, antes, despues }, especies: s.map(x => x.id), rx, key: 'figsob|' + rx + '|' + k + '|' + sob.id + '|' + L0,
+          sol: { qsol: true, idea: 'La ecuación cuenta solo lo que reaccionó: resta el sobrante y simplifica.', pasos: [['\\text{reaccionan: } ' + r2.map(x => (x.coef * k) + '\\,' + ce(x.id)).join(' + ') + ',\\ \\text{sobran } ' + L0 + '\\,' + ce(sob.id)]],
+            ecuacion: rx, ecOpc: { estados: false }, res: Q.rxTex(rx, { estados: false, cond: false }) } });
+      } },
+      // 18 · ACT ion-electrón: electrones de una semirreacción
+      { d: 3, kind: 'problema', tipo: 'Semirreacciones: electrones para balancear la carga', act: 'balanceoIonElectron', micro: 'mc-oxidacion', gen: R => {
+        const SEMI = [['MnO4^- + 8H^+', 'Mn^2+ + 4H2O', 5, 7, 2, 'izq'], ['Cr2O7^2- + 14H^+', '2Cr^3+ + 7H2O', 6, 6, 3, 'izq'], ['NO3^- + 4H^+', 'NO + 2H2O', 3, 5, 3, 'izq'], ['NO3^- + 2H^+', 'NO2 + H2O', 1, 5, 1, 'izq'],
+          ['Cu', 'Cu^2+', 2, 2, 2, 'der'], ['Fe^2+', 'Fe^3+', 1, 3, 1, 'der'], ['2Cl^-', 'Cl2', 2, 1, 1, 'der'], ['MnO2 + 4H^+', 'Mn^2+ + 2H2O', 2, 4, 2, 'izq'], ['Zn', 'Zn^2+', 2, 2, 2, 'der'], ['Ag^+', 'Ag', 1, 1, 1, 'izq'],
+          ['Al', 'Al^3+', 3, 3, 3, 'der'], ['ClO3^- + 6H^+', 'Cl^- + 3H2O', 6, 5, 6, 'izq'], ['SO4^2- + 4H^+', 'SO2 + 2H2O', 2, 6, 2, 'izq'], ['H2O2 + 2H^+', '2H2O', 2, 1, 1, 'izq'], ['O2 + 4H^+', '2H2O', 4, 2, 2, 'izq']];
+        const [iz, de, e, oxn, porAt, lado] = R.pick(SEMI), c = R.int(0, 2);
+        const dis = [{ v: porAt, mis: 'u4-electrones-por-atomo' }, { v: oxn, mis: 'e-numero-oxidacion' }, { v: e + 1, mis: null }, { v: 2 * e, mis: null }, { v: e + 2, mis: null }];
+        return num(R, { q: ['En medio ácido, la semirreacción ', 'Para el método del ion-electrón se escribe la semirreacción ', 'Completa la semirreacción '][c] + '$\\ce{' + iz + ' -> ' + de + '}$ tiene los átomos balanceados. ¿Cuántos electrones hay que agregar' + ' (del lado que corresponda) para balancear la carga?',
+          ans: e, u: '', d: 0, dis, especies: [], key: 'semi|' + iz + '|' + c,
+          sol: { qsol: true, idea: 'Los electrones se agregan del lado con más carga positiva hasta igualar la carga total de los dos lados.', pasos: [['\\text{electrones: } ' + e + '\\ \\text{del lado ' + (lado === 'izq' ? 'izquierdo (reducción)' : 'derecho (oxidación)') + '}']],
+            res: '\\ce{' + (lado === 'izq' ? iz + ' + ' + e + 'e^- -> ' + de : iz + ' -> ' + de + ' + ' + e + 'e^-') + '}' } });
+      } }
+    ]
+  };
+
+  // ======================================================================================
+  // qu44 · Cálculos estequiométricos: mol-mol, masa-masa, partículas, limitante, rendimiento y pureza
+  // ======================================================================================
+  K.mis({
+    'u4-suma-masas': { tipo: 'procedimiento', tema: 'qu44', micro: 'mc-relacion-molar', t: 'Suponer que toda la masa mezclada se convierte en producto, aunque sobre un reactivo.',
+      exp: tx`Con un reactivo en exceso, una parte de la mezcla no reacciona. La masa de producto sale del limitante; la conservación de la masa se cumple contando también el sobrante: masa inicial $=$ productos $+$ sobrante. Con $4{,}0\un{g}$ de $\ce{H2}$ y $16\un{g}$ de $\ce{O2}$ se forman $18\un{g}$ de agua (no $20$) y sobran $2{,}0\un{g}$ de $\ce{H2}$.` }
+  });
+  const RX_EST = ['h2-o2', 'mg-o2', 'fe-o2', 'al-o2', 'ca-o2', 'c-o2', 's-o2', 'h2-cl2', 'al-cl2', 'na-cl2', 'cao-h2o', 'na2o-h2o', 'so3-h2o', 'caco3-d', 'mgco3-d', 'kclo3-d', 'h2o2-d', 'hgo-d', 'h2o-e',
+    'nahco3-d', 'zn-hcl', 'mg-hcl', 'al-hcl', 'fe-cuso4', 'zn-cuso4', 'cu-agno3', 'na-h2o', 'al-fe2o3', 'agno3-nacl', 'bacl2-na2so4', 'cacl2-na2co3', 'na2co3-hcl', 'fecl3-naoh', 'cuso4-naoh',
+    'hcl-naoh', 'h2so4-naoh', 'hno3-caoh2', 'hcl-mgoh2', 'ch4-c', 'c2h6-c', 'c3h8-c', 'c2h4-c', 'c2h2-c', 'ch3oh-c', 'c2h5oh-c', 'glucosa-c', 'co-c', 'fe2o3-co'];
+  const RX_LIM = RX_EST.filter(rx => Q.rx(rx).r.length === 2);
+  const RX_FIG2 = ['h2-o2', 'h2-cl2', 'co-c', 'ch4-c', 'c-o2', 's-o2', 'mg-o2', 'na-cl2', 'c2h4-c'];
+  const RX_PUR = ['caco3-d', 'mgco3-d', 'kclo3-d', 'hgo-d', 'nahco3-d', 'zn-hcl', 'mg-hcl', 'fe-cuso4', 'zn-cuso4', 'al-hcl', 'fe2o3-co', 'h2o2-d', 'c-o2', 's-o2'];
+  const NICE2 = [0.1, 0.2, 0.25, 0.4, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5];
+  // Par (de, a) de una reacción y moles «bonitos» que dan masas limpias. o.de / o.a: 'r' | 'p' | null
+  function par(R, rx, o) {
+    o = o || {};
+    const s = sps(rx), lD = s.filter(x => !o.de || x.lado === o.de), de = R.pick(lD), lA = s.filter(x => x.id !== de.id && (!o.a || x.lado === o.a));
+    if (!lA.length) return null;
+    const a = R.pick(lA);
+    for (let k = 0; k < 6; k++) {
+      const nA = R.pick(NICE2), nD = cl(nA * de.coef / a.coef), mD = cl(nD * MM(de.id)), mA = cl(nA * MM(a.id));
+      if (limpio(nD, 3) && limpio(mD) && limpio(mA) && mD < 1000 && mA < 1000) return { de: de.id, a: a.id, cD: de.coef, cA: a.coef, nD, nA, mD, mA };
+    }
+    return null;
+  }
+  // Mezcla con limitante. Devuelve moles, masas y el producto elegido.
+  function mezcla(R, rx, o) {
+    o = o || {};
+    const s = sps(rx), r = s.filter(x => x.lado === 'r'), p = s.filter(x => x.lado === 'p');
+    for (let k = 0; k < 10; k++) {
+      const xi = R.pick([0.1, 0.2, 0.25, 0.5, 1, 1.5, 2]), iL = R.int(0, 1), L_ = r[iL], O_ = r[1 - iL], extra = cl(R.pick([0.1, 0.2, 0.25, 0.5, 1]) * O_.coef * (o.grande ? 2 : 1));
+      const nL = cl(L_.coef * xi), nO = cl(O_.coef * xi + extra), mL = cl(nL * MM(L_.id)), mO = cl(nO * MM(O_.id)), P = R.pick(p), nP = cl(P.coef * xi), mP = cl(nP * MM(P.id));
+      if (![mL, mO, mP].every(x => limpio(x)) || !limpio(nO, 3) || mL > 1000 || mO > 1000) continue;
+      if (o.pesado && k < 8 && mL <= mO) continue;           // concepción 7: que el limitante NO sea el de menor masa
+      return { xi, L: L_.id, O: O_.id, cL: L_.coef, cO: O_.coef, nL, nO, mL, mO, P: P.id, cP: P.coef, nP, mP, extra, mExtra: cl(extra * MM(O_.id)), mol0: { [L_.id]: nL, [O_.id]: nO } };
+    }
+    return null;
+  }
+  const cadMM = (rx, de, a, mD, mA, t) => ({ t, ini: { v: mD, u: 'g', sp: de }, factores: [fMol(de), fRel(rx, a, de), fMasa(a)], fin: { v: mA, u: 'g', sp: a } });
+  const disMasaMasa = (rx, p) => {
+    const out = [{ v: cl(p.nD * p.cD / p.cA * MM(p.a)), mis: 'e-relacion-invertida' }, { v: cl(p.nD * MM(p.a)), mis: 'e-olvida-coef' }, { v: cl(p.mD * p.cA / p.cD), mis: 'e-relacion-masas' }];
+    if (p.a === 'O2') out.push({ v: cl(p.mA / 2), mis: 'e-o-vs-o2' });
+    if (p.de === 'O2') out.push({ v: cl(p.mA * 2), mis: 'e-o-vs-o2' });
+    if (Msin(p.a) !== MM(p.a)) out.push({ v: cl(p.nA * Msin(p.a)), mis: 'e-masa-molar-subindice' });
+    out.push({ v: p.mD, mis: 'e-relacion-masas' });
+    return out;
+  };
+  const fPct = x => Q.n(x, nd(x) === 0 ? 0 : 1) + '\\,\\%';
+  const PUR = [50, 60, 75, 80, 90, 40];
+  const verbo = (rx, id) => (sps(rx).find(x => x.id === id).lado === 'r' ? 'reaccionan' : 'se forman');
+
+  const teo44 = K.teo({
+    intro: tx`<p>La <b>estequiometría</b> responde preguntas de cantidades: ¿cuánto producto se obtiene?, ¿cuánto reactivo se necesita?, ¿cuál se acaba primero?, ¿cuánto se pierde en el proceso? Todo se resuelve con la misma herramienta: la ecuación balanceada, cuyos coeficientes son la «receta» en moles, y las conversiones de la clase 4.1.</p>`,
+    ideas: [
+      { t: 'Los coeficientes son una receta en moles',
+        macro: tx`Una receta dice «2 tazas de harina por cada huevo». La ecuación $\ce{N2 + 3H2 -> 2NH3}$ dice: por cada mol de nitrógeno se necesitan 3 de hidrógeno y se forman 2 de amoníaco. Duplicar la receta duplica todo.`,
+        submicro: tx`Cada vez que la reacción ocurre «una vez», 1 molécula de $\ce{N2}$ y 3 de $\ce{H2}$ forman 2 de $\ce{NH3}$. Como un mol es un número fijo de moléculas, la misma proporción vale en moles. NO vale en gramos: cada sustancia tiene distinta masa molar.`,
+        simbolico: tx`Relación molar (lo que buscas arriba, lo que tienes abajo): $\htmlClass{qrel}{\dfrac{2\ \mathrm{mol}\,\ce{NH3}}{3\ \mathrm{mol}\,\ce{H2}}}$. Con $6\ \mathrm{mol}$ de $\ce{H2}$: $6 \times \dfrac{2}{3} = 4\ \mathrm{mol}$ de $\ce{NH3}$. Errores típicos: invertir el factor ($9\ \mathrm{mol}$), olvidar los coeficientes ($6\ \mathrm{mol}$) o usarlos como gramos.` },
+      { t: 'Masa-masa: el camino por los moles',
+        macro: tx`En el laboratorio se pesan gramos. Para saber cuántos gramos de producto dará una masa de reactivo, hay que «traducir» a moles, usar la receta y volver a gramos.`,
+        submicro: tx`Gramos de A → moles de A (÷ $M_A$) → moles de B (relación molar) → gramos de B (× $M_B$). La relación molar es el único paso que conecta dos sustancias distintas.`,
+        simbolico: tx`¿Qué masa de agua forman $8{,}0\ \mathrm{g}$ de $\ce{H2}$ en $\ce{2H2 + O2 -> 2H2O}$? $$${Q.cadena({ v: 8, sig: 2, u: 'g', sp: 'H2' }, [fMol('H2'), fRel('h2-o2', 'H2O', 'H2'), fMasa('H2O')], { v: 72, u: 'g', sp: 'H2O' })}$$ Las unidades tachadas se cancelan; la relación molar va resaltada.` },
+      { t: 'Masa y partículas',
+        macro: tx`A veces la pregunta no es por gramos sino por cuántas moléculas o átomos se forman.`,
+        submicro: tx`El camino es el mismo hasta los moles de la sustancia buscada; al final se multiplica por $N_A$ (y por el subíndice si piden átomos).`,
+        simbolico: tx`$9{,}0\ \mathrm{g}$ de $\ce{H2O}$ que se forman son $0{,}50\ \mathrm{mol}$, es decir $0{,}50 \times 6{,}02 \times 10^{23} = 3{,}01 \times 10^{23}$ moléculas.` },
+      { t: 'Reactivo limitante y reactivo en exceso',
+        macro: tx`Con 10 panes y 3 lonchas de queso solo salen 3 sándwiches de un pan y una loncha... si cada sándwich lleva 2 panes, salen 3 y sobran 4 panes. El queso es el «limitante»: se acaba primero y fija cuánto se produce.`,
+        submicro: tx`En el dibujo hay 4 moléculas de $\ce{H2}$ y solo 1 de $\ce{O2}$. Cada $\ce{O2}$ reacciona con 2 $\ce{H2}$: se forman 2 $\ce{H2O}$ y sobran 2 $\ce{H2}$ (círculos punteados). El limitante es el $\ce{O2}$, aunque haya MÁS gramos de él que de $\ce{H2}$: lo que cuenta son las partículas (moles) y la proporción de la ecuación, no la masa.`,
+        simbolico: tx`Se divide los moles de cada reactivo entre su coeficiente; el menor cociente es el limitante. Con $4{,}0\ \mathrm{g}$ de $\ce{H2}$ ($2{,}0\ \mathrm{mol}$) y $16\ \mathrm{g}$ de $\ce{O2}$ ($0{,}50\ \mathrm{mol}$): $\dfrac{2{,}0}{2} = 1{,}0$ y $\dfrac{0{,}50}{1} = 0{,}50$: limita el $\ce{O2}$. Tabla Inicial / Cambio / Final (mol): $$${Q.icfTex('h2-o2', Q.limitante('h2-o2', { H2: 2, O2: 0.5 }))}$$`,
+        fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 1 }, despues: { H2O: 2, H2: 2 } } },
+      { t: 'Rendimiento teórico, real y porcentual',
+        macro: tx`En la práctica nunca se recoge todo el producto: parte queda en las paredes, hay reacciones secundarias o la reacción no se completa.`,
+        submicro: tx`El rendimiento TEÓRICO es lo que permite el limitante si todas sus partículas reaccionan y todo se recoge. El REAL es lo que se obtiene y se pesa. El real no puede superar al teórico; si «lo supera», el producto está húmedo o impuro.`,
+        simbolico: tx`$\text{rendimiento} = \dfrac{m_{\text{real}}}{m_{\text{teórica}}} \times 100\,\%$. Con $18\ \mathrm{g}$ teóricos de agua y $13{,}5\ \mathrm{g}$ reales: $\dfrac{13{,}5}{18} \times 100 = 75\,\%$. Al revés, $m_{\text{real}} = m_{\text{teórica}} \times \dfrac{\%}{100}$.` },
+      { t: 'Pureza de los reactivos',
+        macro: tx`La piedra caliza no es carbonato de calcio puro: tiene arena y otras impurezas que no reaccionan. Una muestra de $200\ \mathrm{g}$ al $80\,\%$ solo tiene $160\ \mathrm{g}$ del reactivo.`,
+        submicro: tx`Solo las partículas del reactivo puro participan en la reacción; las impurezas pasan sin cambiar.`,
+        simbolico: tx`$m_{\text{puro}} = m_{\text{muestra}} \times \dfrac{\%\ \text{pureza}}{100}$, y SOLO esa masa se pasa a moles. Ejemplo: $250\ \mathrm{g}$ de caliza al $80\,\%$: $200\ \mathrm{g}$ de $\ce{CaCO3}$, $2{,}0\ \mathrm{mol}$, que forman $2{,}0\ \mathrm{mol}$ de $\ce{CO2}$ ($88\ \mathrm{g}$).` }
+    ],
+    regla: tx`gramos A $\xrightarrow{\div M_A}$ mol A $\xrightarrow{\text{relación molar}}$ mol B $\xrightarrow{\times M_B}$ gramos B · limitante: menor $\dfrac{n}{\text{coeficiente}}$ · rendimiento $= \dfrac{\text{real}}{\text{teórico}} \times 100$`,
+    si: [tx`Siempre con la ecuación BALANCEADA.`, tx`Si te dan cantidades de dos reactivos, busca primero el limitante.`],
+    no: [tx`No uses los coeficientes como gramos ni compares gramos para elegir el limitante.`, tx`No uses la masa de una muestra impura como si fuera reactivo puro.`],
+    porque: tx`La ecuación balanceada es una proporción entre partículas. Los moles cuentan partículas; los gramos no (cada partícula pesa distinto). Por eso el camino siempre pasa por los moles. Al final, la conservación de la masa sirve de control: reactivos iniciales $=$ productos $+$ sobrantes.`,
+    convenciones: [tx`La relación molar se resalta con color en las cadenas de factores.`, tx`Tabla Inicial / Cambio / Final en moles, bajo la ecuación.`, tx`Resultados con las cifras significativas de los datos; masas atómicas dadas en el enunciado.`]
+  });
+
+  // Ejemplo de referencia de la especificación §8.4 (estático).
+  const ejH2O2 = { static: {
+    q: '¿Qué masa de agua se forma al hacer reaccionar $4{,}0\\ \\mathrm{g}$ de ' + cd('H2') + ' con $16\\ \\mathrm{g}$ de ' + cd('O2') + '? ¿Qué reactivo sobra y cuánto?',
+    conv: Q.masasTxt(['H', 'O']),
+    sol: { qsol: true, idea: 'Hay cantidades de DOS reactivos: primero se busca el limitante comparando moles entre coeficientes.',
+      datos: ['m(' + ce('H2') + ') = 4{,}0\\ \\mathrm{g}', 'm(' + ce('O2') + ') = 16\\ \\mathrm{g}'], piden: 'La masa de agua que se forma y el reactivo que sobra.',
+      ecuacion: 'h2-o2', masasMolares: ['H2', 'O2', 'H2O'],
+      cadenas: [{ t: 'Moles de cada reactivo:', ini: { v: 4, sig: 2, u: 'g', sp: 'H2' }, factores: [fMol('H2')], fin: { v: 2, sig: 2, u: 'mol', sp: 'H2' } },
+        { ini: { v: 16, u: 'g', sp: 'O2' }, factores: [fMol('O2')], fin: { v: 0.5, sig: 2, u: 'mol', sp: 'O2' } },
+        { t: 'Con el limitante ($\\ce{O2}$) se calcula el agua:', ini: { v: 0.5, sig: 2, u: 'mol', sp: 'O2' }, factores: [fRel('h2-o2', 'H2O', 'O2'), fMasa('H2O')], fin: { v: 18, u: 'g', sp: 'H2O' } }],
+      icf: { rx: 'h2-o2', mol0: { H2: 2, O2: 0.5 }, sig: 2, antesDe: 2 },
+      fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 1 }, despues: { H2O: 2, H2: 2 } },
+      res: 'm(' + ce('H2O') + ') = 18\\ \\mathrm{g};\\ \\text{sobran } 1{,}0\\ \\mathrm{mol} = 2{,}0\\ \\mathrm{g}\\ \\text{de } ' + ce('H2'),
+      verif: Q.verifMasaTxt('h2-o2', { H2: 2, O2: 0.5 }, { sig: 2 }) + ' (el diagrama, con 4 $\\ce{H2}$ y 1 $\\ce{O2}$, muestra la misma proporción: 2 $\\ce{H2O}$ y 2 $\\ce{H2}$ sobrantes).' },
+    fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 1 }, despues: { H2O: 2, H2: 2 } } } };
+
+  C.qu44 = {
+    objetivo: [
+      'Usar los coeficientes de una ecuación balanceada como relación molar.',
+      'Resolver problemas mol-mol, masa-masa y masa-partículas con factores de conversión en cadena.',
+      'Identificar el reactivo limitante y el reactivo en exceso, y calcular el producto y el sobrante (tabla Inicial / Cambio / Final).',
+      'Calcular rendimiento teórico, real y porcentual, y trabajar con reactivos impuros.'
+    ],
+    teoria: teo44,
+    ej: [ejH2O2, [4, 3], [11, 5]],
+    errores: [
+      tx`Invertir la relación molar: lo que buscas va arriba y lo que tienes, abajo.`,
+      tx`Usar los coeficientes como gramos: $\ce{2H2 + O2 -> 2H2O}$ no significa «2 g con 1 g».`,
+      tx`Olvidar los coeficientes y suponer una proporción $1:1$.`,
+      tx`Usar $16\ \mathrm{g/mol}$ para el $\ce{O2}$: su masa molar es $32\ \mathrm{g/mol}$.`,
+      tx`Elegir el limitante por tener menos gramos: hay que comparar moles divididos entre coeficientes.`,
+      tx`Calcular el producto con el reactivo en exceso, o dar como sobrante la cantidad inicial.`,
+      tx`Invertir el rendimiento (teórico entre real) o usar la masa del reactivo como referencia.`,
+      tx`Usar toda la masa de una muestra impura como si fuera reactivo puro.`
+    ],
+    preguntas: [
+      // 1 · mol-mol
+      { d: 1, kind: 'problema', tipo: 'Relación mol-mol', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST), p = par(R, rx);
+        if (!p) return null;
+        const dis = [{ v: cl(p.nD * p.cD / p.cA), mis: 'e-relacion-invertida' }, { v: p.nD, mis: 'e-olvida-coef' }, { v: cl(p.nD * MM(p.de) / MM(p.a)), mis: 'e-relacion-masas' }];
+        if (p.a === 'O2') dis.push({ v: cl(2 * p.nA), mis: 'e-o-vs-o2' });
+        dis.push({ v: cl(p.nA * 2), mis: null }, { v: cl(p.nA / 2), mis: null });
+        return num(R, { q: 'Según ' + rxT(rx) + ', ¿cuántos moles de ' + cd(p.a) + ' ' + verbo(rx, p.a) + ' cuando ' + verbo(rx, p.de) + ' ' + $G(p.nD, 'mol') + ' de ' + cd(p.de) + '?', ans: p.nA, u: 'mol', dis,
+          especies: sps(rx).map(x => x.id), rx, key: 'molmol|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD, verif: { f: 'masaMasa', args: [rx, p.de, p.mD, p.a], res: p.mA },
+          sol: { qsol: true, idea: 'Los coeficientes son la relación en moles: lo que buscas arriba, lo que tienes abajo.', ecuacion: rx, tablaVerif: false,
+            cadenas: [{ ini: { v: p.nD, u: 'mol', sp: p.de }, factores: [fRel(rx, p.a, p.de)], fin: { v: p.nA, u: 'mol', sp: p.a } }], res: 'n(' + ce(p.a) + ') = ' + G(p.nA, 'mol') } });
+      } },
+      // 2 · qué significa un coeficiente (dos niveles)
+      { d: 1, kind: 'concepto', tipo: 'Qué significan los coeficientes (dos niveles)', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST), s = sps(rx), x = R.pick(s.filter(y => y.coef > 1));
+        if (!x) return null;
+        const c = x.coef;
+        return K.tt(R, { q: 'En la ecuación ' + rxT(rx) + ', ¿qué indica el ' + c + ' escrito delante de ' + cd(x.id) + '?',
+          ok: 'Que por cada vez que ocurre la reacción tal como está escrita participan ' + c + ' moléculas (o ' + c + ' moles) de ' + cd(x.id) + '.',
+          wr: [{ t: 'Que participan ' + c + ' gramos de ' + cd(x.id) + '.', mis: 'e-relacion-masas' }, { t: 'Que cada unidad de ' + cd(x.id) + ' tiene ' + c + ' átomos.', mis: 'm-coef-igual-subindice' },
+            { t: 'Que ' + cd(x.id) + ' pesa ' + c + ' veces más que las demás sustancias.', mis: 'e-relacion-masas' }, { t: 'Que la reacción ocurre ' + c + ' veces más rápido.', mis: null }],
+          why: { ok: 'Los coeficientes son proporciones de partículas y, por tanto, de moles; las masas se obtienen después multiplicando por cada masa molar.',
+            wr: [{ t: 'Los coeficientes indican los gramos de cada sustancia.', mis: 'e-relacion-masas' }, { t: 'El coeficiente y el subíndice indican lo mismo.', mis: 'm-coef-igual-subindice' },
+              { t: 'Los coeficientes se ajustan para que coincidan las masas de cada lado.', mis: 'm-cambiar-subindices' }] },
+          especies: s.map(y => y.id), rx, key: 'coefsig|' + rx + '|' + x.id,
+          sol: { qsol: true, idea: 'Coeficiente: número de moléculas o moles de esa sustancia en la «receta» de la ecuación.', ecuacion: rx, tablaVerif: false, res: c + '\\ \\mathrm{mol}\\ ' + ce(x.id) } });
+      } },
+      // 3 · gráfica: partículas en proporción exacta
+      { d: 1, kind: 'grafica', tipo: 'Producto que se forma desde un diagrama', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_FIG2), s = sps(rx), k = R.int(1, 3), r = s.filter(x => x.lado === 'r'), P = R.pick(s.filter(x => x.lado === 'p')), ans = P.coef * k;
+        if (Math.max(...r.map(x => x.coef * k)) > 12) return null;
+        const tot = r.reduce((a, x) => a + x.coef * k, 0);
+        const dis = [{ v: tot, mis: 'm-masa-desaparece' }, { v: k, mis: 'e-olvida-coef' }, { v: P.coef, mis: null }, { v: ans * 2, mis: null }, { v: Math.max(...r.map(x => x.coef * k)), mis: 'e-olvida-coef' }];
+        return num(R, { kind: 'grafica', q: 'El recuadro muestra las partículas de reactivos para ' + rxT(rx, { estados: false }) + '. Si reaccionan por completo, ¿cuántas partículas de ' + cd(P.id) + ' se forman?', ans, u: '', d: 0, dis,
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Antes de reaccionar', estado: 'g', especies: r.map(x => ({ id: x.id, n: x.coef * k })) }] }, especies: s.map(x => x.id), rx, key: 'figprod|' + rx + '|' + k + '|' + P.id,
+          sol: { qsol: true, idea: 'Cuenta las partículas de un reactivo y usa la relación de coeficientes.', pasos: [[r.map(x => (x.coef * k) + '\\,' + ce(x.id)).join(' + ') + '\\ \\Rightarrow\\ ' + ans + '\\,' + ce(P.id)]],
+            fig: { kind: 'reaccionParticulas', rx, antes: Object.fromEntries(r.map(x => [x.id, x.coef * k])), despues: Object.fromEntries(s.filter(x => x.lado === 'p').map(x => [x.id, x.coef * k])) }, res: ans + '\\ \\text{partículas de } ' + ce(P.id) } });
+      } },
+      // 4 · el factor de relación molar correcto
+      { d: 1, kind: 'problema', tipo: 'Elegir el factor de relación molar', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST), s = sps(rx), [D, A_] = K.pickN(R, s, 2);
+        const fr = (n1, u1, s1, n2, u2, s2) => '$\\dfrac{' + n1 + '\\ \\mathrm{' + u1 + '}\\,' + ce(s1) + '}{' + n2 + '\\ \\mathrm{' + u2 + '}\\,' + ce(s2) + '}$';
+        const ok = fr(A_.coef, 'mol', A_.id, D.coef, 'mol', D.id);
+        const wr = [{ t: fr(D.coef, 'mol', D.id, A_.coef, 'mol', A_.id), mis: 'e-relacion-invertida' }, { t: fr(A_.coef, 'g', A_.id, D.coef, 'g', D.id), mis: 'e-relacion-masas' },
+          { t: fr(1, 'mol', A_.id, 1, 'mol', D.id), mis: 'e-olvida-coef' }, { t: fr(D.coef, 'mol', A_.id, A_.coef, 'mol', D.id), mis: 'e-relacion-invertida' }, { t: fr(N(MM(A_.id)), 'g', A_.id, N(MM(D.id)), 'g', D.id), mis: 'e-relacion-masas' }];
+        return txtOpts(R, { q: 'Según ' + rxT(rx) + ', ¿qué factor convierte moles de ' + cd(D.id) + ' en moles de ' + cd(A_.id) + '?', ok, wr, especies: s.map(x => x.id), rx, key: 'factor|' + rx + '|' + D.id + '|' + A_.id,
+          sol: { qsol: true, idea: 'La sustancia que BUSCAS va arriba y la que TIENES abajo, con los coeficientes como moles.', ecuacion: rx, tablaVerif: false, res: '\\htmlClass{qrel}{' + ok.slice(1, -1) + '}' } });
+      } },
+      // 5 · masa-masa
+      { d: 2, kind: 'pasos', tipo: 'Cálculo masa-masa', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST), p = par(R, rx, { de: R.int(0, 2) ? 'r' : null });
+        if (!p) return null;
+        return num(R, { kind: 'pasos', q: 'Según ' + rxT(rx) + ', ¿qué masa de ' + cd(p.a) + ' ' + verbo(rx, p.a) + ' cuando ' + verbo(rx, p.de) + ' ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + '?', ans: p.mA, u: 'g', dis: disMasaMasa(rx, p),
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'mm2|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD, verif: { f: 'masaMasa', args: [rx, p.de, p.mD, p.a], res: p.mA },
+          sol: { qsol: true, idea: 'Gramos → moles → relación molar → moles → gramos.', datos: ['m(' + ce(p.de) + ') = ' + G(p.mD, 'g')], piden: 'La masa de ' + cd(p.a) + '.', ecuacion: rx, masasMolares: [p.de, p.a],
+            cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA)], res: 'm(' + ce(p.a) + ') = ' + G(p.mA, 'g'), verif: 'Unidades: queda $\\mathrm{g}\\,' + ce(p.a) + '$ ✓; los moles siguen la proporción $' + p.cD + ' : ' + p.cA + '$ de la ecuación ✓' } });
+      } },
+      // 6 · masa → partículas de otra sustancia
+      { d: 2, kind: 'pasos', tipo: 'De masa a partículas de otra sustancia', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST.filter(x => sps(x).some(y => y.lado === 'p' && pal(y.id) === 'moléculas'))), s = sps(rx);
+        const p = par(R, rx, { de: 'r', a: 'p' });
+        if (!p || pal(p.a) !== 'moléculas') return null;
+        const ans = cl(p.nA * Q.NA), f = x => sci(x) + '\\ \\text{moléculas}';
+        const dis = [{ v: cl(p.nD * p.cD / p.cA * Q.NA), mis: 'e-relacion-invertida' }, { v: cl(p.nD * Q.NA), mis: 'e-olvida-coef' }, { v: cs(p.nA / Q.NA), mis: 'e-avogadro-invertido' }, { v: cl(p.mD * Q.NA), mis: 'e-factor-invertido' }, { v: cl(p.nA * totAt(p.a) * Q.NA), mis: 'e-atomos-vs-moleculas' }];
+        return num(R, { kind: 'pasos', q: 'Según ' + rxT(rx) + ', ¿cuántas moléculas de ' + cd(p.a) + ' se forman a partir de ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + '? Usa $N_A = ' + NAt + '\\ \\mathrm{mol^{-1}}$.', ans, u: 'moléculas', f, dis,
+          masas: mas([p.de]), especies: s.map(x => x.id), rx, key: 'mpart|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD, verif: { f: 'particulas', args: [p.nA], res: ans },
+          sol: { qsol: true, idea: 'Mismo camino que masa-masa, pero al final se multiplica por $N_A$ en lugar de por la masa molar.', ecuacion: rx, tablaVerif: false, masasMolares: [p.de],
+            cadenas: [{ ini: { v: p.mD, u: 'g', sp: p.de }, factores: [fMol(p.de), fRel(rx, p.a, p.de), fNA(p.a)], fin: { v: sci(ans), txt: 'moléculas', sp: p.a } }], res: 'N = ' + f(ans) } });
+      } },
+      // 7 · reactivo limitante (concepción 7, dos niveles)
+      { d: 2, kind: 'concepto', tipo: 'Reactivo limitante (dos niveles)', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_LIM), m = mezcla(R, rx, { pesado: true });
+        if (!m) return null;
+        const otroMis = m.mO < m.mL ? 'm-limitante-menor-masa' : m.nO < m.nL ? 'e-olvida-coef' : null;
+        return K.tt(R, { q: 'Se mezclan ' + $G(m.mL, 'g') + ' de ' + cd(m.L) + ' y ' + $G(m.mO, 'g') + ' de ' + cd(m.O) + ', que reaccionan según ' + rxT(rx) + '. ¿Cuál es el reactivo limitante?',
+          ok: cd(m.L), wr: [{ t: cd(m.O), mis: otroMis }, { t: 'Ninguno: los dos se consumen por completo.', mis: null }, { t: 'No se puede saber sin conocer la masa del producto.', mis: null }, { t: 'Depende del orden en que se mezclen.', mis: null }],
+          why: { ok: 'Hay que pasar a moles y dividir entre el coeficiente de cada reactivo: el menor cociente se acaba primero.',
+            wr: [{ t: 'El limitante es el reactivo del que hay menos gramos.', mis: 'm-limitante-menor-masa' }, { t: 'El limitante es el reactivo del que hay menos moles, sin mirar los coeficientes.', mis: 'e-olvida-coef' },
+              { t: 'El limitante es el reactivo de mayor masa molar.', mis: null }] },
+          masas: mas([m.L, m.O]), especies: sps(rx).map(x => x.id), rx, key: 'lim|' + rx + '|' + m.L + '|' + m.nL + '|' + m.nO,
+          sol: { qsol: true, idea: 'Compara $n/\\text{coeficiente}$, no los gramos.', ecuacion: rx, tablaVerif: false, masasMolares: [m.L, m.O],
+            pasos: [['\\dfrac{n(' + ce(m.L) + ')}{' + m.cL + '} = \\dfrac{' + N(m.nL) + '}{' + m.cL + '} = ' + N(cl(m.nL / m.cL)), '\\dfrac{n(' + ce(m.O) + ')}{' + m.cO + '} = \\dfrac{' + N(m.nO) + '}{' + m.cO + '} = ' + N(cl(m.nO / m.cO))]],
+            icf: { rx, mol0: m.mol0, d: 2 }, res: '\\text{limitante: } ' + ce(m.L) } });
+      } },
+      // 8 · gráfica: limitante y sobrante con partículas
+      { d: 2, kind: 'grafica', tipo: 'Limitante y sobrante en un diagrama', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_FIG2), s = sps(rx), r = s.filter(x => x.lado === 'r'), k = R.int(1, 3), iL = R.int(0, 1), Lr = r[iL], Or = r[1 - iL], L0 = R.int(1, 3);
+        const nL = Lr.coef * k, nO = Or.coef * k + L0;
+        if (Math.max(nL, nO) > 12) return null;
+        const txt = (lim, sob, n) => 'Limitante: ' + cd(lim) + '; sobran ' + n + ' partícula' + (n === 1 ? '' : 's') + ' de ' + cd(sob) + '.';
+        const wr = [{ t: txt(Or.id, Lr.id, Math.max(1, Math.abs(nL - nO))), mis: nO < nL ? 'e-olvida-coef' : 'e-relacion-invertida' }, { t: txt(Lr.id, Or.id, nO), mis: 'u4-reacciona-vs-sobra' },
+          { t: txt(Lr.id, Or.id, Or.coef * k), mis: 'u4-reacciona-vs-sobra' }, { t: txt(Lr.id, Or.id, Math.abs(nO - nL) || L0 + 1), mis: 'e-olvida-coef' }, { t: 'No hay limitante: reaccionan todas las partículas.', mis: null },
+          { t: txt(Or.id, Lr.id, L0), mis: 'e-relacion-invertida' }, { t: txt(Lr.id, Or.id, L0 + 1), mis: null }, { t: txt(Lr.id, Or.id, nO + nL), mis: 'u4-reacciona-vs-sobra' }];
+        const antes = { [Lr.id]: nL, [Or.id]: nO }, despues = { [Or.id]: L0 }; s.filter(x => x.lado === 'p').forEach(x => { despues[x.id] = x.coef * k; });
+        return K.rep(R, { q: 'El recuadro muestra una mezcla de reactivos para ' + rxT(rx, { estados: false }) + '. Si la reacción ocurre hasta que se acabe uno de ellos, ¿cuál es el limitante y qué sobra?',
+          ok: txt(Lr.id, Or.id, L0), wr, fig: { kind: 'particulas', cajas: [{ titulo: 'Antes de reaccionar', estado: 'g', especies: [{ id: Lr.id, n: nL }, { id: Or.id, n: nO }] }] },
+          especies: s.map(x => x.id), rx, key: 'figlim|' + rx + '|' + k + '|' + Lr.id + '|' + L0,
+          sol: { qsol: true, idea: 'Divide las partículas de cada reactivo entre su coeficiente: el menor cociente se acaba primero.', pasos: [['\\dfrac{' + nL + '}{' + Lr.coef + '} = ' + N(cl(nL / Lr.coef)) + '\\ (' + ce(Lr.id) + '),\\quad \\dfrac{' + nO + '}{' + Or.coef + '} = ' + N(cl(nO / Or.coef)) + '\\ (' + ce(Or.id) + ')', '\\text{reaccionan } ' + (Or.coef * k) + '\\,' + ce(Or.id) + ',\\ \\text{sobran } ' + nO + ' - ' + (Or.coef * k) + ' = ' + L0]],
+            fig: { kind: 'reaccionParticulas', rx, antes, despues }, res: '\\text{limitante } ' + ce(Lr.id) + ';\\ \\text{sobran } ' + L0 + '\\ ' + ce(Or.id) } });
+      } },
+      // 9 · rendimiento porcentual
+      { d: 2, kind: 'problema', tipo: 'Rendimiento porcentual', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(RX_EST), p = par(R, rx, { de: 'r', a: 'p' }), pct = R.pick([50, 60, 75, 80, 90, 40, 25]);
+        if (!p) return null;
+        const real = cl(p.mA * pct / 100);
+        if (!limpio(real)) return null;
+        const dis = [{ v: cl(p.mA / real * 100), mis: 'e-rendimiento-invertido' }, { v: cl(real / p.mD * 100), mis: 'u4-rendimiento-reactivo' }, { v: cl(real / (p.nD * MM(p.a)) * 100), mis: 'e-olvida-coef' }, { v: 100 - pct, mis: null }];
+        return num(R, { q: 'Según ' + rxT(rx) + ', a partir de ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + ' se obtienen en el laboratorio ' + $G(real, 'g') + ' de ' + cd(p.a) + '. ¿Cuál es el rendimiento porcentual?', ans: pct, u: '%', f: fPct, dis,
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'rend|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD + '|' + pct, verif: { f: 'rendimiento', args: [real, p.mA], res: pct },
+          sol: { qsol: true, idea: 'Primero el rendimiento teórico (masa-masa); después real entre teórico por 100.', ecuacion: rx, tablaVerif: false, masasMolares: [p.de, p.a], cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA, 'Rendimiento teórico:')],
+            pasos: [['\\text{rendimiento} = \\dfrac{' + N(real) + '}{' + N(p.mA) + '} \\times 100 = ' + pct + '\\,\\%']], res: pct + '\\,\\%', verif: 'El rendimiento queda entre $0$ y $100\\,\\%$ ✓' } });
+      } },
+      // 10 · pureza
+      { d: 2, kind: 'problema', tipo: 'Reactivo impuro', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(RX_PUR), p = par(R, rx, { de: 'r', a: 'p' }), pu = R.pick(PUR);
+        if (!p) return null;
+        const mu = cl(p.mD * 100 / pu);
+        if (!limpio(mu)) return null;
+        const dis = [{ v: cl(mu / p.mD * p.mA), mis: 'e-pureza' }, { v: cl(p.mA * (100 - pu) / pu), mis: 'e-pureza' }, { v: cl(p.mA * 100 / pu * 100 / pu), mis: 'e-pureza' }, { v: cl(p.nD / p.cD * p.cA * p.cD / p.cA * MM(p.a) * (p.cD === p.cA ? 2 : p.cD / p.cA)), mis: 'e-relacion-invertida' }, { v: cl(p.nD * MM(p.a)), mis: 'e-olvida-coef' }];
+        return num(R, { q: 'Una muestra de ' + $G(mu, 'g') + ' de ' + cd(p.de) + ' tiene una pureza del $' + pu + '\\,\\%$ (las impurezas no reaccionan). Según ' + rxT(rx) + ', ¿qué masa de ' + cd(p.a) + ' se puede obtener como máximo?', ans: p.mA, u: 'g', dis,
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'pur|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD + '|' + pu, verif: { f: 'masaMasa', args: [rx, p.de, mu, p.a, { pureza: pu }], res: p.mA },
+          sol: { qsol: true, idea: 'Solo la parte pura reacciona: primero se calcula su masa y después el camino masa-masa.', ecuacion: rx, tablaVerif: false, masasMolares: [p.de, p.a],
+            pasos: [['m_{\\text{puro}} = ' + N(mu) + ' \\times \\dfrac{' + pu + '}{100} = ' + G(p.mD, 'g')]], cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA)], res: 'm(' + ce(p.a) + ') = ' + G(p.mA, 'g') } });
+      } },
+      // 11 · masa de reactivo necesaria
+      { d: 2, kind: 'problema', tipo: 'Masa de reactivo necesaria', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST), q0 = par(R, rx, { de: 'p', a: 'r' });
+        if (!q0) return null;
+        const p = q0;   // de = producto deseado, a = reactivo necesario
+        return num(R, { q: 'Según ' + rxT(rx) + ', ¿qué masa de ' + cd(p.a) + ' se necesita para obtener ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + '?', ans: p.mA, u: 'g', dis: disMasaMasa(rx, p),
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'nec|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD, verif: { f: 'masaMasa', args: [rx, p.de, p.mD, p.a], res: p.mA },
+          sol: { qsol: true, idea: 'El camino es el mismo, partiendo del producto que se quiere obtener.', ecuacion: rx, tablaVerif: false, masasMolares: [p.de, p.a], cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA)], res: 'm(' + ce(p.a) + ') = ' + G(p.mA, 'g') } });
+      } },
+      // 12 · limitante → masa de producto
+      { d: 3, kind: 'pasos', tipo: 'Limitante y masa de producto', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_LIM), m = mezcla(R, rx, { pesado: R.int(0, 1) === 1 });
+        if (!m) return null;
+        const mExc = cl(m.nO / m.cO * m.cP * MM(m.P));
+        const dis = [{ v: mExc, mis: m.mO < m.mL ? 'm-limitante-menor-masa' : 'u4-limitante-exceso' }, { v: cl(m.mL + m.mO), mis: 'u4-suma-masas' }, { v: cl(m.nL * MM(m.P)), mis: 'e-olvida-coef' }, { v: cl(m.nL * m.cL / m.cP * MM(m.P)), mis: 'e-relacion-invertida' }];
+        return num(R, { kind: 'pasos', q: 'Se hacen reaccionar ' + $G(m.mL, 'g') + ' de ' + cd(m.L) + ' con ' + $G(m.mO, 'g') + ' de ' + cd(m.O) + ' según ' + rxT(rx) + '. ¿Qué masa de ' + cd(m.P) + ' se forma como máximo?', ans: m.mP, u: 'g', dis,
+          masas: mas([m.L, m.O, m.P]), especies: sps(rx).map(x => x.id), rx, key: 'limp|' + rx + '|' + m.L + '|' + m.nL + '|' + m.nO + '|' + m.P, verif: { f: 'masaMasa', args: [rx, m.L, m.mL, m.P], res: m.mP },
+          sol: { qsol: true, idea: 'Con dos reactivos, primero el limitante (moles entre coeficiente); el producto se calcula SOLO con el limitante.', datos: ['m(' + ce(m.L) + ') = ' + G(m.mL, 'g'), 'm(' + ce(m.O) + ') = ' + G(m.mO, 'g')],
+            piden: 'La masa de ' + cd(m.P) + '.', ecuacion: rx, masasMolares: [m.L, m.O, m.P],
+            cadenas: [{ t: 'Moles de cada reactivo:', ini: { v: m.mL, u: 'g', sp: m.L }, factores: [fMol(m.L)], fin: { v: m.nL, u: 'mol', sp: m.L } }, { ini: { v: m.mO, u: 'g', sp: m.O }, factores: [fMol(m.O)], fin: { v: m.nO, u: 'mol', sp: m.O } },
+              { t: 'Producto a partir del limitante:', ini: { v: m.nL, u: 'mol', sp: m.L }, factores: [fRel(rx, m.P, m.L), fMasa(m.P)], fin: { v: m.mP, u: 'g', sp: m.P } }],
+            icf: { rx, mol0: m.mol0, d: 2, antesDe: 2 }, res: 'm(' + ce(m.P) + ') = ' + G(m.mP, 'g'), verif: Q.verifMasaTxt(rx, m.mol0, { d: 2 }) } });
+      } },
+      // 13 · masa del reactivo en exceso que sobra
+      { d: 3, kind: 'pasos', tipo: 'Masa de reactivo en exceso que sobra', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_LIM), m = mezcla(R, rx);
+        if (!m) return null;
+        const mReac = cl(m.mO - m.mExtra);
+        const dis = [{ v: mReac, mis: 'u4-reacciona-vs-sobra' }, { v: m.mO, mis: 'u4-reacciona-vs-sobra' }, { v: cl(Math.abs(m.mO - m.mL)), mis: 'e-relacion-masas' }, { v: cl(Math.abs(m.nO - m.nL) * MM(m.O)), mis: 'e-olvida-coef' }];
+        return num(R, { kind: 'pasos', q: 'Se mezclan ' + $G(m.mL, 'g') + ' de ' + cd(m.L) + ' y ' + $G(m.mO, 'g') + ' de ' + cd(m.O) + ', que reaccionan según ' + rxT(rx) + '. ¿Qué masa del reactivo en exceso queda sin reaccionar?', ans: m.mExtra, u: 'g', dis,
+          masas: mas([m.L, m.O]), especies: sps(rx).map(x => x.id), rx, key: 'sob|' + rx + '|' + m.L + '|' + m.nL + '|' + m.nO, verif: { f: 'limitante', args: [rx, m.mol0], res: { lim: m.L, exceso: { [m.O]: m.extra } } },
+          sol: { qsol: true, idea: 'Limitante → moles del exceso que reaccionan (relación molar) → sobrante $=$ inicial $-$ consumido.', ecuacion: rx, tablaVerif: false, masasMolares: [m.L, m.O],
+            cadenas: [{ t: 'Moles de ' + cd(m.O) + ' que reaccionan con el limitante:', ini: { v: m.mL, u: 'g', sp: m.L }, factores: [fMol(m.L), fRel(rx, m.O, m.L)], fin: { v: cl(m.nO - m.extra), u: 'mol', sp: m.O } }],
+            icf: { rx, mol0: m.mol0, d: 2 }, pasos: [['m_{\\text{sobra}} = ' + N(m.extra) + ' \\times ' + N(MM(m.O)) + ' = ' + G(m.mExtra, 'g')]], res: 'm(' + ce(m.O) + ')_{\\text{sobra}} = ' + G(m.mExtra, 'g'),
+            verif: Q.verifMasaTxt(rx, m.mol0, { d: 2 }) } });
+      } },
+      // 14 · limitante + rendimiento
+      { d: 3, kind: 'pasos', tipo: 'Limitante y rendimiento porcentual', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(RX_LIM), m = mezcla(R, rx), pct = R.pick([50, 60, 75, 80, 90]);
+        if (!m) return null;
+        const real = cl(m.mP * pct / 100), mExc = cl(m.nO / m.cO * m.cP * MM(m.P));
+        if (!limpio(real)) return null;
+        const dis = [{ v: cl(real / mExc * 100), mis: 'u4-limitante-exceso' }, { v: cl(m.mP / real * 100), mis: 'e-rendimiento-invertido' }, { v: cl(real / (m.mL + m.mO) * 100), mis: 'u4-rendimiento-reactivo' }, { v: 100 - pct, mis: null }];
+        return num(R, { kind: 'pasos', q: 'Se hacen reaccionar ' + $G(m.mL, 'g') + ' de ' + cd(m.L) + ' con ' + $G(m.mO, 'g') + ' de ' + cd(m.O) + ' según ' + rxT(rx) + ' y se recogen ' + $G(real, 'g') + ' de ' + cd(m.P) + '. ¿Cuál es el rendimiento porcentual?', ans: pct, u: '%', f: fPct, dis,
+          masas: mas([m.L, m.O, m.P]), especies: sps(rx).map(x => x.id), rx, key: 'limrend|' + rx + '|' + m.L + '|' + m.nL + '|' + m.nO + '|' + m.P + '|' + pct, verif: { f: 'rendimiento', args: [real, m.mP], res: pct },
+          sol: { qsol: true, idea: 'Limitante → rendimiento teórico → real entre teórico.', ecuacion: rx, tablaVerif: false, masasMolares: [m.L, m.O, m.P], icf: { rx, mol0: m.mol0, d: 2 },
+            cadenas: [{ t: 'Rendimiento teórico (con el limitante):', ini: { v: m.nL, u: 'mol', sp: m.L }, factores: [fRel(rx, m.P, m.L), fMasa(m.P)], fin: { v: m.mP, u: 'g', sp: m.P } }],
+            pasos: [['\\text{rendimiento} = \\dfrac{' + N(real) + '}{' + N(m.mP) + '} \\times 100 = ' + pct + '\\,\\%']], res: pct + '\\,\\%' } });
+      } },
+      // 15 · pureza + rendimiento
+      { d: 3, kind: 'pasos', tipo: 'Pureza y rendimiento a la vez', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(RX_PUR), p = par(R, rx, { de: 'r', a: 'p' }), pu = R.pick(PUR), re = R.pick([50, 60, 75, 80, 90]);
+        if (!p) return null;
+        const mu = cl(p.mD * 100 / pu), real = cl(p.mA * re / 100);
+        if (!limpio(mu) || !limpio(real)) return null;
+        const dis = [{ v: cl(real * 100 / pu), mis: 'e-pureza' }, { v: p.mA, mis: 'e-rendimiento-invertido' }, { v: cl(p.mA * 100 / re), mis: 'e-rendimiento-invertido' }, { v: cl(p.mA * 100 / pu), mis: 'e-pureza' }, { v: cl(real * (100 - pu) / pu), mis: 'e-pureza' }];
+        return num(R, { kind: 'pasos', q: 'Se usan ' + $G(mu, 'g') + ' de ' + cd(p.de) + ' con una pureza del $' + pu + '\\,\\%$. La reacción ' + rxT(rx) + ' tiene un rendimiento del $' + re + '\\,\\%$. ¿Qué masa de ' + cd(p.a) + ' se obtiene realmente?', ans: real, u: 'g', dis,
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'purrend|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD + '|' + pu + '|' + re, verif: { f: 'masaMasa', args: [rx, p.de, mu, p.a, { pureza: pu, rendimiento: re }], res: real },
+          sol: { qsol: true, idea: 'La pureza se aplica al REACTIVO (antes de pasar a moles) y el rendimiento al PRODUCTO (al final).', ecuacion: rx, tablaVerif: false, masasMolares: [p.de, p.a],
+            pasos: [['m_{\\text{puro}} = ' + N(mu) + ' \\times \\dfrac{' + pu + '}{100} = ' + G(p.mD, 'g')]], cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA, 'Rendimiento teórico:')],
+            res: 'm_{\\text{real}} = ' + N(p.mA) + ' \\times \\dfrac{' + re + '}{100} = ' + G(real, 'g') } });
+      } },
+      // 16 · rendimiento mayor que el teórico (dos niveles)
+      { d: 3, kind: 'concepto', tipo: 'Interpretar un rendimiento imposible (dos niveles)', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(RX_EST), p = par(R, rx, { de: 'r', a: 'p' }), ex = R.pick([110, 115, 120, 125]);
+        if (!p) return null;
+        const real = cl(p.mA * ex / 100);
+        if (!limpio(real)) return null;
+        return K.tt(R, { q: 'Según ' + rxT(rx) + ', ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + ' deberían dar como máximo ' + $G(p.mA, 'g') + ' de ' + cd(p.a) + '. Un estudiante pesa su producto y obtiene ' + $G(real, 'g') + ' (un «rendimiento» del $' + ex + '\\,\\%$). ¿Qué concluyes?',
+          ok: 'El producto pesado contiene agua u otras impurezas (o hubo un error de medida): el rendimiento real no puede superar el teórico.',
+          wr: [{ t: 'La reacción formó materia extra, así que el resultado es válido.', mis: 'm-masa-desaparece' }, { t: 'Es correcto: el rendimiento puede superar el $100\\,\\%$ si la reacción es muy eficiente.', mis: 'e-rendimiento-invertido' },
+            { t: 'El reactivo estaba impuro y por eso se obtuvo más producto.', mis: 'e-pureza' }, { t: 'El reactivo limitante era otro y el teórico real es mayor.', mis: 'm-limitante-menor-masa' }],
+          why: { ok: 'Por la conservación de la masa, el producto no puede tener más átomos de los que aporta el reactivo limitante: lo que sobra en la balanza no es producto.',
+            wr: [{ t: 'En una reacción se puede crear masa.', mis: 'm-masa-desaparece' }, { t: 'El rendimiento porcentual es teórico entre real.', mis: 'e-rendimiento-invertido' }, { t: 'Las impurezas del reactivo aumentan la cantidad de producto.', mis: 'e-pureza' }] },
+          masas: mas([p.de, p.a]), especies: sps(rx).map(x => x.id), rx, key: 'imp|' + rx + '|' + p.de + '|' + p.a + '|' + p.nD + '|' + ex,
+          sol: { qsol: true, idea: 'El rendimiento teórico es el máximo posible.', masasMolares: [p.de, p.a], cadenas: [cadMM(rx, p.de, p.a, p.mD, p.mA, 'Rendimiento teórico:')], res: m_teo(p) } });
+      } },
+      // 17 · gráfica: pureza desde la pérdida de masa al calentar
+      { d: 3, kind: 'grafica', tipo: 'Pureza de una muestra con datos de balanza', micro: 'mc-regla3', gen: R => {
+        const rx = R.pick(['caco3-d', 'mgco3-d', 'kclo3-d', 'nahco3-d']), s = sps(rx), de = s[0], gases = s.filter(x => x.lado === 'p' && (x.marca === '^' || x.estado === 'g'));
+        const n = R.pick([0.1, 0.2, 0.25, 0.5, 1]), pu = R.pick(PUR), puro = cl(n * de.coef * MM(de.id)), mu = cl(puro * 100 / pu), perd = cl(gases.reduce((a, g) => a + n * g.coef * MM(g.id), 0)), fin = cl(mu - perd);
+        if (![puro, mu, perd, fin].every(x => limpio(x))) return null;
+        const dis = [{ v: cl(perd / mu * 100), mis: 'u4-olvida-resta' }, { v: cl(fin / mu * 100), mis: 'u4-olvida-resta' }, { v: cl(mu / puro * 100), mis: 'e-rendimiento-invertido' }, { v: 100 - pu, mis: 'e-pureza' }];
+        return num(R, { kind: 'grafica', q: 'Una muestra impura de ' + cd(de.id) + ' se calienta hasta que se descompone por completo según ' + rxT(rx) + '; las impurezas no cambian. Las balanzas muestran la masa antes y después de calentar (los gases escapan). ¿Cuál es la pureza de la muestra?', ans: pu, u: '%', f: fPct, dis,
+          fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: mu, rotulo: 'Antes' }, { tipo: 'mechero' }, { tipo: 'balanza', lectura: fin, rotulo: 'Después' }] },
+          masas: mas(s.map(x => x.id)), especies: s.map(x => x.id), rx, key: 'purbal|' + rx + '|' + n + '|' + pu,
+          sol: { qsol: true, idea: 'La masa que se pierde es la del gas que escapa (conservación de la masa); con ella se calcula cuánto reactivo puro se descompuso.', ecuacion: rx, tablaVerif: false, masasMolares: gases.map(g => g.id).concat([de.id]),
+            pasos: [['m_{\\text{gas}} = ' + N(mu) + ' - ' + N(fin) + ' = ' + G(perd, 'g'), 'n_{\\text{gas}} \\Rightarrow n(' + ce(de.id) + ') = ' + N(cl(n * de.coef)) + '\\ \\mathrm{mol} \\Rightarrow m_{\\text{puro}} = ' + G(puro, 'g'), '\\text{pureza} = \\dfrac{' + N(puro) + '}{' + N(mu) + '} \\times 100 = ' + pu + '\\,\\%']],
+            res: '\\text{pureza} = ' + pu + '\\,\\%' } });
+      } }
+    ]
+  };
+  function m_teo(p) { return 'm_{\\text{teórica}}(' + ce(p.a) + ') = ' + G(p.mA, 'g'); }
+
 })();

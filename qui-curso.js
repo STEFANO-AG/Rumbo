@@ -240,12 +240,21 @@
       // =====================================================================================
       // Opción múltiple (EX.opciones), EX.preguntas preguntas en EX.minutos min, por unidad y dificultad del temario,
       // sin Nivel 0. En el modo examen de app.js no se pide la razón (why) y las figuras son 2D.
+      // exhausted() genera instancias (capacity): si una plantilla lanza, se trata como no fresca en vez de romper.
+      const freshOk = id => { try { return !exhausted(id); } catch (e) { return false; } };
       const simPool = () => FS.topics.filter(t => !t.base && !t.pending && t.qids.length).map(t => ({ u: (nivelOf(t.id) || {}).id, t: t.id, ids: t.qids.map(id => ({ id, d: Q[id].d })) }));
       function startQuiSim0() {
-        const qids = PURO.planSim(T, simPool(), { rnd: Math.random, fresco: id => !exhausted(id) });
-        if (!qids.length) { setView(`${backLink('#/materia/qui', 'Química')}<h1>Simulacro EPN de Química</h1><div class="card empty">Todavía no hay preguntas de Química listas para un simulacro.</div>`); return; }
+        const qids = PURO.planSim(T, simPool(), { rnd: Math.random, fresco: freshOk });
         const seeds = {}, order = {};
-        qids.forEach(id => { seeds[id] = freshSeed(id); order[id] = A.orderFor(inst(id, seeds[id])); });
+        const malas = [];
+        qids.forEach(id => { try { const sd = freshSeed(id); order[id] = A.orderFor(inst(id, sd)); seeds[id] = sd; } catch (e) { malas.push(id); console.warn('Rumbo · Química: la plantilla ' + id + ' falló al generar una instancia; queda fuera del simulacro.', e); } });
+        // Una plantilla que falla se cambia por otra del mismo subtema (si hay) para no perder la pregunta.
+        malas.forEach(id => {
+          const i = qids.indexOf(id); qids.splice(i, 1); delete order[id];
+          const otra = shuffle(TOPIC[Q[id].topic].qids.filter(x => !qids.includes(x) && !malas.includes(x) && freshOk(x)))[0];
+          if (otra) { try { const sd = freshSeed(otra); order[otra] = A.orderFor(inst(otra, sd)); seeds[otra] = sd; qids.splice(i, 0, otra); } catch (e) { /* sin reemplazo */ } }
+        });
+        if (!qids.length) { setView(`${backLink('#/materia/qui', 'Química')}<h1>Simulacro EPN de Química</h1><div class="card empty">Todavía no hay preguntas de Química listas para un simulacro.</div>`); return; }
         A.startExam({ kind: 'mini', quiSim: true, subj: 'qui', name: EX.nombre || 'Simulacro EPN · Química', sections: [{ subj: 'qui', qids, seeds, order, answers: {}, marked: {}, minutes: EX.minutos, weight: EX.puntajeTotal || 1000, requested: EX.preguntas, startedAt: null, endsAt: null, submitted: false }] });
       }
       startQuiSim = startQuiSim0;
@@ -275,15 +284,21 @@
         save(); go('#/diagnostico');
       };
       // Elige la pregunta del pedido pendiente (plantilla + semilla nueva) y la fija en dg.pend.
+      // Una plantilla que falla al generar (error de contenido) no detiene el diagnóstico: se prueba otra del subtema.
       function asignarPregunta(dg, p) {
-        const qid = PURO.elegir(p, { qids: TOPIC[p.t].qids, kind: id => Q[id].kind, d: id => Q[id].d, why: whyOf, fresco: id => !exhausted(id) });
-        if (!qid) return false;
-        let seed = null, q = null;
-        for (let i = 0; i < 8; i++) { const sd = freshSeed(qid), x = inst(qid, sd); if (!x) continue; seed = sd; q = x; if (!DG.usada(dg, x.key)) break; }
-        if (!q) return false;
-        DG.asignar(dg, { q: qid, seed, key: q.key, kind: q.kind, d: Q[qid].d, order: A.orderFor(q) });
-        dg.pend.wOrder = hasWhy(q) ? shuffle(q.why.o.map((_, i) => i)) : null;
-        return true;
+        const malas = [];
+        for (let intento = 0; intento < 4; intento++) {
+          const qid = PURO.elegir(Object.assign({}, p, { avoid: (p.avoid || []).concat(malas) }), { qids: TOPIC[p.t].qids.filter(id => !malas.includes(id)), kind: id => Q[id].kind, d: id => Q[id].d, why: whyOf, fresco: freshOk });
+          if (!qid) return false;
+          let seed = null, q = null;
+          try { for (let i = 0; i < 8; i++) { const sd = freshSeed(qid), x = inst(qid, sd); if (!x) continue; seed = sd; q = x; if (!DG.usada(dg, x.key)) break; } }
+          catch (e) { console.warn('Rumbo · Química: la plantilla ' + qid + ' falló al generar una instancia; el diagnóstico usa otra.', e); q = null; }
+          if (!q) { malas.push(qid); continue; }
+          DG.asignar(dg, { q: qid, seed, key: q.key, kind: q.kind, d: Q[qid].d, order: A.orderFor(q) });
+          dg.pend.wOrder = hasWhy(q) ? shuffle(q.why.o.map((_, i) => i)) : null;
+          return true;
+        }
+        return false;
       }
       function diagNext(dg, ctx) {
         for (let guard = 0; guard < 200; guard++) {

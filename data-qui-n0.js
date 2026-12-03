@@ -875,7 +875,8 @@
 
   Q02.push(P(2, 'grafica', 'Del dibujo a la notación química', 'mc-subindices', R => {
     const id = pick(R, ['CO2', 'H2O', 'NH3', 'CH4', 'HCl', 'CO', 'SO2', 'NO2', 'O2', 'N2', 'H2', 'Cl2', 'He', 'Ne', 'O3', 'NO', 'H2O2', 'SO3']), n = R.int(2, 6), a = totAt(id);
-    const otros = baraja(R, ['CO2', 'H2O', 'NH3', 'CH4', 'HCl', 'CO', 'SO2', 'NO2', 'O2', 'N2', 'H2', 'NO', 'H2O2', 'SO3', 'O3'].filter(x => x !== id && Object.keys(comp(x)).some(el => comp(id)[el])));
+    const todos = ['CO2', 'H2O', 'NH3', 'CH4', 'HCl', 'CO', 'SO2', 'NO2', 'O2', 'N2', 'H2', 'NO', 'H2O2', 'SO3', 'O3'].filter(x => x !== id), comparte = x => Object.keys(comp(x)).some(el => comp(id)[el]);
+    const otros = baraja(R, todos.filter(comparte)).concat(baraja(R, todos.filter(x => !comparte(x))));
     const wr = [{ t: ce(id, { coef: n * a }), mis: 'e-atomos-vs-moleculas' }, { t: ce(id, { coef: n + 1 }), mis: null }, { t: ce(id), mis: null }, { t: ce(id, { coef: n - 1 > 0 ? n - 1 : n + 2 }), mis: null }, { t: ce(id, { coef: n + 2 }), mis: null }, { t: ce(id, { coef: 2 * n }), mis: null }].concat(otros.slice(0, 2).map(x => ({ t: ce(x, { coef: n }), mis: null })));
     return K.rep(R, {
       q: 'El recuadro muestra moléculas de una sustancia. ¿Qué notación química lo describe? (Cuenta las moléculas completas, no los átomos sueltos.)',

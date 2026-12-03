@@ -449,5 +449,337 @@
       } }
     ]
   };
+  // ======================================================================================
+  // qu42 · Fórmulas empíricas y moleculares
+  // ======================================================================================
+  const emp = id => { const c = comp(id), els = Object.keys(c), v = els.map(e => c[e]), g = v.reduce(gcd); return { els, ns: v.map(x => x / g), mol: v, n: g, f: formulaDe(els, v.map(x => x / g)) }; };
+  // Proporción de números pequeños para dos o más cantidades de moles (null si no sale con factor ≤ 6).
+  const ratioDe = vals => {
+    const mn = Math.min(...vals);
+    for (let k = 1; k <= 6; k++) { const r = vals.map(x => x / mn * k); if (r.every(x => Math.abs(x - Math.round(x)) < 0.08)) return r.map(Math.round); }
+    return null;
+  };
+  const propEq = (a, b) => a.length === b.length && a.every((x, i) => x * b[0] === b[i] * a[0]);
+  // Distractores de proporción: los que traen error primero; el relleno no puede ser proporcional a la correcta.
+  function ratioWr(els, ns, cands) {
+    const out = [], vistos = new Set([ns.join(':')]);
+    (cands || []).forEach(c => { if (!c || !c.ns || c.ns.some(x => !(x > 0) || !Number.isInteger(x))) return; const k = c.ns.join(':'); if (vistos.has(k)) return; vistos.add(k); out.push({ t: prop(els, c.ns), mis: c.mis || null }); });
+    const fill = [];
+    ns.forEach((x, i) => { [x + 1, x - 1, x * 2, x + 2, x * 3].forEach(y => { const a = ns.slice(); a[i] = y; fill.push(a); }); });
+    fill.push(ns.slice().reverse());
+    fill.forEach(a => { if (a.some(x => !(x > 0))) return; const k = a.join(':'); if (vistos.has(k) || propEq(a, ns)) return; vistos.add(k); out.push({ t: prop(els, a), mis: null }); });
+    return out;
+  }
+  const MOLEC_EMP = ['C2H6', 'C4H10', 'C2H4', 'C2H2', 'C6H12O6', 'CH3COOH', 'H2O2', 'N2H4', 'HCHO', 'CH4', 'C3H8', 'CH3OH', 'C2H5OH', 'H2O', 'CO2', 'NH3', 'SO2', 'H2SO4', 'HNO3', 'CCl4', 'HCN', 'CS2', 'N2O5'];
+  const HC = ['CH4', 'C2H6', 'C3H8', 'C4H10', 'C2H4', 'C2H2'];
+  const CHO = ['HCHO', 'CH3COOH', 'C6H12O6', 'CH3OH', 'C2H5OH'];
+  const SIN_O = { CH3OH: 'CH4', C2H5OH: 'C2H6', CH3COOH: 'C2H4' };
+  const CTX42 = ['Un laboratorio de control de calidad', 'Un estudiante en el laboratorio', 'Una empresa de alimentos', 'Un químico forense', 'Una refinería', 'Un laboratorio farmacéutico'];
+  const textoN = k => (k === 1 ? 'Son iguales ($n = 1$): sus subíndices ya no se pueden simplificar.' : 'La molecular tiene ' + k + ' veces los átomos de la empírica ($n = ' + k + '$).');
+  // Renglones de la pizarra para la fórmula empírica (moles, ÷ menor, × entero). Devuelve un bloque de pasos.
+  const tablaEmp = (els, masas) => {
+    const mol = els.map((e, i) => masas[i] / A(e)), mn = Math.min(...mol), r = mol.map(x => x / mn), rr = ratioDe(mol), f = rr ? Math.round(rr[0] / r[0]) : 1;
+    return els.map((e, i) => '\\ce{' + e + '}:\\ n = \\dfrac{' + N(masas[i]) + '}{' + N(A(e)) + '} = ' + N(Math.round(mol[i] * 1000) / 1000) + '\\ \\mathrm{mol} \\quad \\div\\ \\text{menor} \\to ' + N(Math.round(r[i] * 100) / 100) + (f > 1 ? ' \\quad \\times ' + f + ' \\to ' + Math.round(r[i] * f) : ''));
+  };
+
+
+  const teo42 = K.teo({
+    intro: tx`<p>Una fórmula química se puede escribir de dos maneras. La <b>fórmula empírica</b> da la proporción más sencilla de átomos; la <b>fórmula molecular</b> da cuántos átomos hay realmente en una molécula. El análisis de laboratorio (cuántos gramos de cada elemento tiene una muestra) da directamente la empírica; para llegar a la molecular hace falta, además, la masa molar.</p>`,
+    ideas: [
+      { t: 'Fórmula empírica y fórmula molecular',
+        macro: tx`La glucosa (un azúcar sólido y dulce) y el metanal (un gas irritante) tienen exactamente la misma composición: $40\,\%$ de carbono, $6{,}7\,\%$ de hidrógeno y $53{,}3\,\%$ de oxígeno. Son sustancias distintas con la misma fórmula empírica.`,
+        submicro: tx`Una molécula de glucosa tiene 6 átomos de $\ce{C}$, 12 de $\ce{H}$ y 6 de $\ce{O}$; una de metanal, 1, 2 y 1. En las dos hay 2 átomos de $\ce{H}$ por cada $\ce{C}$ y por cada $\ce{O}$: la misma proporción, distinto tamaño de molécula. En el dibujo, cada molécula de etino tiene 2 átomos de $\ce{C}$ y 2 de $\ce{H}$, pero la proporción más simple es $1 : 1$.`,
+        simbolico: tx`Glucosa: molecular $\ce{C6H12O6}$, empírica $\ce{CH2O}$, $n = 6$. Etino: molecular $\ce{C2H2}$, empírica $\ce{CH}$, $n = 2$. Agua: molecular y empírica $\ce{H2O}$, $n = 1$. En general, fórmula molecular $= (\text{fórmula empírica})_n$ con $n$ entero. Los compuestos iónicos ($\ce{NaCl}$, $\ce{Fe2O3}$) no forman moléculas: su fórmula es la unidad fórmula, que ya es la proporción más simple.`,
+        fig: { kind: 'particulas', cajas: [{ titulo: 'Etino', estado: 'g', especies: [{ id: 'C2H2', n: 4 }] }] } },
+      { t: 'De la composición a la fórmula empírica',
+        macro: tx`Al calentar $2{,}4\ \mathrm{g}$ de magnesio en el aire, la cinta brilla y queda un polvo blanco que pesa $4{,}0\ \mathrm{g}$. La masa SUBE porque se le unió oxígeno del aire: $4{,}0 - 2{,}4 = 1{,}6\ \mathrm{g}$ de $\ce{O}$. Con esas dos masas se puede deducir la fórmula del óxido.`,
+        submicro: tx`Los subíndices cuentan átomos, así que hay que contar átomos de cada elemento, y eso se hace con moles: $\dfrac{2{,}4}{24} = 0{,}10\ \mathrm{mol}$ de $\ce{Mg}$ y $\dfrac{1{,}6}{16} = 0{,}10\ \mathrm{mol}$ de $\ce{O}$. Por cada átomo de magnesio hay uno de oxígeno: $\ce{MgO}$. Usar los gramos (2,4 y 1,6) como si fueran átomos daría una proporción falsa.`,
+        simbolico: tx`Método: 1) masa de cada elemento (con porcentajes, se supone una muestra de $100\ \mathrm{g}$); 2) moles de cada uno, $n = m/A$; 3) se divide entre el MENOR número de moles; 4) si no salen enteros, se multiplica por un entero pequeño. Ejemplo, $70\,\%$ de $\ce{Fe}$ y $30\,\%$ de $\ce{O}$: $$\begin{array}{c|c|c|c|c}\text{Elemento} & \text{g en }100\ \mathrm{g} & n\ (\mathrm{mol}) & \div\ \text{menor} & \times 2\\ \hline \ce{Fe} & 70 & \dfrac{70}{56} = 1{,}25 & 1 & 2\\ \ce{O} & 30 & \dfrac{30}{16} = 1{,}875 & 1{,}5 & 3\end{array}$$ Fórmula empírica: $\ce{Fe2O3}$.`,
+        fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: 2.4, rotulo: 'Magnesio' }, { tipo: 'mechero' }, { tipo: 'balanza', lectura: 4.0, rotulo: 'Óxido' }] } },
+      { t: 'Cuando la proporción no sale entera',
+        macro: tx`Los datos de laboratorio tienen pequeños errores: una proporción de $1 : 1{,}98$ se lee como $1 : 2$. Pero $1 : 1{,}5$ NO es «casi 2»: es exactamente la mitad de camino y significa $2 : 3$.`,
+        submicro: tx`No existen medios átomos: si por cada átomo de $\ce{Fe}$ hay $1{,}5$ de $\ce{O}$, por cada 2 de $\ce{Fe}$ hay 3 de $\ce{O}$. Por eso se multiplica, no se redondea.`,
+        simbolico: tx`Decimales típicos y su factor: $x{,}5 \to \times 2$; $x{,}33$ o $x{,}67 \to \times 3$; $x{,}25$ o $x{,}75 \to \times 4$. Solo se redondea cuando el valor está a menos de $0{,}1$ de un entero ($2{,}04 \to 2$). Redondear $1{,}5$ a $1$ o a $2$ es un error frecuente.` },
+      { t: 'De la fórmula empírica a la molecular',
+        macro: tx`Para saber cuál de las sustancias con fórmula empírica $\ce{CH2O}$ tienes (metanal, ácido acético o glucosa), hay que medir otra propiedad: su masa molar ($30$, $60$ o $180\ \mathrm{g/mol}$).`,
+        submicro: tx`La molécula real contiene la unidad empírica un número entero de veces, $n$. Como cada unidad empírica aporta su masa, la masa molar de la molécula es $n$ veces la masa de la fórmula empírica.`,
+        simbolico: tx`$n = \dfrac{M_{\text{molecular}}}{M_{\text{empírica}}}$. Con empírica $\ce{CH2O}$ ($M = 12 + 2 + 16 = 30\ \mathrm{g/mol}$) y $M = 180\ \mathrm{g/mol}$: $n = \dfrac{180}{30} = 6$, fórmula molecular $\ce{C6H12O6}$. Con $M = 30$, $n = 1$ y la molecular es igual a la empírica. Que la empírica siempre coincida con la molecular es una concepción errónea.` }
+    ].concat(K.act('analisisCombustion') ? [{ t: 'Análisis por combustión (nivel tipo examen)',
+      macro: tx`Para analizar un compuesto orgánico se quema una muestra pesada en exceso de oxígeno y se recogen los productos: el $\ce{CO2}$ y el $\ce{H2O}$ se atrapan en tubos con sustancias que los absorben y se pesan.`,
+      submicro: tx`Todos los átomos de $\ce{C}$ de la muestra terminan en moléculas de $\ce{CO2}$ y todos los de $\ce{H}$ en moléculas de $\ce{H2O}$. El oxígeno de los productos viene en parte del aire, así que el $\ce{O}$ de la muestra se calcula por DIFERENCIA.`,
+      simbolico: tx`$m(\ce{C}) = m(\ce{CO2}) \times \dfrac{12}{44}$; $m(\ce{H}) = m(\ce{H2O}) \times \dfrac{2}{18}$; $m(\ce{O}) = m_{\text{muestra}} - m(\ce{C}) - m(\ce{H})$. Ejemplo: $4{,}6\ \mathrm{g}$ de etanol dan $8{,}8\ \mathrm{g}$ de $\ce{CO2}$ y $5{,}4\ \mathrm{g}$ de $\ce{H2O}$: $n(\ce{C}) = 0{,}2$, $n(\ce{H}) = 0{,}6$, $m(\ce{O}) = 4{,}6 - 2{,}4 - 0{,}6 = 1{,}6\ \mathrm{g}$, $n(\ce{O}) = 0{,}1$; proporción $2 : 6 : 1$, $\ce{C2H6O}$.` }] : []),
+    regla: tx`Empírica: moles de cada elemento $\div$ el menor ($\times$ entero si hace falta). Molecular: $n = \dfrac{M}{M_{\text{empírica}}}$, fórmula $= (\text{empírica})_n$.`,
+    si: [tx`Cuando conoces la composición (porcentajes o masas de cada elemento) y quieres la fórmula.`, tx`Para la molecular, cuando además conoces la masa molar.`],
+    no: [tx`Sin la masa molar no puedes decidir la fórmula molecular: la composición solo da la proporción.`, tx`No uses los gramos ni los porcentajes como si fueran átomos: primero pásalos a moles.`],
+    porque: tx`La composición porcentual depende solo de la PROPORCIÓN de átomos: $\ce{CH2O}$ y $\ce{C6H12O6}$ tienen los mismos porcentajes porque la segunda es seis veces la primera. Por eso el análisis químico da la empírica, y la masa molar (que sí depende del tamaño de la molécula) da el factor $n$.`,
+    convenciones: [tx`Si los datos son porcentajes se toma una muestra de $100\ \mathrm{g}$.`, tx`Los elementos se escriben en el orden habitual de la fórmula (en orgánicos: $\ce{C}$, $\ce{H}$, $\ce{O}$).`, tx`En las preguntas, una fórmula empírica que no es una sustancia conocida se da como proporción de átomos: $\ce{C} : \ce{H} : \ce{O} = 1 : 2 : 1$ equivale a $\ce{CH2O}$.`]
+  });
+
+  // Opciones de fórmula molecular (sustancias del catálogo) con su error.
+  function molOpts(ok, familia, extra) {
+    return familia.filter(x => x !== ok).map(x => ({ t: cd(x), mis: (extra && extra[x]) || null }));
+  }
+
+  C.qu42 = {
+    objetivo: [
+      'Distinguir fórmula empírica (proporción más simple) y fórmula molecular (átomos reales de una molécula).',
+      'Obtener la fórmula empírica a partir de masas o de la composición porcentual.',
+      'Pasar de la fórmula empírica a la molecular con la masa molar ($n = M/M_{\\text{empírica}}$).',
+      'Interpretar un análisis por combustión (nivel tipo examen).'
+    ],
+    teoria: teo42,
+    ej: [[4, 2], [8, 6], [9, 3]],
+    errores: [
+      tx`Creer que la fórmula empírica siempre es la molecular: la del etino, $\ce{C2H2}$, es $\ce{CH}$; la de la glucosa, $\ce{C6H12O6}$, es $\ce{CH2O}$.`,
+      tx`Usar los gramos o los porcentajes como si fueran moles: $70\,\%$ de $\ce{Fe}$ y $30\,\%$ de $\ce{O}$ no dan $\ce{Fe7O3}$.`,
+      tx`Redondear $1{,}5$ a $1$ o a $2$: hay que multiplicar por 2 ($\ce{Fe2O3}$).`,
+      tx`Dividir entre el mayor número de moles en lugar de entre el menor.`,
+      tx`Tomar la masa del óxido como masa de oxígeno, sin restar la del metal.`,
+      tx`Usar $32$ (la masa de $\ce{O2}$) para pasar a moles de átomos de oxígeno: un átomo de $\ce{O}$ tiene $16$.`,
+      tx`Calcular $n$ al revés: $n = M_{\text{molecular}}/M_{\text{empírica}}$, que siempre es un entero $\geq 1$.`
+    ].concat(K.act('analisisCombustion') ? [tx`En el análisis por combustión, olvidar el oxígeno del compuesto (que se calcula por diferencia) o usar la masa de $\ce{CO2}$ como masa de carbono.`] : []),
+    preguntas: [
+      // 1 · concepto: relación molecular / empírica
+      { d: 1, kind: 'concepto', tipo: 'Molecular y empírica: el factor n (dos niveles)', micro: 'mc-masa-molar', gen: R => {
+        const id = R.pick(MOLEC_EMP), e = emp(id), c = R.int(0, 2);
+        const q = ['La fórmula molecular de una sustancia es ', 'Un frasco del laboratorio indica la fórmula molecular ', 'En un libro aparece la fórmula molecular '][c] + cd(id) + '. ¿Qué relación hay entre su fórmula molecular y su fórmula empírica?';
+        const wr = [1, 2, 3, 4, 6].filter(k => k !== e.n).map(k => ({ t: textoN(k), mis: k === 1 ? 'm-empirica-igual-molecular' : null }));
+        return K.tt(R, { q, ok: textoN(e.n), wr,
+          why: { ok: e.n > 1 ? 'Los subíndices de ' + cd(id) + ' tienen como máximo común divisor ' + e.n + ': al dividirlos entre ' + e.n + ' queda la proporción más simple.' : 'Los subíndices de ' + cd(id) + ' no tienen ningún divisor común mayor que 1.',
+            wr: [{ t: 'La fórmula empírica de una sustancia siempre es igual a su fórmula molecular.', mis: 'm-empirica-igual-molecular' }, { t: 'La empírica se obtiene dividiendo todos los subíndices entre el mayor de ellos.', mis: 'e-empirica-redondeo' },
+              { t: 'El factor $n$ es el número de elementos distintos de la fórmula.', mis: null }] },
+          especies: [id], key: 'nrel|' + id + '|' + c,
+          sol: { qsol: true, idea: 'La empírica sale de dividir todos los subíndices entre su máximo común divisor.', pasos: [['\\text{subíndices de } ' + ce(id) + ': ' + e.mol.join(',\\ '), '\\text{m.c.d.} = ' + e.n + ' \\Rightarrow \\text{empírica } \\ce{' + e.f + '}']], res: 'n = ' + e.n } });
+      } },
+      // 2 · masa molar de la empírica
+      { d: 1, kind: 'problema', tipo: 'Masa molar de la fórmula empírica', micro: 'mc-masa-molar', gen: R => {
+        const id = R.pick(MOLEC_EMP), e = emp(id), M = MM(id), ans = MM(e.f), c = R.int(0, 2);
+        const dis = [{ v: M, mis: 'm-empirica-igual-molecular' }, { v: Msin(e.f), mis: 'e-masa-molar-subindice' }, { v: cl(M * e.n), mis: null }, { v: MolvidaSub(e.f), mis: 'e-masa-molar-subindice' }];
+        return num(R, { q: ['La fórmula molecular de una sustancia es ', 'Un compuesto tiene fórmula molecular ', 'Se sabe que la fórmula molecular de un compuesto es '][c] + cd(id) + '. ¿Cuál es la masa molar de su fórmula EMPÍRICA?', ans, u: 'g/mol', dis,
+          masas: mas([id]), especies: [id], key: 'memp|' + id + '|' + c, verif: { f: 'masaMolar', args: [e.f], res: ans },
+          sol: { qsol: true, idea: 'Primero simplifica los subíndices (fórmula empírica) y luego suma las masas atómicas.', pasos: [['\\text{empírica: } \\ce{' + e.f + '}\\quad (n = ' + e.n + ')', 'M = ' + e.els.map((x, i) => (e.ns[i] > 1 ? e.ns[i] + '(' + N(A(x)) + ')' : N(A(x)))).join(' + ') + ' = ' + G(ans, 'g/mol')]],
+            res: 'M_{\\text{emp}} = ' + G(ans, 'g/mol'), verif: 'Comprobación: $M = n \\times M_{\\text{emp}} = ' + e.n + ' \\times ' + N(ans) + ' = ' + N(M) + '$ ✓' } });
+      } },
+      // 3 · gráfica: diagrama de partículas → proporción empírica
+      { d: 1, kind: 'grafica', tipo: 'Fórmula empírica desde un diagrama de partículas', micro: 'mc-subindices', gen: R => {
+        const id = R.pick(['C2H4', 'C2H2', 'H2O2', 'C2H6', 'N2H4', 'CH4', 'H2O', 'NH3', 'CO2', 'SO3', 'SO2', 'H2S', 'HCHO', 'CH3OH']), e = emp(id), k = R.int(2, 5);
+        const wr = ratioWr(e.els, e.ns, [e.n > 1 ? { ns: e.mol, mis: 'm-empirica-igual-molecular' } : null, { ns: e.mol.map(x => x * k), mis: 'e-atomos-vs-moleculas' }]);
+        return K.rep(R, { q: 'El recuadro muestra una muestra de una sustancia molecular (cada esfera es un átomo; mira la leyenda). ¿Cuál es la proporción de átomos de su fórmula EMPÍRICA?',
+          ok: prop(e.els, e.ns), wr, fig: { kind: 'particulas', cajas: [{ titulo: 'Muestra', estado: 'g', especies: [{ id, n: k }] }] }, especies: [id], key: 'figemp|' + id + '|' + k,
+          sol: { qsol: true, idea: 'Mira UNA molécula: cuenta sus átomos (fórmula molecular) y simplifica los subíndices.', pasos: [['\\text{una molécula: } ' + ce(id), '\\text{simplificando: } \\ce{' + e.f + '}']], res: prop(e.els, e.ns).slice(1, -1) } });
+      } },
+      // 4 · moles de átomos de un elemento (primer paso)
+      { d: 1, kind: 'problema', tipo: 'Moles de átomos de un elemento en una muestra', micro: 'mc-mol', gen: R => {
+        const el = R.pick(['C', 'H', 'O', 'N', 'S', 'Fe', 'Mg', 'Ca', 'Cl', 'Na', 'Cu', 'Al']), n = R.pick([0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 1.5, 2]), m = cl(n * A(el));
+        if (!limpio(m)) return null;
+        const dis = [{ v: cl(m * A(el)), mis: 'e-factor-invertido' }, { v: cl(A(el) / m), mis: 'e-factor-invertido' }];
+        if (['H', 'O', 'N', 'Cl'].includes(el)) dis.unshift({ v: cl(n / 2), mis: 'e-o-vs-o2' });
+        dis.push({ v: m, mis: 'u4-masas-como-moles' });
+        const c = R.int(0, 2);
+        return num(R, { q: ['El análisis de un compuesto indica que contiene ', 'Una muestra de un compuesto tiene ', 'En el laboratorio se determina que un compuesto contiene '][c] + $G(m, 'g') + ' de ' + nomEl(el) + ' (' + cd(el) + '). ¿Cuántos moles de átomos de ' + cd(el) + ' son?',
+          ans: n, u: 'mol', dis, masas: [el], especies: [el], key: 'natm|' + el + '|' + n + '|' + c, verif: { f: 'deMasa', args: [el, m], res: n },
+          sol: { qsol: true, idea: 'Para contar átomos se divide la masa entre la masa ATÓMICA del elemento (no la de su molécula diatómica).', cadenas: [{ ini: { v: m, u: 'g', sp: el }, factores: [fMol(el)], fin: { v: n, u: 'mol', sp: el } }],
+            res: 'n(' + ce(el) + ') = ' + G(n, 'mol') } });
+      } },
+      // 5 · pasos: % o masas → proporción empírica
+      { d: 2, kind: 'pasos', tipo: 'Fórmula empírica desde la composición porcentual', micro: 'mc-mol', gen: R => {
+        const id = R.pick(['CaCO3', 'NaOH', 'MgO', 'SO2', 'SO3', 'CH4', 'Fe2O3', 'NH4NO3', 'C2H6', 'N2H4', 'CH3OH', 'Mg3N2', 'Li3N', 'SiH4', 'C6H12O6']), e = emp(id);
+        const pc = Q.pctComp(id), pcts = e.els.map(x => Math.round(pc[x] * 10) / 10), ms = R.pick([100, 100, 50, 20, 200, 10]);
+        const masas = pcts.map(p => cl(p * ms / 100));
+        if (masas.some(x => !limpio(x))) return null;
+        const mol = e.els.map((x, i) => masas[i] / A(x)), rr = ratioDe(mol);
+        if (!rr || !propEq(rr, e.ns)) return null;
+        const cands = [];
+        const ent = masas.map(x => Math.round(x * 10)), g = ent.reduce(gcd), mc = ent.map(x => x / g);
+        if (mc.every(x => x <= 60)) cands.push({ ns: mc, mis: 'u4-masas-como-moles' });
+        const mn = Math.min(...mol), r = mol.map(x => x / mn);
+        if (r.some(x => Math.abs(x - Math.round(x)) > 0.1)) { cands.push({ ns: r.map(x => Math.max(1, Math.round(x))), mis: 'e-empirica-redondeo' }); cands.push({ ns: r.map(x => Math.max(1, Math.floor(x + 1e-9))), mis: 'e-empirica-redondeo' }); }
+        if (e.els.includes('O')) { const m2 = e.els.map((x, i) => masas[i] / (x === 'O' ? 32 : A(x))), r2 = ratioDe(m2); if (r2) cands.push({ ns: r2, mis: 'e-o-vs-o2' }); }
+        const datos = ms === 100 && R.int(0, 1) === 0
+          ? 'Un compuesto contiene, en masa, ' + e.els.map((x, i) => N(pcts[i]) + '\\,\\%').map((t, i) => '$' + t + '$ de ' + cd(e.els[i])).join(', ') + '.'
+          : 'Una muestra de ' + $G(ms, 'g') + ' de un compuesto contiene ' + e.els.map((x, i) => $G(masas[i], 'g') + ' de ' + cd(x)).join(', ') + '.';
+        return txtOpts(R, { kind: 'pasos', q: datos + ' ¿Cuál es la proporción de átomos de su fórmula empírica?', ok: prop(e.els, e.ns), wr: ratioWr(e.els, e.ns, cands),
+          masas: e.els.slice(), especies: e.els.slice(), key: 'pctemp|' + id + '|' + ms + '|' + datos.length, verif: { f: 'empirica', args: [Object.fromEntries(e.els.map((x, i) => [x, masas[i]]))], res: { id: e.f } },
+          sol: { qsol: true, idea: 'Pasa cada masa a moles de átomos, divide entre el menor y, si no salen enteros, multiplica por un entero pequeño.', piden: 'La proporción más simple de átomos.',
+            pasos: [tablaEmp(e.els, masas)], res: '\\text{fórmula empírica: } \\ce{' + e.f + '}', verif: 'Con la fórmula $\\ce{' + e.f + '}$ los porcentajes recalculados coinciden con los datos ✓' } });
+      } },
+      // 6 · n y átomos de la molecular
+      { d: 2, kind: 'problema', tipo: 'De la empírica a la molecular: n y subíndices', micro: 'mc-masa-molar', gen: R => {
+        const id = R.pick(MOLEC_EMP.filter(x => x !== 'CCl4')), e = emp(id), M = MM(id), Me = MM(e.f), v = R.pick(['n', 'at']), i = R.int(0, e.els.length - 1);
+        const base = 'Un compuesto tiene la proporción ' + prop(e.els, e.ns) + ' (fórmula empírica) y su masa molar es ' + $G(M, 'g/mol') + '. ';
+        const ans = v === 'n' ? e.n : e.mol[i];
+        const dis = v === 'n'
+          ? [{ v: 1, mis: 'm-empirica-igual-molecular' }, { v: cl(Me / M), mis: 'e-factor-invertido' }, { v: e.n + 1, mis: null }, { v: e.n * 2, mis: null }, { v: cl(M / Msin(e.f)), mis: 'e-masa-molar-subindice' }]
+          : [{ v: e.ns[i], mis: 'm-empirica-igual-molecular' }, { v: e.n, mis: null }, { v: e.ns[i] + e.n, mis: null }, { v: e.mol[i] * 2, mis: null }, { v: e.mol[i] + 1, mis: null }];
+        return num(R, { q: base + (v === 'n' ? '¿Cuánto vale $n$ (cuántas veces cabe la fórmula empírica en la molecular)?' : '¿Cuántos átomos de ' + cd(e.els[i]) + ' tiene UNA molécula?'), ans, u: '', d: v === 'n' ? (nd(Me / M) ? 2 : 0) : 0, dis,
+          masas: e.els.slice(), especies: [id], key: 'nmol|' + id + '|' + v + '|' + i,
+          sol: { qsol: true, idea: 'n = masa molar entre masa de la fórmula empírica; la molecular multiplica por n todos los subíndices.', masasMolares: [id],
+            pasos: [['M_{\\text{emp}}(\\ce{' + e.f + '}) = ' + G(Me, 'g/mol'), 'n = \\dfrac{' + N(M) + '}{' + N(Me) + '} = ' + e.n, '\\text{molecular: } (\\ce{' + e.f + '})_{' + e.n + '} = ' + ce(id)]],
+            res: v === 'n' ? 'n = ' + e.n : e.mol[i] + '\\ \\text{átomos de } ' + ce(e.els[i]) } });
+      } },
+      // 7 · concepto: ¿molecular = empírica?
+      { d: 2, kind: 'concepto', tipo: '¿La molecular es igual a la empírica? (dos niveles)', micro: 'mc-masa-molar', gen: R => {
+        const id = R.pick(MOLEC_EMP.filter(x => x !== 'CCl4')), e = emp(id), M = MM(id), Me = MM(e.f), c = R.int(0, CTX42.length - 1);
+        const txtN = k => (k === 1 ? 'Tiene razón: $n = 1$, la molecular es igual a la empírica.' : 'No tiene razón: la molecular tiene ' + k + ' veces los átomos de la empírica ($n = ' + k + '$).');
+        const wr = [1, 2, 3, 4, 6].filter(k => k !== e.n).map(k => ({ t: txtN(k), mis: k === 1 ? 'm-empirica-igual-molecular' : null }))
+          .concat([{ t: 'No se puede saber: falta la composición porcentual.', mis: null }]);
+        return K.tt(R, { q: CTX42[c] + ' determina que una sustancia molecular tiene la proporción ' + prop(e.els, e.ns) + ' y una masa molar de ' + $G(M, 'g/mol') + '. Alguien afirma que su fórmula molecular es igual a la empírica. ¿Qué concluyes?',
+          ok: txtN(e.n), wr,
+          why: { ok: 'La masa molar dividida entre la masa de la fórmula empírica dice cuántas veces cabe la empírica en la molécula: $n = \\dfrac{M}{M_{\\text{emp}}}$.',
+            wr: [{ t: 'La fórmula empírica y la molecular siempre coinciden.', mis: 'm-empirica-igual-molecular' }, { t: 'La masa molar no da información sobre la fórmula.', mis: null },
+              { t: 'El factor se obtiene dividiendo los porcentajes entre las masas atómicas.', mis: 'u4-masas-como-moles' }] },
+          masas: e.els.slice(), especies: [id], key: 'eqmol|' + id + '|' + c,
+          sol: { qsol: true, idea: 'Calcula $n$ con la masa molar.', pasos: [['M_{\\text{emp}}(\\ce{' + e.f + '}) = ' + G(Me, 'g/mol'), 'n = \\dfrac{' + N(M) + '}{' + N(Me) + '} = ' + e.n]], res: e.n === 1 ? '\\text{molecular} = \\text{empírica} = ' + ce(id) : '\\text{molecular } ' + ce(id) + ',\\ n = ' + e.n } });
+      } },
+      // 8 · gráfica: experimento con balanza (metal + oxígeno)
+      { d: 2, kind: 'grafica', tipo: 'Fórmula de un óxido con datos de balanza', micro: 'mc-mol', gen: R => {
+        const [me, ox] = R.pick([['Mg', 'MgO'], ['Ca', 'CaO'], ['Fe', 'Fe2O3'], ['Cu', 'CuO'], ['Al', 'Al2O3'], ['Zn', 'ZnO'], ['Sn', 'SnO2'], ['Pb', 'PbO'], ['Cu', 'Cu2O'], ['Fe', 'FeO']]);
+        const k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5]), e = emp(ox), mMe = cl(k * sub1(ox, me) * A(me)), mOx = cl(k * MM(ox)), mO = cl(mOx - mMe);
+        if (![mMe, mOx].every(x => limpio(x, 2))) return null;
+        const nMe = mMe / A(me), cands = [];
+        const r1 = ratioDe([nMe, mOx / 16]); if (r1) cands.push({ ns: r1, mis: 'u4-olvida-resta' });
+        const r2 = ratioDe([nMe, mO / 32]); if (r2) cands.push({ ns: r2, mis: 'e-o-vs-o2' });
+        const rm = mO / mMe * sub1(ox, me) / sub1(ox, 'O');
+        if (Math.abs(sub1(ox, 'O') / sub1(ox, me) - Math.round(sub1(ox, 'O') / sub1(ox, me))) > 0.1) { const r = sub1(ox, 'O') / sub1(ox, me); cands.push({ ns: [1, Math.round(r)], mis: 'e-empirica-redondeo' }); cands.push({ ns: [1, Math.floor(r)], mis: 'e-empirica-redondeo' }); }
+        const r3 = ratioDe([mMe, mO]); if (r3 && r3.every(x => x <= 12)) cands.push({ ns: r3, mis: 'u4-masas-como-moles' });
+        void rm;
+        return K.rep(R, { q: 'Se calienta al aire una muestra de ' + nomEl(me) + ' (' + cd(me) + ') hasta que se oxida por completo. La primera balanza marca la masa del metal y la segunda, la del óxido que se formó. ¿Cuál es la proporción de átomos ' + cd(me) + ' : ' + cd('O') + ' en el óxido?',
+          ok: prop([me, 'O'], e.ns), wr: ratioWr([me, 'O'], e.ns, cands),
+          fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: mMe, rotulo: 'Metal' }, { tipo: 'mechero' }, { tipo: 'balanza', lectura: mOx, rotulo: 'Óxido' }] },
+          masas: [me, 'O'], especies: [me, ox], key: 'balox|' + ox + '|' + k,
+          sol: { qsol: true, idea: 'La masa aumenta porque se une oxígeno del aire: la masa de oxígeno es la diferencia. Luego se comparan MOLES de átomos.', datos: ['m(' + ce(me) + ') = ' + G(mMe, 'g'), 'm(\\text{óxido}) = ' + G(mOx, 'g')],
+            pasos: [['m(' + ce('O') + ') = ' + N(mOx) + ' - ' + N(mMe) + ' = ' + G(mO, 'g')], tablaEmp([me, 'O'], [mMe, mO])], res: '\\text{óxido: } ' + ce(ox),
+            verif: 'Conservación de la masa: metal $+$ oxígeno $= ' + N(mMe) + ' + ' + N(mO) + ' = ' + N(mOx) + '\\ \\mathrm{g}$ ✓' } });
+      } },
+      // 9 · % + M → fórmula molecular
+      { d: 3, kind: 'pasos', tipo: 'Fórmula molecular desde la composición y la masa molar', micro: 'mc-masa-molar', gen: R => {
+        const id = R.pick(['HCHO', 'CH3COOH', 'C6H12O6', 'C2H6', 'CH4', 'CH3OH', 'C6H12O6', 'CH3COOH']), e = emp(id), M = MM(id), Me = MM(e.f);
+        const pc = Q.pctComp(id), pcts = e.els.map(x => Math.round(pc[x] * 10) / 10), ms = R.pick([100, 100, 50, 200, 10]), c = R.int(0, CTX42.length - 1);
+        const masas = pcts.map(p => cl(p * ms / 100));
+        if (masas.some(x => !limpio(x))) return null;
+        const fam = HC.includes(id) ? HC : CHO.concat(['C12H22O11']);
+        const extra = {}; if (!HC.includes(id) && id !== 'HCHO') extra.HCHO = 'm-empirica-igual-molecular';
+        const datos = ms === 100 ? e.els.map((x, i) => '$' + N(pcts[i]) + '\\,\\%$ de ' + cd(x)).join(', ') : e.els.map((x, i) => $G(masas[i], 'g') + ' de ' + cd(x)).join(', ') + ' en una muestra de ' + $G(ms, 'g');
+        return txtOpts(R, { kind: 'pasos', q: CTX42[c] + ' analiza una sustancia molecular: contiene ' + datos + '. Su masa molar es ' + $G(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
+          ok: cd(id), wr: molOpts(id, fam, extra), ans: { t: 'formula', id }, masas: e.els.slice(), especies: fam.slice(), key: 'pctmol|' + id + '|' + ms + '|' + c,
+          sol: { qsol: true, idea: 'Primero la fórmula empírica (moles y proporción); después $n = M / M_{\\text{emp}}$.', pasos: [tablaEmp(e.els, masas), ['M_{\\text{emp}}(\\ce{' + e.f + '}) = ' + G(Me, 'g/mol'), 'n = \\dfrac{' + N(M) + '}{' + N(Me) + '} = ' + e.n]],
+            res: '\\text{fórmula molecular: } ' + ce(id), verif: 'Comprobación: $M(' + ce(id) + ') = ' + N(M) + '\\ \\mathrm{g/mol}$ ✓' } });
+      } },
+      // 10 · masas de C e H → hidrocarburo
+      { d: 3, kind: 'pasos', tipo: 'Fórmula molecular de un hidrocarburo desde masas', micro: 'mc-mol', gen: R => {
+        const id = R.pick(HC), e = emp(id), M = MM(id), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5, 1]), mC = cl(k * sub1(id, 'C') * 12), mH = cl(k * sub1(id, 'H')), m = cl(mC + mH);
+        if (![mC, mH].every(x => limpio(x))) return null;
+        return txtOpts(R, { kind: 'pasos', q: 'Una muestra de ' + $G(m, 'g') + ' de un hidrocarburo contiene ' + $G(mC, 'g') + ' de carbono y ' + $G(mH, 'g') + ' de hidrógeno. Su masa molar es ' + $G(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
+          ok: cd(id), wr: molOpts(id, HC), ans: { t: 'formula', id }, masas: ['C', 'H'], especies: HC.slice(), key: 'hcm|' + id + '|' + k,
+          sol: { qsol: true, idea: 'Moles de $\\ce{C}$ y de $\\ce{H}$, proporción más simple y luego el factor $n$ con la masa molar.', pasos: [tablaEmp(['C', 'H'], [mC, mH]), ['M_{\\text{emp}}(\\ce{' + e.f + '}) = ' + G(MM(e.f), 'g/mol'), 'n = \\dfrac{' + N(M) + '}{' + N(MM(e.f)) + '} = ' + e.n]],
+            res: ce(id), verif: 'Comprobación: $' + N(mC) + ' + ' + N(mH) + ' = ' + N(m) + '\\ \\mathrm{g}$, la masa de la muestra ✓' } });
+      } },
+      // 11 · ¿por qué entero se multiplica?
+      { d: 2, kind: 'problema', tipo: 'Proporciones que no salen enteras', micro: 'mc-mol', gen: R => {
+        const id = R.pick(['Fe2O3', 'Al2O3', 'N2O3', 'N2O5', 'Cl2O3', 'Cl2O5', 'Cl2O7', 'P2O5', 'P2O3', 'Mg3N2', 'Ca3P2', 'C3H8', 'C4H10', 'Al2S3', 'Cr2O3']), e = emp(id), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5]);
+        const mol = e.mol.map(x => cl(x * k)), mn = Math.min(...mol), r = mol.map(x => x / mn), f = Math.round(Math.min(...e.mol) / 1);
+        const dis = [{ v: 1, mis: 'e-empirica-redondeo' }].concat([2, 3, 4, 5, 6, 10].filter(x => x !== f).map(v => ({ v, mis: null })));
+        return num(R, { q: 'Al analizar un compuesto de ' + e.els.map(x => nomEl(x)).join(' y ') + ' se obtienen ' + e.els.map((x, i) => $G(mol[i], 'mol') + ' de átomos de ' + cd(x)).join(' y ') + '. Al dividir entre el menor número de moles, la proporción no sale entera. ¿Por qué número entero, el menor posible, hay que multiplicar para obtener los subíndices?',
+          ans: f, u: '', d: 0, dis, especies: [id], key: 'fact|' + id + '|' + k,
+          sol: { qsol: true, idea: 'No hay fracciones de átomo: si al dividir entre el menor sale 1,5 se multiplica por 2; si sale 1,33 o 1,67, por 3; si sale 1,25 o 1,75, por 4.',
+            pasos: [[e.els.map((x, i) => '\\ce{' + x + '}: \\dfrac{' + N(mol[i]) + '}{' + N(mn) + '} = ' + N(Math.round(r[i] * 100) / 100)).join(',\\quad '), '\\times ' + f + ' \\Rightarrow ' + e.els.map((x, i) => Math.round(r[i] * f)).join(' : ') + '\\ \\Rightarrow\\ ' + ce(id)]],
+            res: '\\times ' + f } });
+      } },
+      // 12 · ACT combustión: hidrocarburo
+      { d: 3, kind: 'pasos', tipo: 'Análisis por combustión de un hidrocarburo', act: 'analisisCombustion', micro: 'mc-mol', gen: R => {
+        const id = R.pick(HC), e = emp(id), M = MM(id), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5, 1]), c = sub1(id, 'C'), h = sub1(id, 'H');
+        const m = cl(k * M), mCO2 = cl(k * c * 44), mH2O = cl(k * h / 2 * 18);
+        if (![m, mCO2, mH2O].every(x => limpio(x))) return null;
+        return txtOpts(R, { kind: 'pasos', q: 'Se queman por completo ' + $G(m, 'g') + ' de un hidrocarburo y se obtienen ' + $G(mCO2, 'g') + ' de ' + cd('CO2') + ' y ' + $G(mH2O, 'g') + ' de ' + cd('H2O') + '. Su masa molar es ' + $G(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
+          ok: cd(id), wr: molOpts(id, HC), ans: { t: 'formula', id }, masas: ['C', 'H', 'O'], especies: HC.concat(['CO2', 'H2O']), key: 'combhc|' + id + '|' + k,
+          sol: { qsol: true, idea: 'Todo el carbono termina en $\\ce{CO2}$ y todo el hidrógeno en $\\ce{H2O}$ (2 átomos de $\\ce{H}$ por molécula).',
+            cadenas: [{ ini: { v: mCO2, u: 'g', sp: 'CO2' }, factores: [fMol('CO2'), { num: { v: 1, u: 'mol', sp: 'C' }, den: { v: 1, u: 'mol', sp: 'CO2' }, rel: false }], fin: { v: cl(k * c), u: 'mol', sp: 'C' } },
+              { ini: { v: mH2O, u: 'g', sp: 'H2O' }, factores: [fMol('H2O'), { num: { v: 2, u: 'mol', sp: 'H' }, den: { v: 1, u: 'mol', sp: 'H2O' }, rel: false }], fin: { v: cl(k * h), u: 'mol', sp: 'H' } }],
+            pasos: [['\\ce{C} : \\ce{H} = ' + N(cl(k * c)) + ' : ' + N(cl(k * h)) + ' = ' + e.ns.join(' : ') + ' \\Rightarrow \\ce{' + e.f + '}', 'n = \\dfrac{' + N(M) + '}{' + N(MM(e.f)) + '} = ' + e.n]],
+            res: ce(id), verif: 'Comprobación: $m(\\ce{C}) + m(\\ce{H}) = ' + N(cl(k * c * 12)) + ' + ' + N(cl(k * h)) + ' = ' + N(m) + '\\ \\mathrm{g}$, toda la muestra ✓' } });
+      } },
+      // 13 · ACT combustión: compuesto con C, H y O
+      { d: 3, kind: 'pasos', tipo: 'Análisis por combustión con oxígeno por diferencia', act: 'analisisCombustion', micro: 'mc-mol', gen: R => {
+        const id = R.pick(CHO), e = emp(id), M = MM(id), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5]), c = sub1(id, 'C'), h = sub1(id, 'H'), o = sub1(id, 'O');
+        const m = cl(k * M), mCO2 = cl(k * c * 44), mH2O = cl(k * h / 2 * 18), mC = cl(k * c * 12), mH = cl(k * h), mO = cl(m - mC - mH);
+        if (![m, mCO2, mH2O].every(x => limpio(x))) return null;
+        const extra = {}; if (SIN_O[id]) extra[SIN_O[id]] = 'u4-olvida-oxigeno';
+        const fam = CHO.concat(SIN_O[id] ? [SIN_O[id]] : []);
+        const c13 = R.int(0, 1);
+        return txtOpts(R, { kind: 'pasos', q: (c13 ? 'En un análisis por combustión se' : 'Se') + ' queman ' + $G(m, 'g') + ' de un compuesto que contiene carbono, hidrógeno y oxígeno; se obtienen ' + $G(mCO2, 'g') + ' de ' + cd('CO2') + ' y ' + $G(mH2O, 'g') + ' de ' + cd('H2O') + '. Su masa molar es ' + $G(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
+          ok: cd(id), wr: molOpts(id, fam, extra), ans: { t: 'formula', id }, masas: ['C', 'H', 'O'], especies: fam.concat(['CO2', 'H2O']), key: 'combcho|' + id + '|' + k + '|' + c13,
+          sol: { qsol: true, idea: 'Carbono desde el $\\ce{CO2}$, hidrógeno desde el $\\ce{H2O}$ y el oxígeno del compuesto por diferencia.',
+            pasos: [['m(\\ce{C}) = ' + N(mCO2) + ' \\times \\dfrac{12}{44} = ' + G(mC, 'g'), 'm(\\ce{H}) = ' + N(mH2O) + ' \\times \\dfrac{2}{18} = ' + G(mH, 'g'), 'm(\\ce{O}) = ' + N(m) + ' - ' + N(mC) + ' - ' + N(mH) + ' = ' + G(mO, 'g')],
+              ['n:\\ ' + N(cl(k * c)) + ' : ' + N(cl(k * h)) + ' : ' + N(cl(k * o)) + ' = ' + e.ns.join(' : ') + ' \\Rightarrow \\ce{' + e.f + '}', 'n = \\dfrac{' + N(M) + '}{' + N(MM(e.f)) + '} = ' + e.n]],
+            res: ce(id) } });
+      } },
+      // 14 · ACT combustión: masa de C o de H
+      { d: 3, kind: 'problema', tipo: 'Masa de carbono o hidrógeno desde los productos de combustión', act: 'analisisCombustion', micro: 'mc-mol', gen: R => {
+        const v = R.pick(['C', 'H']), n = R.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 1, 1.5, 2]);
+        const sp = v === 'C' ? 'CO2' : 'H2O', m = cl(n * MM(sp)), ans = cl(v === 'C' ? n * 12 : n * 2);
+        const dis = v === 'C' ? [{ v: m, mis: 'u4-olvida-resta' }, { v: cl(m * 44 / 12), mis: 'e-factor-invertido' }, { v: cl(n * 32), mis: null }, { v: cl(m * 12 / 32), mis: 'e-o-vs-o2' }]
+          : [{ v: cl(n), mis: 'e-masa-molar-subindice' }, { v: m, mis: 'u4-olvida-resta' }, { v: cl(n * 16), mis: null }, { v: cl(m * 18 / 2), mis: 'e-factor-invertido' }];
+        const c14 = R.int(0, 2);
+        return num(R, { q: ['En un análisis por combustión se recogen ', 'Al quemar una muestra de un compuesto orgánico se forman ', 'El tubo absorbente de un analizador gana '][c14] + $G(m, 'g') + ' de ' + cd(sp) + '. ¿Qué masa de ' + (v === 'C' ? 'carbono' : 'hidrógeno') + ' contenía la muestra quemada?', ans, u: 'g', dis,
+          masas: [v, 'O'].concat(v === 'C' ? [] : ['H']), especies: [sp, v], key: 'mcomb|' + v + '|' + n + '|' + c14, verif: { f: 'aMasa', args: [v, cl(v === 'C' ? n : 2 * n)], res: ans },
+          sol: { qsol: true, idea: v === 'C' ? 'Cada mol de $\\ce{CO2}$ lleva un mol de átomos de $\\ce{C}$: $12\\ \\mathrm{g}$ de cada $44\\ \\mathrm{g}$.' : 'Cada mol de $\\ce{H2O}$ lleva DOS moles de átomos de $\\ce{H}$: $2\\ \\mathrm{g}$ de cada $18\\ \\mathrm{g}$.',
+            cadenas: [{ ini: { v: m, u: 'g', sp }, factores: [fMol(sp), { num: { v: v === 'C' ? 1 : 2, u: 'mol', sp: v }, den: { v: 1, u: 'mol', sp }, rel: false }, fMasa(v)], fin: { v: ans, u: 'g', sp: v } }],
+            res: 'm(' + ce(v) + ') = ' + G(ans, 'g') } });
+      } },
+      // 15 · concepto: qué dato falta para la molecular
+      { d: 3, kind: 'concepto', tipo: 'Qué se necesita para la fórmula molecular (dos niveles)', micro: 'mc-masa-molar', gen: R => {
+        const grupos = [['C', 'H'], ['C', 'H', 'O'], ['N', 'H'], ['H', 'O'], ['S', 'O'], ['N', 'O'], ['C', 'H', 'N'], ['P', 'O'], ['C', 'Cl']];
+        const g = R.pick(grupos), c = R.int(0, CTX42.length - 1), v = R.int(0, 1);
+        return K.tt(R, { q: CTX42[c] + ' conoce la composición porcentual de una sustancia MOLECULAR formada por ' + g.map(cd).join(', ').replace(/, ([^,]*)$/, ' y $1') + (v ? ' y ya calculó su fórmula empírica' : '') + '. ¿Qué dato adicional necesita para conocer su fórmula molecular?',
+          ok: 'Su masa molar.',
+          wr: [{ t: 'Ninguno: la composición porcentual ya da la fórmula molecular.', mis: 'm-empirica-igual-molecular' }, { t: 'La masa de la muestra que analizó.', mis: 'u4-masas-como-moles' },
+            { t: 'Su densidad.', mis: null }, { t: 'Su punto de ebullición.', mis: null }, { t: 'El número de Avogadro.', mis: null }],
+          why: { ok: 'La composición solo fija la proporción de átomos (fórmula empírica); la masa molar dice cuántas veces cabe la empírica en una molécula: $n = M/M_{\\text{emp}}$.',
+            wr: [{ t: 'Los porcentajes ya son los subíndices reales de la molécula.', mis: 'm-empirica-igual-molecular' }, { t: 'Una muestra más grande tiene subíndices más grandes.', mis: 'u4-masas-como-moles' },
+              { t: 'Dos sustancias distintas nunca tienen la misma composición porcentual.', mis: 'm-empirica-igual-molecular' }] },
+          especies: g.slice(), key: 'faltaM|' + g.join('') + '|' + c + '|' + v,
+          sol: { qsol: true, idea: 'Ejemplo: $\\ce{HCHO}$, $\\ce{CH3COOH}$ y $\\ce{C6H12O6}$ tienen la misma composición ($\\ce{CH2O}$); solo la masa molar ($30$, $60$ o $180\\ \\mathrm{g/mol}$) las distingue.',
+            pasos: [['n = \\dfrac{M_{\\text{molecular}}}{M_{\\text{empírica}}}']], res: '\\text{la masa molar}' } });
+      } },
+      // 16 · óxidos de nitrógeno desde masas
+      { d: 2, kind: 'problema', tipo: 'Identificar un óxido de nitrógeno por sus masas', micro: 'mc-mol', gen: R => {
+        const NOX = ['NO', 'NO2', 'N2O', 'N2O3', 'N2O5'], id = R.pick(NOX), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5, 1]), c = R.int(0, 1);
+        const a = sub1(id, 'N'), b = sub1(id, 'O'), mN = cl(k * a * 14), mO = cl(k * b * 16), rOk = b / a, rMasa = mO / mN;
+        const extra = {};
+        NOX.forEach(x => { const r = sub1(x, 'O') / sub1(x, 'N'); if (x !== id && Math.abs(r - rOk) <= 0.5 && Math.abs(rOk - Math.round(rOk)) > 0.1 && (r === Math.floor(rOk) || r === Math.ceil(rOk))) extra[x] = 'e-empirica-redondeo'; });
+        const cerca = NOX.filter(x => x !== id && !extra[x]).sort((x, y) => Math.abs(sub1(x, 'O') / sub1(x, 'N') - rMasa) - Math.abs(sub1(y, 'O') / sub1(y, 'N') - rMasa))[0];
+        if (cerca) extra[cerca] = 'u4-masas-como-moles';
+        return txtOpts(R, { q: (c ? 'Una muestra de un óxido de nitrógeno contiene ' : 'Al descomponer una muestra de un gas, un óxido de nitrógeno, se obtienen ') + $G(mN, 'g') + ' de nitrógeno y ' + $G(mO, 'g') + ' de oxígeno. ¿De qué óxido se trata?',
+          ok: cd(id), wr: molOpts(id, NOX, extra), ans: { t: 'formula', id }, masas: ['N', 'O'], especies: NOX.slice(), key: 'nox|' + id + '|' + k + '|' + c,
+          sol: { qsol: true, idea: 'Compara MOLES de átomos, no gramos.', pasos: [tablaEmp(['N', 'O'], [mN, mO])], res: ce(id) } });
+      } },
+      // 17 · concepto: ¿cuál es (o no es) una fórmula empírica?
+      { d: 1, kind: 'concepto', tipo: 'Reconocer fórmulas empíricas (dos niveles)', micro: 'mc-subindices', gen: R => {
+        const SI = ['H2O', 'CO2', 'NH3', 'CH4', 'C3H8', 'SO2', 'SO3', 'CCl4', 'HCN', 'H2SO4', 'HNO3', 'NaCl', 'CaCO3', 'Fe2O3', 'N2O5', 'C12H22O11', 'H3PO4', 'Al2O3'];
+        const NO = ['C2H4', 'C2H2', 'C2H6', 'H2O2', 'N2H4', 'C6H12O6', 'C4H10'];
+        const v = R.pick(['si', 'no']);
+        const ok = v === 'si' ? R.pick(SI) : R.pick(NO), otros = K.pickN(R, v === 'si' ? NO : SI, 5);
+        return K.tt(R, { q: v === 'si' ? '¿Cuál de estas fórmulas YA es una fórmula empírica (no se puede simplificar)?' : '¿Cuál de estas fórmulas moleculares NO es a la vez su fórmula empírica?',
+          ok: cd(ok), wr: otros.map(x => ({ t: cd(x), mis: v === 'si' ? 'm-empirica-igual-molecular' : null })),
+          why: { ok: 'En una fórmula empírica los subíndices no tienen ningún divisor común mayor que 1.',
+            wr: [{ t: 'Toda fórmula molecular es también una fórmula empírica.', mis: 'm-empirica-igual-molecular' }, { t: 'Es empírica la fórmula que tiene menos átomos en total.', mis: null },
+              { t: 'Es empírica la fórmula que tiene un solo átomo del primer elemento.', mis: null }] },
+          especies: [ok].concat(otros), key: 'esemp|' + v + '|' + ok + '|' + otros.slice(0, 3).sort().join(','),
+          sol: { qsol: true, idea: 'Busca un divisor común de todos los subíndices.', pasos: [[ce(ok) + ': \\text{subíndices } ' + Object.values(comp(ok)).join(',\\ ') + ' \\Rightarrow \\text{empírica } \\ce{' + emp(ok).f + '}']], res: ce(ok) } });
+      } },
+      // 18 · masas de C, H y O (por diferencia) → fórmula molecular
+      { d: 3, kind: 'pasos', tipo: 'Fórmula molecular con oxígeno por diferencia', micro: 'mc-mol', gen: R => {
+        const id = R.pick(CHO), e = emp(id), M = MM(id), k = R.pick([0.05, 0.1, 0.2, 0.25, 0.5, 1]), mC = cl(k * sub1(id, 'C') * 12), mH = cl(k * sub1(id, 'H')), m = cl(k * M), mO = cl(m - mC - mH);
+        if (![m, mC, mH].every(x => limpio(x))) return null;
+        const extra = {}; if (SIN_O[id]) extra[SIN_O[id]] = 'u4-olvida-oxigeno';
+        const fam = CHO.concat(SIN_O[id] ? [SIN_O[id]] : []);
+        return txtOpts(R, { kind: 'pasos', q: 'Una muestra de ' + $G(m, 'g') + ' de un compuesto orgánico contiene ' + $G(mC, 'g') + ' de carbono, ' + $G(mH, 'g') + ' de hidrógeno y el resto es oxígeno. Su masa molar es ' + $G(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
+          ok: cd(id), wr: molOpts(id, fam, extra), ans: { t: 'formula', id }, masas: ['C', 'H', 'O'], especies: fam.slice(), key: 'chodif|' + id + '|' + k,
+          sol: { qsol: true, idea: 'El oxígeno se calcula por diferencia; después, moles, proporción y factor $n$.', pasos: [['m(\\ce{O}) = ' + N(m) + ' - ' + N(mC) + ' - ' + N(mH) + ' = ' + G(mO, 'g')], tablaEmp(['C', 'H', 'O'], [mC, mH, mO]), ['n = \\dfrac{' + N(M) + '}{' + N(MM(e.f)) + '} = ' + e.n]],
+            res: ce(id) } });
+      } }
+    ]
+  };
+
   // @@FIN
 })();

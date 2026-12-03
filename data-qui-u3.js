@@ -51,7 +51,7 @@
     'u3-lewis-cation': { tipo: 'procedimiento', tema: 'qu31', micro: 'mc-lewis', t: 'Dibujar puntos de valencia alrededor de un catión que ya los perdió.',
       exp: tx`El catión de un metal de los grupos 1 o 2 ha cedido TODOS sus electrones de valencia: su símbolo de Lewis no lleva puntos, solo la carga, $\ce{Na+}$ o $\ce{Ca^2+}$. El anión, en cambio, se dibuja con sus ocho electrones (cuatro pares de puntos) entre corchetes y la carga afuera: $[\ce{Cl}]^{-}$ con ocho puntos alrededor del símbolo.` },
     'u3-mas-pares-mas-largo': { tipo: 'conceptual', tema: 'qu32', t: 'Creer que un enlace con más pares compartidos es más largo.',
-      exp: tx`Más pares compartidos atraen con más fuerza a los dos núcleos y los acercan: el triple es el más corto y el más fuerte. $\ce{C}{-}\ce{C}$ $154\ \mathrm{pm}$, $\ce{C}{=}\ce{C}$ $134\ \mathrm{pm}$, $\ce{C}{\equiv}\ce{C}$ $120\ \mathrm{pm}$.` },
+      exp: tx`Más pares compartidos atraen con más fuerza a los dos núcleos y los acercan: el triple es el más corto y el más fuerte. $\ce{C}{-}\ce{C}$ $154\ \mathrm{pm}$, $\ce{C}{=}\ce{C}$ $133\ \mathrm{pm}$, $\ce{C}{\equiv}\ce{C}$ $120\ \mathrm{pm}$.` },
     'u3-largo-fuerte': { tipo: 'conceptual', tema: 'qu32', t: 'Creer que el enlace más largo es el más fuerte.',
       exp: tx`Entre enlaces parecidos, cuanto más corto es el enlace, más fuerte es (mayor energía de enlace): los núcleos están más cerca de los electrones compartidos. $\ce{H}{-}\ce{F}$ es más corto y más fuerte que $\ce{H}{-}\ce{Cl}$, y este más que $\ce{H}{-}\ce{Br}$.` },
     'u3-multiple-cuenta-uno': { tipo: 'cálculo', tema: 'qu32', micro: 'mc-lewis', t: 'Contar un enlace doble o triple como un solo par de electrones.',
@@ -585,6 +585,427 @@
             [[anion ? tx`\ce{${el}}: ${val(el)} + ${q} = 8 \Rightarrow [\,\ce{${el}}\,]^{${q === 1 ? '' : q}-}\ \text{con 8 puntos}` : tx`\ce{${el}}: ${val(el)} - ${q} = 0 \Rightarrow \ce{${ion}}\ \text{sin puntos}`]],
             anion ? T('8 puntos, corchetes y carga') + '\\ ' + q + '-' : T('sin puntos, carga') + '\\ ' + q + '+'),
           key: 'lion|' + c.id + '|' + ion + '|' + f, especies: [c.id, ion, el]
+        });
+      } }
+    ]
+  };
+
+  // ======================================================================================
+  // Moléculas: ayudantes comunes (qu32–qu35)
+  // ======================================================================================
+  const vec = rec => { const v = rec.atomos.map(() => []); rec.enlaces.forEach(([i, j]) => { v[i].push(j); v[j].push(i); }); return v; };
+  // Enlaces de una especie: [{a, b, o}] con el H siempre al final (O–H, C–H).
+  const enlacesDe = id => { const r = MOL()[id]; return r.enlaces.map(([i, j, o]) => { let a = r.atomos[i].el, b = r.atomos[j].el; if (a === 'H') { const t = a; a = b; b = t; } return { a, b, o }; }); };
+  // Tipos distintos de enlace (par de elementos + orden), con ΔEN.
+  const tiposDe = id => { const m = {}; enlacesDe(id).forEach(e => { const k = e.a + '|' + e.b + '|' + e.o; if (!m[k]) m[k] = Object.assign({ n: 0, dEN: E.dEN(e.a, e.b) }, e); m[k].n++; }); return Object.values(m); };
+  const sinZona = e => { try { const te = E.tipoEnlace(e.a, e.b); return !te.zonaGris; } catch (x) { return false; } };
+  const NEUTRAS = () => una('neutras', () => Object.keys(MOL()).filter(id => !MOL()[id].carga));
+  const LEWIS_OK = () => una('lewisok', () => Object.keys(MOL()).filter(id => E.preguntable(id, 'lewis')));
+  const sumOrd = id => MOL()[id].enlaces.reduce((s, e) => s + e[2], 0);
+  const libresTot = id => MOL()[id].atomos.reduce((s, a) => s + a.libres, 0);
+  const cuenta = id => { const c = { s: 0, d: 0, t: 0 }; MOL()[id].enlaces.forEach(e => { c[['', 's', 'd', 't'][e[2]]]++; }); return c; };
+  const elsDe = id => { const o = []; MOL()[id].atomos.forEach(a => { if (!o.includes(a.el)) o.push(a.el); }); return o; };
+  const enConv = els => 'Electronegatividades (Chang): ' + els.map(e => '$\\ce{' + e + '}$ $' + enT(e) + '$').join('; ') + '.';
+  const ORD_T = ['', 'simple', 'doble', 'triple'];
+  // Longitudes (pm) y energías (kJ/mol) de enlace de referencia (Chang, valores promedio redondeados).
+  const BL = { CC1: 154, CC2: 133, CC3: 120, CO1: 143, CO2: 121, CO3: 113, NN1: 147, NN3: 110, OO1: 148, OO2: 121, HF1: 92, HCl1: 127, HBr1: 141 };
+  const BE = { CC1: 347, CC2: 620, CC3: 812, CO1: 351, CO2: 745, CO3: 1070, NN1: 193, NN3: 941, OO1: 142, OO2: 498, HF1: 568, HCl1: 432, HBr1: 366 };
+  const SETS = {
+    CC: { nom: 'carbono-carbono', it: [['C2H6', 'C', 'C', 1], ['C2H4', 'C', 'C', 2], ['C2H2', 'C', 'C', 3]] },
+    CO: { nom: 'carbono-oxígeno', it: [['CH3OH', 'C', 'O', 1], ['HCHO', 'C', 'O', 2], ['CO', 'C', 'O', 3]] },
+    NN: { nom: 'nitrógeno-nitrógeno', it: [['N2H4', 'N', 'N', 1], ['N2', 'N', 'N', 3]] },
+    OO: { nom: 'oxígeno-oxígeno', it: [['H2O2', 'O', 'O', 1], ['O2', 'O', 'O', 2]] },
+    HX: { nom: 'hidrógeno-halógeno', it: [['HF', 'H', 'F', 1], ['HCl', 'H', 'Cl', 1], ['HBr', 'H', 'Br', 1]] }
+  };
+  const bk = it => (it[1] === 'H' ? 'H' + it[2] : it[1] + it[2]) + it[3];
+  const bondIt = it => (it[1] === 'H' ? bond(it[2], 'H', it[3]) : bond(it[1], it[2], it[3]));
+
+  // Enlaces (sin zona gris) presentes en moléculas neutras del catálogo: [{a, b, o, id}]
+  const ENLACES = () => una('enlaces', () => {
+    const vistos = {}, out = [];
+    NEUTRAS().forEach(id => tiposDe(id).forEach(e => {
+      if (!sinZona(e)) return;
+      if (e.dEN === 0 && e.a !== e.b) return;
+      const k = e.a + e.b + e.o + '|' + id;
+      if (vistos[k]) return; vistos[k] = 1;
+      out.push({ a: e.a, b: e.b, o: e.o, dEN: e.dEN, id });
+    }));
+    return out;
+  });
+
+  // ======================================================================================
+  // qu32 · Enlace covalente
+  // ======================================================================================
+  C.qu32 = {
+    objetivo: [
+      'Explicar el enlace covalente como un par de electrones compartido entre dos núcleos.',
+      'Distinguir enlace covalente polar y no polar con el criterio único de electronegatividad y ubicar las cargas parciales.',
+      'Reconocer enlaces simples, dobles y triples, y el enlace coordinado (dativo).',
+      'Relacionar de forma cualitativa el número de pares compartidos y el tamaño de los átomos con la longitud y la energía del enlace.'
+    ],
+    teoria: K.teo({
+      intro: tx`<p>El gas cloro, el agua o el metano no conducen la electricidad en ningún estado y muchos hierven a temperaturas bajas: no están formados por iones. Sus átomos son no metales con electronegatividades parecidas; ninguno logra arrancarle electrones al otro, así que los COMPARTEN. Ese par compartido es el enlace covalente.</p>`,
+      ideas: [
+        { t: '1. Un par de electrones compartido',
+          macro: tx`El hidrógeno y el cloro son gases formados por moléculas de dos átomos, $\ce{H2}$ y $\ce{Cl2}$. Para separar esos átomos hace falta mucha energía (por eso las moléculas no se deshacen al calentarlas un poco).`,
+          submicro: tx`Cuando dos átomos de hidrógeno se acercan, cada núcleo atrae el electrón del otro. Los dos electrones quedan entre los núcleos, atraídos por ambos a la vez: ese par compartido mantiene unidos a los átomos. Ningún átomo se convierte en ion.`,
+          simbolico: tx`En Lewis, cada par compartido se dibuja como una línea: $\ce{H}{-}\ce{H}$ y $\ce{Cl}{-}\ce{Cl}$ (cada cloro, además, con tres pares libres). Un átomo de no metal suele formar $8 - (\text{electrones de valencia})$ enlaces: $\ce{H}$ 1, $\ce{O}$ 2, $\ce{N}$ 3, $\ce{C}$ 4.`,
+          fig: { kind: 'lewis', id: 'Cl2' } },
+        { t: '2. Polar o no polar',
+          macro: tx`El cloruro de hidrógeno, $\ce{HCl}$, se orienta en un campo eléctrico; el $\ce{Cl2}$ no. Hay moléculas con un extremo ligeramente negativo y otro ligeramente positivo.`,
+          submicro: tx`Si los dos átomos son iguales, atraen el par por igual: enlace covalente NO POLAR. Si uno es más electronegativo, el par se desplaza hacia él: queda con una carga parcial negativa $\delta^{-}$ y el otro con $\delta^{+}$. Es un enlace covalente POLAR. Si la diferencia es muy grande, el electrón pasa por completo: enlace iónico.`,
+          simbolico: E.criterioTex() + tx` En $\overset{\delta+}{\ce{H}}{-}\overset{\delta-}{\ce{Cl}}$: $\Delta EN = 3{,}0 - 2{,}1 = 0{,}9$, covalente polar, con $\delta^{-}$ sobre el cloro.`,
+          fig: { kind: 'dipolo', id: 'HCl' } },
+        { t: '3. Enlaces simples, dobles y triples',
+          macro: tx`El nitrógeno del aire, $\ce{N2}$, es muy poco reactivo; el flúor, $\ce{F2}$, reacciona con casi todo. La diferencia está en cuántos pares comparten sus átomos.`,
+          submicro: tx`Dos átomos pueden compartir uno, dos o tres pares de electrones. En $\ce{F2}$ comparten 1 par (2 electrones), en $\ce{O2}$ 2 pares (4 electrones) y en $\ce{N2}$ 3 pares (6 electrones). Más pares compartidos acercan más a los núcleos y los unen con más fuerza.`,
+          simbolico: tx`Simple $\ce{F}{-}\ce{F}$, doble $\ce{O}{=}\ce{O}$, triple $\ce{N}{\equiv}\ce{N}$. En $\ce{CO2}$ hay dos dobles enlaces, $\ce{O}{=}\ce{C}{=}\ce{O}$; en $\ce{HCN}$, uno simple y uno triple, $\ce{H}{-}\ce{C}{\equiv}\ce{N}$.`,
+          fig: { kind: 'lewis', id: 'N2' } },
+        { t: '4. Enlace coordinado (dativo)',
+          macro: tx`El amoníaco, $\ce{NH3}$, reacciona con los ácidos y forma el ion amonio, $\ce{NH4+}$, presente en abonos como el $\ce{NH4NO3}$.`,
+          submicro: tx`El nitrógeno del $\ce{NH3}$ tiene un par libre; el $\ce{H+}$ no tiene electrones. El nitrógeno pone LOS DOS electrones del nuevo enlace: es un enlace coordinado o dativo. Una vez formado, es idéntico a los otros tres: los cuatro enlaces $\ce{N}{-}\ce{H}$ del amonio miden lo mismo.`,
+          simbolico: tx`$\ce{NH3 + H+ -> NH4+}$. Algunos libros marcan el enlace dativo con una flecha del donador al aceptor mientras se forma; en la estructura final se dibuja como cualquier enlace. Otros ejemplos: $\ce{H2O + H+ -> H3O+}$ y el monóxido de carbono, $\ce{C}{\equiv}\ce{O}$, donde el oxígeno aporta dos de los seis electrones del triple enlace.`,
+          fig: { kind: 'lewis', id: 'NH4^+', cf: true } },
+        { t: '5. Longitud y energía de enlace',
+          macro: tx`Romper el triple enlace del $\ce{N2}$ exige mucha más energía ($941\ \mathrm{kJ/mol}$) que romper el enlace simple del $\ce{F2}$ ($156\ \mathrm{kJ/mol}$).`,
+          submicro: tx`La longitud de enlace es la distancia entre los núcleos; la energía de enlace, la que hay que dar para separarlos. Para los mismos dos átomos: triple más corto y más fuerte que doble, y doble más corto y más fuerte que simple. Con el mismo tipo de enlace, átomos más grandes forman enlaces más largos y más débiles: $\ce{H}{-}\ce{F}$, $\ce{H}{-}\ce{Cl}$, $\ce{H}{-}\ce{Br}$.`,
+          simbolico: tx`Valores de referencia (pm; kJ/mol): $\ce{C}{-}\ce{C}$ $154$; $347$ · $\ce{C}{=}\ce{C}$ $133$; $620$ · $\ce{C}{\equiv}\ce{C}$ $120$; $812$. $\ce{H}{-}\ce{F}$ $92$; $568$ · $\ce{H}{-}\ce{Cl}$ $127$; $432$ · $\ce{H}{-}\ce{Br}$ $141$; $366$. Regla: más corto $\Rightarrow$ más fuerte.` }
+      ],
+      regla: tx`Covalente: no metales que comparten pares de electrones. No polar si $\Delta EN = 0$; polar si $0 < \Delta EN < 2{,}0$ ($\delta^{-}$ en el más electronegativo). Más pares compartidos: enlace más corto y más fuerte.`,
+      si: ['Entre dos no metales (H, C, N, O, halógenos, S, P).', 'Para ubicar $\\delta^{+}$ y $\\delta^{-}$: mira la electronegatividad, no la masa.', 'Para comparar longitudes o energías de enlaces entre los mismos átomos: cuenta los pares compartidos.'],
+      no: ['Un enlace coordinado no es «más débil» ni distinto una vez formado.', 'No clasifiques enlaces con $\\Delta EN$ entre $1{,}5$ y $2{,}0$ (zona gris entre libros): en esta app no se pregunta por ellos.', 'Algunos libros llaman «no polar» a un enlace con $\\Delta EN$ menor que $0{,}5$, como $\\ce{C}{-}\\ce{H}$ ($0{,}4$): en esta app no se pregunta su tipo.'],
+      porque: tx`Los electrones compartidos están entre los dos núcleos y los atraen a ambos: esa atracción doble es más fuerte que la repulsión entre los núcleos. Con más pares compartidos hay más carga negativa entre los núcleos, que se acercan y quedan más fuertemente unidos.`,
+      convenciones: [tx`Criterio de electronegatividad (único en toda la app): ` + E.criterioTex(),
+        tx`Los enlaces se escriben con un guión por par compartido: $\ce{C}{-}\ce{H}$, $\ce{C}{=}\ce{O}$, $\ce{N}{\equiv}\ce{N}$.`,
+        tx`Las longitudes (pm) y energías de enlace (kJ/mol) son valores promedio de tablas (Chang), redondeados; se usan solo para comparar.`]
+    }),
+    ej: [[5, 2], [7, 5], [10, 9]],
+    errores: [
+      tx`Asignar $\delta^{-}$ al átomo más pesado: va en el MÁS ELECTRONEGATIVO.`,
+      tx`Contar un doble enlace como un solo par: comparte 2 pares (4 electrones).`,
+      tx`Creer que el enlace triple es el más largo: es el más corto y el más fuerte.`,
+      tx`Pensar que el enlace coordinado del $\ce{NH4+}$ es distinto de los otros: una vez formado, los cuatro son iguales.`,
+      tx`Decir que el $\ce{H+}$ aporta el par del enlace coordinado: el $\ce{H+}$ no tiene electrones; los aporta el átomo con par libre.`,
+      tx`Pensar que un átomo forma tantos enlaces como electrones de valencia tiene: forma $8 - (\text{valencia})$ (el oxígeno, 2).`,
+      tx`Confundir los enlaces DENTRO de una molécula con las fuerzas ENTRE moléculas.`
+    ],
+    preguntas: [
+      // 1 · Tipo de enlace dentro de una molécula
+      { d: 1, kind: 'concepto', tipo: 'Covalente polar o no polar', micro: 'mc-en', gen: R => {
+        const e = R.pick(ENLACES()), f = R.int(0, 1);
+        const te = E.tipoEnlace(e.a, e.b), ok = TIPO_T[te.tipo];
+        const wr = Object.keys(TIPO_T).filter(k => k !== te.tipo).map(k => ({ t: TIPO_T[k], mis: k === 'ionico' ? 'u3-ionico-comparte' : 'u3-criterio-en' }))
+          .concat([{ t: 'Coordinado, porque un átomo aporta todos los electrones', mis: 'u3-dativo-donador' }, { t: 'Puente de hidrógeno', mis: 'e-fim-intramolecular' }]);
+        const d = te.dEN;
+        return tt(R, {
+          q: (f ? 'En la molécula ' + ceT(e.id) + ', ¿de qué tipo es el enlace ' : 'Según el criterio de esta app, ¿cómo se clasifica el enlace ') + bondT(e.a, e.b, e.o) + (f ? '?' : ' de la molécula ' + ceT(e.id) + '?'),
+          conv: crit() + ' ' + enConv(e.a === e.b ? [e.a] : [e.a, e.b]),
+          ok, wr,
+          why: { ok: d === 0 ? 'Los dos átomos son iguales: atraen el par compartido por igual.' : tx`$\Delta EN = ${Q.n(d, 1)}$: el par se desplaza hacia el ${nEl(ELM(e.a).en > ELM(e.b).en ? e.a : e.b)}, pero sin pasar por completo.`,
+            wr: [{ t: tx`La suma de electronegatividades, $${Q.n(ELM(e.a).en + ELM(e.b).en, 1)}$, es mayor que $2{,}0$.`, mis: 'u3-suma-en' },
+              { t: d === 0 ? 'Todo enlace entre no metales es polar.' : 'Si los dos son no metales, el enlace siempre es no polar.', mis: 'u3-criterio-en' },
+              { t: 'Un enlace doble o triple siempre es iónico.', mis: 'u3-multiple-cuenta-uno' }] },
+          sol: S('Calcula $\\Delta EN$ y compáralo con el criterio.',
+            [[tx`\Delta EN = |${enT(e.a)} - ${enT(e.b)}| = ${Q.n(d, 1)}`], [d === 0 ? tx`\Delta EN = 0 \Rightarrow \text{no polar}` : tx`0 < ${Q.n(d, 1)} < 2{,}0 \Rightarrow \text{covalente polar}`]], T(ok)),
+          key: 'cov|' + e.id + '|' + e.a + e.b + e.o + '|' + f, especies: [e.id, e.a, e.b]
+        });
+      } },
+      // 2 · ¿Dónde va δ−?
+      { d: 1, kind: 'concepto', tipo: 'Cargas parciales en un enlace polar', micro: 'mc-en', gen: R => {
+        const pool = ENLACES().filter(e => e.dEN > 0);
+        const e = R.pick(pool), f = R.int(0, 1);
+        const neg = ELM(e.a).en > ELM(e.b).en ? e.a : e.b, pos = neg === e.a ? e.b : e.a;
+        const pesado = ELM(e.a).z > ELM(e.b).z ? e.a : e.b;
+        const wr = [{ t: 'Sobre el ' + nEl(pos) + ' ($\\delta^{-}$) y el ' + nEl(neg) + ' queda con $\\delta^{+}$', mis: pesado === pos ? 'u3-delta-masa' : 'e-tendencia-invertida' },
+          { t: 'Sobre los dos átomos por igual: el enlace es no polar', mis: 'u3-criterio-en' },
+          { t: 'No hay cargas parciales: el ' + nEl(neg) + ' tiene carga $1-$ completa', mis: 'u3-ionico-comparte' },
+          { t: 'Sobre el átomo que tenga menos electrones de valencia', mis: 'e-valencia' }];
+        return tt(R, {
+          q: (f ? 'En el enlace ' + bondT(e.a, e.b, e.o) + ' de ' + ceT(e.id) + ', ¿sobre qué átomo queda la carga parcial negativa $\\delta^{-}$?' : '¿Hacia qué átomo se desplazan los electrones compartidos del enlace ' + bondT(e.a, e.b, e.o) + ' en ' + ceT(e.id) + '?'),
+          conv: enConv([e.a, e.b]),
+          ok: 'Sobre el ' + nEl(neg) + ' ($\\delta^{-}$); el ' + nEl(pos) + ' queda con $\\delta^{+}$', wr,
+          why: { ok: 'El ' + nEl(neg) + ' es más electronegativo: atrae con más fuerza el par compartido.',
+            wr: [{ t: 'El átomo de mayor masa atrae más a los electrones.', mis: 'u3-delta-masa' },
+              { t: 'Los electrones compartidos siempre quedan exactamente en el medio.', mis: 'u3-criterio-en' },
+              { t: 'El átomo con más electrones de valencia los cede al otro.', mis: 'u3-transfer-invertida' }] },
+          sol: S('El par compartido se desplaza hacia el átomo de mayor electronegatividad.',
+            [[tx`EN(\ce{${neg}}) = ${enT(neg)} > EN(\ce{${pos}}) = ${enT(pos)}`, tx`\overset{\delta+}{\ce{${pos}}} \cdots \overset{\delta-}{\ce{${neg}}}`]], tx`\delta^{-}\ \text{sobre}\ \ce{${neg}}`),
+          key: 'delta|' + e.id + '|' + e.a + e.b + '|' + f, especies: [e.id, e.a, e.b]
+        });
+      } },
+      // 3 · Pares o electrones compartidos en una molécula
+      { d: 1, kind: 'problema', tipo: 'Pares y electrones compartidos', micro: 'mc-lewis', gen: R => {
+        const id = R.pick(LEWIS_OK().filter(x => !MOL()[x].carga && !MOL()[x].atomos.some(a => a.impar))), pares = R.int(0, 1) === 1;
+        const so = sumOrd(id), nb = MOL()[id].enlaces.length, ans = pares ? so : 2 * so;
+        const c = cuenta(id);
+        const dis = pares ? [{ v: nb, mis: 'u3-multiple-cuenta-uno' }, { v: 2 * so, mis: 'u3-pares-vs-electrones' }, { v: so + libresTot(id), mis: 'e-lewis-conteo' }]
+          : [{ v: so, mis: 'u3-pares-vs-electrones' }, { v: 2 * nb, mis: 'u3-multiple-cuenta-uno' }, { v: 2 * (so + libresTot(id)), mis: 'e-lewis-conteo' }];
+        return numI(R, {
+          q: 'En la estructura de Lewis de ' + ceT(id) + ', ¿cuántos ' + (pares ? 'PARES de electrones están compartidos' : 'ELECTRONES están compartidos en enlaces') + ' en total? (No cuentes los pares libres.)',
+          ans, u: '', dis, min: 1,
+          fig: figSi({ kind: 'lewis', id }),
+          sol: S('Cada enlace simple es 1 par, cada doble 2 pares y cada triple 3 pares; cada par son 2 electrones.',
+            [[tx`\text{simples: } ${c.s},\ \text{dobles: } ${c.d},\ \text{triples: } ${c.t}`, tx`\text{pares compartidos} = ${c.s} + 2(${c.d}) + 3(${c.t}) = ${so}`], pares ? [] : [tx`\text{electrones} = 2 \times ${so} = ${2 * so}`]].filter(b => b.length),
+            tx`${ans}\ \text{${pares ? 'pares' : 'electrones'}}`),
+          key: 'comp|' + id + '|' + (pares ? 1 : 0), especies: [id]
+        });
+      } },
+      // 4 · Longitud y energía según el número de pares compartidos
+      { d: 1, kind: 'concepto', tipo: 'Enlace simple, doble y triple: longitud y fuerza', gen: R => {
+        const sk = R.pick(['CC', 'CO', 'NN', 'OO']), set = SETS[sk], pide = R.int(0, 3), f = R.int(0, 1);
+        const it = set.it, maxO = it.reduce((m, x) => (x[3] > m[3] ? x : m), it[0]), minO = it.reduce((m, x) => (x[3] < m[3] ? x : m), it[0]);
+        const P = [['más corto', maxO, minO], ['más largo', minO, maxO], ['más fuerte (mayor energía de enlace)', maxO, minO], ['más débil (menor energía de enlace)', minO, maxO]][pide];
+        const ok = it.find(x => x === P[1]);
+        const wr = it.filter(x => x !== ok).map(x => ({ t: 'El de ' + ceT(x[0]) + ', ' + bondIt(x).replace(/^/, '$') + '$', mis: x === P[2] ? (pide % 2 ? 'u3-largo-fuerte' : 'u3-mas-pares-mas-largo') : 'u3-mas-pares-mas-largo' }))
+          .concat([{ t: 'Todos son iguales: siempre se unen los mismos dos elementos', mis: 'u3-multiple-cuenta-uno' }, { t: 'El de la molécula de mayor masa molar', mis: 'u3-largo-fuerte' }, { t: 'No se puede predecir sin medirlo', mis: null }]);
+        return tt(R, {
+          q: (f ? '¿En cuál de estas sustancias es ' + P[0] + ' el enlace ' + set.nom + '?' : 'Compara el enlace ' + set.nom + ' en ' + it.map(x => ceT(x[0])).join(', ') + '. ¿Cuál es el ' + P[0] + '?'),
+          ok: 'El de ' + ceT(ok[0]) + ', $' + bondIt(ok) + '$', wr,
+          why: { ok: 'Más pares compartidos entre los mismos dos átomos acercan más a los núcleos y los unen con más fuerza.',
+            wr: [{ t: 'Más electrones entre los núcleos se repelen y alargan el enlace.', mis: 'u3-mas-pares-mas-largo' },
+              { t: 'Un enlace más largo es más fuerte porque abarca más espacio.', mis: 'u3-largo-fuerte' },
+              { t: 'Un enlace doble o triple cuenta como un solo par compartido.', mis: 'u3-multiple-cuenta-uno' }] },
+          sol: S('Cuenta los pares compartidos entre los dos átomos: a más pares, enlace más corto y más fuerte.',
+            [it.map(x => bondIt(x) + tx`:\ ${BL[bk(x)]}\ \mathrm{pm},\ ${BE[bk(x)]}\ \mathrm{kJ/mol}`)], tx`\ce{${ok[0]}}`),
+          key: 'mult|' + sk + '|' + pide + '|' + f, especies: it.map(x => x[0])
+        });
+      } },
+      // 5 · Número de enlaces que forma un no metal
+      { d: 1, kind: 'problema', tipo: 'Cuántos enlaces forma cada átomo', micro: 'mc-valencia', gen: R => {
+        const ej = { H: 'H2O', C: 'CH4', N: 'NH3', O: 'H2O', F: 'HF', Cl: 'HCl', Br: 'HBr', S: 'H2S', P: 'PCl3', Si: 'SiH4' };
+        const el = R.pick(Object.keys(ej)), f = R.int(0, 2), v = val(el), ans = el === 'H' ? 1 : 8 - v;
+        const q = ['¿Cuántos enlaces covalentes forma normalmente un átomo de ' + nEl(el) + ' ($' + v + '$ ' + plural(v, 'electrón', 'electrones') + ' de valencia) cuando no tiene carga formal, como en ' + ceT(ej[el]) + '?',
+          'Para completar ' + (el === 'H' ? 'su dueto' : 'su octeto') + ' compartiendo electrones, ¿cuántos enlaces simples necesita un átomo de ' + nEl(el) + '?',
+          '¿Cuál es la covalencia habitual del ' + nEl(el) + ' (número de enlaces que forma), por ejemplo en ' + ceT(ej[el]) + '?'][f];
+        return numI(R, {
+          q, ans, u: '', min: 0, max: 8,
+          dis: [{ v, mis: 'u3-covalencia-valencia' }, { v: 8, mis: 'm-octeto-proposito' }, { v: ELM(el).grupo, mis: 'e-grupo-periodo' }, { v: ELM(el).periodo, mis: 'e-grupo-periodo' }],
+          sol: S(el === 'H' ? 'El hidrógeno completa 2 electrones (dueto) con un solo enlace.' : 'Cada enlace aporta un electrón más a su capa: forma tantos enlaces como electrones le faltan para 8.',
+            [[el === 'H' ? tx`2 - 1 = 1` : tx`8 - ${v} = ${ans}`], [tx`\text{ejemplo: } \ce{${ej[el]}}`]], tx`${ans}\ \text{${plural(ans, 'enlace', 'enlaces')}}`),
+          key: 'covl|' + el + '|' + f, especies: [el, ej[el]]
+        });
+      } },
+      // 6 · Lewis dibujada: contar enlaces simples, dobles, triples y pares libres
+      { d: 2, kind: 'grafica', tipo: 'Leer una estructura de Lewis', micro: 'mc-lewis', gen: R => {
+        const id = R.pick(LEWIS_OK().filter(x => !MOL()[x].atomos.some(a => a.impar))), c = cuenta(id), l = libresTot(id), lc = MOL()[id].central ? MOL()[id].atomos[0].libres : null;
+        const desc = (s, d, t, lp) => [s ? s + ' ' + plural(s, 'enlace simple', 'enlaces simples') : null, d ? d + ' ' + plural(d, 'doble', 'dobles') : null, t ? t + ' ' + plural(t, 'triple', 'triples') : null].filter(Boolean).join(', ') + '; ' + lp + ' ' + plural(lp, 'par libre', 'pares libres') + ' en total';
+        const ok = desc(c.s, c.d, c.t, l);
+        const wr = [{ t: desc(c.s + c.d + c.t, 0, 0, l + c.d + 2 * c.t), mis: 'u3-multiple-cuenta-uno' }, { t: desc(c.s, c.d, c.t, l + 1), mis: 'e-lewis-conteo' }];
+        if (l > 0) wr.push({ t: desc(c.s, c.d, c.t, l - 1), mis: 'e-lewis-conteo' });
+        if (c.t) wr.push({ t: desc(c.s, c.d + 1, c.t - 1, l + 1), mis: 'u3-multiple-cuenta-uno' });
+        else if (c.d) wr.push({ t: desc(c.s, c.d - 1, c.t + 1, Math.max(0, l - 1)), mis: 'u3-multiple-cuenta-uno' });
+        if (lc != null && lc !== l) wr.push({ t: desc(c.s, c.d, c.t, lc), mis: 'e-lewis-conteo' });
+        wr.push({ t: desc(c.s, c.d, c.t, l + 2), mis: 'e-lewis-conteo' });
+        const f = R.int(0, 1);
+        return K.rep(R, {
+          q: (f ? 'La figura muestra la estructura de Lewis de ' + ceT(id) + '. ¿Qué tiene?' : 'Observa la estructura de Lewis de ' + ceT(id) + ' (figura). ¿Cuántos enlaces de cada tipo y cuántos pares libres hay?'),
+          fig: figSi({ kind: 'lewis', id }), ok, wr,
+          sol: S('Cada línea es un par compartido; los pares libres son parejas de puntos sobre un solo átomo.',
+            [[tx`\text{electrones de valencia} = ${E.lewis(id).electrones}`, tx`2(${c.s} + 2 \cdot ${c.d} + 3 \cdot ${c.t}) + 2(${l}) = ${2 * (c.s + 2 * c.d + 3 * c.t) + 2 * l}`]], T(ok)),
+          key: 'leer|' + id + '|' + f, especies: [id]
+        });
+      } },
+      // 7 · Enlace coordinado (dativo)
+      { d: 2, kind: 'concepto', tipo: 'Enlace coordinado (dativo)', gen: R => {
+        const sp = R.pick(['NH4^+', 'H3O^+', 'CO']), asp = R.int(0, 1), mar = R.int(0, 1), f = R.int(0, 2);
+        const base = { 'NH4^+': { don: 'N', mol: 'NH3', n: 4, rx: '\\ce{NH3 + H^+ -> NH4^+}' }, 'H3O^+': { don: 'O', mol: 'H2O', n: 3, rx: '\\ce{H2O + H^+ -> H3O^+}' }, CO: { don: 'O', acc: 'C' } }[sp];
+        const intro = sp === 'CO' ? (mar ? 'En el monóxido de carbono, ' + ceT('CO') + ', el triple enlace $' + bond('C', 'O', 3) + '$ incluye un enlace coordinado. ' : 'La molécula ' + ceT('CO') + ' tiene un triple enlace en el que uno de los pares es coordinado (dativo). ')
+          : (mar ? 'El ion ' + ceT(sp) + ' se forma según $' + base.rx + '$. ' : 'En el ion ' + ceT(sp) + ' uno de los enlaces es coordinado (dativo). ');
+        let q, ok, wr, why, res;
+        if (asp === 0) {
+          q = intro + ['¿Quién aporta los dos electrones del enlace coordinado?', '¿De dónde provienen los electrones de ese enlace?', '¿Qué átomo actúa como donador del par?'][f];
+          ok = sp === 'CO' ? 'El oxígeno, que pone un par libre en común con el carbono' : 'El ' + nEl(base.don) + ' del ' + ceT(base.mol) + ', que tiene un par libre';
+          wr = sp === 'CO' ? [{ t: 'El carbono, que es el menos electronegativo', mis: 'u3-dativo-donador' }, { t: 'Cada átomo aporta un electrón, como en cualquier enlace', mis: 'u3-dativo-distinto' }, { t: 'Ninguno: es un enlace iónico entre $\\ce{C}$ y $\\ce{O}$', mis: 'u3-ionico-comparte' }, { t: 'Los aporta un ion externo que se agrega a la molécula', mis: 'u3-dativo-donador' }]
+            : [{ t: 'El $\\ce{H^+}$, que cede su electrón', mis: 'u3-dativo-donador' }, { t: 'Cada átomo aporta un electrón, como en cualquier enlace', mis: 'u3-dativo-distinto' }, { t: 'Ninguno: es un enlace iónico entre el ' + nEl(base.don) + ' y el $\\ce{H^+}$', mis: 'u3-ionico-comparte' }, { t: 'Los otros hidrógenos de la molécula', mis: 'u3-dativo-donador' }];
+          why = { ok: sp === 'CO' ? 'Solo un átomo con un par libre puede aportar los dos electrones; aquí el oxígeno.' : 'El $\\ce{H^+}$ no tiene ningún electrón; el ' + nEl(base.don) + ' tiene un par libre que comparte.',
+            wr: [{ t: 'El átomo más electronegativo nunca comparte sus pares.', mis: 'u3-dativo-donador' }, { t: 'En todo enlace cada átomo aporta exactamente un electrón.', mis: 'u3-dativo-distinto' }, { t: 'Un ion positivo siempre cede electrones.', mis: 'u3-transfer-invertida' }] };
+          res = T('donador: ') + Q.ce(base.don);
+        } else if (sp === 'CO') {
+          q = intro + ['¿Cuántos de los seis electrones del triple enlace aporta el oxígeno?', 'De los seis electrones compartidos, ¿cuántos provienen del oxígeno?', '¿Cuántos electrones del triple enlace pone el oxígeno?'][f];
+          ok = '4 electrones (uno de los pares completo y un electrón de cada uno de los otros dos)';
+          wr = [{ t: '3 electrones, la mitad de los compartidos', mis: 'u3-dativo-distinto' }, { t: '2 electrones, solo el par coordinado', mis: 'u3-pares-vs-electrones' }, { t: '6 electrones: el carbono no aporta ninguno', mis: 'u3-dativo-donador' }, { t: '1 electrón por cada enlace, es decir 3', mis: 'u3-multiple-cuenta-uno' }];
+          why = { ok: 'Dos de los pares son normales (un electrón de cada átomo) y el tercero es coordinado (los dos del oxígeno): $1 + 1 + 2 = 4$.',
+            wr: [{ t: 'En todo enlace cada átomo aporta la mitad de los electrones.', mis: 'u3-dativo-distinto' }, { t: 'Un enlace coordinado aporta un solo electrón.', mis: 'u3-pares-vs-electrones' }, { t: 'El átomo más electronegativo aporta todos los electrones de un enlace.', mis: 'u3-dativo-donador' }] };
+          res = tx`4\ \text{electrones}`;
+        } else {
+          q = intro + ['Ya formado el ion, ¿cómo son sus ' + base.n + ' enlaces ' + bondT(base.don, 'H', 1) + '?', 'Si se miden los enlaces ' + bondT(base.don, 'H', 1) + ' del ion ya formado, ¿qué se encuentra?', '¿Se puede distinguir el enlace coordinado de los demás en el ion ya formado?'][f];
+          ok = 'Los ' + base.n + ' enlaces son idénticos en longitud y energía: el coordinado ya no se distingue';
+          wr = [{ t: 'El enlace coordinado es más largo y más débil que los demás', mis: 'u3-dativo-distinto' }, { t: 'El enlace coordinado es iónico y los demás covalentes', mis: 'u3-dativo-distinto' }, { t: 'El enlace coordinado es más corto porque tiene dos electrones del mismo átomo', mis: 'u3-dativo-distinto' }, { t: 'El enlace coordinado no es polar y los demás sí', mis: 'u3-criterio-en' }];
+          why = { ok: 'Un par compartido es un par compartido: su origen no cambia cómo une a los átomos.',
+            wr: [{ t: 'Los electrones «recuerdan» de qué átomo vinieron.', mis: 'u3-dativo-distinto' }, { t: 'El $\\ce{H^+}$ queda unido por atracción iónica.', mis: 'u3-ionico-comparte' }, { t: 'Un enlace coordinado es siempre más débil que uno normal.', mis: 'u3-dativo-distinto' }] };
+          res = T('enlaces idénticos');
+        }
+        return tt(R, { q, ok, wr, why,
+          sol: S('Enlace coordinado: los dos electrones del par los pone un mismo átomo (el que tiene par libre). Una vez formado, es un enlace covalente más.',
+            [[sp === 'CO' ? tx`\ce{C}{\equiv}\ce{O}:\ \text{pares } (1{+}1),\ (1{+}1),\ (0{+}2)` : base.rx, sp === 'CO' ? tx`CF(\ce{C}) = -1,\ CF(\ce{O}) = +1` : tx`\text{el } \ce{${base.don}} \text{ aporta su par libre al } \ce{H^+}`]], res),
+          fig: figSi({ kind: 'lewis', id: sp, cf: true }),
+          key: 'dat|' + sp + '|' + asp + '|' + mar + '|' + f, especies: [sp, 'H^+', 'NH3', 'H2O'] });
+      } },
+      // 8 · ΔEN del enlace más (o menos) polar de una molécula
+      { d: 2, kind: 'pasos', tipo: 'Enlace más polar de una molécula', micro: 'mc-en', gen: R => {
+        const pool = NEUTRAS().filter(id => { const t = tiposDe(id); return t.length >= 2 && new Set(t.map(x => x.dEN)).size === t.length; });
+        const id = R.pick(pool), mas = R.int(0, 1) === 1, f = R.int(0, 2);
+        const t = tiposDe(id).slice().sort((a, b) => a.dEN - b.dEN), e = mas ? t[t.length - 1] : t[0];
+        const ans = e.dEN, otros = t.filter(x => x !== e);
+        const dis = otros.map(x => ({ v: x.dEN, mis: 'e-tendencia-invertida' })).concat([{ v: ELM(e.a).en + ELM(e.b).en, mis: 'u3-suma-en' }]);
+        return numD(R, {
+          kind: 'pasos',
+          q: ['En la molécula ' + ceT(id) + ', ¿cuál es la diferencia de electronegatividad del enlace ' + (mas ? 'MÁS' : 'MENOS') + ' polar?',
+            'Calcula $\\Delta EN$ para cada tipo de enlace de ' + ceT(id) + ' y da el valor del enlace ' + (mas ? 'más' : 'menos') + ' polar.',
+            '¿Qué valor de $\\Delta EN$ tiene el enlace ' + (mas ? 'más' : 'menos') + ' polar de ' + ceT(id) + '?'][f],
+          conv: enConv(elsDe(id)), ans, u: '', dis,
+          fig: figSi({ kind: 'lewis', id }),
+          sol: S('Identifica los tipos de enlace de la molécula, calcula $\\Delta EN$ de cada uno y compara.',
+            [t.map(x => bond(x.a, x.b, x.o) + tx`:\ |${enT(x.a)} - ${enT(x.b)}| = ${Q.n(x.dEN, 1)}`)], tx`${bond(e.a, e.b, e.o)}:\ \Delta EN = ${Q.n(ans, 1)}`),
+          verif: { f: 'dEN', args: [e.a, e.b], res: ans },
+          key: 'mpol|' + id + '|' + (mas ? 1 : 0) + '|' + f, especies: [id]
+        });
+      } },
+      // 9 · Diagrama de partículas de un gas diatómico: dentro y entre moléculas
+      { d: 2, kind: 'grafica', tipo: 'Enlace dentro de la molécula y fuerzas entre moléculas', gen: R => {
+        const id = R.pick(['H2', 'N2', 'O2', 'F2', 'Cl2', 'HCl', 'HBr', 'CO']), n = R.int(5, 8), f = R.int(0, 1);
+        const e = enlacesDe(id)[0], pol = E.dEN(e.a, e.b) > 0;
+        const tipo = 'covalente ' + (pol ? 'polar' : 'no polar') + ' ' + ORD_T[e.o];
+        return K.rep(R, {
+          q: (f ? 'La figura muestra moléculas de ' + ceT(id) + ' en estado gaseoso. ¿Qué une a los átomos DENTRO de cada molécula y qué actúa ENTRE moléculas vecinas?' : 'En el recuadro hay ' + n + ' moléculas de ' + ceT(id) + ' (gas). ¿Qué describe correctamente las interacciones?'),
+          conv: crit(),
+          fig: { kind: 'particulas', cajas: [{ titulo: 'Gas', estado: 'g', especies: [{ id, n }] }] },
+          ok: 'Dentro: enlace ' + tipo + ' ($' + bond(e.a, e.b, e.o) + '$); entre moléculas: fuerzas intermoleculares, mucho más débiles',
+          wr: [{ t: 'Dentro: enlace iónico; entre moléculas: enlaces covalentes', mis: 'u3-ionico-comparte' },
+            { t: 'Dentro: fuerzas intermoleculares; entre moléculas: enlaces covalentes', mis: 'e-fim-intramolecular' },
+            { t: 'Dentro: enlace covalente ' + (pol ? 'no polar' : 'polar') + '; entre moléculas: fuerzas intermoleculares', mis: 'u3-criterio-en' },
+            { t: 'Dentro: enlace ' + tipo + '; entre moléculas: el mismo enlace covalente, que las une en cadenas', mis: 'e-fim-intramolecular' }],
+          sol: S('Los enlaces covalentes están DENTRO de cada partícula; entre partículas solo hay fuerzas intermoleculares débiles (por eso es un gas).',
+            [[tx`\Delta EN = |${enT(e.a)} - ${enT(e.b)}| = ${Q.n(E.dEN(e.a, e.b), 1)}`, tx`${bond(e.a, e.b, e.o)}:\ \text{enlace ${ORD_T[e.o]}}`]], T(tipo)),
+          key: 'diat|' + id + '|' + n + '|' + f, especies: [id, e.a, e.b]
+        });
+      } },
+      // 10 · Ordenar enlaces por polaridad
+      { d: 2, kind: 'concepto', tipo: 'Ordenar enlaces por polaridad', micro: 'mc-en', gen: R => {
+        const pool = PARES().filter(p => p.a !== p.b && p.te.tipo === 'covalente-polar');
+        let s = null;
+        for (let k = 0; k < 30 && !s; k++) { const x = K.pickN(R, pool, 3); if (new Set(x.map(p => p.te.dEN)).size === 3) s = x; }
+        if (!s) return null;
+        const ord = s.slice().sort((a, b) => a.te.dEN - b.te.dEN);
+        const bt = p => (p.b === 'H' ? bond(p.a, 'H', 1) : p.a === 'H' ? bond(p.b, 'H', 1) : bond(p.a, p.b, 1));
+        const txo = o => '$' + o.map(bt).join(' < ') + '$';
+        const perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        const masa = p => ELM(p.a).z + ELM(p.b).z;
+        const porMasa = s.slice().sort((a, b) => masa(a) - masa(b));
+        const wr = perms.slice(1).map(pm => { const o = pm.map(i => ord[i]); const inv = pm.join('') === '210'; const pm2 = o.every((x, i) => x === porMasa[i]); return { t: txo(o), mis: inv ? 'e-tendencia-invertida' : pm2 ? 'u3-delta-masa' : 'u3-criterio-en' }; });
+        const els = []; s.forEach(p => [p.a, p.b].forEach(e => { if (!els.includes(e)) els.push(e); }));
+        return tt(R, {
+          q: 'Ordena estos enlaces de MENOR a MAYOR polaridad: ' + s.map(p => '$' + bt(p) + '$').join(', ') + '.',
+          conv: enConv(els), ok: txo(ord), wr,
+          why: { ok: 'La polaridad de un enlace crece con la diferencia de electronegatividad entre sus átomos.',
+            wr: [{ t: 'Es más polar el enlace cuya suma de electronegatividades es mayor.', mis: 'u3-suma-en' }, { t: 'Es más polar el enlace entre los átomos más pesados.', mis: 'u3-delta-masa' }, { t: 'Todos los enlaces covalentes polares son igual de polares.', mis: 'u3-criterio-en' }] },
+          sol: S('Calcula $\\Delta EN$ de cada enlace y ordénalos.', [ord.map(p => bt(p) + tx`:\ \Delta EN = ${Q.n(p.te.dEN, 1)}`)], ord.map(bt).join(' < ')),
+          key: 'ordp|' + ord.map(p => p.a + p.b).join(','), especies: els
+        });
+      } },
+      // 11 · Deducir el orden de enlace con el octeto (varios pasos)
+      { d: 3, kind: 'pasos', tipo: 'Deducir si un enlace es simple, doble o triple', micro: 'mc-lewis', gen: R => {
+        const L1 = [['O2', 0, 1], ['N2', 0, 1], ['CO2', 0, 1], ['HCN', 0, 2], ['C2H2', 0, 1], ['C2H4', 0, 1], ['HCHO', 0, 3], ['CO', 0, 1], ['CS2', 0, 1]];
+        const pk = R.pick(L1), id = pk[0], r = MOL()[id];
+        const en = r.enlaces.find(e => (e[0] === pk[1] && e[1] === pk[2]) || (e[1] === pk[1] && e[0] === pk[2]));
+        const a = r.atomos[pk[1]].el, b = r.atomos[pk[2]].el, o = en[2];
+        const elec = R.int(0, 1) === 1, f = R.int(0, 1);
+        const ans = elec ? 2 * o : o, tot = E.lewis(id).electrones;
+        const dis = elec ? [{ v: o, mis: 'u3-pares-vs-electrones' }, { v: 2, mis: 'u3-multiple-cuenta-uno' }, { v: 2 * o + 2, mis: 'e-lewis-conteo' }, { v: 8, mis: 'm-octeto-proposito' }]
+          : [{ v: 1, mis: 'u3-multiple-cuenta-uno' }, { v: 2 * o, mis: 'u3-pares-vs-electrones' }, { v: o + 1, mis: 'e-lewis-conteo' }, { v: o - 1, mis: 'e-lewis-conteo' }];
+        return numI(R, {
+          kind: 'pasos',
+          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + ' de modo que cada átomo cumpla el octeto (el hidrógeno, el dueto). ' : 'En la molécula ' + ceT(id) + ' todos los átomos cumplen el octeto, salvo el hidrógeno, que tiene dos electrones. ')
+            + '¿Cuántos ' + (elec ? 'electrones se comparten' : 'pares de electrones se comparten (enlaces)') + ' entre el ' + nEl(a) + ' y el ' + nEl(b) + (a === b ? ' (entre los dos átomos de ' + nEl(a) + ')' : '') + '?',
+          ans, u: '', dis, min: 1,
+          sol: S('Cuenta los electrones de valencia, arma el esqueleto con enlaces simples y, si faltan electrones para los octetos, convierte pares libres en enlaces múltiples.',
+            [[tx`\text{electrones de valencia: } ${tot}`, tx`\text{esqueleto con enlaces simples: } ${r.enlaces.length}\ \text{pares} = ${2 * r.enlaces.length}\ \text{e}^{-}`],
+              [tx`\text{faltan electrones para los octetos} \Rightarrow ${bond(a, b, o)}\ (\text{enlace ${ORD_T[o]}})`]],
+            tx`${ans}\ \text{${elec ? 'electrones' : plural(ans, 'par', 'pares')}}`),
+          fig: undefined,
+          key: 'orden|' + id + '|' + (elec ? 1 : 0) + '|' + f, especies: [id]
+        });
+      } },
+      // 12 · Longitud y energía con datos (inversa)
+      { d: 3, kind: 'concepto', tipo: 'Relación entre longitud y energía de enlace', gen: R => {
+        const sk = R.pick(Object.keys(SETS)), it = SETS[sk].it, modo = R.int(0, 1), mayor = R.int(0, 1) === 1;
+        const datos = it.map(x => '$' + bondIt(x) + '$ en ' + ceT(x[0]) + ': ' + (modo ? '$' + BE[bk(x)] + '\\ \\mathrm{kJ/mol}$' : '$' + BL[bk(x)] + '\\ \\mathrm{pm}$')).join('; ');
+        // modo 0: se dan longitudes y se pide energía; modo 1: se dan energías y se pide longitud.
+        const pide = modo ? (mayor ? 'el enlace MÁS LARGO' : 'el enlace MÁS CORTO') : (mayor ? 'la MAYOR energía de enlace' : 'la MENOR energía de enlace');
+        const clave = modo ? (x => -BE[bk(x)] * (mayor ? 1 : -1)) : (x => -BL[bk(x)] * (mayor ? -1 : 1));
+        const ok = it.slice().sort((a, b) => clave(b) - clave(a))[0];
+        const inv = it.slice().sort((a, b) => clave(a) - clave(b))[0];
+        const wr = it.filter(x => x !== ok).map(x => ({ t: 'El de ' + ceT(x[0]), mis: x === inv ? 'u3-largo-fuerte' : 'u3-mas-pares-mas-largo' }))
+          .concat([{ t: 'Todos iguales: la energía no depende de la longitud', mis: 'u3-largo-fuerte' }, { t: 'No se puede saber sin conocer las masas molares', mis: 'u3-fim-por-masa' }, { t: 'El de la molécula con más átomos', mis: 'u3-largo-fuerte' }]);
+        return tt(R, {
+          q: (modo ? 'Energías de enlace: ' : 'Longitudes de enlace: ') + datos + '. Sin más datos, ¿cuál tiene ' + pide + '?',
+          ok: 'El de ' + ceT(ok[0]), wr,
+          why: { ok: 'Entre enlaces parecidos, el más corto es el más fuerte: los núcleos quedan más cerca de los electrones compartidos.',
+            wr: [{ t: 'El enlace más largo es el más fuerte porque los átomos tienen más espacio.', mis: 'u3-largo-fuerte' }, { t: 'La energía de enlace depende solo de la masa de los átomos.', mis: 'u3-fim-por-masa' }, { t: 'Más pares compartidos alargan el enlace.', mis: 'u3-mas-pares-mas-largo' }] },
+          sol: S('Más corto $\\Leftrightarrow$ más fuerte: invierte el orden de los datos.',
+            [it.map(x => bondIt(x) + tx`:\ ${BL[bk(x)]}\ \mathrm{pm};\ ${BE[bk(x)]}\ \mathrm{kJ/mol}`)], tx`\ce{${ok[0]}}`),
+          key: 'le|' + sk + '|' + modo + '|' + (mayor ? 1 : 0) + '|' + K.shuf(R, [0, 1, 2]).join(''), especies: it.map(x => x[0])
+        });
+      } },
+      // 13 · Lewis dibujada: ¿qué enlace es el más polar?
+      { d: 2, kind: 'grafica', tipo: 'Enlace más polar en una estructura de Lewis', micro: 'mc-en', gen: R => {
+        const pool = NEUTRAS().filter(id => { const t = tiposDe(id); if (t.length < 2) return false; const ds = t.map(x => x.dEN).sort((a, b) => b - a); return ds[0] > ds[1]; });
+        const id = R.pick(pool), f = R.int(0, 1), t = tiposDe(id).slice().sort((a, b) => b.dEN - a.dEN), e = t[0];
+        const pesado = t.slice().sort((a, b) => (ELM(b.a).z + ELM(b.b).z) - (ELM(a.a).z + ELM(a.b).z))[0];
+        const wr = t.slice(1).map(x => ({ t: 'El enlace $' + bond(x.a, x.b, x.o) + '$', mis: x === pesado ? 'u3-delta-masa' : x.o > 1 ? 'u3-multiple-cuenta-uno' : 'e-tendencia-invertida' }))
+          .concat([{ t: 'Todos los enlaces son igual de polares', mis: 'u3-criterio-en' }, { t: 'Ninguno: en una molécula covalente no hay enlaces polares', mis: 'u3-criterio-en' }, { t: 'No se puede saber sin conocer la geometría', mis: 'm-enlace-polar-molecula-polar' }]);
+        return K.rep(R, {
+          q: (f ? 'La figura muestra la estructura de Lewis de ' + ceT(id) + '. ¿Cuál de sus enlaces es el más polar?' : '¿Qué enlace de la molécula ' + ceT(id) + ' (estructura de Lewis en la figura) tiene mayor polaridad?'),
+          conv: enConv(elsDe(id)), fig: figSi({ kind: 'lewis', id }) || { kind: 'particulas', cajas: [{ titulo: 'Moléculas de la sustancia', estado: 'g', especies: [{ id, n: 3 }] }] },
+          ok: 'El enlace $' + bond(e.a, e.b, e.o) + '$', wr,
+          sol: S('La polaridad de cada enlace depende solo de la diferencia de electronegatividad de sus dos átomos (no de la geometría).',
+            [t.map(x => bond(x.a, x.b, x.o) + tx`:\ \Delta EN = ${Q.n(x.dEN, 1)}`)], bond(e.a, e.b, e.o)),
+          key: 'lpol|' + id + '|' + f, especies: [id]
+        });
+      } },
+      // 14 · Contar enlaces polares (y no polares) de una molécula
+      { d: 3, kind: 'pasos', tipo: 'Contar los enlaces polares de una molécula', micro: 'mc-en', gen: R => {
+        const pool = NEUTRAS().filter(id => E.preguntable(id, 'lewis') && MOL()[id].atomos.length > 1 && enlacesDe(id).every(e => sinZona(e) && !(e.a !== e.b && E.dEN(e.a, e.b) === 0)));
+        const id = R.pick(pool), pide = R.int(0, 1), f = R.int(0, 1);
+        const en = enlacesDe(id), pol = en.filter(e => E.dEN(e.a, e.b) > 0), np = en.filter(e => E.dEN(e.a, e.b) === 0);
+        const ans = pide ? np.length : pol.length;
+        const porOrden = (pide ? np : pol).reduce((s, e) => s + e.o, 0);
+        const polar = E.polaridad(id);
+        const dis = [{ v: porOrden, mis: 'u3-multiple-cuenta-uno' }, { v: en.length, mis: 'u3-criterio-en' }, { v: pide ? pol.length : np.length, mis: 'u3-criterio-en' }];
+        if (!pide && polar === false) dis.unshift({ v: 0, mis: 'm-enlace-polar-molecula-polar' });
+        return numI(R, {
+          kind: 'pasos',
+          q: (f ? 'En la molécula ' + ceT(id) + ', ¿cuántos enlaces son covalentes ' + (pide ? 'NO POLARES' : 'POLARES') + '?' : 'Clasifica cada enlace de ' + ceT(id) + ' con el criterio de esta app. ¿Cuántos son ' + (pide ? 'no polares' : 'polares') + '?')
+            + ' (Cuenta cada enlace doble o triple como un solo enlace.)',
+          conv: crit() + ' ' + enConv(elsDe(id)), ans, u: '', dis, min: 0,
+          fig: figSi({ kind: 'lewis', id }),
+          sol: S('Haz la estructura de Lewis, recorre cada enlace y calcula su $\\Delta EN$.',
+            [tiposDe(id).map(x => tx`${x.n} \times ${bond(x.a, x.b, x.o)}:\ \Delta EN = ${Q.n(x.dEN, 1)}\ (\text{${x.dEN > 0 ? 'polar' : 'no polar'}})`)],
+            tx`${ans}\ \text{${plural(ans, 'enlace', 'enlaces')} ${pide ? 'no polares' : 'polares'}}`,
+            { verif: polar === false && pol.length ? 'Ojo: la molécula tiene enlaces polares aunque, por su geometría, la molécula sea no polar.' : undefined }),
+          key: 'npol|' + id + '|' + pide + '|' + f, especies: [id]
+        });
+      } },
+      // 15 · Tipo de sustancia desde sus propiedades
+      { d: 3, kind: 'concepto', tipo: 'Iónica o molecular según sus propiedades', gen: R => {
+        const D = [['NaCl', 'i', 801, 1], ['KCl', 'i', 770, 1], ['KF', 'i', 858, 1], ['NaF', 'i', 993, 1], ['BaCl2', 'i', 962, 1], ['CaF2', 'i', 1418, 0], ['MgO', 'i', 2852, 0],
+          ['CCl4', 'm', -23, 0], ['CH4', 'm', -182, 0], ['C6H12O6', 'm', 146, 1], ['I2', 'm', 114, 0], ['H2O', 'm', 0, 1], ['CHCl3', 'm', -64, 0]];
+        const x = R.pick(D), f = R.int(0, 1), io = x[1] === 'i';
+        const props = 'funde a $' + x[2] + '\\ ^{\\circ}\\mathrm{C}$; el sólido no conduce la corriente' + (io ? ', pero fundido sí la conduce' : ' y fundido (líquido) tampoco') + (x[3] ? (io ? '; se disuelve en agua y la disolución conduce' : '; ' + (x[0] === 'H2O' ? 'el líquido puro casi no conduce' : 'se disuelve en agua, pero la disolución no conduce')) : '; casi no se disuelve en agua');
+        const ok = io ? 'Iónica: una red de iones unidos por atracciones fuertes' : 'Molecular: moléculas covalentes unidas entre sí por fuerzas intermoleculares débiles';
+        const wr = [{ t: io ? 'Molecular: moléculas covalentes unidas por fuerzas intermoleculares débiles' : 'Iónica: una red de iones unidos por atracciones fuertes', mis: io ? 'm-nacl-moleculas' : 'u3-ionico-conduce-solido' },
+          { t: 'Iónica, formada por moléculas neutras con carga', mis: 'm-nacl-moleculas' },
+          { t: 'Molecular, con enlaces iónicos entre una molécula y otra', mis: 'e-fim-intramolecular' },
+          { t: 'Metálica: átomos con electrones libres', mis: 'u3-electrones-libres-ionico' }];
+        return tt(R, {
+          q: (f ? 'Una sustancia blanca o incolora ' : 'Una muestra de una sustancia pura ') + props + '. ¿Qué tipo de sustancia es?',
+          ok, wr,
+          why: { ok: io ? 'Un punto de fusión alto exige vencer atracciones fuertes; que conduzca fundida indica iones que se mueven.' : 'Funde a baja temperatura porque solo se vencen fuerzas débiles entre moléculas, y no tiene iones que transporten carga.',
+            wr: [{ t: 'Todas las sustancias sólidas a temperatura ambiente son iónicas.', mis: 'u3-ionico-conduce-solido' }, { t: 'Al fundir una sustancia molecular se rompen sus enlaces covalentes.', mis: 'm-hervir-rompe-enlaces' }, { t: 'Si no conduce en estado sólido, no puede ser iónica.', mis: 'u3-ionico-conduce-solido' }] },
+          sol: S('Combina las pistas: temperatura de fusión (fuerza de las atracciones) y conductividad (¿hay iones móviles?).',
+            [[tx`\text{Punto de fusión: } ${x[2]}\ ^{\circ}\mathrm{C}\ (\text{${x[2] > 500 ? 'alto' : 'bajo'}})`, tx`\text{conduce fundido: ${io ? 'sí' : 'no'}} \Rightarrow \text{${io ? 'hay iones' : 'no hay iones'}}`], [tx`\text{Ejemplo real: } \ce{${x[0]}}`]],
+            T(io ? 'sustancia iónica' : 'sustancia molecular')),
+          key: 'tipos|' + x[0] + '|' + f, especies: [x[0]]
         });
       } }
     ]

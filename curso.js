@@ -63,7 +63,26 @@
     // Equivalencias entre materias (p. ej. proporciones de Física ↔ razones y proporciones de Matemática):
     // aprobado en un lado cuenta en el otro. Se mira solo el estado propio del otro lado (sin volver aquí).
     const equiv = t => (cfg.equiv ? cfg.equiv(t) : []).filter(e => TOPIC[e.tid] && REG[e.sid] && REG[e.sid].doneOwn);
-    const mathDone = t => { const e = equiv(t); return e.length > 0 && e.every(x => REG[x.sid].doneOwn(x.tid)); };
+    const ownEquivOk = t => { const e = equiv(t); return e.length > 0 && e.every(x => REG[x.sid].doneOwn(x.tid)); };
+    // Equivalencias globales entre materias (las declara una materia para todas, en ambos sentidos):
+    //   window.RUMBO_EQUIV = [{ si: [{ sid, tid }, …], entonces: { sid, tid } }, …]
+    // "entonces" queda aprobado si TODOS los "si" están aprobados por su propio camino en su materia (doneOwn:
+    // sin volver a mirar equivalencias, así no hay recursión). Varias reglas con el mismo "entonces" valen como O.
+    // Se leen al momento (no al cargar), así no importa el orden en que se registren las materias.
+    // Cada tema puede venir como { sid, tid } o como texto 'sid:tid' (así está en el temario).
+    const gPt = x => (typeof x === 'string' ? { sid: x.split(':')[0], tid: x.split(':')[1] } : x || {});
+    const gRules = t => (Array.isArray(window.RUMBO_EQUIV) ? window.RUMBO_EQUIV : []).filter(r => r && r.entonces && gPt(r.entonces).sid === SID && gPt(r.entonces).tid === t.id && Array.isArray(r.si) && r.si.length > 0)
+      .map(r => ({ si: r.si.map(gPt), entonces: gPt(r.entonces) }));
+    const gRuleOk = r => r.si.every(x => TOPIC[x.tid] && TOPIC[x.tid].subj === x.sid && REG[x.sid] && REG[x.sid].doneOwn && REG[x.sid].doneOwn(x.tid));
+    const gEquivOk = t => gRules(t).filter(gRuleOk);
+    const mathDone = t => !!t && (ownEquivOk(t) || gEquivOk(t).length > 0);
+    // Materias que aprobaron el tema por equivalencia (para decirlo en la ruta).
+    const equivBy = t => {
+      const sids = [];
+      if (ownEquivOk(t)) equiv(t).forEach(e => sids.push(e.sid));
+      gEquivOk(t).forEach(r => r.si.forEach(x => sids.push(x.sid)));
+      return sids.filter((x, i, a) => a.indexOf(x) === i);
+    };
     const placeP = tid => { const p = F().place[tid]; return p && !((F().reopen[tid] || 0) > p.ts) ? p.p : null; };
     function done(tid, own) {
       const t = TOPIC[tid], f = F(), ro = f.reopen[tid] || 0, P = A.S.passed[tid], st = f.steps[tid] || {};
@@ -79,7 +98,7 @@
       const t = TOPIC[tid], P = A.S.passed[tid], st = ST(tid), ro = F().reopen[tid] || 0;
       if (P && P.ts > ro) return `Exonerado con el test para saltarlo (${P.score}) el ${fmtDate(P.ts)}`;
       if (st.test && st.test.pass && st.test.ts > ro) return `Test del subtema aprobado (${st.test.pct} %) el ${fmtDate(st.test.ts)}`;
-      if (mathDone(t)) return 'Aprobado por el tema equivalente de ' + equiv(t).map(e => SUBJ[e.sid].name).filter((x, i, a) => a.indexOf(x) === i).join(' y ');
+      if (mathDone(t)) return 'Aprobado por el tema equivalente de ' + equivBy(t).map(sid => (SUBJ[sid] ? SUBJ[sid].name : sid)).filter((x, i, a) => a.indexOf(x) === i).join(' y ');
       if (t.base) return 'El diagnóstico mostró que ya dominas esta herramienta';
       return '';
     }
@@ -174,8 +193,16 @@
 
     // ---------- Motor de una sesión (práctica, test, exoneración, diagnóstico, repaso) ----------
     // cfg: { title, back, backLabel, next(results) → {qid, seed, tag?} | null, immediate, conf, open, hints, idk,
-    //        recMode, record (true), onAnswer(res, item), onDone(results), tagLine(item), progress(results) → [k, n, texto opcional] }
+    //        recMode, record (true), onAnswer(res, item), onDone(results), tagLine(item), progress(results) → [k, n, texto opcional],
+    //        why (true: si la instancia trae q.why se pide también la razón; false la ignora) }
+    // El ítem de next() puede traer order (orden de las opciones) y wOrder (orden de las razones) para reproducirlo.
     const CRI = (ok, conf) => (ok ? (conf >= HI ? 'domina' : 'fragil') : conf >= HI ? 'erronea' : 'falta');
+    // Ítems de tres niveles (respuesta → razón → certeza; Treagust + CRI): domina solo con respuesta y razón correctas
+    // y certeza alta; respuesta correcta con razón incorrecta o con poca certeza → frágil; respuesta incorrecta con
+    // certeza alta → concepción errónea; si no, falta de conocimiento.
+    const CRI3 = (ansOk, whyOk, conf) => (ansOk && whyOk && conf >= HI ? 'domina' : ansOk ? 'fragil' : conf >= HI ? 'erronea' : 'falta');
+    // Una instancia es de tres niveles si trae why = { q, o: [textos], mis: [códigos], c } (ver instObj en app.js).
+    const hasWhy = q => !!(q && q.why && Array.isArray(q.why.o) && q.why.o.length > 1);
     const CRIT = { domina: ['dom', 'Domina'], fragil: ['gui', 'Conocimiento frágil'], falta: ['', 'Falta conocimiento'], erronea: ['teo', 'Concepción errónea'] };
     const criPill = c => `<span class="pill ${CRIT[c][0]}">${CRIT[c][1]}</span>`;
     const misBox = k => (MIS[k] ? `<div class="misc"><b>Idea a corregir: ${esc(MIS[k].t)}.</b> ${L.tex(MIS[k].exp)}</div>` : ERR[k] ? `<div class="misc"><b>Error típico: ${esc(ERR[k].t)}.</b></div>` : '');
@@ -189,12 +216,13 @@
         const it = cfg.next(results);
         if (!it) { finished = true; A.setCleanup(null); document.removeEventListener('keydown', key); return cfg.onDone(results); }
         const q = inst(it.qid, it.seed);
-        cur = { it, q, order: it.order || A.orderFor(q), open: !!(cfg.open && OPEN.can(q)) };
-        st = { sel: null, conf: null, val: '', unit: '', ed: {}, checked: false, hintN: 0, help: false, res: null };
+        const w = cfg.why !== false && hasWhy(q);
+        cur = { it, q, order: it.order || A.orderFor(q), open: !!(cfg.open && OPEN.can(q)), why: w, wOrder: w ? (it.wOrder || shuffle(q.why.o.map((_, i) => i))) : null };
+        st = { sel: null, wsel: null, conf: null, val: '', unit: '', ed: {}, checked: false, hintN: 0, help: false, res: null };
         (window.__rumboFis = window.__rumboFis || {}).cur = cur; window.__rumboFis.sid = SID; // para pruebas automáticas
         shown = now(); draw();
       }
-      function ready() { return (cur.open ? OPEN.ready(st, cur.q) : st.sel != null) && (!cfg.conf || st.conf != null); }
+      function ready() { return (cur.open ? OPEN.ready(st, cur.q) : st.sel != null) && (!cur.why || st.wsel != null) && (!cfg.conf || st.conf != null); }
       function draw() {
         const q = cur.q, t = TOPIC[q.topic], pr = cfg.progress ? cfg.progress(results) : null;
         let body = qhead(q);
@@ -209,13 +237,25 @@
             return `<button class="opt ${cls}" data-o="${oi}" ${st.checked ? 'disabled' : ''}${cls === 'sel' ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i]}</span><span>${mq(q, q.o[oi])}</span>${res}</button>`;
           }).join('')}</div>`;
         }
-        if (cfg.conf && !st.checked) body += `<div class="cri" role="group" aria-labelledby="crl"><p id="crl"><b>¿Qué tan seguro estás de tu respuesta?</b></p><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button id="cf${k}" data-cf="${k}" aria-pressed="${st.conf === k}">${k}</button>`).join('')}</div><div class="lbls"><span>1 · adiviné</span><span>5 · totalmente seguro</span></div></div>`;
+        if (cur.why) {
+          // Segundo nivel: la razón. Letras minúsculas para no confundirlas con las opciones (A, B, C…).
+          body += `<div class="why" role="group" aria-labelledby="wyl" style="margin-top:16px"><p id="wyl"><b>${mq(q, q.why.q)}</b></p><div class="opts">${cur.wOrder.map((wi, i) => {
+            let cls = '';
+            if (st.checked && cfg.immediate) { if (wi === q.why.c) cls = 'ok'; else if (st.wsel === wi) cls = 'bad'; } else if (st.wsel === wi) cls = 'sel';
+            const res = cls === 'ok' ? `<span class="res">${icon('check')}Razón correcta</span>` : cls === 'bad' ? `<span class="res">${icon('x')}Tu razón</span>` : '';
+            return `<button class="opt ${cls}" data-w="${wi}" ${st.checked ? 'disabled' : ''}${cls === 'sel' ? ' aria-pressed="true"' : ''}><span class="l">${LETTERS[i].toLowerCase()}</span><span>${mq(q, q.why.o[wi])}</span>${res}</button>`;
+          }).join('')}</div></div>`;
+        }
+        if (cfg.conf && !st.checked) body += `<div class="cri" role="group" aria-labelledby="crl"><p id="crl"><b>¿Qué tan seguro estás de tu respuesta${cur.why ? ' y de tu razón' : ''}?</b></p><div class="seg">${[1, 2, 3, 4, 5].map(k => `<button id="cf${k}" data-cf="${k}" aria-pressed="${st.conf === k}">${k}</button>`).join('')}</div><div class="lbls"><span>1 · adiviné</span><span>5 · totalmente seguro</span></div></div>`;
         if (cfg.hints && st.hintN) body += `<div class="hints">${(q.hints || []).slice(0, st.hintN).map((h, i) => `<div class="notice info"><b>Pista ${i + 1} · ${HN[i] || ''}:</b> ${mq(q, String(h).replace(HNre, ''))}</div>`).join('')}</div>`;
         if (st.checked && cfg.immediate) {
           const r = st.res;
-          body += `<div class="feedback ${r.ok ? 'ok' : 'bad'}" tabindex="-1"><b>${r.ok ? '¡Correcto!' : r.idk ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b>${r.msg ? ' ' + mq(q, r.msg) : ''}
-            ${!r.ok && cur.open ? `<p class="small" style="margin:6px 0 0">Respuesta: <b>${OPEN.answer ? OPEN.answer(q) : mq(q, q.o[q.c])}</b></p>` : ''}
-            ${!r.ok && r.conf >= HI && !r.idk ? '<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica una <b>concepción errónea</b>, la prioridad número uno para corregir.</p>' : ''}
+          const w3 = r.whyOk != null, ansOk = w3 ? r.ansOk : r.ok;
+          body += `<div class="feedback ${r.ok ? 'ok' : 'bad'}" tabindex="-1"><b>${r.ok ? '¡Correcto!' : r.idk ? 'Está bien no saber: así aprendes.' : w3 && ansOk ? 'La respuesta es correcta, pero la razón no.' : w3 && r.whyOk ? 'La respuesta no es correcta (la razón sí).' : 'No es correcta.'}</b>${r.msg ? ' ' + mq(q, r.msg) : ''}
+            ${!ansOk && cur.open ? `<p class="small" style="margin:6px 0 0">Respuesta: <b>${OPEN.answer ? OPEN.answer(q) : mq(q, q.o[q.c])}</b></p>` : ''}
+            ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
+            ${r.cri === 'erronea' && !r.idk ? '<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica una <b>concepción errónea</b>, la prioridad número uno para corregir.</p>' : ''}
+            ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
             ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
@@ -234,7 +274,8 @@
         bind();
       }
       function bind() {
-        app().querySelectorAll('.opt').forEach(b => b.onclick = () => { st.sel = +b.dataset.o; draw(); });
+        app().querySelectorAll('.opt[data-o]').forEach(b => b.onclick = () => { st.sel = +b.dataset.o; draw(); });
+        app().querySelectorAll('.opt[data-w]').forEach(b => b.onclick = () => { st.wsel = +b.dataset.w; draw(); });
         app().querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { st.conf = +b.dataset.cf; draw(); });
         const upd = () => { const c = $('#chk'); if (c) c.disabled = !ready(); };
         if (cur.open && !st.checked && OPEN.bind) OPEN.bind(app(), st, cur.q, upd, () => draw());
@@ -252,7 +293,17 @@
         else if (cur.open) { const r = OPEN.check(q, st); ok = r.ok; msg = r.msg || ''; mis = r.mis || null; }
         else { ok = st.sel === q.c; mis = !ok && st.sel != null ? q.mis[st.sel] : null; }
         const conf = idk ? 1 : st.conf || 3;
-        const res = { qid: it.qid, seed: it.seed, key: q.key, t: q.topic, d: q.d, kind: q.kind, ok, conf, cri: CRI(ok, conf), mis, idk, help: st.help, sel: idk ? null : cur.open ? 'open' : st.sel, open: cur.open, val: st.val, unit: st.unit, yours: cur.open && OPEN.yours ? OPEN.yours(st, q) : null, tag: it.tag, ms: now() - shown, msg };
+        // Tres niveles: cuenta como correcta solo con respuesta y razón correctas. La idea a corregir sale de la
+        // opción elegida y, si esa no delata ninguna (o la respuesta estuvo bien), de la razón elegida.
+        let ansOk = ok, whyOk = null, cri;
+        if (cur.why) {
+          whyOk = !idk && st.wsel === q.why.c;
+          ok = ansOk && whyOk;
+          if (!idk && !whyOk && !mis && st.wsel != null) mis = q.why.mis[st.wsel] || null;
+          cri = CRI3(ansOk, whyOk, conf);
+        } else cri = CRI(ok, conf);
+        const res = { qid: it.qid, seed: it.seed, key: q.key, t: q.topic, d: q.d, kind: q.kind, ok, conf, cri, mis, idk, help: st.help, sel: idk ? null : cur.open ? 'open' : st.sel, open: cur.open, val: st.val, unit: st.unit, yours: cur.open && OPEN.yours ? OPEN.yours(st, q) : null, tag: it.tag, ms: now() - shown, msg };
+        if (cur.why) Object.assign(res, { ansOk, whyOk, wsel: idk ? null : st.wsel, wOrder: cur.wOrder });
         if (!idk && mis) noteMis(mis, conf, q.topic);
         if (cfg.record !== false && !(idk && cfg.recMode === 'diag')) record(it.qid, ok, { mode: cfg.recMode || 'practice', help: st.help, ms: res.ms, seed: it.seed, cat: idk ? 'desconocimiento' : '' });
         // Microlección: dos fallos seguidos del mismo tipo de ejercicio.
@@ -283,14 +334,18 @@
     function review(results) {
       return `<div class="card flush">${results.map(r => {
         const q = inst(r.qid, r.seed), st = r.ok ? ['ok', 'check', 'Correcta'] : r.idk ? ['blank', 'minus', 'No lo sé'] : ['bad', 'x', 'Incorrecta'];
-        const yours = r.idk ? '' : r.open ? `Tu respuesta: ${r.yours ? mq(q, r.yours) : esc(r.val + ' ' + r.unit)} · ` : r.sel != null && !r.ok ? 'Tu respuesta: ' + mq(q, q.o[r.sel]) + ' · ' : '';
+        const ansOk = r.ansOk != null ? r.ansOk : r.ok, w3 = !!(q.why && r.whyOk != null);
+        const yours = r.idk ? '' : r.open ? `Tu respuesta: ${r.yours ? mq(q, r.yours) : esc(r.val + ' ' + r.unit)} · ` : r.sel != null && !ansOk ? 'Tu respuesta: ' + mq(q, q.o[r.sel]) + ' · ' : '';
+        const why = !w3 ? '' : `<div class="small muted">${mq(q, q.why.q)} ${!r.idk && r.wsel != null && !r.whyOk ? 'Tu razón: ' + mq(q, q.why.o[r.wsel]) + ' · ' : ''}Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b></div>`;
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
           <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div><div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
-          <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>
+          <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>${why}
           ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q)}</details>`}</div></div>`;
       }).join('')}</div>`;
     }
-    const scoreOf = rs => { const n = rs.length, ok = rs.filter(r => r.ok).length; return { n, ok, pct: n ? Math.round(ok / n * 100) : 0, hiWrong: rs.filter(r => !r.ok && !r.idk && r.conf >= HI) }; };
+    // hiWrong: concepciones erróneas (respuesta incorrecta con certeza alta). En ítems de tres niveles se usa la
+    // clasificación (cri): acertar con la razón equivocada es frágil y no cuenta aquí (sí queda como idea a corregir).
+    const scoreOf = rs => { const n = rs.length, ok = rs.filter(r => r.ok).length; return { n, ok, pct: n ? Math.round(ok / n * 100) : 0, hiWrong: rs.filter(r => !r.idk && (r.whyOk != null ? r.cri === 'erronea' : !r.ok && r.conf >= HI)) }; };
 
     // ---------- Página de la materia ----------
     EXT.materia = sid => {
@@ -608,7 +663,7 @@
     function misQids(k) {
       if (!misMap) {
         misMap = {};
-        FS.topics.forEach(t => t.qids.forEach(qid => { for (let sd = 1; sd <= 6; sd++) { let q; try { q = inst(qid, sd * 101); } catch (e) { continue; } (q.mis || []).forEach(m => { if (m) (misMap[m] = misMap[m] || new Set()).add(qid); }); } }));
+        FS.topics.forEach(t => t.qids.forEach(qid => { for (let sd = 1; sd <= 6; sd++) { let q; try { q = inst(qid, sd * 101); } catch (e) { continue; } (q.mis || []).concat(q.why && q.why.mis ? q.why.mis : []).forEach(m => { if (m) (misMap[m] = misMap[m] || new Set()).add(qid); }); } }));
       }
       return [...(misMap[k] || [])];
     }
@@ -681,9 +736,9 @@
     // Adaptativo: empieza en dificultad media; si aciertas sube, si fallas baja y revisa el prerrequisito.
 
     // ---------- Lo propio de cada materia ----------
-    const C = { A, T, L, FS, SID, NAME, MAT_URL, EXT, RT, REG, mathDone, equiv, UM, REV, HI, MIS, ERR, MICRO, NIV, ORD, H24, F, ST, nivelOf, isUnit, tname, plural, save, now,
+    const C = { A, T, L, FS, SID, NAME, MAT_URL, EXT, RT, REG, mathDone, equiv, equivBy, UM, REV, HI, MIS, ERR, MICRO, NIV, ORD, H24, F, ST, nivelOf, isUnit, tname, plural, save, now,
       freshSeed, done, howDone, placeP, pill, PILL, prereqClosure, needTool, route, noteMis, openMis, schedule, dueRev, reopen, markPrac, exoWait, hrs,
-      hasFig, capacity, exhausted, pickQ, mk, mixedSet, CRI, CRIT, criPill, misBox, microBox, runSession, listNext, review, scoreOf, stepDone, curStep, after, exoIntro, misQids, simDue, SIMS, TX };
+      hasFig, capacity, exhausted, pickQ, mk, mixedSet, CRI, CRI3, hasWhy, CRIT, criPill, misBox, microBox, runSession, listNext, review, scoreOf, stepDone, curStep, after, exoIntro, misQids, simDue, SIMS, TX };
     const X = cfg.extend ? cfg.extend(C) || {} : {};
     ['diagSize', 'startDiag', 'diagnostico', 'resultado', 'migrate'].forEach(k => { if (X[k]) EXT[k] = X[k]; });
     Object.assign(OWN, { route, done, placeP, F, C });

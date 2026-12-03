@@ -1,3 +1,113 @@
+# Química adaptativa para la EPN (03-12-2026)
+
+Química ahora funciona como Matemática y Física. Tiene un diagnóstico que se adapta, un curso que se ordena solo, tests para saltar temas, ejercicios que cambian en cada intento y tarjetas de memoria. Todo está pensado para la guía EPN 2026-B.
+
+## Qué subir a tu repositorio
+Súbelos con Add file > Upload files. Los que ya existen se reemplazan. **Son 29 archivos** (puedes subirlos en dos o tres tandas).
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` (**reemplaza**) | Carga todo lo nuevo, en el orden correcto. **Hay que subirlo.** |
+| `app.js` (reemplaza) | Pequeños ajustes para las preguntas de tres niveles (respuesta, razón y seguridad). |
+| `curso.js` (reemplaza) | El motor del curso, con las preguntas de tres niveles y las equivalencias entre materias. |
+| `fis-motor.js` (reemplaza) | Muestra las soluciones de Química tipo pizarra. Física no cambia. |
+| `data-qui.js` (**reemplaza**) | Arma la materia de Química. **El contenido viejo se retira.** |
+| `temario-qui.js` (nuevo) | **El temario en un solo archivo de configuración**: subtemas, tiempos, umbrales, tamaño del simulacro y qué temas están activos. |
+| `qui.css` (nuevo) | Colores y estilos de Química: figuras, moléculas y editores de respuesta, en modo claro y oscuro. |
+| `katex-mhchem.min.js` (nuevo) | Extensión oficial de KaTeX para escribir fórmulas químicas bien (H₂O, SO₄²⁻, flechas de reacción). |
+| `qui-cat-elementos.js`, `qui-cat-especies.js`, `qui-cat-moleculas.js`, `qui-cat-reacciones.js` (nuevos) | Los datos de química revisados: elementos, iones y compuestos, moléculas y reacciones. Los ejercicios salen de aquí. |
+| `qui-motor.js` (nuevo) | Masas molares, balanceo, estados de oxidación, estequiometría y soluciones tipo pizarra. |
+| `qui-nomen.js` (nuevo) | Nomenclatura inorgánica en los tres sistemas. |
+| `qui-estructura.js` (nuevo) | Configuración electrónica, números cuánticos, propiedades periódicas, enlaces, geometría y polaridad. |
+| `qui-fig-particulas.js`, `qui-fig-moleculas.js` (nuevos) | Dibujos de partículas, tabla periódica, orbitales, Lewis, geometría, dipolos y fuerzas intermoleculares. |
+| `qui-editor.js` (nuevo) | Editores para escribir fórmulas, nombres, configuraciones, coeficientes y estructuras de Lewis. |
+| `data-qui-comun.js` (nuevo) | Herramientas comunes del contenido y la lista de errores típicos. |
+| `data-qui-n0.js`, `data-qui-u1.js`, `data-qui-u2.js`, `data-qui-u2n.js`, `data-qui-u3.js`, `data-qui-u4.js`, `data-qui-n2.js` (nuevos) | Todo el contenido de los 20 subtemas, uno por unidad. |
+| `qui-diag.js` (nuevo) | La lógica del diagnóstico. |
+| `qui-curso.js` (nuevo) | Pantalla del curso de Química: diagnóstico, informe, simulacros y el interruptor de la tabla periódica. |
+| `qui-tarjetas.js` (nuevo) | Tarjetas de memoria con repaso espaciado. |
+
+La carpeta `pruebas/` es opcional: son las pruebas automáticas y la web no la usa.
+
+No toques `style.css`, `data-mat.js`, `data-fis.js`, `data-len.js`, `fis-curso.js`, `mat-curso.js`, `mat-motor.js`, `temario-mat.js`, `temario-fis.js`, `katex.min.js` ni `katex.css`: no cambiaron.
+
+Los estilos de Química están todos en un solo archivo, `qui.css`. **No subas `qui-mol.css` ni `qui-editor.css`**: ya no existen. Si los ves en tu repositorio, no hace falta borrarlos.
+
+**Tu progreso no se pierde**, pero **tienes que repetir el diagnóstico de Química**. El anterior medía la Química vieja. En tu historial queda como "versión anterior".
+
+## 1. Temario
+**20 subtemas y 354 plantillas** de ejercicios. Todo es sin calculadora.
+
+| Parte | Subtemas |
+|---|---|
+| Nivel 0 · Bases | 3: matemática para química, química desde cero, uso de la tabla periódica |
+| Unidad 1 · Estructura atómica | 4 |
+| Unidad 2 · Tabla periódica moderna | 3, con la nomenclatura inorgánica |
+| Unidad 3 · Enlace químico | 5: iónico, covalente, Lewis, geometría y polaridad, fuerzas intermoleculares |
+| Unidad 4 · Estequiometría | 4: mol, fórmulas, reacciones y redox, cálculos con limitante, rendimiento y pureza |
+| Nivel 2 · Integración tipo examen | 1 |
+
+Quedan **fuera** (la guía no los pide): gases, soluciones, termoquímica, cinética, equilibrio, ácidos y bases, electroquímica, orgánica y nuclear. Algunos temas extra, como la hibridación, están apagados y se encienden en `temario-qui.js`, en `activar`.
+
+El Nivel 0 se comparte con Matemática y Física: si ya aprobaste sus temas de despejes, proporciones y notación científica, ese tema de Química cuenta como hecho.
+
+## 2. Diagnóstico
+- Dura **60 minutos como máximo** y se puede pausar. Tiene **54 preguntas como máximo**, y en muchas escribes la respuesta.
+- Tiene 4 partes: A (matemática para química), B (química básica), C (conceptos y dibujos) y D (problemas tipo examen).
+- En cada pregunta contestas, eliges **por qué** y dices **qué tan seguro estás**. Así se distingue "no sé" de "creo saber y me equivoco".
+- Si fallas una base, se baja a evaluar sus prerrequisitos. Si dominas un tema avanzado, sus prerrequisitos se dan por probables.
+- **Ubicación de cada subtema:** menos de 60 % empiezas por la teoría; de 60 % a 84 % práctica guiada; 85 % o más dominado. Un error de idea dado con seguridad alta impide el "dominado".
+- Todas las preguntas son **originales**. Se inspiran en cómo miden los diagnósticos universitarios de química y los índices de certeza, pero no se copió ninguna.
+
+## 3. Informe del diagnóstico
+- Cuánto acertaste por parte y qué tan segura estás de lo que sabes.
+- **Ideas equivocadas detectadas**, cada una con su explicación y un botón "Corregir esta idea".
+- El nivel de cada subtema, tu **plan**, las horas estimadas y por dónde empiezas.
+- Si Matemática todavía no está sólida, el plan te lo dice y le da más tiempo: Matemática va primero.
+
+## 4. Curso
+- Cada subtema tiene los mismos 8 pasos que Matemática: clase tipo pizarra, ejemplos, comprensión, práctica guiada, práctica en 3 niveles, errores frecuentes, test y repasos.
+- Cada idea de la clase se explica en tres niveles: **lo que se ve, lo que pasa con las partículas y cómo se escribe**.
+- **"Hacer test para saltar este tema"** y exoneración por unidad, igual que en las otras materias.
+- **Ejercicios:**
+  - son originales y los datos cambian en cada intento; nunca se repite un ejercicio;
+  - las respuestas se calculan con los datos revisados, y las fórmulas se escriben siempre con formato químico;
+  - los errores típicos aparecen como opciones equivocadas;
+  - puedes escribir la respuesta (fórmula, nombre, configuración, coeficientes, Lewis) o elegir entre opciones.
+- Cada solución sigue el orden de pizarra: datos, qué piden, ecuación balanceada, masas molares, factores en cadena, resultado y verificación.
+- **Interruptor "Tabla periódica disponible en el examen"** en la página de Química. Por defecto está apagado: se entrena sin tabla, como en un examen que no la da. Encendido, aparece un botón con la tabla en cada práctica. No cambia los ejercicios.
+
+## 5. Simulacro EPN de Química
+- 20 preguntas, 120 minutos, 4 opciones, repartidas entre las 4 unidades y sin Nivel 0.
+- El resultado sale sobre 1000 y dice **"estimación orientativa, no oficial"**.
+- La guía dice "hasta 120 minutos" pero no el número de preguntas: 20 es lo que ya usaba Rumbo. Si lo confirmas distinto, se cambia en `temario-qui.js`, en `examen`.
+
+## 6. Tarjetas de memoria
+- **1136 tarjetas** en 4 mazos: estados de oxidación, iones, nombres de compuestos y ubicación de elementos en la tabla.
+- Repaso espaciado a 1, 3, 7 y 14 días. Hoy muestra lo que toca repasar.
+- Entras desde `#/tarjetas/qui`, desde Hoy o desde la teoría de uso de la tabla periódica y de nomenclatura.
+
+## 7. Cómo se probó
+| Criterio | Resultado |
+|---|---|
+| Pruebas automáticas de Química | 172 pruebas, 0 fallos, con 200 semillas por plantilla (unas 70 800 instancias revisadas). |
+| Fórmulas | Ninguna fórmula en texto plano: todas se dibujan con KaTeX y mhchem. |
+| Matemática y Física siguen igual | La regresión genera sus 5082 instancias sin cambios; sus prácticas responden sin errores. |
+| Navegador (Chrome) | Cero errores de consola al abrir Hoy, Matemática, Física, Química y las tarjetas. |
+| Diagnóstico | Un perfil que falla todo recibe el Nivel 0 completo; uno que acierta todo, todo para saltar con test. Se puede pausar. |
+| Una página de cada unidad | qu01, qu11, qu23, qu34, qu44 y qu50 muestran teoría, ejemplos y práctica con figuras. |
+| Celular (390 px) | Se revisaron 420 pantallas de práctica, soluciones y clases: ninguna ensancha la página. Las tablas y ecuaciones largas se desplazan de lado. |
+
+Los datos de química (masas, electronegatividades, puntos de ebullición) se escribieron de memoria y están pendientes de una revisión final contra tu libro.
+
+## Capturas
+- `vista-informe-diagnostico.png`: informe del diagnóstico de Química
+- `vista-qu44-solucion-pizarra.png`: solución tipo pizarra de estequiometría
+- `vista-qu34-lewis-geometria.png`: geometría molecular con pares libres y ángulo
+- `vista-qu23-nomenclatura.png`: tablas de nomenclatura
+
+---
+
 # Matemática adaptativa para la EPN y la PAA de la USFQ (01-12-2026)
 
 Matemática ahora funciona como Física. Tiene un diagnóstico que se adapta, un curso que se ordena solo, tests para saltar temas y ejercicios que cambian en cada intento. Un solo temario sirve para los dos exámenes.

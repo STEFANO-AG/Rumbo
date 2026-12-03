@@ -26,22 +26,22 @@
   K.mis({
     'u2n-familia': { tipo: 'conceptual', tema: 'qu23', micro: 'mc-oxidacion',
       t: 'Confundir la familia del compuesto: óxido, peróxido, hidróxido o hidruro.',
-      exp: tx`Cada familia tiene su anión: óxido $\ce{O^2-}$ (el oxígeno con $-2$), peróxido $\ce{O2^2-}$ (cada oxígeno con $-1$), hidróxido $\ce{OH-}$ e hidruro $\ce{H-}$ (el hidrógeno con $-1$). Por eso $\ce{Na2O}$ es óxido de sodio, $\ce{Na2O2}$ es peróxido de sodio, $\ce{NaOH}$ es hidróxido de sodio y $\ce{NaH}$ es hidruro de sodio: cuatro sustancias distintas con el mismo metal.` },
+      exp: tx`Cada familia tiene su anión: óxido $\ce{O^2-}$ (el oxígeno con $-2$), peróxido $\ce{O2^2-}$ (cada oxígeno con $-1$), hidróxido $\ce{OH-}$ e hidruro $\ce{H-}$ (el hidrógeno con $-1$). Por ejemplo, $\ce{Na2O}$ es óxido de sodio, $\ce{Na2O2}$ es peróxido de sodio, $\ce{NaOH}$ es hidróxido de sodio y $\ce{NaH}$ es hidruro de sodio: cuatro sustancias distintas con el mismo metal.` },
     'u2n-uro-ato': { tipo: 'procedimiento', tema: 'qu23', micro: 'mc-cruce',
       t: 'Confundir la terminación -uro (sal binaria, sin oxígeno) con -ito o -ato (oxisal, con oxígeno).',
-      exp: tx`La terminación -uro es de los aniones sin oxígeno: $\ce{Cl-}$ cloruro, $\ce{S^2-}$ sulfuro. Las terminaciones -ito y -ato son de los oxoaniones: $\ce{ClO3-}$ clorato, $\ce{SO3^2-}$ sulfito, $\ce{SO4^2-}$ sulfato. Así, $\ce{Na2S}$ es sulfuro de sodio y $\ce{Na2SO4}$ es sulfato de sodio.` },
+      exp: tx`La terminación -uro es de los aniones sin oxígeno: $\ce{Cl-}$ cloruro, $\ce{S^2-}$ sulfuro. Las terminaciones -ito y -ato son de los oxoaniones: $\ce{ClO3-}$ clorato, $\ce{SO3^2-}$ sulfito, $\ce{SO4^2-}$ sulfato. Por ejemplo, $\ce{Na2S}$ es sulfuro de sodio y $\ce{Na2SO4}$ es sulfato de sodio.` },
     'u2n-hidracido-oxacido': { tipo: 'conceptual', tema: 'qu23', micro: null,
       t: 'Confundir un hidrácido (sin oxígeno, ácido terminado en -hídrico) con un oxácido (con oxígeno).',
-      exp: tx`Los hidrácidos son hidrógeno con un no metal de los grupos 16 o 17, sin oxígeno: en agua, $\ce{HCl(ac)}$ es el ácido clorhídrico. Los oxácidos llevan oxígeno y se nombran con hipo-…-oso, -oso, -ico o per-…-ico según el número de oxidación del no metal: $\ce{HClO3}$ es el ácido clórico. «Clorhídrico» y «clórico» son sustancias distintas.` },
+      exp: tx`Los hidrácidos son hidrógeno con un no metal de los grupos 16 o 17, sin oxígeno. Por ejemplo, en agua, $\ce{HCl(ac)}$ es el ácido clorhídrico. Los oxácidos llevan oxígeno y se nombran con hipo-…-oso, -oso, -ico o per-…-ico según el número de oxidación del no metal: $\ce{HClO3}$ es el ácido clórico. «Clorhídrico» y «clórico» son sustancias distintas.` },
     'u2n-tipo-sal': { tipo: 'conceptual', tema: 'qu23', micro: 'mc-cruce',
       t: 'Confundir los tipos de sal: neutra, ácida (con hidrógeno), básica (con hidróxido), doble (dos cationes) o hidratada.',
-      exp: tx`Una sal ácida conserva hidrógeno en el anión: $\ce{NaHCO3}$, hidrogenocarbonato (bicarbonato) de sodio. Una sal básica tiene además iones hidróxido: $\ce{Mg(OH)Cl}$, hidroxicloruro de magnesio. Una sal doble tiene dos cationes: $\ce{KNaSO4}$, sulfato de potasio y sodio. Una sal hidratada lleva agua en el cristal: $\ce{CuSO4*5H2O}$. La sal neutra no tiene nada de eso: $\ce{Na2CO3}$.` },
+      exp: tx`Una sal ácida conserva hidrógeno en el anión. Por ejemplo, $\ce{NaHCO3}$, hidrogenocarbonato (bicarbonato) de sodio. Una sal básica tiene además iones hidróxido: $\ce{Mg(OH)Cl}$, hidroxicloruro de magnesio. Una sal doble tiene dos cationes: $\ce{KNaSO4}$, sulfato de potasio y sodio. Una sal hidratada lleva agua en el cristal: $\ce{CuSO4*5H2O}$. La sal neutra no tiene nada de eso: $\ce{Na2CO3}$.` },
     'u2n-anhidrido': { tipo: 'conceptual', tema: 'qu23', micro: null,
       t: 'Creer que un anhídrido es una sustancia distinta del óxido ácido, o que los óxidos de metal son anhídridos.',
-      exp: tx`«Anhídrido» es solo el nombre tradicional de un óxido ácido: un no metal unido al oxígeno, que con agua forma un oxácido. $\ce{SO3}$ se llama trióxido de azufre, óxido de azufre(VI) o anhídrido sulfúrico: es la misma sustancia, y $\ce{SO3 + H2O -> H2SO4}$. Los óxidos de metal, como $\ce{CaO}$, son óxidos básicos y nunca se llaman anhídridos.` },
+      exp: tx`«Anhídrido» es solo el nombre tradicional de un óxido ácido: un no metal unido al oxígeno, que con agua forma un oxácido. Por ejemplo, $\ce{SO3}$ se llama trióxido de azufre, óxido de azufre(VI) o anhídrido sulfúrico: es la misma sustancia, y $\ce{SO3 + H2O -> H2SO4}$. Los óxidos de metal, como $\ce{CaO}$, son óxidos básicos y nunca se llaman anhídridos.` },
     'u2n-ion-poliatomico': { tipo: 'procedimiento', tema: 'qu23', micro: 'mc-cruce',
       t: 'Equivocar la fórmula o la carga de un ion poliatómico.',
-      exp: tx`Los iones poliatómicos se memorizan con su carga: $\ce{NO3-}$ nitrato, $\ce{SO4^2-}$ sulfato, $\ce{CO3^2-}$ carbonato, $\ce{PO4^3-}$ fosfato, $\ce{OH-}$ hidróxido, $\ce{NH4+}$ amonio. Al armar la fórmula el ion se mantiene entero y, si hace falta más de uno, va entre paréntesis: $\ce{Ca(NO3)2}$, $\ce{Al2(SO4)3}$.` }
+      exp: tx`Los iones poliatómicos se memorizan con su carga: $\ce{NO3-}$ nitrato, $\ce{SO4^2-}$ sulfato, $\ce{CO3^2-}$ carbonato, $\ce{PO4^3-}$ fosfato, $\ce{OH-}$ hidróxido, $\ce{NH4+}$ amonio. Al armar la fórmula el ion se mantiene entero y, si hace falta más de uno, va entre paréntesis. Por ejemplo, $\ce{Ca(NO3)2}$ y $\ce{Al2(SO4)3}$.` }
   });
 
   // =====================================================================================================
@@ -58,7 +58,8 @@
   const elNom = el => (ELS()[el] || {}).nombre || el;
   const deEl = el => { const n = elNom(el); return /^[aeiouáéíóú]/i.test(n) ? 'del ' + n : 'del ' + n; };
   const SIS = { sis: 'sistemática', stock: 'Stock', trad: 'tradicional', ac: 'tradicional' };
-  const SIS_Q = s => (s === 'ac' ? 'su nombre como ácido (en disolución acuosa)' : 'su nombre en la nomenclatura ' + SIS[s]);
+  const SIS_ADJ = { sis: 'sistemático', stock: 'Stock', trad: 'tradicional', ac: 'tradicional' };   // concuerda con «nombre»
+  const SIS_Q = s => (s === 'ac' ? 'como ácido (en disolución acuosa)' : 'en la nomenclatura ' + SIS[s]);
   const posit = el => ((ELS()[el] || {}).ox || []).filter(v => v > 0);
   const romano = n => '(' + N.romano(n) + ')';
   const carga = i => (ION()[i] ? ION()[i].carga : Q.parse(i).carga);
@@ -317,7 +318,7 @@
     const A = info(id);
     return {
       qsol: true, datos: [dato || ce(id)],
-      piden: s ? 'El nombre ' + SIS[s] + (s === 'ac' ? ' en disolución acuosa' : '') + ' del compuesto.' : 'Un nombre correcto del compuesto, en cualquier sistema.',
+      piden: s ? 'El nombre ' + SIS_ADJ[s] + (s === 'ac' ? ' en disolución acuosa' : '') + ' del compuesto.' : 'Un nombre correcto del compuesto, en cualquier sistema.',
       idea: A ? IDEA[A.cl] : '',
       pasos: [filasComp(id)], res: T(ok),
       verif: 'Lectura de vuelta: «' + ok + '» corresponde a ' + F(id) + ' y a ninguna otra fórmula ✓'
@@ -359,7 +360,7 @@
     const wr = disNombres(R, id, s, ok);
     if (!wr) return null;
     const est = s === 'ac' ? { estado: 'ac' } : (info(id).cl === 'hidracido' ? { estado: 'g' } : undefined);
-    const q = s ? '¿Cuál es ' + SIS_Q(s) + ' de ' + F(id, est) + '?' : '¿Cuál de estos es un nombre correcto de ' + F(id, est) + ' (en cualquier sistema)?';
+    const q = s ? '¿Cuál es el nombre de ' + F(id, est) + ' ' + SIS_Q(s) + '?' : '¿Cuál de estos es un nombre correcto de ' + F(id, est) + ' (en cualquier sistema)?';
     return {
       kind: 'problema', q, o: [{ t: ok }].concat(wr), key: tag + '|' + id + '|' + (s || 'cualquiera') + (s ? '' : '|' + ok),
       especies: [id], sol: solNombre(id, ok, s, ce(id, est)),
@@ -573,9 +574,9 @@
     const fig = { kind: 'particulas', cajas: [{ titulo: 'Sólido iónico', estado: 's', especies: [{ id: cat, n: nc * k }, { id: an, n: na * k }] }] };
     return {
       kind: 'grafica', fig,
-      q: 'El diagrama representa una porción de un sólido iónico formado por iones de ' + elNom(m) + ' y iones ' + nom(an, 'comun') + ' (cada esfera es un ion). Cuenta la proporción entre ellos. ¿Cuál es el nombre ' + SIS[s] + ' del compuesto?',
+      q: 'El diagrama representa una porción de un sólido iónico formado por iones de ' + elNom(m) + ' y iones ' + nom(an, 'comun') + ' (cada esfera es un ion). Cuenta la proporción entre ellos. ¿Cuál es el nombre ' + SIS_ADJ[s] + ' del compuesto?',
       o: [{ t: ok }].concat(wr), key: 'part1|' + id + '|' + s + '|' + k, especies: [id, cat, an], ans: { t: 'nombre', id, sistema: s },
-      sol: { qsol: true, datos: ['n(' + ce(cat) + ') = ' + nc * k, 'n(' + ce(an) + ') = ' + na * k], piden: 'El nombre ' + SIS[s] + ' del compuesto.',
+      sol: { qsol: true, datos: ['n(' + ce(cat) + ') = ' + nc * k, 'n(' + ce(an) + ') = ' + na * k], piden: 'El nombre ' + SIS_ADJ[s] + ' del compuesto.',
         idea: 'La proporción de iones da la fórmula y la neutralidad da la carga del metal; con ella se elige el romano (Stock) o el sufijo (tradicional).',
         pasos: [[(nc * k) + ' : ' + (na * k) + ' = ' + nc + ' : ' + na + '\\;\\Rightarrow\\; ' + ce(id), nc + 'x + ' + na + '(' + sg(carga(an)) + ') = 0 \\;\\Rightarrow\\; x = ' + sg(x)], [tabla4Tex([id])]],
         res: T(ok), verif: 'Con ' + elNom(m) + ' en $' + sg(x) + '$ las cargas suman cero ✓' }
@@ -895,7 +896,7 @@
       kind: 'grafica', q: 'En la tabla hay exactamente UNA casilla con un nombre incorrecto. ¿Cuál es? $$' + tabla4Tex(ids, { r, s, t: mal.t }) + '$$',
       o: [{ t: ok }].concat(wr), key: 'tabla4|' + ids.join(',') + '|' + r + '|' + s + '|' + mal.t, especies: ids,
       sol: { qsol: true, datos: ids.map(x => ce(x)), piden: 'La casilla con el nombre incorrecto.',
-        idea: 'En la fila ' + (r + 1) + ' dice «' + mal.t + '», pero el nombre ' + SIS[s] + ' correcto es «' + nom(id, s) + '».' + (misT ? ' Error típico: ' + misT.charAt(0).toLowerCase() + misT.slice(1) : ''),
+        idea: 'En la fila ' + (r + 1) + ' dice «' + mal.t + '», pero el nombre ' + SIS_ADJ[s] + ' correcto es «' + nom(id, s) + '».' + (misT ? ' Error típico: ' + misT.charAt(0).toLowerCase() + misT.slice(1) : ''),
         pasos: [filasComp(id).slice(0, -1), [tabla4Tex(ids)]], res: T(ok), verif: 'Con la casilla corregida, los tres nombres de cada fila llevan a la misma fórmula ✓' }
     };
   } });
@@ -914,7 +915,7 @@
       kind: 'pasos', q: 'Un compuesto se llama «' + dado + '» (nomenclatura ' + SIS[desde] + '). ¿Cuál es su nombre en la nomenclatura ' + SIS[dir] + '?',
       o: [{ t: ok }].concat(wr), key: 'cambio|' + id + '|' + dir, especies: [id], ans: { t: 'nombre', id, sistema: dir },
       verif: { f: 'nombre', args: [id, dir], res: ok },
-      sol: { qsol: true, datos: [T(dado)], piden: 'El nombre ' + SIS[dir] + '.',
+      sol: { qsol: true, datos: [T(dado)], piden: 'El nombre ' + SIS_ADJ[dir] + '.',
         idea: 'Los dos nombres comparten el número de oxidación ' + deEl(E) + ': Stock lo escribe en romanos y la tradicional lo indica con el sufijo según la lista de estados del elemento.',
         pasos: [[T('Estados positivos ' + deEl(E) + ': ') + '\\ ' + est.map(sg).join(',\\ '), T(dado) + '\\;\\Rightarrow\\; ' + oxTex(E, x) + (suf ? '\\;\\Rightarrow\\; ' + T(SUFTXT[suf] || suf) + '\\ \\text{y}\\ ' + T(romano(x)) : ''), T('Fórmula: ') + '\\ ' + ce(id)], [tabla4Tex([id])]],
         res: T(ok), verif: 'Los dos nombres llevan a ' + F(id) + ' ✓' }

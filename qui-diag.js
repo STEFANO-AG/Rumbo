@@ -11,7 +11,11 @@
  *  3. Cada subtema evaluado lleva itemsPorSubtema (3) ítems: el 1.º del primer estilo de la parte, el 2.º del
  *     segundo y el 3.º libre. Dificultad: empieza en dificultadInicial (2); acierto → +1, fallo → −1 (1..3).
  *  4. Nivel del subtema: < 60 % teoría; 60–84 % o alguna incorrecta con certeza ≥ 4 → guiada; si no, domina.
- *  5. Si domina: su cierre de prerrequisitos no evaluado pasa a "probable" (no se pregunta).
+ *     Domina exige además que ≥ 85 % de sus ítems sean "domina" en el CRI (correcta, razón correcta y segura):
+ *     correcta pero insegura es conocimiento frágil (especificación §3) → guiada con la marca fragil.
+ *  5. Si domina: su cierre de prerrequisitos no evaluado pasa a "probable": no se pregunta en su turno, sino al
+ *     final (después de las cuatro partes) si queda presupuesto. Un probable que no alcanzó sus 3 ítems queda
+ *     "sin evaluar" (p: null, how: 'sinEvaluar'): no dominado, sigue en la ruta y se sugiere su test para saltarlo.
  *  6. Si sale guiada o teoría: sus prerrequisitos directos no evaluados (incluido el Nivel 0) van al frente.
  *  7. Si sale teoría: los temas que dependen de él (cierre) quedan "bloqueado" (teoría, sin preguntas).
  *  8. Si 2 o más subtemas del Nivel 1 salen en teoría y ninguno domina: se encola TODO el Nivel 0 no resuelto
@@ -19,6 +23,10 @@
  *  9. Topes itemsMaximos y minutosMax (tiempo activo; máximo 5 min por ítem). No se empieza un subtema que
  *     no cabe; lo que no alcanzó queda "derivado" de sus prerrequisitos. El Nivel 2 siempre es derivado.
  * 10. pre[unidad] = % de aciertos de la unidad (para la ganancia normalizada del examen de unidad).
+ * 11. Sondeo de concepciones: si al cerrar el diagnóstico hay menos de 2 ítems conceptuales de la Parte C (p. ej.
+ *     todo quedó bloqueado), se piden hasta completar 3, de tres niveles y de subtemas distintos de la Parte C.
+ *     Esos ítems (sondeo: true) solo sirven para detectar concepciones erróneas y para pre[unidad]: no deciden ni
+ *     cambian el nivel de ningún subtema. Su lugar se reserva en los topes de ítems y de tiempo.
  *
  * API (window.RQUI_DIAG):
  *   temas(T)                 → ctx.temas desde el temario (solo temas activos; prereqs a inactivos fuera)
@@ -30,7 +38,8 @@
  *   usada(dg, key)           → bool (esa instancia ya salió en este diagnóstico)
  *   omitir(dg)               → bool (no hay pregunta para el pedido: el tema queda sin evaluar)
  *   registrar(dg, item, res) → bool; res = { ok, ansOk, whyOk, conf, cri, mis, idk, ms }
- *   ubicar(dg, ctx)          → { place, misc, pre, cri, erroneas, partes, n, ok, minutos, horas, fin }
+ *   ubicar(dg, ctx)          → { place, misc, pre, cri, erroneas, partes, n, ok, minutos, horas, fin, saltados, n0, sinEvaluar }
+ *        place[tid] = { p: 'teoria'|'guiada'|'domina'|null, how: 'evaluado'|'sinEvaluar'|'bloqueado'|'derivado'|'equivalente', … }
  *   horas(place, ctx)        → horas estimadas de estudio (múltiplo de 0,5)
  *   ganancia(pre, post)      → g = (post − pre)/(100 − pre) o null
  *   progreso(dg, ctx)        → { k, est, max, texto }
@@ -41,6 +50,7 @@
   'use strict';
   const KINDS = ['concepto', 'grafica', 'problema', 'pasos'];
   const MS_ITEM = 5 * 60000;           // tiempo activo máximo que cuenta un ítem
+  const SONDEO = 3, SONDEO_MIN = 2;      // ítems conceptuales de la Parte C que se garantizan (regla 11)
   const V = 1;
 
   // ---------- Utilidades sobre ctx ----------
@@ -103,12 +113,13 @@
         dIni: D.dificultadInicial || 2, hi: U.certezaAlta || 4, teoria: U.teoria != null ? U.teoria : 60, dominio: U.dominio != null ? U.dominio : 85
       },
       partes, cola, frente: [], cur: null, curParte: null, curPor: null, pend: null, seq: 0,
-      items: [], res: {}, keys: [], omitidos: [], saltados: [], n0: false, fin: null
+      items: [], res: {}, keys: [], omitidos: [], saltados: [], diferidos: [], cerrando: null, n0: false, fin: null
     };
   }
   const valido = dg => !!(dg && dg.subj === 'qui' && dg.mode === 'fis' && dg.v === V && dg.cfg && Array.isArray(dg.items));
 
-  const itemsDe = (dg, t) => dg.items.filter(x => x.t === t);
+  // Ítems que deciden el nivel del subtema (los del sondeo de concepciones no cuentan).
+  const itemsDe = (dg, t) => dg.items.filter(x => x.t === t && !x.sondeo);
   const parteDe = (dg, id) => dg.partes.find(p => p.id === id) || null;
   const parteDelTema = (dg, t) => { const p = dg.partes.find(x => x.temas.includes(t)); return p ? p.id : null; };
   function probables(dg, ctx) {
@@ -125,9 +136,15 @@
     return desdeFrente || !prob.has(t);       // un "probable" solo se pregunta si un fallo baja a él (regla 6)
   }
   function tomar(dg, ctx) {
-    const prob = probables(dg, ctx);
+    const prob = probables(dg, ctx), dif = dg.diferidos || (dg.diferidos = []);
     while (dg.frente.length) { const x = dg.frente.shift(); if (elegible(dg, ctx, x.t, true, prob)) return x; }
-    while (dg.cola.length) { const x = dg.cola.shift(); if (elegible(dg, ctx, x.t, false, prob)) return x; }
+    while (dg.cola.length) {
+      const x = dg.cola.shift();
+      if (elegible(dg, ctx, x.t, false, prob)) return x;
+      // Probable: se pregunta al final si queda presupuesto (regla 5).
+      if (elegible(dg, ctx, x.t, true, prob) && !dif.some(y => y.t === x.t)) dif.push(x);
+    }
+    while (dif.length) { const x = dif.shift(); if (elegible(dg, ctx, x.t, true, prob)) return x; }
     return null;
   }
   function alFrente(dg, lista) {
@@ -135,13 +152,57 @@
     dg.frente = lista.concat(dg.frente.filter(x => !ids.has(x.t)));
   }
 
+  // Saltados: lo que no alcanzó y se ubica según sus prerrequisitos (los probables quedan "sin evaluar").
+  function anotarSaltados(dg, ctx) {
+    const prob = probables(dg, ctx);
+    dg.frente.concat(dg.cola).forEach(x => { if (elegible(dg, ctx, x.t, true, prob) && !prob.has(x.t) && !dg.saltados.includes(x.t)) dg.saltados.push(x.t); });
+    if (dg.cur && !dg.res[dg.cur] && !dg.saltados.includes(dg.cur)) dg.saltados.push(dg.cur);
+  }
   function terminar(dg, ctx, motivo) {
     dg.fin = motivo;
-    const prob = probables(dg, ctx);
-    dg.frente.concat(dg.cola).forEach(x => { if (elegible(dg, ctx, x.t, true, prob) && !dg.saltados.includes(x.t)) dg.saltados.push(x.t); });
-    if (dg.cur && !dg.res[dg.cur] && !dg.saltados.includes(dg.cur)) dg.saltados.push(dg.cur);
-    dg.frente = []; dg.cola = []; dg.pend = null;
+    anotarSaltados(dg, ctx);
+    dg.frente = []; dg.cola = []; dg.diferidos = []; dg.pend = null; dg.cur = null;
     return null;
+  }
+
+  // ---------- Sondeo de concepciones en la Parte C (regla 11) ----------
+  const parteConceptos = dg => dg.partes.find(p => p.estilo[0] === 'concepto') || parteDe(dg, 'C');
+  const conceptosC = (dg, PC) => dg.items.filter(x => x.parte === PC.id && (x.kind || (x.kinds || [])[0]) === 'concepto').length;
+  function candidatosSondeo(dg, ctx, PC) {
+    const tm = tms(ctx), topo = ordenTopo(ctx);
+    const ts = PC.prueba.concat(PC.temas.filter(t => !PC.prueba.includes(t)).sort((a, b) => topo.indexOf(a) - topo.indexOf(b)));
+    const ok = ts.filter(t => tm[t] && !tm[t].pending && tm[t].nivel !== 'n2' && !hecho(ctx, t) && !dg.omitidos.includes(t)
+      && !dg.items.some(x => x.t === t && x.sondeo));
+    // Primero los subtemas de los que no hay ningún ítem.
+    return ok.filter(t => !dg.items.some(x => x.t === t)).concat(ok.filter(t => dg.items.some(x => x.t === t)));
+  }
+  // Cuántos ítems del sondeo faltan (0 si ya hay al menos SONDEO_MIN conceptuales de la Parte C).
+  function faltaSondeo(dg, ctx) {
+    const PC = parteConceptos(dg); if (!PC) return 0;
+    // Una vez empezado el sondeo se completa hasta SONDEO.
+    const n = conceptosC(dg, PC); if (n >= SONDEO || (n >= SONDEO_MIN && !dg.items.some(x => x.sondeo))) return 0;
+    return Math.min(SONDEO - n, candidatosSondeo(dg, ctx, PC).length);
+  }
+  // Fin del recorrido principal: antes de terminar, el sondeo (si hace falta y hay presupuesto).
+  function cerrar(dg, ctx, motivo) {
+    if (!dg.cerrando) {
+      dg.cerrando = motivo;
+      anotarSaltados(dg, ctx);
+      dg.cur = null;
+    }
+    return sondear(dg, ctx);
+  }
+  function sondear(dg, ctx) {
+    const C = dg.cfg, PC = parteConceptos(dg);
+    if (!PC || faltaSondeo(dg, ctx) <= 0 || dg.items.length >= C.maxI || dg.active >= C.maxMs) return terminar(dg, ctx, dg.cerrando);
+    const t = candidatosSondeo(dg, ctx, PC)[0], its = dg.items, ok = its.filter(x => x.ok).length;
+    // Dificultad: baja si hasta ahora le fue mal (el sondeo busca ideas, no dificultad).
+    const d = its.length && ok / its.length * 100 < C.teoria ? 1 : C.dIni;
+    dg.pend = {
+      n: ++dg.seq, t, parte: PC.id, por: null, base: false, kinds: ['concepto'], d, why: true, sondeo: true,
+      avoid: its.filter(x => x.t === t).map(x => x.q).filter(q => q != null), ts: ahora(ctx)
+    };
+    return dg.pend;
   }
 
   function pedir(dg, ctx) {
@@ -159,27 +220,28 @@
   function siguiente(dg, ctx) {
     if (!valido(dg) || dg.fin) return null;
     if (dg.pend) return dg.pend;                       // reanudar: la misma pregunta pendiente
+    if (dg.cerrando) return sondear(dg, ctx);          // recorrido principal terminado: solo el sondeo
     const C = dg.cfg;
     for (let guard = 0; guard < 1000; guard++) {
-      const nd = dg.items.length;
+      const nd = dg.items.length, res = faltaSondeo(dg, ctx);   // lugar reservado para el sondeo (regla 11)
       if (dg.cur) {
         if (itemsDe(dg, dg.cur).length < C.per && !dg.res[dg.cur]) {
-          if (nd >= C.maxI) return terminar(dg, ctx, 'items');
-          if (dg.active >= C.maxMs) return terminar(dg, ctx, 'tiempo');
+          if (nd >= C.maxI - res) return cerrar(dg, ctx, 'items');
+          if (dg.active >= C.maxMs) return cerrar(dg, ctx, 'tiempo');
           return pedir(dg, ctx);
         }
         if (!dg.res[dg.cur]) decidir(dg, ctx, dg.cur);
         dg.cur = null; continue;
       }
-      if (dg.active >= C.maxMs) return terminar(dg, ctx, 'tiempo');
-      if (C.maxI - nd < C.per) return terminar(dg, ctx, 'items');
+      if (dg.active >= C.maxMs) return cerrar(dg, ctx, 'tiempo');
+      if (C.maxI - res - nd < C.per) return cerrar(dg, ctx, 'items');
       // No empezar un subtema que no alcanza a terminarse en el tiempo que queda (según el ritmo hasta ahora).
-      if (nd >= C.per && dg.active + C.per * (dg.active / nd) > C.maxMs) return terminar(dg, ctx, 'tiempo');
+      if (nd >= C.per && dg.active + (C.per + res) * (dg.active / nd) > C.maxMs) return cerrar(dg, ctx, 'tiempo');
       const nx = tomar(dg, ctx);
-      if (!nx) return terminar(dg, ctx, 'completo');
+      if (!nx) return cerrar(dg, ctx, 'completo');
       dg.cur = nx.t; dg.curParte = nx.parte || parteDelTema(dg, nx.t); dg.curPor = nx.por || null;
     }
-    return terminar(dg, ctx, 'completo');
+    return cerrar(dg, ctx, 'completo');
   }
 
   function asignar(dg, o) {
@@ -214,24 +276,26 @@
     if (it.key != null && !dg.keys.includes(it.key)) dg.keys.push(it.key);
     dg.active = (dg.active || 0) + ms;
     dg.pend = null;
-    if (dg.cur === it.t && itemsDe(dg, it.t).length >= C.per) { decidir(dg, null, it.t); dg.cur = null; }
+    if (!it.sondeo && dg.cur === it.t && itemsDe(dg, it.t).length >= C.per) { decidir(dg, null, it.t); dg.cur = null; }
     return true;
   }
 
-  // Estadística de un subtema con sus ítems.
+  // Estadística de un subtema con sus ítems. dom = % de ítems "domina" en el CRI (correcta, razón y seguridad).
   function stat(dg, xs) {
     const C = dg.cfg, n = xs.length, ok = xs.filter(x => x.ok).length, pct = n ? Math.round(ok / n * 100) : null;
     const hiMis = xs.some(x => !x.ok && !x.idk && x.conf != null && x.conf >= C.hi);
-    const fragil = xs.filter(x => x.cri === 'fragil').length * 2 > n;
-    return { n, ok, pct, hiMis, fragil };
+    const dom = n ? Math.round(xs.filter(x => x.cri === 'domina').length / n * 100) : null;
+    // Frágil: acierta lo suficiente para dominar, pero sin seguridad (o con la razón equivocada).
+    const fragil = pct != null && pct >= C.dominio && !hiMis && dom < C.dominio;
+    return { n, ok, pct, hiMis, dom, fragil };
   }
-  const nivelDe = (dg, s) => (s.pct < dg.cfg.teoria ? 'teoria' : s.pct < dg.cfg.dominio || s.hiMis ? 'guiada' : 'domina');
+  const nivelDe = (dg, s) => (s.pct < dg.cfg.teoria ? 'teoria' : s.pct < dg.cfg.dominio || s.hiMis || s.fragil ? 'guiada' : 'domina');
 
   // Decide el nivel del subtema. Las reglas 6 y 8 necesitan el mapa de prerrequisitos: si se decide desde
   // registrar (sin ctx), se aplican en el siguiente `siguiente` (dg.porAplicar).
   function decidir(dg, ctx, t) {
     const s = stat(dg, itemsDe(dg, t)), p = nivelDe(dg, s);
-    dg.res[t] = { p, pct: s.pct, n: s.n, ok: s.ok, hiMis: s.hiMis, fragil: p === 'domina' && s.fragil, parte: dg.curParte || parteDelTema(dg, t) };
+    dg.res[t] = { p, pct: s.pct, n: s.n, ok: s.ok, hiMis: s.hiMis, fragil: s.fragil, parte: dg.curParte || parteDelTema(dg, t) };
     (dg.porAplicar = dg.porAplicar || []).push(t);
     if (ctx) aplicar(dg, ctx);
   }
@@ -270,6 +334,7 @@
     if (dg.porAplicar && dg.porAplicar.length) aplicar(dg, ctx);
     const tm = tms(ctx), topo = ordenTopo(ctx), place = {};
     const parcial = t => { const s = stat(dg, itemsDe(dg, t)); return s.n ? { pct: s.pct, n: s.n } : { pct: null, n: 0 }; };
+    const ubicado = q => place[q] && place[q].p != null;   // "sin evaluar" no cuenta para derivar
     Object.keys(dg.res).forEach(t => {
       if (!tm[t]) return;
       const r = dg.res[t];
@@ -278,7 +343,7 @@
     });
     // Derivado desde los prerrequisitos ya ubicados (como Física): teoría si alguno salió en teoría; domina si todos dominan.
     const derivar = t => {
-      const pr = [...cierre(ctx, t)].filter(p => place[p] && !tm[p].base);
+      const pr = [...cierre(ctx, t)].filter(p => ubicado(p) && !tm[p].base);
       return pr.some(q => place[q].p === 'teoria') ? 'teoria' : pr.length && pr.every(q => place[q].p === 'domina') ? 'domina' : 'guiada';
     };
     const prob = probables(dg, ctx);
@@ -288,7 +353,8 @@
       const x = tm[t], pa = parcial(t);
       if (hecho(ctx, t)) { place[t] = { p: 'domina', how: 'equivalente', pct: null, n: 0, hiMis: false }; return; }
       if (x.nivel === 'n2') { place[t] = Object.assign({ p: derivar(t), how: 'derivado', hiMis: false }, pa); return; }   // regla 9: siempre derivado
-      if (prob.has(t)) { place[t] = Object.assign({ p: 'domina', how: 'probable', hiMis: false }, pa); return; }
+      // Probable que no alcanzó sus 3 ítems: sin evaluar (no dominado; sigue en la ruta con su test para saltarlo).
+      if (prob.has(t) && !x.base) { place[t] = Object.assign({ p: null, how: 'sinEvaluar', hiMis: false }, pa); return; }
       const by = [...cierre(ctx, t)].filter(p => teo.has(p));
       if (by.length) { place[t] = Object.assign({ p: 'teoria', how: 'bloqueado', by, hiMis: false }, pa); return; }
       if (x.base) {
@@ -322,12 +388,13 @@
     Object.values(partes).forEach(P => { P.pct = P.n ? Math.round(P.ok / P.n * 100) : null; });
     return {
       place, misc, pre, cri, erroneas, partes, n: its.length, ok: its.filter(x => x.ok).length,
-      minutos: Math.round((dg.active || 0) / 60000), horas: horas(place, ctx), fin: dg.fin, saltados: dg.saltados.slice(), n0: !!dg.n0
+      minutos: Math.round((dg.active || 0) / 60000), horas: horas(place, ctx), fin: dg.fin, saltados: dg.saltados.slice(), n0: !!dg.n0,
+      sinEvaluar: Object.keys(place).filter(t => place[t].how === 'sinEvaluar'), sondeo: its.filter(x => x.sondeo).length
     };
   }
 
   // Horas de estudio estimadas (mismo criterio que Física y Matemática): base que falta ×1,5; teoría ×2;
-  // guiada ×1,3; dominado: 15 min para el test de saltarlo. No cuenta lo ya aprobado (ctx.hecho).
+  // guiada (y sin evaluar) ×1,3; dominado: 15 min para el test de saltarlo. No cuenta lo ya aprobado (ctx.hecho).
   function horas(place, ctx) {
     const tm = tms(ctx);
     let min = 0;
@@ -350,8 +417,13 @@
     const C = dg.cfg, d = dg.items.length, k = d + 1;
     const cur = dg.cur && !dg.res[dg.cur] ? Math.max(0, C.per - itemsDe(dg, dg.cur).length - (dg.pend ? 1 : 0)) : 0;
     let resto = 0;
-    if (ctx) { const prob = probables(dg, ctx), vis = new Set(); dg.frente.concat(dg.cola).forEach(x => { if (!vis.has(x.t) && x.t !== dg.cur && elegible(dg, ctx, x.t, true, prob)) { vis.add(x.t); resto++; } }); }
-    const est = Math.max(k, Math.min(C.maxI, k + cur + resto * C.per));
+    let son = 0;
+    if (ctx) {
+      const prob = probables(dg, ctx), vis = new Set();
+      if (!dg.cerrando) dg.frente.concat(dg.cola, dg.diferidos || []).forEach(x => { if (!vis.has(x.t) && x.t !== dg.cur && elegible(dg, ctx, x.t, true, prob)) { vis.add(x.t); resto++; } });
+      son = Math.max(0, faltaSondeo(dg, ctx) - (dg.pend && dg.pend.sondeo ? 1 : 0));
+    }
+    const est = Math.max(k, Math.min(C.maxI, k + cur + resto * C.per + son));
     return { k, est, max: C.maxI, texto: `pregunta ${k} (máximo ${C.maxI})` };
   }
 

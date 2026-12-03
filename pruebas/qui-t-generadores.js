@@ -43,6 +43,17 @@ function igualesRes(a, b) {
   return typeof a === 'string' && typeof b === 'string' ? norm(a).toLowerCase() === norm(b).toLowerCase() : a === b;
 }
 
+// Mayor número de cifras significativas que se escribe en el texto de una opción (TeX con coma decimal {,}).
+// Plantillas conocidas con distractores de muchas cifras (fuera del alcance de T24-cifras; se reportan al coordinador).
+const CIFRAS_CONOCIDAS = new Set([]);
+function cifrasSig(txt) {
+  let mx = 0;
+  (String(txt).replace(/\\[a-zA-Z]+/g, ' ').replace(/\{,\}/g, '.').replace(/\\,/g, '').match(/\d[\d.]*/g) || []).forEach(m => {
+    const d = m.replace('.', '').replace(/^0+/, '').replace(/0+$/, ''); if (d.length > mx) mx = d.length;
+  });
+  return mx;
+}
+
 module.exports = (ctx, t) => {
   const necesitaPlantillas = () => {
     if (!ctx.qui) t.pendiente('el ensamblador data-qui.js nuevo aún no existe (T12)');
@@ -56,7 +67,7 @@ module.exports = (ctx, t) => {
     const W = ctx.W, Q = W.RQUI, ED = W.RQUI_ED, L = W.RFIS, CAT = W.RQUI_CAT || {};
     const MIS = (ctx.qui && ctx.qui.MIS) || null;
     const N = ctx.semillas;
-    const res = { excepciones: [], opciones: [], distractores: [], orden: [], instancias: [], catalogo: [], verif: [], why: [], ans: [], figuras: [] };
+    const res = { excepciones: [], opciones: [], distractores: [], orden: [], cifras: [], instancias: [], catalogo: [], verif: [], why: [], ans: [], figuras: [] };
     const cuenta = {};
     const falla = (cat, qid, seed, msg) => {
       const k = cat + '|' + qid; cuenta[k] = (cuenta[k] || 0) + 1;
@@ -112,6 +123,12 @@ module.exports = (ctx, t) => {
           if (textos[k] === textos[0]) falla('distractores', qid, seed, 'el distractor ' + k + ' es igual a la correcta: ' + o[0].t);
           else if (esNum(o[k].v) && esNum(o[0].v) && Math.abs(o[k].v - o[0].v) <= TOL_DIS * Math.abs(o[0].v) + 1e-12)
             falla('distractores', qid, seed, 'el distractor «' + o[k].t + '» está a <= 2 % de la correcta «' + o[0].t + '»');
+        }
+
+        // ----- cifras significativas de las opciones numéricas (nada como 66,6666666667) -----
+        if (o.length && o.every(x => esNum(x.v)) && !CIFRAS_CONOCIDAS.has(qid)) {
+          const ca = cifrasSig(o[0].t);
+          for (let k = 1; k < o.length; k++) if (cifrasSig(o[k].t) > Math.max(ca, 1) + 4) falla('cifras', qid, seed, 'la opción «' + o[k].t + '» muestra más de 4 cifras significativas que la respuesta «' + o[0].t + '»');
         }
 
         // ----- orden de las numéricas -----
@@ -249,6 +266,7 @@ module.exports = (ctx, t) => {
   });
   t('generadores: opciones suficientes, distintas, correcta conservada, kind, solución y pistas', () => reportar('opciones'));
   t('generadores: ningún distractor igual a la respuesta (texto ni valor a <= 2 %)', () => reportar('distractores'));
+  t('generadores: ninguna opción numérica muestra más de 4 cifras significativas que la respuesta (sin 66,6666666667)', () => reportar('cifras'));
   t('generadores: opciones numéricas ordenadas de menor a mayor (sort)', () => reportar('orden'));
   t('generadores: key presente, >= 30 instancias distintas y misma semilla = misma instancia', () => {
     reportar('instancias');

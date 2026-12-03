@@ -54,6 +54,25 @@ module.exports = (ctx, t) => {
     t.igual(ctx.W.RQUI_CURSO.tablaBtn({ subj: 'qui' }), '', 'sin app no hay botón');
   });
 
+  t('curso: botón de la tabla fuera de qu03, qu21, qu23, del diagnóstico y de los tests para saltar (I3)', () => {
+    const p = P(), A = p.tablaAqui, q = tid => ({ subj: 'qui', topic: tid });
+    t.igual(JSON.stringify(p.SIN_TABLA), JSON.stringify(['qu03', 'qu21', 'qu23']));
+    ['qu03', 'qu21', 'qu23'].forEach(tid => ['#/practica/' + tid + '/concepto', '#/tema/' + tid, '#/examen', '#/repaso'].forEach(h => t.igual(A(q(tid), { hash: h }), false, tid + ' en ' + h)));
+    ['qu11', 'qu14', 'qu22', 'qu44'].forEach(tid => {
+      t.igual(A(q(tid), { hash: '#/practica/' + tid + '/concepto' }), true, tid + ' en la práctica');
+      t.igual(A(q(tid), { hash: '#/tema/' + tid }), true, tid + ' en la prueba del subtema');
+      t.igual(A(q(tid), { hash: '#/examen' }), true, tid + ' en el simulacro');
+      t.igual(A(q(tid), { hash: '#/unidad/qui/u1' }), true, tid + ' en el examen de unidad');
+      ['#/diagnostico', '#/prueba/' + tid, '#/exo/qui/u1', '#/exo/u1'].forEach(h => t.igual(A(q(tid), { hash: h }), false, tid + ' en ' + h));
+    });
+    const exs = { d1: { id: 'd1', kind: 'diag' }, m1: { id: 'm1', kind: 'mini' } }, examen = id => exs[id] || null;
+    t.igual(A(q('qu11'), { hash: '#/resultado/d1', examen }), false, 'informe del diagnóstico');
+    t.igual(A(q('qu11'), { hash: '#/resultado/m1', examen }), true, 'resultado de un simulacro');
+    t.igual(A(null, { hash: '#/hoy' }), false, 'sin pregunta');
+    // Todas las plantillas de esos subtemas quedan sin botón.
+    if (ctx.qui) ['qu03', 'qu21', 'qu23'].forEach(tid => (ctx.TOPIC[tid] ? ctx.TOPIC[tid].qids : []).forEach(id => t.igual(A(ctx.inst(id, 3), { hash: '#/practica/' + tid + '/concepto' }), false, id)));
+  });
+
   t('curso: migración del diagnóstico de la Química anterior', () => {
     const p = P();
     const S = { exams: [{ subj: 'qui', kind: 'diag', name: 'Diagnóstico', finished: 1 }, { subj: 'qui', kind: 'diag', fis: true, name: 'Diagnóstico de Química', finished: 2 }, { subj: 'fis', kind: 'diag', name: 'X' }], diag: { subj: 'qui', topics: ['q1'], items: [] } };
@@ -133,8 +152,8 @@ module.exports = (ctx, t) => {
       D.asignar(dg, { q: qid, seed: sd, key: q.key, kind: q.kind, d: Q[qid].d, order: [0] });
       if (pd.why) { pedidosWhy++; if (q.why) conWhy++; }
       keys.push(qid + '|' + q.key);
-      const bien = perfil === 'bien';
-      D.registrar(dg, dg.pend, { ok: bien, ansOk: bien, whyOk: q.why ? bien : null, conf: bien ? 5 : (q.kind === 'concepto' ? 5 : 1), mis: bien ? null : (q.mis.find(m => m) || null), idk: false, ms: 40000 });
+      const bien = perfil !== 'mal', conf = perfil === 'inseguro' ? 2 : bien ? 5 : (q.kind === 'concepto' ? 5 : 1);
+      D.registrar(dg, dg.pend, { ok: bien, ansOk: bien, whyOk: q.why ? bien : null, conf, mis: bien ? null : (q.mis.find(m => m) || null), idk: false, ms: 40000 });
     }
     t.igual(new Set(keys).size, keys.length, 'instancia repetida en el diagnóstico');
     const U = D.ubicar(dg, c);
@@ -147,14 +166,32 @@ module.exports = (ctx, t) => {
     bases.forEach(b => t.ok(U.place[b] && U.place[b].p !== 'domina', b + ' debería estar en la ruta'));
     t.ok(!Object.keys(U.place).some(id => !tm[id].pending && U.place[id].p === 'domina'), 'nada dominado');
     t.ok(U.n >= 3 && U.n <= dg.cfg.maxI, 'ítems');
-    const evaluados = Object.keys(dg.res); evaluados.forEach(id => t.ok(dg.items.filter(x => x.t === id).length >= 3, id + ': menos de 3 ítems'));
-    t.info(U.n + ' ítems · evaluados: ' + evaluados.join(', ') + ' · n0 ' + U.n0);
+    const evaluados = Object.keys(dg.res); evaluados.forEach(id => t.ok(dg.items.filter(x => x.t === id && !x.sondeo).length >= 3, id + ': menos de 3 ítems'));
+    // I6: aunque casi todo quede bloqueado, 2–3 ítems conceptuales de tres niveles de la Parte C.
+    const C = dg.items.filter(x => x.parte === 'C' && x.kind === 'concepto');
+    t.ok(C.length >= 2 && C.length <= 3, 'ítems conceptuales de la Parte C: ' + C.length);
+    t.ok(C.every(x => x.why), 'conceptuales de la Parte C sin tres niveles');
+    t.ok(U.erroneas.length > 0, 'el sondeo no detectó concepciones erróneas (mal con certeza 5)');
+    t.ok(U.sondeo === 0 || C.filter(x => x.sondeo).every(x => U.place[x.t].n === 0), 'el sondeo cambió la ubicación');
+    t.info(U.n + ' ítems · evaluados: ' + evaluados.join(', ') + ' · n0 ' + U.n0 + ' · sondeo ' + C.map(x => x.t).join(', '));
   });
   t('curso: diagnóstico real, perfil "todo bien y seguro" → nada en teoría', () => {
     const { U, tm, pedidosWhy, conWhy } = diag('bien');
+    t.ok(U.n <= ctx.T.diagnostico.itemsMaximos, 'tope de ítems');
     Object.keys(U.place).filter(id => !tm[id].pending && !tm[id].base).forEach(id => t.ok(U.place[id].p === 'domina', id + ' salió ' + U.place[id].p));
+    // I5: con el tope real alcanza para evaluar también los probables (el avanzado puede saltarlo todo con tests).
+    t.igual(U.sinEvaluar.length, 0, 'subtemas sin evaluar en el perfil todo bien');
+    t.igual(U.sondeo, 0, 'sondeo innecesario');
     t.igual(U.cri.erronea, 0); t.ok(U.erroneas.length === 0, 'sin concepciones erróneas');
     t.suave(!pedidosWhy || conWhy === pedidosWhy, 'pedidos de tres niveles sin razón: ' + (pedidosWhy - conWhy) + ' de ' + pedidosWhy);
     t.info(U.n + ' ítems · ' + pedidosWhy + ' pedidos de tres niveles');
+  });
+  t('curso: diagnóstico real, perfil "todo correcto pero inseguro" → práctica guiada, nada dominado (I4)', () => {
+    const { U, tm } = diag('inseguro');
+    const ev = Object.keys(U.place).filter(id => U.place[id].how === 'evaluado');
+    t.ok(ev.length >= 3, 'pocos evaluados');
+    ev.forEach(id => t.ok(U.place[id].p === 'guiada' && U.place[id].fragil === true, id + ' salió ' + U.place[id].p));
+    t.ok(!Object.keys(U.place).some(id => !tm[id].pending && U.place[id].p === 'domina'), 'algo quedó dominado');
+    t.info(U.n + ' ítems · ' + ev.length + ' evaluados en guiada');
   });
 };

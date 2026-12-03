@@ -102,40 +102,40 @@
   K.mis({
     'u1-escala': { tipo: 'lectura', tema: 'qu11', micro: null,
       t: 'Leer mal la escala de un instrumento (suponer que cada división pequeña vale 1).',
-      exp: tx`Antes de leer, se calcula cuánto vale cada división: se toma la diferencia entre dos números marcados y se divide entre el número de divisiones que hay entre ellos. Si entre $20\ \mathrm{mL}$ y $30\ \mathrm{mL}$ hay 5 divisiones, cada una vale $\dfrac{10}{5} = 2\ \mathrm{mL}$, y 3 divisiones por encima de $20$ son $26\ \mathrm{mL}$, no $23\ \mathrm{mL}$.` },
+      exp: tx`Antes de leer, se calcula cuánto vale cada división: se toma la diferencia entre dos números marcados y se divide entre el número de divisiones que hay entre ellos. Por ejemplo, si entre $20\ \mathrm{mL}$ y $30\ \mathrm{mL}$ hay 5 divisiones, cada una vale $\dfrac{10}{5} = 2\ \mathrm{mL}$, y 3 divisiones por encima de $20$ son $26\ \mathrm{mL}$, no $23\ \mathrm{mL}$.` },
     'u1-si-unidad': { tipo: 'conceptual', tema: 'qu11', micro: 'mc-factor-unitario',
       t: 'Confundir la unidad del Sistema Internacional con una unidad de uso común (gramo, litro, grado Celsius).',
       exp: tx`Las unidades básicas del SI son: masa, $\mathrm{kg}$; longitud, $\mathrm{m}$; tiempo, $\mathrm{s}$; temperatura, $\mathrm{K}$; cantidad de sustancia, $\mathrm{mol}$; corriente, $\mathrm{A}$. El gramo es un submúltiplo del kilogramo, el litro ($1\ \mathrm{L} = 10^{-3}\ \mathrm{m^3}$) y el grado Celsius son unidades aceptadas, pero no son las del SI.` },
     'u1-densidad-extensiva': { tipo: 'conceptual', tema: 'qu11', micro: 'mc-despeje',
       t: 'Creer que la densidad depende del tamaño o de la masa de la muestra.',
-      exp: tx`La densidad, $\rho = \dfrac{m}{V}$, es intensiva: si se toma la mitad de la muestra, la masa y el volumen se reducen a la mitad y el cociente no cambia. Un clavo y una viga de hierro tienen la misma densidad, $7{,}9\ \mathrm{g/cm^3}$. Por eso un objeto flota o se hunde según su densidad, no según su masa.` },
+      exp: tx`La densidad, $\rho = \dfrac{m}{V}$, es intensiva: si se toma la mitad de la muestra, la masa y el volumen se reducen a la mitad y el cociente no cambia. Por ejemplo, un clavo y una viga de hierro tienen la misma densidad, $7{,}9\ \mathrm{g/cm^3}$. Por eso un objeto flota o se hunde según su densidad, no según su masa.` },
     'u1-volumen-desplazado': { tipo: 'procedimiento', tema: 'qu11', micro: 'mc-despeje',
       t: 'Usar la lectura final de la probeta en lugar del volumen desplazado por el objeto.',
-      exp: tx`En el método de desplazamiento, el volumen del objeto es lo que SUBE el nivel del agua: $V = V_{\text{final}} - V_{\text{inicial}}$. Si el agua pasa de $20\ \mathrm{mL}$ a $30\ \mathrm{mL}$, el objeto ocupa $10\ \mathrm{mL} = 10\ \mathrm{cm^3}$, no $30\ \mathrm{cm^3}$.` },
+      exp: tx`En el método de desplazamiento, el volumen del objeto es lo que SUBE el nivel del agua: $V = V_{\text{final}} - V_{\text{inicial}}$. Por ejemplo, si el agua pasa de $20\ \mathrm{mL}$ a $30\ \mathrm{mL}$, el objeto ocupa $10\ \mathrm{mL} = 10\ \mathrm{cm^3}$, no $30\ \mathrm{cm^3}$.` },
     'u1-molecula-elemento': { tipo: 'conceptual', tema: 'qu12', micro: 'mc-subindices',
       t: 'Creer que una molécula formada por átomos iguales (como la del oxígeno o la del nitrógeno) es un compuesto.',
       exp: tx`Un elemento puede existir como átomos sueltos ($\ce{He}$, $\ce{Ar}$) o como moléculas de átomos IGUALES ($\ce{O2}$, $\ce{N2}$, $\ce{O3}$). Sigue siendo un elemento porque tiene una sola clase de átomo. Un compuesto necesita átomos de al menos dos elementos distintos enlazados: $\ce{H2O}$, $\ce{CO2}$.` },
     'u1-mezcla-compuesto': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Creer que basta con tener dos elementos juntos para que haya un compuesto, aunque no estén enlazados.',
-      exp: tx`En un compuesto los átomos de distintos elementos están UNIDOS por enlaces y en proporción fija: en $\ce{H2O}$ siempre hay 2 de hidrógeno por 1 de oxígeno. Si las moléculas $\ce{H2}$ y $\ce{O2}$ solo están revueltas, sin reaccionar, es una mezcla de dos elementos: cada una conserva sus propiedades y la proporción puede variar.` },
+      exp: tx`En un compuesto los átomos de distintos elementos están UNIDOS por enlaces y en proporción fija. Por ejemplo, en $\ce{H2O}$ siempre hay 2 de hidrógeno por 1 de oxígeno. Si las moléculas $\ce{H2}$ y $\ce{O2}$ solo están revueltas, sin reaccionar, es una mezcla de dos elementos: cada una conserva sus propiedades y la proporción puede variar.` },
     'u1-compuesto-mezcla': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Creer que un compuesto es una mezcla de sus elementos.',
-      exp: tx`Un compuesto es UNA sustancia pura con propiedades propias, distintas de las de sus elementos: el sodio es un metal que reacciona con el agua y el cloro es un gas tóxico, pero $\ce{NaCl}$ es la sal de mesa. Sus elementos no se separan por métodos físicos (filtrar, destilar), solo con una reacción química.` },
+      exp: tx`Un compuesto es UNA sustancia pura con propiedades propias, distintas de las de sus elementos. Por ejemplo, el sodio es un metal que reacciona con el agua y el cloro es un gas tóxico, pero $\ce{NaCl}$ es la sal de mesa. Sus elementos no se separan por métodos físicos (filtrar, destilar), solo con una reacción química.` },
     'u1-solido-quieto': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Creer que en un sólido las partículas están completamente quietas.',
       exp: tx`En un sólido las partículas están muy juntas y ordenadas, pero VIBRAN en su lugar; al calentarlas vibran más y, si la energía alcanza, el sólido se funde. Solo en el cero absoluto ($0\ \mathrm{K}$) el movimiento sería mínimo.` },
     'u1-estado-cambia': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Creer que un cambio de estado produce una sustancia nueva.',
-      exp: tx`Fundir, evaporar, condensar o sublimar cambia la distancia y el orden entre las partículas, no las partículas mismas: el hielo, el agua líquida y el vapor son todos $\ce{H2O}$. Es un cambio físico y es reversible.` },
+      exp: tx`Fundir, evaporar, condensar o sublimar cambia la distancia y el orden entre las partículas, no las partículas mismas. Por ejemplo, el hielo, el agua líquida y el vapor son todos $\ce{H2O}$. Es un cambio físico y es reversible.` },
     'u1-soluto-desaparece': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Creer que al disolverse el soluto desaparece y deja de tener masa.',
-      exp: tx`Al disolver $10\ \mathrm{g}$ de sal en $90\ \mathrm{g}$ de agua se obtienen $100\ \mathrm{g}$ de disolución: el soluto deja de verse porque sus partículas se separan y se reparten entre las del agua, pero siguen ahí. Si se evapora el agua, la sal se recupera.` },
+      exp: tx`Por ejemplo, al disolver $10\ \mathrm{g}$ de sal en $90\ \mathrm{g}$ de agua se obtienen $100\ \mathrm{g}$ de disolución: el soluto deja de verse porque sus partículas se separan y se reparten entre las del agua, pero siguen ahí. Si se evapora el agua, la sal se recupera.` },
     'u1-gas-no-pesa': { tipo: 'conceptual', tema: 'qu12', micro: 'mc-balanceo',
       t: 'Creer que los gases no tienen masa y no cuentan en la conservación de la masa.',
-      exp: tx`Los gases tienen masa: un litro de aire tiene cerca de $1{,}2\ \mathrm{g}$. Cuando el magnesio arde, $\ce{2Mg + O2 -> 2MgO}$, el óxido pesa MÁS que el metal porque incorpora el oxígeno del aire. Cuando un carbonato se descompone, $\ce{CaCO3 -> CaO + CO2}$, el sólido pesa menos porque el $\ce{CO2}$ escapa. En un recipiente cerrado la masa total no cambia.` },
+      exp: tx`Los gases tienen masa: un litro de aire tiene cerca de $1{,}2\ \mathrm{g}$. Por ejemplo, cuando el magnesio arde, $\ce{2Mg + O2 -> 2MgO}$, el óxido pesa MÁS que el metal porque incorpora el oxígeno del aire. Cuando un carbonato se descompone, $\ce{CaCO3 -> CaO + CO2}$, el sólido pesa menos porque el $\ce{CO2}$ escapa. En un recipiente cerrado la masa total no cambia.` },
     'u1-intensiva-extensiva': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Confundir las propiedades intensivas (no dependen de la cantidad) con las extensivas.',
-      exp: tx`Una propiedad extensiva depende de cuánta materia hay: masa, volumen, longitud. Una intensiva no: densidad, temperatura, punto de ebullición, color. Si juntas dos vasos de agua a $25\ ^{\circ}\mathrm{C}$, la masa se duplica, pero la temperatura sigue siendo $25\ ^{\circ}\mathrm{C}$.` },
+      exp: tx`Una propiedad extensiva depende de cuánta materia hay: masa, volumen, longitud. Una intensiva no: densidad, temperatura, punto de ebullición, color. Por ejemplo, si juntas dos vasos de agua a $25\ ^{\circ}\mathrm{C}$, la masa se duplica, pero la temperatura sigue siendo $25\ ^{\circ}\mathrm{C}$.` },
     'u1-fisica-quimica-prop': { tipo: 'conceptual', tema: 'qu12', micro: null,
       t: 'Confundir las propiedades físicas con las químicas.',
       exp: tx`Una propiedad física se mide sin cambiar la sustancia: color, densidad, punto de fusión, dureza. Una propiedad química describe cómo la sustancia se transforma en otras: arder (inflamabilidad), oxidarse al aire, reaccionar con un ácido. Para observarla hay que provocar un cambio químico.` },
@@ -171,19 +171,19 @@
       exp: tx`Los libros no coinciden en dos detalles y por eso se declaran siempre. En Rumbo: las casillas de un subnivel se llenan de $m_l = -l$ a $m_l = +l$ (de izquierda a derecha) y el primer electrón de cada orbital tiene $m_s = +\tfrac{1}{2}$ (flecha hacia arriba). Con otra convención cambian $m_l$ o $m_s$ del último electrón, aunque la configuración sea la misma.` },
     'u1-par-diamagnetico': { tipo: 'conceptual', tema: 'qu14', micro: 'mc-config',
       t: 'Creer que toda especie con un número par de electrones es diamagnética.',
-      exp: tx`El magnetismo depende de los electrones DESAPAREADOS, no de que el total sea par. El oxígeno tiene 8 electrones (par), pero $2p^{4}$ queda $\uparrow\downarrow\ \uparrow\ \uparrow$: 2 desapareados, paramagnético. $\ce{Fe^2+}$ tiene 24 electrones y $3d^{6}$ deja 4 desapareados. Solo es diamagnética la especie con TODOS los electrones apareados, como $\ce{Ne}$ o $\ce{Zn}$.` },
+      exp: tx`El magnetismo depende de los electrones DESAPAREADOS, no de que el total sea par. Por ejemplo, el oxígeno tiene 8 electrones (par), pero $2p^{4}$ queda $\uparrow\downarrow\ \uparrow\ \uparrow$: 2 desapareados, paramagnético. $\ce{Fe^2+}$ tiene 24 electrones y $3d^{6}$ deja 4 desapareados. Solo es diamagnética la especie con TODOS los electrones apareados, como $\ce{Ne}$ o $\ce{Zn}$.` },
     'u1-cuanticos': { tipo: 'procedimiento', tema: 'qu14', micro: 'mc-config',
       t: 'Asignar mal los números cuánticos (valores permitidos de l y del número cuántico magnético).',
-      exp: tx`Para un nivel $n$, $l$ va de $0$ a $n-1$ ($s = 0$, $p = 1$, $d = 2$, $f = 3$); para cada $l$, $m_l$ va de $-l$ a $+l$ ($2l + 1$ orbitales); $m_s = +\tfrac{1}{2}$ o $-\tfrac{1}{2}$. Un electrón $3p$ tiene $n = 3$ y $l = 1$, nunca $l = 3$ ni $m_l = +2$.` },
+      exp: tx`Para un nivel $n$, $l$ va de $0$ a $n-1$ ($s = 0$, $p = 1$, $d = 2$, $f = 3$); para cada $l$, $m_l$ va de $-l$ a $+l$ ($2l + 1$ orbitales); $m_s = +\tfrac{1}{2}$ o $-\tfrac{1}{2}$. Por ejemplo, un electrón $3p$ tiene $n = 3$ y $l = 1$, nunca $l = 3$ ni $m_l = +2$.` },
     'u1-aufbau': { tipo: 'procedimiento', tema: 'qu14', micro: 'mc-config',
       t: 'No respetar el orden de llenado: pasar a un subnivel de más energía dejando incompleto uno anterior.',
-      exp: tx`En el estado fundamental cada subnivel se llena antes de pasar al siguiente según las diagonales: $1s,\ 2s,\ 2p,\ 3s,\ 3p,\ 4s,\ 3d,\ 4p, \ldots$ Así, el nitrógeno es $1s^{2}\,2s^{2}\,2p^{3}$ y no $1s^{2}\,2s^{1}\,2p^{4}$ (esa sería una configuración excitada). Las únicas excepciones del temario son el cromo y el cobre.` },
+      exp: tx`En el estado fundamental cada subnivel se llena antes de pasar al siguiente según las diagonales: $1s,\ 2s,\ 2p,\ 3s,\ 3p,\ 4s,\ 3d,\ 4p, \ldots$ Por ejemplo, el nitrógeno es $1s^{2}\,2s^{2}\,2p^{3}$ y no $1s^{2}\,2s^{1}\,2p^{4}$ (esa sería una configuración excitada). Las únicas excepciones del temario son el cromo y el cobre.` },
     'u1-nucleo': { tipo: 'procedimiento', tema: 'qu14', micro: 'mc-config',
       t: 'Usar un gas noble equivocado en la configuración abreviada u olvidar los subniveles que siguen al gas noble.',
-      exp: tx`Se escribe entre corchetes el gas noble del período ANTERIOR y luego solo los electrones que faltan. Potasio, $Z = 19$: $[\mathrm{Ar}]\,4s^{1}$ ($18 + 1 = 19$). Escribir $[\mathrm{Ne}]\,4s^{1}$ deja fuera los 8 electrones de $3s^{2}\,3p^{6}$. Comprueba siempre que el gas noble más los electrones escritos sumen $Z$.` },
+      exp: tx`Se escribe entre corchetes el gas noble del período ANTERIOR y luego solo los electrones que faltan. Por ejemplo, el potasio, $Z = 19$: $[\mathrm{Ar}]\,4s^{1}$ ($18 + 1 = 19$). Escribir $[\mathrm{Ne}]\,4s^{1}$ deja fuera los 8 electrones de $3s^{2}\,3p^{6}$. Comprueba siempre que el gas noble más los electrones escritos sumen $Z$.` },
     'u1-excepcion': { tipo: 'conceptual', tema: 'qu14', micro: 'mc-config',
       t: 'Aplicar las diagonales sin las excepciones del cromo y del cobre, o extender esas excepciones a otros elementos.',
-      exp: tx`Un subnivel $d$ semilleno ($d^{5}$) o lleno ($d^{10}$) es especialmente estable; por eso un electrón $4s$ pasa al $3d$: $\ce{Cr}$ es $[\mathrm{Ar}]\,4s^{1}\,3d^{5}$ (no $4s^{2}\,3d^{4}$) y $\ce{Cu}$ es $[\mathrm{Ar}]\,4s^{1}\,3d^{10}$ (no $4s^{2}\,3d^{9}$). En el temario solo se estudian estas dos excepciones; el hierro o el níquel siguen las diagonales.` }
+      exp: tx`Un subnivel $d$ semilleno ($d^{5}$) o lleno ($d^{10}$) es especialmente estable; por eso un electrón $4s$ pasa al $3d$. Por ejemplo, $\ce{Cr}$ es $[\mathrm{Ar}]\,4s^{1}\,3d^{5}$ (no $4s^{2}\,3d^{4}$) y $\ce{Cu}$ es $[\mathrm{Ar}]\,4s^{1}\,3d^{10}$ (no $4s^{2}\,3d^{9}$). En el temario solo se estudian estas dos excepciones; el hierro o el níquel siguen las diagonales.` }
   });
 
   // =====================================================================================================
@@ -545,7 +545,10 @@
       // 15 · d3 · densidad con cifras significativas (pasos)
       { d: 3, kind: 'pasos', tipo: 'Densidad con cifras significativas', gen: R => {
         const VV = [['4,0', 4, 2], ['5,0', 5, 2], ['2,50', 2.5, 3], ['8,0', 8, 2], ['20,0', 20, 3], ['12,5', 12.5, 3]];
-        const [vt, V, sV] = pk(R, VV), big = R.int(0, 1), m = big ? R.int(1001, 9999) / 10 : R.int(101, 999) / 10, sm = big ? 4 : 3;
+        const [vt, V, sV] = pk(R, VV);
+        // La densidad de un líquido real va de ~0,7 a 13,6 g/mL: se acota la masa (décimas de gramo) para que el cociente caiga ahí.
+        const rg = b => [Math.max(b ? 1001 : 101, Math.ceil(0.7 * V * 10)), Math.min(b ? 9999 : 999, Math.floor(13.6 * V * 10))];
+        const big = R.int(0, 1) && rg(1)[0] <= rg(1)[1] ? 1 : 0, rgm = rg(big), m = R.int(rgm[0], rgm[1]) / 10, sm = big ? 4 : 3;
         const rho = Q.clean(m / V), s = Math.min(sm, sV), r = rsig(rho, s);
         const u = ' \\ \\mathrm{g/mL}';
         const cands = [[nf(rho), 'e-cifras-sig'], [rsig(rho, s + 1).t, 'e-cifras-sig'], [rsig(rho, s - 1 >= 1 ? s - 1 : s + 2).t, 'e-cifras-sig'], [rsig(Q.clean(V / m), s).t, 'e-densidad-invertida'], [rsig(rho, Math.max(sm, sV) + 1).t, 'e-cifras-sig']];
@@ -771,7 +774,7 @@
         if (est === 's') wr.push({ t: 'Sólido: partículas juntas que no se mueven en absoluto', mis: 'u1-solido-quieto' }, { t: 'Sólido: partículas más pequeñas que las del líquido', mis: 'm-particulas-crecen' });
         if (est === 'l') wr.push({ t: 'Líquido: partículas más grandes que en el sólido', mis: 'm-particulas-crecen' }, { t: mol ? 'Líquido: moléculas que se rompieron al fundirse' : 'Líquido: átomos que se derritieron por dentro', mis: mol ? 'm-hervir-rompe-enlaces' : 'm-particulas-crecen' });
         if (est === 'g') wr.push({ t: 'Gas: partículas que se hicieron más grandes al calentarse', mis: 'm-particulas-crecen' }, { t: mol ? 'Gas: moléculas que se rompieron en átomos sueltos' : 'Gas: partículas que se multiplicaron al calentarse', mis: mol ? 'm-hervir-rompe-enlaces' : 'u1-mas-particulas' });
-        return opc(R, { q: 'El recuadro muestra una muestra de ' + nomSus(sp) + ' (' + F(sp) + '). ¿Qué descripción le corresponde?', ok: D[est], wr,
+        return opc(R, { q: 'El recuadro muestra una muestra de ' + nomSus(sp) + ' (' + F(sp) + ') a cierta temperatura. ¿Qué descripción le corresponde?', ok: D[est], wr,
           fig: { kind: 'particulas', cajas: [{ titulo: 'Muestra', estado: est, especies: [{ id: sp, n }] }] },
           sol: 'En el recuadro las partículas están ' + { s: 'juntas y ordenadas en una red: es un sólido; vibran en su lugar.', l: 'juntas pero sin orden: es un líquido.', g: 'muy separadas: es un gas.' }[est] + ' En ningún estado cambian el tamaño ni la identidad de las partículas.',
           h: H('el estado depende de la distancia y el orden entre las partículas.', 'mira si están juntas o separadas, y ordenadas o no.', 'las partículas nunca cambian de tamaño entre estados.'),
@@ -825,7 +828,7 @@
         else { ok = pk(R, fis); wr = K.pickN(R, PROP.qui, 5); mis = 'u1-fisica-quimica-prop'; why = ['Se mide u observa sin que la sustancia se transforme en otra.', [['Para medirla hay que provocar una reacción.', 'u1-fisica-quimica-prop'], ['Es física porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva'], ['Las propiedades físicas son las que cambian con el tiempo.', null]]]; }
         const NOM = { ext: 'una propiedad extensiva', int: 'una propiedad intensiva', qui: 'una propiedad química', fis: 'una propiedad física' };
         const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-        return tt(R, { q: '¿Cuál de las siguientes es ' + NOM[modo] + ' de ' + sus + '?', ok: cap(ok), wr: wr.map(x => ({ t: cap(x), mis })),
+        return tt(R, { q: '¿Cuál de las siguientes es ' + NOM[modo] + ' ' + sus.replace(/^el /, 'del ').replace(/^la /, 'de la ') + '?', ok: cap(ok), wr: wr.map(x => ({ t: cap(x), mis })),
           why: { ok: why[0], wr: why[1].map(x => ({ t: x[0], mis: x[1] })) },
           sol: cap(ok) + ' es ' + NOM[modo] + ': ' + why[0].charAt(0).toLowerCase() + why[0].slice(1),
           h: H('intensiva/extensiva: ¿depende de la cantidad? Física/química: ¿hay que transformar la sustancia?', 'imagina que duplicas la muestra o que la sustancia reacciona.', 'la masa y el volumen son extensivas; la densidad y la temperatura, intensivas.'),
@@ -1046,16 +1049,20 @@
   const MODELOS = {
     Dalton: { d: ['la materia está formada por átomos indivisibles que no se crean ni se destruyen', 'todos los átomos de un mismo elemento son idénticos en masa y propiedades', 'en una reacción los átomos solo se reordenan', 'los compuestos se forman al unirse átomos en proporciones de números enteros sencillos'],
       p: 'Se apoyó en la conservación de la masa y en las proporciones fijas de los compuestos, sin conocer partículas más pequeñas que el átomo.',
-      lim: ['No explica la existencia de los electrones ni la de los iones: el átomo sí es divisible.', 'Los isótopos muestran que no todos los átomos de un elemento tienen la misma masa.'] },
+      lim: ['No explica la existencia de los electrones ni la de los iones: el átomo sí es divisible.', 'Los isótopos muestran que no todos los átomos de un elemento tienen la misma masa.'],
+      limR: ['Los rayos catódicos mostraron que de los átomos salen electrones: el átomo no es indivisible, tiene partes más pequeñas.', 'Hay átomos del mismo elemento con distinta masa (isótopos), así que no todos son idénticos.'] },
     Thomson: { d: ['el átomo es una esfera de carga positiva con electrones incrustados, como pasas en un pudín', 'el átomo contiene partículas negativas mucho más livianas que él: los electrones', 'los rayos catódicos están formados por partículas negativas presentes en todos los átomos'],
       p: 'Los rayos catódicos se desviaban hacia la placa positiva y eran iguales con cualquier metal: eran partículas negativas comunes a todos los átomos.',
-      lim: ['No explica que algunas partículas alfa reboten al chocar con una lámina delgada de oro.'] },
+      lim: ['No explica que algunas partículas alfa reboten al chocar con una lámina delgada de oro.'],
+      limR: ['Con una esfera positiva uniforme las partículas alfa atravesarían la lámina sin rebotar; el rebote exige un núcleo diminuto y denso.'] },
     Rutherford: { d: ['el átomo tiene un núcleo muy pequeño, denso y con carga positiva', 'la mayor parte del volumen del átomo es espacio vacío', 'los electrones giran alrededor de un núcleo diminuto, como planetas alrededor del Sol'],
       p: 'Casi todas las partículas alfa atravesaron la lámina de oro, pero unas pocas se desviaron mucho o rebotaron: la carga positiva y la masa están concentradas en un núcleo diminuto.',
-      lim: ['No explica por qué el electrón que gira no pierde energía y cae al núcleo, ni las líneas de los espectros.'] },
+      lim: ['No explica por qué el electrón que gira no pierde energía y cae al núcleo, ni las líneas de los espectros.'],
+      limR: ['Según la física clásica, una carga que gira emite energía y caería al núcleo, y el modelo tampoco explica que el hidrógeno emita luz solo de ciertos colores.'] },
     Bohr: { d: ['los electrones giran en órbitas con energías definidas (niveles)', 'un electrón absorbe o emite energía solo al saltar de un nivel a otro', 'explica las líneas del espectro del hidrógeno'],
       p: 'El hidrógeno emite luz solo de ciertos colores (espectro de líneas): la energía del electrón está cuantizada.',
-      lim: ['Solo funciona bien para el hidrógeno, que tiene un electrón; no sirve para átomos con varios electrones.', 'Supone órbitas fijas, incompatibles con el comportamiento ondulatorio del electrón.'] },
+      lim: ['Solo funciona bien para el hidrógeno, que tiene un electrón; no sirve para átomos con varios electrones.', 'Supone órbitas fijas, incompatibles con el comportamiento ondulatorio del electrón.'],
+      limR: ['Sus niveles de energía reproducen el espectro del hidrógeno, pero fallan con los átomos que tienen varios electrones.', 'El electrón se comporta también como onda: no tiene una órbita fija, solo una probabilidad de encontrarse en cada región.'] },
     'Mecánico-cuántico (actual)': { d: ['los electrones ocupan orbitales, regiones donde es más probable encontrarlos', 'no se puede conocer la trayectoria exacta del electrón, solo la probabilidad de hallarlo', 'cada electrón se describe con cuatro números cuánticos'],
       p: 'El electrón se comporta también como una onda: solo se puede calcular la probabilidad de encontrarlo en cada región.', lim: [] }
   };
@@ -1136,15 +1143,16 @@
       { d: 1, kind: 'concepto', tipo: 'Protón, neutrón y electrón (dos niveles)', micro: 'mc-z-a', gen: R => {
         const P = {
           Protón: [['tiene carga eléctrica positiva', 1], ['está en el núcleo', 0], ['tiene una masa cercana a $1\\ \\mathrm{u}$', 0], ['su número, $Z$, identifica al elemento', 1], ['su número no cambia cuando el átomo forma un ion', 0]],
-          Neutrón: [['no tiene carga eléctrica', 1], ['está en el núcleo', 0], ['tiene una masa cercana a $1\\ \\mathrm{u}$', 0], ['lo descubrió Chadwick en 1932', 1], ['su número es $A - Z$', 1], ['su número cambia de un isótopo a otro', 1]],
-          Electrón: [['tiene carga eléctrica negativa', 1], ['se encuentra fuera del núcleo', 1], ['su masa es unas 1836 veces menor que la del protón', 1], ['lo descubrió Thomson con los rayos catódicos', 1], ['se gana o se pierde al formar iones', 1]]
+          Neutrón: [['no tiene carga eléctrica', 1], ['está en el núcleo', 0], ['tiene una masa cercana a $1\\ \\mathrm{u}$', 0], ['fue descubierto por Chadwick en 1932', 1], ['su número es $A - Z$', 1], ['su número cambia de un isótopo a otro', 1]],
+          Electrón: [['tiene carga eléctrica negativa', 1], ['se encuentra fuera del núcleo', 1], ['su masa es unas 1836 veces menor que la del protón', 1], ['fue descubierto por Thomson con los rayos catódicos', 1], ['se gana o se pierde al formar iones', 1]]
         };
         const WHY = { Protón: 'El protón es la partícula del núcleo con carga positiva; su número ($Z$) define el elemento y no cambia en las reacciones.', Neutrón: 'El neutrón está en el núcleo, no tiene carga y su número ($A - Z$) es lo que cambia entre isótopos.', Electrón: 'El electrón tiene carga negativa, masa casi despreciable y está fuera del núcleo; es la partícula que se transfiere al formar iones.' };
         const ok = pk(R, Object.keys(P)), props = P[ok];
         let a, b; do { [a, b] = K.pickN(R, props, 2); } while (!a[1] && !b[1]);
         const masa = /masa cercana/.test(a[0] + b[0]);
+        const cuyo = x => x.replace(/^su número/, 'cuyo número').replace(/^su masa/, 'cuya masa');
         const wr = Object.keys(P).filter(x => x !== ok).map(x => ({ t: x, mis: x === 'Electrón' && masa ? 'u1-masa-electron' : 'u1-particulas' })).concat([{ t: 'Núcleo atómico', mis: 'u1-particulas' }, { t: 'Partícula alfa', mis: 'u1-modelo-atomico' }]);
-        return tt(R, { q: '¿Qué partícula subatómica ' + a[0] + ' y, además, ' + b[0] + '?', ok, wr,
+        return tt(R, { q: '¿Qué partícula subatómica ' + cuyo(a[0]) + ' y, además, ' + cuyo(b[0]) + '?', ok, wr,
           why: { ok: WHY[ok], wr: Object.keys(WHY).filter(x => x !== ok).map(x => ({ t: WHY[x], mis: 'u1-particulas' })).concat([{ t: 'Los electrones están dentro del núcleo, junto con los protones.', mis: 'u1-particulas' }]) },
           sol: 'Solo el ' + ok.toLowerCase() + ' cumple ambas condiciones. ' + WHY[ok],
           h: H('compara carga, masa y ubicación de las tres partículas.', 'descarta las partículas que no cumplen la primera condición.', 'comprueba la segunda condición con las que quedan.'),
@@ -1372,7 +1380,7 @@
         otros.push({ t: 'No explica la conservación de la masa en las reacciones químicas.', mis: 'u1-modelo-atomico' });
         const wr = K.pickN(R, otros, 5);
         return tt(R, { q: '¿Qué limitación tenía el modelo atómico de ' + m + '?', ok, wr,
-          why: { ok: 'El modelo siguiente nació para explicar justamente ese hecho. ' + MODELOS[m].p,
+          why: { ok: MODELOS[m].limR[MODELOS[m].lim.indexOf(ok)],
             wr: MOD.filter(x => x !== m).slice(0, 3).map(x => ({ t: MODELOS[x].p, mis: 'u1-modelo-atomico' })) },
           sol: 'Modelo de ' + m + ': ' + ok.charAt(0).toLowerCase() + ok.slice(1) + ' El modelo siguiente lo corrigió.',
           h: H('cada modelo fue reemplazado cuando un experimento no encajaba.', '¿qué experimento vino después de ' + m + '?', 'la limitación es lo que ese experimento mostró.'),

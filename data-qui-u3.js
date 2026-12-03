@@ -331,19 +331,22 @@
       { d: 1, kind: 'concepto', tipo: 'Propiedades de los compuestos iónicos', gen: R => {
         let c = R.pick(IONICOS()), pr = R.int(0, 2);
         if (pr === 1 && PF[c.id] == null) pr = 0;
-        const f = R.int(0, 1);
+        const f0 = R.int(0, 1);
+        // Solo las sales solubles se «disuelven» en agua (sin reaccionar); las demás se funden (CaF2 y MgO son poco solubles; los óxidos de metales alcalinos y alcalinotérreos reaccionan con el agua).
+        const soluble = ['KCl', 'NaCl', 'NaF', 'KF', 'BaCl2'].includes(c.id), f = pr === 0 && !soluble ? 1 : f0;
+        const fd = soluble ? 'fundido o disuelto' : 'fundido', fd2 = soluble ? 'fundirse o disolverse' : 'fundirse';
         const P = [
           { q: f ? 'El ' + ceT(c.id) + ' sólido no conduce la corriente eléctrica, pero fundido sí la conduce. ¿Por qué?' : '¿Por qué una disolución acuosa de ' + ceT(c.id) + ' conduce la corriente y el sólido seco no?',
-            ok: 'En el sólido los iones están fijos en la red; fundido o disuelto, los iones se mueven y transportan la carga',
-            wr: [{ t: 'Al fundirse o disolverse se liberan electrones que se mueven como en un metal', mis: 'u3-electrones-libres-ionico' },
-              { t: 'En el sólido no hay iones: aparecen recién al fundirlo o disolverlo', mis: 'u3-ionico-comparte' },
-              { t: 'Al fundirse o disolverse se rompen sus moléculas en átomos con carga', mis: 'm-nacl-moleculas' },
+            ok: 'En el sólido los iones están fijos en la red; ' + fd + ', los iones se mueven y transportan la carga',
+            wr: [{ t: 'Al ' + fd2 + ' se liberan electrones que se mueven como en un metal', mis: 'u3-electrones-libres-ionico' },
+              { t: 'En el sólido no hay iones: aparecen recién al ' + (soluble ? 'fundirlo o disolverlo' : 'fundirlo'), mis: 'u3-ionico-comparte' },
+              { t: 'Al ' + fd2 + ' se rompen sus moléculas en átomos con carga', mis: 'm-nacl-moleculas' },
               { t: 'El sólido también conduce, pero tan poco que no se nota', mis: 'u3-ionico-conduce-solido' }],
             why: { ok: 'Una corriente eléctrica es carga en movimiento; en el compuesto iónico la carga la llevan los iones.',
               wr: [{ t: 'Una corriente eléctrica siempre la llevan electrones libres.', mis: 'u3-electrones-libres-ionico' },
                 { t: 'Al calentarse, las partículas crecen y se tocan entre sí.', mis: 'm-particulas-crecen' },
                 { t: 'Disolver es un cambio químico que fabrica partículas nuevas con carga.', mis: 'm-disolver-quimico' }] },
-            res: 'los iones se mueven solo fundido o disuelto' },
+            res: 'los iones se mueven solo ' + fd },
           { q: (f ? 'El ' + ceT(c.id) + ' funde a ' : 'Se sabe que el ' + ceT(c.id) + ' tiene un punto de fusión de ') + '$' + PF[c.id] + '\\ ^{\\circ}\\mathrm{C}$. ¿Por qué los compuestos iónicos funden a temperaturas tan altas?',
             ok: 'Para fundirlo hay que separar iones de carga opuesta que se atraen fuertemente en todas las direcciones de la red',
             wr: [{ t: 'Porque hay que romper los enlaces covalentes dentro de cada molécula', mis: 'm-nacl-moleculas' },
@@ -374,7 +377,7 @@
       // 6 · Lewis de la formación de un compuesto iónico (figura)
       { d: 2, kind: 'grafica', tipo: 'Lewis de un compuesto iónico', micro: 'mc-lewis', gen: R => {
         const c = R.pick(IONICOS()), v = R.int(0, 2);
-        const cat = c.nC + ' ' + plural(c.nC, 'ion') + ' ' + ceT(c.ic), an = c.nA + ' ' + plural(c.nA, 'ion') + ' ' + ceT(c.ia);
+        const cat = c.nC + ' ' + plural(c.nC, 'ion', 'iones') + ' ' + ceT(c.ic), an = c.nA + ' ' + plural(c.nA, 'ion', 'iones') + ' ' + ceT(c.ia);
         const malN = c.nC === c.nA ? 'dos iones ' + ceT(c.ia) + ' por cada ' + ceT(c.ic) : 'un ion ' + ceT(c.ic) + ' por cada ' + ceT(c.ia) + ' (proporción $1:1$)';
         const q = ['La figura muestra, con símbolos de Lewis, la formación de ' + ceT(c.id) + '. ¿Qué describe correctamente lo que ocurre?',
           'Observa la estructura de Lewis de la formación de ' + ceT(c.id) + ' en la figura. ¿Cuál afirmación es correcta?',
@@ -926,7 +929,7 @@
           : [{ v: 1, mis: 'u3-multiple-cuenta-uno' }, { v: 2 * o, mis: 'u3-pares-vs-electrones' }, { v: o + 1, mis: 'e-lewis-conteo' }, { v: o - 1, mis: 'e-lewis-conteo' }];
         return numI(R, {
           kind: 'pasos',
-          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + ' de modo que cada átomo cumpla el octeto (el hidrógeno, el dueto). ' : 'En la molécula ' + ceT(id) + ' todos los átomos cumplen el octeto, salvo el hidrógeno, que tiene dos electrones. ')
+          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + ' de modo que cada átomo cumpla el octeto' + (r.atomos.some(x => x.el === 'H') ? ' (el hidrógeno, el dueto). ' : '. ') : 'En la molécula ' + ceT(id) + ' todos los átomos cumplen el octeto' + (r.atomos.some(x => x.el === 'H') ? ', salvo el hidrógeno, que tiene dos electrones. ' : '. '))
             + '¿Cuántos ' + (elec ? 'electrones se comparten' : 'pares de electrones se comparten (enlaces)') + (a === b ? ' entre los dos átomos de ' + nEl(a) : ' entre el ' + nEl(a) + ' y el ' + nEl(b)) + '?',
           ans, u: '', dis, min: 1,
           sol: S('Cuenta los electrones de valencia, arma el esqueleto con enlaces simples y, si faltan electrones para los octetos, convierte pares libres en enlaces múltiples.',
@@ -943,7 +946,11 @@
         const datos = it.map(x => '$' + bondIt(x) + '$ en ' + ceT(x[0]) + ': ' + (modo ? '$' + BE[bk(x)] + '\\ \\mathrm{kJ/mol}$' : '$' + BL[bk(x)] + '\\ \\mathrm{pm}$')).join('; ');
         // modo 0: se dan longitudes y se pide energía; modo 1: se dan energías y se pide longitud.
         const pide = modo ? (mayor ? 'el enlace MÁS LARGO' : 'el enlace MÁS CORTO') : (mayor ? 'la MAYOR energía de enlace' : 'la MENOR energía de enlace');
-        const clave = modo ? (x => -BE[bk(x)] * (mayor ? 1 : -1)) : (x => -BL[bk(x)] * (mayor ? -1 : 1));
+        // clave más alta = respuesta. Modo 1: más largo = menor energía; más corto = mayor energía.
+        // Modo 0: mayor energía = menor longitud; menor energía = mayor longitud.
+        const clave = modo ? (x => -BE[bk(x)] * (mayor ? 1 : -1)) : (x => -BL[bk(x)] * (mayor ? 1 : -1));
+        const porque = modo ? (mayor ? 'El enlace más largo es el más débil: el de menor energía de enlace es el de mayor longitud.' : 'El enlace más corto es el más fuerte: el de mayor energía de enlace es el de menor longitud.')
+          : (mayor ? 'Entre enlaces parecidos, el más corto es el más fuerte: los núcleos quedan más cerca de los electrones compartidos y el de menor longitud tiene la mayor energía de enlace.' : 'Entre enlaces parecidos, el más largo es el más débil: los núcleos quedan más lejos de los electrones compartidos y el de mayor longitud tiene la menor energía de enlace.');
         const ok = it.slice().sort((a, b) => clave(b) - clave(a))[0];
         const inv = it.slice().sort((a, b) => clave(a) - clave(b))[0];
         const wr = it.filter(x => x !== ok).map(x => ({ t: 'El de ' + ceT(x[0]), mis: x === inv ? 'u3-largo-fuerte' : 'u3-mas-pares-mas-largo' }))
@@ -951,7 +958,7 @@
         return tt(R, {
           q: (modo ? 'Energías de enlace: ' : 'Longitudes de enlace: ') + datos + '. Sin más datos, ¿cuál tiene ' + pide + '?',
           ok: 'El de ' + ceT(ok[0]), wr,
-          why: { ok: 'Entre enlaces parecidos, el más corto es el más fuerte: los núcleos quedan más cerca de los electrones compartidos.',
+          why: { ok: porque,
             wr: [{ t: 'El enlace más largo es el más fuerte porque los átomos tienen más espacio.', mis: 'u3-largo-fuerte' }, { t: 'La energía de enlace depende solo de la masa de los átomos.', mis: 'u3-fim-por-masa' }, { t: 'Más pares compartidos alargan el enlace.', mis: 'u3-mas-pares-mas-largo' }] },
           sol: S('Más corto $\\Leftrightarrow$ más fuerte: invierte el orden de los datos.',
             [it.map(x => bondIt(x) + tx`:\ ${BL[bk(x)]}\ \mathrm{pm};\ ${BE[bk(x)]}\ \mathrm{kJ/mol}`)], tx`\ce{${ok[0]}}`),
@@ -1041,7 +1048,7 @@
     const r = MOL()[id], a = r.atomos[i], c = { 1: 0, 2: 0, 3: 0 };
     r.enlaces.forEach(e => { if (e[0] === i || e[1] === i) c[e[2]]++; });
     const en = [c[3] ? c[3] + ' ' + plural(c[3], 'enlace triple', 'enlaces triples') : null, c[2] ? c[2] + ' ' + plural(c[2], 'enlace doble', 'enlaces dobles') : null, c[1] ? c[1] + ' ' + plural(c[1], 'enlace simple', 'enlaces simples') : null].filter(Boolean).join(' y ');
-    return 'forma ' + en + ' y tiene ' + (a.libres ? a.libres + ' ' + plural(a.libres, 'par libre', 'pares libres') : 'ningún par libre');
+    return 'forma ' + en + (a.libres ? ' y tiene ' + a.libres + ' ' + plural(a.libres, 'par libre', 'pares libres') : ' y no tiene ningún par libre');
   };
   const fracTex = v => { for (const d of [1, 2, 3]) { const n = Math.round(v * d); if (Math.abs(n / d - v) < 1e-9) return d === 1 ? String(n) : '\\tfrac{' + n + '}{' + d + '}'; } return Q.n(v, 2); };
   const cargaTxt = q => (q ? ' (carga $' + (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '-') + '$)' : '');
@@ -1407,6 +1414,10 @@
   const GEOS = ['lineal', 'angular', 'trigonal plana', 'piramidal trigonal', 'tetraédrica', 'bipiramidal trigonal', 'balancín', 'forma de T', 'octaédrica', 'piramidal cuadrada', 'plana cuadrada'];
   const extraDom = id => MOL()[id].enlaces.reduce((s, e) => s + ((e[0] === 0 || e[1] === 0) ? e[2] - 1 : 0), 0);
   const angT = n => Q.n(n, Math.abs(n - Math.round(n)) > 1e-9 ? 1 : 0) + '^{\\circ}';
+  // Ángulo que se muestra: el valor real del catálogo (p. ej. SO2: 119,5°) cuando la cadena del catálogo está redondeada.
+  const angR = r => { const n = r.anguloNum && r.anguloNum[0], p = parseFloat(String(r.angulo).replace('{,}', '.')); return typeof n === 'number' && r.anguloTipo === 'real' && /^[\d{},.]+\^\{\\circ\}$/.test(String(r.angulo)) && Math.abs(p - n) > 0.05 ? angT(n) : r.angulo; };
+  // Con pares libres opuestos (lineal AX2E3, plana cuadrada AX4E2) el ángulo es el ideal.
+  const libresOpuestos = r => /^(lineal|plana cuadrada)$/.test(r.gMol) && nEa(r.axe) > 0;
   const ANGS = () => una('angs', () => GEO().filter(id => E.preguntable(id, 'angulo') && (MOL()[id].anguloNum || []).length === 1));
   const POLARES = () => una('polares', () => GEO().concat(['H2', 'N2', 'O2', 'F2', 'Cl2', 'HCl', 'HBr', 'HF', 'CO']).filter(id => !MOL()[id].carga && conEN(id) && E.preguntable(id, 'polar')));
   const addW = (wr, ok, t, mis) => { if (t !== ok && !wr.some(w => w.t === t)) wr.push({ t, mis }); };
@@ -1547,9 +1558,9 @@
         return tt(R, {
           q: '¿Cuál de estas especies tiene el ángulo de enlace ' + (mayor ? 'MAYOR' : 'MENOR') + ' alrededor del átomo central: ' + s.map(ceT).join(', ') + '?',
           ok: ceT(ok), wr,
-          why: { ok: 'El ángulo lo fija el número de regiones del central (menos regiones, ángulo más abierto) y los pares libres lo cierran un poco más.',
+          why: { ok: 'El ángulo lo fija el número de regiones del central (menos regiones, ángulo más abierto) y los pares libres suelen cerrarlo un poco más.',
             wr: [{ t: 'Los pares libres no influyen en los ángulos.', mis: 'm-geometria-sin-pares' }, { t: 'Un enlace doble cuenta como dos regiones y abre el ángulo.', mis: 'u3-doble-dos-regiones' }, { t: 'Los átomos más pesados se separan más.', mis: 'u3-fim-por-masa' }] },
-          sol: S('Para cada especie: regiones del central, geometría electrónica y efecto de los pares libres.', [s.map(x => tx`\ce{${x}}: ${axeTex(MOL()[x].axe)},\ ${MOL()[x].angulo}`)], tx`\ce{${ok}}`),
+          sol: S('Para cada especie: regiones del central, geometría electrónica y efecto de los pares libres.', [s.map(x => tx`\ce{${x}}: ${axeTex(MOL()[x].axe)},\ ${angR(MOL()[x])}`)], tx`\ce{${ok}}`),
           key: 'ang3|' + s.slice().sort().join(',') + '|' + (mayor ? 1 : 0), especies: s
         });
       } },
@@ -1631,7 +1642,7 @@
           '¿Por qué ' + ceT(b) + ' no tiene la misma forma ' + ga + ' que ' + ceT(a) + '?',
           'Un estudiante esperaba que ' + ceT(b) + ' fuera ' + ga + ', como ' + ceT(a) + ', pero es ' + gb + '. ¿Por qué?'][f];
         return tt(R, {
-          q, ok: 'El ' + nEl(cb) + ' de ' + ceT(b) + ' tiene ' + eb + ' ' + plural(eb, 'par libre', 'pares libres') + ' que ocupan regiones de electrones y cambian la forma',
+          q, ok: 'El ' + nEl(cb) + ' de ' + ceT(b) + ' tiene ' + (eb === 0 ? 'un electrón desapareado (sin par libre completo)' : eb + ' ' + plural(eb, 'par libre', 'pares libres')) + (eb === 0 ? ' que ocupa una región de electrones y cambia la forma' : eb === 1 ? ' que ocupa una región de electrones y cambia la forma' : ' que ocupan regiones de electrones y cambian la forma'),
           wr: [{ t: 'Los átomos de ' + ceT(b) + ' son más pesados y la molécula se dobla', mis: 'm-geometria-sin-pares' },
             { t: 'El átomo central de ' + ceT(b) + ' es más electronegativo y atrae a los átomos unidos', mis: 'm-geometria-sin-pares' },
             { t: ceT(b) + ' es polar y por eso se deforma', mis: 'm-enlace-polar-molecula-polar' },
@@ -1645,7 +1656,7 @@
       // 11 · Ángulo de enlace
       { d: 1, kind: 'concepto', tipo: 'Ángulo de enlace aproximado', micro: 'mc-rpecv', gen: R => {
         const id = R.pick(ANGS()), r = MOL()[id], rp = E.rpecv(id), X = nXa(rp.axe), f = R.int(0, 1);
-        const ok = '$' + r.angulo + '$', ideal = rp.anguloIdeal, sinP = { 2: 180, 3: 120, 4: 109.5, 5: 120, 6: 90 }[X];
+        const ok = '$' + angR(r) + '$', ideal = rp.anguloIdeal, sinP = { 2: 180, 3: 120, 4: 109.5, 5: 120, 6: 90 }[X];
         const wr = [];
         if (typeof ideal === 'number' && Math.abs(ideal - r.anguloNum[0]) > 0.6) wr.push({ t: '$' + angT(ideal) + '$', mis: 'm-geometria-sin-pares' });
         if (Math.abs(sinP - r.anguloNum[0]) > 0.6) wr.push({ t: '$' + angT(sinP) + '$', mis: 'm-geometria-sin-pares' });
@@ -1653,9 +1664,9 @@
         return tt(R, {
           q: (f ? '¿Cuál es el ángulo de enlace aproximado alrededor del átomo central de ' : 'Según su geometría, ¿qué ángulo forman los enlaces del átomo central en ') + ceT(id) + '?',
           ok, wr,
-          why: { ok: tx`Tiene ${X + nEa(rp.axe)} regiones (geometría electrónica ${rp.gElec})` + (nEa(rp.axe) ? ' y los pares libres cierran un poco el ángulo.' : ' sin pares libres: el ángulo es el ideal.'),
+          why: { ok: tx`Tiene ${X + nEa(rp.axe)} regiones (geometría electrónica ${rp.gElec})` + (nEa(rp.axe) ? (libresOpuestos(r) ? ': los pares libres quedan opuestos y el ángulo es el ideal.' : ' y los pares libres cierran un poco el ángulo.') : ' sin pares libres: el ángulo es el ideal.'),
             wr: [{ t: 'Los pares libres no cambian el ángulo.', mis: 'm-geometria-sin-pares' }, { t: 'Cada enlace doble ocupa dos regiones.', mis: 'u3-doble-dos-regiones' }, { t: 'Todas las moléculas con átomo central tienen $109{,}5^{\\circ}$.', mis: 'u3-gelec-gmol' }] },
-          sol: S('Regiones del central $\\Rightarrow$ ángulo ideal; pares libres $\\Rightarrow$ algo menor.', [[tx`${axeTex(rp.axe)}:\ \text{${rp.gElec}}`, tx`\text{ángulo: } ${r.angulo}`]], r.angulo),
+          sol: S('Regiones del central $\\Rightarrow$ ángulo ideal; pares libres $\\Rightarrow$ ' + (libresOpuestos(r) ? 'opuestos: el ángulo es el ideal.' : 'algo menor.'), [[tx`${axeTex(rp.axe)}:\ \text{${rp.gElec}}`, tx`\text{ángulo: } ${angR(r)}`]], angR(r)),
           key: 'ang|' + id + '|' + f, especies: [id]
         });
       } },
@@ -1723,10 +1734,10 @@
       { d: 2, kind: 'concepto', tipo: 'Pares libres y ángulos de enlace', micro: 'mc-rpecv', gen: R => {
         const P = [['H2O', 'CH4'], ['NH3', 'CH4'], ['H2O', 'NH3'], ['O3', 'BF3'], ['NO2^-', 'NO3^-'], ['SO2', 'SO3'], ['O3', 'SO3'], ['H2O', null], ['NH3', null], ['O3', null], ['NO2^-', null], ['SO2', null]];
         const [a, b] = R.pick(P), f = R.int(0, 2), ra = MOL()[a], ideal = E.rpecv(a).anguloIdeal;
-        const refT = b ? 'el de ' + ceT(b) + ' ($' + MOL()[b].angulo + '$)' : 'el ángulo ideal de su geometría electrónica ($' + angT(ideal) + '$)';
-        const q = ['¿Por qué el ángulo de enlace de ' + ceT(a) + ' ($' + ra.angulo + '$) es menor que ' + refT + '?',
-          'El ángulo en ' + ceT(a) + ' mide $' + ra.angulo + '$. ¿Por qué es más cerrado que ' + refT + '?',
-          '¿Qué explica que ' + ceT(a) + ' tenga un ángulo de $' + ra.angulo + '$, menor que ' + refT + '?'][f];
+        const refT = b ? 'el de ' + ceT(b) + ' ($' + angR(MOL()[b]) + '$)' : 'el ángulo ideal de su geometría electrónica ($' + angT(ideal) + '$)';
+        const q = ['¿Por qué el ángulo de enlace de ' + ceT(a) + ' ($' + angR(ra) + '$) es menor que ' + refT + '?',
+          'El ángulo en ' + ceT(a) + ' mide $' + angR(ra) + '$. ¿Por qué es más cerrado que ' + refT + '?',
+          '¿Qué explica que ' + ceT(a) + ' tenga un ángulo de $' + angR(ra) + '$, menor que ' + refT + '?'][f];
         return tt(R, {
           q, ok: 'Los pares libres del átomo central ocupan más espacio que los pares enlazantes y empujan a los enlaces, cerrando el ángulo',
           wr: [{ t: 'Los pares libres no influyen; el ángulo es menor porque los átomos unidos son más pequeños', mis: 'm-geometria-sin-pares' },
@@ -1735,7 +1746,7 @@
             { t: 'Es una molécula polar y la polaridad cierra los ángulos', mis: 'm-enlace-polar-molecula-polar' }],
           why: { ok: 'Repulsión par libre–par enlazante $>$ par enlazante–par enlazante: los enlaces se juntan.',
             wr: [{ t: 'Los pares libres no se repelen con nada porque no forman enlaces.', mis: 'm-geometria-sin-pares' }, { t: 'La geometría electrónica de las dos especies es distinta.', mis: 'u3-gelec-gmol' }, { t: 'Los enlaces dobles abren los ángulos de las demás.', mis: 'u3-doble-dos-regiones' }] },
-          sol: S('Compara las notaciones AXE: misma geometría electrónica, pero con pares libres en el central.', [[tx`\ce{${a}}: ${axeTex(ra.axe)},\ ${ra.angulo}`, b ? tx`\ce{${b}}: ${axeTex(MOL()[b].axe)},\ ${MOL()[b].angulo}` : tx`\text{ideal: } ${angT(ideal)}`]], T('pares libres en el central')),
+          sol: S('Compara las notaciones AXE: misma geometría electrónica, pero con pares libres en el central.', [[tx`\ce{${a}}: ${axeTex(ra.axe)},\ ${angR(ra)}`, b ? tx`\ce{${b}}: ${axeTex(MOL()[b].axe)},\ ${angR(MOL()[b])}` : tx`\text{ideal: } ${angT(ideal)}`]], T('pares libres en el central')),
           key: 'apl|' + a + '|' + (b || 'ideal') + '|' + f, especies: [a].concat(b ? [b] : [])
         });
       } },

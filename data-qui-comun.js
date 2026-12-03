@@ -40,6 +40,19 @@
     return Math.max(ex, Math.min(3, Math.max(0, 1 - Math.floor(Math.log10(a)))));
   }
   K.dd = dd;
+  // Nombre de la partícula que representa la fórmula de una especie del catálogo (según su enlace):
+  // 'átomo' (gases nobles, metales y redes covalentes de un solo elemento como el carbono), 'unidad fórmula'
+  // (compuestos iónicos y redes covalentes como el SiO₂) o 'molécula' (sustancias moleculares).
+  K.particula = id => {
+    const Q = W.RQUI; let sp = null;
+    try { sp = Q && Q.sp ? Q.sp(id) : null; } catch (e) { sp = null; }
+    if (!sp) { aviso('K.particula: especie fuera del catálogo: ' + id); return 'molécula'; }
+    const red = /red covalente|no forma mol[ée]culas/i.test(sp.nota || '');
+    if (sp.enlace === 'ionico') return 'unidad fórmula';
+    if (sp.enlace === 'metalico' || sp.enlace == null) return 'átomo';
+    if (red) return sp.clase === 'elemento' ? 'átomo' : 'unidad fórmula';
+    return 'molécula';
+  };
 
   // ======================================================================================
   // K.teo · clase tipo pizarra en los tres niveles
@@ -139,14 +152,25 @@
   K.num = (R, o) => {
     if (!L || !o || o.q == null || typeof o.ans !== 'number' || !isFinite(o.ans)) { aviso('K.num necesita q y ans numérico.'); return null; }
     const ans = o.ans, u = o.u || '', d = o.d != null ? o.d : dd(ans);
-    const dis = (o.dis || []).map(x => (typeof x === 'object' ? x : { v: x }));
+    let dis = (o.dis || []).map(x => (typeof x === 'object' ? x : { v: x }));
     dis.forEach(x => { if (x.mis && K.MIS && !K.MIS[x.mis]) aviso('K.num: el error «' + x.mis + '» no existe en K.MIS.'); });
     // Relleno sin error asociado, solo si faltan opciones.
     const exacto = x => Math.abs(Math.round(x.v * Math.pow(10, d)) / Math.pow(10, d) - x.v) < 1e-9;   // el relleno solo usa valores que se muestran sin redondear
-    const extra = o.noExtra ? [] : [{ v: ans * 2 }, { v: ans / 2 }, { v: ans * 4 }, { v: ans / 4 }, { v: ans * 10 }, { v: ans / 10 }, { v: ans * 3 }].filter(exacto);
+    // Con formato propio (o.f) el número se escribe tal cual: un distractor como 66,6666666667 (o 2,666666667×10⁷) no debe
+    // mostrarse. Se considera limpio el valor que no tiene más de 1 cifra significativa más que la respuesta (mínimo 3).
+    // Los no limpios solo se usan como último recurso (si no, la plantilla se quedaría con menos de 5 opciones).
+    // o.conservar = true: el formato propio ya lo muestra limpio (p. ej. fracciones) y no se filtra nada.
+    const propio = !!(o.f && !o.conservar);
+    const cifras = v => { const t = Math.abs(v).toPrecision(12).replace(/e.*$/, '').replace('.', '').replace(/^0+/, '').replace(/0+$/, ''); return v === 0 ? 0 : t.length; };
+    const limite = Math.max(cifras(ans), 2) + 1;
+    const sucios = propio ? dis.filter(x => isFinite(x.v) && cifras(x.v) > limite) : [];
+    if (sucios.length) dis = dis.filter(x => sucios.indexOf(x) < 0);
+    const extra = o.noExtra ? [] : [{ v: ans * 2 }, { v: ans / 2 }, { v: ans * 4 }, { v: ans / 4 }, { v: ans * 10 }, { v: ans / 10 }, { v: ans * 3 }].filter(x => (propio ? cifras(x.v) <= limite && (d >= 4 || exacto(x)) : exacto(x)));   // con d >= 4 (notación científica) no vale el criterio de decimales
     const todos = dis.concat(extra);
     const nOpt = o.nopt || 5;
-    const opts = L.opts(ans, todos, u, d, o.f, nOpt) || (nOpt > 4 ? L.opts(ans, todos, u, d, o.f, 4) : null);
+    let opts = L.opts(ans, todos, u, d, o.f, nOpt);
+    if (!opts && sucios.length) opts = L.opts(ans, todos.concat(sucios), u, d, o.f, nOpt);
+    if (!opts && nOpt > 4) opts = L.opts(ans, todos.concat(sucios), u, d, o.f, 4);
     if (!opts) return null;
     if (opts.length < 5) aviso('K.num: el diseño pide ≥ 5 opciones; hay ' + opts.length + '.');
     const out = base(o, 'problema');

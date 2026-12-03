@@ -428,7 +428,7 @@
       : [D(s, 'n0-complemento'), D(1 - (a + c) / (b + d), 'n0-fraccion-suma'), D(1 - a / b), D(1 - c / d), D(a / b), D(c / d), D(s / 2)];
     return K.num(R, {
       q: 'El lunes se usa $' + frac(a, b) + '$ de una muestra de $\\ce{NaCl}$ y el martes $' + frac(c, d) + '$ de la misma muestra. ¿Qué fracción de la muestra ' + (modo === 0 ? 'se usó en total?' : 'queda sin usar?'),
-      ans, u: '', d: 6, f: fracV, dis, key: key('fsum', a, b, c, d, modo), especies: ['NaCl'],
+      ans, u: '', d: 6, f: fracV, conservar: true, dis, key: key('fsum', a, b, c, d, modo), especies: ['NaCl'],
       sol: { qsol: true, datos: ['\\text{lunes} = ' + frac(a, b), '\\text{martes} = ' + frac(c, d)], piden: modo === 0 ? 'La fracción usada en total.' : 'La fracción que queda.',
         idea: 'Para sumar fracciones se busca un denominador común y se suman solo los numeradores.',
         pasos: [[frac(a, b) + ' + ' + frac(c, d) + ' = \\dfrac{' + a * mcm / b + '}{' + mcm + '} + \\dfrac{' + c * mcm / d + '}{' + mcm + '} = \\dfrac{' + nn + '}{' + mcm + '} = ' + fracV(s)]].concat(modo === 1 ? [['1 - ' + fracV(s) + ' = ' + fracV(ans)]] : []),
@@ -621,7 +621,7 @@
     return K.num(R, {
       q: 'La balanza muestra la masa de una muestra líquida y la probeta, su volumen. Calcula la densidad con $\\rho = \\dfrac{m}{V}$, en $\\mathrm{g/mL}$.',
       kind: 'grafica', ans: rho, u: 'g/mL', d: 2, f: fu('g/mL'),
-      dis: [D(r2(V / m), 'e-densidad-invertida'), D(r2(m * V)), D(r2(m - V)), D(r2(rho * 10), 'n0-coma-corrida')],
+      dis: [D(r2(V / m), 'e-densidad-invertida'), D(r2(m * V)), D(r2(rho / 10), 'n0-coma-corrida'), D(r2(rho * 10), 'n0-coma-corrida')],
       fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: unico ? Q.n(m, 1).replace('{,}', ',') : Q.n(m, 2).replace('{,}', ','), unidad: 'g', rotulo: 'Balanza' }, { tipo: 'probeta', lectura: V, unidad: 'mL', rotulo: 'Probeta' }] },
       key: key('dens', m, V),
       sol: { qsol: true, datos: ['m = ' + dec(m) + '\\un{g}', 'V = ' + dec(V) + '\\un{mL}'], piden: 'La densidad $\\rho$.', idea: 'Se lee la masa en la balanza y el volumen en el nivel del líquido; se divide masa entre volumen.',
@@ -750,7 +750,7 @@
   Q02.push(P(1, 'problema', 'Átomos de un elemento en una fórmula', 'mc-subindices', R => {
     const id = pick(R, SIMPLES), els = Object.keys(comp(id)), el = pick(R, els), ans = comp(id)[el];
     return K.num(R, {
-      q: '¿Cuántos átomos de ' + nombre(el) + ' ' + sym(el) + ' hay en una molécula de ' + ce(id) + '?',
+      q: '¿Cuántos átomos de ' + nombre(el) + ' ' + sym(el) + ' hay en una ' + K.particula(id) + ' de ' + ce(id) + '?',
       ans, u: '', d: 0, f: dec,
       dis: [D(els.length, 'n0-contar-simbolos'), D(totAt(id), 'n0-contar-simbolos'), D(1, 'n0-subindice-omitido'), D(ans + 1), D(ans + 2), D(Math.max(1, ans - 1))],
       key: key('atel', id, el), especies: [id, el],
@@ -764,12 +764,12 @@
     const id = pick(R, SIMPLES.concat(PAREN)), c = comp(id), els = Object.keys(c), ans = totAt(id);
     const sinUnos = els.reduce((s, el) => s + (c[el] > 1 ? c[el] : 0), 0);
     return K.num(R, {
-      q: '¿Cuántos átomos hay en total en una molécula de ' + ce(id) + '?',
+      q: '¿Cuántos átomos hay en total en una ' + K.particula(id) + ' de ' + ce(id) + '?',
       ans, u: '', d: 0, f: dec,
       dis: [D(els.length, 'n0-contar-simbolos'), D(sinUnos, 'n0-subindice-omitido'), D(ans + 1), D(ans - 1), D(ans * 2, 'm-coef-igual-subindice'), D(ans + 2)],
       key: key('totat', id), especies: [id],
       sol: { qsol: true, datos: ['\\ce{' + id + '}'], piden: 'El total de átomos.', idea: 'Se suman todos los subíndices, contando 1 cuando un símbolo no lo tiene.',
-        pasos: [[desglose(id)], ['n = ' + els.map(el => c[el]).join(' + ') + ' = ' + ans]], res: 'n = ' + ans, verif: 'La molécula tiene ' + els.length + ' elementos distintos y ' + ans + ' átomos en total ✓' }
+        pasos: [[desglose(id)], ['n = ' + els.map(el => c[el]).join(' + ') + ' = ' + ans]], res: 'n = ' + ans, verif: 'La ' + K.particula(id) + ' tiene ' + els.length + ' elementos distintos y ' + ans + ' átomos en total ✓' }
     });
   }));
 

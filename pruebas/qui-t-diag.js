@@ -2,7 +2,9 @@
  *
  * Simula estudiantes contra el algoritmo puro (sin DOM) con un banco de preguntas falso y verifica:
  * nivel por subtema, Nivel 0 completo para el usuario muy bajo, concepciones erróneas marcadas, nunca menos de
- * 3 ítems por subtema evaluado, topes de ítems y de tiempo, estado serializable y reanudable (pausa).
+ * 3 ítems por subtema evaluado, topes de ítems y de tiempo, estado serializable y reanudable (pausa),
+ * correcta pero insegura = frágil → guiada (no domina), probables sin 3 ítems = "sin evaluar" (no domina) y
+ * sondeo de 2–3 ítems conceptuales de la Parte C aunque todo quede bloqueado.
  *
  * Usa un temario mínimo con la forma de §2 (así no depende de que temario-qui.js esté listo) y, si el cargador
  * trae el temario real (ctx.T), repite las invariantes con él.
@@ -144,20 +146,31 @@ function invariantes(t, D, s, T, nombre) {
   const keys = dg.items.map(x => x.key);
   t.suave(new Set(keys).size === keys.length && keys.every(k => k != null), pre + 'hay dos ítems con el mismo key');
   // Ningún subtema evaluado con menos de 3 ítems; los parciales no se presentan como evaluados.
+  // (Los ítems del sondeo de concepciones no deciden el nivel de ningún subtema.)
+  const decisivos = tid => dg.items.filter(x => x.t === tid && !x.sondeo);
   Object.entries(rep.place).forEach(([tid, v]) => {
-    const n = dg.items.filter(x => x.t === tid).length;
+    const n = decisivos(tid).length;
     if (v.how === 'evaluado') t.suave(n >= C.per && v.n >= C.per, pre + tid + ' evaluado con ' + n + ' ítems');
     else t.suave(n < C.per, pre + tid + ' tiene ' + n + ' ítems pero quedó como ' + v.how);
-    t.suave(['teoria', 'guiada', 'domina'].includes(v.p), pre + tid + ' con nivel inválido ' + v.p);
-    t.suave(['evaluado', 'probable', 'bloqueado', 'derivado', 'equivalente'].includes(v.how), pre + tid + ' con how inválido ' + v.how);
+    if (v.how === 'sinEvaluar') t.suave(v.p === null && !tm[tid].base, pre + tid + ' sin evaluar con nivel ' + v.p);
+    else t.suave(['teoria', 'guiada', 'domina'].includes(v.p), pre + tid + ' con nivel inválido ' + v.p);
+    t.suave(['evaluado', 'sinEvaluar', 'bloqueado', 'derivado', 'equivalente'].includes(v.how), pre + tid + ' con how inválido ' + v.how);
   });
-  // Clasificación de cada evaluado según los umbrales (<60 / 60–84 o error seguro / ≥85).
+  // Clasificación de cada evaluado según los umbrales (<60 / 60–84, error seguro o frágil / ≥85 con seguridad).
   Object.entries(rep.place).filter(([, v]) => v.how === 'evaluado').forEach(([tid, v]) => {
-    const xs = dg.items.filter(x => x.t === tid), pct = Math.round(xs.filter(x => x.ok).length / xs.length * 100);
+    const xs = decisivos(tid), pct = Math.round(xs.filter(x => x.ok).length / xs.length * 100);
     const hiMis = xs.some(x => !x.ok && !x.idk && x.conf >= C.hi);
-    const want = pct < 60 ? 'teoria' : pct < 85 || hiMis ? 'guiada' : 'domina';
+    const dom = Math.round(xs.filter(x => x.cri === 'domina').length / xs.length * 100);
+    const want = pct < 60 ? 'teoria' : pct < 85 || hiMis || dom < 85 ? 'guiada' : 'domina';
     t.suave(v.p === want && v.pct === pct, pre + tid + ' debía ser ' + want + ' (' + pct + ' %) y salió ' + v.p);
+    t.suave(!!v.fragil === (pct >= 85 && !hiMis && dom < 85), pre + tid + ' marca frágil incorrecta');
   });
+  // Sondeo (regla 11): solo conceptuales de tres niveles de la Parte C, subtemas distintos, como máximo 3.
+  const PC = dg.partes.find(p => p.estilo[0] === 'concepto'), son = dg.items.filter(x => x.sondeo);
+  t.suave(son.length <= 3, pre + son.length + ' ítems de sondeo');
+  t.suave(son.every(x => PC && x.parte === PC.id && PC.temas.includes(x.t) && x.why === true && JSON.stringify(x.kinds) === '["concepto"]'), pre + 'ítem de sondeo fuera de la Parte C o sin tres niveles');
+  t.suave(new Set(son.map(x => x.t)).size === son.length, pre + 'sondeo repite subtema');
+  t.suave(rep.sondeo === son.length, pre + 'rep.sondeo');
   // Todo tema activo que no es base queda ubicado; el Nivel 2 siempre derivado; inactivos ausentes.
   Object.keys(tm).filter(id => !tm[id].base).forEach(id => t.suave(!!rep.place[id], pre + id + ' sin ubicar'));
   Object.keys(tm).filter(id => tm[id].nivel === 'n2').forEach(id => t.suave(rep.place[id] && rep.place[id].how === 'derivado', pre + id + ' (Nivel 2) no es derivado'));
@@ -165,7 +178,7 @@ function invariantes(t, D, s, T, nombre) {
   t.suave(dg.items.every(x => tm[x.t] && tm[x.t].nivel !== 'n2'), pre + 'se preguntó un tema del Nivel 2 o inexistente');
   // Estilos y dificultad adaptativa dentro de cada subtema.
   const porT = {};
-  dg.items.forEach(x => (porT[x.t] = porT[x.t] || []).push(x));
+  dg.items.filter(x => !x.sondeo).forEach(x => (porT[x.t] = porT[x.t] || []).push(x));
   Object.entries(porT).forEach(([tid, xs]) => {
     const P = dg.partes.find(p => p.id === xs[0].parte);
     t.suave(xs[0].dPedida === C.dIni || xs[0].d === C.dIni, pre + tid + ' no empezó en dificultad ' + C.dIni);
@@ -220,7 +233,7 @@ module.exports = (ctx, t) => {
     t.igual(D.clasificar(false, false, 4, 4), 'erronea', 'incorrecta y segura');
   });
 
-  t('diag · experto (todo bien, certeza 5): nada en teoría, ahorra ítems', () => {
+  t('diag · experto (todo bien, certeza 5): nada en teoría; los probables se evalúan al final', () => {
     const s = simular(D, T, bien(5)); invariantes(t, D, s, T, 'experto');
     const { rep, dg } = s;
     N1.forEach(id => t.suave(rep.place[id].p === 'domina', 'experto: ' + id + ' salió ' + rep.place[id].p));
@@ -229,8 +242,12 @@ module.exports = (ctx, t) => {
     t.suave(rep.place.qu50.p === 'domina', 'experto: Nivel 2 no derivó domina');
     t.suave(!dg.n0 && Object.keys(rep.misc).length === 0, 'experto: Nivel 0 o concepciones marcadas');
     t.suave(dg.fin === 'completo', 'experto: terminó por ' + dg.fin);
-    t.suave(Object.values(rep.place).some(v => v.how === 'probable'), 'experto: no infirió prerrequisitos probables');
-    t.suave(dg.items.length < 54 && dg.items.length % 3 === 0, 'experto: ' + dg.items.length + ' ítems');
+    // Los prerrequisitos probables no se saltan: se preguntan después de las cuatro partes (alcanza el tope).
+    t.suave(N1.every(id => rep.place[id].how === 'evaluado'), 'experto: quedaron subtemas sin evaluar: ' + N1.filter(id => rep.place[id].how !== 'evaluado').join(', '));
+    const orden = [...new Set(dg.items.map(x => x.t))];
+    t.suave(orden.indexOf('qu13') > orden.indexOf('qu44'), 'experto: el probable qu13 no se dejó para el final');
+    t.suave(rep.sinEvaluar.length === 0 && rep.sondeo === 0, 'experto: sin evaluar o sondeo');
+    t.suave(dg.items.length <= 54 && dg.items.length % 3 === 0, 'experto: ' + dg.items.length + ' ítems');
     t.suave(rep.cri.domina === dg.items.length, 'experto: CRI no es todo "domina"');
     t.info('experto: ' + dg.items.length + ' ítems, ' + rep.horas + ' h');
   });
@@ -245,6 +262,7 @@ module.exports = (ctx, t) => {
     t.suave(rep.cri.falta === dg.items.length && rep.erroneas.length === 0, 'cero: inseguro no debe marcar concepciones erróneas');
     t.suave(rep.pre.n0 === 0 && rep.pre.u1 === 0, 'cero: pre por unidad');
     t.suave(dg.items.length <= 18, 'cero: demasiados ítems (' + dg.items.length + ')');
+    t.suave(rep.sondeo === 3, 'cero: sondeo de la Parte C con ' + rep.sondeo + ' ítems');
     const exp = simular(D, T, bien(5)).rep;
     t.suave(rep.horas > exp.horas, 'cero: las horas estimadas no superan a las del experto');
     t.info('cero: ' + dg.items.length + ' ítems, ' + rep.horas + ' h');
@@ -280,12 +298,68 @@ module.exports = (ctx, t) => {
     t.suave(rep.pre.u3 === 0 && rep.pre.u1 === 100, 'u3: pre por unidad');
   });
 
-  t('diag · correcto pero inseguro: CRI frágil marcado', () => {
+  t('diag · correcto pero inseguro: frágil → práctica guiada, nunca domina (I4)', () => {
     const s = simular(D, T, bien(2)); invariantes(t, D, s, T, 'inseguro');
     const { rep, dg } = s;
     t.suave(rep.cri.fragil === dg.items.length && rep.cri.domina === 0, 'inseguro: CRI no es "frágil"');
-    Object.entries(rep.place).filter(([, v]) => v.how === 'evaluado').forEach(([id, v]) => t.suave(v.p === 'domina' && v.fragil === true, 'inseguro: ' + id + ' sin marca frágil'));
+    const ev = Object.entries(rep.place).filter(([, v]) => v.how === 'evaluado');
+    t.suave(ev.length >= 3, 'inseguro: pocos evaluados');
+    ev.forEach(([id, v]) => t.suave(v.p === 'guiada' && v.fragil === true && v.pct === 100, 'inseguro: ' + id + ' salió ' + v.p + (v.fragil ? ' frágil' : '')));
+    t.suave(!Object.values(rep.place).some(v => v.p === 'domina' && v.how !== 'equivalente'), 'inseguro: algo quedó dominado');
     t.suave(rep.erroneas.length === 0, 'inseguro: marcó concepciones');
+    // Un solo ítem inseguro en un subtema con todo correcto basta para no dominarlo (3 ítems: 67 % "domina").
+    const s2 = simular(D, T, it => (it.t === 'qu14' && it.kinds.length === 4 ? bien(3)(it) : bien(5)(it))); invariantes(t, D, s2, T, 'inseguro1');
+    t.suave(s2.rep.place.qu14.p === 'guiada' && s2.rep.place.qu14.fragil === true, 'inseguro1: qu14 salió ' + s2.rep.place.qu14.p);
+    t.suave(s2.rep.place.qu13.how === 'evaluado', 'inseguro1: guiada no bajó a qu13');
+    t.suave(s2.rep.place.qu23.p === 'domina' && !s2.rep.place.qu23.fragil, 'inseguro1: qu23');
+    // Correcta con razón equivocada: tampoco domina (y no cuenta como acierto).
+    const s3 = simular(D, T, it => (it.t === 'qu34' && it.why ? { ansOk: true, whyOk: false, conf: 5 } : bien(5)(it))); invariantes(t, D, s3, T, 'razon');
+    t.suave(s3.rep.place.qu34.p !== 'domina', 'razon: qu34 dominado con la razón equivocada');
+  });
+
+  t('diag · probables sin 3 ítems quedan "sin evaluar", no dominados (I5)', () => {
+    const T2 = copia(T); T2.diagnostico.itemsMaximos = 33;
+    const s = simular(D, T2, bien(5)); invariantes(t, D, s, T2, 'sinEval');
+    const { rep, dg } = s;
+    t.suave(rep.sinEvaluar.length > 0, 'sinEval: con el tope bajo debía quedar algún probable sin evaluar');
+    rep.sinEvaluar.forEach(id => {
+      const v = rep.place[id];
+      t.suave(v.p === null && v.how === 'sinEvaluar' && v.n < 3, 'sinEval: ' + id + ' ' + v.p + '/' + v.how);
+      t.suave(N1.includes(id), 'sinEval: ' + id + ' no es del Nivel 1');
+    });
+    t.suave(!Object.values(rep.place).some(v => v.how === 'probable'), 'sinEval: quedó un "probable" dominado sin ítems');
+    t.suave(Object.entries(rep.place).every(([id, v]) => v.p !== 'domina' || v.how === 'evaluado' || v.how === 'derivado' || v.how === 'equivalente'), 'sinEval: domina sin evidencia');
+    t.suave(!rep.sinEvaluar.some(id => dg.saltados.includes(id)), 'sinEval: un sin evaluar figura también como saltado');
+    // Horas: cuentan como práctica guiada (×1,3), no como el test de 15 min de un dominado.
+    const c = hacerCtx(D, T);
+    t.igual(D.horas({ qu11: { p: null, how: 'sinEvaluar' } }, c), D.horas({ qu11: { p: 'guiada' } }, c), 'horas de un sin evaluar');
+    // Un derivado no usa a los sin evaluar: con todos sus prerrequisitos evaluados dominados sigue domina.
+    t.suave(rep.place.qu50.p !== 'teoria', 'sinEval: Nivel 2');
+  });
+
+  t('diag · sondeo de concepciones en la Parte C aunque todo quede bloqueado (I6)', () => {
+    const MIS = 'mis-parte-c';
+    const s = simular(D, T, it => (it.sondeo ? { ansOk: false, whyOk: false, conf: 5, mis: MIS + '-' + it.t } : mal(1)(it))); invariantes(t, D, s, T, 'sondeo');
+    const { rep, dg } = s, son = dg.items.filter(x => x.sondeo);
+    t.suave(son.length === 3 && son.every(x => PARTE_C.includes(x.t) && x.why && x.kind === 'concepto'), 'sondeo: ' + son.map(x => x.t + ':' + x.kind).join(' '));
+    t.suave(son.every(x => rep.place[x.t].how === 'bloqueado' && rep.place[x.t].p === 'teoria' && rep.place[x.t].n === 0), 'sondeo: cambió la ubicación de un subtema bloqueado');
+    t.suave(rep.erroneas.length === 3 && rep.erroneas.every(e => e.hi === 1 && e.mis.startsWith(MIS)), 'sondeo: concepciones de la Parte C no detectadas');
+    t.suave(dg.items.indexOf(son[0]) === dg.items.length - 3, 'sondeo: no va al final');
+    t.suave(rep.partes.C.n === 3, 'sondeo: la Parte C no cuenta sus ítems');
+    // Con solo 1 conceptual de la Parte C se completa hasta 3; con 2 o más no hace falta.
+    const s2 = simular(D, T, it => (it.t === 'qu34' && !it.sondeo ? mal(1)(it) : it.t === 'qu33' || it.t === 'qu14' ? mal(1)(it) : bien(5)(it))); invariantes(t, D, s2, T, 'sondeo2');
+    const nC = s2.dg.items.filter(x => x.parte === 'C' && x.kind === 'concepto').length;
+    t.suave(nC >= 2, 'sondeo2: solo ' + nC + ' conceptuales de la Parte C');
+    t.suave(simular(D, T, bien(5)).rep.sondeo === 0, 'experto: sondeo innecesario');
+    // El sondeo tiene su lugar reservado en el tope de ítems y en el de tiempo.
+    const T3 = copia(T); T3.diagnostico.itemsMaximos = 10;
+    const s3 = simular(D, T3, bien(5)); invariantes(t, D, s3, T3, 'sondeo-tope');
+    t.suave(s3.dg.items.length === 9 && s3.rep.sondeo === 3 && s3.dg.fin === 'items', 'sondeo-tope: ' + s3.dg.items.length + ' ítems, sondeo ' + s3.rep.sondeo + ', fin ' + s3.dg.fin);
+    const s4 = simular(D, T, mal(1), { ms: () => 4 * 60000 }); invariantes(t, D, s4, T, 'sondeo-tiempo');
+    t.suave(s4.rep.sondeo === 3, 'sondeo-tiempo: ' + s4.rep.sondeo + ' ítems de sondeo con 4 min por ítem');
+    // Si una plantilla no existe se prueba otro subtema de la Parte C.
+    const s5 = simular(D, T, mal(1), { sin: ['qu34'] }); invariantes(t, D, s5, T, 'sondeo-sin');
+    t.suave(s5.rep.sondeo === 3 && !s5.dg.items.some(x => x.t === 'qu34'), 'sondeo-sin: ' + s5.rep.sondeo);
   });
 
   t('diag · incorrecto y seguro en un ítem de concepción (Parte C)', () => {
@@ -364,7 +438,7 @@ module.exports = (ctx, t) => {
 
   t('diag · sin preguntas para un subtema: se omite y queda derivado', () => {
     const s = simular(D, T, bien(5), { sin: ['qu12'] }); invariantes(t, D, s, T, 'omitir');
-    t.suave(s.dg.omitidos.includes('qu12') && ['derivado', 'probable'].includes(s.rep.place.qu12.how), 'omitir: qu12 ' + (s.rep.place.qu12 || {}).how);
+    t.suave(s.dg.omitidos.includes('qu12') && ['derivado', 'sinEvaluar'].includes(s.rep.place.qu12.how) && s.rep.place.qu12.p !== 'domina', 'omitir: qu12 ' + (s.rep.place.qu12 || {}).how);
     t.suave(s.dg.fin === 'completo', 'omitir: no terminó normalmente');
   });
 

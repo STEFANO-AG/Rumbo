@@ -66,11 +66,11 @@
     const u = o.u || '', ans = Q.clean(o.ans);
     const uAns = o.uAns != null ? o.uAns : u.replace(/\^/g, '');
     let dis = (o.dis || []).filter(x => x && isFinite(x.v) && !(ans > 0 && x.v <= 0)).map(x => ({ v: Q.clean(x.v), mis: x.mis || null }));
-    const rel = ans === 0 ? [1, 2, -1, 5, -5, 10] : o.ent ? [ans + 1, ans + 2, ans - 1, ans + 3, ans * 2, ans - 2].filter(v => v >= 0 && v !== ans)
+    const rel = ans === 0 ? (o.noNeg ? [1, 2, 3, 4, 5, 6] : [1, 2, -1, 5, -5, 10]) : o.ent ? [ans + 1, ans + 2, ans - 1, ans + 3, ans * 2, ans - 2].filter(v => v >= 0 && v !== ans)
       : [ans * 2, ans / 2, ans * 10, ans / 10, ans * 3, ans * 4];
     dis = dis.concat(rel.map(v => ({ v, mis: null })));
     const p = Object.assign({}, o, { u: uAns, ans, dis, noExtra: true, f: o.fmt || (v => nx(v) + UT(u)) });
-    delete p.uAns; delete p.fmt; delete p.ent;
+    delete p.uAns; delete p.fmt; delete p.ent; delete p.noNeg;
     return K.num(R, p);
   }
   // Ítem de opciones de texto (sin «¿Por qué?»), de cualquier kind.
@@ -82,7 +82,8 @@
     const out = {};
     Object.keys(o).forEach(k => { if (k !== 'ok' && k !== 'wr') out[k] = o[k]; });
     out.kind = kind || o.kind || 'problema';
-    out.o = [{ t: o.ok }].concat(shuf(R, c).slice(0, 4));
+    out.o = [{ t: o.ok }].concat(o.orden ? shuf(R, c.slice(0, 4)) : shuf(R, c).slice(0, 4));
+    delete out.orden;
     if (!out.key) out.key = o.q;
     return out;
   }
@@ -91,7 +92,8 @@
     const vis = new Set([nrm(o.ok)]); const wr = [];
     (o.wr || []).forEach(w => { if (w && w.t && !vis.has(nrm(w.t))) { vis.add(nrm(w.t)); wr.push(w); } });
     if (wr.length < 4) return null;
-    return K.tt(R, Object.assign({}, o, { wr }));
+    const o2 = Object.assign({}, o, { wr: o.orden ? wr.slice(0, 4) : wr }); delete o2.orden;
+    return K.tt(R, o2);
   }
 
   // =====================================================================================================
@@ -1405,4 +1407,535 @@
     ]
   };
 
+
+  // =====================================================================================================
+  // qu14 · Estructura electrónica de átomos e iones
+  // =====================================================================================================
+  const LETRA = 'spdf';
+  const mkS = (sub, e) => ({ sub, n: +sub[0], l: LETRA.indexOf(sub[1]), e });
+  const cpC = cf => cf.map(o => mkS(o.sub, o.e));
+  const cfgT = (x, ab) => E.configTex(Array.isArray(x) ? x.filter(o => o.e > 0) : x, { abreviada: !!ab });
+  const C$ = (x, ab) => '$' + cfgT(x, ab) + '$';
+  const sinExc = k => k !== 'Cr' && k !== 'Cu';
+  // Elementos con configuración preguntable (sin Ag ni Au) entre Z = a y Z = b, sin Cr ni Cu.
+  const ELZ = (a, b) => Object.keys(ELS()).filter(k => { const z = zDe(k); return z >= a && z <= b && E.preguntable(k, 'config') && sinExc(k); }).sort((x, y) => zDe(x) - zDe(y));
+  const TRANS_IONES = ['Fe^2+', 'Fe^3+', 'Co^2+', 'Co^3+', 'Ni^2+', 'Ni^3+', 'Mn^2+', 'Mn^4+', 'Cr^3+', 'Cu^+', 'Cu^2+', 'Zn^2+'];
+  const MAIN_IONES = ['Li^+', 'Na^+', 'K^+', 'Mg^2+', 'Ca^2+', 'Al^3+', 'N^3-', 'O^2-', 'F^-', 'P^3-', 'S^2-', 'Cl^-', 'Br^-'];
+  const esIon = id => /\^/.test(id);
+  const elDe = id => id.replace(/\^.*$/, '');
+  const quien = id => (esIon(id) ? 'el ion ' + F(id) + ' ($Z = ' + zDe(elDe(id)) + '$)' : 'el átomo de ' + nomEl(id) + ' (' + F(id) + ', $Z = ' + zDe(id) + '$)');
+  const elOp = el => F(el) + ' (' + nomEl(el) + ')';
+  const desTxt = k => (k === 0 ? 'ningún electrón desapareado' : k === 1 ? '1 electrón desapareado' : k + ' electrones desapareados');
+  const GASES = ['He', 'Ne', 'Ar', 'Kr', 'Xe'];
+  // Subniveles «de valencia» para dibujar: ns y np (bloque p), (n+1)s y nd (bloque d y sus iones), o el último.
+  const subsVal = id => {
+    const cf = E.config(id), u = cf[cf.length - 1];
+    if (u.l === 1) return [u.n + 's', u.n + 'p'];
+    if (u.l === 2) return [(u.n + 1) + 's', u.n + 'd'];
+    return [u.sub];
+  };
+  const ultimo = id => { const cf = E.config(id); return cf[cf.length - 1]; };
+
+  // ---- Diagramas de orbitales en TeX (para opciones y enunciados) ----
+  const ar = a => (a === '↑' ? '\\uparrow' : '\\downarrow');
+  const cajaT = b => '\\boxed{' + (!b.length ? '\\phantom{\\uparrow\\downarrow}' : b.length === 1 ? ar(b[0]) + '\\phantom{\\uparrow}' : b.map(ar).join('')) + '}';
+  const diagT = rows => rows.map(r => '\\mathrm{' + r.sub + '}\\ ' + r.cajas.map(cajaT).join('\\,')).join('\\qquad ');
+  const D$ = rows => '$' + diagT(rows) + '$';
+  const cpR = rows => rows.map(r => ({ sub: r.sub, l: r.l, e: r.e, cajas: r.cajas.map(b => b.slice()) }));
+  const llenarHund = (e, nb) => { const c = []; for (let i = 0; i < nb; i++) c.push([]); for (let i = 0; i < Math.min(e, nb); i++) c[i].push('↑'); for (let i = 0; i < e - nb; i++) c[i].push('↓'); return c; };
+  const llenarPares = (e, nb) => { const c = []; for (let i = 0; i < nb; i++) c.push([]); for (let i = 0; i < e; i++) c[Math.floor(i / 2)].push(i % 2 ? '↓' : '↑'); return c; };
+  // Diagramas que incumplen una regla (null si no se puede en esos subniveles).
+  const VIOL = {
+    hundPar: rows => { const r = cpR(rows), x = r.slice().reverse().find(o => o.e >= 2 && o.e <= 2 * o.cajas.length - 2); if (!x) return null; x.cajas = llenarPares(x.e, x.cajas.length); return r; },
+    hundEspin: rows => { const r = cpR(rows), x = r.slice().reverse().find(o => o.cajas.filter(b => b.length === 1).length >= 2); if (!x) return null; const i = x.cajas.map(b => b.length).lastIndexOf(1); x.cajas[i] = [x.cajas[i][0] === '↑' ? '↓' : '↑']; return r; },
+    pauli: rows => { const r = cpR(rows), x = r.find(o => o.cajas.some(b => b.length === 2)); if (!x) return null; const i = x.cajas.findIndex(b => b.length === 2); x.cajas[i] = [x.cajas[i][0], x.cajas[i][0]]; return r; },
+    espejo: rows => { const r = cpR(rows); let cambia = false; r.forEach(o => { const a = JSON.stringify(o.cajas); o.cajas.reverse(); if (JSON.stringify(o.cajas) !== a) cambia = true; }); return cambia ? r : null; },
+    espin: rows => { const r = cpR(rows); r.forEach(o => { o.cajas = o.cajas.map(b => b.map(a => (a === '↑' ? '↓' : '↑'))); }); return r.some(o => o.e > 0) ? r : null; },
+    aufbau: rows => {
+      const r = cpR(rows);
+      for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1]; if (a.l === 0 && a.e === 2 && b.e < 2 * b.cajas.length) { a.e = 1; a.cajas = [['↑']]; b.e += 1; b.cajas = llenarHund(b.e, b.cajas.length); return r; } }
+      return null;
+    }
+  };
+  const VMIS = { hundPar: 'e-hund', hundEspin: 'e-hund', pauli: 'e-pauli', espejo: 'u1-convencion', espin: 'u1-convencion', aufbau: 'u1-aufbau' };
+  const desapParPrimero = id => E.config(id).reduce((s, o) => { const nb = 2 * o.l + 1; return s + (o.e < 2 * nb ? o.e % 2 : 0); }, 0);
+  // Números cuánticos con otra convención (para distractores u1-convencion).
+  const CONV_ALT = [{ espinPrimerElectron: '-1/2', ordenMl: 'de -l a +l' }, { espinPrimerElectron: '+1/2', ordenMl: 'de +l a -l' }, { espinPrimerElectron: '-1/2', ordenMl: 'de +l a -l' }];
+  const msT = ms => (ms > 0 ? '+' : '-') + '\\tfrac{1}{2}';
+  const qT = q => '(' + [q.n, q.l, (q.ml > 0 ? '+' : '') + q.ml, msT(q.ms)].join(',\\ ') + ')';
+  const CONV = () => E.convTex();
+  const ELQ = () => Object.keys(ELS()).filter(k => zDe(k) <= 56 && E.preguntable(k, 'cuanticos')).sort((x, y) => zDe(x) - zDe(y));
+  // Pasos para escribir una configuración: subniveles con el acumulado de electrones (en renglones de 4).
+  const pasosCfg = cf => {
+    let ac = 0; const t = cf.map(o => { ac += o.e; return o.sub + '^{' + o.e + '}\\ (' + ac + ')'; }), out = [];
+    for (let i = 0; i < t.length; i += 4) out.push(t.slice(i, i + 4).join(',\\ '));
+    return out;
+  };
+
+  C.qu14 = {
+    objetivo: [
+      'Describir niveles, subniveles y orbitales y saber cuántos electrones caben en cada uno.',
+      'Escribir la configuración electrónica completa y abreviada de átomos e iones con la regla de las diagonales, incluidas las excepciones del cromo y del cobre.',
+      'Dibujar diagramas de orbitales con el principio de exclusión de Pauli, la regla de Hund y la convención declarada.',
+      'Asignar los cuatro números cuánticos al electrón diferencial y, al revés, identificar el elemento a partir de ellos.',
+      'Contar electrones de valencia y desapareados y decidir si una especie es paramagnética o diamagnética.'
+    ].concat(K.act('radiacionEM') ? ['Relacionar longitud de onda, frecuencia y energía de la radiación electromagnética.'] : []),
+    teoria: K.teo({
+      intro: tx`<p>Ya sabes cuántos electrones tiene un átomo. Ahora toca saber DÓNDE están: en qué nivel, en qué subnivel y en qué orbital. Esa «dirección» de cada electrón, la configuración electrónica, explica el lugar del elemento en la tabla periódica, sus iones y sus enlaces. Se escribe siguiendo tres reglas y una convención que siempre se declara.</p>`,
+      ideas: [
+        { t: '1. Niveles, subniveles y orbitales',
+          macro: tx`Los átomos calentados emiten luz solo de ciertos colores (el rojo del litio y el amarillo del sodio en los fuegos artificiales): la energía de los electrones no toma cualquier valor, está organizada en niveles.`,
+          submicro: tx`Los electrones se ubican en NIVELES ($n = 1, 2, 3, \ldots$); cada nivel se divide en SUBNIVELES ($s$, $p$, $d$, $f$) y cada subnivel en ORBITALES. Un orbital no es una órbita circular: es la región del espacio donde es muy probable encontrar al electrón, y en cada uno caben como máximo 2 electrones.`,
+          simbolico: tx`$$\begin{array}{|c|c|c|c|c|}\hline \text{Subnivel} & s & p & d & f\\\hline l & 0 & 1 & 2 & 3\\\hline \text{Orbitales } (2l + 1) & 1 & 3 & 5 & 7\\\hline \text{Electrones máx.} & 2 & 6 & 10 & 14\\\hline\end{array}$$ El nivel $n$ tiene $n$ subniveles, $n^{2}$ orbitales y caben $2n^{2}$ electrones: $n = 3$ tiene $3s$, $3p$ y $3d$, con $9$ orbitales y $18$ electrones.` },
+        { t: '2. Orden de llenado: la regla de las diagonales',
+          macro: tx`Como al llenar un estadio por las filas más cercanas a la cancha, los electrones ocupan primero los subniveles de menor energía (principio de Aufbau o de construcción).`,
+          submicro: tx`La energía de un subnivel crece con $n + l$; si dos empatan, va primero el de menor $n$. Por eso el $4s$ ($4 + 0 = 4$) se llena ANTES que el $3d$ ($3 + 2 = 5$). Las diagonales resumen ese orden: $1s,\ 2s,\ 2p,\ 3s,\ 3p,\ 4s,\ 3d,\ 4p,\ 5s,\ 4d,\ 5p,\ 6s, \ldots$`,
+          simbolico: tx`Hierro, $Z = 26$: $1s^{2}\,2s^{2}\,2p^{6}\,3s^{2}\,3p^{6}\,4s^{2}\,3d^{6}$ (los exponentes suman 26). Abreviada, con el gas noble ANTERIOR entre corchetes: $[\mathrm{Ar}]\,4s^{2}\,3d^{6}$, porque el argón ($Z = 18$) ya incluye $1s^{2}\,2s^{2}\,2p^{6}\,3s^{2}\,3p^{6}$. Los electrones de valencia son los del nivel más externo: el azufre, $[\mathrm{Ne}]\,3s^{2}\,3p^{4}$, tiene 6.`,
+          fig: { kind: 'diagonales', hasta: '6s', resaltar: ['4s', '3d'] } },
+        { t: '3. Pauli y Hund: cómo se llenan las casillas',
+          macro: tx`El oxígeno líquido queda atrapado entre los polos de un imán y el nitrógeno líquido no: el oxígeno tiene electrones desapareados (es paramagnético).`,
+          submicro: tx`<ul><li><b>Pauli:</b> en un orbital caben como máximo 2 electrones y con espines opuestos ($\uparrow\downarrow$).</li><li><b>Hund:</b> en un subnivel, los electrones ocupan primero cada orbital por separado y con el mismo espín; solo después se aparean.</li></ul>`,
+          simbolico: tx`Oxígeno, $1s^{2}\,2s^{2}\,2p^{4}$: $\mathrm{2s}\ \boxed{\uparrow\downarrow}\qquad \mathrm{2p}\ \boxed{\uparrow\downarrow}\,\boxed{\uparrow\phantom{\uparrow}}\,\boxed{\uparrow\phantom{\uparrow}}$. Quedan 2 electrones desapareados. Si todos los electrones están apareados la especie es DIAMAGNÉTICA; si hay al menos uno desapareado, es PARAMAGNÉTICA (que el total sea par no basta: el oxígeno tiene 8).`,
+          fig: { kind: 'orbitales', id: 'O', subs: ['2s', '2p'], ml: true } },
+        { t: '4. Los cuatro números cuánticos',
+          macro: tx`Cada electrón de un átomo tiene una «dirección» única de cuatro datos, como país, ciudad, calle y número de casa.`,
+          submicro: tx`<ul><li>$n$ (principal): el nivel, $1, 2, 3, \ldots$</li><li>$l$ (secundario): el subnivel, de $0$ a $n - 1$ ($s = 0$, $p = 1$, $d = 2$, $f = 3$).</li><li>$m_l$ (magnético): el orbital, de $-l$ a $+l$.</li><li>$m_s$ (espín): $+\tfrac{1}{2}$ o $-\tfrac{1}{2}$.</li></ul> Por Pauli, dos electrones de un átomo nunca tienen los cuatro iguales.`,
+          simbolico: tx`${E.convTex()} Electrón diferencial (el último que entra) del oxígeno, $2p^{4}$: el cuarto electrón del $2p$ se aparea en la primera casilla, $m_l = -1$, con espín opuesto: $(n,\ l,\ m_l,\ m_s) = (2,\ 1,\ -1,\ -\tfrac{1}{2})$.` },
+        { t: '5. Iones, excepciones y magnetismo',
+          macro: tx`El hierro forma dos iones, $\ce{Fe^2+}$ y $\ce{Fe^3+}$, con colores y propiedades distintas; el cobre de los cables es una de las dos excepciones del temario.`,
+          submicro: tx`Un catión pierde primero los electrones del nivel con $n$ MAYOR, aunque se hayan llenado antes: el $4s$ sale antes que el $3d$. Un anión gana electrones siguiendo las diagonales. En el cromo y el cobre un electrón $4s$ pasa al $3d$, porque un subnivel $d$ semilleno ($d^{5}$) o lleno ($d^{10}$) es especialmente estable.`,
+          simbolico: tx`$\ce{Fe}$: $[\mathrm{Ar}]\,4s^{2}\,3d^{6}$ $\to$ $\ce{Fe^2+}$: $[\mathrm{Ar}]\,3d^{6}$ (4 desapareados) y $\ce{Fe^3+}$: $[\mathrm{Ar}]\,3d^{5}$ (5 desapareados). $\ce{Cr}$: $[\mathrm{Ar}]\,4s^{1}\,3d^{5}$ y $\ce{Cu}$: $[\mathrm{Ar}]\,4s^{1}\,3d^{10}$. $\ce{Cl-}$: $[\mathrm{Ne}]\,3s^{2}\,3p^{6}$, igual que el argón (isoelectrónicos).` }
+      ].concat(K.act('radiacionEM') ? [{ t: '6. Radiación electromagnética',
+        macro: tx`La luz visible, las microondas y los rayos X son radiación electromagnética: se diferencian por su longitud de onda. Un electrón que baja de nivel emite luz de un color definido.`,
+        submicro: tx`La radiación viaja a $c = 3{,}0 \times 10^{8}\ \mathrm{m/s}$. Cuanto más corta es la longitud de onda $\lambda$, mayor es la frecuencia $\nu$ y más energía lleva cada fotón.`,
+        simbolico: tx`$c = \lambda\,\nu$ y $E = h\,\nu$, con $h = 6{,}6 \times 10^{-34}\ \mathrm{J\,s}$. Para $\lambda = 500\ \mathrm{nm} = 5 \times 10^{-7}\ \mathrm{m}$: $\nu = \dfrac{3 \times 10^{8}}{5 \times 10^{-7}} = 6 \times 10^{14}\ \mathrm{Hz}$ y $E = 6{,}6 \times 10^{-34} \times 6 \times 10^{14} \approx 4{,}0 \times 10^{-19}\ \mathrm{J}$.` }] : []),
+      regla: tx`Llenado por diagonales $\quad$ máximo 2 electrones por orbital con espines opuestos (Pauli) $\quad$ primero uno por orbital con el mismo espín (Hund) $\quad$ los cationes pierden primero los electrones de $n$ mayor`,
+      si: ['Para escribir la configuración de cualquier átomo o ion y ubicarlo en la tabla.', 'Para contar electrones de valencia y desapareados.', 'Para asignar números cuánticos con la convención del enunciado.'],
+      no: ['No llenes el $3d$ antes que el $4s$.', 'No quites los electrones $3d$ antes que los $4s$ al formar un catión de transición.', 'No extiendas las excepciones a otros elementos: en el temario solo son el cromo y el cobre.'],
+      porque: tx`Los electrones ocupan los estados de menor energía disponibles. La energía de un subnivel depende de $n$ y de $l$; por eso el $4s$ queda por debajo del $3d$ al llenarse. Pero, una vez lleno el $3d$, los electrones del $4s$ son los más alejados del núcleo y salen primero al ionizar. Hund minimiza la repulsión entre electrones: estar en orbitales distintos los mantiene más separados.`,
+      convenciones: '<ul><li>' + E.convTex() + '</li><li>Orden de llenado: regla de las diagonales; las configuraciones se escriben en ese orden ($4s$ antes que $3d$).</li><li>Configuración abreviada: entre corchetes, el gas noble con menos electrones más cercano.</li><li>Excepciones que se estudian: solo $\\ce{Cr}$ y $\\ce{Cu}$.</li><li>Electrón diferencial: el último que entra según las diagonales (solo en átomos neutros que no sean excepciones).</li></ul>'
+    }),
+    errores: [
+      'Llenar el $3d$ antes que el $4s$.',
+      'Formar $\\ce{Fe^2+}$ quitando electrones del $3d$: salen primero los dos del $4s$, $[\\mathrm{Ar}]\\,3d^{6}$.',
+      'Aparear electrones en un subnivel cuando aún hay orbitales vacíos (regla de Hund), o poner dos flechas iguales en una casilla (Pauli).',
+      'Usar otra convención para $m_l$ o $m_s$: en Rumbo las casillas van de $m_l = -l$ a $+l$ y el primer electrón tiene $m_s = +\\tfrac{1}{2}$.',
+      'Creer que toda especie con número par de electrones es diamagnética.',
+      'Olvidar las excepciones del cromo y el cobre, o extenderlas a otros elementos.',
+      'Poner en la configuración abreviada un gas noble equivocado o repetir sus subniveles.'
+    ],
+    ej: [[0, 4], [4, 6], [10, 3]],
+    preguntas: [
+      // 1 · d1 · configuración completa (ans config)
+      { d: 1, kind: 'problema', tipo: 'Configuración electrónica completa', micro: 'mc-config', gen: R => {
+        const el = pk(R, ELZ(3, 36)), z = zDe(el), cf = E.config(el), ok = cfgT(el), AU = E.aufbau(), u = cf[cf.length - 1], sig = AU[AU.indexOf(u.sub) + 1];
+        const wr = E.distractoresConfig(el).map(x => ({ t: '$' + x.t + '$', mis: x.mis }));
+        const ex1 = cpC(cf); ex1[ex1.length - 1].e--; ex1.push(mkS(sig, 1));
+        wr.push({ t: C$(ex1), mis: 'u1-aufbau' });
+        if (cf.length >= 2 && u.e < 2 * (2 * u.l + 1)) { const ex2 = cpC(cf); ex2[ex2.length - 2].e--; ex2[ex2.length - 1].e++; wr.push({ t: C$(ex2), mis: 'u1-aufbau' }); }
+        const sI = cf.slice(0, -1).map(o => o.l).lastIndexOf(0);
+        if (sI >= 0) { const p3 = cpC(cf); p3[sI].e++; p3[p3.length - 1].e--; wr.push({ t: C$(p3), mis: 'e-pauli' }); }
+        return opc(R, { q: 'Escribe la configuración electrónica completa del ' + nomEl(el) + ' (' + F(el) + ', $Z = ' + z + '$) en su estado fundamental.', ok: '$' + ok + '$', wr,
+          ans: { t: 'config', id: el, abreviada: false }, verif: { f: 'configTex', args: [el], res: ok },
+          sol: { qsol: true, datos: ['Z = ' + z, T('electrones (átomo neutro)') + ' = ' + z], piden: 'La configuración electrónica completa.',
+            idea: 'Reparte los ' + z + ' electrones por las diagonales; cada subnivel se llena ($s$ con 2, $p$ con 6, $d$ con 10) antes de pasar al siguiente.',
+            pasos: [pasosCfg(cf)], fig: { kind: 'diagonales', hasta: sig, resaltar: [u.sub] }, res: ok,
+            verif: 'Los exponentes suman ' + cf.map(o => o.e).join(' + ') + ' $= ' + z + '$. ✓' },
+          h: H('el número de electrones del átomo neutro es $Z$.', 'sigue el orden $1s,\\ 2s,\\ 2p,\\ 3s,\\ 3p,\\ 4s,\\ 3d,\\ 4p$.', 'llena cada subnivel por completo antes de pasar al siguiente y comprueba que los exponentes sumen ' + z + '.'),
+          key: 'cf|' + el }, 'problema');
+      } },
+      // 2 · d1 · orden de llenado (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Orden de llenado (diagonales)', micro: 'mc-config', gen: R => {
+        const A = E.aufbau().slice(0, 12), idx = s => A.indexOf(s), modo = pk(R, ['sig', 'sig', 'ant', 'primero']);
+        const porN = s => { const n = +s[0], l = LETRA.indexOf(s[1]); return l + 1 < n ? n + LETRA[l + 1] : (n + 1) + 's'; };
+        const misDe = (ok, w) => (+w[0] < +ok[0] && LETRA.indexOf(w[1]) > LETRA.indexOf(ok[1]) ? 'e-config-3d-antes-4s' : 'u1-aufbau');
+        let q, ok, wr, k;
+        if (modo === 'sig' || modo === 'ant') {
+          const i = modo === 'sig' ? R.int(1, 10) : R.int(2, 11), s = A[i];
+          ok = modo === 'sig' ? A[i + 1] : A[i - 1];
+          const cand = modo === 'sig' ? [porN(s), A[i + 2], A[i - 1], A[i + 3], (+s[0] + 1) + s[1]] : [A[i + 1], A[i - 2], A[i + 2], s[0] + 's', (+s[0] - 1) + s[1], A[i - 3], A[i + 3], porN(s)];
+          const cerca = E.aufbau().slice(Math.max(0, i - 4), i + 6);
+          wr = cand.concat(cerca).filter(x => x && x !== ok && x !== s && /^[1-7][spdf]$/.test(x) && LETRA.indexOf(x[1]) < +x[0]).map(x => ({ t: '$' + x + '$', mis: misDe(ok, x) }));
+          q = modo === 'sig' ? 'Según la regla de las diagonales, ¿qué subnivel se llena inmediatamente DESPUÉS del $' + s + '$?' : 'Según la regla de las diagonales, ¿qué subnivel se llena inmediatamente ANTES del $' + s + '$?';
+          k = modo + '|' + s;
+        } else {
+          const par = pk(R, [['4s', '3d'], ['5s', '4d'], ['3s', '3p'], ['4s', '4p'], ['3d', '4p'], ['3p', '3d']]), A2 = E.aufbau().slice(0, 15);
+          const resto = shuf(R, A2.filter(x => A2.indexOf(x) > A2.indexOf(par[0]) && x !== par[1] && A2.indexOf(x) >= 3)).slice(0, 3);
+          ok = par[0];
+          wr = [par[1]].concat(resto).map(x => ({ t: '$' + x + '$', mis: misDe(ok, x) }));
+          q = 'De estos subniveles, ¿cuál se llena PRIMERO (tiene menor energía)?';
+          k = 'pr|' + ok + '|' + par[1] + '|' + resto.slice().sort().join(',');
+        }
+        return tt(R, { q, ok: '$' + ok + '$', wr, orden: true,
+          why: { ok: 'Los subniveles se llenan en orden creciente de $n + l$; si empatan, va primero el de menor $n$.',
+            wr: [{ t: 'Se completa cada nivel $n$, con todos sus subniveles, antes de pasar al siguiente.', mis: 'e-config-3d-antes-4s' }, { t: 'Primero se llenan todos los subniveles $s$, después todos los $p$ y luego los $d$.', mis: 'u1-aufbau' }, { t: 'Se llena primero el subnivel que admite más electrones.', mis: 'u1-aufbau' }, { t: 'Cada elemento tiene su propio orden de llenado.', mis: null }] },
+          sol: 'Orden de las diagonales: $' + A.join(',\\ ') + '$. Respuesta: $' + ok + '$ (la suma $n + l$ decide; a igual suma, primero el de menor $n$).',
+          fig: null, h: H('la energía de un subnivel crece con $n + l$.', 'calcula $n + l$ de cada subnivel ($s = 0$, $p = 1$, $d = 2$, $f = 3$).', 'a igual $n + l$, va primero el de menor $n$: el $4s$ ($4 + 0$) antes que el $3d$ ($3 + 2$).'),
+          key: 'au|' + k });
+      } },
+      // 3 · d1 · electrones de valencia (ans num)
+      { d: 1, kind: 'problema', tipo: 'Electrones de valencia', micro: 'mc-valencia', gen: R => {
+        const el = pk(R, ELZ(1, 56).filter(k => E.valencia(k) != null)), z = zDe(el), cf = E.config(el), v = E.valencia(el), nmax = Math.max.apply(null, cf.map(o => o.n));
+        const modo = pk(R, ['el', 'cfg']), u = cf[cf.length - 1];
+        const dis = [{ v: z, mis: 'e-valencia' }, { v: u.e, mis: 'e-valencia' }, { v: v + 10, mis: 'e-valencia' }, { v: 8 - v, mis: null }, { v: cf.filter(o => o.n === nmax - 1).reduce((s, o) => s + o.e, 0), mis: 'e-valencia' }].filter(x => x.v > 0 && x.v !== v);
+        const q = modo === 'el' ? '¿Cuántos electrones de valencia tiene ' + quien(el) + '?' : 'Un átomo neutro tiene la configuración ' + C$(el, z > 10) + '. ¿Cuántos electrones de valencia tiene?';
+        const ext = cf.filter(o => o.n === nmax);
+        return num(R, { q, ans: v, u: '', ent: true, dis, fmt: v2 => nf(v2),
+          sol: { qsol: true, datos: [cfgT(el, z > 10)], piden: 'Los electrones de valencia.', idea: 'Son los electrones del nivel más externo (el $n$ mayor); los de capas internas no cuentan.',
+            pasos: [[T('nivel más externo: ') + 'n = ' + nmax, T('subniveles con ') + 'n = ' + nmax + ':\\ ' + ext.map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('valencia') + ' = ' + ext.map(o => o.e).join(' + ') + ' = ' + v]],
+            res: T('electrones de valencia') + ' = ' + v, verif: 'Está en el grupo ' + E.ubicar(el).grupo + '. ✓' },
+          verif: { f: 'valencia', args: [el], res: v },
+          key: 'va|' + el + '|' + modo });
+      } },
+      // 4 · d1 · capacidades de subniveles, niveles y orbitales (concepto)
+      { d: 1, kind: 'concepto', tipo: 'Capacidad de subniveles y niveles', micro: 'mc-config', gen: R => {
+        const modo = pk(R, ['eNL', 'oNL', 'eN', 'oN', 'sN', 'mlL']);
+        const n = R.int(1, 4), l = R.int(0, n - 1), sub = n + LETRA[l];
+        let q, okV, wr, u, kk, okT;
+        const W1 = (v, mis) => ({ v, mis });
+        if (modo === 'eNL') { q = '¿Cuántos electrones caben como máximo en el subnivel $' + sub + '$?'; okV = 2 * (2 * l + 1); u = 'electrones'; wr = [W1(2 * l + 1, 'e-pauli'), W1(2, 'e-pauli'), W1(2 * n * n, 'u1-cuanticos'), W1(2 * l, 'u1-cuanticos'), W1(8, 'u1-cuanticos'), W1(4 * l + 4, null), W1(18, null)]; kk = sub; }
+        else if (modo === 'oNL') { q = '¿Cuántos orbitales tiene el subnivel $' + sub + '$?'; okV = 2 * l + 1; u = 'orbitales'; wr = [W1(2 * (2 * l + 1), 'e-pauli'), W1(l, 'u1-cuanticos'), W1(n, 'u1-cuanticos'), W1(n * n, 'u1-cuanticos'), W1(2 * l, 'u1-cuanticos'), W1(l + 3, null), W1(9, null)]; kk = sub; }
+        else if (modo === 'eN') { q = '¿Cuántos electrones caben como máximo en el nivel $n = ' + n + '$?'; okV = 2 * n * n; u = 'electrones'; wr = [W1(n * n, 'e-pauli'), W1(8, 'u1-cuanticos'), W1(2 * n, 'u1-cuanticos'), W1(n, 'u1-cuanticos'), W1(2 * n * n + 2, null), W1(6, null), W1(14, null)]; kk = n; }
+        else if (modo === 'oN') { q = '¿Cuántos orbitales tiene en total el nivel $n = ' + n + '$?'; okV = n * n; u = 'orbitales'; wr = [W1(2 * n * n, 'e-pauli'), W1(n, 'u1-cuanticos'), W1(2 * n, 'u1-cuanticos'), W1(2 * n - 1, 'u1-cuanticos'), W1(n + 1, null), W1(n * n + 1, null), W1(7, null)]; kk = n; }
+        else if (modo === 'sN') { q = '¿Cuántos subniveles tiene el nivel $n = ' + n + '$?'; okV = n; u = 'subniveles'; wr = [W1(n * n, 'u1-cuanticos'), W1(4, 'u1-cuanticos'), W1(n - 1, 'u1-cuanticos'), W1(2 * n, null), W1(n + 1, null), W1(2 * n * n, null), W1(3, null)]; kk = n; }
+        if (modo !== 'mlL') {
+          const fmtN = v => v + ' ' + (v === 1 ? { electrones: 'electrón', orbitales: 'orbital', subniveles: 'subnivel' }[u] : u);
+          okT = fmtN(okV);
+          wr = wr.filter(x => x.v > 0 && x.v !== okV);
+          [3, 4, 5, 8, 10, 12, 16].forEach(v => { if (new Set(wr.map(x => x.v)).size < 4 && v !== okV && !wr.some(x => x.v === v)) wr.push({ v, mis: null }); });
+          wr = wr.map(x => ({ t: fmtN(x.v), mis: x.mis }));
+        } else {
+          const L2 = R.int(0, 3), rg = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; }, lst = a => '$m_l = ' + a.map(m => (m > 0 ? '+' : '') + m).join(',\\ ') + '$';
+          q = '¿Qué valores puede tomar $m_l$ en un subnivel ' + LETRA[L2] + ' ($l = ' + L2 + '$)?';
+          okT = lst(rg(-L2, L2));
+          wr = [{ t: lst(rg(0, L2)), mis: 'u1-cuanticos' }, { t: lst(rg(1, L2 + 1)), mis: 'u1-cuanticos' }, { t: lst(rg(0, 2 * L2)), mis: 'u1-cuanticos' }, { t: lst(rg(-L2 - 1, L2 + 1)), mis: 'u1-cuanticos' }, { t: lst(rg(-L2, L2).filter(m => m !== 0).length ? rg(-L2, L2).filter(m => m !== 0) : [1]), mis: 'u1-cuanticos' }, { t: lst(rg(1, 2 * L2 + 1)), mis: 'u1-cuanticos' }, { t: lst(rg(-L2 - 1, L2 + 1).filter(m => m !== 0)), mis: 'u1-cuanticos' }, { t: lst(rg(0, L2 + 1)), mis: 'u1-cuanticos' }];
+          kk = L2;
+        }
+        return tt(R, { q, ok: okT, wr,
+          why: { ok: 'Para cada $l$ hay $2l + 1$ orbitales ($m_l$ de $-l$ a $+l$), en cada orbital caben 2 electrones, y el nivel $n$ tiene $n$ subniveles ($l = 0$ a $n - 1$).',
+            wr: [{ t: 'Cada subnivel, sea $s$, $p$ o $d$, admite 2 electrones.', mis: 'e-pauli' }, { t: 'Un subnivel tiene tantos orbitales como el valor de $l$.', mis: 'u1-cuanticos' }, { t: 'Todos los niveles admiten 8 electrones, como en la regla del octeto.', mis: 'u1-cuanticos' }, { t: 'El número cuántico $m_l$ solo toma valores positivos.', mis: 'u1-cuanticos' }] },
+          sol: 'Subnivel $l$: $2l + 1$ orbitales y $2(2l + 1)$ electrones ($s$: 1 y 2; $p$: 3 y 6; $d$: 5 y 10; $f$: 7 y 14). Nivel $n$: $n$ subniveles, $n^{2}$ orbitales y $2n^{2}$ electrones. Respuesta: ' + okT + '.',
+          h: H('en cada orbital caben 2 electrones.', 'cuenta los orbitales: $2l + 1$ por subnivel, $n^{2}$ por nivel.', 'multiplica por 2 los orbitales para obtener los electrones.'),
+          key: 'cap|' + modo + '|' + kk });
+      } },
+      // 5 · d2 · diagrama de orbitales correcto (ans orbitales)
+      { d: 2, kind: 'grafica', tipo: 'Diagrama de orbitales', micro: 'mc-config', gen: R => {
+        const pool = ['C', 'N', 'O', 'Si', 'P', 'S', 'Ge', 'As', 'Se', 'Ti', 'V', 'Mn', 'Fe', 'Co', 'Ni', 'Fe^2+', 'Fe^3+', 'Co^2+', 'Co^3+', 'Ni^2+', 'Ni^3+', 'Mn^2+', 'Mn^4+', 'Cr^3+'];
+        const id = pk(R, pool), modo = pk(R, ['val', 'val', 'ult']), subs = modo === 'val' ? subsVal(id) : [ultimo(id).sub];
+        const ok = E.orbitales(id, subs), wr = [];
+        Object.keys(VIOL).filter(k => k !== 'aufbau').forEach(k => { const d = VIOL[k](ok); if (d) wr.push({ t: D$(d), mis: VMIS[k] }); });
+        if (esIon(id)) E.distractoresConfig(id).filter(x => x.tipo === 'quita-3d' || x.tipo === 'sin-carga').forEach(x => wr.push({ t: D$(E.orbitales(x.cfg, subs)), mis: x.mis }));
+        else [-1, 1].forEach(dz => { const o = deZ(zDe(id) + dz); if (o && E.preguntable(o, 'config') && sinExc(o)) wr.push({ t: D$(E.orbitales(o, subs)), mis: null }); });
+        const cf = cfgT(id, true), nb = subs.map(s => s + ':\\ ' + (2 * LETRA.indexOf(s[1]) + 1));
+        return opc(R, { q: 'Elige el diagrama de orbitales correcto ' + (subs.length > 1 ? 'de los subniveles $' + subs.join('$ y $') + '$' : 'del subnivel $' + subs[0] + '$') + ' ' + quien(id).replace(/^el /, 'del ') + ' en su estado fundamental. ' + CONV(),
+          ok: D$(ok), wr, fig: { kind: 'orbitales', id, subs, vacio: true, ml: true },
+          ans: { t: 'orbitales', id, subs },
+          sol: { qsol: true, datos: [cf], piden: 'El diagrama de orbitales de ' + subs.map(s => '$' + s + '$').join(' y ') + '.',
+            idea: 'Primero la configuración; luego cada subnivel en sus casillas: Pauli (máximo $\\uparrow\\downarrow$ por casilla), Hund (primero una flecha por casilla, todas hacia arriba) y la convención (de $m_l = -l$ a $+l$).',
+            pasos: [[T('configuración: ') + cf, T('casillas por subnivel: ') + nb.join(';\\ '), subs.map(s => T('electrones en ') + s + ' = ' + (ok.find(r => r.sub === s).e)).join(';\\ ')]],
+            fig: { kind: 'orbitales', id, subs, ml: true }, res: diagT(ok),
+            verif: 'Hay ' + desTxt(E.desapareados(id)).replace(/^1 /, 'un ') + ' en total. ✓' },
+          h: H('escribe primero la configuración' + (esIon(id) ? ' del ion: salen primero los electrones $4s$' : '') + '.', 'reparte los electrones del subnivel: una flecha hacia arriba en cada casilla de izquierda a derecha y después las flechas hacia abajo.', 'descarta los diagramas con dos flechas iguales en una casilla o con pares mientras quedan casillas vacías.'),
+          key: 'orb|' + id + '|' + subs.join(',') }, 'grafica');
+      } },
+      // 6 · d2 · electrones desapareados (ans num)
+      { d: 2, kind: 'problema', tipo: 'Electrones desapareados', micro: 'mc-config', gen: R => {
+        const id = pk(R, ELZ(1, 36).concat(TRANS_IONES, TRANS_IONES, ['O^2-', 'N^3-', 'Na^+', 'S^2-'])), k = E.desapareados(id), cf = E.config(id);
+        const dis = [];
+        if (esIon(id)) {
+          E.distractoresConfig(id).forEach(x => { if (x.tipo === 'quita-3d' || x.tipo === 'sin-carga') dis.push({ v: E.desapareados(x.cfg), mis: x.mis }); });
+        }
+        dis.push({ v: desapParPrimero(id), mis: 'e-hund' }, { v: cf[cf.length - 1].e, mis: 'e-hund' }, { v: E.electrones(id) % 2, mis: 'u1-par-diamagnetico' }, { v: k + 1, mis: null }, { v: k + 2, mis: null }, { v: k - 1, mis: null });
+        const sv = subsVal(id), rows = E.orbitales(id, sv);
+        return num(R, { q: '¿Cuántos electrones desapareados tiene ' + quien(id) + ' en su estado fundamental?', ans: k, u: '', ent: true, noNeg: true, dis: dis.filter(x => x.v >= 0 && x.v !== k), fmt: v => nf(v),
+          sol: { qsol: true, datos: [T('electrones') + ' = ' + E.electrones(id)], piden: 'Los electrones desapareados.', idea: 'Escribe la configuración y dibuja solo los subniveles incompletos con la regla de Hund: una flecha por casilla antes de aparear.',
+            pasos: [[T('configuración: ') + cfgT(id, true), T('diagrama: ') + diagT(rows), T('desapareados') + ' = ' + k]],
+            fig: { kind: 'orbitales', id, subs: sv }, res: T('desapareados') + ' = ' + k, verif: 'Los subniveles llenos no aportan desapareados. ✓' },
+          verif: { f: 'desapareados', args: [id], res: k },
+          key: 'de|' + id });
+      } },
+      // 7 · d2 · configuración de iones de transición (concepto; spec §3: Fe2+ quita 3d)
+      { d: 2, kind: 'concepto', tipo: 'Configuración de cationes de transición', micro: 'mc-config', gen: R => {
+        const id = pk(R, TRANS_IONES), el = elDe(id), q0 = E.especie(id).carga, ne = E.electrones(id), modo = pk(R, ['cfgA', 'cfgC', 'sale']);
+        const WHY = { ok: 'Al formar un catión salen primero los electrones del nivel con $n$ mayor (el $4s$), aunque al llenar el átomo el $4s$ entre antes que el $3d$.',
+          wr: [{ t: 'Salen primero los últimos electrones que entraron por las diagonales, es decir, los $3d$.', mis: 'm-fe2-quita-3d' }, { t: 'El ion conserva la configuración del átomo neutro: la carga solo cambia el núcleo.', mis: 'u1-ion-protones' }, { t: 'Un catión se forma ganando electrones en el $3d$.', mis: 'e-electrones-ion' }, { t: 'Salen primero los electrones apareados porque se repelen más.', mis: 'e-hund' }] };
+        let q, ok, wr;
+        if (modo !== 'sale') {
+          const ab = modo === 'cfgA';
+          ok = C$(id, ab);
+          wr = E.distractoresConfig(id, { abreviada: ab }).map(x => ({ t: '$' + x.t + '$', mis: x.mis }));
+          if (ne - 20 >= 0 && ne - 20 <= 10) wr.push({ t: C$(cpC(E.config('Ar')).concat([mkS('4s', 2), mkS('3d', ne - 20)]), ab), mis: 'm-fe2-quita-3d' });
+          if (q0 >= 2) { const b = E.config(el), m = cpC(b), s4 = m.find(o => o.sub === '4s'), d3 = m.find(o => o.sub === '3d'); if (s4 && d3 && s4.e >= 1 && d3.e >= q0 - 1) { s4.e -= 1; d3.e -= q0 - 1; wr.push({ t: C$(m, ab), mis: 'm-fe2-quita-3d' }); } }
+          q = '¿Cuál es la configuración electrónica ' + (ab ? 'abreviada ' : 'completa ') + '' + quien(id).replace(/^el /, 'del ') + '? El átomo neutro es ' + C$(el, true) + '.';
+        } else {
+          const base = E.config(el), ion = E.config(id), mapa = c => { const o = {}; c.forEach(x => { o[x.sub] = x.e; }); return o; }, mb = mapa(base), mi = mapa(ion);
+          const pierde = m2 => Object.keys(mb).map(s => [s, mb[s] - (m2[s] || 0)]).filter(x => x[1] > 0);
+          const txt = l2 => 'Pierde ' + l2.map(x => (x[1] === 1 ? '1 electrón' : x[1] + ' electrones') + ' del $' + x[0] + '$').join(' y ');
+          ok = txt(pierde(mi));
+          const qd = E.distractoresConfig(id).find(x => x.tipo === 'quita-3d');
+          wr = [];
+          if (qd) wr.push({ t: txt(pierde(mapa(qd.cfg))), mis: 'm-fe2-quita-3d' });
+          wr.push({ t: 'Pierde ' + q0 + ' electrones del $3d$'.replace(/^(\d) electrones/, '$1 electrones'), mis: 'm-fe2-quita-3d' });
+          if (q0 > 1) wr.push({ t: 'Pierde ' + q0 + ' electrones del $4s$', mis: 'e-pauli' });
+          wr.push({ t: 'No pierde electrones: solo cambia la carga del núcleo', mis: 'u1-ion-protones' });
+          wr.push({ t: 'Gana ' + (q0 === 1 ? '1 electrón' : q0 + ' electrones') + ' en el $3d$', mis: 'e-electrones-ion' }, { t: 'Pierde ' + (q0 === 1 ? '1 protón' : q0 + ' protones') + ' del núcleo', mis: 'u1-ion-protones' });
+          if (q0 >= 2) wr.push({ t: 'Pierde 1 electrón del $4s$ y ' + (q0 - 1 === 1 ? '1 electrón' : (q0 - 1) + ' electrones') + ' del $3d$', mis: 'm-fe2-quita-3d' });
+          wr = wr.map(x => ({ t: x.t.replace('Pierde 1 electrones', 'Pierde 1 electrón'), mis: x.mis }));
+          q = 'El ' + nomEl(el) + ' es ' + C$(el, true) + '. ¿Qué electrones pierde el átomo al formar el ion ' + F(id) + '?';
+        }
+        return tt(R, { q, ok, wr, why: WHY,
+          sol: 'Átomo: ' + C$(el, true) + '. Para formar ' + F(id) + ' salen ' + q0 + ' electrones, primero los del nivel con $n$ mayor ($4s$) y después los $3d$: ' + C$(id, true) + '.',
+          key: 'ion|' + id + '|' + modo });
+      } },
+      // 8 · d2 · números cuánticos del electrón diferencial
+      { d: 2, kind: 'problema', tipo: 'Números cuánticos del electrón diferencial', micro: 'mc-config', gen: R => {
+        const el = pk(R, ELQ()), z = zDe(el), qq = E.cuanticos(el), u = ultimo(el), wr = [];
+        CONV_ALT.forEach(c => wr.push({ t: '$' + qT(E.cuanticos(el, c)) + '$', mis: 'u1-convencion' }));
+        wr.push({ t: '$' + qT({ n: qq.n, l: qq.l + 1, ml: qq.ml, ms: qq.ms }) + '$', mis: 'u1-cuanticos' });
+        if (qq.l === 2) wr.push({ t: '$' + qT({ n: qq.n + 1, l: qq.l, ml: qq.ml, ms: qq.ms }) + '$', mis: 'u1-cuanticos' });
+        wr.push({ t: '$' + qT({ n: qq.n, l: qq.l, ml: qq.l + 1, ms: qq.ms }) + '$', mis: 'u1-cuanticos' });
+        [-1, 1].forEach(dz => { const o = deZ(z + dz); if (o && E.preguntable(o, 'cuanticos')) wr.push({ t: '$' + qT(E.cuanticos(o)) + '$', mis: null }); });
+        wr.push({ t: '$' + qT({ n: qq.n + 1, l: qq.l, ml: qq.ml, ms: qq.ms }) + '$', mis: null });
+        const rows = E.orbitales(el, [u.sub]);
+        return opc(R, { q: 'Considera el electrón diferencial (el último que entra según las diagonales) ' + quien(el).replace(/^el /, 'del ') + '. ' + CONV() + ' ¿Cuáles son sus números cuánticos $(n,\\ l,\\ m_l,\\ m_s)$?',
+          ok: '$' + qT(qq) + '$', wr, orden: true,
+          sol: { qsol: true, datos: [cfgT(el, true)], piden: 'Los números cuánticos del último electrón.', idea: 'El último subnivel da $n$ y $l$; la casilla donde cae el último electrón da $m_l$; si es el primero o el segundo de su casilla da $m_s$.',
+            pasos: [[T('último subnivel: ') + u.sub + '^{' + u.e + '}\\ \\Rightarrow\\ n = ' + qq.n + ',\\ l = ' + qq.l, T('diagrama: ') + diagT(rows), T('último electrón: ') + 'm_l = ' + qq.ml + ',\\ m_s = ' + msT(qq.ms)]],
+            fig: { kind: 'orbitales', id: el, subs: [u.sub], ml: true }, res: E.cuanticosTex(qq), verif: '$l < n$ y $-l \\le m_l \\le +l$. ✓' },
+          verif: { f: 'cuanticos', args: [el], res: qq },
+          h: H('el electrón diferencial está en el último subnivel de la configuración.', 'dibuja ese subnivel con la convención: casillas de $m_l = -l$ a $+l$, primero flechas hacia arriba.', 'si el último electrón queda solo en su casilla, $m_s = +\\tfrac{1}{2}$; si completa un par, $m_s = -\\tfrac{1}{2}$.'),
+          key: 'qn|' + el }, 'problema');
+      } },
+      // 9 · d2 · paramagnético o diamagnético (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Magnetismo', micro: 'mc-config', gen: R => {
+        const id = pk(R, ELZ(1, 36).concat(TRANS_IONES, MAIN_IONES)), k = E.desapareados(id), mag = E.magnetismo(id), ne = E.electrones(id), cf = E.config(id);
+        let ok; const wr = [];
+        if (k > 0) {
+          ok = 'Paramagnético: tiene ' + desTxt(k);
+          wr.push({ t: 'Diamagnético: todos sus electrones están apareados', mis: 'e-hund' });
+          if (ne % 2 === 0) wr.push({ t: 'Diamagnético: tiene un número par de electrones', mis: 'u1-par-diamagnetico' });
+          const pp = desapParPrimero(id); if (pp > 0 && pp !== k) wr.push({ t: 'Paramagnético: tiene ' + desTxt(pp), mis: 'e-hund' });
+          const qd = esIon(id) ? E.distractoresConfig(id).find(x => x.tipo === 'quita-3d') : null; if (qd && E.desapareados(qd.cfg) !== k && E.desapareados(qd.cfg) > 0) wr.push({ t: 'Paramagnético: tiene ' + desTxt(E.desapareados(qd.cfg)), mis: 'm-fe2-quita-3d' });
+          [k + 1, k + 2, k - 1, k + 3].filter(x => x > 0).forEach(x => wr.push({ t: 'Paramagnético: tiene ' + desTxt(x), mis: null }));
+        } else {
+          ok = 'Diamagnético: todos sus electrones están apareados';
+          wr.push({ t: 'Paramagnético: tiene ' + desTxt(cf[cf.length - 1].e % 2 ? 1 : 2), mis: 'e-hund' });
+          wr.push({ t: 'Paramagnético: tiene ' + desTxt(cf[cf.length - 1].l > 0 ? 2 * cf[cf.length - 1].l + 1 : 1), mis: 'e-hund' });
+          if (esIon(id)) wr.push({ t: 'Paramagnético: como es un ion, su carga lo hace atraído por el imán', mis: 'e-electrones-ion' });
+          else wr.push({ t: 'Paramagnético: todo átomo con electrones es atraído por un imán', mis: null });
+          wr.push({ t: 'Diamagnético: tiene ' + desTxt(2), mis: 'u1-par-diamagnetico' }, { t: 'Paramagnético: tiene ' + desTxt(3), mis: null });
+        }
+        const sv = subsVal(id);
+        return tt(R, { q: '¿' + quien(id).replace(/^el /, 'El ') + ' es paramagnético o diamagnético en su estado fundamental?', ok, wr, orden: true,
+          why: { ok: 'Una especie es paramagnética si tiene al menos un electrón desapareado; si todos están apareados, es diamagnética.',
+            wr: [{ t: 'Toda especie con un número par de electrones es diamagnética.', mis: 'u1-par-diamagnetico' }, { t: 'Es paramagnética toda especie con electrones en subniveles $p$ o $d$.', mis: null }, { t: 'El magnetismo depende de la carga: los iones son paramagnéticos.', mis: 'e-electrones-ion' }, { t: 'En un subnivel incompleto los electrones se aparean antes de ocupar casillas vacías.', mis: 'e-hund' }] },
+          sol: 'Configuración: ' + C$(id, true) + '. Diagrama: ' + D$(E.orbitales(id, sv)) + ': ' + desTxt(k) + ', así que es ' + mag + '.',
+          fig: null, verif: { f: 'magnetismo', args: [id], res: mag },
+          h: H('el magnetismo depende de los electrones desapareados.', 'escribe la configuración y dibuja los subniveles incompletos.', 'con al menos un electrón desapareado es paramagnético.'),
+          key: 'mg|' + id });
+      } },
+      // 10 · d2 · configuración abreviada (ans config abreviada)
+      { d: 2, kind: 'grafica', tipo: 'Configuración abreviada', micro: 'mc-config', gen: R => {
+        const id = pk(R, ELZ(11, 56).concat(['Fe^2+', 'Fe^3+', 'Co^2+', 'Ni^2+', 'Mn^2+', 'Zn^2+'])), el = elDe(id), ok = cfgT(id, true);
+        const m = /^\[\\mathrm\{([A-Za-z]+)\}\]\\,(.*)$/.exec(ok), core = m[1], resto = m[2], ig = GASES.indexOf(core), wr = [];
+        E.distractoresConfig(id, { abreviada: true }).forEach(x => wr.push({ t: '$' + x.t + '$', mis: x.mis }));
+        if (GASES[ig + 1]) wr.push({ t: '$[\\mathrm{' + GASES[ig + 1] + '}]\\,' + resto + '$', mis: 'u1-nucleo' });
+        if (ig > 0) wr.push({ t: '$[\\mathrm{' + GASES[ig - 1] + '}]\\,' + resto + '$', mis: 'u1-nucleo' });
+        const gc = E.config(core), nmax = Math.max.apply(null, gc.map(o => o.n)), cap = gc.filter(o => o.n === nmax);
+        wr.push({ t: '$[\\mathrm{' + core + '}]\\,' + cap.map(o => o.sub + '^{' + o.e + '}').join('\\,') + '\\,' + resto + '$', mis: 'u1-nucleo' });
+        const zc = zDe(core), ne = E.electrones(id);
+        return opc(R, { q: 'Elige la configuración electrónica abreviada ' + quien(id).replace(/^el /, 'del ') + '. Usa la tabla para ubicar el gas noble anterior.',
+          ok: '$' + ok + '$', wr, fig: { kind: 'tablaPeriodica', resaltar: [el, core] },
+          ans: { t: 'config', id, abreviada: true }, verif: { f: 'configTex', args: [id, { abreviada: true }], res: ok },
+          sol: { qsol: true, datos: [T('electrones') + ' = ' + ne, T('gas noble anterior: ') + '\\mathrm{' + core + '}\\ (' + zc + ')'], piden: 'La configuración abreviada.',
+            idea: 'El gas noble entre corchetes reemplaza todos sus subniveles; después se escriben solo los ' + (ne - zc) + ' electrones que faltan, por las diagonales.',
+            pasos: [[T('faltan: ') + ne + ' - ' + zc + ' = ' + (ne - zc), T('se agregan: ') + resto]], res: ok,
+            verif: '$' + zc + ' + ' + (ne - zc) + ' = ' + ne + '$ electrones. ✓' },
+          h: H('el gas noble va entre corchetes y es el anterior a la especie.', 'resta los electrones del gas noble a los de la especie.', 'escribe los electrones que faltan sin repetir los subniveles del gas noble.'),
+          key: 'ab|' + id }, 'grafica');
+      } },
+      // 11 · d3 · configuración, desapareados y magnetismo (pasos)
+      { d: 3, kind: 'pasos', tipo: 'Configuración, desapareados y magnetismo', micro: 'mc-config', gen: R => {
+        const id = pk(R, TRANS_IONES.concat(['Sc', 'Ti', 'V', 'Mn', 'Fe', 'Co', 'Ni', 'Zn', 'Ga', 'Ge', 'As', 'Se', 'Br', 'C', 'N', 'O', 'Si', 'P', 'S', 'Cl', 'F', 'Al', 'B'])), k = E.desapareados(id), mag = E.magnetismo(id);
+        const ab = zDe(elDe(id)) > 10, cf = E.config(id);
+        const combo = (c, kk, mg) => '$' + cfgT(c, ab) + '$; ' + desTxt(kk) + '; ' + mg;
+        const ok = combo(id, k, mag), wr = [];
+        if (esIon(id)) E.distractoresConfig(id).filter(x => x.tipo === 'quita-3d' || x.tipo === 'sin-carga').forEach(x => { const kk = E.desapareados(x.cfg); wr.push({ t: combo(x.cfg, kk, E.magnetismo(x.cfg)), mis: x.mis }); });
+        const pp = desapParPrimero(id);
+        if (pp !== k) wr.push({ t: combo(id, pp, pp ? 'paramagnético' : 'diamagnético'), mis: 'e-hund' });
+        if (k > 0 && E.electrones(id) % 2 === 0) wr.push({ t: combo(id, k, 'diamagnético'), mis: 'u1-par-diamagnetico' });
+        if (k === 0) wr.push({ t: combo(id, 0, 'paramagnético'), mis: 'u1-par-diamagnetico' });
+        const ue = cf[cf.length - 1].e; if (ue !== k) wr.push({ t: combo(id, ue, 'paramagnético'), mis: 'e-hund' });
+        if (!esIon(id)) E.distractoresConfig(id).filter(x => x.tipo === '3d-antes-4s' || x.tipo === 'z-mas-1').forEach(x => { const kk = E.desapareados(x.cfg); wr.push({ t: combo(x.cfg, kk, E.magnetismo(x.cfg)), mis: x.mis }); });
+        if (!esIon(id)) E.distractoresConfig(id).filter(x => x.tipo === 'z-menos-1').forEach(x => { const kk = E.desapareados(x.cfg); wr.push({ t: combo(x.cfg, kk, E.magnetismo(x.cfg)), mis: x.mis }); });
+        wr.push({ t: combo(id, k + 1, 'paramagnético'), mis: null }, { t: combo(id, k, k ? 'diamagnético' : 'paramagnético'), mis: null }, { t: combo(id, k + 2, 'paramagnético'), mis: null });
+        const sv = subsVal(id), rows = E.orbitales(id, sv);
+        return opc(R, { q: 'Para ' + quien(id) + ': (1) escribe su configuración ' + (ab ? 'abreviada' : 'electrónica') + ', (2) cuenta sus electrones desapareados y (3) decide si es paramagnético o diamagnético. ¿Qué opción reúne los tres resultados?',
+          ok, wr, orden: true,
+          sol: { qsol: true, datos: [T('electrones') + ' = ' + E.electrones(id)], piden: 'Configuración, electrones desapareados y magnetismo.',
+            idea: (esIon(id) && E.especie(id).carga > 0 ? 'Configuración del átomo neutro y luego se quitan primero los electrones del nivel con $n$ mayor. ' : '') + 'Los desapareados se cuentan con el diagrama de orbitales (Hund).',
+            pasos: [[T('(1)\\ ') + cfgT(id, ab), T('(2)\\ ') + diagT(rows) + '\\ \\Rightarrow\\ ' + k, T('(3)\\ ') + T(mag)]],
+            fig: { kind: 'orbitales', id, subs: sv }, res: cfgT(id, ab) + ';\\ ' + k + ';\\ ' + T(mag), verif: (k ? 'Con electrones desapareados la especie es atraída por un imán. ✓' : 'Todos los electrones están apareados. ✓') },
+          h: H('primero la configuración, luego el diagrama del subnivel incompleto.', (esIon(id) && E.especie(id).carga > 0 ? 'en un catión salen primero los electrones $4s$; ' : '') + 'reparte las flechas con la regla de Hund.', 'paramagnético si queda al menos un electrón desapareado, sin importar si el total es par.'),
+          key: 'cm|' + id }, 'pasos');
+      } },
+      // 12 · d3 · excepciones: cromo y cobre (concepto)
+      { d: 3, kind: 'concepto', tipo: 'Excepciones: cromo y cobre', micro: 'mc-config', gen: R => {
+        const modo = pk(R, ['cfg', 'cfg', 'ion', 'cual', 'desap']);
+        const WHY = { ok: 'Un subnivel $d$ semilleno ($d^{5}$) o lleno ($d^{10}$) es especialmente estable; por eso en el cromo y el cobre un electrón del $4s$ pasa al $3d$. En el temario solo esos dos son excepciones.',
+          wr: [{ t: 'Todos los metales de transición pasan un electrón del $4s$ al $3d$.', mis: 'u1-excepcion' }, { t: 'El $3d$ se llena antes que el $4s$ en todos los elementos.', mis: 'e-config-3d-antes-4s' }, { t: 'El $4s$ admite un solo electrón en los metales de transición.', mis: 'e-pauli' }, { t: 'Los electrones se reparten para que el total de cada subnivel sea par.', mis: 'u1-par-diamagnetico' }] };
+        let q, ok, wr, k;
+        if (modo === 'cfg' || modo === 'ion') {
+          const id = modo === 'cfg' ? pk(R, ['Cr', 'Cu']) : pk(R, ['Cu^+', 'Cu^2+', 'Cr^3+']), ab = R.int(0, 1) === 1, el = elDe(id);
+          ok = C$(id, ab);
+          wr = E.distractoresConfig(id, { abreviada: ab }).map(x => ({ t: '$' + x.t + '$', mis: x.tipo === 'sin-excepcion' ? 'u1-excepcion' : x.mis }));
+          const ar0 = cpC(E.config('Ar')), ne = E.electrones(id);
+          if (modo === 'cfg') { wr.push({ t: C$(ar0.concat([mkS('3d', ne - 18)]), ab), mis: 'u1-excepcion' }); wr.push({ t: C$(ar0.concat([mkS('4s', 2), mkS('3d', ne - 20)]), ab), mis: 'u1-excepcion' }); }
+          else { if (ne - 20 >= 0) wr.push({ t: C$(ar0.concat([mkS('4s', 2), mkS('3d', ne - 20)]), ab), mis: 'm-fe2-quita-3d' }); wr.push({ t: C$(ar0.concat([mkS('4s', 1), mkS('3d', ne - 19)]), ab), mis: 'm-fe2-quita-3d' }); }
+          q = '¿Cuál es la configuración electrónica ' + (ab ? 'abreviada' : 'completa') + ' ' + quien(id).replace(/^el /, 'del ') + '?' + (modo === 'ion' ? ' Recuerda que el ' + nomEl(el) + ' es una excepción.' : '');
+          k = id + '|' + ab;
+        } else if (modo === 'cual') {
+          const okE = pk(R, ['Cr', 'Cu']), otros = shuf(R, ['Sc', 'Ti', 'V', 'Mn', 'Fe', 'Co', 'Ni', 'Zn', 'Ca', 'Ga']).slice(0, 5);
+          ok = elOp(okE); wr = otros.map(x => ({ t: elOp(x), mis: 'u1-excepcion' }));
+          q = '¿Cuál de estos elementos NO sigue la regla de las diagonales en su configuración electrónica?';
+          k = okE + '|' + otros.slice().sort().join(',');
+        } else {
+          const el = pk(R, ['Cr', 'Cu']), kk = E.desapareados(el), kauf = E.desapareados(E.distractoresConfig(el).find(x => x.tipo === 'sin-excepcion').cfg);
+          ok = desTxt(kk);
+          wr = [{ t: desTxt(kauf), mis: 'u1-excepcion' }, { t: desTxt(0), mis: 'u1-par-diamagnetico' }, { t: desTxt(kk === 6 ? 5 : 2), mis: 'e-hund' }, { t: desTxt(kk === 6 ? 2 : 3), mis: null }, { t: desTxt(kk === 6 ? 1 : 5), mis: null }];
+          q = '¿Cuántos electrones desapareados tiene ' + quien(el) + ' en su estado fundamental?';
+          k = 'd|' + el;
+        }
+        return tt(R, { q, ok, wr, why: WHY,
+          sol: '$\\ce{Cr}$: $' + cfgT('Cr', true) + '$ (6 desapareados) y $\\ce{Cu}$: $' + cfgT('Cu', true) + '$ (1 desapareado): un electrón $4s$ pasa al $3d$ para dejarlo semilleno o lleno. Los iones se forman desde esa configuración quitando primero el $4s$. Respuesta: ' + ok + '.',
+          key: 'ex|' + modo + '|' + k });
+      } },
+      // 13 · d3 · elemento a partir de los números cuánticos (ans formula)
+      { d: 3, kind: 'pasos', tipo: 'Elemento a partir de los números cuánticos', micro: 'mc-config', gen: R => {
+        const el = pk(R, ELQ().filter(k => zDe(k) >= 2 && zDe(k) <= 38)), z = zDe(el), qq = E.cuanticos(el), u = ultimo(el), wr = [];
+        CONV_ALT.forEach(c => { const o = E.desdeCuanticos(qq, c); if (o && o !== el) wr.push({ t: elOp(o), mis: 'u1-convencion' }); });
+        const o2 = E.desdeCuanticos({ n: qq.n, l: qq.l, ml: qq.ml, ms: -qq.ms }); if (o2 && o2 !== el) wr.push({ t: elOp(o2), mis: 'u1-cuanticos' });
+        if (qq.l === 2) { const o3 = E.desdeCuanticos({ n: qq.n + 1, l: qq.l, ml: qq.ml, ms: qq.ms }); if (o3) wr.push({ t: elOp(o3), mis: 'u1-cuanticos' }); }
+        [-1, 1, -2, 2, -3, 3, -4].forEach(dz => { const o = deZ(z + dz); if (o) wr.push({ t: elOp(o), mis: null }); });
+        const rows = E.orbitales(el, [u.sub]), ant = E.config(el).slice(0, -1).reduce((s, o) => s + o.e, 0);
+        return opc(R, { q: 'El electrón diferencial (el último que entra según las diagonales) de un átomo neutro tiene los números cuánticos $' + E.cuanticosTex(qq) + '$. ' + CONV() + ' ¿Qué elemento es?',
+          ok: elOp(el), wr, orden: true, ans: { t: 'formula', id: el }, verif: { f: 'desdeCuanticos', args: [qq], res: el },
+          sol: { qsol: true, datos: ['n = ' + qq.n, 'l = ' + qq.l, 'm_l = ' + qq.ml, 'm_s = ' + msT(qq.ms)], piden: 'El elemento.',
+            idea: '$n$ y $l$ dan el subnivel; $m_l$ y $m_s$ dicen en qué casilla y con qué flecha entró el último electrón, y con eso cuántos electrones tiene ese subnivel.',
+            pasos: [[T('subnivel: ') + 'n = ' + qq.n + ',\\ l = ' + qq.l + '\\ \\Rightarrow\\ ' + u.sub, T('casilla y flecha: ') + diagT(rows) + '\\ \\Rightarrow\\ ' + u.sub + '^{' + u.e + '}', T('electrones antes del ') + u.sub + ' = ' + ant + ';\\ Z = ' + ant + ' + ' + u.e + ' = ' + z]],
+            fig: { kind: 'orbitales', id: el, subs: [u.sub], ml: true }, res: '\\ce{' + el + '}\\ (Z = ' + z + ')', verif: 'Con ' + F(el) + ' el último electrón cae en esa casilla con esa flecha. ✓' },
+          h: H('$n$ y $l$ te dicen el subnivel ($l = 0$: $s$; $1$: $p$; $2$: $d$).', 'dibuja las casillas de $m_l = -l$ a $+l$ y llénalas con la convención hasta llegar a la casilla y la flecha dadas.', 'suma los electrones de los subniveles anteriores más los de ese subnivel: eso es $Z$.'),
+          key: 'dq|' + el }, 'pasos');
+      } },
+      // 14 · d3 · contar electrones con un número cuántico dado (ans num)
+      { d: 3, kind: 'pasos', tipo: 'Electrones con un número cuántico dado', micro: 'mc-config', gen: R => {
+        const el = pk(R, ELZ(5, 36)), z = zDe(el), cf = E.config(el), modo = pk(R, ['l', 'n', 'ms', 'ml0']);
+        const rows = E.orbitales(el, cf.map(o => o.sub));
+        let q, ans, dis, pas, P;
+        const suma = f => cf.filter(f).reduce((s, o) => s + o.e, 0);
+        if (modo === 'l') {
+          const ls = Array.from(new Set(cf.map(o => o.l))), L2 = pk(R, ls);
+          ans = suma(o => o.l === L2);
+          P = 'electrones con $l = ' + L2 + '$';
+          dis = [0, 1, 2].filter(x => x !== L2).map(x => ({ v: suma(o => o.l === x), mis: 'u1-cuanticos' })).concat([{ v: cf.filter(o => o.l === L2).length, mis: null }, { v: 2 * (2 * L2 + 1), mis: 'u1-cuanticos' }, { v: z, mis: null }]);
+          pas = [T('subniveles con ') + 'l = ' + L2 + ' (' + LETRA[L2] + '):\\ ' + cf.filter(o => o.l === L2).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.l === L2).map(o => o.e).join(' + ') + ' = ' + ans];
+        } else if (modo === 'n') {
+          const ns = Array.from(new Set(cf.map(o => o.n))), N = pk(R, ns);
+          ans = suma(o => o.n === N);
+          P = 'electrones con $n = ' + N + '$';
+          const d3 = suma(o => o.sub === '3d');
+          dis = [{ v: 2 * N * N, mis: 'u1-cuanticos' }, { v: suma(o => o.n <= N), mis: null }, { v: suma(o => o.n === N + 1) || ans + 2, mis: null }, { v: cf.filter(o => o.n === N).slice(-1)[0].e, mis: 'e-valencia' }];
+          if (d3 && N === 4) dis.unshift({ v: ans + d3, mis: 'e-config-3d-antes-4s' });
+          if (d3 && N === 3) dis.unshift({ v: ans - d3, mis: 'e-config-3d-antes-4s' });
+          pas = [T('subniveles con ') + 'n = ' + N + ':\\ ' + cf.filter(o => o.n === N).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.n === N).map(o => o.e).join(' + ') + ' = ' + ans];
+        } else if (modo === 'ms') {
+          ans = rows.reduce((s, r) => s + r.cajas.filter(b => b.length > 0).length, 0);
+          P = 'electrones con $m_s = +\\tfrac{1}{2}$';
+          dis = [{ v: z - ans, mis: 'u1-convencion' }, { v: E.desapareados(el), mis: 'e-hund' }, { v: z, mis: null }, { v: Math.ceil(z / 2) + 1, mis: null }, { v: ans + 1, mis: null }];
+          pas = [T('cada casilla ocupada tiene un ') + '\\uparrow\\ (m_s = +\\tfrac{1}{2})', rows.map(r => r.sub + ':\\ ' + r.cajas.filter(b => b.length).length).join(',\\ '), T('total') + ' = ' + ans];
+        } else {
+          ans = rows.reduce((s, r) => s + r.cajas[r.ml.indexOf(0)].length, 0);
+          P = 'electrones con $m_l = 0$';
+          dis = [{ v: suma(o => o.l === 0), mis: 'u1-cuanticos' }, { v: cf.length, mis: 'e-pauli' }, { v: 2 * cf.length, mis: 'u1-cuanticos' }, { v: ans + 1, mis: null }, { v: ans - 1, mis: null }];
+          pas = [T('en cada subnivel hay una sola casilla con ') + 'm_l = 0', rows.map(r => r.sub + ':\\ ' + r.cajas[r.ml.indexOf(0)].length).join(',\\ '), T('total') + ' = ' + ans];
+        }
+        const conv = modo === 'ms' || modo === 'ml0' ? ' ' + CONV() : '';
+        return num(R, { q: 'En el átomo de ' + nomEl(el) + ' (' + F(el) + ', $Z = ' + z + '$) en su estado fundamental, ¿cuántos ' + P + ' hay?' + conv, ans, u: '', ent: true, dis: dis.filter(x => x.v > 0 && x.v !== ans), fmt: v => nf(v),
+          sol: { qsol: true, datos: [cfgT(el)], piden: 'Los ' + P + '.', idea: modo === 'l' ? '$l$ identifica el tipo de subnivel: $s = 0$, $p = 1$, $d = 2$.' : modo === 'n' ? '$n$ es el número delante del subnivel: el $3d$ es del nivel 3, aunque se llene después del $4s$.' : modo === 'ms' ? 'Con la convención, el primer electrón de cada casilla es $\\uparrow$ ($m_s = +\\tfrac{1}{2}$): hay tantos como casillas ocupadas.' : 'Cada subnivel tiene exactamente una casilla con $m_l = 0$ (la del centro); se suman los electrones de esas casillas.',
+            pasos: [pas], res: T('respuesta') + ' = ' + ans, verif: 'El total no supera $Z = ' + z + '$. ✓' },
+          key: 'ct|' + el + '|' + modo + '|' + P });
+      } },
+      // 15 · d1 · diagrama de orbitales sin nombre → elemento (ans formula)
+      { d: 1, kind: 'grafica', tipo: 'Elemento a partir de su diagrama de orbitales', micro: 'mc-config', gen: R => {
+        const modo = pk(R, ['todo', 'val']), el = pk(R, modo === 'todo' ? ELZ(3, 20) : ELZ(11, 36)), z = zDe(el), cf = E.config(el);
+        const core = E.nucleo(el), subs = modo === 'todo' ? cf.map(o => o.sub) : E.orbitales(el).map(r => r.sub), zc = core ? zDe(core) : 0;
+        const rows = E.orbitales(el, subs), cajas = rows.reduce((s, r) => s + r.cajas.length, 0), arriba = rows.reduce((s, r) => s + r.cajas.filter(b => b.length).length, 0), vis = rows.reduce((s, r) => s + r.e, 0);
+        const wr = [];
+        [-1, 1, -2, 2].forEach(dz => { const o = deZ(z + dz); if (o) wr.push({ t: elOp(o), mis: null }); });
+        [(modo === 'todo' ? 0 : zc) + cajas, (modo === 'todo' ? 0 : zc) + arriba, vis].forEach(zz => { const o = deZ(zz); if (o && zz !== z) wr.push({ t: elOp(o), mis: zz === vis ? 'u1-nucleo' : 'e-pauli' }); });
+        return opc(R, { q: modo === 'todo' ? 'El diagrama muestra TODOS los electrones de un átomo neutro en su estado fundamental. ¿De qué elemento se trata?' : 'El diagrama muestra los electrones que siguen al núcleo de gas noble $[\\mathrm{' + core + '}]$ de un átomo neutro en su estado fundamental. ¿De qué elemento se trata?',
+          ok: elOp(el), wr, fig: { kind: 'orbitales', id: el, subs, oculto: true },
+          ans: { t: 'formula', id: el },
+          sol: { qsol: true, datos: modo === 'todo' ? [T('flechas en el diagrama') + ' = ' + vis] : ['[\\mathrm{' + core + '}] = ' + zc + '\\ ' + T('electrones'), T('flechas en el diagrama') + ' = ' + vis], piden: 'El elemento.',
+            idea: 'Cada flecha es un electrón. En un átomo neutro, el total de electrones es $Z$.',
+            pasos: [[(modo === 'todo' ? '' : zc + ' + ') + rows.map(r => r.e).join(' + ') + ' = ' + z, 'Z = ' + z + '\\ \\Rightarrow\\ \\ce{' + el + '}']], res: '\\ce{' + el + '}\\ (Z = ' + z + ')', verif: 'Configuración: ' + C$(el, modo !== 'todo') + '. ✓' },
+          h: H('cada flecha es un electrón, no cada casilla.', 'cuenta todas las flechas' + (modo === 'todo' ? '' : ' y suma los electrones del gas noble') + '.', 'en un átomo neutro el número de electrones es $Z$: búscalo en la tabla.'),
+          key: 'od|' + el + '|' + modo }, 'grafica');
+      } },
+      // 16 · d3 · radiación electromagnética (solo con activar.radiacionEM)
+      { d: 3, kind: 'problema', tipo: 'Longitud de onda, frecuencia y energía', act: 'radiacionEM', gen: R => {
+        const LAM = [150, 200, 250, 300, 400, 500, 600, 750], lam = pk(R, LAM), nu = Q.clean(3e8 / (lam * 1e-9)), Ej = 6.6e-34 * nu, modo = pk(R, ['nu', 'E', 'lam', 'Elam']);
+        // Notación científica sin Q.clean (las energías son del orden de 10^-19 J); las energías se pasan a num() en unidades de 10^-19 J.
+        const sci = v => { const e = Math.floor(Math.log10(Math.abs(v)) + 1e-9); let m = Math.round(v / Math.pow(10, e) * 100) / 100; return (m === Math.round(m) ? nf(m) : L.n(m, decs(m) > 2 ? 2 : decs(m))) + '\\times 10^{' + e + '}'; };
+        const EU = 1e-19;
+        let q, ans, u, uAns, dis, pas, P;
+        const cH = 'c = 3{,}0 \\times 10^{8}\\ \\mathrm{m/s}', hH = 'h = 6{,}6 \\times 10^{-34}\\ \\mathrm{J\\,s}';
+        if (modo === 'nu') {
+          q = 'Una radiación tiene una longitud de onda de $' + lam + '\\ \\mathrm{nm}$. ¿Cuál es su frecuencia? Usa $' + cH + '$.'; ans = nu; u = 'Hz'; uAns = ''; P = 'La frecuencia.';
+          dis = [{ v: 3e8 / lam, mis: 'e-prefijo' }, { v: nu / 10, mis: null }, { v: nu * 100, mis: null }, { v: nu * 10, mis: null }];
+          pas = ['\\lambda = ' + lam + '\\ \\mathrm{nm} = ' + sci(lam * 1e-9) + '\\ \\mathrm{m}', '\\nu = \\dfrac{c}{\\lambda} = \\dfrac{3 \\times 10^{8}}{' + sci(lam * 1e-9) + '} = ' + sci(nu) + '\\ \\mathrm{Hz}'];
+        } else if (modo === 'E') {
+          q = '¿Qué energía tiene un fotón de frecuencia $' + sci(nu) + '\\ \\mathrm{Hz}$? Usa $' + hH + '$.'; ans = Ej; u = 'J'; uAns = ''; P = 'La energía del fotón.';
+          dis = [{ v: nu / 6.6e-34, mis: null }, { v: Ej * 10, mis: null }, { v: Ej / 10, mis: null }, { v: Ej * 100, mis: null }];
+          pas = ['E = h\\,\\nu = 6{,}6 \\times 10^{-34} \\times ' + sci(nu) + ' = ' + sci(Ej) + '\\ \\mathrm{J}'];
+        } else if (modo === 'lam') {
+          q = 'Una radiación tiene una frecuencia de $' + sci(nu) + '\\ \\mathrm{Hz}$. ¿Cuál es su longitud de onda en nanómetros? Usa $' + cH + '$.'; ans = lam; u = 'nm'; uAns = 'nm'; P = 'La longitud de onda.';
+          dis = [{ v: lam * 1e-9, mis: 'e-prefijo' }, { v: lam * 10, mis: 'e-prefijo' }, { v: lam / 10, mis: 'e-prefijo' }, { v: 3e8 * nu * 1e-18, mis: null }];
+          pas = ['\\lambda = \\dfrac{c}{\\nu} = \\dfrac{3 \\times 10^{8}}{' + sci(nu) + '} = ' + sci(lam * 1e-9) + '\\ \\mathrm{m}', '= ' + lam + '\\ \\mathrm{nm}'];
+        } else {
+          q = '¿Qué energía tiene un fotón de luz de $' + lam + '\\ \\mathrm{nm}$? Usa $' + cH + '$ y $' + hH + '$.'; ans = Ej; u = 'J'; uAns = ''; P = 'La energía del fotón.';
+          dis = [{ v: Ej * 1e9, mis: 'e-prefijo' }, { v: Ej / 10, mis: null }, { v: Ej * 100, mis: null }, { v: Ej * 10, mis: null }];
+          pas = ['\\nu = \\dfrac{c}{\\lambda} = \\dfrac{3 \\times 10^{8}}{' + sci(lam * 1e-9) + '} = ' + sci(nu) + '\\ \\mathrm{Hz}', 'E = h\\,\\nu = 6{,}6 \\times 10^{-34} \\times ' + sci(nu) + ' = ' + sci(Ej) + '\\ \\mathrm{J}'];
+        }
+        const esc = u === 'J' ? EU : 1;
+        if (u === 'J') q += ' Si escribes la respuesta, hazlo en unidades de $10^{-19}\\ \\mathrm{J}$.';
+        return num(R, { q, ans: ans / esc, u, uAns, dis: dis.map(x => ({ v: x.v / esc, mis: x.mis })), fmt: v => (u === 'nm' ? nx(v) : sci(v * esc)) + '\\ \\mathrm{' + u + '}',
+          sol: { qsol: true, datos: [modo === 'nu' || modo === 'Elam' ? '\\lambda = ' + lam + '\\ \\mathrm{nm}' : '\\nu = ' + sci(nu) + '\\ \\mathrm{Hz}', cH].concat(modo === 'E' || modo === 'Elam' ? [hH] : []), piden: P,
+            idea: '$c = \\lambda\\,\\nu$ y $E = h\\,\\nu$; la longitud de onda debe estar en metros.', pasos: [pas], res: (modo === 'lam' ? '\\lambda = ' : modo === 'nu' ? '\\nu = ' : 'E = ') + sci(ans) + '\\ \\mathrm{' + u + '}',
+            verif: 'A menor longitud de onda, mayor frecuencia y mayor energía. ✓' },
+          key: 'em|' + modo + '|' + lam });
+      } },
+      // 17 · d2 · qué regla incumple un diagrama (concepto)
+      { d: 2, kind: 'concepto', tipo: 'Reglas de llenado: Pauli, Hund, Aufbau', micro: 'mc-config', gen: R => {
+        const id = pk(R, ['C', 'N', 'O', 'Si', 'P', 'S', 'Ge', 'As', 'Se', 'Ti', 'V', 'Mn', 'Fe', 'Co', 'Ni']), subs = subsVal(id), bien = E.orbitales(id, subs);
+        const tipo = pk(R, ['pauli', 'hund', 'aufbau', 'conv', 'ninguna']);
+        let rows;
+        if (tipo === 'pauli') rows = VIOL.pauli(bien);
+        else if (tipo === 'hund') rows = R.int(0, 1) ? VIOL.hundPar(bien) : (VIOL.hundEspin(bien) || VIOL.hundPar(bien));
+        else if (tipo === 'aufbau') rows = VIOL.aufbau(bien);
+        else if (tipo === 'conv') rows = R.int(0, 1) ? (VIOL.espejo(bien) || VIOL.espin(bien)) : VIOL.espin(bien);
+        else rows = bien;
+        if (!rows) return null;
+        const OP = { pauli: 'El principio de exclusión de Pauli', hund: 'La regla de Hund', aufbau: 'El orden de llenado (principio de Aufbau)', conv: 'Solo la convención declarada; Pauli, Hund y el orden de llenado se cumplen', ninguna: 'Ninguna: el diagrama es correcto' };
+        const RZ = { pauli: 'En una casilla caben como máximo dos electrones y deben tener espines opuestos.', hund: 'En un subnivel incompleto, los electrones ocupan primero casillas distintas con el mismo espín.', aufbau: 'Un subnivel de mayor energía se empieza a llenar solo cuando el anterior está completo.', conv: 'Las reglas físicas se cumplen, pero la convención fija desde qué casilla y con qué flecha se empieza.', ninguna: 'Cada casilla tiene a lo sumo dos flechas opuestas, se ocupan casillas vacías antes de aparear, se sigue el orden de llenado y la convención.' };
+        const MI = { pauli: 'e-pauli', hund: 'e-hund', aufbau: 'u1-aufbau', conv: 'u1-convencion', ninguna: null };
+        const otros = Object.keys(OP).filter(x => x !== tipo);
+        return tt(R, { q: 'Un estudiante dibujó así ' + (subs.length > 1 ? 'los subniveles $' + subs.join('$ y $') + '$' : 'el subnivel $' + subs[0] + '$') + ' ' + quien(id).replace(/^el /, 'del ') + ' en su estado fundamental: $$' + diagT(rows) + '$$ ' + CONV() + ' ¿Qué regla incumple el diagrama?',
+          ok: OP[tipo], wr: otros.map(x => ({ t: OP[x], mis: tipo === 'ninguna' ? MI[x] : MI[tipo] })),
+          why: { ok: RZ[tipo], wr: otros.map(x => ({ t: RZ[x], mis: tipo === 'ninguna' ? MI[x] : MI[tipo] })) },
+          sol: 'Diagrama correcto: ' + D$(bien) + '. ' + (tipo === 'ninguna' ? 'Coincide con el del estudiante.' : 'El del estudiante incumple: ' + OP[tipo].charAt(0).toLowerCase() + OP[tipo].slice(1) + '. ' + RZ[tipo]),
+          key: 'rg|' + id + '|' + tipo + '|' + diagT(rows) });
+      } }
+    ]
+  };
 })();

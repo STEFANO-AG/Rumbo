@@ -10,17 +10,18 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ruta } = require('./rutas.js');
 const vm = require('vm');
 const RAIZ = process.env.QUI_RAIZ ? path.resolve(process.env.QUI_RAIZ) : path.resolve(__dirname, '..');
 
 function cargarCurso(ctx) {
   const W = ctx.W;
-  if (!W.RQUI_CURSO || !W.RQUI_CURSO.puro) new vm.Script(fs.readFileSync(path.join(RAIZ, 'qui-curso.js'), 'utf8'), { filename: 'qui-curso.js' }).runInContext(W);
+  if (!W.RQUI_CURSO || !W.RQUI_CURSO.puro) new vm.Script(fs.readFileSync(ruta(RAIZ, 'qui-curso.js'), 'utf8'), { filename: 'qui-curso.js' }).runInContext(W);
   return W.RQUI_CURSO;
 }
 function temario(archivo, nombre) {
   const W = {}; W.window = W; vm.createContext(W);
-  new vm.Script(fs.readFileSync(path.join(RAIZ, archivo), 'utf8'), { filename: archivo }).runInContext(W);
+  new vm.Script(fs.readFileSync(ruta(RAIZ, archivo), 'utf8'), { filename: archivo }).runInContext(W);
   return W[nombre];
 }
 const idsDe = TT => { const s = new Set(); (TT.niveles || []).forEach(nv => (nv.temas || []).forEach(t => s.add(t.id))); return s; };
@@ -40,7 +41,7 @@ module.exports = (ctx, t) => {
     const G = ctx.W.RUMBO_EQUIV || [];
     t.ok(R.every(r => G.some(g => JSON.stringify(g) === JSON.stringify(r))), 'window.RUMBO_EQUIV no tiene las reglas de Química');
     // Cargar el archivo dos veces no duplica reglas.
-    const n = G.length; new vm.Script(fs.readFileSync(path.join(RAIZ, 'qui-curso.js'), 'utf8')).runInContext(ctx.W);
+    const n = G.length; new vm.Script(fs.readFileSync(ruta(RAIZ, 'qui-curso.js'), 'utf8')).runInContext(ctx.W);
     t.igual(ctx.W.RUMBO_EQUIV.length, n, 'reglas duplicadas al recargar');
   });
 

@@ -1,8 +1,7 @@
 ---
 paths:
-  - "qui-*.js"
-  - "data-qui*.js"
-  - "temario-qui.js"
+  - "js/quimica/**"
+  - "css/qui.css"
   - "pruebas/**"
 ---
 # Química

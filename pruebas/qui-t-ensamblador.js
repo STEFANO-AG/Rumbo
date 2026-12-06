@@ -4,6 +4,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ruta } = require('./rutas.js');
 const { cargar } = require('./qui-cargar.js');
 
 module.exports = (ctx, t) => {
@@ -28,7 +29,7 @@ module.exports = (ctx, t) => {
   // Se inyecta el RQUI_C de juguete (reemplazando al real, si ya existen data-qui-*.js) tras el último archivo
   // que exista antes de data-qui.js.
   const antesDelEnsamblador = (f, c) => {
-    const sig = c.orden.slice(c.orden.indexOf(f) + 1).filter(x => fs.existsSync(path.join(c.raiz, x)));
+    const sig = c.orden.slice(c.orden.indexOf(f) + 1).filter(x => fs.existsSync(ruta(c.raiz, x)));
     return sig[0] === 'data-qui.js';
   };
   const con = modT => cargar({ alCargar: (f, W, c) => {

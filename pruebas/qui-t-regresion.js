@@ -9,8 +9,9 @@
  */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert');
+const { ruta } = require('./rutas.js');
 const DIR = path.join(__dirname, '..');
-const read = f => fs.readFileSync(path.join(DIR, f), 'utf8');
+const read = f => fs.readFileSync(ruta(DIR, f), 'utf8');
 
 // Contexto con KaTeX, motores y datos de Matemática y Física (en el orden de index.html), más el
 // código de índices e instancias de app.js (entre sus marcadores) y, si se pide, el motor del curso.

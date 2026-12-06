@@ -17,6 +17,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ruta } = require('./rutas.js');
 
 /* ─────────────────────────────── Anexo A (lista cerrada) ─────────────────────────────── */
 const sp = s => s.trim().split(/[\s,]+/).filter(Boolean);
@@ -367,7 +368,7 @@ module.exports = (ctx, t) => {
   const CMP = () => CAT().compuestos || {};
   const necesitaEspecies = () => t.necesita('RQUI_CAT.iones', 'RQUI_CAT.compuestos');
   const raiz = ctx.raiz || path.resolve(__dirname, '..');
-  const fuente = f => { try { return fs.readFileSync(path.join(raiz, f), 'utf8'); } catch (e) { return null; } };
+  const fuente = f => { try { return fs.readFileSync(ruta(raiz, f), 'utf8'); } catch (e) { return null; } };
   const existe = id => !!(CMP()[id] || ION()[id]);
 
   t('catálogo · lista cerrada del Anexo A (iones y compuestos)', () => {

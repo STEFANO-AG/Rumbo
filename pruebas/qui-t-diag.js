@@ -13,6 +13,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ruta } = require('./rutas.js');
 const vm = require('vm');
 
 // ---------- Temario mínimo (forma de §2) ----------
@@ -47,7 +48,7 @@ const PARTE_C = ['qu22', 'qu31', 'qu32', 'qu33', 'qu34', 'qu35'];
 function cargarDiag(ctx) {
   if (ctx && ctx.W && ctx.W.RQUI_DIAG) return ctx.W.RQUI_DIAG;
   const W = { console }; W.window = W; vm.createContext(W);
-  new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'qui-diag.js'), 'utf8'), { filename: 'qui-diag.js' }).runInContext(W);
+  new vm.Script(fs.readFileSync(ruta(path.join(__dirname, '..'), 'qui-diag.js'), 'utf8'), { filename: 'qui-diag.js' }).runInContext(W);
   return W.RQUI_DIAG;
 }
 
@@ -491,7 +492,7 @@ if (require.main === module) {
   t.pendiente = m => { const e = new Error(m); e.pendiente = true; throw e; };
   t.info = m => console.log('             ' + m);
   let T0 = null;
-  try { const W = { console }; W.window = W; vm.createContext(W); new vm.Script(fs.readFileSync(path.join(__dirname, '..', 'temario-qui.js'), 'utf8')).runInContext(W); T0 = W.RUMBO_TEMARIO_QUI; } catch (e) { /* sin temario real */ }
+  try { const W = { console }; W.window = W; vm.createContext(W); new vm.Script(fs.readFileSync(ruta(path.join(__dirname, '..'), 'temario-qui.js'), 'utf8')).runInContext(W); T0 = W.RUMBO_TEMARIO_QUI; } catch (e) { /* sin temario real */ }
   module.exports({ T: T0 }, t);
   let malos = 0;
   pruebas.forEach(p => {

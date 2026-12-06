@@ -5,6 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { ruta } = require('./rutas.js');
 const vm = require('vm');
 
 const RAIZ = path.resolve(__dirname, '..');
@@ -60,8 +61,8 @@ function contexto() {
   const W = { console: { log() {}, info() {}, warn() {}, error() {}, debug() {} } };
   W.window = W;
   vm.createContext(W);
-  const run = f => new vm.Script(fs.readFileSync(path.join(RAIZ, f), 'utf8'), { filename: f }).runInContext(W);
-  ['katex.min.js', 'katex-mhchem.min.js', 'fis-motor.js'].forEach(f => { if (fs.existsSync(path.join(RAIZ, f))) run(f); });
+  const run = f => new vm.Script(fs.readFileSync(ruta(RAIZ, f), 'utf8'), { filename: f }).runInContext(W);
+  ['katex.min.js', 'katex-mhchem.min.js', 'fis-motor.js'].forEach(f => { if (fs.existsSync(ruta(RAIZ, f))) run(f); });
   W.RQUI_CAT = JSON.parse(JSON.stringify(CAT));
   W.RUMBO_TEMARIO_QUI = { tolerancia: 0.02 };
   run('qui-motor.js');
@@ -77,7 +78,7 @@ function contexto() {
 module.exports = (ctx, t) => {
   let W0 = null;
   const W = () => {
-    if (!fs.existsSync(path.join(RAIZ, 'qui-motor.js'))) t.pendiente('falta qui-motor.js');
+    if (!fs.existsSync(ruta(RAIZ, 'qui-motor.js'))) t.pendiente('falta qui-motor.js');
     if (!W0) W0 = contexto();
     return W0;
   };

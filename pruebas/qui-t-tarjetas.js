@@ -8,7 +8,8 @@
  */
 'use strict';
 const path = require('path');
-const TJ = require(path.join(__dirname, '..', 'qui-tarjetas.js'));
+const { ruta } = require('./rutas.js');
+const TJ = require(ruta(path.join(__dirname, '..'), 'qui-tarjetas.js'));
 
 const DD = [1, 3, 7, 14];
 const dia = n => TJ.masDias(new Date(2026, 0, 5, 9, 30).getTime(), n);          // 5 de enero de 2026 + n días (inicio de día)

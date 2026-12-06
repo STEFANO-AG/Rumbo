@@ -22,6 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { ruta } = require('./rutas.js');
 
 // QUI_RAIZ permite apuntar a otra copia del repo (útil para probar las propias pruebas con maquetas).
 const RAIZ = process.env.QUI_RAIZ ? path.resolve(process.env.QUI_RAIZ) : path.resolve(__dirname, '..');
@@ -45,8 +46,8 @@ const NO_NODE = /^(qui-curso\.js|qui-tarjetas\.js)$/;
 function ordenDeIndex(avisos) {
   let html = '';
   try { html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8'); } catch (e) { avisos.push('No se pudo leer index.html; se usa el orden del diseño §12.'); return ORDEN_DEFECTO.slice(); }
-  const srcs = [];
-  html.replace(/<script[^>]*\ssrc\s*=\s*["']([^"']+)["']/g, (m, s) => { srcs.push(s.split('?')[0]); return m; });
+  const srcs = [];  // index.html usa carpetas; aquí se trabaja solo con el nombre del archivo (ver rutas.js)
+  html.replace(/<script[^>]*\ssrc\s*=\s*["']([^"']+)["']/g, (m, s) => { srcs.push(path.basename(s.split('?')[0])); return m; });
   const nodo = srcs.filter(s => ES_DE_NODE.test(s) && !NO_NODE.test(s));
   // Mientras index.html no tenga el orden nuevo (T23), se usa el del diseño.
   if (!nodo.includes('qui-motor.js')) {
@@ -70,10 +71,10 @@ function cargar(opciones) {
   const orden = ordenDeIndex(ctx.avisos);
   ctx.orden = orden;
   for (const f of orden) {
-    const ruta = path.join(RAIZ, f);
-    if (!fs.existsSync(ruta)) { ctx.faltan.push(f); continue; }
+    const r = ruta(RAIZ, f);
+    if (!fs.existsSync(r)) { ctx.faltan.push(f); continue; }
     try {
-      new vm.Script(fs.readFileSync(ruta, 'utf8'), { filename: f }).runInContext(W);
+      new vm.Script(fs.readFileSync(r, 'utf8'), { filename: f }).runInContext(W);
       ctx.cargados.push(f);
       if (opciones.alCargar) opciones.alCargar(f, W, ctx);
     } catch (e) { ctx.errores.push({ archivo: f, error: e }); }
@@ -98,7 +99,7 @@ function cargar(opciones) {
   // Reconstruir SUBJ/TOPIC/Q/inst con el código real de app.js.
   ctx.SUBJ = {}; ctx.TOPIC = {}; ctx.Q = {}; ctx.inst = () => { throw new Error('inst no disponible'); };
   try {
-    const app = fs.readFileSync(path.join(RAIZ, 'app.js'), 'utf8');
+    const app = fs.readFileSync(ruta(RAIZ, 'app.js'), 'utf8');
     const m1 = '// ---------- Índices del contenido ----------', m2 = '// Respuesta correcta de una pregunta guardada';
     const i1 = app.indexOf(m1), i2 = app.indexOf(m2);
     if (i1 < 0 || i2 < 0 || i2 < i1) throw new Error('No se encontraron los marcadores de app.js ("' + m1 + '" … "' + m2 + '"). Actualiza pruebas/qui-cargar.js.');

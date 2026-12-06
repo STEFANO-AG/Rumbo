@@ -15,12 +15,12 @@ Lo importante: solo AÑADE líneas (ediciones puntuales). Nunca reescribas archi
    - Antes de añadir, `grep -i` para no duplicar.
 3. Reescribe `cerebro/ESTADO.md` (máx. 40 líneas, secciones fijas) solo si cambió algo.
 4. `cerebro/PROYECTO.md`: solo si cambió la fase o la arquitectura.
-5. Persistencia (si `cerebro/` no existe, primero `bash .claude/hooks/sesion-inicio.sh --enlace`):
+5. Persistencia, desde la raíz de Rumbo (en la nube `/home/user/rumbo`; si `cerebro/` no existe, primero `bash .claude/hooks/sesion-inicio.sh --enlace`):
    ```bash
    cd cerebro && git add -A && git commit -qm "cerebro: $(date +%F)" \
      && git pull -q --no-rebase origin main && git push -q origin HEAD:main
    ```
-   Si el push a main es rechazado (sesión en la nube limitada a su rama), haz `git push -u origin HEAD` a la rama de la sesión y dilo en el informe.
+   Si `pull` deja un conflicto (solo puede pasar en ESTADO.md o PROYECTO.md; el resto se une solo), quédate con la versión más reciente y combina a mano. Si el push a main es rechazado, haz `git push -u origin HEAD` a una rama propia y dilo en el informe.
 6. Informa en máx. 5 líneas: qué se guardó (archivo + resumen) y el resultado del push.
 
 No escribas nada si no hay nada nuevo; dilo en 1 línea.

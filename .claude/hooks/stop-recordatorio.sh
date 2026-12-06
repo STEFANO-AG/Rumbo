@@ -2,9 +2,10 @@
 # Stop: recuerda registrar en el cerebro si hubo cambios desde la última línea de bitácora,
 # como mucho una vez cada INTERVALO_MIN minutos. En cualquier otro caso sale en silencio.
 INTERVALO_MIN=45
-P=${CLAUDE_PROJECT_DIR:-}
-if [[ -z $P ]]; then H=${BASH_SOURCE[0]%/*}; P=$(cd "$H/../.." && pwd); fi
-P=${P//\\//}
+# Raíz de Rumbo = carpeta que contiene .claude/hooks/ (sin subprocesos; vale también en la nube).
+S=${BASH_SOURCE[0]//\\//}; P=${S%/.claude/hooks/*}
+[[ $P == "$S" ]] && P=.
+[[ $P == /* || $P == [A-Za-z]:/* ]] || P="$PWD/$P"
 IFS= read -r -d '' IN
 [[ $IN =~ \"stop_hook_active\"[[:space:]]*:[[:space:]]*true ]] && exit 0
 M="$P/.claude/.ultimo_recordatorio"

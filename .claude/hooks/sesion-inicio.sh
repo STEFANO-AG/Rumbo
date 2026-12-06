@@ -3,9 +3,10 @@
 # Con --enlace: solo localiza Rumbo-cerebro y crea el enlace cerebro/ (uso manual en la nube).
 # Sin jq y con pocos subprocesos (Git Bash en Windows es lento al crear procesos).
 MAX=4000
-P=${CLAUDE_PROJECT_DIR:-}
-if [[ -z $P ]]; then H=${BASH_SOURCE[0]%/*}; P=$(cd "$H/../.." && pwd); fi
-P=${P//\\//}
+# Raíz de Rumbo = carpeta que contiene .claude/hooks/ (sin subprocesos; vale también en la nube).
+S=${BASH_SOURCE[0]//\\//}; P=${S%/.claude/hooks/*}
+[[ $P == "$S" ]] && P=.
+[[ $P == /* || $P == [A-Za-z]:/* ]] || P="$PWD/$P"
 B="$P/cerebro"
 IN=""; [[ -t 0 || $1 == --enlace ]] || IFS= read -r -d '' IN
 

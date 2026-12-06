@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # PostCompact: guarda compact_summary en cerebro/.compactaciones/AAAA-MM-DD_HHMM.md. No imprime nada.
 LC_ALL=C.UTF-8
-P=${CLAUDE_PROJECT_DIR:-}
-if [[ -z $P ]]; then H=${BASH_SOURCE[0]%/*}; P=$(cd "$H/../.." && pwd); fi
-P=${P//\\//}
+# Raíz de Rumbo = carpeta que contiene .claude/hooks/ (sin subprocesos; vale también en la nube).
+S=${BASH_SOURCE[0]//\\//}; P=${S%/.claude/hooks/*}
+[[ $P == "$S" ]] && P=.
+[[ $P == /* || $P == [A-Za-z]:/* ]] || P="$PWD/$P"
 D="$P/cerebro/.compactaciones"
 [[ -d $P/cerebro ]] || exit 0
 IFS= read -r -d '' IN

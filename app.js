@@ -38,7 +38,7 @@
           // Pregunta con datos que cambian: { d, gen, src, tipo }. Ver inst().
           // Matemática: nopt = opciones que se muestran (4 estilo EPN, 5 estilo PAA); grid = versión de cuadrícula (PAA);
           // hidden = versión que solo usan los simulacros (no aparece en la práctica del tema).
-          Q[id] = { id, subj: s.id, topic: t.id, d: p.d, gen: p.gen, q: p.tipo || 'Ejercicio con datos que cambian', o: [], s: '', h: '', c: 0, fixed: false, src: p.src || '', tipo: p.tipo || '', kind: p.kind || '', micro: p.micro || '', nopt: p.nopt || 0, grid: !!p.grid, of: p.of || null };
+          Q[id] = { id, subj: s.id, topic: t.id, d: p.d, gen: p.gen, q: p.tipo || 'Ejercicio con datos que cambian', o: [], s: '', h: '', c: 0, fixed: false, src: p.src || '', tipo: p.tipo || '', kind: p.kind || '', micro: p.micro || '', nopt: p.nopt || 0, grid: !!p.grid, of: p.of || null, lhtml: !!p.lhtml };
           if (p.hidden) return;
         } else {
           const meta = p[5] || {};
@@ -112,7 +112,8 @@
       q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), vals: idx.map(i => o[i].v),
       c: idx.indexOf(0), fixed: !!out.sort, s: out.sol, h: (out.h || [])[0] || '', hints: out.h || [], fig: out.fig || null, num: out.num || null,
       kind: out.kind || base.kind || 'problema', key: out.key != null ? String(out.key) : out.q.length + '|' + texts.join('|').slice(0, 120), tex: true, seed,
-      ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null, why
+      ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null, why,
+      tipo: out.tipo || base.tipo
     });
   }
   // Respuesta correcta de una pregunta guardada en un examen (en Física cambia de lugar al ordenar las opciones).
@@ -271,9 +272,11 @@
     return html.split(/(<[^>]+>)/).map(part => (part.startsWith('<') ? part : mx(unesc(part)))).join('');
   }
   // Texto de una pregunta: con formato de pizarra en Matemática y PAA; texto normal en las demás.
-  const mq = (q, s) => (q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
+  // Lenguaje (q.lhtml): el enunciado, las opciones y la solución ya vienen como HTML armado por len-motor.js (subrayados,
+  // espacios en blanco, recuadros, figuras). Todo ese HTML sale del banco y de los generadores, nunca del estudiante.
+  const mq = (q, s) => (q.lhtml ? String(s == null ? '' : s) : q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
-  const msol = q => (q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
+  const msol = q => (q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
   // Al final, lo extra de la materia si lo declara (Química: botón "Tabla periódica" cuando el estudiante la activó).
@@ -281,6 +284,12 @@
     const sj = q && SUBJ[q.subj];
     if (!sj || typeof sj.qhExtra !== 'function') return '';
     try { return sj.qhExtra(q) || ''; } catch (e) { console.error('Rumbo: qhExtra de ' + q.subj, e); return ''; }
+  };
+  // Pantalla dividida (texto | pregunta) de una materia con lecturas (Lenguaje). ctx = { exam, diag, modo }.
+  const passageWrap = (q, html, ctx) => {
+    const sj = q && SUBJ[q.subj];
+    if (!sj || typeof sj.passageWrap !== 'function') return html;
+    try { return sj.passageWrap(q, html, ctx || {}); } catch (e) { console.error('Rumbo: passageWrap de ' + q.subj, e); return html; }
   };
   const qhead = q => `${lecturaBox(q)}<p class="q">${mq(q, q.q)}</p>${q.qk ? `<p class="qk">${mq(q, q.qk)}</p>` : ''}${qfig(q)}${qhExtra(q)}`;
 
@@ -1002,6 +1011,8 @@
   }
   // Texto de lectura (comprensión lectora): se muestra encima de la pregunta.
   function lecturaBox(q) {
+    const sj = q && SUBJ[q.subj];
+    if (sj && typeof sj.lecturaBox === 'function') return sj.lecturaBox(q) || '';
     if (!q.lectura) return '';
     return `<div class="lectura" tabindex="0" aria-label="Lectura: ${esc(q.lectura.titulo)}"><div class="small muted"><b>Lectura:</b> ${esc(q.lectura.titulo)}</div>${q.lectura.texto.split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</div>`;
   }
@@ -1373,13 +1384,14 @@
   }
   // Razonamiento Verbal de la PAA: una parte de 30 preguntas en 35 minutos (guía USFQ).
   function startPAAVerbal() {
+    if (XS('len') && XS('len').startPAAVerbal) return XS('len').startPAAVerbal();
     startExam({ kind: 'paa', subj: 'len', name: 'Simulacro PAA · Razonamiento Verbal', sections: [makeSection('len', 30, 35, null, null, ['v1', 'v2', 'v3', 'v6'])] });
   }
   // En el simulacro EPN solo entran los temas del temario EPN (los de solo USFQ quedan fuera).
   const epnTopics = sid => { const ts = SUBJ[sid].topics.filter(t => !t.base); return ts.every(t => t.tags.includes('EPN')) ? null : ts.filter(t => t.tags.includes('EPN')).map(t => t.id); };
   function startEPN() {
     const bp = S.settings.epn;
-    startExam({ kind: 'epn', name: bp.name, cycle: bp.cycle, habilitanteMin: bp.habilitanteMin, sections: bp.sections.filter(x => SUBJ[x.subj] && x.count > 0).map(x => makeSection(x.subj, x.count, x.minutes, x.weight, null, epnTopics(x.subj))) });
+    startExam({ kind: 'epn', name: bp.name, cycle: bp.cycle, habilitanteMin: bp.habilitanteMin, sections: bp.sections.filter(x => SUBJ[x.subj] && x.count > 0).map(x => (XS(x.subj) && XS(x.subj).epnSection ? XS(x.subj).epnSection(x) : null) || makeSection(x.subj, x.count, x.minutes, x.weight, null, epnTopics(x.subj))) });
   }
 
   routes.simulacros = function () {
@@ -1392,8 +1404,8 @@
           <p class="small muted">Los tiempos vienen de los lineamientos 2026-B y puedes cambiarlos en Ajustes. Con el banco actual algunas secciones pueden tener menos preguntas que las pedidas.</p>
           <button class="btn primary" id="epn">Empezar simulacro EPN</button></div>
         <div class="card"><h3>Simulacro PAA</h3><p class="meta">USFQ · Prueba de Aptitud Académica</p>
-          ${SUBJ.paa || (XS('mat') && XS('mat').startPAA) ? `<p class="small muted">Partes con el formato de la guía de la USFQ. Matemático: ${XS('mat') && XS('mat').startPAA ? '2 secciones de 25 preguntas (30 y 35 minutos), con 5 opciones y respuestas en cuadrícula, sin calculadora' : '25 preguntas en 30 minutos, con cinco opciones y comparaciones'}. Verbal: 30 preguntas en 35 minutos, con lecturas, oraciones, analogías y redacción. Para el formato oficial, usa también el simulador del Portal de Admisiones.</p>
-          <div class="row"><button class="btn primary" id="paa">Empezar simulacro PAA matemático</button>${SUBJ.len ? '<button class="btn" id="paav">Empezar simulacro PAA verbal</button>' : ''}</div>`
+          ${SUBJ.paa || (XS('mat') && XS('mat').startPAA) ? `<p class="small muted">Partes con el formato de la guía de la USFQ. Matemático: ${XS('mat') && XS('mat').startPAA ? '2 secciones de 25 preguntas (30 y 35 minutos), con 5 opciones y respuestas en cuadrícula, sin calculadora' : '25 preguntas en 30 minutos, con cinco opciones y comparaciones'}. Verbal: ${XS('len') && XS('len').paaVerbalTxt ? XS('len').paaVerbalTxt() : '30 preguntas en 35 minutos, con lecturas, oraciones, analogías y redacción'}. Para el formato oficial, usa también el simulador del Portal de Admisiones.</p>
+          <div class="row"><button class="btn primary" id="paa">Empezar simulacro PAA matemático</button>${SUBJ.len ? '<button class="btn" id="paav">Empezar simulacro PAA verbal</button>' : ''}${XS('len') && XS('len').startPAARedaccion ? '<button class="btn" id="paar">Empezar PAA redacción indirecta</button>' : ''}</div>`
           : `<p class="small muted">Falta el archivo js/data-paa.js en index.html.</p><button class="btn" disabled>No disponible</button>`}</div>
         <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas en 25 minutos.${SUBJECTS.some(s => !isUnlocked(s.id)) ? ' Las materias con candado se abren con su diagnóstico.' : ''}</p><div class="row">${SUBJECTS.map(s => isUnlocked(s.id)
           ? `<button class="btn small" data-mini="${s.id}">${s.name}</button>`
@@ -1404,6 +1416,7 @@
     $('#epn').onclick = startEPN;
     if ($('#paa')) $('#paa').onclick = startPAA;
     if ($('#paav')) $('#paav').onclick = startPAAVerbal;
+    if ($('#paar')) $('#paar').onclick = () => XS('len').startPAARedaccion();
     app().querySelectorAll('[data-mini]').forEach(b => b.onclick = () => startMini(b.dataset.mini));
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
   };
@@ -1424,7 +1437,7 @@
       setView(`<h1>${esc(ex.name)}</h1><p class="sub">Sección ${ex.cur + 1} de ${ex.sections.length}</p>
         <div class="card"><h3>${sw(subj)}${subj.name}</h3><p class="meta">${s.qids.length} preguntas${s.minutes ? ' · ' + s.minutes + ' minutos' : ' · sin límite de tiempo'}</p>
         ${s.qids.length < s.requested ? `<p class="small muted">El formato pide ${s.requested}; el banco actual tiene ${s.qids.length} disponibles para esta sección.</p>` : ''}
-        <ul class="small">${ex.paa ? `<li>${s.qids.filter(id => Q[id].grid).length ? `${s.qids.length - s.qids.filter(id => Q[id].grid).length} preguntas con 5 opciones (A a E) y ${s.qids.filter(id => Q[id].grid).length} de respuesta en cuadrícula (4 columnas: cifras, punto decimal y barra de fracción).` : 'Preguntas con 5 opciones (A a E).'} Una incorrecta no resta puntos.</li><li>Sin calculadora. En esta prueba se usa el punto decimal (2.5), como en la PAA.</li>` : ex.kind === 'paa' ? '<li>La mayoría de preguntas tienen 5 opciones; las de comparación tienen 4 opciones fijas. Solo una es correcta.</li>' : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos.</li>'}
+        <ul class="small">${ex.introLi ? ex.introLi : ex.paa ? `<li>${s.qids.filter(id => Q[id].grid).length ? `${s.qids.length - s.qids.filter(id => Q[id].grid).length} preguntas con 5 opciones (A a E) y ${s.qids.filter(id => Q[id].grid).length} de respuesta en cuadrícula (4 columnas: cifras, punto decimal y barra de fracción).` : 'Preguntas con 5 opciones (A a E).'} Una incorrecta no resta puntos.</li><li>Sin calculadora. En esta prueba se usa el punto decimal (2.5), como en la PAA.</li>` : ex.kind === 'paa' ? '<li>La mayoría de preguntas tienen 5 opciones; las de comparación tienen 4 opciones fijas. Solo una es correcta.</li>' : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos.</li>'}
         <li>Puedes marcar preguntas para revisarlas y moverte libremente dentro de la sección.</li>
         ${s.minutes ? '<li>Al acabarse el tiempo, la sección se entrega sola.</li>' : '<li>Si no sabes una, déjala en blanco: el diagnóstico la registra como "sin evidencia".</li>'}
         ${ex.kind === 'epn' || s.subj === 'fis' || ex.epnMat ? '<li>Sin calculadora, como en la EPN.</li>' : ''}
@@ -1454,11 +1467,11 @@
           <span class="muted small tnum">${answered}/${s.qids.length} contestadas</span>${s.endsAt ? `<span class="timer" id="tm" role="timer" aria-label="Tiempo restante">${fmt(remaining())}</span>` : ''}</div>
           <div class="qnav" id="qnav">${s.qids.map((id, i) => `<button data-i="${i}" class="${s.answers[id] != null ? 'ans' : ''} ${s.marked[id] ? 'mk' : ''} ${i === ex.idx ? 'cur' : ''}" aria-label="${navLabel(id, i)}"${i === ex.idx ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('')}</div>
           <div class="legend" aria-hidden="true"><span class="l-ans">Contestada</span><span class="l-mk">Marcada</span></div></div>
-        <div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${qhead(q)}<div class="opts">${opts}</div>
+        ${passageWrap(q, `<div class="card"><p class="muted small">Pregunta ${ex.idx + 1} de ${s.qids.length}</p>${qhead(q)}<div class="opts">${opts}</div>
           <div class="row" style="margin-top:16px"><button class="btn" id="prev" ${ex.idx === 0 ? 'disabled' : ''}>${icon('left')}Anterior</button>
           <button class="btn" id="mark">${s.marked[qid] ? 'Quitar marca' : 'Marcar para revisar'}</button>
           ${s.answers[qid] != null ? '<button class="btn" id="clr">Borrar respuesta</button>' : ''}
-          <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? `<button class="btn primary" id="nxt">Siguiente${icon('right')}</button>` : ''}</div></div>
+          <span class="spacer"></span>${ex.idx + 1 < s.qids.length ? `<button class="btn primary" id="nxt">Siguiente${icon('right')}</button>` : ''}</div></div>`, { exam: true, paa: !!ex.paa })}
         <div class="row" style="margin-top:16px"><button class="btn primary" id="sub">Entregar sección</button><button class="btn danger small" id="quit">Abandonar</button></div>`);
       // Alto de la barra fija del examen: así, al moverte con Tab, lo enfocado no queda tapado (ver scroll-padding).
       const et = app().querySelector('.exam-top'); if (et) document.documentElement.style.setProperty('--sticky', et.offsetHeight + 'px');
@@ -1653,7 +1666,7 @@
         <div class="card"><h3>Perfil</h3><label for="nm">Nombre</label><div class="row" style="margin:8px 0 16px"><input type="text" id="nm" maxlength="40" value="${esc(S.profile.name)}"><button class="btn" id="svn">Guardar</button></div>
           <p id="thl" style="font-weight:600;margin:0">Tema visual</p><div class="row" role="group" aria-labelledby="thl" style="margin-top:8px">${[['light', 'Claro'], ['dark', 'Oscuro'], ['auto', 'Según el sistema']].map(([v, l]) => `<button class="btn small ${S.profile.theme === v ? 'primary' : ''}" data-th="${v}" aria-pressed="${S.profile.theme === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p>
-          <p id="gol" style="font-weight:600;margin:24px 0 0">Mi objetivo en Matemática</p><div class="row" role="group" aria-labelledby="gol" style="margin-top:8px">${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-goal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
+          <p id="gol" style="font-weight:600;margin:24px 0 0">Mi objetivo (Matemática y Lenguaje)</p><div class="row" role="group" aria-labelledby="gol" style="margin-top:8px">${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-goal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">Ordena tu ruta de Matemática: primero los temas de tu objetivo.</p>
           <p style="font-weight:600;margin:24px 0 0">Curso</p><p class="small" style="margin:4px 0 12px">${esc(courseName(S.profile.course))}</p>
           <a class="btn small" href="#/bienvenida">Ver la bienvenida otra vez</a></div>
@@ -1721,7 +1734,7 @@
       fn({
         EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
         isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
-        shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
+        shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, passageWrap, lecturaBox, ERROR_CATS, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
       });
     } catch (e) { console.error('Rumbo: una extensión no se pudo cargar', e); }
   });

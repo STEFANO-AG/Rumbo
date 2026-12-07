@@ -164,9 +164,14 @@
     const capC = {};
     const capacity = id => { if (capC[id] == null) { const ks = new Set(); for (let k = 1; k <= 60; k++) ks.add(inst(id, k * 7919).key); capC[id] = ks.size; } return capC[id]; };
     const exhausted = id => { const sn = (F().seen[(Q[id] && Q[id].of) || id] || []).length; return sn > 0 && sn >= capacity(id) * 0.9; };
+    // Contexto de elección: 'practica' o 'prueba' (tests, exoneraciones y exámenes de unidad). Una materia puede
+    // preferir otras plantillas según el contexto con cfg.prefer(pool, ctx, tid) (Lenguaje: en las pruebas, solo
+    // textos que el estudiante no ha leído; en la práctica, primero los textos ya leídos, para no gastar los nuevos).
+    let PICK = 'practica';
+    const enPrueba = f => { const p = PICK; PICK = 'prueba'; try { return f(); } finally { PICK = p; } };
     function pickQ(tid, o) {
       o = o || {};
-      const all = TOPIC[tid].qids, avoid = o.avoid || [];
+      const all = cfg.prefer ? cfg.prefer(TOPIC[tid].qids.slice(), PICK, tid) : TOPIC[tid].qids, avoid = o.avoid || [];
       // Primero, ejercicios que todavía no viste; mejor repetir plantilla (con otros datos) que repetir un ejercicio.
       const fr = id => !exhausted(id);
       let pool = all.filter(id => !avoid.includes(id) && fr(id));
@@ -183,7 +188,8 @@
     const MIX = cfg.mix || [['concepto', 2], ['fig', 2], ['pasos', 3]], MIXT = cfg.mixText || 'al menos una conceptual, una de gráfica o diagrama y un problema de varios pasos';
     const mk = (qid, extra) => Object.assign({ qid, seed: freshSeed(qid) }, extra || {});
     // Juego de preguntas con al menos una conceptual, una de gráfica o diagrama y un problema de varios pasos.
-    function mixedSet(tid, n, ds) {
+    function mixedSet(tid, n, ds) { return enPrueba(() => mixedSet0(tid, n, ds)); }
+    function mixedSet0(tid, n, ds) {
       const used = [], out = [], add = (id, tag) => { if (id) { used.push(id); out.push(mk(id, { tag })); } };
       MIX.forEach(([k, d]) => add((k === 'fig' ? pickQ(tid, { fig: true, d, avoid: used, strict: true }) : pickQ(tid, { kinds: [k], d, avoid: used, strict: true })) || pickQ(tid, { d, avoid: used }), k));
       let k = 0;
@@ -203,12 +209,15 @@
     const CRI3 = (ansOk, whyOk, conf) => (ansOk && whyOk && conf >= HI ? 'domina' : ansOk ? 'fragil' : conf >= HI ? 'erronea' : 'falta');
     // Una instancia es de tres niveles si trae why = { q, o: [textos], mis: [códigos], c } (ver instObj en app.js).
     const hasWhy = q => !!(q && q.why && Array.isArray(q.why.o) && q.why.o.length > 1);
-    const CRIT = { domina: ['dom', 'Domina'], fragil: ['gui', 'Conocimiento frágil'], falta: ['', 'Falta conocimiento'], erronea: ['teo', 'Concepción errónea'] };
+    // Nombres de las cuatro clases del CRI (una materia puede cambiarlos: Lenguaje dice «error de razonamiento arraigado»).
+    const CRIT = Object.assign({ domina: ['dom', 'Domina'], fragil: ['gui', 'Conocimiento frágil'], falta: ['', 'Falta conocimiento'], erronea: ['teo', 'Concepción errónea'] }, cfg.crit || {});
+    const ERRN = (cfg.text && cfg.text.erronea) || 'concepción errónea';
     const criPill = c => `<span class="pill ${CRIT[c][0]}">${CRIT[c][1]}</span>`;
     const misBox = k => (MIS[k] ? `<div class="misc"><b>Idea a corregir: ${esc(MIS[k].t)}.</b> ${L.tex(MIS[k].exp)}</div>` : ERR[k] ? `<div class="misc"><b>Error típico: ${esc(ERR[k].t)}.</b></div>` : '');
     const microBox = key => (MICRO[key] ? `<div class="micro"><b>Microlección: ${esc(MICRO[key].t)}</b><p style="margin:6px 0 0">${L.tex(MICRO[key].html, true)}</p>${TOPIC[MICRO[key].tema] ? `<p class="small" style="margin:6px 0 0">Más en <a href="#/tema/${MICRO[key].tema}">${esc(tname(MICRO[key].tema))}</a>.</p>` : ''}</div>` : '');
     const HN = cfg.hintNames || ['Idea', 'Planteamiento', 'Paso clave'], HNre = new RegExp('^\\s*(' + HN.join('|') + ')\\s*:\\s*', 'i');
     const OPEN = cfg.open || { can: () => false };
+    const cfg0 = cfg;   // configuración de la materia (dentro de runSession, «cfg» es la de la sesión)
 
     function runSession(cfg) {
       const results = []; let cur = null, st = null, finished = false, shown = 0;
@@ -254,7 +263,7 @@
           body += `<div class="feedback ${r.ok ? 'ok' : 'bad'}" tabindex="-1"><b>${r.ok ? '¡Correcto!' : r.idk ? 'Está bien no saber: así aprendes.' : w3 && ansOk ? 'La respuesta es correcta, pero la razón no.' : w3 && r.whyOk ? 'La respuesta no es correcta (la razón sí).' : 'No es correcta.'}</b>${r.msg ? ' ' + mq(q, r.msg) : ''}
             ${!ansOk && cur.open ? `<p class="small" style="margin:6px 0 0">Respuesta: <b>${OPEN.answer ? OPEN.answer(q) : mq(q, q.o[q.c])}</b></p>` : ''}
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
-            ${r.cri === 'erronea' && !r.idk ? '<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica una <b>concepción errónea</b>, la prioridad número uno para corregir.</p>' : ''}
+            ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
             ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
             ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}</div>`;
         }
@@ -267,10 +276,10 @@
         setView(`${backLink(cfg.back, cfg.backLabel || 'Salir')}
           <div class="row" style="gap:8px"><span class="tag ${FS.color}">${esc(NAME)}</span><span class="muted small">${esc(cfg.title)}${pr ? ` · ${pr[2] || pr[0] + ' de ' + pr[1]}` : ''}</span>${cfg.tagLine ? cfg.tagLine(cur.it, q) : ''}<span class="spacer"></span>${dots(q.d, 3, 'Dificultad')}</div>
           ${pr ? `<div class="bar ${FS.color}" style="margin:12px 0 24px" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="${pr[1]}" aria-valuenow="${pr[0] - 1}"><i style="width:${(pr[0] - 1) / pr[1] * 100}%"></i></div>` : '<div style="height:16px"></div>'}
-          <div class="card${st.anim ? ' just' : ''}"><p class="small muted" style="margin:0 0 8px">${esc(tname(t.id))}${q.tipo ? ' · ' + esc(q.tipo) : ''}</p>${body}
+          ${(A.passageWrap || ((x, h) => h))(q, `<div class="card${st.anim ? ' just' : ''}"><p class="small muted" style="margin:0 0 8px">${esc(tname(t.id))}${q.tipo ? ' · ' + esc(q.tipo) : ''}</p>${body}
             <div class="row" style="margin-top:16px">${btns}</div>
             ${!st.checked && cfg.hints ? `<p class="small muted" style="margin:12px 0 0">Las pistas van en orden: ${HN.map(x => x.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' y $1')}. Usarlas está bien; ese ejercicio cuenta como práctica guiada.</p>` : ''}
-            ${!st.checked && !cfg.immediate ? '<p class="small muted" style="margin:12px 0 0">Las respuestas correctas se ven al final.</p>' : ''}</div>`);
+            ${!st.checked && !cfg.immediate ? '<p class="small muted" style="margin:12px 0 0">Las respuestas correctas se ven al final.</p>' : ''}</div>`, { exam: false, diag: cfg.recMode === 'diag', modo: cfg.recMode || 'practice', checked: st.checked })}`);
         bind();
       }
       function bind() {
@@ -302,13 +311,14 @@
           if (!idk && !whyOk && !mis && st.wsel != null) mis = q.why.mis[st.wsel] || null;
           cri = CRI3(ansOk, whyOk, conf);
         } else cri = CRI(ok, conf);
-        const res = { qid: it.qid, seed: it.seed, key: q.key, t: q.topic, d: q.d, kind: q.kind, ok, conf, cri, mis, idk, help: st.help, sel: idk ? null : cur.open ? 'open' : st.sel, open: cur.open, val: st.val, unit: st.unit, yours: cur.open && OPEN.yours ? OPEN.yours(st, q) : null, tag: it.tag, ms: now() - shown, msg };
+        const res = { qid: it.qid, seed: it.seed, key: q.key, t: q.topic, d: q.d, kind: q.kind, ok, conf, cri, mis, idk, help: st.help, sel: idk ? null : cur.open ? 'open' : st.sel, open: cur.open, val: st.val, unit: st.unit, yours: cur.open && OPEN.yours ? OPEN.yours(st, q) : null, tag: it.tag, ms: now() - shown, msg, tipo: q.tipo || null };
         if (cur.why) Object.assign(res, { ansOk, whyOk, wsel: idk ? null : st.wsel, wOrder: cur.wOrder });
         if (!idk && mis) noteMis(mis, conf, q.topic);
         if (cfg.record !== false && !(idk && cfg.recMode === 'diag')) record(it.qid, ok, { mode: cfg.recMode || 'practice', help: st.help, ms: res.ms, seed: it.seed, cat: idk ? 'desconocimiento' : '' });
         // Microlección: dos fallos seguidos del mismo tipo de ejercicio.
         const prev = results.length ? results[results.length - 1] : null;
-        if (!ok && prev && !prev.ok && prev.qid === it.qid && Q[it.qid].micro) res.micro = Q[it.qid].micro;
+        if (cfg0.micro) { const mc = cfg0.micro(res, prev, q, results); if (mc) res.micro = mc; }
+        else if (!ok && prev && !prev.ok && prev.qid === it.qid && Q[it.qid].micro) res.micro = Q[it.qid].micro;
         results.push(res);
         if (cfg.onAnswer) cfg.onAnswer(res, it, results);
         void f;
@@ -338,7 +348,7 @@
         const yours = r.idk ? '' : r.open ? `Tu respuesta: ${r.yours ? mq(q, r.yours) : esc(r.val + ' ' + r.unit)} · ` : r.sel != null && !ansOk ? 'Tu respuesta: ' + mq(q, q.o[r.sel]) + ' · ' : '';
         const why = !w3 ? '' : `<div class="small muted">${mq(q, q.why.q)} ${!r.idk && r.wsel != null && !r.whyOk ? 'Tu razón: ' + mq(q, q.why.o[r.wsel]) + ' · ' : ''}Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b></div>`;
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
-          <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div><div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
+          <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div>${A.lecturaBox ? A.lecturaBox(q) : ''}<div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
           <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>${why}
           ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q)}</details>`}</div></div>`;
       }).join('')}</div>`;
@@ -355,8 +365,8 @@
         if (done(t.id)) return howDone(t.id);
         if (F().reopen[t.id] && A.S.passed[t.id]) return 'Reabierto: ' + (F().why[t.id] || 'conviene repasarlo');
         if (t.base && !inR.has(t.id)) return placeP(t.id) ? '' : 'Opcional: el diagnóstico no la pidió';
-        const s = ST(t.id), k = [1, 2, 3, 4, 5, 6, 7].filter(i => stepDone(t.id, i)).length;
-        return k ? `${k} de 7 pasos hechos` : inR.has(t.id) ? 'En tu ruta' : '';
+        const s = ST(t.id), ks = SORD.filter(i => i !== 8 && !(cfg.stepSkip && cfg.stepSkip(t.id, i))), k = ks.filter(i => stepDone(t.id, i)).length;
+        return k ? `${k} de ${ks.length} pasos hechos` : inR.has(t.id) ? 'En tu ruta' : '';
       };
       const row = (t) => {
         const m = mastery(t.id), d = done(t.id);
@@ -384,7 +394,7 @@
         ${cfg.materiaTop ? cfg.materiaTop(C) : ''}
         <div class="row" style="margin-bottom:16px">${SIMS().map((s, k) => `<button class="btn" data-sim="${k}">${esc(s.label)}</button>`).join('')}<button class="btn" id="mini">Mini simulacro</button><button class="btn" data-diag="${SID}">Repetir el diagnóstico</button></div>
         ${hero}${NIV.map(unitBox).join('')}
-        <p class="small muted" style="margin-top:16px">Cada subtema tiene 8 pasos: clase, ejemplos, preguntas conceptuales, práctica guiada, práctica independiente en 3 niveles, errores frecuentes, test (apruebas con ${UM.pruebaSubtema} %) y repasos a los ${REV.join(', ')} días. El test para saltar un tema pide ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta. ${cfg.footer ? cfg.footer(C) : ''}</p>`);
+        <p class="small muted" style="margin-top:16px">${cfg.pasosTxt ? cfg.pasosTxt(C) : `Cada subtema tiene 8 pasos: clase, ejemplos, preguntas conceptuales, práctica guiada, práctica independiente en 3 niveles, errores frecuentes, test (apruebas con ${UM.pruebaSubtema} %) y repasos a los ${REV.join(', ')} días.`} El test para saltar un tema pide ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta. ${cfg.footer ? cfg.footer(C) : ''}</p>`);
       A.app().querySelectorAll('[data-t]').forEach(el => { el.onclick = () => go('#/tema/' + el.dataset.t); el.onkeydown = e => { if (e.key === 'Enter') go('#/tema/' + el.dataset.t); }; });
       A.app().querySelectorAll('[data-sim]').forEach(b => b.onclick = () => SIMS()[+b.dataset.sim].start());
       $('#mini').onclick = () => A.startMini(SID);
@@ -394,7 +404,11 @@
     const SIMS = () => (cfg.sims ? cfg.sims(C) : []);
 
     // ---------- Página de un subtema: los 8 pasos ----------
+    // Orden de los pasos (cfg.stepOrder) y pasos que no aplican a un subtema (cfg.stepSkip: cuentan como hechos).
+    const SORD = cfg.stepOrder || [1, 2, 3, 4, 5, 6, 7, 8];
+    const nSteps = tid => SORD.filter(k => !(cfg.stepSkip && cfg.stepSkip(tid, k))).length;
     function stepDone(tid, k) {
+      if (cfg.stepSkip && cfg.stepSkip(tid, k)) return true;
       const s = ST(tid), ro = F().reopen[tid] || 0, ok = x => x && x > ro;
       if (k === 5) return !!(s.lv && ok(s.lv[1]) && ok(s.lv[2]) && ok(s.lv[3]));
       if (k === 7) return !!(s.test && s.test.pass && s.test.ts > ro);
@@ -403,15 +417,15 @@
     }
     function curStep(tid) {
       if (done(tid)) return 8;
-      const p = placeP(tid), from = p === 'guiada' ? 3 : 1;
-      for (let k = from; k <= 7; k++) if (!stepDone(tid, k)) return k;
-      for (let k = 1; k <= 7; k++) if (!stepDone(tid, k)) return k;
+      const p = placeP(tid), ks = SORD.filter(k => k !== 8), from = p === 'guiada' ? Math.max(0, ks.indexOf(cfg.guidedStep || 3)) : 0;
+      for (let i = from; i < ks.length; i++) if (!stepDone(tid, ks[i])) return ks[i];
+      for (let i = 0; i < ks.length; i++) if (!stepDone(tid, ks[i])) return ks[i];
       return 7;
     }
     function exampleHTML(t, e, i) {
       let q;
       if (e && e.static) { const x = e.static; q = { tex: true, q: x.q, qk: [x.g ? `Usa $g = ${x.g === 9.8 ? '9{,}8' : '10'}\\un{m/s^2}$.` : '', x.conv].filter(Boolean).join(' '), fig: x.fig, s: x.sol }; }
-      else { const qid = t.id + '-' + (e[0] + 1); if (!Q[qid]) return ''; q = inst(qid, e[1]); }
+      else { const qid = typeof e[0] === 'string' ? e[0] : t.id + '-' + (e[0] + 1); if (!Q[qid]) return ''; q = inst(qid, e[1]); }
       return `<div class="card lesson"><h3>Ejemplo ${i + 1}</h3>${qhead(q)}${q.o && q.o.length && !q.num ? `<p class="small">Respuesta: <b>${mq(q, q.o[q.c])}</b></p>` : ''}${msol(q)}</div>`;
     }
     const TX = Object.assign({ s1: 'La idea, la ley, cuándo usarla y cuándo no, y las unidades.', s2: 'datos, principio, despeje, sustitución y verificación.', s3t: 'Preguntas conceptuales', s3: 'Para descubrir ideas erróneas. Indicas qué tan seguro estás.', abierta: 'abierta', idea: 'Lo que dice la física', conc: 'Preguntas conceptuales' }, cfg.text || {});
@@ -430,7 +444,7 @@
       const skip = `<div class="card skipcard"><div><h3>¿Ya dominas este subtema?</h3><p class="small muted">Test para saltarlo: 8 preguntas nuevas (${MIXT}), sin pistas y con tu nivel de certeza. Apruebas con ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta.</p>${wait ? `<p class="small">Podrás intentarlo otra vez en ${hrs(wait)} o después de practicar este subtema.</p>` : ''}</div>
         ${wait ? `<button class="btn" disabled>Hacer test para saltar este tema</button>` : `<a class="btn" href="#/prueba/${tid}">Hacer test para saltar este tema</a>`}</div>`;
       const rv = F().rev[tid];
-      const STEPS = [
+      const STEPS0 = [
         [1, 'Clase tipo pizarra', TX.s1, `<button class="btn small" data-open="s1">Ver la clase</button>`],
         [2, 'Ejemplos resueltos', `${t.ej.length} ejemplos paso a paso: ${TX.s2}`, `<button class="btn small" data-open="s2">Ver ejemplos</button>`],
         [3, TX.s3t, TX.s3, `<a class="btn small" href="#/practica/${tid}/concepto">Responder</a>`],
@@ -440,21 +454,26 @@
         [7, 'Test del subtema', `10 preguntas, sin pistas. Apruebas con ${UM.pruebaSubtema} %.`, `<a class="btn small ${cs === 7 ? 'primary' : ''}" href="#/practica/${tid}/test">${s.test ? 'Repetir el test' : 'Hacer el test'}</a>`],
         [8, 'Repaso espaciado', `A los ${REV.join(', ')} días, mezclado con otros subtemas.`, rv ? `<span class="small muted">${rv.box >= REV.length ? 'Repasos completos' : rv.due <= now() ? '<a class="btn small" href="#/frepaso/${SID}">Repasar hoy</a>' : 'Próximo: ' + relDay(rv.due)}</span>` : `<span class="small muted">Se activa al aprobar</span>`]
       ];
-      const stepsHTML = `<ol class="steps card flush" aria-label="Pasos del subtema">${STEPS.map(([k, ti, de, btn]) => `<li class="${stepDone(tid, k) ? 'done' : ''}${k === cs && !d ? ' cur' : ''}"><span class="sn">${stepDone(tid, k) ? icon('check') : k}</span><div class="st"><b>${ti}</b><span class="small muted">${de}</span></div>${btn}</li>`).join('')}</ol>`;
+      // Una materia puede cambiar los pasos (cfg.steps): recibe los de siempre y devuelve [k, título, texto, botón] en el
+      // orden en que se muestran; el número que se ve es la posición en la lista (k sigue siendo el paso interno).
+      const STEPS = cfg.steps ? cfg.steps(STEPS0, { tid, t, s, cs, d, C }) : STEPS0;
+      const stepsHTML = `<ol class="steps card flush" aria-label="Pasos del subtema">${STEPS.map(([k, ti, de, btn], i) => `<li class="${stepDone(tid, k) ? 'done' : ''}${k === cs && !d ? ' cur' : ''}"><span class="sn">${stepDone(tid, k) ? icon('check') : cfg.steps ? i + 1 : k}</span><div class="st"><b>${ti}</b><span class="small muted">${de}</span></div>${btn}</li>`).join('')}</ol>`;
       const sec = (id, title, html, k, nextTxt) => `<details class="card lesson" id="${id}" ${k === cs && !d ? 'open' : ''}><summary><h3 style="display:inline">${title}</h3></summary>${html}
         <div class="row" style="margin-top:16px"><button class="btn ${stepDone(tid, k) ? '' : 'primary'}" data-mark="${k}">${stepDone(tid, k) ? 'Listo ✓' : nextTxt}</button></div></details>`;
       setView(`${backLink(MAT_URL, NAME)}
         <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:16px">${sw(FS)}${esc(NAME)} · ${esc(nv.name)} · subtema ${t.codigo}${cfg.temaMeta ? cfg.temaMeta(t) : ''} · ≈&nbsp;${t.minutes}&nbsp;min · nivel ${m.level}/5 ${pill(tid)}</p>
         ${note}${skip}
-        <h2>Tus 8 pasos</h2>${stepsHTML}
+        <h2>Tus ${STEPS.length} pasos</h2>${stepsHTML}
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${L.tex(o)}</li>`).join('')}</ul></div>
         ${sec('s1', '1 · Clase', L.tex(t.teoria, true), 1, 'Entendí la clase: ver los ejemplos')}
-        ${sec('s2', '2 · Ejemplos resueltos', t.ej.map((e, i) => exampleHTML(t, e, i)).join(''), 2, 'Listo: ' + TX.s3t.toLowerCase())}
-        ${sec('s6', '6 · Errores frecuentes', `<ul>${t.errores.map(o => `<li>${L.tex(o)}</li>`).join('')}</ul>`, 6, 'Entendido')}`);
+        ${sec('s2', '2 · Ejemplos resueltos', t.ej.map((e, i) => exampleHTML(t, e, i)).join(''), 2, 'Listo: ' + (TX.s2next || TX.s3t.toLowerCase()))}
+        ${sec('s6', (TX.s6n || '6') + ' · Errores frecuentes', `<ul>${t.errores.map(o => `<li>${L.tex(o)}</li>`).join('')}</ul>`, 6, 'Entendido')}
+        ${cfg.temaExtra ? cfg.temaExtra(t, { cs, d, sec, C }) : ''}`);
       A.app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const el = $('#' + b.dataset.open); el.open = true; el.scrollIntoView({ block: 'start' }); });
       A.app().querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
         const k = +b.dataset.mark; ST(tid)['d' + k] = now(); A.S.lessons[tid] = A.S.lessons[tid] || now(); save();
         if (k === 1) { EXT.tema(tid); const el = $('#s2'); if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); } }
+        else if (cfg.afterMark && cfg.afterMark(k, tid, C)) { /* la materia decide a dónde ir */ }
         else if (k === 2) go('#/practica/' + tid + '/concepto');
         else { EXT.tema(tid); }
       });
@@ -470,7 +489,7 @@
     EXT.practica = (tid, mode) => {
       const t = TOPIC[tid];
       if (t.pending) return go('#/tema/' + tid);
-      if (!mode) mode = curStep(tid) === 3 ? 'concepto' : curStep(tid) <= 4 ? 'guiada' : 'n' + ([1, 2, 3].find(k => !(ST(tid).lv || {})[k]) || 3);
+      if (!mode) mode = cfg.defaultMode ? cfg.defaultMode(tid, curStep(tid), C) : curStep(tid) === 3 ? 'concepto' : curStep(tid) <= 4 ? 'guiada' : 'n' + ([1, 2, 3].find(k => !(ST(tid).lv || {})[k]) || 3);
       const back = '#/tema/' + tid, s = ST(tid);
       if (mode === 'concepto') {
         const used = [], items = [1, 2, 2, 3].map(d => { const id = pickQ(tid, { kinds: ['concepto', 'grafica'], d, avoid: used }); used.push(id); return mk(id); });
@@ -532,7 +551,7 @@
       setView(`${backLink(back, 'Volver')}<h1>${title}</h1><p class="sub">${sub}</p>
         <div class="card"><h3>Cómo funciona</h3><ul>${list}
           <li>Sin pistas y sin ver si acertaste hasta el final. En cada pregunta dices qué tan seguro estás (1 a 5).</li>
-          <li><b>Apruebas con ${UM.exoneracion} % o más y ninguna respuesta incorrecta dada con certeza 4 o 5</b> (eso sería una concepción errónea).</li>
+          <li><b>Apruebas con ${UM.exoneracion} % o más y ninguna respuesta incorrecta dada con certeza 4 o 5</b> (eso sería ${/^err/i.test(ERRN) ? 'un' : 'una'} ${ERRN}).</li>
           <li>Si no apruebas, verás qué falló y podrás volver a intentarlo en ${UM.reintentoHoras} horas o después de practicar.</li>
           <li>Lo que saltes igual aparece en tus repasos y simulacros; si fallas allí, se reabre.</li></ul>
           ${hist ? `<p class="small muted">Último intento: ${hist.pct} % (${hist.pass ? 'aprobado' : 'no aprobado'}), ${fmtDateTime(hist.ts)}.</p>` : ''}
@@ -570,10 +589,10 @@
       exoIntro(`Exonerar ${unidad}`, nv.name, `<li>${pend.length * per} preguntas: ${per} por cada subtema pendiente (${pend.map(id => TOPIC[id].codigo).join(', ')}), con ${MIXT}.</li>
           ${pend.length > 1 ? `<li>Los subtemas que respondas perfecto quedan aprobados aunque ${unidad === 'la unidad' ? 'la unidad' : 'el nivel'} no.</li>` : ''}`, uid, pend, MAT_URL, () => {
         const items = [];
-        pend.forEach(tid => {
+        enPrueba(() => pend.forEach(tid => {
           if (per > 3) return items.push(...mixedSet(tid, per, [2, 3, 2, 3, 2]));
           const used = []; MIX.slice(0, 3).forEach(([k, d]) => { const id = (k === 'fig' ? pickQ(tid, { fig: true, d, avoid: used, strict: true }) : pickQ(tid, { kinds: [k], d, avoid: used, strict: true })) || pickQ(tid, { d, avoid: used }); used.push(id); items.push(mk(id)); });
-        });
+        }));
         const its = shuffle(items);
         runSession({ title: 'Exonerar ' + nv.name, back: MAT_URL, backLabel: 'Salir (no se guarda)', next: listNext(its), immediate: false, conf: true, idk: true, recMode: 'test', progress: r => [r.length + 1, its.length],
           onDone: rs => {
@@ -604,7 +623,7 @@
         <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`.replace(/\$g = [^$]+\$/, m => L.tex(m)));
       $('#go').onclick = () => {
         const items = [];
-        ts.forEach(tid => { const a = pickQ(tid, { kinds: ['concepto', 'grafica'], d: 2 }); items.push(mk(a)); items.push(mk(pickQ(tid, { kinds: ['problema', 'pasos'], d: 3, avoid: [a] }))); });
+        enPrueba(() => ts.forEach(tid => { const a = pickQ(tid, { kinds: ['concepto', 'grafica'], d: 2 }); items.push(mk(a)); items.push(mk(pickQ(tid, { kinds: ['problema', 'pasos'], d: 3, avoid: [a] }))); }));
         runSession({ title: 'Examen de ' + nv.name, back: MAT_URL, backLabel: 'Salir (no se guarda)', next: listNext(items), immediate: false, conf: true, idk: true, progress: r => [r.length + 1, items.length],
           onDone: rs => {
             const sc = scoreOf(rs), p0 = pre ? pre.pct : null, g = p0 != null && p0 < 100 ? (sc.pct - p0) / (100 - p0) : null, f = F();

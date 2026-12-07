@@ -31,7 +31,7 @@
  * API (window.RQUI_DIAG):
  *   temas(T)                 → ctx.temas desde el temario (solo temas activos; prereqs a inactivos fuera)
  *   nuevo(T, ctx)            → dg
- *   valido(dg)               → bool (dg de esta versión)
+ *   valido(dg, subj?)        → bool (dg de esta versión y de esa materia; por defecto qui)
  *   siguiente(dg, ctx)       → pedido | null (null = terminó; dg.fin dice por qué)
  *        pedido = { n, t, parte, por, base, kinds, d, why, avoid, ts } (es dg.pend: el mismo objeto)
  *   asignar(dg, {q, seed, key, kind, d, order})  → bool (fija la pregunta elegida en el pedido pendiente)
@@ -92,22 +92,27 @@
   }
 
   // ---------- Estado ----------
-  function nuevo(T, ctx) {
+  // subj: materia dueña del diagnóstico ('qui' por defecto; Lenguaje usa el mismo algoritmo con 'len').
+  function nuevo(T, ctx, subj) {
     const D = (T && T.diagnostico) || {}, U = (T && T.umbrales) || {}, tm = tms(ctx), topo = ordenTopo(ctx);
     const partes = (D.partes || []).map(p => {
       const ts = (p.temas || []).filter(id => tm[id]);
       const pr = (p.prueba || []).filter(id => ts.includes(id));
-      const est = (p.estilo && p.estilo.length ? p.estilo : ['problema', 'concepto']).filter(k => KINDS.includes(k));
+      const est = (Array.isArray(p.estilo) && p.estilo.length ? p.estilo : Array.isArray(p.tipos) && p.tipos.length ? p.tipos : ['problema', 'concepto']).filter(k => KINDS.includes(k));
       return { id: p.id, nombre: p.nombre || 'Parte ' + p.id, temas: ts, prueba: pr, estilo: est.length ? est.slice(0, 2) : ['problema'] };
     });
     const cola = [];
+    // Una parte con soloSiHaceFalta (Lenguaje: las bases) no entra en la cola: sus temas solo se preguntan si un
+    // fallo baja a ellos (regla 6) o si hace falta todo el Nivel 0 (regla 8).
+    const solo = new Set((D.partes || []).filter(p => p.soloSiHaceFalta).map(p => p.id));
     partes.forEach(p => {
+      if (solo.has(p.id)) return;
       const resto = p.temas.filter(id => !p.prueba.includes(id)).sort((a, b) => topo.indexOf(a) - topo.indexOf(b));
       p.prueba.concat(resto).forEach(t => cola.push({ t, parte: p.id }));
     });
     const t0 = ahora(ctx);
     return {
-      v: V, subj: 'qui', mode: 'fis', id: 'dg' + t0, intro: true, started: t0, active: 0,
+      v: V, subj: subj || 'qui', mode: 'fis', id: 'dg' + t0, intro: true, started: t0, active: 0,
       cfg: {
         per: D.itemsPorSubtema || 3, maxI: D.itemsMaximos || 54, maxMs: (D.minutosMax || 60) * 60000,
         dIni: D.dificultadInicial || 2, hi: U.certezaAlta || 4, teoria: U.teoria != null ? U.teoria : 60, dominio: U.dominio != null ? U.dominio : 85
@@ -116,7 +121,8 @@
       items: [], res: {}, keys: [], omitidos: [], saltados: [], diferidos: [], cerrando: null, n0: false, fin: null
     };
   }
-  const valido = dg => !!(dg && dg.subj === 'qui' && dg.mode === 'fis' && dg.v === V && dg.cfg && Array.isArray(dg.items));
+  const validoInt = dg => !!(dg && dg.mode === 'fis' && dg.v === V && dg.cfg && Array.isArray(dg.items));
+  const valido = (dg, subj) => validoInt(dg) && dg.subj === (subj || 'qui');
 
   // Ítems que deciden el nivel del subtema (los del sondeo de concepciones no cuentan).
   const itemsDe = (dg, t) => dg.items.filter(x => x.t === t && !x.sondeo);
@@ -218,7 +224,7 @@
   }
 
   function siguiente(dg, ctx) {
-    if (!valido(dg) || dg.fin) return null;
+    if (!validoInt(dg) || dg.fin) return null;
     if (dg.pend) return dg.pend;                       // reanudar: la misma pregunta pendiente
     if (dg.cerrando) return sondear(dg, ctx);          // recorrido principal terminado: solo el sondeo
     const C = dg.cfg;
@@ -325,7 +331,7 @@
   // `siguiente` aplica lo pendiente antes de decidir nada.
   const siguiente0 = siguiente;
   function siguienteCtx(dg, ctx) {
-    if (valido(dg) && dg.porAplicar && dg.porAplicar.length) aplicar(dg, ctx);
+    if (validoInt(dg) && dg.porAplicar && dg.porAplicar.length) aplicar(dg, ctx);
     return siguiente0(dg, ctx);
   }
 

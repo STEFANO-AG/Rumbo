@@ -1,3 +1,23 @@
+# Verbal y Lenguaje adaptativo para la EPN y la PAA (07-12-2026)
+
+Lenguaje ahora funciona como Matemática, Física y Química: diagnóstico que se adapta, ruta según tu objetivo (EPN, USFQ o ambos), pasos por subtema, tests para saltar, repasos, tarjetas y simulacros. Reemplaza el banco anterior de 49 preguntas fijas.
+
+## Qué trae
+- **Temario en un solo archivo** (`temario-len.js`): Nivel 0 (bases), Unidad 1 (comunicación y lógica), Unidad 2 (lectura literal, inferencial y crítica), Unidad 3 (escritura), Nivel 2 (textos largos). Cada subtema lleva su etiqueta EPN, PAA o AMBOS; analogías, sinónimos, ortografía y tablas de verdad están apagados por defecto.
+- **Banco de 26 textos originales** con datos verificados (fuentes en `verif` de cada texto): 10 cortos, 8 medios, 4 largos, 4 pares A/B y 2 de ejemplo para la clase. Renglones fijos numerados cada 5; las preguntas citan las líneas y se calculan solas.
+- **Generadores** por subtema con datos que cambian; cada pregunta tiene 3 pistas (qué te piden, dónde está la evidencia, qué descartar) y cada distractor dice qué error representa.
+- **Diagnóstico A–D** (bases solo si hacen falta, comprensión con medición de palabras por minuto, razonamiento, escritura indirecta), adaptativo y pausable. Incorrecta con certeza alta = «error de razonamiento arraigado».
+- **Pasos del subtema**: clase, ejemplos, práctica guiada, 3 niveles, errores frecuentes, escritura con rúbrica (1.3, 3.1, 3.2), test (80 %) y repasos a 1, 3, 7 y 14 días.
+- **Simulacros**: EPN (20 preguntas, 4 opciones), PAA verbal (2 × 30, 35 min), PAA redacción (30, 30 min), 5 opciones y descuento configurable por error. Los textos no se repiten mientras haya textos sin leer.
+- **Herramientas de lectura**: pantalla dividida en computadora y pestañas en el celular, tachar opciones, subrayar y resaltar en la práctica, tamaño de letra.
+
+## Validación
+- Las 566 preguntas (una instancia de cada pregunta de texto y hasta 6 de cada generador) se resolvieron a ciegas, sin ver la clave, en tres rondas. Todas coinciden después de corregir o reescribir las que no.
+- `node pruebas/len-textos.js` (longitudes, legibilidad INFLESZ, etiquetas), `node pruebas/len-harness.js` (300 semillas por plantilla: una sola respuesta, sin opciones repetidas, tipografía) y `node pruebas/len-export.js` (exporta lotes sin clave para una nueva revisión ciega).
+
+## Qué subir
+Todo el contenido nuevo (`temario-len.js`, `len-*.js`, `data-len-*.js`, `len.css`) y los que cambian: `index.html`, `app.js`, `curso.js`, `qui-diag.js`, `data-len.js`.
+
 # Química adaptativa para la EPN (03-12-2026)
 
 Química ahora funciona como Matemática y Física. Tiene un diagnóstico que se adapta, un curso que se ordena solo, tests para saltar temas, ejercicios que cambian en cada intento y tarjetas de memoria. Todo está pensado para la guía EPN 2026-B.

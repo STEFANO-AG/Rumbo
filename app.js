@@ -1753,6 +1753,8 @@
   menuBtn.onclick = () => setMenu(!$('#sidebar').classList.contains('open'));
   $('#scrim').onclick = () => setMenu(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sidebar').classList.contains('open')) setMenu(false); });
+  // Sin esto, Safari de iPhone no aplica los estados :active (pulsación de enlaces y botones).
+  document.addEventListener('touchstart', () => {}, { passive: true });
   window.addEventListener('hashchange', render);
   render();
 

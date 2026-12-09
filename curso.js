@@ -22,8 +22,14 @@
     const { esc, icon, backLink, sw, dots, go, setView, enterView, inst, record, mastery, qhead, msol, mq, qfig, LETTERS, shuffle, DAY, startOfDay, fmtDate, fmtDateTime, relDay, $, routes } = A;
     const EXT = A.EXT.subj[SID] = {};
     const OWN = REG[SID] = { routes: {} }, RT = OWN.routes;
-    ['exo', 'unidad', 'frepaso', 'idea'].forEach(n => { if (!routes[n] || !routes[n].rumboDisp) { routes[n] = disp(n); routes[n].rumboDisp = true; } });
+    ['exo', 'unidad', 'frepaso', 'idea', 'mezcla'].forEach(n => { if (!routes[n] || !routes[n].rumboDisp) { routes[n] = disp(n); routes[n].rumboDisp = true; } });
     const UM = T.umbrales, REV = T.repasoDias, HI = UM.certezaAlta, MIS = FS.MIS || {}, ERR = FS.ERR || {}, MICRO = FS.MICRO || {};
+    // Repasos versión 2 (repaso.js): solo si el temario trae el bloque "repaso" (por ahora, Matemática).
+    const RR = window.RumboRepaso, RV = T.repaso && typeof T.repaso === 'object' && RR ? RR.config(T) : null;
+    const examDate = () => (RV ? RR.parseFecha(A.S.settings && A.S.settings.examenFecha) : null);
+    const lista = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : String(a[0]));
+    // Texto de los días de repaso (va seguido de « días»). En la versión 1 queda como siempre: «1, 3, 7, 14».
+    const REVD = RV ? `${lista(REV)} días, y después cada ${RV.mant}` : REV.join(', ');
     const NIV = FS.niveles, ORD = FS.topics.map(t => t.id), H24 = (UM.reintentoHoras || 24) * 3600000;
     const save = () => A.save();
     const now = () => Date.now();
@@ -139,7 +145,7 @@
       if (conf >= HI) { m.hi++; m.lastHi = now(); }
     }
     const openMis = () => Object.entries(F().misc).filter(([k, m]) => MIS[k] && m.hi > 0 && !(m.resolved > (m.lastHi || 0))).sort((a, b) => b[1].hi - a[1].hi || b[1].lastHi - a[1].lastHi);
-    const schedule = tid => { F().rev[tid] = { box: 0, due: startOfDay(now()) + REV[0] * DAY }; };
+    const schedule = tid => { F().rev[tid] = RV ? { box: 0, due: RR.proximo(RV, tid, 0, now(), examDate()) } : { box: 0, due: startOfDay(now()) + REV[0] * DAY }; };
     const dueRev = () => Object.entries(F().rev).filter(([t, r]) => TOPIC[t] && r.due != null && r.due <= now()).map(([t]) => t);
     EXT.dueCount = () => (A.isUnlocked(SID) ? dueRev().length : 0);
     function reopen(tid, why) {
@@ -200,7 +206,8 @@
     // ---------- Motor de una sesión (práctica, test, exoneración, diagnóstico, repaso) ----------
     // cfg: { title, back, backLabel, next(results) → {qid, seed, tag?} | null, immediate, conf, open, hints, idk,
     //        recMode, record (true), onAnswer(res, item), onDone(results), tagLine(item), progress(results) → [k, n, texto opcional],
-    //        why (true: si la instancia trae q.why se pide también la razón; false la ignora) }
+    //        why (true: si la instancia trae q.why se pide también la razón; false la ignora),
+    //        extraFb(res, q) → HTML que se agrega al final de la corrección (repasos: la idea clave del subtema) }
     // El ítem de next() puede traer order (orden de las opciones) y wOrder (orden de las razones) para reproducirlo.
     const CRI = (ok, conf) => (ok ? (conf >= HI ? 'domina' : 'fragil') : conf >= HI ? 'erronea' : 'falta');
     // Ítems de tres niveles (respuesta → razón → certeza; Treagust + CRI): domina solo con respuesta y razón correctas
@@ -265,7 +272,7 @@
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
             ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
             ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
-            ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}</div>`;
+            ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}${cfg.extraFb ? cfg.extraFb(r, q) : ''}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
         const btns = !st.checked
@@ -394,7 +401,7 @@
         ${cfg.materiaTop ? cfg.materiaTop(C) : ''}
         <div class="row" style="margin-bottom:16px">${SIMS().map((s, k) => `<button class="btn" data-sim="${k}">${esc(s.label)}</button>`).join('')}<button class="btn" id="mini">Mini simulacro</button><button class="btn" data-diag="${SID}">Repetir el diagnóstico</button></div>
         ${hero}${NIV.map(unitBox).join('')}
-        <p class="small muted" style="margin-top:16px">${cfg.pasosTxt ? cfg.pasosTxt(C) : `Cada subtema tiene 8 pasos: clase, ejemplos, preguntas conceptuales, práctica guiada, práctica independiente en 3 niveles, errores frecuentes, test (apruebas con ${UM.pruebaSubtema} %) y repasos a los ${REV.join(', ')} días.`} El test para saltar un tema pide ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta. ${cfg.footer ? cfg.footer(C) : ''}</p>`);
+        <p class="small muted" style="margin-top:16px">${cfg.pasosTxt ? cfg.pasosTxt(C) : `Cada subtema tiene 8 pasos: clase, ejemplos, preguntas conceptuales, práctica guiada, práctica independiente en 3 niveles, errores frecuentes, test (apruebas con ${UM.pruebaSubtema} %) y repasos a los ${REVD} días.`} El test para saltar un tema pide ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta. ${cfg.footer ? cfg.footer(C) : ''}</p>`);
       A.app().querySelectorAll('[data-t]').forEach(el => { el.onclick = () => go('#/tema/' + el.dataset.t); el.onkeydown = e => { if (e.key === 'Enter') go('#/tema/' + el.dataset.t); }; });
       A.app().querySelectorAll('[data-sim]').forEach(b => b.onclick = () => SIMS()[+b.dataset.sim].start());
       $('#mini').onclick = () => A.startMini(SID);
@@ -412,7 +419,7 @@
       const s = ST(tid), ro = F().reopen[tid] || 0, ok = x => x && x > ro;
       if (k === 5) return !!(s.lv && ok(s.lv[1]) && ok(s.lv[2]) && ok(s.lv[3]));
       if (k === 7) return !!(s.test && s.test.pass && s.test.ts > ro);
-      if (k === 8) { const r = F().rev[tid]; return !!(r && r.box >= REV.length); }
+      if (k === 8) { const r = F().rev[tid]; return !!(r && r.box >= (RV ? RV.consol : REV.length)); }
       return ok(s['d' + k]);
     }
     function curStep(tid) {
@@ -452,7 +459,7 @@
         [5, 'Práctica independiente', '3 niveles de 5 ejercicios (15 en total). Si vas perfecto, aceleras.', `<span class="row" style="gap:6px">${[1, 2, 3].map(k => `<a class="btn small ${s.lv && s.lv[k] > (F().reopen[tid] || 0) ? '' : ''}" href="#/practica/${tid}/n${k}">${s.lv && s.lv[k] > (F().reopen[tid] || 0) ? icon('check') : ''}Nivel ${k}</a>`).join('')}</span>`],
         [6, 'Errores frecuentes', 'Los errores que más se cometen en este subtema.', `<button class="btn small" data-open="s6">Ver errores</button>`],
         [7, 'Test del subtema', `10 preguntas, sin pistas. Apruebas con ${UM.pruebaSubtema} %.`, `<a class="btn small ${cs === 7 ? 'primary' : ''}" href="#/practica/${tid}/test">${s.test ? 'Repetir el test' : 'Hacer el test'}</a>`],
-        [8, 'Repaso espaciado', `A los ${REV.join(', ')} días, mezclado con otros subtemas.`, rv ? `<span class="small muted">${rv.box >= REV.length ? 'Repasos completos' : rv.due <= now() ? '<a class="btn small" href="#/frepaso/${SID}">Repasar hoy</a>' : 'Próximo: ' + relDay(rv.due)}</span>` : `<span class="small muted">Se activa al aprobar</span>`]
+        [8, 'Repaso espaciado', `A los ${REVD} días, mezclado con otros subtemas.`, rv ? `<span class="small muted">${!RV && rv.box >= REV.length ? 'Repasos completos' : rv.due != null && rv.due <= now() ? `<a class="btn small" href="#/frepaso/${SID}">Repasar hoy</a>` : (RV && rv.box >= RV.consol ? 'Consolidado · próximo: ' : 'Próximo: ') + relDay(rv.due)}</span>` : `<span class="small muted">Se activa al aprobar</span>`]
       ];
       // Una materia puede cambiar los pasos (cfg.steps): recibe los de siempre y devuelve [k, título, texto, botón] en el
       // orden en que se muestran; el número que se ve es la posición en la lista (k sigue siendo el paso interno).
@@ -538,7 +545,7 @@
             if (pass) { if (!F().rev[tid] || (F().reopen[tid] || 0) > 0) schedule(tid); delete F().why[tid]; }
             save();
             after(tid, pass ? '¡Aprobaste el test del subtema!' : 'Todavía no apruebas el test', `${t.title} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %, necesitas ${UM.pruebaSubtema} %)`,
-              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `El subtema queda completo. Volverá en repasos a los ${REV.join(', ')} días.` : 'Revisa abajo qué fallaste; la práctica independiente te va a ayudar. Puedes repetir el test cuando quieras: las preguntas serán otras.'}</p></div>
+              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `El subtema queda completo. Volverá en repasos a los ${REVD} días.` : 'Revisa abajo qué fallaste; la práctica independiente te va a ayudar. Puedes repetir el test cuando quieras: las preguntas serán otras.'}</p></div>
               <h2>Revisión</h2>${review(rs)}`);
           } });
       }
@@ -573,7 +580,7 @@
             if (sc.pct < UM.exoneracion) why.push(`acertaste ${sc.pct} % y se necesita ${UM.exoneracion} %`);
             if (sc.hiWrong.length) why.push(`respondiste ${plural(sc.hiWrong.length, 'pregunta', 'preguntas')} con certeza alta y sin acertar`);
             after(tid, pass ? '¡Saltaste este subtema!' : 'Todavía no lo saltas', `${t.title} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %)`,
-              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `Quedó aprobado y sale de tu ruta. Volverá en repasos a los ${REV.join(', ')} días; si fallas allí o en un simulacro, se reabre.` : `No apruebas porque ${why.join(' y ')}. Puedes volver a intentarlo en ${UM.reintentoHoras} horas o después de practicar este subtema.`}</p></div>
+              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `Quedó aprobado y sale de tu ruta. Volverá en repasos a los ${REVD} días; si fallas allí o en un simulacro, se reabre.` : `No apruebas porque ${why.join(' y ')}. Puedes volver a intentarlo en ${UM.reintentoHoras} horas o después de practicar este subtema.`}</p></div>
               <h2>Revisión</h2>${review(rs)}`);
           } });
       });
@@ -677,6 +684,155 @@
         <div class="tw"><table><tr><th>Subtema</th><th>Cuándo</th><th>Paso</th></tr>${all.slice(0, 12).map(([t, r]) => `<tr><td>${esc(tname(t))}</td><td>${relDay(r.due)}</td><td>${Math.min(r.box + 1, REV.length)} de ${REV.length}</td></tr>`).join('')}</table></div></div>`;
     };
 
+    // ---------- Repasos versión 2 (repaso.js; por ahora solo Matemática) ----------
+    // Lo nuevo frente a la versión 1: los repasos no terminan (30 y 60 días y después mantenimiento), se ajustan a la
+    // fecha del examen, lo fallado se vuelve a intentar en la misma sesión con otro ejercicio después de ver la idea
+    // clave (recuperación sucesiva), acertar dudando no sube de paso a la primera, siempre se mezclan al menos 3
+    // subtemas y hay un repaso mezclado de todo lo aprobado para antes del examen.
+    if (RV) {
+      const isoDia = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+      const PASO = r => (r.box >= REV.length ? 'Mantenimiento' : `${r.box + 1} de ${REV.length}`);
+      // La idea clave del subtema (la idea y la regla de la clase tipo pizarra), para volver a estudiarla tras un error.
+      const ideaOf = tid => {
+        const t = TOPIC[tid], h = String((t && t.teoria) || ''), i = h.indexOf('<div class="when">');
+        return i > 0 && h.indexOf('<div class="board">') === 0 ? L.tex(h.slice(0, i) + '</div>', true) : '';
+      };
+      const relearnBox = (res, retry) => {
+        if (res.ok) return '';
+        const idea = ideaOf(res.t);
+        return `<div class="relearn">${idea ? `<details class="small" open><summary><b>Vuelve a mirar la idea clave de ${esc(tname(res.t))}</b></summary>${idea}</details>` : ''}
+          <p class="small muted" style="margin:8px 0 0">${retry ? `Esta era tu segunda oportunidad. El subtema vuelve pronto a tus repasos; si quieres, repasa <a href="#/tema/${res.t}">la clase completa</a>.` : RV.reaprender ? 'Lee la solución y la idea clave sin apuro: al final de este repaso te toca otro ejercicio de este subtema, con otros datos.' : ''}</p></div>`;
+      };
+      // Sesión con segunda oportunidad: items de la primera vuelta y, al terminarla, un ejercicio nuevo de cada
+      // subtema que fallaste (después de haber visto la solución y la idea clave).
+      function relearnSession(o) {
+        const used = {}; o.items.forEach(it => (used[it.tag] = used[it.tag] || []).push(it.qid));
+        let k = 0, retries = null;
+        const missed = rs => [...new Set(rs.filter(r => r.rol !== 'retry' && !r.ok).map(r => r.tag))];
+        const total = rs => o.items.length + (retries ? retries.length : RV.reaprender ? missed(rs).length : 0);
+        runSession({ title: o.title, back: o.back, immediate: true, conf: true, idk: true, recMode: 'review', record: true,
+          next: rs => {
+            if (k < o.items.length) return o.items[k++];
+            if (!RV.reaprender) return null;
+            if (!retries) retries = missed(rs).map(tid => { const id = pickQ(tid, { d: 2, avoid: used[tid] || [] }); return id ? mk(id, { tag: tid, rol: 'retry' }) : null; }).filter(Boolean);
+            return retries[k++ - o.items.length] || null;
+          },
+          onAnswer: (res, it) => { res.rol = it.rol || 'due'; res.tag = it.tag; },
+          tagLine: it => (it.rol === 'retry' ? '<span class="pill gui">Segunda oportunidad</span>' : it.rol === 'extra' ? '<span class="pill">Para mezclar</span>' : ''),
+          extraFb: res => relearnBox(res, res.rol === 'retry'),
+          progress: rs => [rs.length + 1, total(rs)], nextLabel: rs => (rs.length < total(rs) ? 'Siguiente' : 'Ver resumen'),
+          onDone: o.onDone });
+      }
+      const resTxt = { solido: 'lo dominas', solido2: 'otra vez bien', fragil: 'bien, pero dudaste', tropiezo: 'fallaste una', olvido: 'se te olvidó', bien: 'bien', };
+      RT.frepaso = () => {
+        const f = F(), due = dueRev().filter(t => TOPIC[t].qids.length).sort((a, b) => f.rev[a].due - f.rev[b].due).slice(0, RV.porSesion);
+        if (!due.length) return go('#/repasos');
+        // Intercalado mínimo: con pocos subtemas para hoy se suma alguno aprobado que todavía no toca, primero de la
+        // misma unidad (los problemas parecidos son los que más cuesta distinguir) y el repasado hace más tiempo.
+        const extra = [];
+        if (due.length < RV.minMezcla) {
+          const nv = new Set(due.map(t => (nivelOf(t) || {}).id));
+          Object.entries(f.rev).filter(([t, r]) => TOPIC[t] && !TOPIC[t].pending && TOPIC[t].qids.length && !due.includes(t) && r.due != null && done(t))
+            .map(([t, r]) => ({ t, same: nv.has((nivelOf(t) || {}).id) ? 0 : 1, last: r.last || 0 }))
+            .sort((a, b) => a.same - b.same || a.last - b.last).slice(0, RV.minMezcla - due.length).forEach(c => extra.push(c.t));
+        }
+        const DS = [2, 3, 2, 3];
+        const grupos = due.map(tid => { const ids = []; for (let i = 0; i < RV.porSubtema; i++) { const id = pickQ(tid, { d: DS[i], avoid: ids }); if (id) ids.push(id); } return { tid, items: ids.map(id => mk(id, { tag: tid, rol: 'due' })) }; })
+          .concat(extra.map(tid => { const id = pickQ(tid, { d: 2 }); return { tid, items: id ? [mk(id, { tag: tid, rol: 'extra' })] : [] }; }));
+        const items = RR.intercalar(grupos.filter(g => g.items.length)).map(x => x.item);
+        relearnSession({ title: 'Repaso de ' + NAME, back: '#/repasos', items, onDone: rs => {
+          const f = F(), hoy = now(), E = examDate(), rows = [];
+          due.concat(extra).forEach(tid => {
+            const orig = rs.filter(r => r.tag === tid && r.rol !== 'retry'), rt = rs.find(r => r.tag === tid && r.rol === 'retry');
+            if (!orig.length || !f.rev[tid]) return;
+            let res, nota = '';
+            if (extra.includes(tid)) { const x = RR.calificarExtra(RV, f.rev[tid], orig, hoy); f.rev[tid] = x.r; res = x.res; }
+            else {
+              const x = RR.calificar(RV, f.rev[tid], orig, rt ? rt.ok : null, HI, tid, hoy, E); f.rev[tid] = x.r; res = x.res;
+              if (x.reabrir && done(tid) && (A.S.passed[tid] || ST(tid).test)) { reopen(tid, 'fallaste su repaso espaciado y también la segunda oportunidad'); nota = 'Se reabrió: vuelve a tu ruta para que repases la clase.'; }
+            }
+            if (rt) nota = nota || (rt.ok ? 'En la segunda oportunidad acertaste.' : 'La segunda oportunidad tampoco salió.');
+            rows.push({ tid, res, nota, r: f.rev[tid] });
+          });
+          save();
+          const o = rs.filter(r => r.rol !== 'retry'), sc = scoreOf(o), rtn = rs.filter(r => r.rol === 'retry');
+          setView(`<h1>Repaso terminado</h1><p class="sub">${sc.ok} de ${sc.n} correctas en la primera vuelta${rtn.length ? ` · segunda oportunidad: ${rtn.filter(r => r.ok).length} de ${rtn.length}` : ''}.</p>
+            <div class="card flush"><div class="tw"><table><tr><th>Subtema</th><th>Hoy</th><th>Paso</th><th>Próximo repaso</th></tr>${rows.map(x => `<tr><td><a href="#/tema/${x.tid}">${esc(tname(x.tid))}</a>${x.nota ? `<br><span class="small muted">${esc(x.nota)}</span>` : ''}</td><td>${esc(resTxt[x.res] || '')}</td><td>${PASO(x.r)}</td><td>${relDay(x.r.due)}</td></tr>`).join('')}</table></div></div>
+            <div class="card"><p class="small muted" style="margin:0">Todo bien y con seguridad: subes un paso y el próximo repaso se aleja. Bien pero dudando: repites el intervalo; la próxima vez que salga bien, subes. Una mal: bajas un paso y vuelve en 2 días. Todo mal: vuelve mañana${E ? '. Ningún repaso cae después de tu examen' : ''}.</p></div>
+            <div class="row" style="margin-top:16px"><a class="btn primary" href="#/hoy">Volver a Hoy</a><a class="btn" href="#/repasos">Repasos</a></div>`);
+          enterView();
+        } });
+      };
+
+      // ---------- Repaso mezclado (acumulativo, para antes del examen) ----------
+      const mezclaPool = () => FS.topics.filter(t => !t.pending && t.qids.length && done(t.id) && (!t.base || F().rev[t.id])).map(t => t.id);
+      const mezclaDue = () => {
+        if (!A.isUnlocked(SID)) return null;
+        const m = F().mezcla || {};
+        return RR.mezclaAviso(RV, { hechos: mezclaPool().length, ultima: m.last || 0, hoy: now(), examen: examDate() });
+      };
+      RT.mezcla = () => {
+        if (!A.isUnlocked(SID)) return go('#/hoy');
+        const pool = mezclaPool(), N = RV.mezcla.preguntas, E = examDate(), m = F().mezcla || {};
+        const faltan = E != null ? RR.diasEntre(now(), E) : null;
+        setView(`${backLink('#/repasos', 'Repasos')}<h1>Repaso mezclado de ${esc(NAME)}</h1><p class="sub">Un ejercicio de cada subtema que ya aprobaste, todo mezclado, como en el examen.</p>
+          <div class="card"><ul><li><b>Por qué mezclado:</b> cuando los ejercicios vienen por tema ya sabes qué método usar. En el examen no: primero tienes que reconocer qué te piden. Practicar mezclado entrena justo eso.</li>
+          <li>${Math.min(N, Math.max(pool.length, 0))} ejercicios con corrección inmediata; primero entran los subtemas más débiles y los que repasaste hace más tiempo.</li>
+          <li>Lo que falles lo vuelves a intentar al final con otro ejercicio, y vuelve pronto a tus repasos.</li>
+          ${faltan != null && faltan >= 0 ? `<li>Faltan <b>${plural(faltan, 'día', 'días')}</b> para tu examen.</li>` : ''}${m.last ? `<li class="muted">Último repaso mezclado: ${fmtDate(m.last)}${m.hist && m.hist.length ? ` (${m.hist[m.hist.length - 1].ok} de ${m.hist[m.hist.length - 1].n})` : ''}.</li>` : ''}</ul>
+          ${pool.length >= 3 ? '<button class="btn primary" id="go">Empezar</button>' : `<p class="small">Se habilita cuando apruebes al menos 3 subtemas (llevas ${pool.length}).</p>`}</div>`);
+        const g = $('#go'); if (!g) return;
+        g.onclick = () => {
+          const f = F(), cands = pool.map(tid => ({ tid, box: f.rev[tid] ? Math.min(f.rev[tid].box, REV.length) : 2, last: f.rev[tid] ? f.rev[tid].last || 0 : 0 }));
+          const tids = RR.elegirMezcla(cands, N);
+          // Con pocos subtemas aprobados, una segunda vuelta por los más débiles (sin repetir el ejercicio).
+          const grupos = tids.map(tid => ({ tid, items: [] }));
+          let left = N;
+          for (let k = 0; left > 0 && k < 3; k++) grupos.forEach(gr => { if (left <= 0) return; const id = pickQ(gr.tid, { d: k ? 3 : 2, avoid: gr.items.map(x => x.qid) }); if (id) { gr.items.push(mk(id, { tag: gr.tid, rol: 'due' })); left--; } });
+          const items = RR.intercalar(grupos.filter(x => x.items.length)).map(x => x.item);
+          relearnSession({ title: 'Repaso mezclado de ' + NAME, back: '#/repasos', items, onDone: rs => {
+            const f = F(), hoy = now(), o = rs.filter(r => r.rol !== 'retry'), sc = scoreOf(o), bad = [...new Set(o.filter(r => !r.ok).map(r => r.tag))];
+            bad.forEach(tid => { f.rev[tid] = RR.porFallo(RV, f.rev[tid], hoy, 2); });
+            const mm = f.mezcla || (f.mezcla = {}); mm.last = hoy; (mm.hist = mm.hist || []).push({ ts: hoy, ok: sc.ok, n: sc.n }); if (mm.hist.length > 20) mm.hist.shift();
+            save();
+            setView(`<h1>Repaso mezclado terminado</h1><p class="sub">${sc.ok} de ${sc.n} correctas · ${sc.pct} %</p>
+              ${bad.length ? `<div class="card"><h3>Para reforzar</h3><p class="small muted">Vuelven a tus repasos en 2 días como mucho.</p><ul>${bad.map(t => `<li><a href="#/tema/${t}">${esc(tname(t))}</a></li>`).join('')}</ul></div>` : '<div class="card unlocked"><p>¡Todo bien! Lo aprobado sigue firme.</p></div>'}
+              <h2>Revisión</h2>${review(o)}<div class="row" style="margin-top:16px"><a class="btn primary" href="#/hoy">Volver a Hoy</a><a class="btn" href="#/repasos">Repasos</a></div>`);
+            enterView();
+          } });
+        };
+      };
+
+      EXT.repasosExtra = () => {
+        if (!A.isUnlocked(SID)) return '';
+        const f = F(), all = Object.entries(f.rev).filter(([t, r]) => TOPIC[t] && r.due != null).sort((a, b) => a[1].due - b[1].due), due = all.filter(([, r]) => r.due <= now());
+        const E = examDate(), faltan = E != null ? RR.diasEntre(now(), E) : null, pool = mezclaPool(), md = mezclaDue();
+        return `<h2>${esc(NAME)}: repasos espaciados</h2><div class="card"><p class="small muted">Cada subtema que apruebas vuelve a los ${REVD} días, mezclado con otros. Si fallas, lo vuelves a intentar en el mismo repaso con otro ejercicio, y vuelve antes.</p>
+          ${due.length ? `<p><b>${plural(due.length, 'subtema', 'subtemas')} para hoy.</b></p><a class="btn primary" href="#/frepaso/${SID}">Repasar ${esc(NAME)}</a>` : all.length ? '<p class="small">Hoy no te toca ningún subtema.</p>' : '<p class="small">Cuando apruebes el test de un subtema, sus repasos aparecen aquí.</p>'}
+          <div class="row" style="margin-top:16px;align-items:center"><label for="exf-${SID}"><b>Fecha de tu examen</b></label><input type="date" id="exf-${SID}" value="${esc(A.S.settings.examenFecha || '')}" min="${isoDia(now())}"><button class="btn small" id="exs-${SID}">Guardar</button>${E != null ? `<button class="btn small" id="exc-${SID}">Quitar</button>` : ''}</div>
+          <p class="small muted" style="margin:8px 0 0">${E != null ? (faltan >= 0 ? `Faltan ${plural(faltan, 'día', 'días')}. Ningún repaso cae después del examen: los que caerían después se adelantan a su última semana.` : 'La fecha ya pasó: los repasos siguen su ritmo normal.') : 'Con la fecha, los repasos se ordenan para llegar frescos al examen.'}</p>
+          ${pool.length >= 3 ? `<div class="row" style="margin-top:16px;align-items:center"><a class="btn ${md && !due.length ? 'primary' : ''}" href="#/mezcla/${SID}">Repaso mezclado</a><span class="small muted">${md ? 'Te toca uno.' : 'Un ejercicio de cada subtema aprobado, todo mezclado.'}</span></div>` : ''}
+          ${all.length ? `<div class="tw" style="margin-top:16px"><table><tr><th>Subtema</th><th>Cuándo</th><th>Paso</th></tr>${all.slice(0, 15).map(([t, r]) => `<tr><td>${esc(tname(t))}</td><td>${relDay(r.due)}</td><td>${PASO(r)}</td></tr>`).join('')}</table></div>${all.length > 15 ? `<p class="small muted">y ${all.length - 15} más.</p>` : ''}` : ''}</div>`;
+      };
+      EXT.repasosBind = () => {
+        const inp = $('#exf-' + SID), sv = $('#exs-' + SID), cl = $('#exc-' + SID);
+        if (sv && inp) sv.onclick = () => {
+          const v = inp.value, E = RR.parseFecha(v);
+          if (v && E == null) return;
+          A.S.settings.examenFecha = v || null;
+          if (E != null) RR.alinear(RV, F().rev, now(), E);
+          save(); routes.repasos();
+        };
+        if (cl) cl.onclick = () => { A.S.settings.examenFecha = null; save(); routes.repasos(); };
+      };
+      EXT.mezclaDue = mezclaDue;
+      EXT.mezclaCard = p => {
+        const md = mezclaDue(); if (!md) return '';
+        const txt = md.motivo === 'examen' ? `Faltan ${plural(md.faltan, 'día', 'días')} para tu examen. Un ejercicio de cada subtema aprobado, mezclados como en el examen.` : 'Un ejercicio de cada subtema aprobado, mezclados: así practicas reconocer qué método usar.';
+        return `<div class="card mission"><h3>Repaso mezclado de ${esc(NAME)}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso acumulativo</p><p class="muted small">${txt}</p><a class="btn ${p}" href="#/mezcla/${SID}">Empezar</a></div>`;
+      };
+    }
+
     // ---------- Misión: corregir una concepción errónea ----------
     let misMap = null;
     function misQids(k) {
@@ -726,6 +882,7 @@
       const p = () => { const r = prim; prim = false; return r ? 'primary' : ''; };
       if (om.length) { const [k] = om[0]; out.push(`<div class="card mission"><h3>Corrige una idea: «${esc(MIS[k].t)}»</h3><p class="meta">${sw(FS)}${esc(NAME)} · Misión prioritaria</p><p class="muted small">Respondiste con mucha seguridad algo que se basa en esta idea. Las concepciones erróneas van primero porque bloquean lo demás.</p><a class="btn ${p()}" href="#/idea/${SID}/${k}">Corregir la idea</a></div>`); }
       if (dr.length) out.push(`<div class="card mission"><h3>Repaso de ${esc(NAME)}: ${plural(dr.length, 'subtema', 'subtemas')}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso espaciado</p><p class="muted small">${dr.slice(0, 3).map(t => esc(TOPIC[t].title)).join(', ')}${dr.length > 3 ? '…' : ''}. Mezclados, para que el examen no te sorprenda.</p><a class="btn ${p()}" href="#/frepaso/${SID}">Repasar</a></div>`);
+      if (EXT.mezclaCard) { const mc = EXT.mezclaCard('__P__'); if (mc) out.push(mc.replace('__P__', p())); }
       const ue = NIV.find(n => !n.base && n.topics.every(id => done(id) || TOPIC[id].pending) && !(F().unit[n.id] || []).length);
       if (ue) out.push(`<div class="card mission"><h3>Examen de ${esc(ue.name.split(' · ')[0])}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Re-diagnóstico</p><p class="muted small">Completaste la unidad. El examen mide cuánto mejoraste desde el diagnóstico (ganancia normalizada).</p><a class="btn ${p()}" href="#/unidad/${SID}/${ue.id}">Hacer el examen</a></div>`);
       const sd = simDue();
@@ -743,7 +900,7 @@
       secs.forEach(s => s.qids.forEach(id => { const q = inst(id, s.seeds && s.seeds[id]), t = q.topic; st[t] = st[t] || { ok: 0, n: 0 }; st[t].n++; if (A.okAns(q, s.answers[id])) st[t].ok++; }));
       const re = [];
       Object.entries(st).forEach(([t, v]) => {
-        if (v.ok < v.n && f.rev[t]) { f.rev[t].box = 0; f.rev[t].due = startOfDay(now()) + DAY; }
+        if (v.ok < v.n && f.rev[t]) { if (RV) f.rev[t] = RR.porFallo(RV, f.rev[t], now(), 1); else { f.rev[t].box = 0; f.rev[t].due = startOfDay(now()) + DAY; } }
         if (done(t) && v.n >= 2 && v.ok / v.n < 0.5 && !TOPIC[t].base) { reopen(t, 'en un simulacro acertaste menos de la mitad'); re.push(t); }
       });
       ex.reopened = re; if (cfg.afterExam) cfg.afterExam(ex, C); save();

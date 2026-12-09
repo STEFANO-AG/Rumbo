@@ -326,7 +326,7 @@ body.onboarding main{max-width:none;padding:0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:.92rem}
 th{color:var(--muted);font-weight:600}
-input[type=text],input[type=number]{font:inherit;font-size:max(16px,1rem);padding:8px 12px;border-radius:var(--r-md);border:1px solid var(--input);background:var(--surface);color:var(--text);min-height:44px}
+input[type=text],input[type=number],input[type=date]{font:inherit;font-size:max(16px,1rem);padding:8px 12px;border-radius:var(--r-md);border:1px solid var(--input);background:var(--surface);color:var(--text);min-height:44px}
 input[type=number]{width:90px}
 label{font-weight:600}
 
@@ -533,6 +533,8 @@ code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;b
 /* Lección de física en pizarra */
 .board{background:var(--fboard);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 18px 10px}
 .board h4{margin:14px 0 4px;font-size:1rem}
+.relearn{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.relearn details>summary{margin-bottom:6px}
 .board .law{border-left:4px solid var(--fis);background:var(--fis-soft);padding:6px 12px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin:10px 0}
 .board .when{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 .board .when>div{border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 12px;background:var(--surface)}

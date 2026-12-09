@@ -8,13 +8,14 @@
  *    y PAA (2 × 25 preguntas en 30 y 35 min, 5 opciones y cuadrícula de 4 columnas).
  * El diagnóstico se inspira en la forma de trabajar de evaluaciones de ubicación (ALEKS, ACCUPLACER, MDTP) y en el
  * índice de certeza (CRI). Esas pruebas están protegidas: aquí no se copia ninguna pregunta; todas son originales.
- * Requiere, antes en index.html: katex.min.js, fis-motor.js, temario-mat.js, mat-motor.js, data-mat.js y curso.js. Y después: app.js.
+ * Requiere, antes en index.html: katex.min.js, fis-motor.js, temario-mat.js, mat-motor.js, data-mat.js, repaso.js y curso.js. Y después: app.js.
  */
 (function () {
   'use strict';
   if (!window.RumboCurso) { console.error('Rumbo: mat-curso.js necesita curso.js antes en index.html.'); return; }
   const T = window.RUMBO_TEMARIO_MAT, M = window.RMAT;
   if (!T || !M) { console.error('Rumbo: mat-curso.js necesita temario-mat.js y mat-motor.js antes en index.html.'); return; }
+  if (T.repaso && !window.RumboRepaso) console.error('Rumbo: mat-curso.js necesita repaso.js antes de curso.js en index.html (sin él, Matemática usa los repasos de la versión 1, que terminan).');
   const DGC = T.diagnostico, EXN = T.examenes.EPN, EXP = T.examenes.PAA;
   let A0 = null;
   // Objetivo del estudiante: EPN, USFQ (PAA) o ambos (por defecto).
@@ -499,6 +500,12 @@
         if (S.diag && S.diag.subj === 'mat' && (S.diag.mode !== 'fis' || S.diag.v !== 2)) S.diag = null;
         (S.exams || []).forEach(e => { if (e.subj === 'mat' && e.kind === 'diag' && !e.fis && !/versión anterior/.test(e.name || '')) e.name = 'Diagnóstico de Matemática (versión anterior)'; });
         if (S.profile && S.profile.goal && !['EPN', 'USFQ', 'AMBOS'].includes(S.profile.goal)) delete S.profile.goal;
+        // Repasos versión 2: los subtemas con «repasos completos» (versión 1, sin próxima fecha) pasan a mantenimiento.
+        // Devuelve true si cambió algo, para que app.js lo guarde.
+        let cambio = false;
+        if (window.RumboRepaso && T.repaso && S.matc.rev) cambio = window.RumboRepaso.migrar(window.RumboRepaso.config(T), S.matc.rev, Date.now()) > 0;
+        if (S.settings && S.settings.examenFecha && window.RumboRepaso && window.RumboRepaso.parseFecha(S.settings.examenFecha) == null) { S.settings.examenFecha = null; cambio = true; }
+        return cambio;
       };
 
       return { diagSize, startDiag, diagnostico, resultado, migrate, test: { newDiag, diagNext, placeAll, finishDiag, estimates, epnPool, paaPool, tagOf, startPAA, startEPNm, hasAns, LV } };

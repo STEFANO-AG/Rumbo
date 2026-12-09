@@ -1,3 +1,32 @@
+# Matemática: repasos que no terminan, segunda oportunidad y repaso mezclado (09-12-2026)
+
+Antes, un subtema de Matemática dejaba de repasarse a los 14 días y no volvía nunca, salvo en un simulacro. En 3 o 4 meses de estudio eso significa olvidar lo del principio. Ahora los repasos siguen hasta el examen y aprovechan lo que la investigación sobre aprendizaje dice que funciona. **Solo cambia Matemática:** Física, Química y Lenguaje siguen con 1, 3, 7 y 14 días.
+
+## Qué cambia para el estudiante
+- **Los repasos no terminan.** Cada subtema aprobado vuelve a los 1, 3, 7, 14, 30 y 60 días, y después cada 60 días (mantenimiento).
+- **Fecha del examen** (en Repasos). Con ella ningún repaso cae después del examen: los que caerían después se adelantan a su última semana (entre 7 y 3 días antes), repartidos en varios días.
+- **Segunda oportunidad.** Si fallas un ejercicio en un repaso, ves la solución y la idea clave del subtema (la idea y la regla de la clase). Al final del repaso te toca otro ejercicio de ese subtema, con otros datos.
+- **La certeza cuenta.** Todo bien y seguro: subes un paso. Bien pero dudando: repites el intervalo, y la próxima vez que salga bien subes. Una mal: bajas un paso y vuelve en 2 días. Todo mal: vuelve mañana. El subtema solo se reabre si también fallas la segunda oportunidad (antes bastaba un fallo).
+- **Siempre mezclado.** Si hoy te tocan menos de 3 subtemas, se suma uno aprobado (primero de la misma unidad) para que haya que distinguir qué método usar. Si sale bien no cambia su calendario; si sale mal, vuelve pronto.
+- **Repaso mezclado** (`#/mezcla/mat`): un ejercicio de cada subtema aprobado, empezando por los más débiles, con corrección inmediata y segunda oportunidad. Hoy lo recomienda cada semana desde 4 semanas antes del examen y cada 3 días en la última semana; sin fecha, cada 2 semanas.
+
+## En qué se basa
+- **Espaciado** (efecto muy probado): el mejor intervalo entre repasos crece con el tiempo que falta para el examen; para un examen a un año, entre 5 y 10 % de ese tiempo ([Cepeda y otros, 2008](https://pubmed.ncbi.nlm.nih.gov/19076480/)). La guía del IES pide volver a lo importante después de varias semanas e idealmente varios meses ([Pashler y otros, 2007](https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/20072004.pdf)). Un metaanálisis no encontró ventaja clara de intervalos que crecen frente a intervalos iguales, pero sí una fuerte de espaciar frente a amontonar ([Latimier y otros, 2021](https://link.springer.com/10.1007/s10648-020-09572-8)): lo importante es que los repasos sigan, no la escalera exacta.
+- **Intercalado en matemática:** en un ensayo con 54 cursos y 787 estudiantes, la práctica mezclada sacó 61 % frente a 38 % de la práctica por bloques en un examen un mes después ([Rohrer y otros, 2020](https://Www.Gwern.net/doc/psychology/spaced-repetition/2019-rohrer.pdf)). La razón principal: mezclar obliga a elegir la estrategia, no solo a ejecutarla. Los autores recomiendan repasos mezclados antes de los exámenes y corrección inmediata.
+- **Recuperación sucesiva:** recordar hasta acertar una vez en cada sesión, en varias sesiones espaciadas; lo que se falla se vuelve a estudiar y se intenta de nuevo en la misma sesión ([Dunlosky, Rawson y otros](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-successive-relearning-dunlosky-greve-badali-wissman-rawson.pdf)). Ojo: en problemas de matemática (probabilidad) el efecto medido fue pequeño (d = 0,28); en definiciones, grande.
+- **La certeza:** juzgarse justo después de estudiar suele sobrestimar lo aprendido; por eso acertar dudando no sube a la primera.
+
+Lo que es decisión de diseño y no está medido: los valores exactos (60 días de mantenimiento, ventana de 7 a 3 días, bajar un paso al fallar una). Están en `temario-mat.js`, bloque `"repaso"`, para ajustarlos sin tocar código.
+
+## Archivos
+- `repaso.js` (**nuevo**): las reglas, como funciones puras. Va antes de `curso.js` en `index.html`.
+- `temario-mat.js`: `repasoDias` pasa a `[1, 3, 7, 14, 30, 60]` y se agrega el bloque `"repaso"`.
+- `curso.js`: sesiones de repaso v2, repaso mezclado, fecha del examen y tarjeta en Hoy. Solo se activan si el temario trae `"repaso"`. Corrige un error que afectaba a todas las materias: el botón «Repasar hoy» del paso 8 llevaba siempre al repaso de Física.
+- `mat-curso.js`: migración del progreso guardado: los subtemas con «repasos completos» pasan al paso de 30 días, repartidos en la semana.
+- `app.js`: guarda el progreso si una migración cambió algo; llama a `repasosBind` de cada materia; `#/mezcla` marca Repasos en el menú.
+- `style.css`: estilo del campo de fecha y del bloque de la idea clave.
+- `pruebas/mat-repasos.js` (26 pruebas de las reglas, incluida una simulación de 5000 estudiantes) y `pruebas/mat-repasos-navegador.js` (recorre la app real con Playwright). `pruebas/qui-t-regresion.js` ahora carga `repaso.js`.
+
 # Verbal y Lenguaje adaptativo para la EPN y la PAA (07-12-2026)
 
 Lenguaje ahora funciona como Matemática, Física y Química: diagnóstico que se adapta, ruta según tu objetivo (EPN, USFQ o ambos), pasos por subtema, tests para saltar, repasos, tarjetas y simulacros. Reemplaza el banco anterior de 49 preguntas fijas.

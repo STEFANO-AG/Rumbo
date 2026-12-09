@@ -162,7 +162,8 @@
     S.exams.forEach(e => (e.sections || []).forEach(x => { x.qids = (x.qids || []).filter(id => Q[id]); }));
     if (S.active && (S.active.sections || []).some(x => (x.qids || []).some(id => !Q[id]))) S.active = null;
     if (S.diag && (!SUBJ[S.diag.subj] || (S.diag.items || []).some(x => !Q[x.q]) || (SUBJ[S.diag.subj].fisMode && S.diag.mode !== 'fis'))) S.diag = null;
-    XALL().forEach(x => { if (x.migrate) x.migrate(S); });
+    // Si una materia cambió algo al migrar (devuelve true), se guarda ya: así la migración no se repite con otra fecha.
+    if (XALL().map(x => (x.migrate ? x.migrate(S) : false)).some(Boolean)) save();
   }
   let storageOk = true;
   function save() {
@@ -552,7 +553,7 @@
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
       ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', mezcla: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -1127,6 +1128,7 @@
       ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
       ${XALL().map(x => (x.repasosExtra ? x.repasosExtra() : '')).join('')}
       ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
+    XALL().forEach(x => { if (x.repasosBind) x.repasosBind(); });
   };
 
   routes.repaso = function (only) {

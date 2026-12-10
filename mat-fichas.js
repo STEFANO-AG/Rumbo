@@ -366,8 +366,65 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$x = 0{,}\\overline{6}$. Entonces $10x = 6{,}\\overline{6}$. Resta: $9x = 6$, así que $x = \\dfrac{6}{9} = \\dfrac{2}{3}$.',
     error: 'Escribir $0{,}\\overline{3}$ como $\\dfrac{3}{10}$. Eso es $0{,}3$, que se acaba. El periódico va sobre $9$: $\\dfrac{3}{9} = \\dfrac{1}{3}$.',
     rel: ['decimal-a-fraccion']
+  },
+  'leyes-exponentes': {
+    t: 'Leyes de los exponentes', tema: 'mt14', exam: 'AMBOS',
+    que: 'El exponente dice cuántas veces se multiplica la base: $2^{3} = 2\\cdot 2\\cdot 2 = 8$. Las leyes permiten operar sin escribir todos los factores.',
+    cuando: 'Hay potencias de la misma base que se multiplican o dividen, o exponentes $0$, negativos o fraccionarios.',
+    como: [
+      'Misma base que se multiplica: suma los exponentes. Si se divide: resta el de abajo.',
+      'Exponente $0$: vale $1$. Exponente negativo: el recíproco, $a^{-n} = \\dfrac{1}{a^{n}}$.',
+      'Exponente fraccionario: el denominador es la raíz y el numerador, la potencia.'
+    ],
+    porque: 'Todo sale de contar factores. $2^{3}\\cdot 2^{2}$ tiene $3 + 2 = 5$ factores de $2$. Y bajar el exponente en $1$ es dividir para la base: así se llega a $a^{0} = 1$ y a los negativos.',
+    ejemplo: '$\\dfrac{2^{5}\\cdot 2^{-1}}{2^{2}} = 2^{5 - 1 - 2} = 2^{2} = 4$. Y $8^{\\frac{2}{3}}$: la raíz cúbica de $8$ es $2$, y $2^{2} = 4$.',
+    error: 'Creer que $2^{-3}$ es negativo. Es $\\dfrac{1}{8}$: el exponente negativo da la vuelta, no cambia el signo.',
+    rel: ['radicales', 'notacion-cientifica']
+  },
+  'radicales': {
+    t: 'Simplificar y sumar radicales', tema: 'mt14', exam: 'AMBOS',
+    que: 'Simplificar una raíz es sacar los cuadrados perfectos que tiene dentro: $\\sqrt{12} = 2\\sqrt{3}$. Un cuadrado perfecto es un número por sí mismo: $4$, $9$, $16$…',
+    cuando: 'Piden simplificar raíces, o sumar y restar raíces que parecen distintas.',
+    como: [
+      'Escribe el número de adentro como un cuadrado perfecto por otro número.',
+      'Saca la raíz del cuadrado perfecto: queda afuera.',
+      'Suma o resta solo las raíces iguales, como términos semejantes.'
+    ],
+    porque: 'La raíz se reparte en una multiplicación: $\\sqrt{4\\cdot 3} = \\sqrt{4}\\cdot\\sqrt{3} = 2\\sqrt{3}$. Pero no se reparte en una suma.',
+    ejemplo: '$\\sqrt{12} + \\sqrt{27} = 2\\sqrt{3} + 3\\sqrt{3} = 5\\sqrt{3}$.',
+    error: 'Juntar en una sola raíz: $\\sqrt{9} + \\sqrt{16} = 3 + 4 = 7$, pero $\\sqrt{25} = 5$. La raíz no se reparte en sumas.',
+    rel: ['racionalizar', 'leyes-exponentes']
+  },
+  'racionalizar': {
+    t: 'Racionalizar', tema: 'mt14', exam: 'AMBOS',
+    que: 'Es quitar la raíz del denominador de una fracción sin cambiar su valor.',
+    cuando: 'Piden «racionaliza», o las opciones no tienen raíces abajo.',
+    como: [
+      'Si abajo hay $\\sqrt{a}$: multiplica arriba y abajo por $\\sqrt{a}$.',
+      'Si abajo hay $\\sqrt{a} - \\sqrt{b}$: multiplica arriba y abajo por $\\sqrt{a} + \\sqrt{b}$, el conjugado.',
+      'Simplifica los números de afuera de las raíces.'
+    ],
+    porque: 'Multiplicar arriba y abajo por lo mismo es multiplicar por $1$. Y $\\sqrt{a}\\cdot\\sqrt{a} = a$; con el conjugado, $(x - y)(x + y) = x^2 - y^2$ y las raíces se van.',
+    ejemplo: '$\\dfrac{6}{\\sqrt{3}}\\cdot\\dfrac{\\sqrt{3}}{\\sqrt{3}} = \\dfrac{6\\sqrt{3}}{3} = 2\\sqrt{3}$.',
+    error: 'Multiplicar solo abajo. Eso cambia el valor de la fracción.',
+    rel: ['radicales']
+  },
+  'notacion-cientifica': {
+    t: 'Notación científica', tema: 'mt14', exam: 'AMBOS',
+    que: 'Es escribir un número como $a \\times 10^{n}$, con $a$ desde $1$ hasta menos de $10$. Sirve para números muy grandes o muy pequeños.',
+    cuando: 'Aparecen potencias de $10$, o números con muchos ceros.',
+    como: [
+      'Multiplica (o divide) los números por un lado y las potencias de $10$ por otro.',
+      'Exponentes: al multiplicar se suman; al dividir se restan.',
+      'Ajusta el número: si pasa de $10$, corre la coma a la izquierda y sube el exponente. Si es menor que $1$, al revés.'
+    ],
+    porque: 'Las potencias de $10$ cuentan ceros: $10^{2}\\cdot 10^{3} = 100\\cdot 1000 = 10^{5}$. Correr la coma y cambiar el exponente en sentido contrario deja el valor igual.',
+    ejemplo: '$(4 \\times 10^{3})\\cdot(5 \\times 10^{2}) = 20 \\times 10^{5} = 2 \\times 10^{6}$.',
+    error: 'Multiplicar los exponentes: $10^{3}\\cdot 10^{2}$ no es $10^{6}$, es $10^{5}$.',
+    rel: ['leyes-exponentes']
   }
 };
+
 
 
 

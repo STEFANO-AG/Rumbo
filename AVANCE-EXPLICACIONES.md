@@ -12,7 +12,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 1.1 Números enteros: operaciones, recta numérica y valor absoluto | 6 | 6 (mt11-1, mt11-2, mt11-3, mt11-4, mt11-5, mt11-6) | 100 % |
 | 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | 6 | 6 (mt12-1, mt12-2, mt12-3, mt12-4, mt12-5, mt12-6) | 100 % |
 | 1.3 Números racionales: fracciones, fracciones compuestas y decimales | 6 | 6 (mt13-1, mt13-2, mt13-3, mt13-4, mt13-5, mt13-6) | 100 % |
-| 1.4 Números reales: exponentes, radicales, racionalización y notación científica | 6 | 0 | 0 % |
+| 1.4 Números reales: exponentes, radicales, racionalización y notación científica | 6 | 6 (mt14-1, mt14-2, mt14-3, mt14-4, mt14-5, mt14-6) | 100 % |
 | 1.5 Razones, proporciones, porcentajes y variación | 6 | 1 (mt15-2) | 17 % |
 | 1.6 Conjuntos y diagramas de Venn | 5 | 0 | 0 % |
 | 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 5 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **45** | **15 %** |
+| **Total** | **299** | **51** | **17 %** |

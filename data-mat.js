@@ -1397,9 +1397,27 @@
         const b = R.pick([2, 3, 5]), m = R.int(2, 6), n = R.int(-3, 4), p = R.int(1, 6), e = m + n - p;
         if (Math.abs(e) > 4 || Math.pow(b, Math.abs(e)) > 300) return null;
         const ans = pow(F(b), e);
-        return X(NX(ans, [{ v: e < 0 ? -Math.pow(b, -e) : Math.pow(b, e) + 1, mis: e < 0 ? 'exp-neg' : 'calculo' }, { v: pow(F(b), m * n - p), mis: 'exp-suma' }, { v: pow(F(b), m + n + p), mis: 'calculo' }]), {
+        const p3 = e > 0
+          ? { t: `Calcula la potencia: $${b}^{${e}} = ${fr(ans)}$.`, por: ['¿Cómo se calcula la potencia?', `Multiplica $${b}$ por sí mismo $${e}$ ${e === 1 ? 'vez' : 'veces'}.`] }
+          : e === 0
+            ? { t: `Un número distinto de $0$ elevado a $0$ vale $1$: $${b}^{0} = 1$.`, por: ['¿Por qué da $1$?', `$\\dfrac{${b}^{2}}{${b}^{2}} = 1$, y restando exponentes es $${b}^{0}$.`] }
+            : { t: `El exponente negativo pide el recíproco: $${b}^{${e}} = \\dfrac{1}{${b}^{${-e}}} = ${fr(ans)}$.`, por: ['¿Por qué un exponente negativo da una fracción?', `Bajar el exponente en $1$ es dividir para $${b}$: $${b}^{1} = ${b}$, $${b}^{0} = 1$, $${b}^{-1} = \\dfrac{1}{${b}}$. No vuelve negativo al número.`] };
+        return X(NX(ans, [{ v: e < 0 ? -Math.pow(b, -e) : Math.pow(b, e) + 1, mis: e < 0 ? 'exp-neg' : 'calculo', e: e < 0 ? 'negativo' : null }, { v: pow(F(b), m * n - p), mis: 'exp-suma', e: 'multiplicaste' }, { v: pow(F(b), m + n + p), mis: 'calculo', e: 'sumasteTodo' }]), {
           q: `Calcula $\\dfrac{${b}^{${m}}\\cdot ${b}^{${n}}}{${b}^{${p}}}$.`,
-          sol: { piden: 'El valor exacto.', estrategia: 'Producto de igual base: se suman exponentes; cociente: se restan.', pasos: [[tx`\dfrac{${b}^{${m}}\cdot ${b}^{${n}}}{${b}^{${p}}} = ${b}^{${m} ${pm(n)} - ${p}}`, ''], [tx`= ${b}^{${e}}`, ''], [tx`= ${fr(ans)}`, e < 0 ? 'exponente negativo: recíproco' : '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El número exacto que da la expresión.', metodo: { f: 'leyes-exponentes', t: 'Con la misma base, al multiplicar se suman los exponentes y al dividir se restan.' },
+            pasos: [
+              { t: `Arriba se multiplica la misma base: suma los exponentes, $${b}^{${m}}\\cdot ${b}^{${n}} = ${b}^{${m} ${pm(n)}} = ${b}^{${m + n}}$.`, por: ['¿Por qué se suman?', `Cuenta los factores: $${b}^{3}\\cdot ${b}^{2}$ son $3 + 2 = 5$ factores de $${b}$, o sea $${b}^{5}$.`] },
+              { t: `Al dividir, resta el exponente de abajo: $\\dfrac{${b}^{${m + n}}}{${b}^{${p}}} = ${b}^{${m + n} - ${p}} = ${b}^{${e}}$.`, por: ['¿Por qué se restan?', `Cada factor de abajo se cancela con uno de arriba. Por ejemplo, $\\dfrac{${b}^{5}}{${b}^{2}} = ${b}^{3}$.`] },
+              p3
+            ],
+            comp: `Calcula cada potencia por separado: $\\dfrac{${fr(pow(F(b), m))}\\cdot ${fr(pow(F(b), n))}}{${fr(pow(F(b), p))}} = ${fr(ans)}$.`,
+            si: {
+              negativo: { t: 'Tomaste el exponente negativo como un número negativo. Un exponente negativo pide el recíproco: $1$ dividido para la potencia.', paso: 3 },
+              multiplicaste: { t: `Multiplicaste los exponentes de arriba. Al multiplicar potencias de la misma base, los exponentes se suman: $${m} ${pm(n)}$.`, paso: 1 },
+              sumasteTodo: { t: 'Sumaste también el exponente de abajo. Al dividir, el exponente de abajo se resta.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `x1${b},${m},${n},${p}`, sy: { e: `Rational(${b})**${m}*Rational(${b})**(${n})/Rational(${b})**${p}` }
         });
       } },
@@ -1407,47 +1425,151 @@
         const r = R.pick([2, 3, 5, 6, 7]), a = R.int(1, 5), b = R.int(1, 5), s = R.sign();
         const A = a * a * r, B = b * b * r, c = s > 0 ? a + b : a - b;
         if (!c || A === B) return null;
-        return X(NX({ c: F(c), r }, [{ v: { c: F(1), r: s > 0 ? A + B : Math.abs(A - B) }, mis: 'raiz-suma' }, { v: { c: F(s > 0 ? a - b || 1 : a + b), r }, mis: 'signo' }, { v: { c: F(c), r: r * 2 }, mis: 'calculo' }], { forma: 'racionalizada' }), {
+        const op = s > 0 ? '+' : '-';
+        const saca = (k, N) => k === 1
+          ? { t: `$\\sqrt{${N}}$ ya no tiene cuadrados perfectos dentro: se queda así.`, por: ['¿Cómo sé que no se simplifica?', `Ningún cuadrado perfecto mayor que $1$, como $4$, $9$ o $16$, divide a $${N}$.`] }
+          : { t: `Saca el cuadrado perfecto: $${N} = ${k * k}\\cdot ${r}$, así que $\\sqrt{${N}} = ${rad(k, r)}$.`, por: ['¿Por qué se puede sacar?', `La raíz se reparte en una multiplicación: $\\sqrt{${k * k}\\cdot ${r}} = \\sqrt{${k * k}}\\cdot\\sqrt{${r}}$. Y $\\sqrt{${k * k}} = ${k}$, porque $${k}\\cdot ${k} = ${k * k}$.`] };
+        return X(NX({ c: F(c), r }, [{ v: { c: F(1), r: s > 0 ? A + B : Math.abs(A - B) }, mis: 'raiz-suma', e: 'juntaste' }, { v: { c: F(s > 0 ? a - b || 1 : a + b), r }, mis: 'signo', e: s > 0 ? null : 'sumaste' }, { v: { c: F(c), r: r * 2 }, mis: 'calculo' }], { forma: 'racionalizada' }), {
           q: `Simplifica: $\\sqrt{${A}} ${s > 0 ? '+' : '-'} \\sqrt{${B}}$.`,
-          sol: { piden: 'La expresión con radicales simplificados.', estrategia: `Saca los cuadrados perfectos para que quede $\\sqrt{${r}}$ en los dos y súmalos como términos semejantes.`, pasos: [[tx`\sqrt{${A}} = \sqrt{${a * a}\cdot ${r}} = ${a === 1 ? '' : a}\sqrt{${r}}`, ''], [tx`\sqrt{${B}} = \sqrt{${b * b}\cdot ${r}} = ${b === 1 ? '' : b}\sqrt{${r}}`, ''], [tx`${rad(a, r)} ${s > 0 ? '+' : '-'} ${rad(b, r)} = ${rad(c, r)}`, 'semejantes']], res: rad(c, r), comp: `Ojo: $\\sqrt{${A}} ${s > 0 ? '+' : '-'} \\sqrt{${B}} \\ne \\sqrt{${s > 0 ? A + B : A - B}}$.` },
+          sol: {
+            v: 2, piden: 'La expresión más corta posible, con raíces simplificadas.', metodo: { f: 'radicales', t: `Simplifica cada raíz hasta que las dos tengan $\\sqrt{${r}}$. Después se juntan como términos semejantes.` },
+            pasos: [
+              saca(a, A), saca(b, B),
+              { t: `${s > 0 ? 'Suma' : 'Resta'} los números de adelante: $${rad(a, r)} ${op} ${rad(b, r)} = ${rad(c, r)}$.`, por: ['¿Por qué se pueden juntar?', `Las dos cuentan lo mismo, $\\sqrt{${r}}$: $${a}$ veces $\\sqrt{${r}}$ ${s > 0 ? 'más' : 'menos'} $${b}$ veces $\\sqrt{${r}}$ son $${c}$ veces $\\sqrt{${r}}$.`] }
+            ],
+            comp: `Vuelve atrás: $${rad(c, r)} ${s > 0 ? '-' : '+'} ${rad(b, r)} = ${rad(a, r)}$, que es $\\sqrt{${A}}$.`,
+            si: {
+              juntaste: { t: `Juntaste todo en una sola raíz. La raíz no se reparte en sumas ni restas: $\\sqrt{${A}} ${op} \\sqrt{${B}}$ no es $\\sqrt{${s > 0 ? A + B : Math.abs(A - B)}}$.`, paso: 3 },
+              sumaste: { t: 'Sumaste los números de adelante, pero la operación es una resta.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `x2${A},${s},${B}`, sy: { e: `sqrt(${A})${s > 0 ? '+' : '-'}sqrt(${B})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Racionalizar', micro: 'rad', gen: R => {
         const k = R.int(0, 1);
-        if (k === 0) { const r = R.pick([2, 3, 5, 6, 7, 10]), a = R.int(1, 12); const ans = { c: F(a, r), r }; return X(NX(ans, [{ v: { c: F(a), r }, mis: 'calculo' }, { v: F(a, r), mis: 'calculo' }, { v: { c: F(1, a * r), r }, mis: 'calculo' }], { forma: 'racionalizada' }), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${r}}}$.`, sol: { piden: 'Una fracción sin raíz en el denominador.', estrategia: `Multiplica arriba y abajo por $\\sqrt{${r}}$.`, pasos: [[tx`\dfrac{${a}}{\sqrt{${r}}}\cdot\dfrac{\sqrt{${r}}}{\sqrt{${r}}} = \dfrac{${a}\sqrt{${r}}}{${r}}`, ''], [tx`= ${rad(F(a, r), r)}`, 'simplificar']], res: rad(F(a, r), r) }, key: `x3a${a},${r}`, sy: { e: `${a}/sqrt(${r})` } }); }
+        const met = { f: 'racionalizar', t: 'Multiplica arriba y abajo por lo que hace desaparecer la raíz de abajo. Multiplicar por algo sobre sí mismo no cambia el valor.' };
+        if (k === 0) { const r = R.pick([2, 3, 5, 6, 7, 10]), a = R.int(1, 12); const ans = { c: F(a, r), r }, g = gcd(a, r); return X(NX(ans, [{ v: { c: F(a), r }, mis: 'calculo', e: 'sinDividir' }, { v: F(a, r), mis: 'calculo', e: 'sinRaiz' }, { v: { c: F(1, a * r), r }, mis: 'calculo' }], { forma: 'racionalizada' }), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${r}}}$.`,
+          sol: { v: 2, piden: 'Una expresión que valga lo mismo, sin raíz en el denominador.', metodo: met,
+            pasos: [
+              { t: `Multiplica arriba y abajo por $\\sqrt{${r}}$: $\\dfrac{${a}}{\\sqrt{${r}}}\\cdot\\dfrac{\\sqrt{${r}}}{\\sqrt{${r}}}$.`, por: ['¿Por qué se puede multiplicar así?', `$\\dfrac{\\sqrt{${r}}}{\\sqrt{${r}}}$ es un número dividido para sí mismo: vale $1$. Multiplicar por $1$ no cambia el valor.`] },
+              { t: `Abajo, $\\sqrt{${r}}\\cdot\\sqrt{${r}} = ${r}$. Queda $\\dfrac{${a === 1 ? '' : a}\\sqrt{${r}}}{${r}}$.`, por: [`¿Por qué $\\sqrt{${r}}\\cdot\\sqrt{${r}}$ da $${r}$?`, `La raíz de $${r}$ es justo el número que, multiplicado por sí mismo, da $${r}$.`] },
+              g > 1
+                ? { t: `Simplifica la parte sin raíz: $\\dfrac{${a}}{${r}} = ${fr(F(a, r))}$. Queda $${rad(F(a, r), r)}$.`, por: ['¿Qué se puede simplificar?', 'Solo los números de afuera de la raíz entre sí. Lo de adentro de la raíz no se toca.'] }
+                : { t: `$\\dfrac{${a}}{${r}}$ no se simplifica: queda $${rad(F(a, r), r)}$.`, por: ['¿Cómo sé que no se simplifica?', `Ningún número mayor que $1$ divide a la vez a $${a}$ y a $${r}$.`] }
+            ],
+            comp: `Comprueba: $${rad(F(a, r), r)}$ por $\\sqrt{${r}}$ da $\\dfrac{${a}\\cdot ${r}}{${r}} = ${a}$, el número de arriba.`,
+            si: {
+              sinDividir: { t: `Multiplicaste arriba por $\\sqrt{${r}}$, pero olvidaste lo de abajo. Abajo queda $\\sqrt{${r}}\\cdot\\sqrt{${r}} = ${r}$, que sigue dividiendo.`, paso: 2 },
+              sinRaiz: { t: `Quitaste la raíz de arriba. Arriba también se multiplicó por $\\sqrt{${r}}$, y ahí se queda.`, paso: 2 }
+            }, siSinError: 3 },
+          key: `x3a${a},${r}`, sy: { e: `${a}/sqrt(${r})` } }); }
         const p = R.pick([3, 5, 6, 7, 11]), q = R.pick([2, 3, 5]), a = R.int(1, 6);
         if (p <= q || (p - q) === 0) return null;
         const den = p - q, A = F(a, den);
-        const tex = (sg) => tx`${den === a ? '' : '\\dfrac{' + (a === 1 ? '' : a) + '(\\sqrt{' + p + '} ' + sg + ' \\sqrt{' + q + '})}{' + den + '}'}`;
         const okT = a % den === 0 ? `${a / den === 1 ? '' : a / den}(\\sqrt{${p}} + \\sqrt{${q}})` : `\\dfrac{${A.n === 1 ? '' : A.n}(\\sqrt{${p}} + \\sqrt{${q}})}{${A.d}}`;
-        const wr = [{ t: $(okT.replace('+ \\sqrt', '- \\sqrt')), mis: 'signo' }, $(a % (p + q) === 0 ? `${a / (p + q)}(\\sqrt{${p}} + \\sqrt{${q}})` : `\\dfrac{${a}(\\sqrt{${p}} + \\sqrt{${q}})}{${p + q}}`), $(`\\dfrac{${a}}{\\sqrt{${p - q}}}`), { t: $(`\\dfrac{${a}}{${p - q}}`), mis: 'raiz-suma' }];
-        void tex;
-        return X(CON(R, $(okT), wr), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${p}} - \\sqrt{${q}}}$.`, kind: 'problema', sol: { piden: 'Una expresión sin raíces en el denominador.', estrategia: 'Multiplica por el conjugado $\\sqrt{' + p + '} + \\sqrt{' + q + '}$: abajo queda una diferencia de cuadrados.', pasos: [[tx`\dfrac{${a}}{\sqrt{${p}} - \sqrt{${q}}}\cdot\dfrac{\sqrt{${p}} + \sqrt{${q}}}{\sqrt{${p}} + \sqrt{${q}}} = \dfrac{${a === 1 ? '' : a}(\sqrt{${p}} + \sqrt{${q}})}{${p} - ${q}}`, 'conjugado'], [tx`= ${okT}`, '']], res: okT }, key: `x3b${a},${p},${q}`, sy: { e: `${a}/(sqrt(${p})-sqrt(${q}))`, a: `${a}*(sqrt(${p})+sqrt(${q}))/${den}` } });
+        const wr = [{ t: $(okT.replace('+ \\sqrt', '- \\sqrt')), mis: 'signo', e: 'mismoSigno' }, { t: $(a % (p + q) === 0 ? `${a / (p + q)}(\\sqrt{${p}} + \\sqrt{${q}})` : `\\dfrac{${a}(\\sqrt{${p}} + \\sqrt{${q}})}{${p + q}}`), e: 'denSuma' }, { t: $(`\\dfrac{${a}}{\\sqrt{${p - q}}}`), e: 'raizResta' }, { t: $(`\\dfrac{${a}}{${p - q}}`), mis: 'raiz-suma', e: 'sinRaices' }];
+        const arriba = `${a === 1 ? '' : a}(\\sqrt{${p}} + \\sqrt{${q}})`;
+        return X(CON(R, $(okT), wr), { q: `Racionaliza: $\\dfrac{${a}}{\\sqrt{${p}} - \\sqrt{${q}}}$.`, kind: 'problema',
+          sol: { v: 2, piden: 'Una expresión que valga lo mismo, sin raíces en el denominador.', metodo: met,
+            pasos: [
+              { t: `Multiplica arriba y abajo por $\\sqrt{${p}} + \\sqrt{${q}}$, el conjugado: los mismos números con el signo del medio cambiado.`, por: ['¿Por qué el signo cambiado?', 'Así abajo queda $(x - y)(x + y) = x^2 - y^2$, una diferencia de cuadrados. Al elevar al cuadrado, las raíces desaparecen.'] },
+              { t: `Abajo: $(\\sqrt{${p}} - \\sqrt{${q}})(\\sqrt{${p}} + \\sqrt{${q}}) = ${p} - ${q} = ${den}$.`, por: ['¿Por qué se van las raíces?', `Los dos productos cruzados se anulan. Quedan $\\sqrt{${p}}\\cdot\\sqrt{${p}}$, que es $${p}$, menos $\\sqrt{${q}}\\cdot\\sqrt{${q}}$, que es $${q}$.`] },
+              { t: `Arriba queda $${arriba}$. ${a % den === 0 || A.d !== den ? `Simplifica el número de afuera: $\\dfrac{${a}}{${den}} = ${fr(A)}$.` : 'El número de afuera no se simplifica.'} Queda $${okT}$.`, por: ['¿Qué se puede simplificar?', 'Solo los números de afuera del paréntesis entre sí. Las raíces quedan iguales, porque no se pueden juntar.'] }
+            ],
+            comp: `Comprueba: $${okT}$ por $\\sqrt{${p}} - \\sqrt{${q}}$ da $\\dfrac{${a}}{${den}}\\cdot ${den} = ${a}$, el número de arriba.`,
+            si: {
+              mismoSigno: { t: 'Arriba dejaste el signo menos. Se multiplicó por el conjugado, que lleva $+$, así que arriba queda $+$.', paso: 1 },
+              denSuma: { t: `Abajo pusiste $${p} + ${q}$. La diferencia de cuadrados da una resta: $${p} - ${q} = ${den}$.`, paso: 2 },
+              raizResta: { t: `Juntaste $\\sqrt{${p}} - \\sqrt{${q}}$ en $\\sqrt{${p - q}}$. La raíz no se reparte en restas.`, paso: 1 },
+              sinRaices: { t: 'Quitaste las raíces de arriba. Arriba se multiplicó por el conjugado, y esas raíces se quedan.', paso: 3 }
+            }, siSinError: 3 },
+          key: `x3b${a},${p},${q}`, sy: { e: `${a}/(sqrt(${p})-sqrt(${q}))`, a: `${a}*(sqrt(${p})+sqrt(${q}))/${den}` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Notación científica', micro: 'exp', gen: R => {
         const a = R.pick([1.2, 1.5, 2, 2.5, 3, 4, 4.5, 6, 8]), b = R.pick([2, 3, 4, 5, 1.5, 2.5]), m = R.int(-6, 8), n = R.int(-5, 6), op = R.int(0, 1);
         let c = op ? a / b : a * b, e = op ? m - n : m + n;
         if (!Number.isFinite(c) || Math.abs(c * 100 - Math.round(c * 100)) > 1e-9) return null;
+        const C0 = +c.toFixed(4), E0 = e;
         while (c >= 10) { c /= 10; e++; } while (c < 1) { c *= 10; e--; }
         c = +c.toFixed(4); if (String(c).replace('.', '').length > 4) return null;
         const T_ = (k, ex) => `${num(k)} \\times 10^{${ex}}`, ok = T_(c, e);
-        const wr = [{ t: $(T_(c, op ? m + n : m * n)), mis: 'sci-exp' }, { t: $(T_(+(c * 10).toFixed(4), e - 2)), mis: 'calculo' }, { t: $(T_(c, e + 1)), mis: 'sci-exp' }, { t: $(T_(c, -e)), mis: 'exp-neg' }, { t: $(T_(c, e - 1)), mis: 'sci-exp' }, { t: $(T_(+(c * 2).toFixed(4) < 10 ? +(c * 2).toFixed(4) : +(c / 2).toFixed(4), e)), mis: 'calculo' }];
+        const wr = [{ t: $(T_(c, op ? m + n : m * n)), mis: 'sci-exp', e: op ? 'sumaste' : 'multiplicaste' }, { t: $(T_(+(c * 10).toFixed(4), e - 2)), mis: 'calculo' }, { t: $(T_(c, e + 1)), mis: 'sci-exp' }, { t: $(T_(c, -e)), mis: 'exp-neg' }, { t: $(T_(c, e - 1)), mis: 'sci-exp' }, { t: $(T_(+(c * 2).toFixed(4) < 10 ? +(c * 2).toFixed(4) : +(c / 2).toFixed(4), e)), mis: 'calculo' }];
         const wf = wr.filter((w, i) => w.t !== $(ok) && wr.findIndex(z => z.t === w.t) === i); if (wf.length < 4) return null;
-        return X(CON(R, $(ok), wf, true), { q: `Calcula y expresa en notación científica: $(${num(a)} \\times 10^{${m}}) ${op ? '\\div' : '\\cdot'} (${num(b)} \\times 10^{${n}})$.`, kind: 'problema', sol: { piden: 'El resultado como $a \\times 10^n$ con $1 \\le a < 10$.', estrategia: op ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[tx`${num(op ? a / b : a * b)} \times 10^{${op ? m - n : m + n}}`, op ? `$${m} - (${n})$` : `$${m} + (${n})$`], [tx`= ${ok}`, 'ajustar a $1 \\le a < 10$']], res: ok }, key: `x4${a},${b},${m},${n},${op}`, sy: { e: `Rational('${a}')*Integer(10)**(${m})${op ? '/' : '*'}(Rational('${b}')*Integer(10)**(${n}))`, a: `Rational('${c}')*Integer(10)**(${e})` } });
+        const p1 = op
+          ? { t: `Divide los números y las potencias por separado: $${num(a)} \\div ${num(b)} = ${num(C0)}$ y $\\dfrac{10^{${m}}}{10^{${n}}} = 10^{${m} - ${P_(n)}} = 10^{${E0}}$.`, por: ['¿Por qué se restan los exponentes?', 'Al dividir se quitan ceros: $\\dfrac{10^{5}}{10^{2}} = \\dfrac{100000}{100} = 1000 = 10^{3}$.'] }
+          : { t: `Multiplica los números y las potencias por separado: $${num(a)}\\cdot ${num(b)} = ${num(C0)}$ y $10^{${m}}\\cdot 10^{${n}} = 10^{${m} + ${P_(n)}} = 10^{${E0}}$.`, por: ['¿Por qué se suman los exponentes?', 'Al multiplicar se juntan los ceros: $10^{2}\\cdot 10^{3} = 100\\cdot 1000 = 100000 = 10^{5}$.'] };
+        const p2 = E0 === e
+          ? { t: `$${num(C0)}$ ya está entre $1$ y $10$: el resultado es $${ok}$.`, por: ['¿Qué pide la notación científica?', 'Un número desde $1$ hasta menos de $10$, multiplicado por una potencia de $10$.'] }
+          : { t: `Ajusta para que el número quede entre $1$ y $10$: $${num(C0)} \\times 10^{${E0}} = ${ok}$.`, por: [e > E0 ? '¿Por qué sube el exponente?' : '¿Por qué baja el exponente?', e > E0 ? 'Dividir el número para $10$ corre la coma a la izquierda. Para no cambiar el valor, la potencia se multiplica por $10$: el exponente sube $1$.' : 'Multiplicar el número por $10$ corre la coma a la derecha. Para no cambiar el valor, la potencia se divide para $10$: el exponente baja $1$.'] };
+        return X(CON(R, $(ok), wf, true), { q: `Calcula y expresa en notación científica: $(${num(a)} \\times 10^{${m}}) ${op ? '\\div' : '\\cdot'} (${num(b)} \\times 10^{${n}})$.`, kind: 'problema',
+          sol: { v: 2, piden: 'El resultado escrito como un número de $1$ a menos de $10$, por una potencia de $10$.', metodo: { f: 'notacion-cientifica', t: `${op ? 'Divide' : 'Multiplica'} los números por un lado y las potencias de $10$ por otro. Al final, ajusta el número.` },
+            pasos: [p1, p2],
+            comp: op ? `Vuelve atrás: $(${ok})\\cdot(${num(b)} \\times 10^{${n}}) = ${num(a)} \\times 10^{${m}}$.` : `Vuelve atrás: $\\dfrac{${ok}}{${num(b)} \\times 10^{${n}}} = ${num(a)} \\times 10^{${m}}$.`,
+            si: {
+              sumaste: { t: 'Sumaste los exponentes. Al dividir potencias de $10$, los exponentes se restan.', paso: 1 },
+              multiplicaste: { t: 'Multiplicaste los exponentes. Al multiplicar potencias de $10$, los exponentes se suman.', paso: 1 }
+            }, siSinError: 2 },
+          key: `x4${a},${b},${m},${n},${op}`, sy: { e: `Rational('${a}')*Integer(10)**(${m})${op ? '/' : '*'}(Rational('${b}')*Integer(10)**(${n}))`, a: `Rational('${c}')*Integer(10)**(${e})` } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Exponente cero y negativo', gen: CV([
-        R => { const a = R.int(2, 9); return { q: `¿Cuánto vale $${a}^{0} + ${a}^{-1}$?`, ok: `$1 + \\dfrac{1}{${a}}$`, wr: [{ t: `$0 - ${a}$`, mis: 'exp-cero' }, { t: `$1 - ${a}$`, mis: 'exp-neg' }, { t: `$\\dfrac{1}{${a}}$`, mis: 'exp-cero' }, `$${a} - 1$`], s: { txt: `$${a}^0 = 1$ y $${a}^{-1} = \\dfrac{1}{${a}}$.`, res: tx`1 + \dfrac{1}{${a}}` }, k: `c1${a}` }; },
-        R => { const a = R.int(2, 5), n = R.int(2, 3); return { q: `¿Cuál es igual a $${a}^{-${n}}$?`, ok: `$\\dfrac{1}{${Math.pow(a, n)}}$`, wr: [{ t: `$-${Math.pow(a, n)}$`, mis: 'exp-neg' }, { t: `$-\\dfrac{1}{${Math.pow(a, n)}}$`, mis: 'exp-neg' }, `$${Math.pow(a, n)}$`, `$-${a * n}$`], s: { txt: 'El exponente negativo indica el recíproco, no un número negativo.', res: tx`\dfrac{1}{${Math.pow(a, n)}}` }, k: `c2${a},${n}` }; },
-        R => { const a = R.pick([9, 16, 25, 36]), b = R.pick([16, 64, 144]); return { q: `¿Cuál afirmación es verdadera?`, ok: `$\\sqrt{${a}\\cdot ${b}} = \\sqrt{${a}}\\cdot\\sqrt{${b}}$`, wr: [{ t: `$\\sqrt{${a} + ${b}} = \\sqrt{${a}} + \\sqrt{${b}}$`, mis: 'raiz-suma' }, { t: `$(${Math.sqrt(a)} + ${Math.sqrt(b)})^2 = ${a} + ${b}$`, mis: 'binom2' }, `$\\sqrt{${a}} + \\sqrt{${b}} = \\sqrt{${a * b}}$`, { t: `$${Math.sqrt(a)}^{0} = 0$`, mis: 'exp-cero' }], s: { txt: 'La raíz se reparte en productos, no en sumas.', res: tx`\sqrt{ab} = \sqrt a\,\sqrt b` }, k: `c3${a},${b}` }; }
+        R => { const a = R.int(2, 9); return { q: `¿Cuánto vale $${a}^{0} + ${a}^{-1}$?`, ok: `$1 + \\dfrac{1}{${a}}$`, wr: [{ t: `$0 - ${a}$`, mis: 'exp-cero' }, { t: `$1 - ${a}$`, mis: 'exp-neg', e: 'negativo' }, { t: `$\\dfrac{1}{${a}}$`, mis: 'exp-cero', e: 'ceroCero' }, `$${a} - 1$`],
+          s: { v: 2, tipo: 'concepto', piden: 'El valor de la suma, escrito como en las opciones.', metodo: { f: 'leyes-exponentes', t: 'Exponente $0$ da $1$. Exponente negativo da el recíproco: $1$ dividido para la potencia.' },
+            pasos: [
+              { t: `$${a}^{0} = 1$.`, por: ['¿Por qué un número a la $0$ da $1$?', `$\\dfrac{${a}^{2}}{${a}^{2}} = 1$, y restando exponentes eso es $${a}^{0}$.`] },
+              { t: `$${a}^{-1} = \\dfrac{1}{${a}}$. La suma queda $1 + \\dfrac{1}{${a}}$.`, por: ['¿Por qué el exponente negativo da una fracción?', `Bajar el exponente en $1$ es dividir para $${a}$: de $${a}^{0} = 1$ pasas a $${a}^{-1} = \\dfrac{1}{${a}}$.`] }
+            ],
+            si: {
+              negativo: { t: `Tomaste $${a}^{-1}$ como $-${a}$. El exponente negativo pide el recíproco, $\\dfrac{1}{${a}}$; no cambia el signo.`, paso: 2 },
+              ceroCero: { t: `Tomaste $${a}^{0}$ como $0$. Un número distinto de $0$ elevado a $0$ vale $1$.`, paso: 1 }
+            }, siSinError: 2 }, k: `c1${a}` }; },
+        R => { const a = R.int(2, 5), n = R.int(2, 3), P = Math.pow(a, n); return { q: `¿Cuál es igual a $${a}^{-${n}}$?`, ok: `$\\dfrac{1}{${P}}$`, wr: [{ t: `$-${P}$`, mis: 'exp-neg', e: 'negativo' }, { t: `$-\\dfrac{1}{${P}}$`, mis: 'exp-neg', e: 'negativo' }, `$${P}$`, `$-${a * n}$`],
+          s: { v: 2, tipo: 'concepto', piden: `Otra forma de escribir $${a}^{-${n}}$.`, metodo: { f: 'leyes-exponentes', t: 'Un exponente negativo pide el recíproco: $1$ dividido para la potencia con exponente positivo.' },
+            pasos: [
+              { t: `El exponente negativo da el recíproco: $${a}^{-${n}} = \\dfrac{1}{${a}^{${n}}}$.`, por: ['¿Qué es el recíproco?', 'Es $1$ dividido para el número. El exponente negativo no vuelve negativo al resultado.'] },
+              { t: `Calcula abajo: $${a}^{${n}} = ${Array(n).fill(a).join('\\cdot ')} = ${P}$. Queda $\\dfrac{1}{${P}}$.`, por: ['¿Cómo se ve la regla con números?', `$${a}^{1} = ${a}$, $${a}^{0} = 1$ y $${a}^{-1} = \\dfrac{1}{${a}}$: cada vez que baja el exponente, se divide para $${a}$.`] }
+            ],
+            si: { negativo: { t: 'Pusiste el resultado negativo. El exponente negativo pide dar la vuelta al número, no cambiarle el signo.', paso: 1 } }, siSinError: 2 }, k: `c2${a},${n}` }; },
+        R => { const a = R.pick([9, 16, 25, 36]), b = R.pick([16, 64, 144]), sa = Math.sqrt(a), sb = Math.sqrt(b); return { q: `¿Cuál afirmación es verdadera?`, ok: `$\\sqrt{${a}\\cdot ${b}} = \\sqrt{${a}}\\cdot\\sqrt{${b}}$`, wr: [{ t: `$\\sqrt{${a} + ${b}} = \\sqrt{${a}} + \\sqrt{${b}}$`, mis: 'raiz-suma', e: 'raizSuma' }, { t: `$(${sa} + ${sb})^2 = ${a} + ${b}$`, mis: 'binom2', e: 'binomio' }, `$\\sqrt{${a}} + \\sqrt{${b}} = \\sqrt{${a * b}}$`, { t: `$${sa}^{0} = 0$`, mis: 'exp-cero', e: 'ceroCero' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La única igualdad que es cierta.', metodo: { f: 'radicales', t: 'La raíz se reparte en una multiplicación, pero no en una suma. Pruébalo con los números.' },
+            pasos: [
+              { t: `Prueba la del producto: $\\sqrt{${a}\\cdot ${b}} = \\sqrt{${a * b}} = ${sa * sb}$, y $\\sqrt{${a}}\\cdot\\sqrt{${b}} = ${sa}\\cdot ${sb} = ${sa * sb}$. Se cumple.`, por: ['¿Por qué la raíz se reparte en un producto?', `Si $${sa}\\cdot ${sa} = ${a}$ y $${sb}\\cdot ${sb} = ${b}$, entonces $(${sa}\\cdot ${sb})\\cdot(${sa}\\cdot ${sb}) = ${a * b}$.`] },
+              { t: `Con la suma no se cumple: $\\sqrt{${a}} + \\sqrt{${b}} = ${sa} + ${sb} = ${sa + sb}$, pero $${sa + sb}\\cdot ${sa + sb} = ${(sa + sb) * (sa + sb)}$, no $${a + b}$.`, por: ['¿Y el cuadrado de una suma?', `Tampoco se reparte: $(${sa} + ${sb})^2 = ${(sa + sb) * (sa + sb)}$, y $${a} + ${b} = ${a + b}$.`] },
+              { t: `Y $${sa}^{0} = 1$, no $0$.`, por: [`¿Por qué $${sa}^{0}$ no es $0$?`, `Restando exponentes, $\\dfrac{${sa}^{2}}{${sa}^{2}}$ es $${sa}^{0}$, y un número dividido para sí mismo da $1$.`] }
+            ],
+            si: {
+              raizSuma: { t: 'Repartiste la raíz en una suma. La raíz solo se reparte en multiplicaciones.', paso: 2 },
+              binomio: { t: 'Repartiste el cuadrado en una suma. $(x + y)^2$ no es $x^2 + y^2$: falta el doble producto.', paso: 2 },
+              ceroCero: { t: 'Un número distinto de $0$ elevado a $0$ vale $1$, no $0$.', paso: 3 }
+            }, siSinError: 2 }, k: `c3${a},${b}` }; }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Exponentes fraccionarios', micro: 'exp', gen: R => {
         const B = R.pick([[8, 3], [27, 3], [16, 4], [32, 5], [4, 2], [9, 2], [25, 2], [64, 3], [81, 4]]), m = R.pick([1, 2, 3]), neg_ = R.int(0, 1);
         const root = Math.round(Math.pow(B[0], 1 / B[1])), e = F(neg_ ? -m : m, B[1]), ans = pow(F(root), neg_ ? -m : m);
         if (Math.pow(root, m) > 1000) return null;
-        return X(NX(ans, [{ v: neg_ ? -Math.pow(root, m) : Math.pow(B[0], m) / B[1], mis: neg_ ? 'exp-neg' : 'calculo' }, { v: pow(F(root), neg_ ? m : -m), mis: 'exp-neg' }, { v: F(B[0] * m, B[1]), mis: 'calculo' }]), {
+        const kk = e.d, mm = Math.abs(e.n), rk = Math.round(Math.pow(B[0], 1 / kk)), ex = fr(e, { t: true }).replace('\\tfrac', '\\frac');
+        const raiz = kk === 2 ? `\\sqrt{${B[0]}}` : `\\sqrt[${kk}]{${B[0]}}`;
+        const pasos = kk === 1
+          ? [{ t: `El exponente es un entero: $${B[0]}^{${e.n}}$.`, por: ['¿Por qué es entero?', `La fracción del exponente se simplifica: $${fr(e)}$ es un número entero.`] }]
+          : [
+            { t: `En el exponente $${ex}$, el $${kk}$ de abajo es una raíz y el $${mm}$ de arriba es una potencia.`, por: [`¿Por qué el $${kk}$ de abajo es una raíz?`, `$${B[0]}^{\\frac{1}{${kk}}}$ multiplicado $${kk}$ veces por sí mismo da $${B[0]}^{1}$. Eso es justo lo que hace la raíz${kk === 2 ? ' cuadrada' : ''}.`] },
+            { t: `Saca la raíz primero: $${raiz} = ${rk}$, porque $${Array(kk).fill(rk).join('\\cdot ')} = ${B[0]}$.`, por: ['¿Por qué la raíz va primero?', 'Así trabajas con números pequeños. Elevar primero da lo mismo, pero con números grandes.'] }
+          ];
+        pasos.push({ t: `Eleva a la $${mm}$: $${rk}^{${mm}} = ${Math.pow(rk, mm)}$.`, por: ['¿Cómo se eleva?', `Multiplica $${rk}$ por sí mismo $${mm}$ ${mm === 1 ? 'vez' : 'veces'}.`] });
+        if (neg_) pasos.push({ t: `El exponente es negativo: da la vuelta, $\\dfrac{1}{${Math.pow(rk, mm)}} = ${fr(ans)}$.`, por: ['¿Por qué se da la vuelta?', 'Un exponente negativo pide el recíproco: $1$ dividido para el número. No vuelve negativo al resultado.'] });
+        return X(NX(ans, [{ v: neg_ ? -Math.pow(root, m) : Math.pow(B[0], m) / B[1], mis: neg_ ? 'exp-neg' : 'calculo', e: neg_ ? 'negativo' : kk === B[1] ? 'dividiste' : null }, { v: pow(F(root), neg_ ? m : -m), mis: 'exp-neg', e: neg_ ? 'olvidasteNeg' : null }, { v: F(B[0] * m, B[1]), mis: 'calculo', e: 'multiplicaste' }]), {
           q: `Calcula $${B[0]}^{${fr(e, { t: true }).replace('\\tfrac', '\\frac')}}$.`,
-          sol: { piden: 'El valor exacto.', estrategia: 'El denominador del exponente es la raíz; el numerador, la potencia. Primero la raíz (números pequeños).', pasos: [[tx`${B[0]}^{${fr(e).replace('\\dfrac', '\\frac')}} = \left(\sqrt[${B[1]}]{${B[0]}}\right)^{${neg_ ? -m : m}}`, ''], [tx`= ${root}^{${neg_ ? -m : m}}`, `$\\sqrt[${B[1]}]{${B[0]}} = ${root}$`], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El número exacto que da la potencia.', metodo: { f: 'leyes-exponentes', t: 'En un exponente fraccionario, el denominador es la raíz y el numerador es la potencia.' },
+            pasos,
+            comp: `Comprueba al revés: $${M.par(fr(ans))}^{${kk}} = ${fr(pow(F(B[0]), e.n))}$, que es $${B[0]}^{${e.n}}$.`,
+            si: {
+              negativo: { t: 'Tomaste el exponente negativo como un número negativo. Pide el recíproco: $1$ dividido para el número.', paso: pasos.length },
+              olvidasteNeg: { t: 'Olvidaste el signo menos del exponente. Al final hay que dar la vuelta al número.', paso: pasos.length },
+              dividiste: { t: `Elevaste $${B[0]}$ y dividiste para $${kk}$. El $${kk}$ de abajo es una raíz, no una división.`, paso: 1 },
+              multiplicaste: { t: `Multiplicaste $${B[0]}$ por el exponente. El exponente dice cuántas veces se multiplica la base, y su denominador es una raíz.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `x6${B[0]},${m},${neg_}`, sy: { e: `Rational(${B[0]})**Rational(${neg_ ? -m : m},${B[1]})` }
         });
       } }

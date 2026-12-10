@@ -368,6 +368,18 @@
 
   // ---------- Diagrama de árbol ----------
   // spec: { levels: [['Camisa roja','Camisa azul'], ['Pantalón negro','Pantalón café','Jean']] , max: 12 }
+  // ---------- Tabla de Ruffini ----------
+  // spec: { a: 2, c: [1, -3, 0, 5] }: número que anula el divisor y coeficientes completos del dividendo.
+  K.ruffini = s => {
+    const c = s.c, a = s.a, n = c.length, cw = 46, x0 = 50, W = x0 + n * cw + 10, H = 114, m = [null], b = [c[0]];
+    for (let i = 1; i < n; i++) { m.push(a * b[i - 1]); b.push(c[i] + a * b[i - 1]); }
+    const X = i => x0 + cw * (i + 0.5), ms = v => String(v).replace('-', '\u2212');
+    let h = txt(26, 34, ms(a));
+    c.forEach((v, i) => { h += txt(X(i), 34, ms(v)); if (m[i] != null) h += txt(X(i), 66, ms(m[i])); h += txt(X(i), 102, ms(b[i])); });
+    h += `<line class="mg-line" x1="${x0}" y1="10" x2="${x0}" y2="80"/><line class="mg-line" x1="${x0 - 10}" y1="80" x2="${W - 6}" y2="80"/>`;
+    h += `<rect class="mg-line" x="${f1(X(n - 1) - 21)}" y="84" width="42" height="26" rx="3"/>`;
+    return { svg: h, w: W, h: H, alt: s.alt || `Tabla de Ruffini: coeficientes ${c.join(', ')}; con ${a} quedan ${b.join(', ')}` };
+  };
   K.arbol = s => {
     const lv = s.levels, leaves = lv.reduce((a, l) => a * l.length, 1), rowH = Math.max(18, Math.min(26, 260 / leaves));
     const W = 120 + lv.length * 110, H = Math.max(80, leaves * rowH + 20);

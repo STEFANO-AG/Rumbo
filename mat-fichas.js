@@ -563,6 +563,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$7x - 3(x - 2) = 7x - 3x + 6 = 4x + 6$. Prueba con $x = 1$: $7 - 3(1 - 2) = 10$ y $4 + 6 = 10$.',
     error: 'Juntar términos distintos: $3x + 2x^2$ no es $5x^3$. Se queda como está.',
     rel: ['propiedades', 'valor-numerico']
+  },
+  'productos-notables': {
+    t: 'Productos notables', tema: 'mt22', exam: 'AMBOS',
+    que: 'Son multiplicaciones que aparecen tanto que conviene saber su resultado de memoria.',
+    cuando: 'Al ver un binomio al cuadrado, como $(x + 3)^2$, o una suma por su diferencia, como $(x + 3)(x - 3)$.',
+    como: [
+      'Cuadrado de un binomio: $(p + q)^2 = p^2 + 2pq + q^2$.',
+      'Si es resta: $(p - q)^2 = p^2 - 2pq + q^2$. Solo cambia el signo del medio.',
+      'Suma por diferencia: $(p + q)(p - q) = p^2 - q^2$.'
+    ],
+    porque: 'Salen de multiplicar término por término. En $(p + q)(p + q)$ aparecen $pq$ y $qp$, que juntos dan $2pq$. En $(p + q)(p - q)$ esos términos tienen signos opuestos y se cancelan.',
+    ejemplo: '$(x + 3)^2 = x^2 + 6x + 9$. Prueba con $x = 1$: $4^2 = 16$ y $1 + 6 + 9 = 16$.',
+    error: 'Escribir $(x + 3)^2 = x^2 + 9$. Falta el término del medio, $6x$.',
+    rel: ['propiedades', 'terminos-semejantes']
+  },
+  'teorema-residuo': {
+    t: 'Teorema del residuo', tema: 'mt22', exam: 'EPN',
+    que: 'El residuo de dividir un polinomio $P(x)$ para $(x - a)$ es $P(a)$. No hace falta hacer la división.',
+    cuando: 'Piden el residuo de dividir para $(x - a)$ o $(x + a)$, o un valor para que la división sea exacta.',
+    como: [
+      'Busca el número que hace cero al divisor: para $(x - 2)$ es $2$; para $(x + 2)$ es $-2$.',
+      'Reemplaza ese número en $P(x)$ y calcula.',
+      'El resultado es el residuo. Si da $0$, la división es exacta: el polinomio es divisible.'
+    ],
+    porque: 'Toda división cumple $P(x) = (x - a) \\cdot Q(x) + r$. Con $x = a$ el primer término vale $0$, así que queda $P(a) = r$.',
+    ejemplo: 'Residuo de $x^2 + 3x - 1$ para $(x - 2)$: $P(2) = 4 + 6 - 1 = 9$.',
+    error: 'Usar el número con el signo cambiado. Para $(x + 2)$ se reemplaza $-2$, no $2$.',
+    rel: ['ruffini', 'valor-numerico']
+  },
+  'ruffini': {
+    t: 'División con Ruffini', tema: 'mt22', exam: 'EPN',
+    que: 'Es una forma corta de dividir un polinomio para $(x - a)$. Solo se usan los coeficientes y el número $a$.',
+    cuando: 'El divisor es $x$ más o menos un número, y piden el cociente o el residuo.',
+    como: [
+      'Escribe los coeficientes de mayor a menor grado. Si falta un grado, pon $0$.',
+      'A la izquierda, el número que hace cero al divisor.',
+      'Baja el primero. Multiplícalo por el número de la izquierda y súmalo al siguiente. Repite.',
+      'El último número de abajo es el residuo. Los demás son los coeficientes del cociente, un grado menor.'
+    ],
+    porque: 'Es la división larga sin escribir las $x$. Cada vuelta da un coeficiente del cociente y lleva lo que sobra al grado siguiente.',
+    ejemplo: '$x^2 + 3x - 1$ para $(x - 2)$: baja $1$; $3 + 2 \\cdot 1 = 5$; $-1 + 2 \\cdot 5 = 9$. Cociente $x + 5$, residuo $9$.',
+    error: 'Olvidar el $0$ de un grado que falta: $x^3 - 5x + 2$ tiene coeficientes $1$, $0$, $-5$ y $2$.',
+    rel: ['teorema-residuo']
   }
 };
 

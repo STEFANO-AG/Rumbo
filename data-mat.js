@@ -2275,30 +2275,73 @@
     errores: ['$(x + 3)^2 = x^2 + 9$ ✗.', 'En Ruffini usar $+2$ para dividir para $(x + 2)$.', 'Olvidar el 0 de un grado que falta: $x^3 - 5x + 2$ tiene coeficientes $1, 0, -5, 2$.', 'Restar polinomios sin cambiar el signo de todos los términos del segundo.'],
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Cuadrado de un binomio', micro: 'prod', gen: R => {
-        const a = R.int(1, 5), b = nz(R, -9, 9), ok = poly([a * a, 2 * a * b, b * b]);
-        return X(EX(R, ok, [{ t: poly([a * a, 0, b * b]), mis: 'binom2' }, { t: poly([a * a, a * b, b * b]), mis: 'calculo' }, poly([a * a, -2 * a * b, b * b]), { t: poly([a, 2 * a * b, b * b]), mis: 'calculo' }]), {
+        const a = R.int(1, 5), b = nz(R, -9, 9), ok = poly([a * a, 2 * a * b, b * b]), AX = a === 1 ? 'x' : a + 'x';
+        return X(EX(R, ok, [{ t: poly([a * a, 0, b * b]), mis: 'binom2', e: 'sinDoble' }, { t: poly([a * a, a * b, b * b]), mis: 'calculo', e: 'sinDos' }, { t: poly([a * a, -2 * a * b, b * b]), e: 'signo' }, { t: poly([a, 2 * a * b, b * b]), mis: 'calculo', e: 'sinCuadrado' }]), {
           q: `Desarrolla $${LF(a, b)}^2$.`, kind: 'problema',
-          sol: { piden: 'El desarrollo.', estrategia: 'Cuadrado del primero, más (o menos) el doble del primero por el segundo, más el cuadrado del segundo.', pasos: [[tx`${LF(a, b)}^2 = (${a === 1 ? '' : a}x)^2 + 2(${a === 1 ? '' : a}x)(${b}) + (${b})^2`, ''], [tx`= ${ok}`, '']], res: ok, comp: `Con $x = 1$: $(${a + b})^2 = ${(a + b) * (a + b)}$ y $${a * a} ${pm(2 * a * b)} ${pm(b * b)} = ${(a + b) * (a + b)}$ ✓` },
+          sol: {
+            v: 2, piden: `El desarrollo de $${LF(a, b)}^2$, sin paréntesis.`, metodo: { f: 'productos-notables', t: 'Cuadrado de un binomio. Es el cuadrado del primero, más el doble del primero por el segundo, más el cuadrado del segundo.' },
+            pasos: [
+              { t: `Usa $(p + q)^2 = p^2 + 2pq + q^2$, con $p = ${AX}$ y $q = ${b}$.`, por: ['¿Por qué no se eleva solo cada término?', '$(p + q)^2$ es $(p + q)(p + q)$. Al multiplicar aparecen también $pq$ y $qp$: por eso está el término $2pq$.'] },
+              { t: `Cuadrado del primero: $(${AX})^2 = ${poly([a * a, 0, 0])}$.`, por: a === 1 ? ['¿Qué es $x^2$?', 'Es $x \\cdot x$: la $x$ multiplicada por sí misma.'] : [`¿Por qué el $${a}$ también se eleva?`, `$(${a}x)^2 = ${a}x \\cdot ${a}x$. El $${a}$ aparece dos veces: $${a} \\cdot ${a} = ${a * a}$.`] },
+              { t: `Doble del primero por el segundo: $2 \\cdot ${AX} \\cdot ${P_(b)} = ${poly([2 * a * b, 0])}$.`, por: ['¿De dónde sale el doble?', 'Al multiplicar $(p + q)(p + q)$ salen $pq$ y $qp$, que son iguales. Juntos dan $2pq$.'] },
+              { t: `Cuadrado del segundo: $${P_(b)}^2 = ${b * b}$. Junta todo: $${ok}$.`, por: ['¿Por qué el último término es positivo?', 'Un número por sí mismo da positivo, aunque sea negativo: menos por menos da más.'] }
+            ],
+            comp: `Prueba con $x = 1$: $(${a} ${pm(b)})^2 = ${(a + b) * (a + b)}$ y $${a * a} ${pm(2 * a * b)} ${pm(b * b)} = ${(a + b) * (a + b)}$. Dan lo mismo.`,
+            si: {
+              sinDoble: { t: `Elevaste cada término y olvidaste el doble producto, $${poly([2 * a * b, 0])}$. $(p + q)^2$ no es $p^2 + q^2$.`, paso: 3 },
+              sinDos: { t: `Pusiste $${poly([a * b, 0])}$ en el medio. Falta multiplicar por $2$: el término del medio es $2pq$.`, paso: 3 },
+              signo: { t: `El término del medio tiene el signo de $2 \\cdot ${AX} \\cdot ${P_(b)}$: es $${poly([2 * a * b, 0])}$.`, paso: 3 },
+              sinCuadrado: { t: `No elevaste el $${a}$ al cuadrado. $(${a}x)^2 = ${a * a}x^2$, no $${a}x^2$.`, paso: 2 }
+            }
+          },
           key: `y1${a},${b}`, sy: { e: `expand((${a}*x+${b})**2)`, a: PYp([a * a, 2 * a * b, b * b]) }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Producto de polinomios', micro: 'prod', gen: R => {
         const a = R.int(1, 4), b = nz(R, -6, 6), c = R.int(1, 4), d = nz(R, -6, 6), k = R.int(0, 1);
         const P = k ? pmul([a, b], [c, 0, d]) : pmul([a, b], [c, d]);
-        const okT = poly(P);
-        const W = k ? [poly([a * c, b * c, a * d, b * d].slice(0, 4)), poly([a * c, 0, b * d]), poly([a * c, b * c, -a * d, b * d])] : [poly([a * c, 0, b * d]), poly([a * c, a * d - b * c, b * d]), poly([a + c, b + d])];
-        return X(EX(R, okT, W.filter(w => w !== okT).concat([poly(P.map((x, i) => (i === P.length - 1 ? -x : x)))]).map(w => ({ t: w, mis: 'calculo' }))), {
+        const okT = poly(P), mono = (v, n) => poly([v].concat(Array(n).fill(0))), AX = mono(a, 1), CX = k ? mono(c, 2) : mono(c, 1);
+        const W = k ? [{ t: poly([a * c, b * c, a * d, b * d].slice(0, 4)) }, { t: poly([a * c, 0, b * d]) }, { t: poly([a * c, b * c, -a * d, b * d]), e: 'signoAD' }] : [{ t: poly([a * c, 0, b * d]), e: 'soloExtremos' }, { t: poly([a * c, a * d - b * c, b * d]), e: 'cruzados' }, { t: poly([a + c, b + d]), e: 'sumaste' }];
+        const prods = `$${AX} \\cdot ${CX} = ${mono(a * c, k ? 3 : 2)}$, $${AX} \\cdot ${P_(d)} = ${mono(a * d, 1)}$, $${P_(b)} \\cdot ${CX} = ${mono(b * c, k ? 2 : 1)}$ y $${P_(b)} \\cdot ${P_(d)} = ${b * d}$.`;
+        return X(EX(R, okT, W.filter(w => w.t !== okT).concat([{ t: poly(P.map((x, i) => (i === P.length - 1 ? -x : x))), e: 'signoUltimo' }]).map(w => ({ t: w.t, mis: 'calculo', e: w.e }))), {
           q: `Multiplica: $${LF(a, b)}(${k ? (c === 1 ? '' : c) + 'x^2' + (d > 0 ? ' + ' + d : ' - ' + (-d)) : lf(c, d)})$.`, kind: 'problema',
-          sol: { piden: 'El producto ordenado.', estrategia: 'Cada término del primero por cada término del segundo; después reduce semejantes.', pasos: [[tx`= ${okT}`, 'distributiva y semejantes']], res: okT },
+          sol: {
+            v: 2, piden: 'El producto, ordenado de mayor a menor exponente.', metodo: { f: 'propiedades', t: 'Propiedad distributiva: cada término del primer paréntesis multiplica a cada término del segundo. Después se juntan los semejantes.' },
+            pasos: [
+              { t: 'Multiplica cada término del primero por cada término del segundo.', por: ['¿Por qué cada uno con cada uno?', 'Es la propiedad distributiva dos veces. Cada término del primer paréntesis multiplica a todo el segundo.'] },
+              { t: prods, por: ['¿Cómo se multiplican las potencias de $x$?', 'Se multiplican los números y se suman los exponentes: $x \\cdot x^2 = x^3$.'] },
+              k ? { t: `Ordena de mayor a menor exponente: $${okT}$.`, por: ['¿Hay términos semejantes para juntar?', 'No. Cada término tiene un exponente distinto, así que solo se ordenan.'] }
+                : { t: `Junta los términos con $x$: $${mono(a * d, 1)} ${b * c < 0 ? '-' : '+'} ${mono(Math.abs(b * c), 1)} = ${mono(a * d + b * c, 1)}$. Queda $${okT}$.`, por: ['¿Por qué se pueden juntar?', 'Los dos tienen $x$ con exponente $1$: son términos semejantes.'] }
+            ],
+            comp: `Prueba con $x = 1$: $${P_(a + b)} \\cdot ${P_(c + d)} = ${(a + b) * (c + d)}$ y $${P[0]} ${P.slice(1).map(pm).join(' ')} = ${(a + b) * (c + d)}$. Dan lo mismo.`,
+            si: {
+              soloExtremos: { t: `Multiplicaste solo primero por primero y último por último. Faltan los productos cruzados: $${mono(a * d, 1)}$ y $${mono(b * c, 1)}$.`, paso: 2 },
+              cruzados: { t: `Restaste uno de los productos cruzados. Los dos se suman, cada uno con su signo: $${mono(a * d, 1)}$ y $${mono(b * c, 1)}$.`, paso: 3 },
+              sumaste: { t: 'Sumaste los términos de los dos paréntesis. Pero los paréntesis se multiplican: cada término por cada término.', paso: 1 },
+              signoAD: { t: `Revisa el signo de $${AX} \\cdot ${P_(d)} = ${mono(a * d, 1)}$.`, paso: 2 },
+              signoUltimo: { t: `Revisa el signo del último término: $${P_(b)} \\cdot ${P_(d)} = ${b * d}$.`, paso: 2 }
+            }
+          },
           key: `y2${a},${b},${c},${d},${k}`, sy: { e: k ? `expand((${a}*x+${b})*(${c}*x**2+${d}))` : `expand((${a}*x+${b})*(${c}*x+${d}))`, a: PYp(P) }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Teorema del residuo', micro: 'prod', gen: R => {
         const cs = [R.int(1, 3), R.int(-5, 5), R.int(-6, 6), R.int(-9, 9)], a = nz(R, -3, 3), r = pval(cs, a);
         if (r === pval(cs, -a)) return null;
-        return X(NX(r, [{ v: pval(cs, -a), mis: 'ruffini-signo' }, { v: cs[3], mis: 'calculo' }, { v: r + cs[0], mis: 'calculo' }]), {
+        const t3 = cs[0] * a * a * a, t2 = cs[1] * a * a, t1 = cs[2] * a, fila = [cs[0]];
+        for (let i = 1; i < 4; i++) fila.push(cs[i] + a * fila[i - 1]);
+        return X(NX(r, [{ v: pval(cs, -a), mis: 'ruffini-signo', e: 'signoA' }, { v: cs[3], mis: 'calculo' }, { v: r + cs[0], mis: 'calculo' }]), {
           q: `¿Cuál es el residuo de dividir $P(x) = ${poly(cs)}$ para $(${lf(1, -a)})$?`,
-          sol: { piden: 'El residuo.', estrategia: `Teorema del residuo: el residuo es $P(${a})$.`, pasos: [[tx`P(${a}) = ${cs[0]}(${a})^3 ${pm(cs[1])}(${a})^2 ${pm(cs[2])}(${a}) ${pm(cs[3])}`, ''], [tx`= ${cs[0] * a * a * a} ${pm(cs[1] * a * a)} ${pm(cs[2] * a)} ${pm(cs[3])} = ${r}`, '']], res: tx`r = ${r}` },
+          sol: {
+            v: 2, piden: `El residuo de la división, sin hacer toda la división.`, metodo: { f: 'teorema-residuo', t: `Al dividir para $(${lf(1, -a)})$, el residuo es $P(${a})$. Solo hay que reemplazar.` },
+            pasos: [
+              { t: `El residuo es $P(${a})$.`, por: [`¿Por qué $${a}$ y no $${-a}$?`, `$${a}$ es el número que hace cero al divisor: $${a} - ${P_(a)} = 0$.`] },
+              { t: `Reemplaza $x = ${a}$: $P(${a}) = ${cs[0]} \\cdot ${P_(a)}^3 ${pm(cs[1])} \\cdot ${P_(a)}^2 ${pm(cs[2])} \\cdot ${P_(a)} ${pm(cs[3])}$.`, por: ['¿Por qué con paréntesis?', 'Así se eleva el número completo, con su signo. Por ejemplo, $(-2)^3 = -8$.'] },
+              { t: `Calcula: $${t3} ${pm(t2)} ${pm(t1)} ${pm(cs[3])} = ${r}$.`, por: ['¿En qué orden se calcula?', 'Primero las potencias, después las multiplicaciones y al final las sumas y restas.'] }
+            ],
+            comp: `Con [[ruffini|Ruffini]], usando $${a}$, la fila de abajo queda $${fila.join(',\\ ')}$. El último número, $${r}$, es el residuo.`,
+            si: { signoA: { t: `Reemplazaste $x = ${-a}$. Para $(${lf(1, -a)})$ se usa el número que lo hace cero: $${a}$.`, paso: 1 } }
+          },
           key: `y3${cs},${a}`, sy: { e: `rem(${PYp(cs)},x-(${a}),x)` }
         });
       } },
@@ -2308,33 +2351,84 @@
         const ok = poly(q) + (r ? ` \\text{, residuo } ${r}` : ' \\text{, residuo } 0');
         const qs = [q[0], q[1] - 2 * a, q[2]];
         const sb = [1, P[1] - a, 0]; sb[2] = P[2] - a * sb[1];
-        const wr = [{ t: $(poly(sb) + ` \\text{, residuo } ${P[3] - a * sb[2]}`), mis: 'ruffini-signo' }, $(poly(qs) + ` \\text{, residuo } ${r}`), $(poly([q[0], q[1], q[2] + 1]) + ` \\text{, residuo } ${r + 1}`), $(poly(P.slice(0, 3)) + ` \\text{, residuo } ${P[3]}`)];
-        const rows = [P.map(String)], m1 = [], s1 = [P[0]];
-        for (let i = 1; i < P.length; i++) { m1.push(a * s1[i - 1]); s1.push(P[i] + a * s1[i - 1]); }
+        const wr = [{ t: $(poly(sb) + ` \\text{, residuo } ${P[3] - a * sb[2]}`), mis: 'ruffini-signo', e: 'signoA' }, $(poly(qs) + ` \\text{, residuo } ${r}`), $(poly([q[0], q[1], q[2] + 1]) + ` \\text{, residuo } ${r + 1}`), $(poly(P.slice(0, 3)) + ` \\text{, residuo } ${P[3]}`)];
+        const s1 = [P[0]];
+        for (let i = 1; i < P.length; i++) s1.push(P[i] + a * s1[i - 1]);
+        const vuelta = i => `$${P[i]} + ${P_(a)} \\cdot ${P_(s1[i - 1])} = ${s1[i]}$`;
         return X(CON(R, $(ok), wr.filter(w => (w.t || w) !== $(ok))), {
           q: `Divide $${poly(P)}$ para $(${lf(1, -a)})$ con Ruffini. ¿Cuál es el cociente y el residuo?`, kind: 'pasos',
-          sol: { piden: 'El cociente $Q(x)$ y el residuo $r$.', estrategia: `Coeficientes completos y el número $${a}$ (el que anula $x ${a > 0 ? '-' : '+'} ${Math.abs(a)}$).`, txt: `<div class="tw"><table class="ruffini"><tr><td>${L.tex('$' + a + '$')}</td>${P.map(c => `<td>${c}</td>`).join('')}</tr><tr><td></td><td></td>${m1.map(c => `<td>${c}</td>`).join('')}</tr><tr class="rr"><td></td>${s1.map((c, i) => `<td${i === s1.length - 1 ? ' class="res"' : ''}>${c}</td>`).join('')}</tr></table></div>`, pasos: [[tx`Q(x) = ${poly(q)}`, 'los primeros números de abajo'], [tx`r = ${r}`, 'el último']], res: tx`Q(x) = ${poly(q)},\ r = ${r}`, comp: `$(${lf(1, -a)})(${poly(q)}) ${pm(r)} = ${poly(P)}$ ✓` },
+          sol: {
+            v: 2, piden: 'El cociente $Q(x)$ y el residuo $r$ de la división.', metodo: { f: 'ruffini', t: 'Ruffini es la división larga abreviada: solo se trabaja con los coeficientes y con el número que anula el divisor.' },
+            fig: { kind: 'ruffini', a, c: P },
+            pasos: [
+              { t: `Escribe los coeficientes $${P.join(',\\ ')}$ y, a la izquierda, el número $${a}$.`, por: [`¿Por qué $${a}$?`, `Es el número que hace cero al divisor: $${a} - ${P_(a)} = 0$. Si falta un grado, su coeficiente se escribe como $0$.`] },
+              { t: `Baja el primer coeficiente, $${s1[0]}$. Después multiplica por $${a}$ y suma al siguiente: ${vuelta(1)}.`, por: ['¿Por qué se multiplica y se suma?', 'Cada vuelta calcula un coeficiente del cociente y lleva lo que sobra al grado siguiente.'] },
+              { t: `Sigue igual: ${vuelta(2)} y ${vuelta(3)}.`, por: ['¿Hasta cuándo se repite?', 'Hasta llegar al último coeficiente. El último número de abajo ya no es del cociente: es el residuo.'] },
+              { t: `Lee el resultado: $Q(x) = ${poly(q)}$ y el residuo es $${r}$.`, por: ['¿Por qué el cociente es de grado $2$?', 'Un polinomio de grado $3$ dividido para uno de grado $1$ da un cociente de grado $2$. Los números $' + s1.slice(0, 3).join(',\\ ') + '$ son sus coeficientes.'] }
+            ],
+            comp: `Con el [[teorema-residuo|teorema del residuo]]: $P(${a}) = ${r}$, el mismo residuo.`,
+            si: { signoA: { t: `Usaste $${-a}$ en la tabla. Para $(${lf(1, -a)})$ se usa el número que lo hace cero: $${a}$.`, paso: 1 } },
+            siSinError: 2
+          },
           key: `y4${q},${a},${r}`, sy: { e: `div(${PYp(P)},x-(${a}),x)[0]`, a: PYp(q) }
         });
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
-        const a = R.int(2, 7), bad = R.pick([0, 1, null]), k = R.int(0, 1);
+        const a = R.int(2, 7), bad = R.pick([0, 1, null]), k = R.int(0, 1), a2 = a * a, d2 = 2 * a;
+        const met = { f: 'productos-notables', t: k ? 'Suma por diferencia: $(p + q)(p - q) = p^2 - q^2$. Los términos del medio se cancelan.' : 'Cuadrado de un binomio: el término del medio es el doble producto, y no se puede olvidar.' };
         if (k === 0) {
           const st = bad === 0 ? [tx`(x - ${a})^2 = x^2 - ${a * a}`, tx`\text{Resultado: } x^2 - ${a * a}`, tx`\text{con } x = 1:\ ${1 - a * a}`] : bad === 1 ? [tx`(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}`, tx`\text{con } x = 1:\ 1 - ${2 * a} + ${a * a} = ${1 + 2 * a + a * a}`, tx`\text{Resultado: } x^2 - ${2 * a}x + ${a * a}`] : [tx`(x - ${a})^2 = (x - ${a})(x - ${a})`, tx`= x^2 - ${a}x - ${a}x + ${a * a}`, tx`= x^2 - ${2 * a}x + ${a * a}`];
-          return X(STEPERR(R, { intro: `Un estudiante desarrolló $(x - ${a})^2$:`, steps: st, bad, mis: bad === 0 ? 'binom2' : 'calculo', why: bad === 0 ? `Falta el doble producto: $(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}$.` : bad === 1 ? `El desarrollo está bien, pero $1 - ${2 * a} + ${a * a} = ${(1 - a) * (1 - a)}$.` : 'Todos los pasos son correctos.' }), { key: `se22a${a},${bad}` });
+          const bien1 = { t: `El paso 1 está bien: $(x - ${a})^2 = x^2 - ${d2}x + ${a2}$.`, por: ['¿Por qué está bien?', 'Es el cuadrado del primero, menos el doble del primero por el segundo, más el cuadrado del segundo.'] };
+          return X(STEPERR(R, { intro: `Un estudiante desarrolló $(x - ${a})^2$:`, steps: st, bad, mis: bad === 0 ? 'binom2' : 'calculo', why: bad === 0 ? `Falta el doble producto: $(x - ${a})^2 = x^2 - ${2 * a}x + ${a * a}$.` : bad === 1 ? `El desarrollo está bien, pero $1 - ${2 * a} + ${a * a} = ${(1 - a) * (1 - a)}$.` : 'Todos los pasos son correctos.' }), { key: `se22a${a},${bad}`,
+            sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: met,
+              pasos: bad === 0 ? [
+                { t: `En el paso 1 elevó cada término por separado y escribió $x^2 - ${a2}$.`, por: ['¿Por qué eso está mal?', `$(x - ${a})^2$ es $(x - ${a})(x - ${a})$. Al multiplicar aparece también el término del medio, $-${d2}x$.`] },
+                { t: `Lo correcto: $(x - ${a})^2 = x^2 - ${d2}x + ${a2}$.`, por: ['¿Cómo se comprueba?', `Con $x = 1$: $(1 - ${a})^2 = ${(1 - a) * (1 - a)}$ y $1 - ${d2} + ${a2} = ${(1 - a) * (1 - a)}$.`] }
+              ] : bad === 1 ? [
+                bien1,
+                { t: `En el paso 2 la cuenta falla: $1 - ${d2} + ${a2} = ${(1 - a) * (1 - a)}$, no $${1 + d2 + a2}$.`, por: ['¿Dónde está la falla?', `Sumó el $${d2}$ en lugar de restarlo.`] }
+              ] : [
+                { t: `El paso 1 está bien: elevar al cuadrado es multiplicar por sí mismo.`, por: [`¿Por qué $(x - ${a})^2 = (x - ${a})(x - ${a})$?`, 'El exponente $2$ dice que la base se multiplica por sí misma.'] },
+                { t: `El paso 2 también: cada término por cada término da $x^2 - ${a}x - ${a}x + ${a2}$.`, por: [`¿Por qué $+${a2}$ al final?`, `$(-${a}) \\cdot (-${a}) = ${a2}$: menos por menos da más.`] },
+                { t: `El paso 3 junta bien: $-${a}x - ${a}x = -${d2}x$. No hay error.`, por: ['¿Por qué se pueden juntar?', 'Los dos tienen $x$ con exponente $1$: son términos semejantes.'] }
+              ], siSinError: bad === 1 ? 2 : 1 } });
         }
         const st = bad === 0 ? [tx`(x + ${a})(x - ${a}) = x^2 + ${a * a}`, tx`\text{Resultado: } x^2 + ${a * a}`, tx`\text{grado } 2`] : bad === 1 ? [tx`(x + ${a})(x - ${a}) = x^2 - ${a}x + ${a}x - ${a * a}`, tx`= x^2 - ${2 * a}x - ${a * a}`, tx`\text{Resultado: } x^2 - ${2 * a}x - ${a * a}`] : [tx`(x + ${a})(x - ${a}) = x^2 - ${a}x + ${a}x - ${a * a}`, tx`= x^2 - ${a * a}`, tx`\text{Resultado: } x^2 - ${a * a}`];
-        return X(STEPERR(R, { intro: `Un estudiante multiplicó $(x + ${a})(x - ${a})$:`, steps: st, bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `Es una diferencia de cuadrados: $x^2 - ${a * a}$.` : bad === 1 ? `$-${a}x + ${a}x = 0$: los términos en $x$ se cancelan.` : 'Todos los pasos son correctos.' }), { key: `se22b${a},${bad}` });
+        const bien1 = { t: 'El paso 1 está bien: multiplicó cada término por cada término.', por: [`¿De dónde sale $-${a2}$?`, `$${a} \\cdot (-${a}) = -${a2}$: más por menos da menos.`] };
+        return X(STEPERR(R, { intro: `Un estudiante multiplicó $(x + ${a})(x - ${a})$:`, steps: st, bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `Es una diferencia de cuadrados: $x^2 - ${a * a}$.` : bad === 1 ? `$-${a}x + ${a}x = 0$: los términos en $x$ se cancelan.` : 'Todos los pasos son correctos.' }), { key: `se22b${a},${bad}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: met,
+            pasos: bad === 0 ? [
+              { t: `En el paso 1 el último término tiene el signo equivocado: $${a} \\cdot (-${a}) = -${a2}$.`, por: ['¿Por qué es negativo?', 'Más por menos da menos.'] },
+              { t: `Lo correcto es una diferencia de cuadrados: $x^2 - ${a2}$.`, por: ['¿Y los términos con $x$?', `$-${a}x + ${a}x = 0$: se cancelan.`] }
+            ] : bad === 1 ? [
+              bien1,
+              { t: `En el paso 2 juntó mal: $-${a}x + ${a}x = 0$, no $-${d2}x$.`, por: ['¿Por qué da $0$?', 'Es el mismo término, una vez restado y otra sumado: se cancelan.'] }
+            ] : [
+              bien1,
+              { t: `El paso 2 cancela bien: $-${a}x + ${a}x = 0$ y queda $x^2 - ${a2}$. No hay error.`, por: ['¿Por qué se cancelan?', 'Son el mismo término con signos opuestos.'] }
+            ], siSinError: bad === 1 ? 2 : 1 } });
       } },
       { d: 3, kind: 'problema', tipo: 'Hallar k para que sea divisible', micro: 'prod', gen: R => {
         const a = nz(R, -3, 3), c1 = R.int(1, 2), c2 = R.int(-4, 4), c0 = R.int(-8, 8);
         // P(x) = c1 x^3 + c2 x^2 + k x + c0 ; P(a) = 0 → k = -(c1 a^3 + c2 a^2 + c0)/a
         const k = F(-(c1 * a * a * a + c2 * a * a + c0), a);
         if (!isInt(k)) return null;
-        const kk = k.n, kw = F(-(c1 * -a * -a * -a + c2 * a * a + c0), -a);
-        return X(NX(kk, [{ v: kw, mis: 'ruffini-signo' }, { v: -kk, mis: 'signo' }, { v: kk + 1, mis: 'calculo' }]), {
+        const kk = k.n, kw = F(-(c1 * -a * -a * -a + c2 * a * a + c0), -a), C = c1 * a * a * a + c2 * a * a + c0, AK = a === 1 ? 'k' : a === -1 ? '-k' : a + 'k';
+        const si = { signoA: { t: `Reemplazaste $x = ${-a}$. Para $(${lf(1, -a)})$ el número que lo hace cero es $${a}$.`, paso: 1 } };
+        if (C) si.despeje = { t: `Pasaste el $${C}$ al otro lado sin cambiarle el signo. Se resta el mismo número en los dos lados.`, paso: 4 };
+        return X(NX(kk, [{ v: kw, mis: 'ruffini-signo', e: 'signoA' }, { v: -kk, mis: 'signo', e: C ? 'despeje' : null }, { v: kk + 1, mis: 'calculo' }]), {
           q: `¿Qué valor debe tener $k$ para que $P(x) = ${poly([c1, c2, 0, 0])} + kx${c0 ? ' ' + pm(c0) : ''}$ sea divisible para $(${lf(1, -a)})$?`,
-          sol: { piden: 'El valor de $k$.', estrategia: `Divisible significa residuo 0: $P(${a}) = 0$.`, pasos: [[tx`P(${a}) = ${c1 * a * a * a}${c2 ? ' ' + pm(c2 * a * a) : ''} ${a < 0 ? '-' : '+'} ${Math.abs(a) === 1 ? '' : Math.abs(a)}k${c0 ? ' ' + pm(c0) : ''} = 0`, 'teorema del residuo'], [tx`${a === 1 ? '' : a === -1 ? '-' : a}k = ${-(c1 * a * a * a + c2 * a * a + c0)}`, 'despejar'], [tx`k = ${kk}`, '']].filter((r, i, A) => !(A[i + 1] && A[i + 1][0] === r[0])), res: tx`k = ${kk}` },
+          sol: {
+            v: 2, piden: 'El valor de $k$ que hace que la división sea exacta.', metodo: { f: 'teorema-residuo', t: `Divisible quiere decir residuo $0$. Por el teorema del residuo, eso es $P(${a}) = 0$.` },
+            pasos: [
+              { t: `Plantea $P(${a}) = 0$.`, por: [`¿Por qué se reemplaza $x = ${a}$?`, `El residuo de dividir para $(${lf(1, -a)})$ es $P(${a})$, porque $${a}$ hace cero al divisor. Divisible significa residuo $0$.`] },
+              { t: `Reemplaza la $x$: $${c1} \\cdot ${P_(a)}^3${c2 ? ` ${pm(c2)} \\cdot ${P_(a)}^2` : ''} + k \\cdot ${P_(a)}${c0 ? ' ' + pm(c0) : ''} = 0$.`, por: ['¿Por qué la $k$ queda como letra?', 'Es lo que se busca. Solo se reemplaza la $x$.'] },
+              { t: `Calcula los números: $${c1 * a * a * a}${c2 ? ' ' + pm(c2 * a * a) : ''}${c0 ? ' ' + pm(c0) : ''} = ${C}$. Queda $${AK} ${pm(C)} = 0$.`, por: ['¿Qué números se juntan?', 'Los que no tienen $k$. Se calculan sus potencias y se suman.'] },
+              { t: `Despeja: $${AK} = ${-C}$, así que $k = ${-C} \\div ${P_(a)} = ${kk}$.`, por: ['¿Cómo se despeja?', `Resta $${C}$ en los dos lados y luego divide para $${a}$. Así la igualdad se mantiene.`] }
+            ],
+            comp: `Reemplaza $k = ${kk}$: $P(${a}) = ${c1 * a * a * a} ${pm(c2 * a * a)} ${pm(kk * a)} ${pm(c0)} = 0$ ✓`,
+            si
+          },
           key: `y6${a},${c1},${c2},${c0}`, sy: { e: `solve(Eq((${c1})*(${a})**3+(${c2})*(${a})**2+x*(${a})+(${c0}),0),x)[0]` }
         });
       } }

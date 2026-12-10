@@ -109,7 +109,7 @@
       why = { q: out.why.q || '¿Por qué?', o: wt, mis: wo.map(x => x.mis || null), c: 0 };
     }
     return Object.assign({}, base, {
-      q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), vals: idx.map(i => o[i].v),
+      q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), err: idx.map(i => o[i].e || null), vals: idx.map(i => o[i].v),
       c: idx.indexOf(0), fixed: !!out.sort, s: out.sol, h: (out.h || [])[0] || '', hints: out.h || [], fig: out.fig || null, num: out.num || null,
       kind: out.kind || base.kind || 'problema', key: out.key != null ? String(out.key) : out.q.length + '|' + texts.join('|').slice(0, 120), tex: true, seed,
       ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null, why,
@@ -276,7 +276,9 @@
   // espacios en blanco, recuadros, figuras). Todo ese HTML sale del banco y de los generadores, nunca del estudiante.
   const mq = (q, s) => (q.lhtml ? String(s == null ? '' : s) : q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
-  const msol = q => (q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
+  // Explicación. Formato 2 de Matemática (mat-expl.js): con la opción elegida (sel) muestra «Si elegiste…» y marca el paso.
+  const msol = (q, sel) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id })
+    : q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
   // Al final, lo extra de la materia si lo declara (Química: botón "Tabla periódica" cuando el estudiante la activó).
@@ -306,6 +308,7 @@
     simulacros: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/>',
     errores: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     progreso: '<path d="M3.5 3.5v17h17"/><path d="m7.5 15 4-4 3 3 5.5-5.5"/>',
+    formulario: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 8h3M9 12h6M9 16h6"/>',
     universidades: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/><path d="M21.5 9v5.5"/>',
     ajustes: '<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
     menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
@@ -550,7 +553,7 @@
     const items = [
       ['hoy', 'Hoy'], ['materias', 'Materias'], ['repasos', 'Repasos', due],
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
-      ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
+      ['formulario', 'Formulario'], ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
     const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
@@ -1031,7 +1034,7 @@
       let fb = '';
       if (st.checked) {
         const ok = st.sel === q.c;
-        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q)}
+        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q, st.sel)}
           ${!ok ? `<div style="margin-top:12px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
       setView(`${backLink(opts.back, 'Salir')}
@@ -1616,7 +1619,7 @@
         const q = inst(id, s.seeds && s.seeds[id]), a = s.answers[id], ok = okAns(q, a);
         const st = ok ? ['ok', 'check', 'Correcta'] : a == null ? ['blank', 'minus', 'En blanco'] : ['bad', 'x', 'Incorrecta'];
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
-          <div class="t"><div>${mq(q, q.q)}</div>${qfig(q)}<div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + (q.grid ? esc(a) : mq(q, q.o[a])) + ' · ' : ''}Correcta: <b>${q.grid ? esc(q.grid.s) + (q.grid.alt ? ' (también ' + esc(q.grid.alt) + ')' : '') : mq(q, q.o[q.c])}</b></div><div class="small">${msol(q)}</div></div></div>`;
+          <div class="t"><div>${mq(q, q.q)}</div>${qfig(q)}<div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + (q.grid ? esc(a) : mq(q, q.o[a])) + ' · ' : ''}Correcta: <b>${q.grid ? esc(q.grid.s) + (q.grid.alt ? ' (también ' + esc(q.grid.alt) + ')' : '') : mq(q, q.o[q.c])}</b></div><div class="small">${msol(q, q.grid ? null : a)}</div></div></div>`;
       }).join('')).join('')}</div>`);
   };
 

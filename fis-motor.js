@@ -65,9 +65,11 @@
   // ---------- KaTeX ----------
   const MACROS = { '\\un': '\\ \\mathrm{#1}', '\\uf': '\\ \\dfrac{\\mathrm{#1}}{\\mathrm{#2}}', '\\sen': '\\operatorname{sen}' };
   const cache = new Map();
-  // Solo se confía en \htmlClass (clases CSS como .qrel para resaltar la relación molar). Nada de \href, \url,
-  // \htmlId, \htmlStyle ni \htmlData. El nombre de la clase solo admite letras, cifras, guiones y espacios.
-  const TRUST = c => !!c && c.command === '\\htmlClass' && /^[A-Za-z][\w -]*$/.test(String(c.class || ''));
+  // Solo se confía en \htmlClass (clases CSS como .qrel para resaltar la relación molar) y en \htmlData con un
+  // único dato «g» (las burbujas de símbolos de mat-expl.js; KaTeX ≥ 0.16.21). Nada de \href, \url, \htmlId ni
+  // \htmlStyle. La clase solo admite letras, cifras, guiones y espacios; «g», minúsculas, guiones y letras A–Z.
+  const TRUST = c => !!c && ((c.command === '\\htmlClass' && /^[A-Za-z][\w -]*$/.test(String(c.class || ''))) ||
+    (c.command === '\\htmlData' && !!c.attributes && Object.keys(c.attributes).join() === 'data-g' && /^[a-z-]+(:[A-Z]{1,3})?$/.test(String(c.attributes['data-g']))));
   let warned = false;
   function km(src, display) {
     // En los simulacros PAA los decimales van con punto (como en su cuadrícula) y las coordenadas con coma.

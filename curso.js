@@ -265,7 +265,7 @@
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
             ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
             ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
-            ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}</div>`;
+            ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q, r.sel)}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
         const btns = !st.checked
@@ -350,7 +350,7 @@
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
           <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div>${A.lecturaBox ? A.lecturaBox(q) : ''}<div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
           <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>${why}
-          ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q)}</details>`}</div></div>`;
+          ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q, r.sel)}</details>`}</div></div>`;
       }).join('')}</div>`;
     }
     // hiWrong: concepciones erróneas (respuesta incorrecta con certeza alta). En ítems de tres niveles se usa la

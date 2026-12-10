@@ -1,0 +1,53 @@
+# Avance de las explicaciones de Matemática
+
+Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
+
+| Subtema | Plantillas | Formato nuevo | Avance |
+|---|---|---|---|
+| 0.1 Operaciones con números naturales y división larga | 6 | 0 | 0 % |
+| 0.2 Jerarquía de operaciones y signos de agrupación | 6 | 0 | 0 % |
+| 0.3 Fracciones y decimales desde cero | 6 | 0 | 0 % |
+| 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 6 | 0 | 0 % |
+| 0.5 Plano cartesiano, ángulos, perímetro y área básicos | 6 | 0 | 0 % |
+| 1.1 Números enteros: operaciones, recta numérica y valor absoluto | 6 | 0 | 0 % |
+| 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | 6 | 0 | 0 % |
+| 1.3 Números racionales: fracciones, fracciones compuestas y decimales | 6 | 0 | 0 % |
+| 1.4 Números reales: exponentes, radicales, racionalización y notación científica | 6 | 0 | 0 % |
+| 1.5 Razones, proporciones, porcentajes y variación | 6 | 0 | 0 % |
+| 1.6 Conjuntos y diagramas de Venn | 5 | 0 | 0 % |
+| 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 5 | 0 | 0 % |
+| 2.1 Lenguaje algebraico y operaciones definidas | 6 | 0 | 0 % |
+| 2.2 Polinomios: operaciones, productos notables, división y Ruffini | 6 | 0 | 0 % |
+| 2.3 Factorización | 6 | 0 | 0 % |
+| 2.4 Fracciones algebraicas | 6 | 0 | 0 % |
+| 2.5 Patrones y sucesiones simples | 6 | 0 | 0 % |
+| 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 0 | 0 % |
+| 3.2 Sistemas de ecuaciones lineales 2×2 y 3×3 | 7 | 0 | 0 % |
+| 3.3 Ecuaciones de segundo grado | 7 | 0 | 0 % |
+| 3.4 Ecuaciones racionales y con radicales | 6 | 0 | 0 % |
+| 3.5 Inecuaciones lineales, cuadráticas y racionales | 7 | 0 | 0 % |
+| 3.6 Valor absoluto: ecuaciones e inecuaciones | 7 | 0 | 0 % |
+| 4.1 Concepto de función, notación f(x), dominio y recorrido | 6 | 0 | 0 % |
+| 4.2 Gráficas y transformaciones | 6 | 0 | 0 % |
+| 4.3 Funciones lineal y cuadrática como modelos | 6 | 0 | 0 % |
+| 5.1 Punto, recta y distancia: postulado de la regla | 6 | 0 | 0 % |
+| 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 0 | 0 % |
+| 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 0 | 0 % |
+| 5.4 Congruencia de triángulos y demostraciones en dos columnas | 6 | 0 | 0 % |
+| 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | 8 | 0 | 0 % |
+| 5.6 Desigualdad triangular y triángulos especiales | 6 | 0 | 0 % |
+| 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 7 | 0 | 0 % |
+| 5.8 Círculo: arcos, longitud y área | 6 | 0 | 0 % |
+| 5.9 Sólidos: volumen | 6 | 0 | 0 % |
+| 5.10 Transformaciones geométricas y sentido espacial | 6 | 0 | 0 % |
+| 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 7 | 0 | 0 % |
+| 6.2 Razones trigonométricas y triángulos rectángulos | 7 | 0 | 0 % |
+| 6.3 Identidades trigonométricas fundamentales | 7 | 0 | 0 % |
+| 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 8 | 0 | 0 % |
+| 6.5 Rectas en el plano | 9 | 0 | 0 % |
+| 6.6 Circunferencia: ecuación ordinaria y general | 7 | 0 | 0 % |
+| 7.1 Lectura de tablas y gráficos | 7 | 0 | 0 % |
+| 7.2 Media, mediana y moda | 8 | 0 | 0 % |
+| 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
+| N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
+| **Total** | **299** | **0** | **0 %** |

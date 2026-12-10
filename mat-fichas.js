@@ -1,0 +1,41 @@
+/* Rumbo · Fichas de conceptos, métodos y fórmulas de Matemática.
+ * Una ficha por concepto. Se abre en un panel desde cualquier explicación (enlace con el id de la ficha)
+ * y también está en la página Formulario (#/formulario), con búsqueda y filtros.
+ * Formato de cada ficha (las reglas de redacción están en GUIA-EXPLICACIONES.md):
+ *   t: nombre · tema: id del subtema (temario-mat.js) · exam: 'EPN' | 'PAA' | 'AMBOS'
+ *   que: qué es (1 o 2 frases) · cuando: señales del enunciado · como: 2 a 4 pasos cortos
+ *   letras: (opcional) qué significa cada letra de la fórmula y sus unidades
+ *   porque: por qué funciona (va plegado) · ejemplo: ejemplo resuelto corto, con cálculo mental
+ *   error: error típico · rel: ids de fichas relacionadas
+ * Las fórmulas van entre $...$ (KaTeX). Toda cifra se verifica con: node pruebas/mat-verificar.js
+ */
+window.RUMBO_FICHAS_MAT = {
+  'pct-sucesivos': {
+    t: 'Cambios porcentuales sucesivos', tema: 'mt15', exam: 'AMBOS',
+    que: 'Un valor cambia en porcentaje dos o más veces seguidas. Cada cambio se aplica sobre el valor que dejó el anterior.',
+    cuando: 'Señales del enunciado: «y luego», «después», «sobre el nuevo precio», «dos descuentos seguidos», «un año sube y al siguiente baja».',
+    como: [
+      'Convierte cada cambio en su multiplicador: subir $25\\,\\%$ es $\\times 1{,}25$; bajar $10\\,\\%$ es $\\times 0{,}90$.',
+      'Multiplica los multiplicadores.',
+      'Lee el resultado: si da más de $1$, subió; si da menos de $1$, bajó.'
+    ],
+    porque: 'Cada cambio toma como nuevo $100\\,\\%$ el valor que dejó el cambio anterior. Por eso los porcentajes no se suman: cada uno se calcula sobre una base distinta.',
+    ejemplo: 'Sube $20\\,\\%$ y luego baja $20\\,\\%$: $1{,}20 \\cdot 0{,}80 = 1{,}20 - 0{,}24 = 0{,}96$. Bajó $4\\,\\%$. Con precio $100$: $100 \\to 120 \\to 96$.',
+    error: 'Creer que subir y bajar el mismo porcentaje deja el precio igual. El ejemplo muestra que no vuelve al original.',
+    rel: ['pct-multiplicador']
+  },
+  'pct-multiplicador': {
+    t: 'Porcentaje como multiplicador', tema: 'mt15', exam: 'AMBOS',
+    que: 'Un aumento o una rebaja en porcentaje se hace con una sola multiplicación.',
+    cuando: 'El enunciado pide el valor después de un aumento, un descuento, una subida o una bajada.',
+    como: [
+      'Subir $p\\,\\%$: te quedas con el $100\\,\\%$ más el $p\\,\\%$. Divide ese total entre $100$.',
+      'Bajar $p\\,\\%$: te quedas con el $100\\,\\%$ menos el $p\\,\\%$. Divide ese resto entre $100$.',
+      'Multiplica el valor por ese número.'
+    ],
+    porque: 'El valor de partida es el $100\\,\\%$. Si sube $15\\,\\%$, el nuevo valor es el $115\\,\\%$ del de partida, y $115 \\div 100 = 1{,}15$.',
+    ejemplo: 'Un libro de $40$ dólares baja $10\\,\\%$: $40 \\cdot 0{,}90 = 40 - 4 = 36$ dólares.',
+    error: 'Multiplicar por $0{,}10$ para bajar $10\\,\\%$. Eso da la parte que se quita, no el precio que queda.',
+    rel: ['pct-sucesivos']
+  }
+};

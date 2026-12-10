@@ -60,7 +60,7 @@
       if (o.pos && xv <= 0) return;
       if (o.max != null && xv > o.max) return;
       if (seen.some(s => sameEx(s, x)) || out.some(z => z.t === optTex(x, o))) return;
-      seen.push(x); out.push({ t: optTex(x, o), v: xv, mis: d.mis || null });
+      seen.push(x); out.push({ t: optTex(x, o), v: xv, mis: d.mis || null, e: d.e || null });
     };
     (dis || []).forEach(tryAdd);
     if (out.length < 5) autoExtra(ans).forEach(tryAdd);
@@ -102,7 +102,7 @@
     return w.length >= 4 ? { o: [{ t: ok }].concat(w) } : null;
   }
   // Expresiones en TeX como opciones ($...$ automático).
-  const EX = (R, ok, wr) => CON(R, $(ok), wr.map(x => (typeof x === 'string' ? $(x) : { t: $(x.t), mis: x.mis })));
+  const EX = (R, ok, wr) => CON(R, $(ok), wr.map(x => (typeof x === 'string' ? $(x) : { t: $(x.t), mis: x.mis, e: x.e })));
   const X = (base, extra) => (base ? Object.assign(base, extra, base.sy && extra.sy ? { sy: Object.assign({}, base.sy, extra.sy) } : {}) : null);
   // Pregunta de comprensión a partir de variantes.
   const CV = variants => R => { const v0 = R.pick(variants); const v = typeof v0 === 'function' ? v0(R) : v0; return v && X(CON(R, v.ok, v.wr), { q: v.q, fig: v.fig, sol: v.s, h: v.h, kind: 'concepto', key: v.k }); };
@@ -4372,6 +4372,11 @@
     return Object.assign({}, p, { nopt, gen: R => {
       const out = gen(R); if (!out) return null;
       const so = out.sol;
+      // Explicación en formato 2 (mat-expl.js): idea = método; planteamiento y paso clave = los dos primeros pasos.
+      if (!out.h && so && so.v === 2) {
+        const P = (so.pasos || []).map(p => ({ t: String(p.t).replace(/\[\[[a-z0-9-]+\|?([^\]]*)\]\]/g, '$1') }));
+        out.h = ['Idea: ' + ((so.metodo && so.metodo.t) || 'Vuelve a la regla de la clase de este subtema.'), P[0] ? 'Planteamiento: ' + P[0].t : 'Escribe con símbolos lo que dice el enunciado.', P[1] ? 'Paso clave: ' + P[1].t : 'Revisa la regla de la clase de este subtema.'];
+      }
       if (!out.h && so && typeof so === 'object') {
         const P = rowsOf(so);
         out.h = ['Idea: ' + (so.estrategia || 'Vuelve a la regla de la clase de este subtema.'), P[0] ? 'Planteamiento: $' + rowTxt(P[0]) + '$' : 'Escribe con símbolos lo que dice el enunciado.', P[1] ? 'Paso clave: $' + rowTxt(P[1]) + '$' : 'Comprueba tu resultado en el enunciado original.'];

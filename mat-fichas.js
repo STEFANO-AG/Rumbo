@@ -466,7 +466,7 @@ window.RUMBO_FICHAS_MAT = {
   },
   'razones': {
     t: 'Razones', tema: 'mt15', exam: 'AMBOS',
-    que: 'Una razón compara dos cantidades: $3 : 5$ se lee «$3$ es a $5$» y dice que por cada $3$ de una hay $5$ de la otra.',
+    que: 'Una razón compara dos cantidades. $3 : 5$ se lee «$3$ es a $5$»: por cada $3$ de una hay $5$ de la otra.',
     cuando: 'El enunciado dice «la razón entre… es», «por cada», o usa los dos puntos.',
     como: [
       'Suma las partes de la razón para tener el total de cada grupo.',
@@ -477,8 +477,23 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Niñas a niños es $3 : 5$. Las niñas son $\\dfrac{3}{8}$ del total. Si hay $40$ estudiantes, hay $40 \\div 8 = 5$ grupos: $15$ niñas.',
     error: 'Responder $\\dfrac{3}{5}$ como fracción del total. Esa fracción compara niñas con niños, no con todos.',
     rel: ['regla-de-tres']
+  },
+  'conjuntos-venn': {
+    t: 'Conjuntos y diagramas de Venn', tema: 'mt16', exam: 'AMBOS',
+    que: 'Un conjunto es un grupo de elementos. Un diagrama de Venn dibuja cada conjunto como un círculo; lo que comparten queda en la parte común.',
+    cuando: 'Encuestas («a cuántos les gusta…»), grupos que se mezclan, o los símbolos $\\cup$, $\\cap$, $-$ y la $c$ arriba.',
+    como: [
+      'Unión, $A \\cup B$: lo que está en $A$, en $B$ o en los dos. Intersección, $A \\cap B$: lo que está en los dos.',
+      'Diferencia, $A - B$: lo de $A$ que no está en $B$. Complemento, $A^c$: todo lo que no está en $A$.',
+      'Para llenar un diagrama, empieza por la parte común y ve hacia afuera.'
+    ],
+    porque: 'Si sumas $n(A) + n(B)$, los de la parte común se cuentan dos veces. Por eso $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$. Aquí $n(A)$ es cuántos elementos tiene $A$.',
+    ejemplo: 'A $20$ les gusta el fútbol, a $15$ el básquet y a $5$ los dos. Solo fútbol: $20 - 5 = 15$. Alguno: $20 + 15 - 5 = 30$.',
+    error: 'Confundir «solo $A$» con «$A$». Los de $A$ incluyen a los que también están en $B$.',
+    rel: []
   }
 };
+
 
 
 

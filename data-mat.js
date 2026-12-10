@@ -1790,9 +1790,22 @@
     preguntas: [
       { d: 1, kind: 'grafica', tipo: 'Unión con el diagrama de Venn', micro: 'conj', gen: R => {
         const a = R.int(3, 20), ab = R.int(1, 12), b = R.int(3, 20), u = R.int(0, 10), ans = a + ab + b;
-        return X(NX(ans, [{ v: a + 2 * ab + b, mis: 'prob-union' }, { v: a + b, mis: 'lectura' }, { v: ans + u, mis: 'lectura' }], { pos: true }), {
+        return X(NX(ans, [{ v: a + 2 * ab + b, mis: 'prob-union', e: 'dosVeces' }, { v: a + b, mis: 'lectura', e: 'sinComun' }, { v: ans + u, mis: 'lectura', e: 'conFuera' }], { pos: true }), {
           q: 'Según el diagrama, ¿cuántos elementos tiene $A \\cup B$?', fig: venn2(a, ab, b, u),
-          sol: { piden: '$n(A \\cup B)$.', estrategia: 'Suma las tres regiones que están dentro de algún círculo (cada una una sola vez).', pasos: [[tx`n(A \cup B) = ${a} + ${ab} + ${b}`, 'solo A, ambos, solo B'], [tx`= ${ans}`, '']], res: String(ans), comp: `Con la fórmula: $n(A) + n(B) - n(A\\cap B) = ${a + ab} + ${b + ab} - ${ab} = ${ans}$ ✓` },
+          sol: {
+            v: 2, piden: 'Cuántos elementos están en $A$, en $B$ o en los dos.', metodo: { f: 'conjuntos-venn', t: 'La unión son todas las regiones dentro de algún círculo. Cada región se cuenta una sola vez.' },
+            pasos: [
+              { t: '$A \\cup B$ son los elementos que están en $A$, en $B$ o en los dos.', por: ['¿Qué significa el símbolo $\\cup$?', 'Se lee «unión». Junta los dos conjuntos en uno solo, sin repetir elementos.'] },
+              { t: 'En el diagrama son las tres regiones de dentro de los círculos: solo $A$, los dos y solo $B$.', por: ['¿Y lo de afuera?', u ? `Los $${u}$ de afuera no están en ningún círculo, así que no son de la unión.` : 'Afuera no hay elementos. Si hubiera, no serían de la unión.'] },
+              { t: `Suma cada región una vez: $${a} + ${ab} + ${b} = ${ans}$.`, por: ['¿Por qué la parte común se cuenta una sola vez?', 'Cada elemento de la parte común es un solo elemento, aunque esté dentro de los dos círculos.'] }
+            ],
+            comp: `Con la fórmula, donde $n(A)$ es cuántos elementos tiene $A$: $n(A) + n(B) - n(A \\cap B) = ${a + ab} + ${b + ab} - ${ab} = ${ans}$.`,
+            si: {
+              dosVeces: { t: `Contaste dos veces la parte común. Esos $${ab}$ elementos están en los dos círculos, pero son solo $${ab}$.`, paso: 3 },
+              sinComun: { t: `Dejaste fuera la parte común. Los $${ab}$ de en medio también están en $A$ y en $B$.`, paso: 2 },
+              conFuera: { t: `Sumaste también los $${u}$ de afuera. Esos no están en ningún círculo.`, paso: 2 }
+            }
+          },
           key: `v1${a},${ab},${b},${u}`, sy: { e: `${a + ab}+${b + ab}-${ab}` }
         });
       } },
@@ -1800,9 +1813,31 @@
         const T_ = R.pick([40, 50, 60, 80, 100]), A = R.int(12, T_ / 2 + 10), B = R.int(10, T_ / 2 + 5), both = R.int(3, Math.min(A, B) - 2), neither = T_ - (A + B - both);
         if (neither < 0) return null;
         const ctx = R.pick([['fútbol', 'básquet'], ['Matemática', 'Física'], ['té', 'café'], ['música', 'dibujo']]), ask = R.int(0, 1), ans = ask ? neither : A - both;
-        return X(NX(ans, ask ? [{ v: T_ - A - B, mis: 'prob-union' }, { v: A + B - both, mis: 'lectura' }, { v: both, mis: 'lectura' }] : [{ v: A, mis: 'lectura' }, { v: A + B - 2 * both, mis: 'lectura' }, { v: both, mis: 'lectura' }], { pos: false }), {
+        const pasos = [
+          { t: `Empieza por la parte común: a $${both}$ les gustan los dos.`, por: ['¿Por qué se empieza por ahí?', `Esos $${both}$ también están contados en los $${A}$ y en los $${B}$. Hay que separarlos primero.`] },
+          { t: `Solo ${ctx[0]}: $${A} - ${both} = ${A - both}$. Solo ${ctx[1]}: $${B} - ${both} = ${B - both}$.`, por: ['¿Por qué se resta?', `De los $${A}$ que gustan de ${ctx[0]}, $${both}$ también gustan de ${ctx[1]}. Los que quedan gustan solo de ${ctx[0]}.`] }
+        ].concat(ask ? [
+          { t: `Les gusta alguno: $${A - both} + ${both} + ${B - both} = ${A + B - both}$.`, por: ['¿Por qué se suman tres regiones?', 'Cada estudiante que gusta de algo está en una sola de esas tres regiones.'] },
+          { t: `Ninguno: $${T_} - ${A + B - both} = ${neither}$.`, por: ['¿Por qué se resta del total?', 'El grupo completo son los de dentro de los círculos más los de afuera.'] }
+        ] : [
+          { t: `Responde lo que piden: solo ${ctx[0]} son $${A - both}$.`, por: [`¿Por qué no se responde $${A}$?`, `Los $${A}$ incluyen a quienes también gustan de ${ctx[1]}. «Solo» los deja fuera.`] }
+        ]);
+        return X(NX(ans, ask ? [{ v: T_ - A - B, mis: 'prob-union', e: 'dosVeces' }, { v: A + B - both, mis: 'lectura', e: 'union' }, { v: both, mis: 'lectura', e: 'losDos' }] : [{ v: A, mis: 'lectura', e: 'todoA' }, { v: A + B - 2 * both, mis: 'lectura', e: 'soloUno' }, { v: both, mis: 'lectura', e: 'losDos' }], { pos: false }), {
           q: `En un grupo de ${T_} estudiantes, a ${A} les gusta ${ctx[0]}, a ${B} les gusta ${ctx[1]} y a ${both} les gustan los dos. ${ask ? '¿A cuántos no les gusta ninguno?' : `¿A cuántos les gusta solo ${ctx[0]}?`}`,
-          sol: { piden: ask ? 'Los que están fuera de los dos conjuntos.' : `Solo ${ctx[0]}.`, estrategia: 'Llena el diagrama empezando por la intersección.', fig: venn2(A - both, both, B - both, neither), pasos: [[tx`\text{solo ${ctx[0]}} = ${A} - ${both} = ${A - both}`, ''], [tx`n(A \cup B) = ${A} + ${B} - ${both} = ${A + B - both}`, ''], [tx`\text{ninguno} = ${T_} - ${A + B - both} = ${neither}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: ask ? 'Cuántos estudiantes están fuera de los dos grupos.' : `Cuántos gustan de ${ctx[0]} y no de ${ctx[1]}.`, metodo: { f: 'conjuntos-venn', t: 'Llena el diagrama de Venn desde la parte común hacia afuera.' }, fig: venn2(A - both, both, B - both, neither),
+            pasos,
+            comp: `Comprueba en el enunciado: las cuatro regiones suman el grupo, $${A - both} + ${both} + ${B - both} + ${neither} = ${T_}$.`,
+            si: ask ? {
+              dosVeces: { t: `Restaste $${A}$ y $${B}$ del total. Así los $${both}$ de la parte común se restan dos veces.`, paso: 3 },
+              union: { t: 'Diste los que gustan de alguno. Piden los de afuera: falta restarlos del total.', paso: 4 },
+              losDos: { t: 'Diste los que gustan de los dos. Piden los que no gustan de ninguno.', paso: 4 }
+            } : {
+              todoA: { t: `Diste todos los que gustan de ${ctx[0]}. «Solo» deja fuera a los $${both}$ que también gustan de ${ctx[1]}.`, paso: 3 },
+              soloUno: { t: 'Contaste a los que gustan de uno solo, de cualquiera de los dos. Piden solo uno de ellos.', paso: 3 },
+              losDos: { t: 'Diste los que gustan de los dos. Piden los que gustan solo de uno.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `v2${T_},${A},${B},${both},${ask}`, sy: { e: ask ? `${T_}-(${A}+${B}-${both})` : `${A}-${both}` }
         });
       } },
@@ -1811,24 +1846,76 @@
         const I = A.filter(x => B.includes(x)), D = A.filter(x => !B.includes(x)), Un = [...new Set(A.concat(B))].sort((a, b) => a - b), D2 = B.filter(x => !A.includes(x));
         const S = vs => $(vs.length ? `\\{${vs.join(',\\ ')}\\}` : '\\varnothing');
         const res = [I, D, Un][op], wr = [[Un, I, I][op], [D2, D2, D][op], [D, Un, D2][op], [A, B, B][op]];
-        const w = []; wr.forEach((v, i) => { const t = S(v); if (t !== S(res) && !w.some(z => z.t === t)) w.push({ t, mis: i === 1 && op === 1 ? 'orden' : null }); });
+        const E_ = [['union', null, null, null], ['comunes', 'alReves', 'union', null], ['comunes', null, null, null]][op];
+        const w = []; wr.forEach((v, i) => { const t = S(v); if (t !== S(res) && !w.some(z => z.t === t)) w.push({ t, mis: i === 1 && op === 1 ? 'orden' : null, e: E_[i] }); });
         if (w.length < 4) w.push({ t: S(res.concat([13])) });
-        return X(CON(R, S(res), w, true), { q: `Si $A = \\{${A.join(',\\ ')}\\}$ y $B = \\{${B.join(',\\ ')}\\}$, ¿cuál es $${['A \\cap B', 'A - B', 'A \\cup B'][op]}$?`, kind: 'problema', sol: { piden: ['Los elementos comunes.', 'Los de A que no están en B.', 'Todos los elementos de A y de B, sin repetir.'][op], estrategia: 'Revisa elemento por elemento.', res: tx`${['A \\cap B', 'A - B', 'A \\cup B'][op]} = ${S(res).slice(1, -1)}` }, key: `v3${A},${B},${op}` });
+        const vacio = res.length ? '' : ' El símbolo $\\varnothing$ es el conjunto vacío: no tiene elementos.';
+        const P = [
+          [{ t: '$A \\cap B$ son los elementos que están en los dos conjuntos.', por: ['¿Qué significa el símbolo $\\cap$?', 'Se lee «intersección». Es la parte común: lo que está en $A$ y también en $B$.'] },
+            { t: `Revisa cada elemento de $A$ y quédate con los que también están en $B$: ${S(res)}.`, por: ['¿Cómo no se me pasa ninguno?', `Recorre $A$ de izquierda a derecha y busca cada número en $B$.${vacio}`] }],
+          [{ t: '$A - B$ son los elementos de $A$ que no están en $B$.', por: ['¿Importa el orden?', 'Sí. $A - B$ parte de $A$ y le quita lo que también está en $B$. $B - A$ es otro conjunto.'] },
+            { t: `Quita de $A$ los que también están en $B$: quedan ${S(res)}.`, por: ['¿Y los de $B$ que no están en $A$?', `No cuentan: $A - B$ solo usa elementos de $A$.${vacio}`] }],
+          [{ t: '$A \\cup B$ son los elementos que están en $A$, en $B$ o en los dos.', por: ['¿Qué significa el símbolo $\\cup$?', 'Se lee «unión». Junta los dos conjuntos en uno.'] },
+            { t: `Escribe todos los de $A$ y agrega los de $B$ que faltan, sin repetir: ${S(res)}.`, por: ['¿Por qué no se repiten?', 'En un conjunto, cada elemento aparece una sola vez.'] }]
+        ][op];
+        const SI = [
+          { union: { t: 'Juntaste todos los elementos: eso es la unión. La intersección son solo los que están en los dos.', paso: 1 } },
+          { comunes: { t: 'Diste los elementos comunes. $A - B$ son los de $A$ que no están en $B$.', paso: 1 }, alReves: { t: 'Calculaste $B - A$: los de $B$ que no están en $A$. El orden importa: aquí se parte de $A$.', paso: 1 }, union: { t: 'Juntaste todos los elementos. $A - B$ solo usa elementos de $A$.', paso: 2 } },
+          { comunes: { t: 'Diste solo los elementos comunes: eso es la intersección. La unión junta todos.', paso: 1 } }
+        ][op];
+        return X(CON(R, S(res), w, true), { q: `Si $A = \\{${A.join(',\\ ')}\\}$ y $B = \\{${B.join(',\\ ')}\\}$, ¿cuál es $${['A \\cap B', 'A - B', 'A \\cup B'][op]}$?`, kind: 'problema',
+          sol: { v: 2, piden: ['Los elementos que están en $A$ y también en $B$.', 'Los elementos de $A$ que no están en $B$.', 'Todos los elementos de $A$ y de $B$, sin repetir.'][op], metodo: { f: 'conjuntos-venn', t: 'Revisa los elementos uno por uno con la regla de la operación.' },
+            pasos: P, si: SI, siSinError: 2,
+            comp: [`Comprueba desde $B$: los elementos de $B$ que también están en $A$ son los mismos, ${S(res)}.`, `Comprueba: si juntas ${S(res)} con los comunes, ${S(I)}, vuelves a tener todo $A$.`, 'Comprueba: cada número de $A$ y de $B$ aparece en la respuesta, una sola vez.'][op] },
+          key: `v3${A},${B},${op}` });
       } },
       { d: 3, kind: 'pasos', tipo: 'Encuesta con tres conjuntos', micro: 'conj', gen: R => {
         const abc = R.int(1, 4), ab = R.int(1, 5), ac = R.int(1, 5), bc = R.int(1, 5), a = R.int(2, 10), b = R.int(2, 10), c = R.int(2, 10), none = R.int(0, 6);
         const nA = a + ab + ac + abc, nB = b + ab + bc + abc, nC = c + ac + bc + abc, tot = a + b + c + ab + ac + bc + abc + none, ans = a + b + c;
-        return X(NX(ans, [{ v: tot - none, mis: 'lectura' }, { v: nA + nB + nC, mis: 'prob-union' }, { v: a, mis: 'lectura' }], { pos: true }), {
+        return X(NX(ans, [{ v: tot - none, mis: 'lectura', e: 'alguna' }, { v: nA + nB + nC, mis: 'prob-union', e: 'sumaste' }, { v: a, mis: 'lectura', e: 'soloA' }], { pos: true }), {
           q: `En una encuesta a ${tot} personas sobre tres aplicaciones $A$, $B$ y $C$: ${nA} usan $A$, ${nB} usan $B$, ${nC} usan $C$; ${ab + abc} usan $A$ y $B$, ${ac + abc} usan $A$ y $C$, ${bc + abc} usan $B$ y $C$; ${abc} usan las tres. ¿Cuántas personas usan exactamente una aplicación?`,
           fig: { kind: 'venn', sets: ['A', 'B', 'C'], n: { ABC: abc }, U: 'U', alt: 'Diagrama de Venn de tres conjuntos con la región central marcada' },
-          sol: { piden: 'Los que están en una sola región «solo».', estrategia: 'Llena desde el centro hacia afuera: tres, luego de a dos (restando el centro), luego «solo».', fig: { kind: 'venn', sets: ['A', 'B', 'C'], n: { A: a, B: b, C: c, AB: ab, AC: ac, BC: bc, ABC: abc, U: none }, U: 'U', alt: 'Diagrama de Venn completo' }, pasos: [[tx`\text{solo }A\cap B = ${ab + abc} - ${abc} = ${ab}`, 'de a dos, sin el centro'], [tx`\text{solo }A = ${nA} - ${ab} - ${ac} - ${abc} = ${a}`, ''], [tx`\text{solo }B = ${b},\ \ \text{solo }C = ${c}`, 'igual'], [tx`${a} + ${b} + ${c} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'Cuántas personas usan una aplicación y ninguna otra.', metodo: { f: 'conjuntos-venn', t: 'Llena el diagrama desde el centro hacia afuera. Al final suma las regiones de «solo una».' },
+            fig: { kind: 'venn', sets: ['A', 'B', 'C'], n: { A: a, B: b, C: c, AB: ab, AC: ac, BC: bc, ABC: abc, U: none }, U: 'U', alt: 'Diagrama de Venn completo' },
+            pasos: [
+              { t: `Empieza por el centro: $${abc}$ usan las tres.`, por: ['¿Por qué desde el centro?', 'El centro está dentro de los tres círculos. Cada dato de «dos aplicaciones» lo incluye, así que hay que conocerlo primero.'] },
+              { t: `Quita el centro a los de dos: $A$ y $B$, $${ab + abc} - ${abc} = ${ab}$; $A$ y $C$, $${ac + abc} - ${abc} = ${ac}$; $B$ y $C$, $${bc + abc} - ${abc} = ${bc}$.`, por: ['¿Por qué se resta el centro?', `Los $${ab + abc}$ que usan $A$ y $B$ incluyen a los $${abc}$ que usan las tres.`] },
+              { t: `Solo $A$: $${nA} - ${ab} - ${ac} - ${abc} = ${a}$.`, por: ['¿Por qué se restan esas tres regiones?', 'El círculo $A$ tiene cuatro regiones. Al quitar las tres que comparte, queda solo $A$.'] },
+              { t: `Igual con los otros: solo $B$, $${nB} - ${ab} - ${bc} - ${abc} = ${b}$; solo $C$, $${nC} - ${ac} - ${bc} - ${abc} = ${c}$.`, por: ['¿Es el mismo cálculo?', 'Sí: el total de cada círculo menos sus tres regiones compartidas.'] },
+              { t: `Exactamente una: $${a} + ${b} + ${c} = ${ans}$.`, por: ['¿Qué significa «exactamente una»?', 'Usan una aplicación y ninguna otra: son las tres regiones de «solo».'] }
+            ],
+            comp: `Comprueba con el total: las ocho regiones suman $${a} + ${b} + ${c} + ${ab} + ${ac} + ${bc} + ${abc} + ${none} = ${tot}$.`,
+            si: {
+              alguna: { t: 'Contaste a todos los que usan alguna aplicación. Piden solo a los que usan una, no dos ni tres.', paso: 5 },
+              sumaste: { t: 'Sumaste los totales de los tres círculos. Así, quien usa dos o tres aplicaciones se cuenta varias veces.', paso: 1 },
+              soloA: { t: 'Diste solo los de $A$. Faltan los que usan solo $B$ y solo $C$.', paso: 5 }
+            }
+          },
           key: `v4${[a, b, c, ab, ac, bc, abc, none].join(',')}`, sy: { e: `${nA}+${nB}+${nC}-2*(${ab + abc}+${ac + abc}+${bc + abc})+3*${abc}` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Región sombreada', gen: R => {
         const k = R.int(0, 7), sh = [['A'], ['AB'], ['A', 'B', 'AB'], ['U'], ['B'], ['B', 'U'], ['A', 'B', 'U'], ['A', 'B']][k], ok = ['$A - B$', '$A \\cap B$', '$A \\cup B$', '$(A \\cup B)^c$', '$B - A$', '$A^c$', '$(A \\cap B)^c$', '$(A \\cup B) - (A \\cap B)$'][k];
         const all = ['$A - B$', '$A \\cap B$', '$A \\cup B$', '$(A \\cup B)^c$', '$B - A$', '$A^c$', '$(A \\cap B)^c$', '$(A \\cup B) - (A \\cap B)$'];
-        return X(CON(R, ok, all.filter(x => x !== ok)), { q: '¿Qué conjunto representa la región sombreada?', fig: venn2('', '', '', '', sh, 'Diagrama de Venn con una región sombreada'), kind: 'concepto', sol: { piden: 'La operación que da la región.', txt: ['Solo la parte de A que no está en B: $A - B$.', 'Solo la parte común: $A \\cap B$.', 'Todo lo que está en algún círculo: $A \\cup B$.', 'Lo que está fuera de los dos círculos: $(A \\cup B)^c$.', 'Solo la parte de B que no está en A: $B - A$.', 'Todo lo que no está en A: $A^c$.', 'Todo menos la parte común: $(A \\cap B)^c$.', 'Lo que está en un solo círculo: $(A \\cup B) - (A \\cap B)$.'][k], res: ok.slice(1, -1) }, key: `v5${k}` });
+        const comp_ = ['¿Qué significa la $c$ de arriba?', 'Es el complemento: todo lo que no está en ese conjunto, incluido lo de afuera de los círculos.'];
+        const D_ = [
+          ['La región sombreada está dentro de $A$, pero fuera de $B$.', 'Eso es $A - B$: a $A$ se le quita lo que también está en $B$.', ['¿Por qué no es $B - A$?', 'En $A - B$ se parte de $A$. La parte sombreada está en el círculo $A$.']],
+          ['La región sombreada está dentro de los dos círculos a la vez.', 'Eso es $A \\cap B$, la parte común.', ['¿Qué significa el símbolo $\\cap$?', 'Se lee «intersección»: lo que está en $A$ y también en $B$.']],
+          ['Están sombreados los dos círculos completos.', 'Eso es $A \\cup B$: lo que está en $A$, en $B$ o en los dos.', ['¿Qué significa el símbolo $\\cup$?', 'Se lee «unión»: junta los dos conjuntos.']],
+          ['Solo está sombreado lo de afuera de los dos círculos.', 'Eso es $(A \\cup B)^c$: lo que no está en la unión.', comp_],
+          ['La región sombreada está dentro de $B$, pero fuera de $A$.', 'Eso es $B - A$: a $B$ se le quita lo que también está en $A$.', ['¿Por qué no es $A - B$?', 'En $B - A$ se parte de $B$. La parte sombreada está en el círculo $B$.']],
+          ['Está sombreado todo lo que no está en $A$: solo $B$ y lo de afuera.', 'Eso es $A^c$, el complemento de $A$.', comp_],
+          ['Está sombreado todo, menos la parte común.', 'Eso es $(A \\cap B)^c$: lo que no está en la intersección.', comp_],
+          ['Están sombreadas las partes que están en un solo círculo.', 'Eso es $(A \\cup B) - (A \\cap B)$: a la unión se le quita la parte común.', ['¿Por qué esa resta?', 'La unión tiene las tres regiones de dentro. Al quitar la del medio, quedan las de un solo círculo.']]
+        ][k];
+        return X(CON(R, ok, all.filter(x => x !== ok)), { q: '¿Qué conjunto representa la región sombreada?', fig: venn2('', '', '', '', sh, 'Diagrama de Venn con una región sombreada'), kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: 'La operación entre conjuntos que da justo la región sombreada.', metodo: { f: 'conjuntos-venn', t: 'Mira qué regiones están sombreadas y cuáles no, y busca la operación que da esas regiones.' },
+            pasos: [
+              { t: D_[0], por: ['¿Cuáles son las regiones?', 'Un diagrama de dos conjuntos tiene cuatro: solo $A$, los dos, solo $B$ y afuera.'] },
+              { t: D_[1], por: D_[2] }
+            ], siSinError: 2 },
+          key: `v5${k}` });
       } }
     ]
   };

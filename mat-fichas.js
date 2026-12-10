@@ -984,6 +984,65 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$|x - 2| < 3$: $-3 < x - 2 < 3$, así $-1 < x < 5$. En cambio, $|x - 2| > 3$ da $x > 5$ o $x < -1$.',
     error: 'Confundir los casos: con «menor» sale un solo tramo, y con «mayor» salen dos.',
     rel: ['ecuacion-valor-absoluto', 'intervalos']
+  },
+  'plano-cartesiano': {
+    t: 'Plano cartesiano', tema: 'mt05', exam: 'AMBOS',
+    que: 'Son dos rectas numéricas que se cruzan en $0$: una horizontal, el eje $x$, y una vertical, el eje $y$. Cada punto se nombra con un par $(x;\ y)$.',
+    cuando: 'Hay que ubicar puntos, leer coordenadas o medir distancias en una cuadrícula.',
+    como: [
+      'Parte del origen, el cruce de los ejes: $(0;\ 0)$.',
+      'La $x$ dice cuánto ir a la derecha (positiva) o a la izquierda (negativa).',
+      'La $y$ dice cuánto subir (positiva) o bajar (negativa).',
+      'En la misma horizontal o vertical, la distancia es la mayor coordenada menos la menor.'
+    ],
+    porque: 'Con dos números se ubica cualquier punto de la hoja, igual que con calle y número se ubica una casa.',
+    ejemplo: '$(3;\ -2)$: tres a la derecha y dos hacia abajo. La distancia de $(-1;\ 4)$ a $(5;\ 4)$ es $5 - (-1) = 6$.',
+    error: 'Escribir el par al revés, $(y;\ x)$. Primero va siempre el movimiento horizontal.',
+    rel: ['enteros-signos']
+  },
+  'area-perimetro': {
+    t: 'Área y perímetro', tema: 'mt05', exam: 'AMBOS',
+    que: 'El perímetro es el largo del borde de una figura. El área es la superficie que ocupa.',
+    cuando: 'Piden cercar o bordear algo (perímetro), o cubrir o pintar una superficie (área).',
+    como: [
+      'Perímetro: suma todos los lados. Va en unidades de longitud, como m.',
+      'Rectángulo: área = largo por ancho.',
+      'Triángulo: área = base por altura, dividido para $2$. La altura forma $90^\circ$ con la base.',
+      'El área va en unidades cuadradas, como $\mathrm{m^2}$.'
+    ],
+    porque: 'El área cuenta cuántos cuadrados de $1$ por $1$ caben. En un rectángulo de $5$ por $3$ caben $3$ filas de $5$: $15$. Un triángulo es la mitad de un paralelogramo con su misma base y altura.',
+    ejemplo: 'Rectángulo de $8$ m por $3$ m: perímetro $2 \cdot (8 + 3) = 22$ m; área $8 \cdot 3 = 24\ \mathrm{m^2}$. Triángulo de base $8$ y altura $3$: área $12$.',
+    error: 'Usar un lado inclinado como altura del triángulo, o confundir área con perímetro.',
+    rel: ['area-compuesta']
+  },
+  'tipos-de-angulo': {
+    t: 'Tipos de ángulo', tema: 'mt05', exam: 'AMBOS',
+    que: 'Un ángulo mide cuánto se abren dos rectas desde un mismo punto. Se mide en grados ($^\circ$).',
+    cuando: 'Piden clasificar un ángulo o hallar una parte de un ángulo conocido.',
+    como: [
+      'Agudo: menos de $90^\circ$.',
+      'Recto: $90^\circ$, como la esquina de una hoja.',
+      'Obtuso: entre $90^\circ$ y $180^\circ$. Llano: $180^\circ$, media vuelta.',
+      'Si un ángulo se parte en dos, las partes suman el total.'
+    ],
+    porque: 'Una vuelta completa mide $360^\circ$. Media vuelta es $180^\circ$ y un cuarto de vuelta, $90^\circ$.',
+    ejemplo: 'Un ángulo recto partido en dos: si una parte mide $35^\circ$, la otra mide $90^\circ - 35^\circ = 55^\circ$.',
+    error: 'Confundir el ángulo recto ($90^\circ$) con el llano ($180^\circ$).',
+    rel: []
+  },
+  'area-compuesta': {
+    t: 'Área de figuras compuestas', tema: 'mt05', exam: 'AMBOS',
+    que: 'Son figuras formadas por rectángulos, triángulos u otras figuras simples, unidas o recortadas.',
+    cuando: 'La figura no es un rectángulo ni un triángulo, pero se puede partir o completar con ellos.',
+    como: [
+      'Completa la figura hasta una figura simple y resta lo que sobra.',
+      'O parte la figura en figuras simples y suma sus áreas.',
+      'Usa un camino para resolver y el otro para comprobar.'
+    ],
+    porque: 'El área no cambia si cortas una figura en pedazos y los vuelves a juntar. Por eso se puede sumar por partes o restar lo que falta.',
+    ejemplo: 'Un rectángulo de $10$ por $6$ sin una esquina de $3$ por $2$: $60 - 6 = 54$. Partido en dos: $10 \cdot 4 + 7 \cdot 2 = 54$.',
+    error: 'Sumar la parte quitada en lugar de restarla.',
+    rel: ['area-perimetro']
   }
 };
 

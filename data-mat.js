@@ -849,51 +849,153 @@
       { d: 1, kind: 'grafica', tipo: 'Leer coordenadas', gen: R => {
         const x = nz(R, -5, 5), y = nz(R, -4, 4);
         if (Math.abs(x) === Math.abs(y)) return null;
-        return X(NP([x, y], [{ v: [y, x], mis: 'orden' }, { v: [-x, y], mis: 'signo' }, { v: [x, -y], mis: 'signo' }]), {
+        const pasos = [
+          { t: `Desde el origen, ve ${x > 0 ? 'a la derecha' : 'a la izquierda'} hasta quedar debajo o encima de $P$: $x = ${x}$.`, por: [`¿Por qué $x$ es ${x > 0 ? 'positiva' : 'negativa'}?`, `El origen es donde se cruzan los ejes, el punto $(0;\\ 0)$. ${x > 0 ? 'A la derecha del origen, la $x$ es positiva.' : 'A la izquierda del origen, la $x$ es negativa.'}`] },
+          { t: `Luego ${y > 0 ? 'sube' : 'baja'} hasta $P$: $y = ${y}$.`, por: [`¿Por qué $y$ es ${y > 0 ? 'positiva' : 'negativa'}?`, y > 0 ? 'Arriba del eje horizontal, la $y$ es positiva.' : 'Abajo del eje horizontal, la $y$ es negativa.'] },
+          { t: `Escribe el par en orden, primero $x$: $P(${x};\\ ${y})$.`, por: ['¿Por qué importa el orden?', 'En un par ordenado va siempre primero la $x$ y después la $y$. Si cambias el orden, es otro punto.'] }
+        ];
+        return X(NP([x, y], [{ v: [y, x], mis: 'orden', e: 'orden' }, { v: [-x, y], mis: 'signo', e: 'signoX' }, { v: [x, -y], mis: 'signo', e: 'signoY' }]), {
           q: '¿Cuáles son las coordenadas del punto $P$?', fig: { kind: 'cart', x: [-6, 6], y: [-5, 5], grid: true, pts: [{ p: [x, y], l: 'P' }], alt: `Punto P en el plano, en x = ${x} e y = ${y}` },
-          sol: { piden: 'El par $(x;\\ y)$ de $P$.', estrategia: 'Primero cuánto se mueve en horizontal desde el origen, después en vertical.', pasos: [[tx`x = ${x}`, x > 0 ? 'a la derecha' : 'a la izquierda'], [tx`y = ${y}`, y > 0 ? 'hacia arriba' : 'hacia abajo']], res: tx`P${PT(x, y)}` },
+          sol: {
+            v: 2, piden: 'El par $(x;\\ y)$ que ubica al punto $P$.',
+            metodo: { f: 'plano-cartesiano', t: 'Cada punto lleva dos números. El primero ($x$) es el avance horizontal desde el origen; el segundo ($y$), el vertical.' },
+            pasos,
+            comp: `Revisa los signos: $P$ está ${x > 0 ? 'a la derecha' : 'a la izquierda'} y ${y > 0 ? 'arriba' : 'abajo'}. Por eso $x$ es ${x > 0 ? 'positiva' : 'negativa'} e $y$ es ${y > 0 ? 'positiva' : 'negativa'}.`,
+            si: {
+              orden: { t: `Escribiste el par al revés. Primero va la $x$, el movimiento horizontal: $(${x};\\ ${y})$.`, paso: 3 },
+              signoX: { t: `La $x$ tiene el signo cambiado. $P$ está a la ${x > 0 ? 'derecha' : 'izquierda'} del eje vertical, así que $x$ es ${x > 0 ? 'positiva' : 'negativa'}.`, paso: 1 },
+              signoY: { t: `La $y$ tiene el signo cambiado. $P$ está ${y > 0 ? 'arriba' : 'abajo'} del eje horizontal, así que $y$ es ${y > 0 ? 'positiva' : 'negativa'}.`, paso: 2 }
+            }, siSinError: 1
+          },
           key: `c1${x},${y}`
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Área o perímetro del rectángulo', micro: 'area', gen: R => {
         const b = R.int(3, 20), h = R.int(2, 15), ask = R.int(0, 1), A = b * h, P = 2 * (b + h);
         if (b === h) return null;
-        return X(NX(ask ? P : A, ask ? [{ v: A, mis: 'perim-area' }, { v: b + h, mis: 'calculo' }] : [{ v: P, mis: 'perim-area' }, { v: A / 2, mis: 'tri-mitad' }], { pos: true, u: ask ? 'm' : 'm^2' }), {
+        const pasos = ask ? [
+          { t: 'El perímetro es el largo del borde: suma los cuatro lados.', por: ['¿Por qué cuatro lados?', 'Un rectángulo tiene dos largos iguales y dos anchos iguales.'] },
+          { t: `$P = ${b} + ${h} + ${b} + ${h} = ${P}$ m.`, por: ['¿Hay un atajo?', `Sí: un largo y un ancho son medio borde. El doble es todo: $2 \\cdot (${b} + ${h}) = ${P}$.`] }
+        ] : [
+          { t: 'El área es la superficie: largo por ancho.', por: ['¿Por qué se multiplica?', `En el terreno caben ${h} filas de ${b} cuadrados de $1$ m de lado. Contarlos es multiplicar.`] },
+          { t: `$A = ${b} \\cdot ${h} = ${A}$ metros cuadrados.`, por: ['¿Por qué metros cuadrados?', 'Cada cuadrado que se cuenta mide $1$ m por $1$ m: es un metro cuadrado.'] }
+        ];
+        return X(NX(ask ? P : A, ask ? [{ v: A, mis: 'perim-area', e: 'area' }, { v: b + h, mis: 'calculo', e: 'mitad' }] : [{ v: P, mis: 'perim-area', e: 'perimetro' }, { v: A / 2, mis: 'tri-mitad', e: 'mitad' }], { pos: true, u: ask ? 'm' : 'm^2' }), {
           q: `Un terreno rectangular mide ${b} m de largo y ${h} m de ancho. ¿Cuál es su ${ask ? 'perímetro' : 'área'}?`,
-          sol: { piden: ask ? 'La longitud del borde.' : 'La superficie.', estrategia: ask ? 'Suma los cuatro lados.' : 'Largo por ancho.', pasos: ask ? [[tx`P = 2(${b} + ${h})`, ''], [tx`P = ${P}`, '']] : [[tx`A = ${b} \cdot ${h}`, ''], [tx`A = ${A}`, '']], res: ask ? tx`P = ${P}\ \mathrm{m}` : tx`A = ${A}\ \mathrm{m^2}` },
+          sol: {
+            v: 2, piden: ask ? 'El perímetro: el largo de todo el borde del terreno.' : 'El área: cuánta superficie ocupa el terreno.',
+            metodo: { f: 'area-perimetro', t: ask ? 'El perímetro suma todos los lados del borde.' : 'El área de un rectángulo es largo por ancho.' },
+            pasos,
+            comp: ask ? 'Revisa las unidades: el perímetro es una longitud, en metros. El área iría en metros cuadrados.' : 'Revisa las unidades: el área va en metros cuadrados. El perímetro iría en metros.',
+            si: ask ? {
+              area: { t: 'Calculaste el área, la superficie. El perímetro es el largo del borde: se suman los lados.', paso: 1 },
+              mitad: { t: 'Sumaste solo un largo y un ancho. El borde tiene dos largos y dos anchos.', paso: 2 }
+            } : {
+              perimetro: { t: 'Calculaste el perímetro, el borde. El área es la superficie: largo por ancho.', paso: 1 },
+              mitad: { t: 'Dividiste para $2$, como en un triángulo. El área del rectángulo es largo por ancho, sin dividir.', paso: 1 }
+            }, siSinError: 1
+          },
           key: `c2${b},${h},${ask}`, sy: { e: ask ? `2*(${b}+${h})` : `${b}*${h}` }
         });
       } },
       { d: 2, kind: 'grafica', tipo: 'Área del triángulo', micro: 'area', gen: R => {
         const b = R.int(4, 16), h = R.int(3, 12), off = R.int(1, b - 1), A = F(b * h, 2), side = Math.round(Math.hypot(off, h));
-        return X(NX(A, [{ v: b * h, mis: 'tri-mitad' }, { v: F(b * side, 2), mis: 'lectura' }, { v: b + h, mis: 'perim-area' }], { pos: true, u: 'cm^2' }), {
+        return X(NX(A, [{ v: b * h, mis: 'tri-mitad', e: 'sinMitad' }, { v: F(b * side, 2), mis: 'lectura', e: 'lado' }, { v: b + h, mis: 'perim-area', e: 'suma' }], { pos: true, u: 'cm^2' }), {
           q: `Calcula el área del triángulo $ABC$ (medidas en cm).`, fig: { kind: 'geo', pts: { A: [0, 0], B: [b, 0], C: [off, h], H: [off, 0] }, seg: [['A', 'B', { l: String(b) }], ['B', 'C'], ['C', 'A'], ['C', 'H', { d: true, l: String(h), ls: off > b / 2 }]], ang: [{ v: 'H', a: 'B', b: 'C', right: true }], hide: ['H'], alt: `Triángulo de base ${b} cm y altura ${h} cm` },
-          sol: { piden: 'El área del triángulo.', estrategia: 'Base por altura (perpendicular a la base) dividido para 2.', pasos: [[tx`A = \dfrac{b\,h}{2} = \dfrac{${b}\cdot ${h}}{2}`, ''], [tx`A = ${fr(A)}`, '']], res: tx`A = ${fr(A)}\ \mathrm{cm^2}` },
+          sol: {
+            v: 2, piden: 'El área del triángulo: cuánta superficie ocupa.',
+            metodo: { f: 'area-perimetro', t: 'El área de un triángulo es base por altura, dividido para $2$. La altura forma $90^\\circ$ con la base.' },
+            pasos: [
+              { t: `La base es el lado de abajo, de $${b}$ cm. La altura es la línea punteada, de $${h}$ cm.`, por: ['¿Qué es la altura?', 'Es la distancia de $C$ a la base, medida en línea recta y formando $90^\\circ$ con ella. No es un lado inclinado.'] },
+              { t: `Multiplica base por altura: $${b} \\cdot ${h} = ${b * h}$.`, por: ['¿Por qué base por altura?', 'Eso da el área de un rectángulo con esa base y esa altura. El triángulo ocupa justo la mitad.'] },
+              { t: `Divide para $2$: $A = ${b * h} \\div 2 = ${fr(A)}$ centímetros cuadrados.`, por: ['¿Por qué la mitad?', 'Dos triángulos iguales forman un paralelogramo, cuya área es base por altura. Uno solo es la mitad.'] }
+            ],
+            comp: `Revisa el tamaño: el rectángulo de $${b}$ por $${h}$ mide $${b * h}$, y el triángulo cabe dentro con la mitad.`,
+            si: {
+              sinMitad: { t: 'Te faltó dividir para $2$. Base por altura da el rectángulo completo; el triángulo es la mitad.', paso: 3 },
+              lado: { t: 'Usaste un lado inclinado en lugar de la altura. La altura es la línea punteada, que forma $90^\\circ$ con la base.', paso: 1 },
+              suma: { t: 'Sumaste base y altura. El área multiplica, porque cuenta superficie.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `c3${b},${h},${off}`, sy: { e: `Rational(${b}*${h},2)` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Clasificar ángulos', gen: R => {
         const a = R.pick([R.int(10, 80), R.int(100, 170), 90, 180]), cls = a < 90 ? 'Agudo' : a === 90 ? 'Recto' : a < 180 ? 'Obtuso' : 'Llano';
         const k = R.int(0, 1);
-        if (k === 0) return X(CON(R, cls, ['Agudo', 'Recto', 'Obtuso', 'Llano', 'Completo'].filter(x => x !== cls)), { q: `Un ángulo mide $${a}^\\circ$. ¿Cómo se clasifica?`, kind: 'concepto', sol: { txt: 'Agudo: menos de $90^\\circ$. Recto: $90^\\circ$. Obtuso: entre $90^\\circ$ y $180^\\circ$. Llano: $180^\\circ$.', res: tx`\text{${cls}}` }, key: `a1${a}` });
+        const met = { f: 'tipos-de-angulo', t: 'Los ángulos se clasifican comparándolos con $90^\\circ$, una esquina, y con $180^\\circ$, media vuelta.' };
+        if (k === 0) {
+          const fin = a < 90 ? `$${a}^\\circ$ es menor que $90^\\circ$: es agudo.` : a === 90 ? 'Mide justo $90^\\circ$: es recto.' : a < 180 ? `$${a}^\\circ$ está entre $90^\\circ$ y $180^\\circ$: es obtuso.` : 'Mide $180^\\circ$, media vuelta: es llano.';
+          return X(CON(R, cls, ['Agudo', 'Recto', 'Obtuso', 'Llano', 'Completo'].filter(x => x !== cls).map(t => ({ t, e: t === 'Completo' ? 'completo' : 'clase' }))), { q: `Un ángulo mide $${a}^\\circ$. ¿Cómo se clasifica?`, kind: 'concepto',
+            sol: {
+              v: 2, tipo: 'concepto', piden: 'El tipo de ángulo según cuánto mide.', metodo: met,
+              pasos: [
+                { t: `Compara $${a}^\\circ$ con $90^\\circ$ y con $180^\\circ$.`, por: ['¿Por qué esos dos números?', 'Son los límites. $90^\\circ$ es una esquina, como la de una hoja. $180^\\circ$ es media vuelta: forma una línea recta.'] },
+                { t: fin, por: ['¿Cómo se recuerdan los nombres?', 'Agudo: más cerrado que una esquina. Obtuso: más abierto que una esquina, sin llegar a la línea recta.'] }
+              ],
+              si: {
+                clase: { t: 'Revisa los límites: agudo, menos de $90^\\circ$; recto, $90^\\circ$; obtuso, entre $90^\\circ$ y $180^\\circ$; llano, $180^\\circ$.', paso: 2 },
+                completo: { t: 'Un ángulo completo mide $360^\\circ$: una vuelta entera.', paso: 2 }
+              }, siSinError: 2
+            }, key: `a1${a}` });
+        }
         const x = R.int(15, 75);
-        return X(NX(90 - x, [{ v: 180 - x, mis: 'calculo' }, { v: x, mis: 'lectura' }, { v: 360 - x, mis: 'calculo' }], { deg: true, pos: true }), { q: `Un ángulo recto se divide en dos ángulos. Uno mide $${x}^\\circ$. ¿Cuánto mide el otro?`, kind: 'problema', sol: { piden: 'El otro ángulo.', estrategia: 'Los dos suman $90^\\circ$.', pasos: [[tx`90^\circ - ${x}^\circ = ${90 - x}^\circ`, '']], res: tx`${90 - x}^\circ` }, key: `a2${x}`, sy: { e: `90-${x}` } });
+        return X(NX(90 - x, [{ v: 180 - x, mis: 'calculo', e: 'suplemento' }, { v: x, mis: 'lectura', e: 'mismo' }, { v: 360 - x, mis: 'calculo', e: 'vuelta' }], { deg: true, pos: true }), { q: `Un ángulo recto se divide en dos ángulos. Uno mide $${x}^\\circ$. ¿Cuánto mide el otro?`, kind: 'problema',
+          sol: {
+            v: 2, piden: 'Cuánto mide el otro ángulo.', metodo: met,
+            pasos: [
+              { t: 'Los dos ángulos juntos forman el ángulo recto: suman $90^\\circ$.', por: ['¿Por qué suman $90^\\circ$?', 'Juntos llenan el ángulo recto, que mide $90^\\circ$.'] },
+              { t: `Resta: $90^\\circ - ${x}^\\circ = ${90 - x}^\\circ$.`, por: ['¿Por qué se resta?', 'Si el total es $90^\\circ$ y una parte es conocida, la otra parte es lo que falta.'] }
+            ],
+            comp: `Suma los dos: $${x}^\\circ + ${90 - x}^\\circ = 90^\\circ$.`,
+            si: {
+              suplemento: { t: 'Restaste de $180^\\circ$. El ángulo que se divide es recto, de $90^\\circ$.', paso: 1 },
+              mismo: { t: 'Los dos ángulos no tienen por qué ser iguales. Lo que se sabe es que juntos suman $90^\\circ$.', paso: 1 },
+              vuelta: { t: 'Restaste de $360^\\circ$, una vuelta entera. Aquí se divide un ángulo recto, de $90^\\circ$.', paso: 1 }
+            }, siSinError: 1
+          }, key: `a2${x}`, sy: { e: `90-${x}` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Área de una figura compuesta', micro: 'area', gen: R => {
         const W = R.int(8, 14), H = R.int(6, 12), w = R.int(2, W - 3), h = R.int(2, H - 3), A = W * H - w * h, P = 2 * (W + H);
-        return X(NX(A, [{ v: W * H + w * h, mis: 'calculo' }, { v: W * H, mis: 'lectura' }, { v: P, mis: 'perim-area' }], { pos: true, u: 'm^2' }), {
+        return X(NX(A, [{ v: W * H + w * h, mis: 'calculo', e: 'sumar' }, { v: W * H, mis: 'lectura', e: 'sinQuitar' }, { v: P, mis: 'perim-area', e: 'perimetro' }], { pos: true, u: 'm^2' }), {
           q: `La figura es un rectángulo de ${W} m por ${H} m al que se le quitó una esquina rectangular de ${w} m por ${h} m. ¿Cuál es el área de la figura?`,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [W, 0], C: [W, H - h], D: [W - w, H - h], E: [W - w, H], G: [0, H] }, poly: [{ p: ['A', 'B', 'C', 'D', 'E', 'G'], fill: 1 }], seg: [['A', 'B', { l: W + ' m' }], ['B', 'C'], ['C', 'D', { l: w + ' m' }], ['D', 'E', { l: h + ' m' }], ['E', 'G'], ['G', 'A', { l: H + ' m' }]], ang: [{ v: 'A', a: 'B', b: 'G', right: true }, { v: 'B', a: 'C', b: 'A', right: true }], lab: false, alt: 'Rectángulo sin una esquina rectangular' },
-          sol: { piden: 'El área de la figura sombreada.', estrategia: 'Área del rectángulo grande menos el área de la esquina que falta.', pasos: [[tx`A = ${W}\cdot ${H} - ${w}\cdot ${h}`, 'grande − esquina'], [tx`A = ${W * H} - ${w * h} = ${A}`, '']], res: tx`A = ${A}\ \mathrm{m^2}`, comp: `También se puede partir en dos rectángulos: $${W}\\cdot ${H - h} + ${W - w}\\cdot ${h} = ${W * (H - h) + (W - w) * h}$ ✓` },
+          sol: {
+            v: 2, piden: 'El área de la figura sombreada.',
+            metodo: { f: 'area-compuesta', t: 'Una figura con una parte quitada se calcula como el rectángulo completo menos la parte que falta.' },
+            pasos: [
+              { t: `Imagina el rectángulo completo, sin quitar la esquina: $${W} \\cdot ${H} = ${W * H}$.`, por: ['¿Por qué empezar por el rectángulo completo?', 'Su área sale directo: largo por ancho. Luego se quita lo que no es parte de la figura.'] },
+              { t: `Calcula la esquina que falta: $${w} \\cdot ${h} = ${w * h}$.`, por: ['¿Por qué también largo por ancho?', 'La esquina quitada también es un rectángulo.'] },
+              { t: `Resta: $A = ${W * H} - ${w * h} = ${A}$ metros cuadrados.`, por: ['¿Por qué se resta?', 'La esquina no es parte de la figura. Se quita del rectángulo completo.'] }
+            ],
+            comp: `Otra forma: parte la figura en dos rectángulos. $${W} \\cdot ${H - h} + ${W - w} \\cdot ${h} = ${W * (H - h) + (W - w) * h}$. Da lo mismo.`,
+            si: {
+              sumar: { t: 'Sumaste la esquina. Esa parte se quitó, así que se resta.', paso: 3 },
+              sinQuitar: { t: 'Te faltó quitar la esquina. El rectángulo completo tiene más superficie que la figura.', paso: 2 },
+              perimetro: { t: 'Calculaste el perímetro del rectángulo, que es el borde. Piden el área, la superficie.', paso: 1 }
+            }, siSinError: 1
+          },
           key: `c5${W},${H},${w},${h}`, sy: { e: `${W}*${H}-${w}*${h}` }
         });
       } },
       { d: 2, kind: 'grafica', tipo: 'Distancia en el plano (horizontal o vertical)', gen: R => {
         const x1 = R.int(-5, 0), x2 = R.int(1, 5), y = nz(R, -4, 4), vert = R.int(0, 1);
         const A = vert ? [y, x1] : [x1, y], B = vert ? [y, x2] : [x2, y], d = x2 - x1;
-        return X(NX(d, [{ v: x2 + x1, mis: 'signo' }, { v: Math.abs(x2 + x1) + 1, mis: 'calculo' }, { v: d + 1, mis: 'calculo' }], { pos: true }), {
+        return X(NX(d, [{ v: x2 + x1, mis: 'signo', e: x1 ? 'sumoCoord' : null }, { v: Math.abs(x2 + x1) + 1, mis: 'calculo' }, { v: d + 1, mis: 'calculo', e: 'contarPuntos' }], { pos: true }), {
           q: `¿Cuál es la distancia entre los puntos $A${PT(A[0], A[1])}$ y $B${PT(B[0], B[1])}$?`, fig: { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, pts: [{ p: A, l: 'A' }, { p: B, l: 'B' }], segs: [{ p1: A, p2: B, d: true }], alt: `Puntos A y B en ${vert ? 'la misma vertical' : 'la misma horizontal'}` },
-          sol: { piden: 'La distancia $AB$.', estrategia: `Están en la misma ${vert ? 'vertical' : 'horizontal'}: la distancia es la diferencia de las coordenadas que cambian.`, pasos: [[tx`AB = ${x2} - (${x1})`, 'mayor menos menor'], [tx`AB = ${d}`, '']], res: tx`AB = ${d}` },
+          sol: {
+            v: 2, piden: 'La distancia $AB$, el largo del segmento que une $A$ y $B$.',
+            metodo: { f: 'plano-cartesiano', t: `Los dos puntos están en la misma ${vert ? 'vertical' : 'horizontal'}. Su distancia es la resta de la coordenada que cambia: la mayor menos la menor.` },
+            pasos: [
+              { t: `$A$ y $B$ están en la misma ${vert ? 'vertical' : 'horizontal'}: solo cambia la ${vert ? '$y$' : '$x$'}, de $${x1}$ a $${x2}$.`, por: [`¿Por qué importa que estén en la misma ${vert ? 'vertical' : 'horizontal'}?`, 'Si una coordenada no cambia, la distancia se mide como en una recta numérica, con la otra.'] },
+              { t: `Resta la mayor menos la menor: $AB = ${x2} - ${P_(x1)} = ${d}$.`, por: x1 ? ['¿Por qué restar un negativo suma?', `Del $${x1}$ al $0$ hay $${-x1}$, y del $0$ al $${x2}$ hay $${x2}$. En total, $${-x1} + ${x2} = ${d}$.`] : ['¿Por qué se resta?', `Del $0$ al $${x2}$ hay $${x2}$ unidades.`] }
+            ],
+            comp: `Cuenta los saltos de la cuadrícula entre $A$ y $B$: son $${d}$.`,
+            si: {
+              sumoCoord: { t: `Sumaste las coordenadas. Restar un negativo es sumar su valor: $${x2} - ${P_(x1)} = ${d}$.`, paso: 2 },
+              contarPuntos: { t: 'Contaste los puntos de la cuadrícula, incluidos $A$ y $B$. La distancia cuenta los saltos, que son uno menos.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `c6${x1},${x2},${y},${vert}`, sy: { e: `${x2}-(${x1})` }
         });
       } }

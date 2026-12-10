@@ -1938,19 +1938,44 @@
     errores: ['Sumar cuando hay que multiplicar.', 'Olvidar que una cifra no puede repetirse cuando así lo dice el problema.', 'Permitir el 0 como primera cifra de un número.', 'Contar dos veces el mismo par en un apretón de manos.'],
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Principio multiplicativo', gen: R => {
-        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(1, 4), ans = a * b * c, three = c > 1;
-        return X(NX(three ? ans : a * b, [{ v: three ? a + b + c : a + b, mis: 'conteo-suma' }, { v: three ? a * b + c : a * b + 1, mis: 'conteo-suma' }, { v: three ? a * b : a * b * 2, mis: 'lectura' }], { pos: true }), {
+        const a = R.int(2, 6), b = R.int(2, 5), c = R.int(1, 4), ans = a * b * c, three = c > 1, ab = a * b;
+        const pasos = [
+          { t: `Arma el almuerzo por etapas: entrada, plato fuerte${three ? ' y postre' : ''}. Cada etapa es una casilla.`, por: ['¿Por qué pensar en etapas?', 'Cada almuerzo lleva una cosa de cada grupo. Elegir por partes permite contar sin olvidar ni repetir casos.'] },
+          { t: `Entrada y plato fuerte: $${a} \\cdot ${b} = ${ab}$ parejas.`, por: ['¿Por qué se multiplica y no se suma?', `Cada una de las $${a}$ entradas se combina con los $${b}$ platos fuertes. Son $${a}$ grupos de $${b}$.`] }
+        ];
+        if (three) pasos.push({ t: `Agrega el postre: $${ab} \\cdot ${c} = ${ans}$ almuerzos.`, por: ['¿Por qué se vuelve a multiplicar?', `Cada una de las $${ab}$ parejas puede ir con cualquiera de los $${c}$ postres.`] });
+        const si = three ? {
+          sumaste: { t: `Sumaste las opciones: $${a} + ${b} + ${c}$. Eso sería elegir un solo plato. El almuerzo lleva entrada Y plato Y postre, así que se multiplica.`, paso: 2 },
+          sumoPostre: { t: 'Multiplicaste entrada y plato, pero sumaste el postre. El postre también va junto con los otros dos: se multiplica.', paso: 3 },
+          sinPostre: { t: `Contaste solo entrada y plato fuerte. Falta multiplicar por los $${c}$ postres.`, paso: 3 }
+        } : { sumaste: { t: `Sumaste $${a} + ${b}$. Eso sería elegir solo una entrada o solo un plato. El almuerzo lleva los dos, así que se multiplica.`, paso: 2 } };
+        return X(NX(three ? ans : ab, three ? [{ v: a + b + c, mis: 'conteo-suma', e: 'sumaste' }, { v: ab + c, mis: 'conteo-suma', e: 'sumoPostre' }, { v: ab, mis: 'lectura', e: 'sinPostre' }] : [{ v: a + b, mis: 'conteo-suma', e: 'sumaste' }, { v: ab + 1, mis: 'conteo-suma' }, { v: ab * 2, mis: 'lectura' }], { pos: true }), {
           q: `Un menú tiene ${a} entradas, ${b} platos fuertes${three ? ` y ${c} postres` : ''}. Si un almuerzo tiene una entrada, un plato fuerte${three ? ' y un postre' : ''}, ¿cuántos almuerzos distintos se pueden armar?`,
-          sol: { piden: 'El número de almuerzos.', estrategia: 'Son etapas que van juntas (entrada Y plato' + (three ? ' Y postre' : '') + '): se multiplica.', pasos: [[three ? tx`${a}\cdot ${b}\cdot ${c} = ${ans}` : tx`${a}\cdot ${b} = ${a * b}`, '']], res: String(three ? ans : a * b) },
+          sol: {
+            v: 2, piden: 'Cuántos almuerzos distintos se pueden armar.', metodo: { f: 'principio-multiplicativo', t: 'Las etapas van juntas (entrada Y plato' + (three ? ' Y postre' : '') + '). Por eso las opciones de cada etapa se multiplican.' },
+            pasos,
+            estrategia: { t: 'Si dudas entre sumar y multiplicar, prueba con números pequeños.', pasos: ['Con $2$ entradas (E1, E2) y $3$ platos (P1, P2, P3) salen E1P1, E1P2, E1P3, E2P1, E2P2 y E2P3.', 'Son $6 = 2 \\cdot 3$ almuerzos, no $2 + 3 = 5$.'], conecta: 'Con tus números pasa lo mismo: cada entrada se combina con todos los platos.' },
+            si
+          },
           key: `k1${a},${b},${c}`, sy: { e: three ? `${a}*${b}*${c}` : `${a}*${b}` }
         });
       } },
       { d: 2, kind: 'grafica', tipo: 'Diagrama de árbol', gen: R => {
         const L1 = pickN(R, ['Roja', 'Azul', 'Blanca', 'Negra'], R.int(2, 3)), L2 = pickN(R, ['Jean', 'Negro', 'Café'], R.int(2, 3)), L3 = R.int(0, 1) ? ['Tenis', 'Zapatos'] : null;
-        const lv = L3 ? [L1, L2, L3] : [L1, L2], ans = lv.reduce((m, l) => m * l.length, 1);
-        return X(NX(ans, [{ v: lv.reduce((m, l) => m + l.length, 0), mis: 'conteo-suma' }, { v: ans - L1.length, mis: 'calculo' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
+        const lv = L3 ? [L1, L2, L3] : [L1, L2], ans = lv.reduce((m, l) => m * l.length, 1), n = lv.map(l => l.length), p = n[0] * n[1], sum = n.reduce((s, x) => s + x, 0);
+        const pasos = [
+          { t: `Cuenta las opciones de cada nivel: $${n[0]}$ camisetas, $${n[1]}$ pantalones${L3 ? ' y $2$ calzados' : ''}.`, por: ['¿Qué es cada nivel del árbol?', 'Cada nivel es una elección. Las ramas que salen de un mismo punto son las opciones de esa elección.'] },
+          { t: `De cada camiseta salen $${n[1]}$ ramas: $${n[0]} \\cdot ${n[1]} = ${p}$.`, por: ['¿Por qué se multiplica?', `Cada camiseta se combina con cada pantalón. Son $${n[0]}$ grupos de $${n[1]}$ ramas.`] }
+        ];
+        if (L3) pasos.push({ t: `De cada una de esas $${p}$ ramas salen $2$: $${p} \\cdot 2 = ${ans}$.`, por: ['¿Por qué otra vez se multiplica?', 'Cada combinación de camiseta y pantalón puede ir con tenis o con zapatos.'] });
+        return X(NX(ans, [{ v: sum, mis: 'conteo-suma', e: 'sumaste' }, { v: ans - L1.length, mis: 'calculo' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
           q: `El diagrama muestra las formas de elegir camiseta, pantalón${L3 ? ' y calzado' : ''}. ¿Cuántas combinaciones distintas hay?`, fig: { kind: 'arbol', levels: lv, alt: 'Diagrama de árbol de las combinaciones' },
-          sol: { piden: 'Las ramas finales del árbol.', estrategia: 'Cuenta las hojas finales, o multiplica las opciones de cada etapa.', pasos: [[lv.map(l => l.length).join(' \\cdot ') + ' = ' + ans, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'Cuántas combinaciones distintas hay: las ramas finales del árbol.', metodo: { f: 'principio-multiplicativo', t: 'Se elige una prenda de cada nivel. Por eso las opciones de los niveles se multiplican.' },
+            pasos,
+            comp: `Cuenta las puntas del último nivel del árbol: son $${ans}$, una por cada combinación.`,
+            si: { sumaste: { t: `Sumaste las opciones de los niveles ($${sum}$). Eso sería elegir una sola prenda. Aquí se elige una de cada nivel, así que se multiplica.`, paso: 2 } }
+          },
           key: `k2${lv.map(l => l.join('')).join('|')}`, sy: { e: lv.map(l => l.length).join('*') }
         });
       } },
@@ -1959,22 +1984,94 @@
         if (pool === 26 && n === 4) return null;
         const ans = rep ? Math.pow(pool, n) : Array.from({ length: n }, (_, i) => pool - i).reduce((m, x) => m * x, 1);
         const alt = rep ? Array.from({ length: n }, (_, i) => pool - i).reduce((m, x) => m * x, 1) : Math.pow(pool, n);
-        return X(NX(ans, [{ v: alt, mis: 'lectura' }, { v: pool * n, mis: 'conteo-suma' }, { v: pool + n, mis: 'conteo-suma' }], { pos: true }), {
+        const uni = letters ? 'símbolo' : 'dígito', slots = rep ? Array(n).fill(pool) : Array.from({ length: n }, (_, i) => pool - i);
+        const lista = slots.slice(0, -1).map(x => `$${x}$`).join(', ') + ` y $${slots[n - 1]}$`, cero = letters ? '' : ' En un código el $0$ sí puede ir primero: 007 es válido.';
+        const si = { porPosiciones: { t: `Multiplicaste $${pool}$ opciones por $${n}$ posiciones. Las opciones de las casillas se multiplican entre sí: $${slots.join(' \\cdot ')}$.`, paso: 3 } };
+        if (rep) si.quitaste = { t: 'Quitaste una opción en cada casilla. Eso se hace cuando no se puede repetir, y aquí sí se puede.', paso: 2 };
+        else si.repetiste = { t: `Dejaste $${pool}$ opciones en todas las casillas. Pero no se puede repetir: lo usado en una casilla ya no está para la siguiente.`, paso: 2 };
+        return X(NX(ans, [{ v: alt, mis: 'lectura', e: rep ? 'quitaste' : 'repetiste' }, { v: pool * n, mis: 'conteo-suma', e: 'porPosiciones' }, { v: pool + n, mis: 'conteo-suma' }], { pos: true }), {
           q: `¿Cuántos códigos de ${n} ${letters ? 'símbolos' : 'dígitos'} se pueden formar con ${letters ? `${pool} símbolos distintos` : 'los dígitos del 0 al 9'}, ${rep ? 'si se pueden repetir' : 'sin repetir ninguno'}?`,
-          sol: { piden: 'El número de códigos.', estrategia: rep ? 'Cada posición tiene todas las opciones.' : 'Cada posición tiene una opción menos que la anterior.', pasos: [[(rep ? Array(n).fill(pool) : Array.from({ length: n }, (_, i) => pool - i)).join(' \\cdot ') + ' = ' + ans, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'Cuántos códigos distintos se pueden formar.', metodo: { f: 'principio-multiplicativo', t: 'Una casilla por posición. Se anota cuántas opciones tiene cada una y se multiplican.' },
+            pasos: [
+              { t: `Dibuja $${n}$ casillas, una por cada posición del código.`, por: ['¿Por qué una casilla por posición?', `Cada posición se llena con un ${uni}. Contar las opciones de cada casilla ordena el conteo.`] },
+              rep ? { t: `Cada casilla tiene $${pool}$ opciones.`, por: ['¿Por qué todas tienen las mismas opciones?', `Se pueden repetir: usar un ${uni} en una casilla no lo gasta.` + cero] }
+                : { t: `Las casillas tienen ${lista} opciones.`, por: ['¿Por qué cada casilla tiene una opción menos?', `No se puede repetir. El ${uni} usado en una casilla ya no está para las siguientes.` + cero] },
+              { t: `Multiplica las casillas: $${slots.join(' \\cdot ')} = ${ans}$.`, por: ['¿Por qué se multiplica?', 'Se llenan todas las posiciones: una Y otra. Cada opción de una casilla se combina con todas las de las demás.'] }
+            ],
+            estrategia: rep
+              ? { t: 'Para ver por qué se multiplica, prueba con $2$ posiciones y $3$ símbolos: A, B y C.', pasos: ['Salen AA, AB, AC, BA, BB, BC, CA, CB y CC.', 'Son $9 = 3 \\cdot 3$ códigos.'], conecta: `Con tus números es lo mismo: $${pool}$ opciones en cada una de las $${n}$ posiciones.` }
+              : { t: 'Para ver por qué se quita una opción, prueba con $2$ posiciones y $3$ símbolos: A, B y C.', pasos: ['Sin repetir salen AB, AC, BA, BC, CA y CB.', 'Son $6 = 3 \\cdot 2$ códigos: la segunda posición tiene una opción menos.'], conecta: `Con tus números: $${pool}$ opciones en la primera posición y una menos en cada siguiente.` },
+            si
+          },
           key: `k3${n},${pool},${rep}`, sy: { e: rep ? `${pool}**${n}` : `ff(${pool},${n})` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Números con condiciones', gen: R => {
         const k = R.int(0, 2);
-        if (k === 0) return X(NX(328, [{ v: 256, mis: 'lectura' }, { v: 320, mis: 'lectura' }, { v: 360, mis: 'lectura' }, { v: 450, mis: 'lectura' }], { pos: true }), { q: '¿Cuántos números pares de tres cifras distintas hay?', sol: { piden: 'Números de 3 cifras, pares, sin repetir cifras.', estrategia: 'Separa en casos según la última cifra: si es 0 o si es 2, 4, 6 u 8 (el 0 no puede ir primero).', pasos: [[tx`\text{termina en 0: } 9\cdot 8 = 72`, 'primera: 9 opciones; segunda: 8'], [tx`\text{termina en 2, 4, 6 u 8: } 4\cdot 8\cdot 8 = 256`, 'primera: ni 0 ni la última'], [tx`72 + 256 = 328`, 'casos separados: se suman']], res: '328' }, key: 'k4a' + R.int(0, 9), sy: { e: 'len([n for n in range(100,1000) if n%2==0 and len(set(str(n)))==3])' } });
-        if (k === 1) { const d = R.pick([[1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 3, 5, 7]]), m = d.length, ans = m * (m - 1) * (m - 2); return X(NX(ans, [{ v: Math.pow(m, 3), mis: 'lectura' }, { v: m * 3, mis: 'conteo-suma' }, { v: ans / 6, mis: 'lectura' }], { pos: true }), { q: `¿Cuántos números de tres cifras distintas se pueden formar con los dígitos ${d.join(', ').replace(/, (\d)$/, ' y $1')}?`, sol: { piden: 'Números de 3 cifras sin repetir.', estrategia: 'Centenas, decenas y unidades: cada etapa tiene una opción menos.', pasos: [[tx`${m}\cdot ${m - 1}\cdot ${m - 2} = ${ans}`, '']], res: String(ans) }, key: `k4b${d}`, sy: { e: `ff(${m},3)` } }); }
-        const m = R.int(4, 7), ans = m * (m - 1) / 2;
-        return X(NX(ans, [{ v: m * (m - 1), mis: 'lectura' }, { v: m * m, mis: 'lectura' }, { v: m + (m - 1), mis: 'conteo-suma' }], { pos: true }), { q: `En una reunión hay ${m} personas y cada una saluda con un apretón de manos a cada una de las demás una sola vez. ¿Cuántos apretones hay?`, sol: { piden: 'El número de saludos.', estrategia: 'Lista ordenada: la primera saluda a ' + (m - 1) + ', la segunda a ' + (m - 2) + ' nuevas, y así.', pasos: [[Array.from({ length: m - 1 }, (_, i) => m - 1 - i).join(' + ') + ' = ' + ans, 'cada par una sola vez']], res: String(ans), comp: `Cada una da ${m - 1} saludos: $${m}\\cdot ${m - 1} = ${m * (m - 1)}$, pero así cada saludo se cuenta dos veces; $${m * (m - 1)} \\div 2 = ${ans}$ ✓` }, key: `k4c${m}`, sy: { e: `${m}*${m - 1}/2` } });
+        if (k === 0) return X(NX(328, [{ v: 256, mis: 'lectura', e: 'soloPares' }, { v: 320, mis: 'lectura', e: 'sinCasos' }, { v: 360, mis: 'lectura', e: 'primeroInicio' }, { v: 450, mis: 'lectura', e: 'conRepetir' }], { pos: true }), { q: '¿Cuántos números pares de tres cifras distintas hay?',
+          sol: {
+            v: 2, piden: 'Cuántos números de $3$ cifras son pares y no repiten ninguna cifra.', metodo: { f: 'principio-aditivo', t: 'Separa en casos y cuenta cada uno con casillas. Empieza por la casilla con más condiciones: la última, que debe ser par.' },
+            pasos: [
+              { t: 'Separa en dos casos según la última cifra: $0$, o bien $2$, $4$, $6$ u $8$.', por: ['¿Por qué separar en casos?', 'El $0$ no puede ir primero. Si el $0$ está al final, la primera cifra tiene más opciones. Por eso cada caso se cuenta aparte.'] },
+              { t: 'Caso 1, termina en $0$: la primera cifra tiene $9$ opciones y la del medio $8$. Son $9 \\cdot 8 = 72$.', por: ['¿Por qué $9$ y luego $8$?', 'El $0$ ya está al final, así que la primera cifra va del $1$ al $9$: son $9$. La del medio no repite las dos usadas: $10 - 2 = 8$.'] },
+              { t: 'Caso 2, termina en $2$, $4$, $6$ u $8$: $4$ opciones al final, $8$ al inicio y $8$ en medio. Son $4 \\cdot 8 \\cdot 8 = 256$.', por: ['¿Por qué la primera cifra tiene $8$ opciones y no $9$?', 'No puede ser $0$ ni la cifra par del final: $10 - 2 = 8$. La del medio sí puede ser $0$, pero no repite las otras dos.'] },
+              { t: 'Suma los dos casos: $72 + 256 = 328$.', por: ['¿Por qué aquí se suma y no se multiplica?', 'Un número termina en $0$ o en otra cifra par, no en las dos. Los casos que no se mezclan se suman.'] }
+            ],
+            comp: 'Estima: hay $9 \\cdot 9 \\cdot 8 = 648$ números de $3$ cifras distintas (la primera sin $0$). Cerca de la mitad son pares: $648 \\div 2 = 324$, muy cerca de $328$.',
+            si: {
+              soloPares: { t: 'Contaste solo los que terminan en $2$, $4$, $6$ u $8$. Faltan los $72$ que terminan en $0$.', paso: 4 },
+              sinCasos: { t: 'Pusiste $5$ opciones al final y $8$ al inicio en todos los casos: $5 \\cdot 8 \\cdot 8$. Pero si el final es $0$, la primera cifra tiene $9$ opciones. Por eso se separa en casos.', paso: 1 },
+              primeroInicio: { t: 'Llenaste primero la cifra inicial ($9$ opciones) y dejaste $5$ pares para el final: $9 \\cdot 8 \\cdot 5$. Pero si la inicial es par, al final quedan menos pares. Empieza por la casilla con más condiciones.', paso: 1 },
+              conRepetir: { t: 'Contaste como si las cifras se pudieran repetir: $9 \\cdot 10 \\cdot 5$. El enunciado pide cifras distintas.', paso: 2 }
+            }
+          }, key: 'k4a' + R.int(0, 9), sy: { e: 'len([n for n in range(100,1000) if n%2==0 and len(set(str(n)))==3])' } });
+        if (k === 1) {
+          const d = R.pick([[1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 3, 5, 7]]), m = d.length, ans = m * (m - 1) * (m - 2), rest = d.slice(1), lista = [];
+          rest.forEach(x => rest.forEach(y => { if (x !== y) lista.push('' + d[0] + x + y); }));
+          return X(NX(ans, [{ v: Math.pow(m, 3), mis: 'lectura', e: 'conRepetir' }, { v: m * 3, mis: 'conteo-suma', e: 'porPosiciones' }, { v: ans / 6, mis: 'lectura' }], { pos: true }), { q: `¿Cuántos números de tres cifras distintas se pueden formar con los dígitos ${d.join(', ').replace(/, (\d)$/, ' y $1')}?`,
+            sol: {
+              v: 2, piden: 'Cuántos números de $3$ cifras distintas salen con esos dígitos.', metodo: { f: 'principio-multiplicativo', t: 'Una casilla por cifra. Como no se repiten, cada casilla tiene una opción menos que la anterior.' },
+              pasos: [
+                { t: 'Usa tres casillas: centenas, decenas y unidades.', por: ['¿Por qué tres casillas?', 'El número tiene tres cifras. Cada casilla es una posición que hay que llenar.'] },
+                { t: `Centenas: $${m}$ opciones. Decenas: $${m - 1}$. Unidades: $${m - 2}$.`, por: ['¿Por qué una opción menos cada vez?', 'Las cifras deben ser distintas. La cifra usada en una casilla ya no se puede usar en las siguientes.'] },
+                { t: `Multiplica: $${m} \\cdot ${m - 1} \\cdot ${m - 2} = ${ans}$.`, por: ['¿Por qué se multiplica?', 'Cada opción de las centenas se combina con cada opción de las decenas, y así. Son elecciones que van juntas.'] }
+              ],
+              estrategia: { t: 'Si no recuerdas el método, haz una lista ordenada.', pasos: [`Los que empiezan con ${d[0]}: ${lista.join(', ')}. Son $${lista.length}$.`], conecta: `Cada uno de los $${m}$ dígitos puede ir primero: $${m} \\cdot ${lista.length} = ${ans}$.` },
+              si: {
+                conRepetir: { t: `Pusiste $${m}$ opciones en cada casilla. Eso permite repetir cifras, como en ${d[0]}${d[0]}${d[0]}. Aquí deben ser distintas.`, paso: 2 },
+                porPosiciones: { t: `Multiplicaste $${m}$ dígitos por $3$ posiciones. Las opciones de cada casilla se multiplican entre sí, no por el número de casillas.`, paso: 3 }
+              }
+            }, key: `k4b${d}`, sy: { e: `ff(${m},3)` } });
+        }
+        const m = R.int(4, 7), ans = m * (m - 1) / 2, P = m * (m - 1);
+        return X(NX(ans, [{ v: P, mis: 'lectura', e: 'dosVeces' }, { v: m * m, mis: 'lectura' }, { v: m + (m - 1), mis: 'conteo-suma' }], { pos: true }), { q: `En una reunión hay ${m} personas y cada una saluda con un apretón de manos a cada una de las demás una sola vez. ¿Cuántos apretones hay?`,
+          sol: {
+            v: 2, piden: 'Cuántos apretones de manos hay en total.', metodo: { f: 'contar-pares', t: 'Cuenta los saludos de cada persona y divide para $2$, porque cada apretón une a dos personas.' },
+            pasos: [
+              { t: `Cada persona saluda a las otras $${m - 1}$.`, por: [`¿Por qué $${m - 1}$ y no $${m}$?`, 'Nadie se saluda a sí mismo. Cada persona saluda a todas menos a ella.'] },
+              { t: `Junta los saludos de todos: $${m} \\cdot ${m - 1} = ${P}$.`, por: ['¿Por qué se multiplica?', `Son $${m}$ personas y cada una da $${m - 1}$ saludos: $${m}$ grupos de $${m - 1}$.`] },
+              { t: `Divide para $2$: $${P} \\div 2 = ${ans}$.`, por: ['¿Por qué se divide para $2$?', 'El saludo de Ana con Beto es el mismo que el de Beto con Ana. En la multiplicación cada apretón se contó dos veces.'] }
+            ],
+            comp: `Cuenta en orden: la primera saluda a $${m - 1}$, la segunda a $${m - 2}$ nuevas, y así: $${Array.from({ length: m - 1 }, (_, i) => m - 1 - i).join(' + ')} = ${ans}$.`,
+            si: { dosVeces: { t: 'Contaste cada apretón dos veces, una por cada persona del par. Un apretón entre dos personas es uno solo.', paso: 3 } }
+          }, key: `k4c${m}`, sy: { e: `${m}*${m - 1}/2` } });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Sumar o multiplicar?', gen: CV([
-        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `En una librería hay ${a} novelas y ${b} libros de cuentos distintos. Quieres llevar UN solo libro, novela o cuento. ¿Cuántas opciones tienes?`, ok: `$${a + b}$`, wr: [{ t: `$${a * b}$`, mis: 'conteo-suma' }, `$${a}$`, `$${a + b - 1}$`, `$${2 * (a + b)}$`], s: { txt: 'Es una cosa U otra (no las dos): se suma.', res: String(a + b) }, k: `s1${a},${b}` }; },
-        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `Tienes ${a} camisetas y ${b} gorras. Quieres llevar una camiseta Y una gorra. ¿Cuántas combinaciones hay?`, ok: `$${a * b}$`, wr: [{ t: `$${a + b}$`, mis: 'conteo-suma' }, `$${a * b - 1}$`, `$${a}$`, `$${a * b * 2}$`], s: { txt: 'Son dos elecciones que van juntas: se multiplica.', res: String(a * b) }, k: `s2${a},${b}` }; }
+        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `En una librería hay ${a} novelas y ${b} libros de cuentos distintos. Quieres llevar UN solo libro, novela o cuento. ¿Cuántas opciones tienes?`, ok: `$${a + b}$`, wr: [{ t: `$${a * b}$`, mis: 'conteo-suma', e: 'multiplicaste' }, `$${a}$`, `$${a + b - 1}$`, `$${2 * (a + b)}$`],
+          s: { v: 2, tipo: 'concepto', piden: 'Cuántas opciones hay para llevar un solo libro.', metodo: { f: 'principio-aditivo', t: 'Es una cosa U otra, y los grupos no se mezclan. Por eso las opciones se suman.' },
+            pasos: [
+              { t: 'Llevas UN solo libro: o es novela, o es cuento.', por: ['¿Por qué importa que sea uno solo?', 'No armas una pareja de novela y cuento. Cada opción es un libro, y los dos grupos no se mezclan.'] },
+              { t: `Junta las opciones: $${a} + ${b} = ${a + b}$.`, por: ['¿Por qué se suma y no se multiplica?', 'Multiplicar cuenta parejas, y aquí no hay parejas. Elegir una cosa U otra se suma.'] }
+            ],
+            si: { multiplicaste: { t: 'Multiplicaste, como si llevaras una novela Y un cuento. Pero llevas un solo libro: las opciones se suman.', paso: 2 } } }, k: `s1${a},${b}` }; },
+        R => { const a = R.int(3, 8), b = R.int(2, 7); return { q: `Tienes ${a} camisetas y ${b} gorras. Quieres llevar una camiseta Y una gorra. ¿Cuántas combinaciones hay?`, ok: `$${a * b}$`, wr: [{ t: `$${a + b}$`, mis: 'conteo-suma', e: 'sumaste' }, `$${a * b - 1}$`, `$${a}$`, `$${a * b * 2}$`],
+          s: { v: 2, tipo: 'concepto', piden: 'Cuántas combinaciones de camiseta y gorra hay.', metodo: { f: 'principio-multiplicativo', t: 'Son dos elecciones que van juntas. Por eso las opciones se multiplican.' },
+            pasos: [
+              { t: 'Llevas una camiseta Y una gorra: son dos elecciones juntas.', por: ['¿Cómo se sabe que van juntas?', 'Cada combinación tiene las dos prendas. Primero eliges la camiseta y después la gorra.'] },
+              { t: `Por cada camiseta hay $${b}$ gorras: $${a} \\cdot ${b} = ${a * b}$.`, por: ['¿Por qué se multiplica?', `Cada una de las $${a}$ camisetas se combina con cada una de las $${b}$ gorras. Son $${a}$ grupos de $${b}$.`] }
+            ],
+            si: { sumaste: { t: 'Sumaste, como si eligieras una camiseta O una gorra. Pero llevas las dos: las elecciones se multiplican.', paso: 2 } } }, k: `s2${a},${b}` }; }
       ]) }
     ]
   };

@@ -491,6 +491,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'A $20$ les gusta el fútbol, a $15$ el básquet y a $5$ los dos. Solo fútbol: $20 - 5 = 15$. Alguno: $20 + 15 - 5 = 30$.',
     error: 'Confundir «solo $A$» con «$A$». Los de $A$ incluyen a los que también están en $B$.',
     rel: []
+  },
+  'principio-multiplicativo': {
+    t: 'Principio multiplicativo (casillas)', tema: 'mt17', exam: 'AMBOS',
+    que: 'Si una tarea se hace en etapas, el total de resultados es el producto de las opciones de cada etapa.',
+    cuando: 'Elecciones que van juntas: «una entrada Y un plato», ropa, códigos, placas o números con cifras dadas.',
+    como: [
+      'Dibuja una casilla por cada etapa o posición.',
+      'Escribe en cada casilla cuántas opciones tiene. Empieza por la casilla con más condiciones.',
+      'Si no se puede repetir, cada casilla tiene una opción menos que la anterior.',
+      'Multiplica los números de las casillas.'
+    ],
+    porque: 'Por cada opción de la primera etapa están todas las de la segunda. Con $3$ camisetas y $2$ gorras salen $3$ grupos de $2$: $3 \\cdot 2 = 6$. Un diagrama de árbol lo muestra: $3$ ramas, y de cada una salen $2$.',
+    ejemplo: 'Códigos de $3$ letras con A, B, C y D sin repetir: $4 \\cdot 3 \\cdot 2 = 24$. Si se pueden repetir: $4 \\cdot 4 \\cdot 4 = 64$.',
+    error: 'Sumar las opciones cuando las etapas van juntas. Sumar solo vale cuando eliges una cosa U otra.',
+    rel: ['principio-aditivo', 'contar-pares']
+  },
+  'principio-aditivo': {
+    t: 'Principio aditivo (separar en casos)', tema: 'mt17', exam: 'AMBOS',
+    que: 'Separa las opciones en casos que no se mezclan. El total es la suma de lo que da cada caso.',
+    cuando: 'Se elige una cosa U otra. También cuando una condición cambia según el caso, como si un número termina en $0$ o no.',
+    como: [
+      'Separa en casos que no tengan nada en común.',
+      'Cuenta cada caso por separado, con casillas si hace falta.',
+      'Suma los resultados de los casos.'
+    ],
+    porque: 'Cada resultado está en un solo caso. Al sumar, cada uno se cuenta exactamente una vez.',
+    ejemplo: 'Llevar un solo libro entre $5$ novelas y $3$ cuentos: $5 + 3 = 8$ opciones.',
+    error: 'Sumar casos que se mezclan: lo que está en los dos se cuenta dos veces. Ahí se resta la parte común, como en los diagramas de Venn.',
+    rel: ['principio-multiplicativo', 'conjuntos-venn']
+  },
+  'contar-pares': {
+    t: 'Contar pares (saludos y partidos)', tema: 'mt17', exam: 'AMBOS',
+    que: 'Cuenta grupos de dos donde el orden no importa. El saludo de Ana con Beto es el mismo que el de Beto con Ana.',
+    cuando: 'Apretones de manos, partidos de todos contra todos una sola vez, o segmentos entre puntos.',
+    como: [
+      'Cada uno de los $n$ se junta con los otros $n - 1$.',
+      'Multiplica: $n \\cdot (n - 1)$. Aquí $n$ es cuántos hay.',
+      'Divide para $2$, porque así cada par quedó contado dos veces.'
+    ],
+    porque: 'En $n \\cdot (n - 1)$, el par Ana y Beto aparece dos veces. Sale al contar los saludos de Ana y otra vez con los de Beto.',
+    ejemplo: 'Con $5$ personas: $5 \\cdot 4 = 20$ y $20 \\div 2 = 10$ saludos. En orden: $4 + 3 + 2 + 1 = 10$.',
+    error: 'Olvidar dividir para $2$. Si el orden sí importa, como elegir presidente y secretario, no se divide.',
+    rel: ['principio-multiplicativo']
   }
 };
 

@@ -11,6 +11,7 @@
 - **Lote 9 · 1.5 Razones, proporciones y porcentajes** (5 plantillas; la de porcentajes sucesivos ya estaba): porcentaje de una cantidad, proporción directa (mapa y receta), variación inversa, precio original tras un descuento (por pedazos de porcentaje, de cabeza) y razón parte:total. Fichas nuevas: porcentaje de una cantidad, proporción directa, variación inversa y razones.
 - **Lote 10 · 1.6 Conjuntos y diagramas de Venn** (5 plantillas): unión con el diagrama, encuesta con dos conjuntos, operaciones con conjuntos, encuesta con tres conjuntos y región sombreada. Ficha nueva: conjuntos y diagramas de Venn.
 - **Formato de opciones** (pedido de Stefano): porcentajes y dinero se muestran como en el ejercicio (12,5 %, 36,40 USD), nunca como fracción (25/2, 182/5). Solo cambia cómo se ve; valores, claves y dificultad iguales. 15 plantillas (mt15-1, mt15-2, mt15-5, mt71-2, mt80-4 y sus variantes). Huella regenerada.
+- **Lote 11 · 1.7 Conteo** (5 plantillas): menú (principio multiplicativo), diagrama de árbol, códigos con y sin repetición (método de las casillas), números con condiciones (pares de 3 cifras por casos, cifras distintas, apretones de manos) y «¿sumar o multiplicar?». Fichas nuevas: principio multiplicativo, principio aditivo y contar pares.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

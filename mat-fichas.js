@@ -678,6 +678,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$\\dfrac{1}{x} + \\dfrac{2}{x + 1} = \\dfrac{(x + 1) + 2x}{x(x + 1)} = \\dfrac{3x + 1}{x(x + 1)}$.',
     error: 'Sumar numeradores con numeradores y denominadores con denominadores. Eso tampoco vale con números: $\\dfrac{1}{2} + \\dfrac{1}{2}$ no es $\\dfrac{2}{4}$.',
     rel: ['sumar-fracciones', 'fraccion-algebraica']
+  },
+  'sucesion-aritmetica': {
+    t: 'Sucesión aritmética', tema: 'mt25', exam: 'PAA',
+    que: 'Es una lista de números donde cada uno es el anterior más un mismo número, la diferencia $d$.',
+    cuando: 'La resta entre términos seguidos siempre da lo mismo. También en figuras que crecen igual en cada paso.',
+    como: [
+      'Halla la diferencia: resta un término menos el anterior.',
+      'Del primer término al término $n$ hay $n - 1$ saltos.',
+      'Usa $a_n = a_1 + (n - 1) \\cdot d$. Aquí $a_1$ es el primer término y $a_n$ el del lugar $n$.',
+      'Si te dan el número y piden el lugar, iguala la fórmula a ese número y despeja $n$.'
+    ],
+    porque: 'Cada salto suma $d$. Para llegar al lugar $n$ se dan $n - 1$ saltos desde el primero, así que se suma $(n - 1) \\cdot d$.',
+    ejemplo: 'En $5, 8, 11, \\ldots$ la diferencia es $3$. El término $10$ es $5 + 9 \\cdot 3 = 32$.',
+    error: 'Usar $n$ saltos en lugar de $n - 1$. El primer término ya está puesto antes de saltar.',
+    rel: ['sucesion-geometrica', 'patron-ciclico']
+  },
+  'sucesion-geometrica': {
+    t: 'Sucesión geométrica', tema: 'mt25', exam: 'PAA',
+    que: 'Es una lista de números donde cada uno es el anterior multiplicado por un mismo número, la razón $r$.',
+    cuando: 'La división entre términos seguidos siempre da lo mismo: se duplica, se triplica, se reduce a la mitad.',
+    como: [
+      'Halla la razón: divide un término para el anterior.',
+      'Del primer término al término $n$ hay $n - 1$ multiplicaciones.',
+      'Usa $a_n = a_1 \\cdot r^{n - 1}$.'
+    ],
+    porque: 'Multiplicar $n - 1$ veces por $r$ es lo mismo que multiplicar por $r^{n - 1}$.',
+    ejemplo: 'En $3, 6, 12, \\ldots$ la razón es $2$. El término $6$ es $3 \\cdot 2^5 = 3 \\cdot 32 = 96$.',
+    error: 'Confundirla con la aritmética y sumar en vez de multiplicar. Revisa con restas y con divisiones cuál da siempre lo mismo.',
+    rel: ['sucesion-aritmetica', 'leyes-exponentes']
+  },
+  'patron-ciclico': {
+    t: 'Patrón que se repite (ciclo)', tema: 'mt25', exam: 'PAA',
+    que: 'Es una lista que repite siempre el mismo grupo de elementos, en el mismo orden.',
+    cuando: 'Preguntan qué elemento está en un lugar lejano, como el $100$, de algo que se repite: colores, letras, días.',
+    como: [
+      'Cuenta cuántos elementos tiene el ciclo.',
+      'Divide el lugar para ese número y mira el residuo.',
+      'Residuo $r$: es el elemento $r$ del ciclo. Residuo $0$: es el último del ciclo.'
+    ],
+    porque: 'Cada ciclo completo vuelve al inicio. Los ciclos completos no cambian dónde estás; solo importa lo que sobra.',
+    ejemplo: 'Ciclo A, B, C. Lugar $50$: $50 = 3 \\cdot 16 + 2$, residuo $2$, es B.',
+    error: 'Con residuo $0$, elegir el primero. Residuo $0$ quiere decir que el ciclo terminó justo, así que es el último.',
+    rel: ['sucesion-aritmetica']
   }
 };
 

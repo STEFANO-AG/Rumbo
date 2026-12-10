@@ -20,7 +20,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 2.2 Polinomios: operaciones, productos notables, división y Ruffini | 6 | 6 (mt22-1, mt22-2, mt22-3, mt22-4, mt22-5, mt22-6) | 100 % |
 | 2.3 Factorización | 6 | 6 (mt23-1, mt23-2, mt23-3, mt23-4, mt23-5, mt23-6) | 100 % |
 | 2.4 Fracciones algebraicas | 6 | 6 (mt24-1, mt24-2, mt24-3, mt24-4, mt24-5, mt24-6) | 100 % |
-| 2.5 Patrones y sucesiones simples | 6 | 0 | 0 % |
+| 2.5 Patrones y sucesiones simples | 6 | 6 (mt25-1, mt25-2, mt25-3, mt25-4, mt25-5, mt25-6) | 100 % |
 | 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 1 (mt31-4) | 14 % |
 | 3.2 Sistemas de ecuaciones lineales 2×2 y 3×3 | 7 | 0 | 0 % |
 | 3.3 Ecuaciones de segundo grado | 7 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **90** | **30 %** |
+| **Total** | **299** | **96** | **32 %** |

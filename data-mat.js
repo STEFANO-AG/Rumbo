@@ -2741,10 +2741,23 @@
     errores: ['Usar $a_1 + n\\,d$ en lugar de $a_1 + (n - 1)d$.', 'Creer que una sucesión es aritmética cuando se multiplica.', 'En un patrón cíclico, olvidar el caso de residuo 0.', 'Contar mal los saltos entre dos términos.'],
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Término de una sucesión aritmética', gen: R => {
-        const a1 = R.int(-10, 15), d = nz(R, -6, 7), n = R.int(8, 40), ans = a1 + (n - 1) * d;
-        return X(NX(ans, [{ v: a1 + n * d, mis: 'progresion' }, { v: a1 * Math.pow(d, 2) === ans ? ans + 3 : a1 + (n - 2) * d, mis: 'calculo' }, { v: n * d, mis: 'lectura' }]), {
+        const a1 = R.int(-10, 15), d = nz(R, -6, 7), n = R.int(8, 40), ans = a1 + (n - 1) * d, rara = a1 * Math.pow(d, 2) === ans;
+        return X(NX(ans, [{ v: a1 + n * d, mis: 'progresion', e: 'nSaltos' }, { v: rara ? ans + 3 : a1 + (n - 2) * d, mis: 'calculo', e: rara ? null : 'unoMenos' }, { v: n * d, mis: 'lectura', e: 'sinA1' }]), {
           q: `En la sucesión $${[0, 1, 2, 3].map(i => a1 + i * d).join(',\\ ')},\\ \\ldots$ ¿cuál es el término número ${n}?`,
-          sol: { piden: `$a_{${n}}$.`, estrategia: `Es aritmética: cada término suma $${d}$.`, pasos: [[tx`a_{${n}} = a_1 + (${n} - 1)\,d`, ''], [tx`= ${a1} + ${n - 1}\cdot ${P_(d)} = ${ans}`, '']], res: tx`a_{${n}} = ${ans}` },
+          sol: {
+            v: 2, piden: `El término que está en el lugar ${n}.`, metodo: { f: 'sucesion-aritmetica', t: 'Cada término suma lo mismo. El término del lugar $n$ es el primero más $n - 1$ saltos.' },
+            pasos: [
+              { t: `Halla la diferencia: $${a1 + d} - ${P_(a1)} = ${d}$. Cada término suma $${d}$.`, por: ['¿Cómo se sabe que es aritmética?', 'La resta entre dos términos seguidos siempre da lo mismo. Esa resta se llama diferencia.'] },
+              { t: `Del primer término al término ${n} hay $${n} - 1 = ${n - 1}$ saltos.`, por: [`¿Por qué $${n - 1}$ saltos y no $${n}$?`, `El primer término ya está puesto. Al término 2 se llega con 1 salto; al término ${n}, con ${n - 1}.`] },
+              { t: `Suma esos saltos al primero: $${a1} + ${n - 1} \\cdot ${P_(d)} = ${ans}$.`, por: ['¿Hay una fórmula para esto?', 'Sí: $a_n = a_1 + (n - 1) \\cdot d$. Aquí $a_1$ es el primer término y $d$ la diferencia.'] }
+            ],
+            comp: `Revisa la regla con el término 4: $${a1} + 3 \\cdot ${P_(d)} = ${a1 + 3 * d}$, que es el cuarto de la lista.`,
+            si: {
+              nSaltos: { t: `Usaste ${n} saltos. Son ${n - 1}: el primer término ya está puesto antes de saltar.`, paso: 2 },
+              unoMenos: { t: `Usaste ${n - 2} saltos, uno de menos. Del término 1 al ${n} hay ${n - 1}.`, paso: 2 },
+              sinA1: { t: `Multiplicaste ${n} por la diferencia y olvidaste el primer término, $${a1}$.`, paso: 3 }
+            }
+          },
           key: `s1${a1},${d},${n}`, sy: { e: `${a1}+(${n}-1)*(${d})` }
         });
       } },
@@ -2752,37 +2765,96 @@
         const a1 = R.pick([1, 2, 3, 5, -2, 64, 81]), r = R.pick([2, 3, -2, F(1, 2), F(1, 3)]), n = R.int(5, 7), ans = mul(a1, pow(F(r), n - 1));
         if (Math.abs(val(ans)) > 5000 || (!isInt(ans) && ans.d > 81)) return null;
         const t = [0, 1, 2, 3].map(i => fr(mul(a1, pow(F(r), i))));
-        return X(NX(ans, [{ v: mul(a1, pow(F(r), n)), mis: 'progresion' }, { v: add(t.length && mul(a1, pow(F(r), 3)), mul(sub(mul(a1, F(r)), a1), n - 4)), mis: 'progresion' }, { v: neg(ans), mis: 'signo' }]), {
+        const rT = fr(F(r)), rP = isInt(F(r)) && val(F(r)) > 0 ? rT : `\\left(${rT}\\right)`, pw = pow(F(r), n - 1), neg_ = val(F(r)) < 0;
+        const lista = Array.from({ length: n }, (_, i) => fr(mul(a1, pow(F(r), i))));
+        return X(NX(ans, [{ v: mul(a1, pow(F(r), n)), mis: 'progresion', e: 'nExp' }, { v: add(t.length && mul(a1, pow(F(r), 3)), mul(sub(mul(a1, F(r)), a1), n - 4)), mis: 'progresion' }, { v: neg(ans), mis: 'signo', e: 'signo' }]), {
           q: `¿Cuál es el término número ${n} de la sucesión $${t.join(',\\ ')},\\ \\ldots$?`,
-          sol: { piden: `$a_{${n}}$.`, estrategia: `Cada término se multiplica por $${fr(F(r))}$: es geométrica.`, pasos: [[tx`a_{${n}} = a_1\,r^{${n - 1}}`, ''], [tx`= ${P_(String(a1))}\cdot ${M.par(fr(F(r)))}^{${n - 1}} = ${fr(ans)}`, '']], res: tx`a_{${n}} = ${fr(ans)}` },
+          sol: {
+            v: 2, piden: `El término que está en el lugar ${n}.`, metodo: { f: 'sucesion-geometrica', t: 'Cada término se multiplica por lo mismo. El término del lugar $n$ es el primero por la razón elevada a $n - 1$.' },
+            pasos: [
+              { t: `Halla la razón: $${t[1]} \\div ${P_(t[0])} = ${rT}$. Cada término se multiplica por $${rT}$.`, por: ['¿Cómo se sabe que es geométrica?', 'La división entre dos términos seguidos siempre da lo mismo. Ese número se llama razón.'] },
+              { t: `Del primer término al término ${n} hay $${n - 1}$ multiplicaciones por $${rT}$.`, por: [`¿Por qué $${n - 1}$ y no $${n}$?`, `El primer término ya está puesto. Cada paso al siguiente es una multiplicación más.`] },
+              { t: `Calcula: $${P_(a1)} \\cdot ${rP}^{${n - 1}} = ${P_(a1)} \\cdot ${M.par(fr(pw))} = ${fr(ans)}$.`, por: ['¿Por qué se eleva la razón?', `Multiplicar ${n - 1} veces por el mismo número es elevarlo a ${n - 1}. La fórmula es $a_n = a_1 \\cdot r^{n - 1}$.`] }
+            ],
+            comp: `Sigue la lista multiplicando por $${rT}$: $${lista.join(',\\ ')}$. El término ${n} es $${fr(ans)}$.`,
+            si: {
+              nExp: { t: `Elevaste la razón a ${n}. Son ${n - 1} multiplicaciones: el primer término ya está puesto.`, paso: 2 },
+              signo: { t: neg_ ? `Revisa el signo. Un negativo elevado a ${n - 1} da ${(n - 1) % 2 ? 'negativo' : 'positivo'}, porque el exponente es ${(n - 1) % 2 ? 'impar' : 'par'}.` : 'Revisa el signo. Con razón positiva, todos los términos tienen el signo del primero.', paso: 3 }
+            }
+          },
           key: `s2${a1},${fr(F(r))},${n}`, sy: { e: `(${a1})*(${PY(r)})**(${n}-1)` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Figuras que crecen', gen: R => {
         const shape = R.pick([{ w: 'triángulos', a: 3, d: 2, t: 'fósforos' }, { w: 'cuadrados', a: 4, d: 3, t: 'palitos' }, { w: 'hexágonos', a: 6, d: 5, t: 'palitos' }]), n = R.int(10, 40), ans = shape.a + (n - 1) * shape.d;
-        return X(NX(ans, [{ v: shape.a * n, mis: 'progresion' }, { v: shape.a + n * shape.d, mis: 'progresion' }, { v: shape.d * n, mis: 'calculo' }], { pos: true }), {
+        const A = shape.a, D = shape.d, T = shape.t, uno = T.slice(0, -1);
+        return X(NX(ans, [{ v: A * n, mis: 'progresion', e: 'sinCompartir' }, { v: A + n * D, mis: 'progresion', e: 'nSaltos' }, { v: D * n, mis: 'calculo', e: 'sinPrimero' }], { pos: true }), {
           q: `Con ${shape.t} se forma una fila de ${shape.w} pegados, uno al lado del otro, compartiendo un lado. Un ${shape.w.slice(0, -1)} usa ${shape.a} ${shape.t}; cada ${shape.w.slice(0, -1)} nuevo agrega ${shape.d}. ¿Cuántos ${shape.t} se necesitan para ${n} ${shape.w}?`,
-          sol: { piden: `El total para ${n} figuras.`, estrategia: `El primero usa ${shape.a} y cada uno de los otros ${n - 1} agrega ${shape.d}.`, pasos: [[tx`${shape.a} + (${n} - 1)\cdot ${shape.d}`, ''], [tx`= ${ans}`, '']], res: String(ans), comp: `Con 2 figuras: $${shape.a} + ${shape.d} = ${shape.a + shape.d}$ (se comparte un lado) ✓` },
+          sol: {
+            v: 2, piden: `Cuántos ${T} hacen falta para ${n} ${shape.w}.`, metodo: { f: 'sucesion-aritmetica', t: `Es una sucesión aritmética: la primera figura usa ${A} y cada figura nueva suma ${D}.` },
+            pasos: [
+              { t: `La primera figura usa $${A}$ ${T}.`, por: ['¿Por qué la primera es distinta?', `No tiene con quién compartir lados. Usa sus ${A} ${T} completos.`] },
+              { t: `Cada una de las otras $${n} - 1 = ${n - 1}$ figuras agrega $${D}$.`, por: [`¿Por qué agrega $${D}$ y no $${A}$?`, `Comparte un lado con la anterior. Ese ${uno} ya estaba puesto: $${A} - 1 = ${D}$.`] },
+              { t: `Suma: $${A} + ${n - 1} \\cdot ${D} = ${ans}$.`, por: ['¿Por qué se multiplica?', `Son ${n - 1} figuras y cada una agrega ${D}: es sumar ${D} muchas veces.`] }
+            ],
+            comp: `Revisa la regla con 2 ${shape.w}: $${A} + 1 \\cdot ${D} = ${A + D}$, porque comparten un lado y ese ${uno} no se pone dos veces.`,
+            si: {
+              sinCompartir: { t: `Contaste ${A} ${T} por figura. Cada figura nueva comparte un lado con la anterior y solo agrega ${D}.`, paso: 2 },
+              nSaltos: { t: `Sumaste ${D} para las ${n} figuras. La primera ya está contada con ${A}; solo agregan ${D} las otras ${n - 1}.`, paso: 2 },
+              sinPrimero: { t: `Contaste ${D} por cada figura. La primera usa ${A}: falta un ${uno}.`, paso: 1 }
+            }
+          },
           key: `s3${shape.w},${n}`, sy: { e: `${shape.a}+(${n}-1)*${shape.d}` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: '¿Qué lugar ocupa?', gen: R => {
         const a1 = R.int(2, 20), d = R.int(3, 9), n = R.int(15, 80), N = a1 + (n - 1) * d;
-        return X(NX(n, [{ v: n - 1, mis: 'progresion' }, { v: n + 1, mis: 'progresion' }, { v: F(N, d), mis: 'calculo' }], { pos: true }), {
+        return X(NX(n, [{ v: n - 1, mis: 'progresion', e: 'sinSumar1' }, { v: n + 1, mis: 'progresion' }, { v: F(N, d), mis: 'calculo' }], { pos: true }), {
           q: `En la sucesión $${a1},\\ ${a1 + d},\\ ${a1 + 2 * d},\\ \\ldots$ ¿qué lugar ocupa el número $${N}$?`,
-          sol: { piden: 'El valor de $n$.', estrategia: 'Plantea $a_n = N$ y despeja $n$.', pasos: [[tx`${a1} + (n - 1)\cdot ${d} = ${N}`, ''], [tx`(n - 1)\cdot ${d} = ${N - a1}`, ''], [tx`n - 1 = ${n - 1}`, ''], [tx`n = ${n}`, '']], res: tx`n = ${n}` },
+          sol: {
+            v: 2, piden: `El lugar $n$ donde aparece $${N}$.`, metodo: { f: 'sucesion-aritmetica', t: 'Se escribe el término del lugar $n$ con la fórmula, se iguala al número dado y se despeja $n$.' },
+            pasos: [
+              { t: `Halla la diferencia: $${a1 + d} - ${a1} = ${d}$.`, por: ['¿Para qué sirve la diferencia?', `Dice cuánto suma cada salto. Desde $${a1}$ hay que dar saltos de $${d}$ hasta llegar a $${N}$.`] },
+              { t: `Plantea: $${a1} + (n - 1) \\cdot ${d} = ${N}$.`, por: ['¿Por qué esa ecuación?', `El término del lugar $n$ es el primero más $n - 1$ saltos. Ese término debe ser $${N}$.`] },
+              { t: `Resta $${a1}$ y divide para $${d}$: $n - 1 = (${N} - ${a1}) \\div ${d} = ${n - 1}$.`, por: ['¿Por qué se resta primero?', 'Para dejar solo lo que tiene $n$. Es la balanza: lo mismo en los dos lados.'] },
+              { t: `Suma $1$: $n = ${n}$.`, por: ['¿Por qué se suma $1$ al final?', `$${n - 1}$ son los saltos. El lugar es uno más, porque se empieza a contar desde el primer término.`] }
+            ],
+            comp: `Reemplaza en la regla: $${a1} + ${n - 1} \\cdot ${d} = ${N}$ ✓`,
+            si: { sinSumar1: { t: `Respondiste los saltos, $${n - 1}$. El lugar es uno más: $${n}$.`, paso: 4 } }
+          },
           key: `s4${a1},${d},${n}`, sy: { e: `solve(Eq(${a1}+(x-1)*${d},${N}),x)[0]` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Identificar la regla', gen: CV([
-        R => { const a = R.int(2, 5), r = R.int(2, 3), t = [0, 1, 2, 3].map(i => a * Math.pow(r, i)); return { q: `¿Qué regla genera $${t.join(',\\ ')},\\ \\ldots$?`, ok: `Multiplicar por ${r}`, wr: [{ t: `Sumar ${t[1] - t[0]}`, mis: 'progresion' }, `Sumar ${r}`, `Multiplicar por ${r + 1}`, 'Elevar al cuadrado'], s: { txt: `$${t[1]} \\div ${t[0]} = ${t[2]} \\div ${t[1]} = ${r}$: es geométrica.`, res: tx`r = ${r}` }, k: `i1${a},${r}` }; },
-        R => { const a = R.int(1, 9), d = R.int(2, 9), t = [0, 1, 2, 3].map(i => a + i * d); return { q: `¿Cuál será el siguiente término de $${t.join(',\\ ')},\\ \\ldots$?`, ok: `$${a + 4 * d}$`, wr: [{ t: `$${t[3] * 2}$`, mis: 'progresion' }, `$${a + 4 * d + 1}$`, `$${a + 5 * d}$`, `$${t[3] + d - 1}$`], s: { txt: `Cada término suma ${d}: $${t[3]} + ${d} = ${a + 4 * d}$.`, res: String(a + 4 * d) }, k: `i2${a},${d}` }; }
+        R => { const a = R.int(2, 5), r = R.int(2, 3), t = [0, 1, 2, 3].map(i => a * Math.pow(r, i)); return { q: `¿Qué regla genera $${t.join(',\\ ')},\\ \\ldots$?`, ok: `Multiplicar por ${r}`, wr: [{ t: `Sumar ${t[1] - t[0]}`, mis: 'progresion', e: 'soloDos' }, `Sumar ${r}`, `Multiplicar por ${r + 1}`, 'Elevar al cuadrado'],
+          s: { v: 2, tipo: 'concepto', piden: 'La regla que pasa de un término al siguiente.', metodo: { f: 'sucesion-geometrica', t: 'Se prueba con restas y con divisiones entre términos seguidos. La que da siempre lo mismo es la regla.' },
+            pasos: [
+              { t: `Prueba restando: $${t[1]} - ${t[0]} = ${t[1] - t[0]}$, pero $${t[2]} - ${t[1]} = ${t[2] - t[1]}$.`, por: ['¿Por qué no es sumar siempre lo mismo?', 'Las restas entre términos seguidos dan distinto. Si la regla fuera sumar, darían igual.'] },
+              { t: `Prueba dividiendo: $${t[1]} \\div ${t[0]} = ${r}$ y $${t[2]} \\div ${t[1]} = ${r}$.`, por: ['¿Qué quiere decir que las divisiones den igual?', `Cada término es el anterior multiplicado por $${r}$.`] }
+            ],
+            si: { soloDos: { t: `Miraste solo los dos primeros términos. Del segundo al tercero no se suma ${t[1] - t[0]}: se suma ${t[2] - t[1]}.`, paso: 1 } } }, k: `i1${a},${r}` }; },
+        R => { const a = R.int(1, 9), d = R.int(2, 9), t = [0, 1, 2, 3].map(i => a + i * d); return { q: `¿Cuál será el siguiente término de $${t.join(',\\ ')},\\ \\ldots$?`, ok: `$${a + 4 * d}$`, wr: [{ t: `$${t[3] * 2}$`, mis: 'progresion' }, `$${a + 4 * d + 1}$`, `$${a + 5 * d}$`, `$${t[3] + d - 1}$`],
+          s: { v: 2, tipo: 'concepto', piden: 'El número que sigue en la lista.', metodo: { f: 'sucesion-aritmetica', t: 'Si la resta entre términos seguidos es siempre la misma, el siguiente es el último más esa diferencia.' },
+            pasos: [
+              { t: `Halla la diferencia: $${t[1]} - ${t[0]} = ${d}$.`, por: ['¿Cómo se comprueba que siempre suma lo mismo?', `Resta los otros pares seguidos: $${t[2]} - ${t[1]} = ${d}$ y $${t[3]} - ${t[2]} = ${d}$.`] },
+              { t: `Suma $${d}$ al último: $${t[3]} + ${d} = ${a + 4 * d}$.`, por: ['¿Por qué al último?', 'El siguiente término viene justo después del último que se ve.'] }
+            ] }, k: `i2${a},${d}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Patrón que se repite', gen: R => {
-        const cyc = R.pick([['A', 'B', 'C', 'D'], ['rojo', 'azul', 'verde', 'amarillo', 'blanco'], ['do', 're', 'mi', 'fa', 'sol'], ['triángulo', 'cuadrado', 'círculo', 'estrella']]), n = R.int(40, 200), k = cyc.length, r = n % k, pos = r === 0 ? k : r;
-        return X(CON(R, cyc[pos - 1], cyc.filter((_, i) => i !== pos - 1).concat(['No se puede saber']), true), {
+        const cyc = R.pick([['A', 'B', 'C', 'D'], ['rojo', 'azul', 'verde', 'amarillo', 'blanco'], ['do', 're', 'mi', 'fa', 'sol'], ['triángulo', 'cuadrado', 'círculo', 'estrella']]), n = R.int(40, 200), k = cyc.length, r = n % k, pos = r === 0 ? k : r, q = Math.floor(n / k);
+        return X(CON(R, cyc[pos - 1], cyc.filter((_, i) => i !== pos - 1).map(x => (r === 0 && x === cyc[0] ? { t: x, e: 'residuo0' } : x)).concat(['No se puede saber']), true), {
           q: `Una secuencia repite siempre el mismo ciclo: ${cyc.join(', ')}, ${cyc.join(', ')}, … ¿Qué elemento ocupa el lugar ${n}?`, kind: 'problema',
-          sol: { piden: `El elemento del lugar ${n}.`, estrategia: `El ciclo tiene ${k} elementos: mira el residuo de dividir ${n} para ${k}.`, pasos: [[tx`${n} = ${k}\cdot ${Math.floor(n / k)} + ${r}`, ''], [r === 0 ? tx`\text{residuo } 0 \to \text{último del ciclo}` : tx`\text{residuo } ${r} \to \text{lugar } ${r}\text{ del ciclo}`, '']], res: tx`\text{${cyc[pos - 1]}}` },
+          sol: {
+            v: 2, piden: `El elemento que está en el lugar ${n}.`, metodo: { f: 'patron-ciclico', t: 'Un ciclo se repite igual. El residuo de dividir el lugar para el tamaño del ciclo dice dónde cae.' },
+            pasos: [
+              { t: `El ciclo tiene $${k}$ elementos: cada $${k}$ lugares vuelve a empezar.`, por: ['¿Por qué importa el tamaño del ciclo?', `Los lugares $${k}$, $${2 * k}$, $${3 * k}$… cierran siempre un ciclo. Así se avanza de ${k} en ${k} sin escribir todo.`] },
+              { t: `Divide: $${n} = ${k} \\cdot ${q} + ${r}$.`, por: ['¿Qué dice esa división?', `Caben ${q} ciclos completos y sobran ${r} lugares.`] },
+              r === 0 ? { t: `Residuo $0$: el lugar ${n} cierra un ciclo, así que es el último, ${cyc[k - 1]}.`, por: ['¿Por qué residuo $0$ es el último y no el primero?', `El lugar ${n} termina justo un ciclo. Igual que el lugar ${k}, que es el último elemento.`] }
+                : { t: `Residuo $${r}$: es el lugar ${r} del ciclo, ${cyc[pos - 1]}.`, por: ['¿Por qué se cuenta desde el inicio del ciclo?', `Cada ciclo completo empieza de nuevo. Los ${r} lugares que sobran se cuentan desde el primer elemento.`] }
+            ],
+            comp: r === 0 ? `Revisa con el lugar ${k}: es ${cyc[k - 1]}, el último del ciclo. El lugar ${n} también cierra un ciclo.` : `Revisa: el lugar ${k * q} cierra un ciclo con ${cyc[k - 1]}. ${r === 1 ? 'El lugar siguiente' : `Los ${r} lugares siguientes`} empiezan otra vez y llegan a ${cyc[pos - 1]}.`,
+            si: { residuo0: { t: 'Con residuo $0$ elegiste el primero del ciclo. Residuo $0$ quiere decir que el ciclo terminó justo: es el último.', paso: 3 } }
+          },
           key: `s6${cyc.join('')},${n}`
         });
       } }

@@ -16,6 +16,7 @@
 - **Lote 13 · 2.2 Polinomios** (6 plantillas): cuadrado de un binomio, producto de polinomios, teorema del residuo, cociente con Ruffini (con figura nueva: la tabla de Ruffini junto a los pasos), «¿en qué paso está el error?» y hallar $k$ para que sea divisible. Fichas nuevas: productos notables, teorema del residuo y división con Ruffini.
 - **Lote 14 · 2.3 Factorización** (6 plantillas): factor común, diferencia de cuadrados, trinomio $x^2 + bx + c$, trinomio $ax^2 + bx + c$ (partir el término del medio y agrupar), factorización completa y cálculo rápido con diferencia de cuadrados. Todas comprueban reemplazando un número. Fichas nuevas: factor común, diferencia de cuadrados y factorizar un trinomio.
 - **Lote 15 · 2.4 Fracciones algebraicas** (6 plantillas): simplificar, suma y resta, producto y cociente, fracción compuesta, valores no permitidos y «¿en qué paso está el error?». Todas comprueban reemplazando un número permitido. Fichas nuevas: simplificar fracciones algebraicas y operar fracciones algebraicas.
+- **Lote 16 · 2.5 Patrones y sucesiones** (6 plantillas): término de una aritmética, término de una geométrica (la razón fraccionaria ahora va entre paréntesis al elevarla), figuras que crecen, ¿qué lugar ocupa?, identificar la regla y patrón que se repite (residuo 0 = último del ciclo). Fichas nuevas: sucesión aritmética, sucesión geométrica y patrón que se repite.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

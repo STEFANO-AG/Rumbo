@@ -225,8 +225,10 @@
       const modo = opts.prueba ? 'test' : opts.mode === 'etapas' ? 'practice' : opts.mode;
       ULT[q.topic] = M.responder(E(), q.topic, ok, now(), { modo, qid, seed: opts.seed, sel: typeof opts.sel === 'number' ? opts.sel : null, help: opts.help });
     });
-    // La microlección vieja (2 fallos seguidos del mismo tipo) la reemplaza la escalera.
+    // La microlección vieja (2 fallos seguidos del mismo tipo) la reemplaza la escalera, y el repaso de
+    // problemas equivalentes del Registro de errores no se usa en Matemática (lo hace la escalera).
     RESC.activa = true;
+    (window.RUMBO_REPASO_PROPIO = window.RUMBO_REPASO_PROPIO || []).push('mat');
 
     // ---------- Aviso dentro de la práctica normal (curso.js → fbExtra) ----------
     const TX = {

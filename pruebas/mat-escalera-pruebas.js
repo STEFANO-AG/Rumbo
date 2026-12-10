@@ -305,6 +305,9 @@ t('modos: práctica activa la escalera; diagnóstico, simulacro y tests solo dej
   igual(Object.keys(S.matc.esc).sort(), ['mt11', 'mt15', 'mt31', 'mt53'].filter(k => S.matc.esc[k]).sort());
   assert.strictEqual(APP.W.RESC.app.M.hoy(S.matc.esc, Date.now())[0].st.pend != null, true, 'las correcciones pendientes van primero');
 });
+t('Matemática no usa el repaso viejo de problemas equivalentes (lo hace la escalera)', () => {
+  assert(APP.W.RUMBO_REPASO_PROPIO.includes('mat'));
+});
 t('elección real: subtema con todas las plantillas agotadas → repite la de uso menos reciente, se avisa en el registro y la instancia es la vista hace más tiempo', () => {
   const S = APP.S, { inst, TOPIC } = APP.X, K = APP.A.EXT.subj.mat.esc;
   S.matc.seen = S.matc.seen || {};

@@ -404,9 +404,12 @@
     (window.RUMBO_ON_RECORD || []).forEach(f => { try { f(qid, ok, opts); } catch (e) { console.error('Rumbo: aviso de intento', e); } });
     save();
   }
+  // Materias con su propio sistema de repaso (Matemática: la escalera de refuerzo). Sus fallos siguen en el
+  // Registro de errores, pero no entran al repaso de problemas equivalentes, para no repasar dos veces lo mismo.
+  const repasoPropio = sid => (window.RUMBO_REPASO_PROPIO || []).includes(sid);
   function dueErrors() {
     const now = Date.now();
-    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now);
+    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now && !repasoPropio(e.subj));
   }
   // Problema equivalente: otra pregunta del mismo tema y dificultad; si no hay, la original.
   function equivalentOf(qid) {
@@ -1125,7 +1128,7 @@
 
   routes.repasos = function () {
     const due = dueErrors();
-    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now()).sort((a, b) => a.due - b.due);
+    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now() && !repasoPropio(e.subj)).sort((a, b) => a.due - b.due);
     setView(`<h1>Repasos</h1><p class="sub">Repetición espaciada: cada error vuelve a los 1, 3, 7, 14 y 30 días si lo vas acertando. Si fallas, vuelve a empezar.</p>
       <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes repasos pendientes hoy'}</h3>
       <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente.'}</p>
@@ -1168,7 +1171,7 @@
         const q = inst(e.qid, e.seed), s = SUBJ[e.subj];
         return `<div class="topic static"><div class="t"><span class="tag ${s.color}">${s.name}</span> <span class="small muted">${esc(TOPIC[e.topic].title)}</span>
           <div style="margin-top:4px">${mq(q, q.q)}</div>
-          <div class="small muted">Respuesta correcta: <b>${mq(q, q.o[q.c])}</b> · ${e.cat ? ERROR_CATS[e.cat] : 'sin clasificar'} · fallada ${e.count} ${e.count > 1 ? 'veces' : 'vez'} · ${e.status}${e.due ? ' · repaso ' + relDay(e.due) : ''}</div></div>
+          <div class="small muted">Respuesta correcta: <b>${mq(q, q.o[q.c])}</b> · ${e.cat ? ERROR_CATS[e.cat] : 'sin clasificar'} · fallada ${e.count} ${e.count > 1 ? 'veces' : 'vez'} · ${e.status}${e.due && !repasoPropio(e.subj) ? ' · repaso ' + relDay(e.due) : ''}</div></div>
           <button class="btn small" data-r="${e.qid}">Practicar</button></div>`;
       }).join('')}</div>` : `<div class="card empty">${all.length ? 'No hay errores en este filtro.' : 'Todavía no hay errores registrados. Aparecerán cuando practiques.'}</div>`}`);
     app().querySelectorAll('[data-r]').forEach(b => b.onclick = () => go('#/repaso/' + b.dataset.r));

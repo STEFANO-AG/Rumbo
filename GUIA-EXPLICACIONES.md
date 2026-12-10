@@ -78,7 +78,7 @@ Ninguno de los dos exámenes permite calculadora. **Cada operación del camino p
 - Multiplicadores fáciles sí van en el camino principal: 1,25; 0,90; 0,80; 1,10; 1,50; 0,75.
 - Si el producto necesita más de dos movimientos mentales (1,15 × 0,85) o fracciones poco intuitivas (23/20), el camino principal es el concreto (precio 100: 100 → 115 → 97,75) y el multiplicador queda en la ficha.
 - Herramientas: 10 % = corre la coma un lugar · 5 % = la mitad del 10 % · 1 % = corre la coma dos lugares · 15 % = 10 % + 5 % · 25 % = la cuarta parte · mitades y dobles (25 × 16 = 50 × 8 = 100 × 4) · redondear y ajustar (99 × 6 = 600 − 6) · descomponer (12 × 15 = 120 + 60).
-- Orden concreto/general: pendiente de que Stefano elija en la Fase 2 (`orden: 'general'` o `'concreto'`).
+- Orden: **concreto primero** (decidido el 10-12-2026 por la evidencia de «concreteness fading»: Fyfe, McNeil, Son y Goldstone, 2014). Primero el caso con números fáciles (precio 100), luego el método general conectado de forma explícita con ese caso. El método general es lo último que se lee y lo que se lleva a la ficha.
 
 ## 7. Estrategia de examen y comprobación
 

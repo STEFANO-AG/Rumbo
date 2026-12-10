@@ -63,7 +63,7 @@ window.RUMBO_TEMARIO_MAT = {
   },
   "explicaciones": {
     "nota": "Orden de las explicaciones en formato 2: 'general' (método y luego números concretos) o 'concreto' (números concretos y luego el método). Una explicación puede forzar 'concreto' cuando el cálculo con el método no se hace de cabeza.",
-    "orden": "general"
+    "orden": "concreto"
   },
   "compartidoConFisica": {
     "nota": "Si se aprueba uno, queda aprobado el otro. Los de un solo sentido: el subtema de Matemática es más amplio que la herramienta de Física.",

@@ -324,7 +324,50 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$91$: no se divide para $2$, $3$ ni $5$, pero $91 \\div 7 = 13$. No es primo. En cambio, $89$ no se divide para $2$, $3$, $5$ ni $7$, y $10 \\cdot 10 = 100$ ya pasa a $89$: es primo.',
     error: 'Creer que todo número impar es primo. $51 = 3 \\cdot 17$ y $91 = 7 \\cdot 13$ son impares y no son primos.',
     rel: ['factores-primos']
+  },
+  'numero-mixto': {
+    t: 'Números mixtos', tema: 'mt13', exam: 'AMBOS',
+    que: 'Un número mixto junta enteros y una fracción: $2\\tfrac{1}{3}$ es $2 + \\dfrac{1}{3}$.',
+    cuando: 'Las opciones o el enunciado traen números como $1\\tfrac{3}{4}$.',
+    como: [
+      'Para pasar a fracción: multiplica los enteros por el denominador, suma el numerador y deja el mismo denominador.',
+      'Opera con las fracciones.',
+      'Para volver a mixto: divide el numerador para el denominador. El cociente son los enteros y el residuo, el nuevo numerador.'
+    ],
+    porque: 'Cada entero tiene tantos pedazos como dice el denominador. En $2\\tfrac{1}{3}$, los $2$ enteros son $6$ tercios, más $1$: $7$ tercios.',
+    ejemplo: '$2\\tfrac{1}{3}$ es $2 + \\dfrac{1}{3} = \\dfrac{2\\cdot 3 + 1}{3} = \\dfrac{7}{3}$. Al revés: $7 \\div 3$ cabe $2$ veces y sobra $1$.',
+    error: 'Leer $2\\tfrac{1}{3}$ como $2 \\cdot \\dfrac{1}{3}$. Un número mixto es una suma, no una multiplicación.',
+    rel: ['sumar-fracciones']
+  },
+  'fraccion-compuesta': {
+    t: 'Fracción compuesta', tema: 'mt13', exam: 'AMBOS',
+    que: 'Es una fracción que tiene fracciones arriba, abajo o en los dos lados. La raya más larga es la principal.',
+    cuando: 'Ves una fracción grande con otras fracciones dentro.',
+    como: [
+      'Ubica la raya más larga.',
+      'Resuelve todo lo de arriba hasta que sea una sola fracción. Haz lo mismo con lo de abajo.',
+      'Divide: multiplica lo de arriba por lo de abajo al revés, y simplifica.'
+    ],
+    porque: 'La raya larga es una división de todo lo de arriba entre todo lo de abajo. Por eso cada parte se resuelve antes, como si tuviera paréntesis.',
+    ejemplo: 'Arriba: $\\dfrac{1}{2} + \\dfrac{1}{4} = \\dfrac{3}{4}$. Abajo: $\\dfrac{1}{2}$. Divide: $\\dfrac{3}{4}\\cdot 2 = \\dfrac{3}{2}$.',
+    error: 'Dividir lo de abajo para lo de arriba. Lo de arriba de la raya larga es lo que se divide.',
+    rel: ['multiplicar-fracciones', 'sumar-fracciones']
+  },
+  'periodico-a-fraccion': {
+    t: 'Decimal periódico a fracción', tema: 'mt13', exam: 'AMBOS',
+    que: 'Un decimal periódico tiene cifras que se repiten sin fin. La raya de arriba marca las que se repiten: $0{,}\\overline{3} = 0{,}333\\ldots$',
+    cuando: 'Piden escribir como fracción un decimal con raya, o con puntos suspensivos.',
+    como: [
+      'Llama $x$ al número.',
+      'Multiplica por $10$, $100$… para que la parte que se repite quede después de la coma en dos números.',
+      'Resta esos dos números: la cola infinita se anula. Despeja $x$ y simplifica.'
+    ],
+    porque: 'Los dos números tienen exactamente las mismas cifras infinitas después de la coma. Al restar, esas cifras se cancelan y queda un número exacto.',
+    ejemplo: '$x = 0{,}\\overline{6}$. Entonces $10x = 6{,}\\overline{6}$. Resta: $9x = 6$, así que $x = \\dfrac{6}{9} = \\dfrac{2}{3}$.',
+    error: 'Escribir $0{,}\\overline{3}$ como $\\dfrac{3}{10}$. Eso es $0{,}3$, que se acaba. El periódico va sobre $9$: $\\dfrac{3}{9} = \\dfrac{1}{3}$.',
+    rel: ['decimal-a-fraccion']
   }
 };
+
 
 

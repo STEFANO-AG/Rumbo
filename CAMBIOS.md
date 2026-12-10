@@ -6,6 +6,7 @@
 - **Lote 4 · 0.4 Prealgebra** (6 plantillas): valor numérico con negativos, ecuaciones de un paso, traducir al lenguaje algebraico, ecuaciones de dos pasos, planteamiento con perímetro y «¿qué propiedad se usó?». Fichas nuevas: valor numérico, despejar (la balanza), lenguaje algebraico y propiedades de las operaciones. La comprobación de una ecuación con `a = -1` ya no escribe «$-\cdot$».
 - **Lote 5 · 1.1 Números enteros** (6 plantillas): operaciones con dobles signos, distancia en la recta, comparar y valor absoluto, cambios de temperatura, potencias y cocientes con signo y «¿en qué paso está el error?». Fichas nuevas: operaciones con enteros, valor absoluto y distancia, y comparar enteros.
 - **Lote 6 · 1.2 Teoría de números** (6 plantillas): MCD, mcm, problemas de ¿MCD o mcm? (luces y cintas), números primos, descomposición en factores primos y residuos con mcm. Fichas nuevas: descomposición en factores primos, MCD y mcm, y números primos. En «¿cuál es primo?», cada opción incorrecta tiene su propio «Si elegiste…» con su descomposición.
+- **Lote 7 · 1.3 Números racionales** (6 plantillas): números mixtos, fracción compuesta, decimal periódico a fracción, problema de gastos con fracciones, «¿en qué paso está el error?» y un número entre dos fracciones. Fichas nuevas: números mixtos, fracción compuesta y decimal periódico a fracción. Los números mixtos se verifican escritos como suma ($2 + \dfrac{7}{20}$), porque $2\tfrac{7}{20}$ se leería como multiplicación.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

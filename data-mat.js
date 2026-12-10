@@ -1233,9 +1233,28 @@
       { d: 1, kind: 'problema', tipo: 'Números mixtos', micro: 'frac', gen: R => {
         const w1 = R.int(1, 4), w2 = R.int(1, 3), b = R.pick([2, 3, 4, 5, 6]), d = R.pick([3, 4, 6, 8, 9]), a = R.int(1, b - 1), c = R.int(1, d - 1), s = R.sign();
         const A = add(w1, F(a, b)), B = add(w2, F(c, d)), ans = s > 0 ? add(A, B) : sub(A, B);
-        return X(NX(ans, [{ v: F(s > 0 ? w1 + w2 : w1 - w2, 1).n + val(F(s > 0 ? a + c : a - c, b + d)) === 0 ? 1 : add(s > 0 ? w1 + w2 : w1 - w2, F(s > 0 ? a + c : a - c, b + d)), mis: 'frac-suma' }, { v: add(ans, F(1, b * d)), mis: 'calculo' }, { v: s > 0 ? add(w1 + w2, F(a * c, b * d)) : neg(ans), mis: 'calculo' }], { forma: 'simplificada', mixed: true }), {
+        const linea0 = F(s > 0 ? w1 + w2 : w1 - w2, 1).n + val(F(s > 0 ? a + c : a - c, b + d)) === 0;
+        const op = s > 0 ? '+' : '-', m = lcm(b, d), An = A.n * (m / A.d), Bn = B.n * (m / B.d), N = s > 0 ? An + Bn : An - Bn;
+        const aImp = (w, x, y, Z) => ({ t: `Pasa $${w}\\tfrac{${x}}{${y}}$ a fracción: es $${w} + \\dfrac{${x}}{${y}} = \\dfrac{${w}\\cdot ${y} + ${x}}{${y}} = ${fr(Z)}$.`, por: [`¿Por qué $${w}\\cdot ${y} + ${x}$ arriba?`, `Cada entero tiene $${y}$ pedazos de $\\dfrac{1}{${y}}$. Los $${w}$ enteros son $${w * y}$ pedazos, y se suman los $${x}$ que ya había.`] });
+        const pasos = [aImp(w1, a, b, A), aImp(w2, c, d, B),
+          { t: `${s > 0 ? 'Suma' : 'Resta'} con denominador $${m}$: $${fr(A)} ${op} ${fr(B)} = \\dfrac{${An}}{${m}} ${op} \\dfrac{${Bn}}{${m}} = \\dfrac{${N}}{${m}}$.`, por: ['¿Por qué hace falta el mismo denominador?', `Solo se juntan pedazos del mismo tamaño. $${m}$ es el número más pequeño que está en la tabla del $${b}$ y en la del $${d}$.`] },
+          simpPaso(N, m, ans)];
+        if (ans.d !== 1 && Math.abs(ans.n) > ans.d) {
+          const n0 = Math.abs(ans.n), w = Math.trunc(n0 / ans.d), r = n0 - w * ans.d, ng = ans.n < 0;
+          pasos.push({ t: `Pasa a número mixto, como las opciones: $${fr(ans)} = ${ng ? '-(' : ''}${w} + \\dfrac{${r}}{${ans.d}}${ng ? ')' : ''}$, que se escribe $${M.mixed(ans)}$.`, por: ['¿Cómo se pasa a número mixto?', `Divide $${n0}$ para $${ans.d}$: cabe $${w}$ veces y sobran $${r}$. Los enteros son $${w}$, y los pedazos que sobran, $\\dfrac{${r}}{${ans.d}}$.`] });
+        }
+        return X(NX(ans, [{ v: linea0 ? 1 : add(s > 0 ? w1 + w2 : w1 - w2, F(s > 0 ? a + c : a - c, b + d)), mis: 'frac-suma', e: linea0 ? null : 'enLinea' }, { v: add(ans, F(1, b * d)), mis: 'calculo' }, { v: s > 0 ? add(w1 + w2, F(a * c, b * d)) : neg(ans), mis: 'calculo', e: s > 0 ? 'multiplicaste' : 'alReves' }], { forma: 'simplificada', mixed: true }), {
           q: `Calcula: $${w1}\\tfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} ${w2}\\tfrac{${c}}{${d}}$.`,
-          sol: { piden: 'El resultado.', estrategia: 'Pasa los mixtos a fracciones impropias y usa denominador común.', pasos: [[tx`${w1}\tfrac{${a}}{${b}} = ${fr(A)},\quad ${w2}\tfrac{${c}}{${d}} = ${fr(B)}`, 'impropias'], [tx`${fr(A)} ${s > 0 ? '+' : '-'} ${fr(B)} = ${fr(ans)}`, `denominador ${lcm(b, d)}`]], res: tx`${fr(ans)} = ${M.mixed(ans)}` },
+          sol: {
+            v: 2, piden: 'El resultado de la operación, como número mixto si pasa de un entero.', metodo: { f: 'numero-mixto', t: 'Pasa cada número mixto a fracción, opera con denominador común y vuelve a número mixto.' },
+            pasos,
+            comp: `Vuelve atrás: $${fr(ans)} ${s > 0 ? '-' : '+'} ${fr(B)} = ${fr(A)}$, el primer número.`,
+            si: {
+              enLinea: { t: `Juntaste enteros con enteros y ${s > 0 ? 'sumaste' : 'restaste'} las fracciones en línea, arriba con arriba y abajo con abajo. Las fracciones necesitan el mismo denominador.`, paso: 3 },
+              multiplicaste: { t: 'Multiplicaste las fracciones en vez de sumarlas. Para sumar se pasan al mismo denominador.', paso: 3 },
+              alReves: { t: 'Restaste al revés: el segundo menos el primero. En la resta importa el orden.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `r1${w1},${a},${b},${s},${w2},${c},${d}`, sy: { e: `${w1}+Rational(${a},${b})${s > 0 ? '+' : '-'}(${w2}+Rational(${c},${d}))` }
         });
       } },
@@ -1244,21 +1263,59 @@
         const top = add(F(a, b), F(c, d)), bot = sub(F(e, f), F(g, h));
         if (!bot.n || eq(top, bot)) return null;
         const ans = div(top, bot);
-        return X(NX(ans, [{ v: div(bot, top), mis: 'compleja' }, { v: mul(top, bot), mis: 'div-frac' }, { v: div(F(a + c, b + d), F(e - g || 1, f + h)), mis: 'frac-suma' }], { forma: 'simplificada' }), {
+        const parte = (x, y, z, w, sg, res) => { const m = lcm(y, w), X1 = x * m / y, X2 = z * m / w, S = sg > 0 ? X1 + X2 : X1 - X2, f0 = tx`\dfrac{${S}}{${m}}`; return `$\\dfrac{${x}}{${y}} ${sg > 0 ? '+' : '-'} \\dfrac{${z}}{${w}} = \\dfrac{${X1}}{${m}} ${sg > 0 ? '+' : '-'} \\dfrac{${X2}}{${m}} = ${f0}${fr(res) === f0 ? '' : ' = ' + fr(res)}$`; };
+        return X(NX(ans, [{ v: div(bot, top), mis: 'compleja', e: 'invertida' }, { v: mul(top, bot), mis: 'div-frac', e: 'multiplicaste' }, { v: div(F(a + c, b + d), F(e - g || 1, f + h)), mis: 'frac-suma', e: e - g ? 'enLinea' : null }], { forma: 'simplificada' }), {
           q: `Simplifica: $$\\dfrac{\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}}{\\dfrac{${e}}{${f}} - \\dfrac{${g}}{${h}}}$$`,
-          sol: { piden: 'La fracción simplificada.', estrategia: 'Resuelve arriba y abajo por separado; después divide (multiplica por el recíproco).', pasos: [[tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = ${fr(top)}`, 'numerador grande'], [tx`\dfrac{${e}}{${f}} - \dfrac{${g}}{${h}} = ${fr(bot)}`, 'denominador grande'], [tx`\dfrac{${fr(top)}}{${fr(bot)}} = ${fr(top)}\cdot ${M.par(fr(div(1, bot)))} = ${fr(ans)}`, 'dividir']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'Una sola fracción simplificada que valga lo mismo que toda la expresión.', metodo: { f: 'fraccion-compuesta', t: 'Resuelve por separado lo de arriba y lo de abajo de la raya larga, y después divide.' },
+            pasos: [
+              { t: `Resuelve lo de arriba: ${parte(a, b, c, d, 1, top)}.`, por: ['¿Por qué se empieza por separado?', 'La raya más larga divide todo lo de arriba entre todo lo de abajo. Cada parte se resuelve primero, como si tuviera paréntesis.'] },
+              { t: `Resuelve lo de abajo: ${parte(e, f, g, h, -1, bot)}.`, por: ['¿Cómo se restan dos fracciones?', 'Se pasan al mismo denominador y se restan solo los numeradores. Ver [[sumar-fracciones]].'] },
+              { t: `Divide: multiplica lo de arriba por lo de abajo al revés, $${fr(top)}\\cdot ${M.par(fr(div(1, bot)))} = ${fr(ans)}$.`, por: ['¿Por qué se le da la vuelta a lo de abajo?', 'Dividir para una fracción es multiplicar por esa fracción al revés. Ver [[multiplicar-fracciones]].'] }
+            ],
+            comp: `Vuelve atrás: $${M.par(fr(ans))}\\cdot ${M.par(fr(bot))} = ${fr(top)}$, que es lo de arriba.`,
+            si: {
+              invertida: { t: 'Dividiste lo de abajo para lo de arriba. La raya larga pone arriba lo que se divide.', paso: 3 },
+              multiplicaste: { t: 'Multiplicaste lo de arriba por lo de abajo. La raya larga es una división: hay que dar la vuelta a lo de abajo.', paso: 3 },
+              enLinea: { t: 'Sumaste y restaste las fracciones en línea, arriba con arriba y abajo con abajo. Primero va el mismo denominador.', paso: 1 }
+            }, siSinError: 3
+          },
           key: `r2${[a, b, c, d, e, f, g, h].join(',')}`, sy: { e: `(Rational(${a},${b})+Rational(${c},${d}))/(Rational(${e},${f})-Rational(${g},${h}))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Decimal periódico a fracción', micro: 'frac', gen: R => {
         const k = R.int(0, 2);
-        let tex, ans, wrong, steps;
-        if (k === 0) { const p = R.int(1, 8); tex = tx`0{,}\overline{${p}}`; ans = F(p, 9); wrong = F(p, 10); steps = [[tx`x = 0{,}\overline{${p}}`, ''], [tx`10x = ${p}{,}\overline{${p}}`, '$\\cdot 10$'], [tx`9x = ${p}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
-        else if (k === 1) { const p = R.int(10, 98); if (p % 11 === 0) return null; tex = tx`0{,}\overline{${p}}`; ans = F(p, 99); wrong = F(p, 100); steps = [[tx`x = 0{,}\overline{${p}}`, ''], [tx`100x = ${p}{,}\overline{${p}}`, '$\\cdot 100$'], [tx`99x = ${p}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
-        else { const a = R.int(1, 9), p = R.int(1, 9); if (a === p) return null; tex = tx`0{,}${a}\overline{${p}}`; ans = F(10 * a + p - a, 90); wrong = F(10 * a + p, 100); steps = [[tx`x = 0{,}${a}\overline{${p}}`, ''], [tx`100x = ${a}${p}{,}\overline{${p}}`, ''], [tx`10x = ${a}{,}\overline{${p}}`, ''], [tx`90x = ${10 * a + p - a}`, 'restar'], [tx`x = ${fr(ans)}`, '']]; }
-        return X(NX(ans, [{ v: wrong, mis: 'periodico' }, { v: add(ans, F(1, 9)), mis: 'calculo' }, { v: F(ans.n, ans.d * 10), mis: 'periodico' }], { forma: 'simplificada' }), {
+        let tex, ans, wrong, pasos, si;
+        const simp = (Nn, D) => { const g = gcd(Nn, D); return [`$x = \\dfrac{${Nn}}{${D}}${g > 1 ? ` = ${fr(F(Nn, D))}` : ''}$`, g > 1 ? `Se simplifica: $${Nn}$ y $${D}$ se dividen para $${g}$.` : `No se simplifica: ningún número mayor que $1$ divide a $${Nn}$ y a $${D}$.`]; };
+        const anula = ['¿Por qué la resta da un número exacto?', 'Los dos números tienen la misma cola infinita después de la coma. Al restar, esa cola se anula.'];
+        if (k === 0 || k === 1) {
+          const p = k === 0 ? R.int(1, 8) : R.int(10, 98); if (k === 1 && p % 11 === 0) return null;
+          const P10 = k === 0 ? 10 : 100, N9 = P10 - 1, cif = k === 0 ? 'una cifra' : 'dos cifras';
+          tex = tx`0{,}\overline{${p}}`; ans = F(p, N9); wrong = F(p, P10); const [t4, p4] = simp(p, N9);
+          pasos = [
+            { t: `Llama $x$ al número: $x = ${tex}$. La raya dice que el $${p}$ se repite sin fin.`, por: [`¿Por qué no es $\\dfrac{${p}}{${P10}}$?`, `$\\dfrac{${p}}{${P10}}$ es $0{,}${k === 0 ? p : String(p).padStart(2, '0')}$ y se acaba ahí. Aquí el $${p}$ sigue para siempre.`] },
+            { t: `Multiplica por $${P10}$: $${P10}x = ${p}{,}\\overline{${p}}$.`, por: [`¿Por qué por $${P10}$?`, `El período tiene ${cif}. Multiplicar por $${P10}$ corre la coma ${k === 0 ? 'un lugar' : 'dos lugares'}, y la parte que se repite queda igual.`] },
+            { t: `Resta las dos igualdades: $${P10}x - x = ${N9}x$, y a la derecha queda $${p}$. Entonces $${N9}x = ${p}$.`, por: anula },
+            { t: `Divide para $${N9}$: ${t4}.`, por: ['¿Se puede simplificar?', p4] }
+          ];
+          si = { comoFinito: { t: `Lo escribiste como si se acabara: $\\dfrac{${p}}{${P10}}$. Como se repite sin fin, va sobre $${N9}$.`, paso: 1 } };
+        } else {
+          const a = R.int(1, 9), p = R.int(1, 9); if (a === p) return null; tex = tx`0{,}${a}\overline{${p}}`; ans = F(10 * a + p - a, 90); wrong = F(10 * a + p, 100);
+          const [t4, p4] = simp(10 * a + p - a, 90);
+          pasos = [
+            { t: `Llama $x$ al número: $x = ${tex}$. Solo el $${p}$ se repite; el $${a}$ aparece una vez.`, por: ['¿Qué marca la raya?', `Las cifras que se repiten sin fin. El $${a}$ queda fuera de la raya.`] },
+            { t: `Multiplica por $100$ y por $10$: $100x = ${a}${p}{,}\\overline{${p}}$ y $10x = ${a}{,}\\overline{${p}}$.`, por: ['¿Por qué esos dos números?', 'Los dos dejan después de la coma solo la parte que se repite. Así tienen la misma cola infinita.'] },
+            { t: `Resta: $100x - 10x = 90x$, y a la derecha $${a}${p} - ${a} = ${10 * a + p - a}$. Entonces $90x = ${10 * a + p - a}$.`, por: anula },
+            { t: `Divide para $90$: ${t4}.`, por: ['¿Se puede simplificar?', p4] }
+          ];
+          si = { comoFinito: { t: `Lo leíste como $0{,}${a}${p}$, que se acaba. El $${p}$ se repite sin fin, así que no va sobre $100$.`, paso: 1 } };
+        }
+        return X(NX(ans, [{ v: wrong, mis: 'periodico', e: 'comoFinito' }, { v: add(ans, F(1, 9)), mis: 'calculo' }, { v: F(ans.n, ans.d * 10), mis: 'periodico' }], { forma: 'simplificada' }), {
           q: `Escribe $${tex}$ como fracción simplificada.`,
-          sol: { piden: 'La fracción generatriz.', estrategia: 'Multiplica por potencias de 10 para alinear el período y resta.', pasos: steps, res: fr(ans), comp: `$${ans.n} \\div ${ans.d} = ${tex}$ ✓` },
+          sol: {
+            v: 2, piden: `Una fracción simplificada que valga lo mismo que $${tex}$.`, metodo: { f: 'periodico-a-fraccion', t: 'Multiplica para que la parte que se repite quede igual en dos números, y resta: la cola infinita se anula.' },
+            pasos, comp: `Divide para volver: $${ans.n} \\div ${ans.d}$ da $${tex}$.`, si, siSinError: 2
+          },
           key: `r3${tex}`, sy: { e: `nsimplify(${(val(ans)).toFixed(12)}, tolerance=1e-10, rational=True)` }
         });
       } },
@@ -1266,9 +1323,24 @@
         const tot = R.pick([120, 180, 240, 360, 480, 600]), a = R.pick([[1, 3], [1, 4], [2, 5], [1, 6], [3, 8]]), b = R.pick([[1, 2], [1, 3], [2, 3], [3, 4], [1, 5]]);
         const g1 = tot * a[0] / a[1], rest = tot - g1, g2 = rest * b[0] / b[1], left = rest - g2;
         if (!Number.isInteger(g1) || !Number.isInteger(g2)) return null;
-        return X(NX(left, [{ v: tot - g1 - tot * b[0] / b[1], mis: 'lectura' }, { v: g2, mis: 'lectura' }, { v: rest, mis: 'lectura' }], { pos: true, u: 'USD' }), {
+        const parteDe = (f, q) => `$${q} \\div ${f[1]} = ${q / f[1]}$${f[0] > 1 ? ` y $${q / f[1]}\\cdot ${f[0]} = ${q * f[0] / f[1]}$` : ''}`;
+        return X(NX(left, [{ v: tot - g1 - tot * b[0] / b[1], mis: 'lectura', e: 'delTotal' }, { v: g2, mis: 'lectura', e: 'transporte' }, { v: rest, mis: 'lectura', e: 'soloLibros' }], { pos: true, u: 'USD' }), {
           q: `Un estudiante tenía ${tot} dólares. Gastó $\\dfrac{${a[0]}}{${a[1]}}$ en libros y $\\dfrac{${b[0]}}{${b[1]}}$ de lo que le quedó en transporte. ¿Cuánto dinero le sobra?`,
-          sol: { piden: 'Lo que sobra al final.', estrategia: 'La segunda fracción es «de lo que le quedó», no del total.', pasos: [[tx`\dfrac{${a[0]}}{${a[1]}}\cdot ${tot} = ${g1}`, 'libros'], [tx`${tot} - ${g1} = ${rest}`, 'le queda'], [tx`\dfrac{${b[0]}}{${b[1]}}\cdot ${rest} = ${g2}`, 'transporte'], [tx`${rest} - ${g2} = ${left}`, 'sobra']], res: tx`${left}\ \text{dólares}`, comp: `$${g1} + ${g2} + ${left} = ${tot}$ ✓` },
+          sol: {
+            v: 2, piden: 'Cuántos dólares le quedan después de los dos gastos.', metodo: { f: 'multiplicar-fracciones', t: 'Saca cada fracción de la cantidad que corresponde: la segunda, de lo que quedó.' },
+            pasos: [
+              { t: `Libros: $\\dfrac{${a[0]}}{${a[1]}}$ de $${tot}$. ${parteDe(a, tot)}.`, por: ['¿Cómo se saca una fracción de una cantidad?', 'Divide para el denominador y tienes una parte. Multiplica por el numerador para tomar las partes que piden.'] },
+              { t: `Le quedan: $${tot} - ${g1} = ${rest}$.`, por: ['¿Por qué calcular lo que queda?', 'La segunda fracción se saca «de lo que le quedó», no del total.'] },
+              { t: `Transporte: $\\dfrac{${b[0]}}{${b[1]}}$ de $${rest}$. ${parteDe(b, rest)}.`, por: [`¿Por qué de $${rest}$ y no de $${tot}$?`, `El enunciado dice «de lo que le quedó», y le quedaron $${rest}$.`] },
+              { t: `Le sobran: $${rest} - ${g2} = ${left}$ dólares.`, por: ['¿Por qué se resta otra vez?', 'Piden lo que sobra después de pagar los dos gastos.'] }
+            ],
+            comp: `Suma todo: $${g1} + ${g2} + ${left} = ${tot}$, el dinero del inicio.`,
+            si: {
+              delTotal: { t: `Sacaste el transporte del total, $${tot}$. El enunciado dice «de lo que le quedó»: se saca de $${rest}$.`, paso: 3 },
+              transporte: { t: 'Diste lo que gastó en transporte. Piden lo que le sobra al final.', paso: 4 },
+              soloLibros: { t: 'Diste lo que le quedó después de los libros. Falta restar el transporte.', paso: 4 }
+            }
+          },
           key: `r4${tot},${a},${b}`, sy: { e: `${tot}*(1-Rational(${a[0]},${a[1]}))*(1-Rational(${b[0]},${b[1]}))` }
         });
       } },
@@ -1278,12 +1350,32 @@
         const s1 = bad === 0 ? tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = \dfrac{${a + c}}{${b + d}}` : tx`\dfrac{${a}}{${b}} + \dfrac{${c}}{${d}} = \dfrac{${a * d}}{${m}} + \dfrac{${c * b}}{${m}}`;
         const s2 = bad === 0 ? tx`= ${fr(F(a + c, b + d))}` : bad === 1 ? tx`= \dfrac{${a * d + c * b}}{${2 * m}}` : tx`= \dfrac{${a * d + c * b}}{${m}}`;
         const s3 = bad === 0 ? tx`\text{Resultado: } ${fr(F(a + c, b + d))}` : bad === 1 ? tx`\text{Resultado: } ${fr(F(a * d + c * b, 2 * m))}` : tx`= ${fr(okSum)}`;
-        return X(STEPERR(R, { intro: `Un estudiante sumó $\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$:`, steps: [s1, s2, s3], bad, mis: bad === 0 ? 'frac-suma' : 'calculo', why: bad === 0 ? `No se suman numeradores y denominadores. Lo correcto es $${fr(okSum)}$.` : bad === 1 ? `Al sumar fracciones con el mismo denominador, el denominador se mantiene: $\\dfrac{${a * d + c * b}}{${m}}$.` : `Todo está bien: $${fr(okSum)}$.` }), { key: `se13${a},${b},${c},${d},${bad}` });
+        const bien1 = { t: `El paso 1 está bien: $\\dfrac{${a}}{${b}} = \\dfrac{${a * d}}{${m}}$ y $\\dfrac{${c}}{${d}} = \\dfrac{${c * b}}{${m}}$.`, por: ['¿Por qué se puede cambiar el denominador?', 'Multiplicar arriba y abajo por el mismo número es multiplicar por $1$: el valor no cambia.'] };
+        return X(STEPERR(R, { intro: `Un estudiante sumó $\\dfrac{${a}}{${b}} + \\dfrac{${c}}{${d}}$:`, steps: [s1, s2, s3], bad, mis: bad === 0 ? 'frac-suma' : 'calculo', why: bad === 0 ? `No se suman numeradores y denominadores. Lo correcto es $${fr(okSum)}$.` : bad === 1 ? `Al sumar fracciones con el mismo denominador, el denominador se mantiene: $\\dfrac{${a * d + c * b}}{${m}}$.` : `Todo está bien: $${fr(okSum)}$.` }), { key: `se13${a},${b},${c},${d},${bad}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'sumar-fracciones', t: 'Para sumar fracciones, primero el mismo denominador; después se suman solo los numeradores.' },
+            pasos: bad === 0 ? [
+              { t: 'En el paso 1 sumó numeradores con numeradores y denominadores con denominadores.', por: ['¿Por qué eso está mal?', 'Solo se suman pedazos del mismo tamaño. Primero hay que pasar las dos fracciones al mismo denominador.'] },
+              { t: `Lo correcto: $\\dfrac{${a * d}}{${m}} + \\dfrac{${c * b}}{${m}} = ${fr(okSum)}$.`, por: ['¿De dónde salen esos numeradores?', `Se multiplica arriba y abajo de la primera por $${d}$, y de la segunda por $${b}$. Eso no cambia su valor.`] }
+            ] : bad === 1 ? [
+              bien1,
+              { t: `En el paso 2 sumó también los denominadores: $${m} + ${m} = ${2 * m}$.`, por: ['¿Por qué el denominador no se suma?', `El denominador dice el tamaño de cada pedazo. Al juntar pedazos iguales, solo cuentas cuántos hay: $\\dfrac{${a * d + c * b}}{${m}}$.`] }
+            ] : [
+              bien1,
+              { t: `El paso 2 también: suma los numeradores, $${a * d} + ${c * b} = ${a * d + c * b}$, y deja el denominador.`, por: ['¿Por qué el denominador se queda igual?', 'El denominador dice el tamaño de cada pedazo. Al juntar pedazos iguales, el tamaño no cambia.'] },
+              { t: `El paso 3 simplifica bien: $\\dfrac{${a * d + c * b}}{${m}} = ${fr(okSum)}$. No hay error.`, por: ['¿Cómo se comprueba?', 'Divide arriba y abajo para el mismo número: el valor no cambia.'] }
+            ], siSinError: bad === 1 ? 2 : 1 } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Racionales en la recta', gen: R => {
         const a = F(R.int(1, 7), R.pick([3, 4, 5, 6, 8])), b = add(a, F(1, R.pick([2, 3, 4])));
-        const mid = div(add(a, b), 2), w = [neg(mid), add(b, F(1, 2)), sub(a, F(1, 4)), mul(b, 2)];
-        return X(CON(R, $(fr(mid)), w.map(v => $(fr(v)))), { q: `¿Qué número está entre $${fr(a)}$ y $${fr(b)}$?`, kind: 'concepto', sol: { piden: 'Un racional entre los dos.', estrategia: 'El promedio de dos números siempre está entre ellos.', pasos: [[tx`\dfrac{${fr(a)} + ${fr(b)}}{2} = ${fr(mid)}`, 'promedio']], res: fr(mid) }, key: `r6${fr(a)},${fr(b)}` });
+        const mid = div(add(a, b), 2), w = [neg(mid), add(b, F(1, 2)), sub(a, F(1, 4)), mul(b, 2)], ab = add(a, b);
+        return X(CON(R, $(fr(mid)), w.map(v => $(fr(v)))), { q: `¿Qué número está entre $${fr(a)}$ y $${fr(b)}$?`, kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: `Un número mayor que $${fr(a)}$ y menor que $${fr(b)}$.`, metodo: { f: 'sumar-fracciones', t: 'El promedio de dos números está justo a la mitad entre ellos.' },
+            pasos: [
+              { t: 'Busca el punto medio: suma los dos números y divide para $2$.', por: ['¿Por qué el promedio queda en medio?', 'El promedio está a la misma distancia de los dos números, a mitad de camino.'] },
+              { t: `Calcula: $${fr(a)} + ${fr(b)} = ${fr(ab)}$ y $${fr(ab)} \\div 2 = ${fr(mid)}$.`, por: ['¿Cómo se divide una fracción para $2$?', 'Multiplica el denominador por $2$, y simplifica si se puede. Es partir cada pedazo en dos.'] },
+              { t: `Las otras opciones quedan fuera: son menores que $${fr(a)}$ o mayores que $${fr(b)}$.`, por: ['¿Cómo se revisa rápido?', `Un negativo es menor que cualquier positivo. Restarle algo a $${fr(a)}$ da menos; sumarle a $${fr(b)}$ o duplicarlo da más.`] }
+            ], siSinError: 3 },
+          key: `r6${fr(a)},${fr(b)}` });
       } }
     ]
   };

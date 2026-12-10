@@ -1,6 +1,11 @@
 # Explicaciones de Matemática: fundaciones del formato nuevo (10-12-2026)
 
-Fase 1 del encargo «Explicaciones que cualquiera pueda entender (v3)». Todavía no se rehízo ninguna explicación: esto es la base para hacerlo (Fase 2 en adelante). Los ejercicios no cambiaron (la verificación lo comprueba).
+Fases 1 y 2 del encargo «Explicaciones que cualquiera pueda entender (v3)». Los ejercicios no cambiaron (la verificación lo comprueba).
+
+## Muestras (Fase 2)
+- `mt15-2` porcentajes sucesivos, `mt31-4` problema de planteamiento (4 variantes) y `mt53-5` triángulo isósceles, con la figura junto a los pasos.
+- Orden de las explicaciones elegible en `temario-mat.js` (`explicaciones.orden`: `general` o `concreto`). Los casos que no se hacen de cabeza usan siempre `concreto`.
+- Fichas: cambios porcentuales sucesivos, porcentaje como multiplicador, plantear una ecuación de primer grado y triángulo isósceles.
 
 ## Qué trae
 - **Formato 2 de explicación** (`mat-expl.js`): Qué piden, Método enlazado a su ficha, pasos cortos con un «¿Por qué?» plegado en cada uno, Respuesta tomada de la opción correcta (siempre con su formato), Estrategia de examen, Comprobación y «Si elegiste…» por opción con el paso marcado («Aquí estuvo el error», sin abrir nada solo). Si aciertas, los errores van en «Errores comunes», plegado. Orden `general` o `concreto` para comparar en la Fase 2. Las 328 explicaciones viejas siguen funcionando hasta migrarlas.

@@ -795,6 +795,78 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$x + 2y = 3$ y $2x + 4y = 7$. La $x$ y la $y$ van por $2$, pero $3 \cdot 2 = 6$, no $7$. Son paralelas: no hay solución.',
     error: 'Creer que todo sistema tiene una sola solución. Nunca hay exactamente dos: dos rectas distintas se cortan una vez o ninguna.',
     rel: ['sistemas-2x2']
+  },
+  'producto-cero': {
+    t: 'Regla del producto cero', tema: 'mt33', exam: 'AMBOS',
+    que: 'Si una multiplicación da $0$, al menos uno de los factores vale $0$.',
+    cuando: 'Una ecuación tiene $x^2$ y se puede escribir como una multiplicación igualada a $0$.',
+    como: [
+      'Pasa todo a un lado, para que el otro lado sea $0$.',
+      'Factoriza: escribe ese lado como una multiplicación.',
+      'Iguala cada factor a $0$ y despeja cada uno.',
+      'Responde con todas las soluciones.'
+    ],
+    porque: 'Dos números distintos de $0$ nunca dan $0$ al multiplicarse. Por eso, si el producto es $0$, uno de ellos tiene que ser $0$.',
+    ejemplo: '$(x - 2)(x + 5) = 0$. Entonces $x - 2 = 0$ o $x + 5 = 0$. Así $x = 2$ o $x = -5$.',
+    error: 'Usarla cuando el otro lado no es $0$. De $(x - 1)(x - 2) = 6$ no sale $x - 1 = 6$.',
+    rel: ['factorizar-trinomio', 'factor-comun', 'cuadratica-incompleta']
+  },
+  'cuadratica-incompleta': {
+    t: 'Ecuaciones de segundo grado incompletas', tema: 'mt33', exam: 'AMBOS',
+    que: 'Son ecuaciones con $x^2$ a las que les falta un término: el de la $x$ sola o el número solo.',
+    cuando: 'La ecuación tiene la forma $ax^2 = bx$ o $ax^2 = c$.',
+    como: [
+      'Si falta el número solo ($ax^2 = bx$): pasa todo a un lado y saca $x$ como factor común. Una solución es siempre $x = 0$.',
+      'Si falta la $x$ sola ($ax^2 = c$): deja sola la $x^2$ y busca el número que al cuadrado da ese valor.',
+      'En el segundo caso hay dos soluciones: una positiva y una negativa.'
+    ],
+    porque: 'Un número negativo al cuadrado da positivo: $(-3)^{2} = 9$, igual que $3^{2} = 9$. Por eso $x^2 = 9$ tiene dos soluciones.',
+    ejemplo: '$2x^2 = 6x$: $2x^2 - 6x = 0$, $2x(x - 3) = 0$, así $x = 0$ o $x = 3$. Y $x^2 - 16 = 0$: $x^2 = 16$, así $x = 4$ o $x = -4$.',
+    error: 'Dividir para $x$: se pierde la solución $x = 0$. Y olvidar la solución negativa de $x^2 = c$.',
+    rel: ['producto-cero', 'factor-comun']
+  },
+  'formula-general': {
+    t: 'Fórmula general de segundo grado', tema: 'mt33', exam: 'AMBOS',
+    que: 'Da las soluciones de cualquier ecuación $ax^2 + bx + c = 0$: $x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$.',
+    cuando: 'La ecuación tiene $x^2$ y no encuentras dos números enteros para factorizar.',
+    como: [
+      'Pasa todo a un lado e identifica $a$, $b$ y $c$, cada uno con su signo.',
+      'Calcula el discriminante: $\Delta = b^2 - 4ac$.',
+      'Reemplaza: $x = \dfrac{-b \pm \sqrt{\Delta}}{2a}$. El $\pm$ da dos soluciones.',
+      'Simplifica la raíz y luego la fracción.'
+    ],
+    porque: 'Sale de completar el cuadrado en $ax^2 + bx + c = 0$: se suma lo necesario para tener $(x + \text{algo})^2$ y se saca raíz.',
+    ejemplo: '$x^2 - 2x - 2 = 0$: $a = 1$, $b = -2$, $c = -2$. $\Delta = 4 + 8 = 12$. $x = \dfrac{2 \pm 2\sqrt{3}}{2} = 1 \pm \sqrt{3}$.',
+    error: 'Dividir para $2a$ solo la raíz. La raya de la fracción divide también al $-b$.',
+    rel: ['discriminante', 'radicales', 'producto-cero']
+  },
+  'discriminante': {
+    t: 'Discriminante', tema: 'mt33', exam: 'AMBOS',
+    que: 'Es el número $\Delta = b^2 - 4ac$, el que va dentro de la raíz en la fórmula general.',
+    cuando: 'Preguntan cuántas soluciones reales tiene una ecuación de segundo grado, sin resolverla.',
+    como: [
+      'Identifica $a$, $b$ y $c$ en $ax^2 + bx + c = 0$.',
+      'Calcula $\Delta = b^2 - 4ac$.',
+      'Si es positivo, hay dos soluciones. Si es $0$, hay una. Si es negativo, no hay solución real.'
+    ],
+    porque: 'La fórmula tiene $\pm\sqrt{\Delta}$. Si $\Delta$ es positivo, sumar y restar su raíz da dos valores. Si es $0$, uno solo. Si es negativo, la raíz no existe entre los números reales.',
+    ejemplo: '$x^2 + 2x + 5 = 0$: $\Delta = 4 - 20 = -16$. Es negativo: no hay solución real.',
+    error: 'Olvidar el signo de $c$. Con $c$ negativo, $-4ac$ se vuelve positivo.',
+    rel: ['formula-general']
+  },
+  'suma-producto-raices': {
+    t: 'Suma y producto de las soluciones', tema: 'mt33', exam: 'AMBOS',
+    que: 'En $ax^2 + bx + c = 0$, las dos soluciones suman $-\dfrac{b}{a}$ y su producto es $\dfrac{c}{a}$.',
+    cuando: 'Piden la suma o el producto de las soluciones sin resolver la ecuación.',
+    como: [
+      'Identifica $a$, $b$ y $c$, cada uno con su signo.',
+      'Suma: $-\dfrac{b}{a}$. No olvides el signo menos.',
+      'Producto: $\dfrac{c}{a}$.'
+    ],
+    porque: 'Si las soluciones son $x_1$ y $x_2$, la ecuación es $a(x - x_1)(x - x_2) = 0$. Al multiplicar, el número de la $x$ es $-a(x_1 + x_2)$, que es $b$. El número solo es $a x_1 x_2$, que es $c$.',
+    ejemplo: '$x^2 - 5x + 6 = 0$ tiene soluciones $2$ y $3$. Suma: $-\dfrac{-5}{1} = 5 = 2 + 3$. Producto: $\dfrac{6}{1} = 6 = 2 \cdot 3$.',
+    error: 'Olvidar el menos de la suma: es $-\dfrac{b}{a}$, no $\dfrac{b}{a}$.',
+    rel: ['formula-general']
   }
 };
 

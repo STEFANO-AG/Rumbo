@@ -78,7 +78,7 @@
   function NS(vals, dis, o) {
     o = o || {};
     const S = vs => $(tx`S = ` + SET(vs.map(norm).sort((p, q) => M.exVal(p) - M.exVal(q)).map(TX))), out = [{ t: S(vals) }];
-    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null, e: d.e || null }); });
     const xs = [vals.map(v => neg(v)), vals.length > 1 ? [vals[0]] : [add(vals[0] || 0, 1)], [], vals.concat([0]), vals.map(v => add(v, 1)), vals.concat([1]), vals.map(v => sub(v, 2)), [F(-1)], [F(2)]];
     xs.forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
     return { o: out, ans: { t: 'set', v: vals.map(norm), missMis: o.missMis, extraMis: o.extraMis }, sy: { a: PYset(vals) } };
@@ -3482,9 +3482,25 @@
       { d: 1, kind: 'problema', tipo: 'Resolver factorizando', micro: 'cuad', gen: R => {
         const r1 = nz(R, -9, 9), r2 = nz(R, -9, 9); if (r1 === r2) return null;
         const b = -(r1 + r2), c = r1 * r2, lo = Math.min(r1, r2), hi = Math.max(r1, r2);
-        return X(NS([F(r1), F(r2)], [{ v: [F(-r1), F(-r2)], mis: 'signo' }, { v: [F(r1)], mis: 'una-raiz' }, { v: [F(r1 + r2), F(r1 * r2)], mis: 'calculo' }], { missMis: 'una-raiz' }), {
+        const ch = r => `${-r > 0 ? 'Resta' : 'Suma'} $${Math.abs(r)}$ en los dos lados: $x = ${r}$`;
+        const pv = r => `$${P_(r)}^{2} + ${P_(b)} \\cdot ${P_(r)} + ${P_(c)} = 0$`;
+        return X(NS([F(r1), F(r2)], [{ v: [F(-r1), F(-r2)], mis: 'signo', e: 'signo' }, { v: [F(r1)], mis: 'una-raiz', e: 'unaRaiz' }, { v: [F(r1 + r2), F(r1 * r2)], mis: 'calculo' }], { missMis: 'una-raiz' }), {
           q: `Resuelve: $${poly([1, b, c])} = 0$.`, kind: 'problema',
-          sol: { piden: 'Todas las soluciones.', estrategia: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$.`, pasos: [[tx`(${lf(1, -r1)})(${lf(1, -r2)}) = 0`, 'factorizar'], [tx`${lf(1, -r1)} = 0 \quad\text{o}\quad ${lf(1, -r2)} = 0`, 'si un producto es 0, algún factor es 0'], [tx`x = ${r1} \quad\text{o}\quad x = ${r2}`, '']], res: tx`S = \{${lo};\ ${hi}\}` },
+          sol: {
+            v: 2, piden: 'Todas las soluciones de la ecuación.',
+            metodo: { f: 'producto-cero', t: 'Escribe el lado izquierdo como una multiplicación ([[factorizar-trinomio|factoriza]]). Si un producto vale $0$, uno de sus factores vale $0$.' },
+            pasos: [
+              { t: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$: son $${-r1}$ y $${-r2}$.`, por: ['¿Por qué esos dos números?', `Porque $(x + p)(x + q) = x^2 + (p + q)x + pq$. Aquí: $${P_(-r1)} \\cdot ${P_(-r2)} = ${c}$ y $${-r1} + ${P_(-r2)} = ${b}$.`] },
+              { t: `Factoriza: $(${lf(1, -r1)})(${lf(1, -r2)}) = 0$.`, por: ['¿De dónde sale cada paréntesis?', `Cada número va junto a una $x$: $x ${pm(-r1)}$ y $x ${pm(-r2)}$.`] },
+              { t: `Iguala cada factor a $0$: $${lf(1, -r1)} = 0$ o $${lf(1, -r2)} = 0$.`, por: ['¿Por qué cada factor a $0$?', 'Si un producto vale $0$, alguno de los factores vale $0$. Dos números distintos de $0$ nunca dan $0$ al multiplicarse.'] },
+              { t: `${ch(r1)}. ${ch(r2)}. Responde: $S = \\{${lo};\\ ${hi}\\}$.`, por: ['¿Por qué cambia el signo?', 'Para dejar sola la $x$ se hace lo contrario en los dos lados. Por eso el número aparece con el signo cambiado.'] }
+            ],
+            comp: `Reemplaza en la ecuación de partida. Con $x = ${r1}$: ${pv(r1)}. Con $x = ${r2}$: ${pv(r2)}.`,
+            si: {
+              signo: { t: `Cambiaste los signos de las soluciones. De $${lf(1, -r1)} = 0$ sale $x = ${r1}$: el número cambia de signo al pasar al otro lado.`, paso: 4 },
+              unaRaiz: { t: `Te quedaste con una sola solución. Cualquiera de los dos factores puede valer $0$, así que hay dos: $${lo}$ y $${hi}$.`, paso: 3 }
+            }, siSinError: 1
+          },
           key: `q1${lo},${hi}`, sy: { e: `FiniteSet(*solve(${PYp([1, b, c])},x))` }
         });
       } },
@@ -3492,17 +3508,47 @@
         if (R.int(0, 1) === 0) {
           const a = R.int(1, 6), b = nz(R, -24, 24), r = F(b, a);
           if (r.d > 4) return null;
-          const A = a === 1 ? '' : a;
-          return X(NS([F(0), r], [{ v: [r], mis: 'divide-x' }, { v: [F(0), neg(r)], mis: 'signo' }, { v: [F(0), F(b)], mis: 'despeje-div' }], { missMis: 'divide-x' }), {
+          const A = a === 1 ? '' : a, S = tx`S = ${SET(sortV([F(0), r]))}`;
+          return X(NS([F(0), r], [{ v: [r], mis: 'divide-x', e: 'divideX' }, { v: [F(0), neg(r)], mis: 'signo', e: 'signo' }, { v: [F(0), F(b)], mis: 'despeje-div', e: a === 1 ? null : 'sinDividir' }], { missMis: 'divide-x' }), {
             q: `Resuelve: $${A}x^2 = ${tm(b)}$.`, kind: 'problema',
-            sol: { piden: 'Todas las soluciones.', estrategia: 'NO dividas para $x$ (se perdería $x = 0$): pasa todo a un lado y saca factor común.', pasos: [[tx`${A}x^2 ${b < 0 ? '+ ' + tm(-b) : '- ' + tm(b)} = 0`, 'todo a un lado'], [tx`x(${lf(a, -b)}) = 0`, 'factor común'], [tx`x = 0 \quad\text{o}\quad x = ${fr(r)}`, '']], res: tx`S = ${SET(sortV([F(0), r]))}` },
+            sol: {
+              v: 2, piden: 'Todas las soluciones de la ecuación.',
+              metodo: { f: 'cuadratica-incompleta', t: 'No dividas para $x$. Pasa todo a un lado, saca $x$ como [[factor-comun|factor común]] y usa la [[producto-cero|regla del producto cero]].' },
+              pasos: [
+                { t: `Pasa todo a un lado: $${A}x^2 ${b < 0 ? '+ ' + tm(-b) : '- ' + tm(b)} = 0$.`, por: ['¿Por qué no se divide para $x$?', 'La $x$ podría valer $0$, y no se puede dividir para $0$. Si divides, pierdes la solución $x = 0$.'] },
+                { t: `Saca $x$ como factor común: $x(${lf(a, -b)}) = 0$.`, por: ['¿De dónde sale el paréntesis?', 'Los dos términos tienen una $x$. Al sacarla, cada término queda con una $x$ menos.'] },
+                { t: `Iguala cada factor a $0$: $x = 0$ o $${lf(a, -b)} = 0$.`, por: ['¿Por qué cada factor a $0$?', 'Si un producto vale $0$, alguno de los factores vale $0$.'] },
+                a === 1 ? { t: `Despeja en el segundo: $x = ${b}$.`, por: ['¿Por qué cambia el signo?', `${b > 0 ? 'Suma' : 'Resta'} $${Math.abs(b)}$ en los dos lados para dejar sola la $x$.`] }
+                  : { t: `Despeja en el segundo: $${tm(a)} = ${b}$, así $x = ${b} \\div ${a} = ${fr(r)}$.`, por: [`¿Por qué se divide para $${a}$?`, `$${tm(a)}$ quiere decir $${a}$ por $x$, y dividir deshace multiplicar.`] },
+                { t: `Responde con las dos soluciones: $${S}$.`, por: ['¿Por qué también el $0$?', `Con $x = 0$, los dos lados valen $0$. Es una solución tan válida como $${fr(r)}$.`] }
+              ],
+              comp: `Reemplaza $x = ${fr(r)}$ en la ecuación de partida: $${a} \\cdot \\left(${fr(r)}\\right)^{2} = ${fr(mul(a, mul(r, r)))}$ y $${P_(b)} \\cdot ${M.par(fr(r))} = ${fr(mul(b, r))}$. Dan lo mismo.`,
+              si: {
+                divideX: { t: 'Dividiste para $x$ y perdiste la solución $x = 0$. Pasa todo a un lado y saca factor común: así no se pierde ninguna.', paso: 1 },
+                signo: { t: `La segunda solución tiene el signo cambiado: es $${fr(r)}$.`, paso: 4 },
+                ...(a === 1 ? {} : { sinDividir: { t: `Te faltó dividir para $${a}$: de $${tm(a)} = ${b}$ sale $x = ${fr(r)}$.`, paso: 4 } })
+              }, siSinError: 2
+            },
             key: `q2a${a},${b}`, sy: { e: `FiniteSet(*solve(Eq(${a}*x**2,${b}*x),x))` }
           });
         }
-        const k = R.int(1, 9), a = R.pick([1, 1, 2, 3, 4]), c = a * k * k;
-        return X(NS([F(-k), F(k)], [{ v: [F(k)], mis: 'raiz-pm' }, { v: [F(-c), F(c)], mis: 'calculo' }, { v: [F(k * k)], mis: 'calculo' }], { missMis: 'raiz-pm' }), {
-          q: `Resuelve: $${a === 1 ? '' : a}x^2 - ${c} = 0$.`, kind: 'problema',
-          sol: { piden: 'Todas las soluciones.', estrategia: 'Despeja $x^2$ y saca raíz cuadrada: hay una solución positiva y una negativa.', pasos: UNIQ([[tx`${a === 1 ? '' : a}x^2 = ${c}`, 'pasar el número'], [tx`x^2 = ${k * k}`, a === 1 ? '' : `dividir para $${a}$`], [tx`x = \pm\sqrt{${k * k}} = \pm ${k}`, 'raíz cuadrada: dos signos']]), res: tx`S = \{-${k};\ ${k}\}` },
+        const k = R.int(1, 9), a = R.pick([1, 1, 2, 3, 4]), c = a * k * k, A = a === 1 ? '' : a;
+        const pasos = [{ t: `Suma $${c}$ en los dos lados: $${A}x^2 = ${c}$.`, por: ['¿Por qué en los dos lados?', 'Una ecuación es como una balanza: si haces lo mismo en los dos lados, sigue en equilibrio.'] }];
+        if (a !== 1) pasos.push({ t: `Divide para $${a}$: $x^2 = ${c} \\div ${a} = ${k * k}$.`, por: [`¿Por qué para $${a}$?`, `$${a}x^2$ quiere decir $${a}$ por $x^2$, y dividir deshace multiplicar.`] });
+        pasos.push({ t: `Busca los números que al cuadrado dan $${k * k}$: $x = ${k}$ o $x = -${k}$.`, por: ['¿Por qué también el negativo?', `Un negativo al cuadrado da positivo: $(-${k}) \\cdot (-${k}) = ${k * k}$. Por eso $-${k}$ también cumple.`] },
+          { t: `Responde con las dos: $S = \\{-${k};\\ ${k}\\}$.`, por: ['¿Por qué se escriben las dos?', 'La pregunta pide todas las soluciones. Si das solo una, la respuesta queda incompleta.'] });
+        return X(NS([F(-k), F(k)], [{ v: [F(k)], mis: 'raiz-pm', e: 'soloPositiva' }, { v: [F(-c), F(c)], mis: 'calculo', e: a === 1 ? 'sinRaiz' : null }, { v: [F(k * k)], mis: 'calculo' }], { missMis: 'raiz-pm' }), {
+          q: `Resuelve: $${A}x^2 - ${c} = 0$.`, kind: 'problema',
+          sol: {
+            v: 2, piden: 'Todas las soluciones de la ecuación.',
+            metodo: { f: 'cuadratica-incompleta', t: 'Deja sola la $x^2$ y saca raíz cuadrada. Hay dos soluciones: una positiva y una negativa.' },
+            pasos,
+            comp: `Reemplaza $x = -${k}$ en la ecuación de partida: $${a} \\cdot (-${k})^{2} - ${c} = 0$.`,
+            si: {
+              soloPositiva: { t: `Olvidaste la solución negativa. También $(-${k})^{2} = ${k * k}$, así que $-${k}$ cumple.`, paso: pasos.length - 1 },
+              ...(a === 1 ? { sinRaiz: { t: `Te faltó sacar la raíz. De $x^2 = ${c}$ no sale $x = ${c}$: sale el número que al cuadrado da $${c}$.`, paso: pasos.length - 1 } } : {})
+            }, siSinError: 1
+          },
           key: `q2b${a},${k}`, sy: { e: `FiniteSet(*solve(${a}*x**2-${c},x))` }
         });
       } },
@@ -3511,13 +3557,34 @@
         if (D <= 0 || Number.isInteger(Math.sqrt(D))) return null;
         const root = (B, K, Dn, m) => { const top = `${B ? B + ' \\pm ' : '\\pm '}${K === 1 ? '' : K}\\sqrt{${m}}`; return Dn === 1 ? `x = ${top}` : `x = \\dfrac{${top}}{${Dn}}`; };
         const simp = (B, K, Dn, m) => { const g = gcd(gcd(Math.abs(B), K), Math.abs(Dn)); return root(B / g, K / g, Dn / g, m); };
-        const [k, m] = M.sqrtSimp(D), ok = simp(-b, k, 2 * a, m);
-        const wr = [{ t: simp(b, k, 2 * a, m), mis: 'formula-general' }, { t: simp(-b, k, a, m), mis: 'formula-general' }];
-        const D2 = b * b + 4 * a * c; if (D2 > 0 && !Number.isInteger(Math.sqrt(D2))) { const [k2, m2] = M.sqrtSimp(D2); wr.push({ t: simp(-b, k2, 2 * a, m2), mis: 'signo' }); }
-        wr.push({ t: `x = ${b ? -b + ' \\pm ' : '\\pm '}\\dfrac{${k === 1 ? '' : k}\\sqrt{${m}}}{${2 * a}}`, mis: 'formula-general' }, simp(-b, k + 1, 2 * a, m));
+        const [k, m] = M.sqrtSimp(D), ok = simp(-b, k, 2 * a, m), g = gcd(gcd(Math.abs(b), k), 2 * a);
+        const wr = [{ t: simp(b, k, 2 * a, m), mis: 'formula-general', e: 'signoB' }, { t: simp(-b, k, a, m), mis: 'formula-general', e: 'sinDos' }];
+        const D2 = b * b + 4 * a * c; if (D2 > 0 && !Number.isInteger(Math.sqrt(D2))) { const [k2, m2] = M.sqrtSimp(D2); wr.push({ t: simp(-b, k2, 2 * a, m2), mis: 'signo', e: 'signoC' }); }
+        wr.push({ t: `x = ${b ? -b + ' \\pm ' : '\\pm '}\\dfrac{${k === 1 ? '' : k}\\sqrt{${m}}}{${2 * a}}`, mis: 'formula-general', e: b ? 'soloRaiz' : null }, simp(-b, k + 1, 2 * a, m));
+        const arriba = `${b ? -b + ' \\pm ' : '\\pm '}`;
+        const pasos = [
+          { t: `Identifica los números: $a = ${a}$, $b = ${b}$ y $c = ${c}$.`, por: ['¿Cuál es cada letra?', 'En $ax^2 + bx + c = 0$, $a$ acompaña a $x^2$ y $b$ a la $x$. $c$ es el número solo. Cada uno lleva su signo.'] },
+          { t: `Calcula el discriminante: $\\Delta = ${P_(b)}^{2} - 4 \\cdot ${a} \\cdot ${P_(c)} = ${b * b} ${pm(-4 * a * c)} = ${D}$.`, por: ['¿Qué es $\\Delta$?', 'Es lo que va dentro de la raíz en la fórmula: $b^2 - 4ac$. Se calcula aparte para no confundir los signos.'] },
+          { t: `Reemplaza en la fórmula: $x = \\dfrac{${arriba}\\sqrt{${D}}}{${2 * a}}$.`, por: [b ? '¿Por qué arriba va $' + (-b) + '$?' : '¿Por qué arriba no hay número?', b ? `La fórmula empieza con $-b$, el opuesto de $b$. Como $b = ${b}$, se escribe $${-b}$. Abajo va $2a = 2 \\cdot ${a} = ${2 * a}$.` : `La fórmula empieza con $-b$, y aquí $b = 0$. Abajo va $2a = 2 \\cdot ${a} = ${2 * a}$.`] }
+        ];
+        if (k !== 1) pasos.push({ t: `Simplifica la raíz: $\\sqrt{${D}} = \\sqrt{${k * k} \\cdot ${m}} = ${k}\\sqrt{${m}}$.`, por: ['¿Cómo se simplifica?', `Busca un cuadrado que divida a $${D}$: $${k * k} = ${k}^{2}$. Su raíz, $${k}$, sale afuera.`] });
+        pasos.push(g > 1 ? { t: `Divide arriba y abajo para $${g}$: $${ok}$.`, por: [`¿Por qué todo para $${g}$?`, 'La raya de la fracción divide a todo lo de arriba. Para simplificar, cada término de arriba y el de abajo se dividen por el mismo número.'] }
+          : { t: `La fracción ya no se simplifica: $${ok}$.`, por: ['¿Qué significa el $\\pm$?', 'Junta las dos soluciones en una línea: una con $+$ y otra con $-$.'] });
+        const L = pasos.length;
         return X(EX(R, ok, wr), {
           q: `Resuelve con la fórmula general: $${poly([a, b, c])} = 0$.`, kind: 'problema',
-          sol: { piden: 'Las dos soluciones exactas (con radicales).', estrategia: 'Calcula el discriminante y reemplaza en la fórmula general; al final simplifica la raíz y la fracción.', pasos: UNIQ([[tx`\Delta = ${P_(b)}^2 - 4\cdot ${a}\cdot ${P_(c)} = ${D}`, 'discriminante'], [tx`x = \dfrac{${b ? -b + ' \\pm ' : '\\pm '}\sqrt{${D}}}{${2 * a}}`, 'fórmula general'], k === 1 ? null : [tx`\sqrt{${D}} = ${k}\sqrt{${m}}`, 'simplificar la raíz'], [ok, 'simplificar']]), res: ok },
+          sol: {
+            v: 2, piden: 'Las dos soluciones exactas, con raíces.',
+            metodo: { f: 'formula-general', t: 'Cuando no se puede factorizar con números enteros, la fórmula general $x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ da las dos soluciones.' },
+            pasos,
+            comp: `Suma las dos soluciones: las raíces se cancelan y queda $\\dfrac{2 \\cdot ${P_(-b)}}{${2 * a}} = ${fr(F(-b, a))}$. Debe coincidir con $-\\dfrac{b}{a} = ${fr(F(-b, a))}$, la [[suma-producto-raices|suma de las soluciones]].`,
+            si: {
+              signoB: { t: `Usaste $b$ en lugar de $-b$. La fórmula empieza con el opuesto de $b$: aquí $${-b}$.`, paso: 3 },
+              sinDos: { t: `Dividiste para $a$ en lugar de $2a$. Abajo va $2 \\cdot ${a} = ${2 * a}$.`, paso: 3 },
+              signoC: { t: `Cambiaste el signo de $4ac$. El discriminante es $b^2 - 4ac$, y con $c = ${c}$ da $${D}$.`, paso: 2 },
+              soloRaiz: { t: `Dividiste para $${2 * a}$ solo la raíz. La raya de la fracción divide también al $${-b}$.`, paso: L }
+            }, siSinError: 2
+          },
           key: `q3${a},${b},${c}`, sy: { e: `FiniteSet(*solve(${PYp([a, b, c])},x))`, a: `FiniteSet((${-b}+sqrt(${D}))/${2 * a},(${-b}-sqrt(${D}))/${2 * a})` }
         });
       } },
@@ -3527,9 +3594,21 @@
         if (w === 1) { const r = nz(R, -6, 6); b = -2 * a * r; c = a * r * r; }
         else { b = R.int(-9, 9); c = nz(R, -9, 9); const D0 = b * b - 4 * a * c; if (w === 0 ? D0 <= 0 : D0 >= 0) return null; }
         const D = b * b - 4 * a * c, opts = ['Dos soluciones reales distintas', 'Una solución real (raíz doble)', 'Ninguna solución real'];
-        return X(CON(R, opts[w], opts.filter((_, i) => i !== w).concat(['Tres soluciones reales', 'Infinitas soluciones']), true), {
+        const fin = w === 0 ? { t: `$${D}$ es positivo: hay dos soluciones reales distintas.`, por: ['¿Por qué dos?', 'En la fórmula aparece $\\pm\\sqrt{\\Delta}$. Si $\\Delta$ es positivo, sumar y restar su raíz da dos resultados distintos.'] }
+          : w === 1 ? { t: '$\\Delta = 0$: hay una sola solución, llamada raíz doble.', por: ['¿Por qué una?', 'La raíz de $0$ es $0$. Sumar o restar $0$ da el mismo resultado.'] }
+            : { t: `$${D}$ es negativo: no hay solución real.`, por: ['¿Por qué ninguna?', 'Ningún número real al cuadrado da negativo. Por eso la raíz de $\\Delta$ no existe entre los números reales.'] };
+        return X(CON(R, opts[w], opts.filter((_, i) => i !== w).concat([{ t: 'Tres soluciones reales', e: 'mas' }, { t: 'Infinitas soluciones', e: 'mas' }]), true), {
           q: `Sin resolverla, ¿cuántas soluciones reales tiene $${poly([a, b, c])} = 0$?`,
-          sol: { piden: 'El número de soluciones reales.', estrategia: 'Calcula el discriminante $\\Delta = b^2 - 4ac$: positivo, dos; cero, una; negativo, ninguna.', pasos: [[tx`\Delta = ${P_(b)}^2 - 4\cdot ${a}\cdot ${P_(c)} = ${D}`, ''], [tx`\Delta ${D > 0 ? '> 0' : D === 0 ? '= 0' : '< 0'}`, opts[w].toLowerCase()]], res: tx`\Delta = ${D}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Cuántas soluciones reales tiene la ecuación, sin resolverla.',
+            metodo: { f: 'discriminante', t: 'El discriminante $\\Delta = b^2 - 4ac$ dice cuántas soluciones hay: si es positivo, dos; si es cero, una; si es negativo, ninguna.' },
+            pasos: [
+              { t: `Identifica los números: $a = ${a}$, $b = ${b}$ y $c = ${c}$.`, por: ['¿Cuál es cada letra?', 'En $ax^2 + bx + c = 0$, $a$ acompaña a $x^2$ y $b$ a la $x$. $c$ es el número solo.'] },
+              { t: `Calcula $\\Delta = ${P_(b)}^{2} - 4 \\cdot ${a} \\cdot ${P_(c)} = ${b * b} ${pm(-4 * a * c)} = ${D}$.`, por: ['¿Por qué el discriminante?', 'Es lo que va dentro de la raíz en la fórmula general. Su signo dice cuántas soluciones hay.'] },
+              fin
+            ],
+            si: { mas: { t: 'Una ecuación de segundo grado tiene como máximo dos soluciones. Nunca tres ni infinitas.', paso: 3 } }, siSinError: 2
+          },
           key: `q4${a},${b},${c}`
         });
       } },
@@ -3537,42 +3616,113 @@
         const a = R.pick([1, 2, 3, 4, 5]), b = nz(R, -12, 12), c = nz(R, -12, 12), w = R.int(0, 1);
         if (b * b - 4 * a * c <= 0) return null;
         const ans = w === 0 ? F(-b, a) : F(c, a);
-        return X(NX(ans, w === 0 ? [{ v: F(b, a), mis: 'signo' }, { v: F(c, a), mis: 'lectura' }, { v: F(-b, 2 * a), mis: 'formula-general' }] : [{ v: F(-c, a), mis: 'signo' }, { v: F(-b, a), mis: 'lectura' }, { v: F(c * a), mis: 'calculo' }]), {
+        return X(NX(ans, w === 0 ? [{ v: F(b, a), mis: 'signo', e: 'signo' }, { v: F(c, a), mis: 'lectura', e: 'otra' }, { v: F(-b, 2 * a), mis: 'formula-general', e: 'dosA' }] : [{ v: F(-c, a), mis: 'signo', e: 'signo' }, { v: F(-b, a), mis: 'lectura', e: 'otra' }, { v: F(c * a), mis: 'calculo', e: 'multiplicar' }]), {
           q: `Sin resolver la ecuación $${poly([a, b, c])} = 0$, ¿cuánto vale ${w === 0 ? 'la suma' : 'el producto'} de sus dos soluciones?`,
-          sol: { piden: w === 0 ? '$x_1 + x_2$.' : '$x_1 \\cdot x_2$.', estrategia: 'Para $ax^2 + bx + c = 0$: $x_1 + x_2 = -\\dfrac{b}{a}$ y $x_1 \\cdot x_2 = \\dfrac{c}{a}$.', pasos: [[w === 0 ? tx`x_1 + x_2 = -\dfrac{${b}}{${a}}` : tx`x_1 \cdot x_2 = \dfrac{${c}}{${a}}`, ''], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, tipo: 'concepto', piden: w === 0 ? 'La suma de las dos soluciones, $x_1 + x_2$.' : 'El producto de las dos soluciones, $x_1 \\cdot x_2$.',
+            metodo: { f: 'suma-producto-raices', t: 'En $ax^2 + bx + c = 0$, las soluciones suman $-\\dfrac{b}{a}$ y su producto es $\\dfrac{c}{a}$. No hace falta hallarlas.' },
+            pasos: [
+              { t: `Identifica los números: $a = ${a}$, $b = ${b}$ y $c = ${c}$.`, por: ['¿Cuál es cada letra?', 'En $ax^2 + bx + c = 0$, $a$ acompaña a $x^2$ y $b$ a la $x$. $c$ es el número solo.'] },
+              w === 0 ? { t: `Suma: $x_1 + x_2 = -\\dfrac{b}{a} = \\dfrac{${-b}}{${a}} = ${fr(ans)}$.`, por: ['¿De dónde sale $-\\dfrac{b}{a}$?', 'Suma las dos soluciones de la fórmula general: el $+\\sqrt{\\Delta}$ y el $-\\sqrt{\\Delta}$ se cancelan. Queda $\\dfrac{-2b}{2a} = -\\dfrac{b}{a}$.'] }
+                : { t: `Producto: $x_1 \\cdot x_2 = \\dfrac{c}{a} = \\dfrac{${c}}{${a}} = ${fr(ans)}$.`, por: ['¿De dónde sale $\\dfrac{c}{a}$?', 'La ecuación se puede escribir $a(x - x_1)(x - x_2) = 0$. Al multiplicar, el número solo es $a \\cdot x_1 x_2$, y ese número es $c$.'] }
+            ],
+            si: w === 0 ? {
+              signo: { t: 'Olvidaste el signo menos: la suma es $-\\dfrac{b}{a}$, no $\\dfrac{b}{a}$.', paso: 2 },
+              otra: { t: 'Calculaste el producto, $\\dfrac{c}{a}$. La pregunta pide la suma.', paso: 2 },
+              dosA: { t: 'Dividiste para $2a$. Eso da la mitad de la suma; la suma es $-\\dfrac{b}{a}$.', paso: 2 }
+            } : {
+              signo: { t: 'El producto es $\\dfrac{c}{a}$, sin signo menos.', paso: 2 },
+              otra: { t: 'Calculaste la suma, $-\\dfrac{b}{a}$. La pregunta pide el producto.', paso: 2 },
+              multiplicar: { t: 'Multiplicaste $c$ por $a$. El producto de las soluciones es $c$ dividido para $a$.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `q5${a},${b},${c},${w}`, sy: { e: w === 0 ? `Add(*solve(${PYp([a, b, c])},x))` : `Mul(*solve(${PYp([a, b, c])},x))` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Problema que lleva a una cuadrática', micro: 'cuad', gen: R => {
         const w = R.int(0, 2);
+        const met = { f: 'producto-cero', t: '[[plantear-ecuacion|Plantea la ecuación]] con los datos. Como queda un cuadrado, pasa todo a un lado, factoriza y usa la regla del producto cero.' };
+        const cero = ['¿Por qué igualar a $0$?', 'La regla del producto cero solo funciona si un lado vale $0$. Por eso primero se pasa todo a un lado.'];
         if (w === 0) {
           const a = R.int(3, 15), d = R.int(2, 9), A = a * (a + d);
-          return X(NX(a, [{ v: a + d, mis: 'lectura' }, { v: F(A, d), mis: 'calculo' }, { v: a + 1, mis: 'calculo' }], { pos: true, u: 'm' }), {
+          return X(NX(a, [{ v: a + d, mis: 'lectura', e: 'largo' }, { v: F(A, d), mis: 'calculo' }, { v: a + 1, mis: 'calculo' }], { pos: true, u: 'm' }), {
             q: `Un terreno rectangular tiene $${A}\\ \\mathrm{m^2}$ de área y su largo mide ${d} m más que su ancho. ¿Cuánto mide el ancho?`,
-            sol: { piden: 'El ancho del terreno.', estrategia: `Ancho: $a$; largo: $a + ${d}$. El área es ancho por largo.`, pasos: [[tx`a(a + ${d}) = ${A}`, 'plantear'], [tx`a^2 + ${d}a - ${A} = 0`, ''], [tx`(a - ${a})(a + ${a + d}) = 0`, 'factorizar'], [tx`a = ${a} \quad\text{o}\quad a = -${a + d}`, 'una longitud no puede ser negativa']], res: tx`${a}\ \mathrm{m}`, comp: `$${a} \\cdot ${a + d} = ${A}$ ✓` },
+            sol: {
+              v: 2, piden: 'Cuánto mide el ancho del terreno.', metodo: met,
+              pasos: [
+                { t: `Llama $a$ al ancho. El largo mide $${d}$ más: $a + ${d}$.`, por: ['¿Por qué la letra va en el ancho?', 'El largo se describe a partir del ancho. Así los dos lados quedan escritos con la misma letra.'] },
+                { t: `El área es ancho por largo: $a(a + ${d}) = ${A}$.`, por: ['¿Por qué se multiplica?', 'El área de un rectángulo es su ancho por su largo.'] },
+                { t: `Quita el paréntesis y pasa todo a un lado: $a^2 + ${d}a - ${A} = 0$.`, por: cero },
+                { t: `Factoriza: $(a - ${a})(a + ${a + d}) = 0$.`, por: [`¿Cómo se hallan $${a}$ y $${a + d}$?`, `Se buscan dos números que multiplicados den $-${A}$ y sumados den $${d}$: $${P_(-a)} \\cdot ${a + d} = -${A}$ y $-${a} + ${a + d} = ${d}$.`] },
+                { t: `Así $a = ${a}$ o $a = -${a + d}$. Una medida no puede ser negativa: el ancho mide $${a}$ m.`, por: ['¿Por qué se descarta el negativo?', 'Los lados de un terreno miden más que $0$. La ecuación da dos soluciones, pero solo una tiene sentido aquí.'] }
+              ],
+              estrategia: { t: 'Si no recuerdas el método, prueba las opciones.', pasos: [`Cada opción es un ancho: multiplícala por ella más $${d}$.`, `Con $${a}$: $${a} \\cdot ${a + d} = ${A}$. Cumple.`], conecta: 'Es la ecuación del paso 2, probada con números.' },
+              comp: `Reemplaza en el enunciado: el largo mide $${a} + ${d} = ${a + d}$ m, y el área es $${a} \\cdot ${a + d} = ${A}$ metros cuadrados.`,
+              si: { largo: { t: `Respondiste el largo, $${a + d}$ m. La pregunta pide el ancho, $${a}$ m.`, paso: 5 } }, siSinError: 4
+            },
             key: `q6a${a},${d}`, sy: { e: `Max(*solve(x*(x+${d})-${A},x))` }
           });
         }
         if (w === 1) {
           const n = R.int(4, 30), P = n * (n + 1);
-          return X(NX(n, [{ v: n + 1, mis: 'lectura' }, { v: F(P, 2), mis: 'calculo' }, { v: n - 1, mis: 'calculo' }], { pos: true }), {
+          return X(NX(n, [{ v: n + 1, mis: 'lectura', e: 'mayor' }, { v: F(P, 2), mis: 'calculo' }, { v: n - 1, mis: 'calculo' }], { pos: true }), {
             q: `El producto de dos números enteros positivos consecutivos es ${P}. ¿Cuál es el menor?`,
-            sol: { piden: 'El menor de los dos números.', estrategia: 'Los números son $n$ y $n + 1$.', pasos: [[tx`n(n + 1) = ${P}`, 'plantear'], [tx`n^2 + n - ${P} = 0`, ''], [tx`(n - ${n})(n + ${n + 1}) = 0`, 'factorizar'], [tx`n = ${n}`, 'el negativo no sirve: son positivos']], res: String(n), comp: `$${n}\\cdot ${n + 1} = ${P}$ ✓` },
+            sol: {
+              v: 2, piden: 'El menor de los dos números.', metodo: met,
+              pasos: [
+                { t: 'Llama $n$ al menor. El siguiente es $n + 1$.', por: ['¿Por qué $n + 1$?', 'Consecutivos quiere decir uno detrás de otro: el siguiente es una unidad mayor.'] },
+                { t: `Plantea: $n(n + 1) = ${P}$.`, por: ['¿Por qué se multiplica?', `El enunciado dice que el producto de los dos es ${P}.`] },
+                { t: `Quita el paréntesis y pasa todo a un lado: $n^2 + n - ${P} = 0$.`, por: cero },
+                { t: `Factoriza: $(n - ${n})(n + ${n + 1}) = 0$.`, por: [`¿Cómo se hallan $${n}$ y $${n + 1}$?`, `Se buscan dos números que multiplicados den $-${P}$ y sumados den $1$: $${P_(-n)} \\cdot ${n + 1} = -${P}$ y $-${n} + ${n + 1} = 1$.`] },
+                { t: `Así $n = ${n}$ o $n = -${n + 1}$. Los números son positivos: el menor es $${n}$.`, por: ['¿Por qué se descarta el negativo?', 'El enunciado dice que los números son positivos.'] }
+              ],
+              estrategia: { t: 'Si no recuerdas el método, prueba con números seguidos.', pasos: [`$${n - 1} \\cdot ${n} = ${(n - 1) * n}$: no llega a ${P}.`, `$${n} \\cdot ${n + 1} = ${P}$: cumple.`], conecta: 'Es la ecuación del paso 2, probada con números.' },
+              comp: `Reemplaza en el enunciado: $${n}$ y $${n + 1}$ son seguidos, y $${n} \\cdot ${n + 1} = ${P}$.`,
+              si: { mayor: { t: `Respondiste el mayor, $${n + 1}$. La pregunta pide el menor, $${n}$.`, paso: 5 } }, siSinError: 4
+            },
             key: `q6b${n}`, sy: { e: `Max(*solve(x*(x+1)-${P},x))` }
           });
         }
         const t = R.int(2, 8), v = 5 * t;
-        return X(NX(t, [{ v: F(t, 2), mis: 'lectura' }, { v: v, mis: 'calculo' }, { v: t * t, mis: 'calculo' }, { v: t + 5, mis: 'calculo' }], { pos: true, u: 's' }), {
+        return X(NX(t, [{ v: F(t, 2), mis: 'lectura', e: 'mitad' }, { v: v, mis: 'calculo' }, { v: t * t, mis: 'calculo' }, { v: t + 5, mis: 'calculo' }], { pos: true, u: 's' }), {
           q: `La altura de una pelota lanzada hacia arriba desde el suelo es $h = ${v}t - 5t^2$ ($h$ en metros, $t$ en segundos). ¿Después de cuántos segundos vuelve al suelo?`,
-          sol: { piden: 'El instante (distinto de 0) en que $h = 0$.', estrategia: 'En el suelo la altura es 0: iguala a 0 y saca factor común.', pasos: [[tx`${v}t - 5t^2 = 0`, 'en el suelo, $h = 0$'], [tx`5t(${t} - t) = 0`, 'factor común'], [tx`t = 0 \quad\text{o}\quad t = ${t}`, '$t = 0$ es el lanzamiento']], res: tx`${t}\ \mathrm{s}` },
+          sol: {
+            v: 2, piden: 'El tiempo, distinto de $0$, en que la altura vuelve a ser $0$.',
+            metodo: { f: 'producto-cero', t: 'En el suelo la altura es $0$. Iguala la fórmula a $0$, saca [[factor-comun|factor común]] y usa la regla del producto cero.' },
+            pasos: [
+              { t: `En el suelo la altura es $0$: $${v}t - 5t^2 = 0$.`, por: ['¿Por qué $h = 0$?', '$h$ mide la altura sobre el suelo. Cuando la pelota toca el suelo, esa altura es $0$.'] },
+              { t: `Saca $5t$ como factor común: $5t(${t} - t) = 0$.`, por: ['¿De dónde sale el paréntesis?', `$${v}t$ es $5t$ por $${t}$, y $5t^2$ es $5t$ por $t$. Al sacar $5t$, queda $${t} - t$.`] },
+              { t: `Iguala cada factor a $0$: $5t = 0$ o $${t} - t = 0$. Así $t = 0$ o $t = ${t}$.`, por: ['¿Por qué cada factor a $0$?', 'Si un producto vale $0$, alguno de los factores vale $0$.'] },
+              { t: `$t = 0$ es el lanzamiento. Responde: vuelve al suelo a los $${t}$ s.`, por: ['¿Por qué no sirve $t = 0$?', 'En $t = 0$ la pelota recién sale del suelo. La pregunta pide cuándo vuelve.'] }
+            ],
+            comp: `Reemplaza $t = ${t}$ en la fórmula: $${v} \\cdot ${t} - 5 \\cdot ${t}^{2} = 0$.`,
+            si: { mitad: { t: `En $${fr(F(t, 2))}$ s la pelota está en lo más alto, a mitad del vuelo. Vuelve al suelo en el doble de ese tiempo.`, paso: 4 } }, siSinError: 2
+          },
           key: `q6c${t}`, sy: { e: `Max(*solve(${v}*x-5*x**2,x))` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
         const v = R.int(0, 2), k = R.int(2, 9), a = R.int(1, 9), b = R.int(1, 9);
-        if (v === 0) return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 = ${k}x$:`, steps: [tx`\dfrac{x^2}{x} = \dfrac{${k}x}{x}`, tx`x = ${k}`, tx`S = \{${k}\}`], bad: 0, mis: 'divide-x', why: `Dividir para $x$ supone que $x \\ne 0$, y así se pierde la solución $x = 0$. Lo correcto: $x^2 - ${k}x = 0$, $x(x - ${k}) = 0$, $S = \\{0;\\ ${k}\\}$.` }), { key: `se33a${k}` });
-        if (v === 1) return X(STEPERR(R, { intro: `Un estudiante resolvió $(x - ${a})(x + ${b}) = 0$:`, steps: [tx`x - ${a} = 0 \ \text{o}\ x + ${b} = 0`, tx`x = ${-a} \ \text{o}\ x = ${b}`, tx`S = \{${Math.min(-a, b)};\ ${Math.max(-a, b)}\}`], bad: 1, mis: 'signo', why: `De $x - ${a} = 0$ sale $x = ${a}$, y de $x + ${b} = 0$ sale $x = -${b}$: $S = \\{-${b};\\ ${a}\\}$.` }), { key: `se33b${a},${b}` });
-        return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 - ${k}x = 0$:`, steps: [tx`x(x - ${k}) = 0`, tx`x = 0 \ \text{o}\ x - ${k} = 0`, tx`S = \{0;\ ${k}\}`], bad: null, why: 'Todo es correcto: factor común y producto igual a cero.' }), { key: `se33c${k}` });
+        const met = { f: 'producto-cero', t: 'Revisa cada paso con su regla. Si hay $x^2$, nunca se divide para $x$: se factoriza y se usa la regla del producto cero.' };
+        const cero = ['¿Por qué cada factor a $0$?', 'Si un producto vale $0$, alguno de los factores vale $0$.'];
+        const S2 = (pasos, siSinError) => ({ v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: met, pasos, siSinError });
+        if (v === 0) return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 = ${k}x$:`, steps: [tx`\dfrac{x^2}{x} = \dfrac{${k}x}{x}`, tx`x = ${k}`, tx`S = \{${k}\}`], bad: 0, mis: 'divide-x', why: `Dividir para $x$ supone que $x \\ne 0$, y así se pierde la solución $x = 0$. Lo correcto: $x^2 - ${k}x = 0$, $x(x - ${k}) = 0$, $S = \\{0;\\ ${k}\\}$.` }), { key: `se33a${k}`,
+          sol: S2([
+            { t: 'En el paso 1 dividió los dos lados para $x$.', por: ['¿Qué tiene de malo?', 'Si $x = 0$, dividir para $x$ es dividir para $0$, y eso no se puede. Así se pierde la solución $x = 0$.'] },
+            { t: `Lo correcto: $x^2 - ${k}x = 0$, o sea $x(x - ${k}) = 0$. Así $S = \\{0;\\ ${k}\\}$.`, por: ['¿Cómo se comprueba?', `$0^{2} = ${k} \\cdot 0$ y $${k}^{2} = ${k} \\cdot ${k}$. Las dos cumplen.`] }
+          ], 1) });
+        if (v === 1) return X(STEPERR(R, { intro: `Un estudiante resolvió $(x - ${a})(x + ${b}) = 0$:`, steps: [tx`x - ${a} = 0 \ \text{o}\ x + ${b} = 0`, tx`x = ${-a} \ \text{o}\ x = ${b}`, tx`S = \{${Math.min(-a, b)};\ ${Math.max(-a, b)}\}`], bad: 1, mis: 'signo', why: `De $x - ${a} = 0$ sale $x = ${a}$, y de $x + ${b} = 0$ sale $x = -${b}$: $S = \\{-${b};\\ ${a}\\}$.` }), { key: `se33b${a},${b}`,
+          sol: S2([
+            { t: 'El paso 1 está bien: iguala cada factor a $0$.', por: cero },
+            { t: `En el paso 2 cambió mal los signos. De $x - ${a} = 0$ sale $x = ${a}$, y de $x + ${b} = 0$ sale $x = -${b}$.`, por: ['¿Por qué ese signo?', `Para quitar el $-${a}$ se suma $${a}$ en los dos lados. Para quitar el $+${b}$ se resta $${b}$.`] },
+            { t: `Lo correcto: $S = \\{-${b};\\ ${a}\\}$.`, por: ['¿Cómo se comprueba?', `Con $x = ${a}$, el primer paréntesis vale $${a} - ${a} = 0$. Con $x = -${b}$, el segundo vale $-${b} + ${b} = 0$.`] }
+          ], 2) });
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $x^2 - ${k}x = 0$:`, steps: [tx`x(x - ${k}) = 0`, tx`x = 0 \ \text{o}\ x - ${k} = 0`, tx`S = \{0;\ ${k}\}`], bad: null, why: 'Todo es correcto: factor común y producto igual a cero.' }), { key: `se33c${k}`,
+          sol: S2([
+            { t: `El paso 1 saca bien la $x$ como factor común: $x(x - ${k})$ vuelve a dar $x^2 - ${k}x$.`, por: ['¿Cómo se comprueba?', `Multiplica: $x$ por $x$ da $x^2$, y $x$ por $-${k}$ da $-${k}x$.`] },
+            { t: 'El paso 2 usa bien la regla del producto cero.', por: cero },
+            { t: `El paso 3 despeja bien: $x = ${k}$. No hay error.`, por: ['¿Cómo se comprueba?', `$${k}^{2} - ${k} \\cdot ${k} = 0$ y $0^{2} - ${k} \\cdot 0 = 0$.`] }
+          ], 1) });
       } }
     ]
   };

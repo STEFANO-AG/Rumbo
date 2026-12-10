@@ -4165,16 +4165,45 @@
       { d: 1, kind: 'problema', tipo: 'Ecuación con valor absoluto', micro: 'abs', gen: R => {
         const a = R.pick([1, 1, 2, 3, -1, -2]), b = R.int(-9, 9), c = R.int(-4, 12);
         if (c === 0) return null;
-        if (c < 0) return X(NS([], [{ v: [F(c - b, a), F(-c - b, a)], mis: 'abs-neg' }, { v: [F(c - b, a)], mis: 'abs-neg' }, { v: [F(-b, a)], mis: 'calculo' }]), {
+        const met = { f: 'ecuacion-valor-absoluto', t: 'Un valor absoluto es una distancia al $0$. Si vale $c$, lo de adentro vale $c$ o $-c$: se resuelven los dos casos.' };
+        if (c < 0) return X(NS([], [{ v: [F(c - b, a), F(-c - b, a)], mis: 'abs-neg', e: 'ignoroSigno' }, { v: [F(c - b, a)], mis: 'abs-neg', e: 'sinBarras' }, { v: [F(-b, a)], mis: 'calculo' }]), {
           q: `Resuelve: $|${lf(a, b)}| = ${c}$.`, kind: 'problema',
-          sol: { piden: 'El conjunto solución.', estrategia: 'Un valor absoluto es una distancia: nunca es negativo.', txt: `$|${lf(a, b)}| \\ge 0$ para todo $x$, así que nunca puede valer $${c}$.`, res: tx`S = \varnothing` },
+          sol: {
+            v: 2, piden: 'El conjunto de todas las soluciones.',
+            metodo: { f: 'ecuacion-valor-absoluto', t: 'Un valor absoluto es una distancia: nunca es negativo. Si el lado derecho es negativo, no hay solución.' },
+            pasos: [
+              { t: `Mira el lado derecho: $${c}$ es negativo.`, por: ['¿Qué es un valor absoluto?', 'Es la distancia de un número al $0$. Una distancia nunca es negativa.'] },
+              { t: `$|${lf(a, b)}|$ nunca puede valer $${c}$. No hay solución: $S = \\varnothing$.`, por: ['¿Hace falta despejar?', 'No. Antes de plantear los casos, revisa el signo del lado derecho. Si es negativo, ya terminaste.'] }
+            ],
+            comp: `Prueba cualquier número, por ejemplo $x = 0$: adentro queda $${b}$, y su distancia al $0$ es $${Math.abs(b)}$. Nunca sale negativa.`,
+            si: {
+              ignoroSigno: { t: `Planteaste los dos casos sin mirar el signo. Como $${c}$ es negativo, ningún valor de $x$ cumple.`, paso: 1 },
+              sinBarras: { t: `Resolviste $${lf(a, b)} = ${c}$ como si no hubiera barras. Pero $|${lf(a, b)}|$ nunca es negativo.`, paso: 2 }
+            }, siSinError: 1
+          },
           key: `v1n${a},${b},${c}`, sy: { e: `solveset(Eq(Abs(${a}*x+(${b})),${c}),x,S.Reals)`, a: 'EmptySet' }
         });
         const x1 = F(c - b, a), x2 = F(-c - b, a);
         if (x1.d > 3 || x2.d > 3) return null;
-        return X(NS([x1, x2], [{ v: [x1], mis: 'abs-un-caso' }, { v: [F(c + b, a), F(-c + b, a)], mis: 'signo' }, { v: [x1, neg(x1)], mis: 'abs-un-caso' }], { missMis: 'abs-un-caso' }), {
+        const dsp = r => [b ? `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados.` : '', a !== 1 ? `Divide para $${P_(a)}$: $${r - b} \\div ${P_(a)} = ${fr(F(r - b, a))}$.` : ''].filter(Boolean).join(' ') || 'La $x$ ya queda sola.';
+        const en = x => `$${a} \\cdot ${M.par(fr(x))}${b ? ' ' + pm(b) : ''} = ${fr(add(mul(a, x), b))}$`;
+        return X(NS([x1, x2], [{ v: [x1], mis: 'abs-un-caso', e: 'unCaso' }, { v: [F(c + b, a), F(-c + b, a)], mis: 'signo', e: b ? 'transponer' : null }, { v: [x1, neg(x1)], mis: 'abs-un-caso', e: 'opuesto' }], { missMis: 'abs-un-caso' }), {
           q: `Resuelve: $|${lf(a, b)}| = ${c}$.`, kind: 'problema',
-          sol: { piden: 'Todas las soluciones.', estrategia: `Lo de adentro está a ${c} unidades del 0: vale $${c}$ o vale $-${c}$.`, pasos: UNIQ([[tx`${lf(a, b)} = ${c} \quad\text{o}\quad ${lf(a, b)} = -${c}`, 'dos casos'], [tx`${tm(a)} = ${c - b} \quad\text{o}\quad ${tm(a)} = ${-c - b}`, ''], [tx`x = ${fr(x1)} \quad\text{o}\quad x = ${fr(x2)}`, '']]), res: tx`S = ${SET(sortV([x1, x2]))}` },
+          sol: {
+            v: 2, piden: 'Todas las soluciones de la ecuación.', metodo: met,
+            pasos: [
+              { t: `Lo de adentro está a $${c}$ del $0$: vale $${c}$ o vale $-${c}$.`, por: ['¿Por qué dos casos?', `Hay dos números a distancia $${c}$ del $0$: $${c}$ y $-${c}$.`] },
+              { t: `Primer caso: $${lf(a, b)} = ${c}$, así $x = ${fr(x1)}$.`, por: ['¿Cómo se despeja?', dsp(c)] },
+              { t: `Segundo caso: $${lf(a, b)} = -${c}$, así $x = ${fr(x2)}$.`, por: ['¿Cómo se despeja?', dsp(-c)] },
+              { t: `Responde con las dos: $S = ${SET(sortV([x1, x2]))}$.`, por: ['¿Por qué las dos?', `Cada una deja lo de adentro a distancia $${c}$ del $0$.`] }
+            ],
+            comp: `Reemplaza. Con $x = ${fr(x1)}$, adentro queda ${en(x1)}. Con $x = ${fr(x2)}$, queda ${en(x2)}. Los dos están a distancia $${c}$ del $0$.`,
+            si: {
+              unCaso: { t: `Te faltó el segundo caso: lo de adentro también puede valer $-${c}$. Eso da $x = ${fr(x2)}$.`, paso: 3 },
+              ...(b ? { transponer: { t: `Pasaste el $${b}$ sin cambiarle el signo. Para quitarlo se hace la operación contraria en los dos lados.`, paso: 2 } } : {}),
+              opuesto: { t: `La segunda solución no es el opuesto de la primera. Hay que resolver $${lf(a, b)} = -${c}$ aparte.`, paso: 3 }
+            }, siSinError: 2
+          },
           key: `v1${a},${b},${c}`, sy: { e: `solveset(Eq(Abs(${a}*x+(${b})),${c}),x,S.Reals)` }
         });
       } },
@@ -4182,10 +4211,25 @@
         const a = R.pick([1, 1, 2, 3, -2]), b = R.int(-9, 9), c = R.int(1, 10), cl = R.int(0, 1) === 1, Rr = cl ? '\\le' : '<';
         const u = F(-c - b, a), w = F(c - b, a), lo = a > 0 ? u : w, hi = a > 0 ? w : u;
         if (lo.d > 3 || hi.d > 3) return null;
-        const I = [{ a: lo, b: hi, ca: cl, cb: cl }];
-        return X(NI(I, [{ v: [{ a: null, b: lo, cb: cl }, { a: hi, b: null, ca: cl }], mis: 'abs-ineq' }, { v: [{ a: null, b: hi, cb: cl }], mis: 'abs-un-caso' }, { v: [{ a: lo, b: hi, ca: !cl, cb: !cl }], mis: 'corchete' }]), {
+        const I = [{ a: lo, b: hi, ca: cl, cb: cl }], m = F(-b, a);
+        const pasos = [{ t: `Distancia ${cl ? 'menor o igual' : 'menor'} que $${c}$: lo de adentro está entre $-${c}$ y $${c}$. $-${c} ${Rr} ${lf(a, b)} ${Rr} ${c}$.`, por: ['¿Por qué entre?', `Los números a menos de $${c}$ del $0$ están juntos, entre $-${c}$ y $${c}$. Es un solo tramo.`] }];
+        if (b) pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en las tres partes: $${-c - b} ${Rr} ${tm(a)} ${Rr} ${c - b}$.`, por: ['¿De dónde salen esos números?', `$-${c} ${pm(-b)} = ${-c - b}$ y $${c} ${pm(-b)} = ${c - b}$.`] });
+        if (a > 1) pasos.push({ t: `Divide las tres partes para $${a}$: $${fr(lo)} ${Rr} x ${Rr} ${fr(hi)}$.`, por: ['¿Cambian los sentidos?', 'No. Dividir para un número positivo mantiene el orden.'] });
+        if (a < 0) pasos.push({ t: `Divide para $${P_(a)}$, invierte los sentidos y ordena de menor a mayor: $${fr(lo)} ${Rr} x ${Rr} ${fr(hi)}$.`, por: ['¿Por qué se invierten?', 'Dividir para un negativo cambia el orden: $2 < 6$, pero $-1 > -3$.'] });
+        pasos.push({ t: `Escribe el intervalo: $S = ${IV(I)}$.`, por: ['¿Paréntesis o corchete?', cl ? 'Con $\\le$ los extremos entran: corchete.' : 'Con $<$ los extremos no entran: paréntesis.'] });
+        return X(NI(I, [{ v: [{ a: null, b: lo, cb: cl }, { a: hi, b: null, ca: cl }], mis: 'abs-ineq', e: 'afuera' }, { v: [{ a: null, b: hi, cb: cl }], mis: 'abs-un-caso', e: 'unCaso' }, { v: [{ a: lo, b: hi, ca: !cl, cb: !cl }], mis: 'corchete', e: 'corchete' }]), {
           q: `Resuelve: $|${lf(a, b)}| ${Rr} ${c}$.`,
-          sol: { piden: 'El intervalo solución.', estrategia: `Distancia ${cl ? 'menor o igual' : 'menor'} que ${c}: lo de adentro está entre $-${c}$ y $${c}$.`, pasos: UNIQ([[tx`-${c} ${Rr} ${lf(a, b)} ${Rr} ${c}`, 'un solo tramo'], [tx`${-c - b} ${Rr} ${tm(a)} ${Rr} ${c - b}`, b > 0 ? `restar $${b}$` : b < 0 ? `sumar $${-b}$` : ''], [tx`${fr(lo)} ${Rr} x ${Rr} ${fr(hi)}`, a < 0 ? `dividir para $${a}$ y ordenar (se invierte)` : a === 1 ? '' : `dividir para $${a}$`]]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen, como intervalo.',
+            metodo: { f: 'inecuacion-valor-absoluto', t: `Si un valor absoluto es ${cl ? 'menor o igual' : 'menor'} que $c$, lo de adentro está cerca del $0$. Queda entre $-c$ y $c$.` },
+            pasos, fig: nlFig(I, ivAlt(I)),
+            comp: `Prueba el punto medio, $x = ${fr(m)}$: adentro queda $${a} \\cdot ${M.par(fr(m))}${b ? ' ' + pm(b) : ''} = 0$. Su distancia al $0$ es $0$, menor que $${c}$.`,
+            si: {
+              afuera: { t: `Tomaste lo de afuera. Con $${Rr}$, lo de adentro está cerca del $0$: entre $-${c}$ y $${c}$.`, paso: 1 },
+              unCaso: { t: `Resolviste solo $${lf(a, b)} ${Rr} ${c}$. También hace falta que lo de adentro no baje de $-${c}$: por eso hay dos extremos.`, paso: 1 },
+              corchete: { t: cl ? 'Con $\\le$ los extremos entran y llevan corchete.' : 'Con $<$ los extremos no entran y llevan paréntesis.', paso: pasos.length }
+            }, siSinError: 1
+          },
           key: `v2${a},${b},${c},${cl}`, sy: { e: `solveset(Abs(${a}*x+(${b})) ${cl ? '<=' : '<'} ${c},x,S.Reals)` }
         });
       } },
@@ -4194,9 +4238,27 @@
         const u = F(-c - b, a), w = F(c - b, a), lo = a > 0 ? u : w, hi = a > 0 ? w : u;
         if (lo.d > 3 || hi.d > 3) return null;
         const I = [{ a: null, b: lo, cb: cl }, { a: hi, b: null, ca: cl }];
-        return X(NI(I, [{ v: [{ a: lo, b: hi, ca: cl, cb: cl }], mis: 'abs-ineq' }, { v: [{ a: hi, b: null, ca: cl }], mis: 'abs-un-caso' }, { v: [{ a: null, b: lo, cb: !cl }, { a: hi, b: null, ca: !cl }], mis: 'corchete' }]), {
+        const dsp = r => [b ? `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados.` : '', a !== 1 ? `Divide para $${P_(a)}$${a < 0 ? ' e invierte el sentido, porque es negativo' : ''}: $${r - b} \\div ${P_(a)} = ${fr(F(r - b, a))}$.` : ''].filter(Boolean).join(' ') || 'La $x$ ya queda sola.';
+        const t = Math.ceil(val(hi)) + 1, y = a * t + b;
+        return X(NI(I, [{ v: [{ a: lo, b: hi, ca: cl, cb: cl }], mis: 'abs-ineq', e: 'adentro' }, { v: [{ a: hi, b: null, ca: cl }], mis: 'abs-un-caso', e: 'unCaso' }, { v: [{ a: null, b: lo, cb: !cl }, { a: hi, b: null, ca: !cl }], mis: 'corchete', e: 'corchete' }]), {
           q: `Resuelve: $|${lf(a, b)}| ${G} ${c}$.`,
-          sol: { piden: 'El conjunto solución (unión de dos tramos).', estrategia: `Distancia ${cl ? 'mayor o igual' : 'mayor'} que ${c}: lo de adentro está a la derecha de $${c}$ o a la izquierda de $-${c}$.`, pasos: [[tx`${lf(a, b)} ${G} ${c} \quad\text{o}\quad ${lf(a, b)} ${Lr} -${c}`, 'dos tramos'], [tx`x ${a > 0 ? G : Lr} ${fr(w)} \quad\text{o}\quad x ${a > 0 ? Lr : G} ${fr(u)}`, a < 0 ? `dividir para $${a}$: se invierte` : 'despejar'], [tx`S = ${IV(I)}`, '']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen: son dos tramos.',
+            metodo: { f: 'inecuacion-valor-absoluto', t: `Si un valor absoluto es ${cl ? 'mayor o igual' : 'mayor'} que $c$, lo de adentro está lejos del $0$. Queda antes de $-c$ o después de $c$.` },
+            pasos: [
+              { t: `Lo de adentro está lejos del $0$: $${lf(a, b)} ${G} ${c}$ o $${lf(a, b)} ${Lr} -${c}$.`, por: ['¿Por qué dos tramos?', `Los números a más de $${c}$ del $0$ están a los dos lados. Unos pasan de $${c}$; otros quedan antes de $-${c}$.`] },
+              { t: `Despeja el primero: $x ${a > 0 ? G : Lr} ${fr(w)}$.`, por: ['¿Cómo se despeja?', dsp(c)] },
+              { t: `Despeja el segundo: $x ${a > 0 ? Lr : G} ${fr(u)}$.`, por: ['¿Cómo se despeja?', dsp(-c)] },
+              { t: `Une los dos tramos: $S = ${IV(I)}$.`, por: ['¿Qué significa $\\cup$?', 'Es la unión: la $x$ puede estar en un tramo o en el otro.'] }
+            ],
+            fig: nlFig(I, ivAlt(I)),
+            comp: `Prueba $x = ${t}$: adentro queda $${a} \\cdot ${P_(t)}${b ? ' ' + pm(b) : ''} = ${y}$, que está a más de $${c}$ del $0$.`,
+            si: {
+              adentro: { t: `Tomaste lo de adentro. Con $${G}$, lo de adentro está lejos del $0$: afuera de $-${c}$ y $${c}$.`, paso: 1 },
+              unCaso: { t: `Te faltó un tramo: lo de adentro también puede quedar antes de $-${c}$.`, paso: 3 },
+              corchete: { t: cl ? 'Con $\\ge$ los extremos entran y llevan corchete.' : 'Con $>$ los extremos no entran y llevan paréntesis.', paso: 4 }
+            }, siSinError: 2
+          },
           key: `v3${a},${b},${c},${cl}`, sy: { e: `solveset(Abs(${a}*x+(${b})) ${cl ? '>=' : '>'} ${c},x,S.Reals)` }
         });
       } },
@@ -4204,9 +4266,22 @@
         const m = nz(R, -8, 8), d = R.int(1, 9), w = R.int(0, 1); if (d === Math.abs(m)) return null;
         const xm = m < 0 ? `x + ${-m}` : `x - ${m}`, xp = m < 0 ? `x - ${-m}` : `x + ${m}`, rel = w === 0 ? '<' : '>';
         const I = w === 0 ? [{ a: F(m - d), b: F(m + d) }] : [{ a: null, b: F(m - d) }, { a: F(m + d), b: null }];
-        return X(CON(R, `$|${xm}| ${rel} ${d}$`, [{ t: `$|${xp}| ${rel} ${d}$`, mis: 'signo' }, { t: `$|${xm}| ${w === 0 ? '>' : '<'} ${d}$`, mis: 'abs-ineq' }, { t: `$|x - ${d}| ${rel} ${Math.abs(m)}$`, mis: 'lectura' }, { t: `$${xm} ${rel} ${d}$`, mis: 'abs-un-caso' }]), {
+        return X(CON(R, `$|${xm}| ${rel} ${d}$`, [{ t: `$|${xp}| ${rel} ${d}$`, mis: 'signo', e: 'signo' }, { t: `$|${xm}| ${w === 0 ? '>' : '<'} ${d}$`, mis: 'abs-ineq', e: 'sentido' }, { t: `$|x - ${d}| ${rel} ${Math.abs(m)}$`, mis: 'lectura', e: 'cambio' }, { t: `$${xm} ${rel} ${d}$`, mis: 'abs-un-caso', e: 'sinBarras' }]), {
           q: `¿Qué expresión describe los números $x$ cuya distancia a $${m}$ es ${w === 0 ? 'menor' : 'mayor'} que $${d}$ (los del dibujo)?`, kind: 'concepto', fig: nlFig(I, ivAlt(I)),
-          sol: { piden: 'La expresión con valor absoluto.', txt: `La distancia entre $x$ y $${m}$ es $|x - (${m})| = |${xm}|$, y «${w === 0 ? 'menor' : 'mayor'} que ${d}» es $${rel} ${d}$.`, res: `|${xm}| ${rel} ${d}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La expresión con valor absoluto que describe el dibujo.',
+            metodo: { f: 'valor-absoluto', t: 'El valor absoluto de una resta mide distancias: $|x - m|$ es la distancia entre $x$ y $m$.' },
+            pasos: [
+              { t: `La distancia entre $x$ y $${m}$ se escribe $|x - ${M.par(String(m))}|$, o sea $|${xm}|$.`, por: ['¿Por qué una resta?', 'La distancia entre dos números es su diferencia, sin signo. Entre $7$ y $3$ hay $4$, porque $7 - 3 = 4$.'] },
+              { t: `«${w === 0 ? 'Menor' : 'Mayor'} que $${d}$» se escribe $${rel} ${d}$: $|${xm}| ${rel} ${d}$.`, por: ['¿Coincide con el dibujo?', w === 0 ? `Sí: lo sombreado va de $${m - d}$ a $${m + d}$, a menos de $${d}$ de $${m}$.` : `Sí: lo sombreado está antes de $${m - d}$ y después de $${m + d}$, a más de $${d}$ de $${m}$.`] }
+            ],
+            si: {
+              signo: { t: `$|${xp}|$ es la distancia a $${-m}$, no a $${m}$. Para la distancia a $${m}$ se resta $${m}$.`, paso: 1 },
+              sentido: { t: `Cambiaste el sentido. ${w === 0 ? 'Menor' : 'Mayor'} que $${d}$ se escribe con $${rel}$.`, paso: 2 },
+              cambio: { t: `Cambiaste los papeles: $${m}$ es el punto de referencia y $${d}$ es la distancia.`, paso: 1 },
+              sinBarras: { t: `Sin barras, $${xm} ${rel} ${d}$ ${w === 0 ? 'acepta también números muy lejos a la izquierda' : 'deja fuera los números de la izquierda'}. La distancia necesita las barras.`, paso: 1 }
+            }, siSinError: 1
+          },
           key: `v4${m},${d},${w}`
         });
       } },
@@ -4214,10 +4289,29 @@
         const p = R.int(-6, 6), k = R.pick([2, 3]), x2 = R.int(-6, 6), q = p - (1 + k) * x2, x1 = F(p + q, 1 - k);
         if (!isInt(x1) || x1.n === x2 || Math.abs(q) > 20) return null;
         const ok1 = k * x1.n + q >= 0, ok2 = k * x2 + q >= 0, S_ = [x1.n, x2].filter((_, i) => [ok1, ok2][i]);
-        const chk = (x, ok) => `con $x = ${x}$ el lado derecho vale $${k * x + q}$: ${ok ? 'sirve' : 'no sirve (es negativo)'}`;
-        return X(NS(S_.map(z => F(z)), [{ v: [x1, F(x2)], mis: 'raiz-extrana' }, { v: [ok1 ? F(x2) : x1], mis: 'raiz-extrana' }, { v: [neg(x1), F(-x2)], mis: 'signo' }], { extraMis: 'raiz-extrana' }), {
-          q: `Resuelve: $|${lf(1, -p)}| = ${lf(k, q)}$.`, kind: 'pasos',
-          sol: { piden: 'El conjunto solución, comprobando cada valor.', estrategia: 'Plantea los dos casos y comprueba: el lado derecho debe ser mayor o igual que 0.', pasos: [[tx`${lf(1, -p)} = ${lf(k, q)}`, 'caso 1'], [tx`x = ${x1.n}`, chk(x1.n, ok1)], [tx`-(${lf(1, -p)}) = ${lf(k, q)}`, 'caso 2'], [tx`x = ${x2}`, chk(x2, ok2)]], res: tx`S = ${SET(S_.sort((p_, q_) => p_ - q_).map(String))}` },
+        const chk = (x, ok) => ({ t: `Comprueba: con $x = ${x}$, el lado derecho vale $${k} \\cdot ${P_(x)}${q ? ' ' + pm(q) : ''} = ${k * x + q}$. ${ok ? 'No es negativo: sirve.' : 'Es negativo: no sirve.'}`, por: ['¿Por qué se mira el lado derecho?', 'El lado izquierdo es un valor absoluto, y nunca es negativo. Si el derecho sale negativo, no pueden ser iguales.'] });
+        const In = lf(1, -p), Sx = S_.slice().sort((p_, q_) => p_ - q_);
+        const malo = !ok1 ? 2 : 4;
+        return X(NS(S_.map(z => F(z)), [{ v: [x1, F(x2)], mis: 'raiz-extrana', e: 'sinComprobar' }, { v: [ok1 ? F(x2) : x1], mis: 'raiz-extrana', e: ok1 && ok2 ? 'falta' : 'malo' }, { v: [neg(x1), F(-x2)], mis: 'signo', e: 'signo' }], { extraMis: 'raiz-extrana' }), {
+          q: `Resuelve: $|${In}| = ${lf(k, q)}$.`, kind: 'pasos',
+          sol: {
+            v: 2, piden: 'El conjunto de todas las soluciones, comprobando cada valor.',
+            metodo: { f: 'ecuacion-valor-absoluto', t: 'Plantea los dos casos: lo de adentro tal cual y con el signo cambiado. Cada resultado se comprueba: el lado derecho no puede ser negativo.' },
+            pasos: [
+              { t: `Primer caso, lo de adentro tal cual: $${In} = ${lf(k, q)}$. Así $x = ${x1.n}$.`, por: ['¿Cómo se despeja?', `Pasa las $x$ a un lado y los números al otro: $${tm(1 - k)} = ${p + q}$. Divide: $${p + q} \\div ${P_(1 - k)} = ${x1.n}$.`] },
+              chk(x1.n, ok1),
+              { t: `Segundo caso, lo de adentro con el signo cambiado: $-(${In}) = ${lf(k, q)}$. Así $x = ${x2}$.`, por: ['¿Cómo se despeja?', `Quita el paréntesis y junta: $${tm(-(1 + k))} = ${q - p}$. Divide: $${q - p} \\div ${P_(-(1 + k))} = ${x2}$.`] },
+              chk(x2, ok2),
+              { t: `Responde con las que sirven: $S = ${SET(Sx.map(String))}$.`, por: ['¿Por qué no van todas?', 'Las que dejan negativo el lado derecho aparecieron al plantear los casos, pero no cumplen la ecuación de partida.'] }
+            ],
+            comp: Sx.length ? Sx.map(s => `Con $x = ${s}$: adentro queda $${s}${p ? ' ' + pm(-p) : ''} = ${s - p}$, a distancia $${Math.abs(s - p)}$ del $0$, y el lado derecho vale $${k * s + q}$.`).join(' ') + ' Coinciden.' : 'Ningún valor deja el lado derecho sin signo negativo, y una distancia no puede ser negativa.',
+            si: {
+              sinComprobar: { t: 'Incluiste un valor sin comprobarlo. Con él, el lado derecho sale negativo, y un valor absoluto nunca lo es.', paso: malo },
+              falta: { t: 'Te faltó una solución: las dos cumplen la comprobación.', paso: 5 },
+              malo: { t: 'Ese valor deja el lado derecho negativo, así que no cumple. Revisa la comprobación de cada caso.', paso: malo },
+              signo: { t: 'Cambiaste los signos de las soluciones. Revisa el despeje de cada caso.', paso: 1 }
+            }, siSinError: 1
+          },
           key: `v5${p},${k},${q}`, sy: { e: `solveset(Eq(Abs(x-(${p})),${k}*x+(${q})),x,S.Reals)` }
         });
       } },
@@ -4226,13 +4320,37 @@
         const x1 = F(c - b, a), x2 = F(-c - b, a);
         if (x1.d > 1 || x2.d > 1) return null;
         const st = v === 0 ? [tx`${lf(a, b)} = ${c}`, tx`${tm(a)} = ${c - b}`, tx`S = \{${fr(x1)}\}`] : [tx`${lf(a, b)} = ${c} \ \text{o}\ ${lf(a, b)} = -${c}`, tx`x = ${fr(x1)} \ \text{o}\ x = ${fr(x2)}`, tx`S = ${SET(sortV([x1, x2]))}`];
-        return X(STEPERR(R, { intro: `Un estudiante resolvió $|${lf(a, b)}| = ${c}$:`, steps: st, bad: v, mis: 'abs-un-caso', why: v === 0 ? `Faltó el segundo caso, $${lf(a, b)} = -${c}$, que da $x = ${fr(x2)}$.` : 'Todo es correcto: se plantearon los dos casos.' }), { key: `se36${a},${b},${c},${v}` });
+        const comp = ['¿Cómo se comprueba?', `Con $x = ${x2.n}$, adentro queda $${a} \\cdot ${P_(x2.n)}${b ? ' ' + pm(b) : ''} = -${c}$, a distancia $${c}$ del $0$.`];
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $|${lf(a, b)}| = ${c}$:`, steps: st, bad: v, mis: 'abs-un-caso', why: v === 0 ? `Faltó el segundo caso, $${lf(a, b)} = -${c}$, que da $x = ${fr(x2)}$.` : 'Todo es correcto: se plantearon los dos casos.' }), { key: `se36${a},${b},${c},${v}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'ecuacion-valor-absoluto', t: 'Revisa que estén los dos casos: lo de adentro vale el número o su opuesto.' },
+            pasos: v === 0 ? [
+              { t: `En el paso 1 planteó solo $${lf(a, b)} = ${c}$.`, por: ['¿Qué faltó?', `Lo de adentro también puede valer $-${c}$: está a la misma distancia del $0$.`] },
+              { t: `Lo correcto: también $${lf(a, b)} = -${c}$, que da $x = ${x2.n}$. Así $S = ${SET(sortV([x1, x2]))}$.`, por: comp }
+            ] : [
+              { t: `El paso 1 plantea los dos casos: $${c}$ y $-${c}$.`, por: ['¿Por qué dos casos?', `Hay dos números a distancia $${c}$ del $0$: $${c}$ y $-${c}$.`] },
+              { t: `El paso 2 despeja bien cada caso: $x = ${x1.n}$ y $x = ${x2.n}$.`, por: comp },
+              { t: 'El paso 3 junta las dos soluciones. No hay error.', por: ['¿Por qué van las dos?', `Cada una deja lo de adentro a distancia $${c}$ del $0$.`] }
+            ], siSinError: 1 } });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Tiene solución?', gen: R => {
         const a = nz(R, -6, 6), b = R.int(1, 9), xa = a < 0 ? `x + ${-a}` : `x - ${a}`;
-        return X(CON(R, `$|${xa}| = -${b}$`, [{ t: `$-|${xa}| = -${b}$`, mis: 'lectura' }, `$|${xa}| = 0$`, `$|${xa}| = ${b}$`, `$|${xa}| - ${b} = 0$`, `$|-x| = ${b}$`]), {
+        return X(CON(R, `$|${xa}| = -${b}$`, [{ t: `$-|${xa}| = -${b}$`, mis: 'lectura', e: 'menosAfuera' }, { t: `$|${xa}| = 0$`, e: 'cero' }, { t: `$|${xa}| = ${b}$`, e: 'positivo' }, { t: `$|${xa}| - ${b} = 0$`, e: 'resta' }, { t: `$|-x| = ${b}$`, e: 'menosX' }]), {
           q: '¿Cuál de estas ecuaciones NO tiene solución?', kind: 'concepto',
-          sol: { piden: 'La ecuación imposible.', txt: `Un valor absoluto nunca es negativo, así que $|${xa}| = -${b}$ no tiene solución. Ojo: $-|${xa}| = -${b}$ sí tiene, porque equivale a $|${xa}| = ${b}$.`, res: tx`|${xa}| = -${b}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La ecuación que ningún número puede cumplir.',
+            metodo: { f: 'valor-absoluto', t: 'Un valor absoluto es una distancia: es positivo o $0$, nunca negativo.' },
+            pasos: [
+              { t: 'Un valor absoluto nunca es negativo.', por: ['¿Por qué nunca es negativo?', 'Es la distancia de un número al $0$. El valor absoluto de $-5$ es $5$, y el de $5$ también es $5$.'] },
+              { t: `Por eso $|${xa}| = -${b}$ no tiene solución: pide una distancia negativa.`, por: [`¿Y $-|${xa}| = -${b}$?`, `Esa sí tiene: multiplica los dos lados por $-1$ y queda $|${xa}| = ${b}$.`] }
+            ],
+            si: {
+              menosAfuera: { t: `$-|${xa}| = -${b}$ sí tiene solución: multiplicando por $-1$ queda $|${xa}| = ${b}$.`, paso: 2 },
+              cero: { t: `$|${xa}| = 0$ sí tiene solución: $x = ${a}$, donde lo de adentro vale $0$.`, paso: 1 },
+              positivo: { t: `$|${xa}| = ${b}$ sí tiene solución: lo de adentro vale $${b}$ o $-${b}$.`, paso: 1 },
+              resta: { t: `$|${xa}| - ${b} = 0$ es lo mismo que $|${xa}| = ${b}$, y sí tiene solución.`, paso: 1 },
+              menosX: { t: `$|-x| = ${b}$ sí tiene solución: $x = ${b}$ o $x = -${b}$.`, paso: 1 }
+            }, siSinError: 1
+          },
           key: `v7${a},${b}`
         });
       } }

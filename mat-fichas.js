@@ -955,6 +955,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$(x - 1)(x - 4) < 0$. Puntos: $1$ y $4$. Con $x = 2$: $(1)(-2) = -2$, negativo. Solución: $(1,\ 4)$.',
     error: 'Multiplicar por un denominador con $x$ sin saber su signo. Eso puede invertir la desigualdad sin que lo notes.',
     rel: ['intervalos', 'producto-cero']
+  },
+  'ecuacion-valor-absoluto': {
+    t: 'Ecuaciones con valor absoluto', tema: 'mt36', exam: 'AMBOS',
+    que: 'Son ecuaciones con barras de valor absoluto, como $|2x - 1| = 5$.',
+    cuando: 'La $x$ aparece dentro de las barras $|\ |$.',
+    como: [
+      'Mira el lado derecho. Si es un número negativo, no hay solución.',
+      'Si es positivo, plantea dos casos: lo de adentro vale ese número, o vale su opuesto.',
+      'Resuelve cada caso.',
+      'Si el lado derecho tiene $x$, comprueba que no quede negativo.'
+    ],
+    porque: 'El valor absoluto es la distancia al $0$. Hay dos números a una misma distancia del $0$, uno a cada lado: por eso salen dos casos.',
+    ejemplo: '$|2x - 1| = 5$. Caso 1: $2x - 1 = 5$, $x = 3$. Caso 2: $2x - 1 = -5$, $x = -2$. Solución: $x = 3$ o $x = -2$.',
+    error: 'Plantear solo el primer caso, o creer que la segunda solución es el opuesto de la primera.',
+    rel: ['valor-absoluto', 'inecuacion-valor-absoluto']
+  },
+  'inecuacion-valor-absoluto': {
+    t: 'Inecuaciones con valor absoluto', tema: 'mt36', exam: 'AMBOS',
+    que: 'Son desigualdades con barras de valor absoluto, como $|x - 2| < 3$ o $|x - 2| > 3$.',
+    cuando: 'La $x$ está dentro de las barras y hay $<$, $>$, $\le$ o $\ge$.',
+    como: [
+      'Menor que $c$: lo de adentro está entre $-c$ y $c$. Queda una inecuación doble y un solo tramo.',
+      'Mayor que $c$: lo de adentro es mayor que $c$ o menor que $-c$. Quedan dos tramos.',
+      'Despeja la $x$ en cada parte y escribe el intervalo.'
+    ],
+    porque: 'Menor que $c$ quiere decir cerca del $0$, a menos de $c$ de distancia. Mayor que $c$ quiere decir lejos, a un lado o al otro.',
+    ejemplo: '$|x - 2| < 3$: $-3 < x - 2 < 3$, así $-1 < x < 5$. En cambio, $|x - 2| > 3$ da $x > 5$ o $x < -1$.',
+    error: 'Confundir los casos: con «menor» sale un solo tramo, y con «mayor» salen dos.',
+    rel: ['ecuacion-valor-absoluto', 'intervalos']
   }
 };
 

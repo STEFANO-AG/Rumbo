@@ -400,6 +400,8 @@
         S.errors[qid] = { qid, topic: q.topic, subj: q.subj, cat: opts.cat || (mode === 'exam' || mode === 'diag' || mode === 'test' ? 'examen' : ''), box: 0, count: 1, created: Date.now(), last: Date.now(), due: startOfDay(Date.now()) + DAY, status: 'pendiente', reviews: 0, seed: opts.seed };
       }
     }
+    // Avisar a quien escuche los intentos (la escalera de refuerzo de Matemática, mat-escalera.js).
+    (window.RUMBO_ON_RECORD || []).forEach(f => { try { f(qid, ok, opts); } catch (e) { console.error('Rumbo: aviso de intento', e); } });
     save();
   }
   function dueErrors() {
@@ -555,7 +557,7 @@
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
       ['formulario', 'Formulario'], ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', escalera: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -1519,7 +1521,7 @@
         s.qids.forEach(id => {
           const a = s.answers[id];
           if (a == null && ex.kind === 'diag') return;
-          record(id, okId(id, s.seeds && s.seeds[id], a), { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id] });
+          record(id, okId(id, s.seeds && s.seeds[id], a), { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id], sel: typeof a === 'number' ? a : null });
         });
       });
       const done = ex.sections.filter(s => s.submitted);
@@ -1671,6 +1673,8 @@
           <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p>
           <p id="gol" style="font-weight:600;margin:24px 0 0">Mi objetivo (Matemática y Lenguaje)</p><div class="row" role="group" aria-labelledby="gol" style="margin-top:8px">${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-goal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">Ordena tu ruta de Matemática: primero los temas de tu objetivo.</p>
+          <label for="exd" style="display:block;font-weight:600;margin:24px 0 0">Fecha de tu examen (opcional)</label><div class="row" style="margin:8px 0 0"><input type="date" id="exd" value="${esc(S.profile.examDate || '')}" style="width:auto"><button class="btn" id="svexd">Guardar</button>${S.profile.examDate ? '<button class="btn" id="rmexd">Quitar</button>' : ''}</div>
+          <p class="small muted" style="margin:8px 0 0">Sirve para repartir los repasos de Matemática antes del examen. Si la dejas vacía, los repasos van a los 2 y 5 días.</p>
           <p style="font-weight:600;margin:24px 0 0">Curso</p><p class="small" style="margin:4px 0 12px">${esc(courseName(S.profile.course))}</p>
           <a class="btn small" href="#/bienvenida">Ver la bienvenida otra vez</a></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
@@ -1683,6 +1687,8 @@
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
+    $('#svexd').onclick = () => { const v = $('#exd').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { S.profile.examDate = v; save(); routes.ajustes(); } };
+    if ($('#rmexd')) $('#rmexd').onclick = () => { delete S.profile.examDate; save(); routes.ajustes(); };
     $('#svn').onclick = () => { const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); routes.ajustes(); } };
     app().querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.profile.theme = b.dataset.th; applyTheme(); save(); routes.ajustes(); });
     app().querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.profile.goal = b.dataset.goal; save(); routes.ajustes(); });

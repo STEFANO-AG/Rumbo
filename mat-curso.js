@@ -67,6 +67,9 @@
       answer: q => window.RFIS.tex('$' + M.ansTex(q.ans) + '$')
     },
     // Mezcla mínima de cada test: comprensión, procedimiento y aplicación (problema de varios pasos).
+    // Escalera de refuerzo (mat-escalera.js): reemplaza la microlección vieja y pone su aviso en la corrección.
+    micro: (res, prev) => (window.RESC && window.RESC.activa ? null : !res.ok && prev && !prev.ok && prev.qid === res.qid && window.__rumbo && window.__rumbo.Q[res.qid].micro || null),
+    fbExtra: (r, q, scfg) => (window.RESC && window.RESC.fb ? window.RESC.fb(r, q, scfg) : ''),
     mix: [['concepto', 2], ['problema', 2], ['pasos', 3]],
     mixText: 'al menos una de comprensión, una de procedimiento y una de aplicación con varios pasos',
     // Tu ruta: primero los subtemas de tu objetivo (y lo que ellos necesitan), siempre respetando los prerrequisitos.
@@ -423,7 +426,7 @@
         const place = placeAll(dg);
         // Un diagnóstico nuevo reemplaza la ubicación anterior y quita las reaperturas viejas.
         f.place = {}; Object.entries(place).forEach(([t, v]) => { f.place[t] = { p: v.p, pct: v.pct == null ? null : v.pct, ts, how: v.how }; });
-        its.forEach(x => { if (x.a != null) record(x.q, x.ok, { mode: 'diag', help: false, seed: x.seed }); });
+        its.forEach(x => { if (x.a != null) record(x.q, x.ok, { mode: 'diag', help: false, seed: x.seed, sel: x.a }); });
         NIV.forEach(nv => { const xs = its.filter(x => nv.topics.includes(x.t)); if (xs.length) f.pre[nv.id] = { pct: Math.round(xs.filter(x => x.ok).length / xs.length * 100), ts }; });
         const misc = {}; its.forEach(x => { if (!x.ok && x.mis && MIS[x.mis]) { const m = misc[x.mis] || (misc[x.mis] = { n: 0, hi: 0, t: x.t }); m.n++; if (x.conf >= HI) m.hi++; } });
         const errT = {}; its.forEach(x => { const k = errType(x); if (k) errT[k] = (errT[k] || 0) + 1; });

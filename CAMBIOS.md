@@ -1,3 +1,17 @@
+# Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
+
+Construida según el diseño aprobado de la Fase 3. No cambia ejercicios (la huella sigue igual).
+
+- **`mat-escalera.js`**: motor puro (`RESC.motor`, recibe la hora en cada llamada) y su interfaz. Caminos: 1 corrección → 2 lección completa (2 fallos en los últimos 4) → 3 tema base (0 o 1 de 3 tras la lección; chequeo de 3 preguntas de hasta 2 temas previos, el de menor dominio primero) → vuelta → 4 repaso días después (2 seguidos en 4 ejercicios) → dominado con 2 repasos en días distintos. Si la vuelta tampoco sale, pausa y nivel 1 al día siguiente. Corte tras 8 seguidos del mismo subtema sin cambiar de paso.
+- **Valores** solo en `temario-mat.js` → `escalera` (incluye el mapa corregido: 3.6 usa 3.1 y 1.1; 1.5 suma 0.3; N2 sin nivel 3).
+- **Pantalla** `#/escalera/<subtema>` con «Paso N de 4», el ejercicio fallado con su explicación, la lección completa en la misma pantalla, el chequeo, y los botones «Seguir con el paso recomendado» y «Prefiero intentar otro ejercicio ahora» (se cuenta en `saltos`).
+- **Práctica normal**: tras un fallo aparece el paso; si sube de nivel, los dos botones. La microlección vieja ya no sale en Matemática.
+- **Diagnóstico, simulacros, test del subtema, exoneración y examen de unidad**: sin escalera; cada error deja una «corrección pendiente».
+- **Hoy y Repasos**: tarjeta «Repasos de hoy» y tabla con los próximos repasos. El contador del menú los suma.
+- **Ajustes**: «Fecha de tu examen (opcional)». Con fecha, el repaso va al 15 % de los días que faltan (1 a 7) y nunca después del día anterior al examen; sin fecha, a los 2 días y luego 5 días después.
+- **Pruebas** con reloj simulado: `node pruebas/mat-escalera-pruebas.js` (19, incluye 12.5 = 12,5 = 25/2). `--traza` imprime un recorrido.
+- Ganchos pequeños en archivos compartidos: `app.js` avisa cada intento a `window.RUMBO_ON_RECORD`; `curso.js` expone `EXT.esc` (sesión, lección, elección) y acepta `fbExtra`; `record` recibe `sel` y `prueba`.
+
 # Explicaciones de Matemática: fundaciones del formato nuevo (10-12-2026)
 
 Fases 1 y 2 del encargo «Explicaciones que cualquiera pueda entender (v3)». Los ejercicios no cambiaron (la verificación lo comprueba).

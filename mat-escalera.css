@@ -1,0 +1,12 @@
+/* Rumbo · Escalera de refuerzo de Matemática (mat-escalera.js). */
+.esc-paso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; }
+.esc-seg { display: inline-flex; gap: 4px; }
+.esc-seg i { display: block; width: 28px; height: 6px; border-radius: var(--r-pill); background: var(--line-strong); }
+.esc-seg i.ok { background: var(--ok); }
+.esc-seg i.cur { background: var(--accent); }
+.esc-aviso { margin: 12px 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--accent-soft); border: 1px solid var(--line); }
+.esc-aviso .esc-paso { margin: 0; }
+.esc-fallado { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface2); border: 1px solid var(--line); }
+.esc-lista { margin: 8px 0 12px; padding-left: 20px; }
+.esc-lista li { margin: 4px 0; }
+.esc-nota { margin-top: 16px; }

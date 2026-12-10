@@ -1,3 +1,8 @@
 # Segundo cerebro: repo privado STEFANO-AG/Rumbo-cerebro clonado aquí (sin barra final: también ignora el enlace de la nube)
 /cerebro
 .claude/.ultimo_recordatorio
+
+# El Portero: log local y caché de Python
+.claude/portero/log.jsonl
+__pycache__/
+*.pyc

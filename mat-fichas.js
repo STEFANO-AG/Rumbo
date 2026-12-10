@@ -721,6 +721,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Ciclo A, B, C. Lugar $50$: $50 = 3 \\cdot 16 + 2$, residuo $2$, es B.',
     error: 'Con residuo $0$, elegir el primero. Residuo $0$ quiere decir que el ciclo terminó justo, así que es el último.',
     rel: ['sucesion-aritmetica']
+  },
+  'ecuacion-fracciones': {
+    t: 'Ecuaciones con fracciones', tema: 'mt31', exam: 'AMBOS',
+    que: 'Una ecuación con denominadores se convierte en una sin fracciones multiplicando todo por el mcm de los denominadores.',
+    cuando: 'La $x$ aparece dentro de fracciones, como en $\\dfrac{x}{3} + \\dfrac{x - 1}{2} = 4$.',
+    como: [
+      'Halla el mcm de todos los denominadores.',
+      'Multiplica cada término de los dos lados por ese mcm y simplifica cada fracción.',
+      'Si un numerador tiene dos términos, ponlo entre paréntesis antes de multiplicar.',
+      'Resuelve la ecuación que queda con la balanza.'
+    ],
+    porque: 'Multiplicar los dos lados por el mismo número mantiene la igualdad. El mcm se elige porque se divide exacto para cada denominador.',
+    ejemplo: '$\\dfrac{x}{3} + \\dfrac{x - 1}{2} = 4$. Por $6$: $2x + 3(x - 1) = 24$, o sea $5x - 3 = 24$, y $x = \\dfrac{27}{5}$.',
+    error: 'Multiplicar solo las fracciones y olvidar el número suelto del otro lado. También olvidar el paréntesis: $3(x - 1)$ es $3x - 3$, no $3x - 1$.',
+    rel: ['despejar', 'mcd-mcm']
+  },
+  'despejar-formula': {
+    t: 'Despejar una letra en una fórmula', tema: 'mt31', exam: 'AMBOS',
+    que: 'Es dejar sola una letra de una fórmula. Se usan las mismas reglas de la balanza que con números.',
+    cuando: 'Piden una fórmula para otra letra, o conoces todos los datos menos uno que está dentro de la fórmula.',
+    como: [
+      'Mira qué operaciones rodean a la letra que buscas.',
+      'Deshazlas de afuera hacia adentro: primero lo que suma o resta, después lo que multiplica o divide.',
+      'Cada operación se hace en los dos lados, y a todo el lado.'
+    ],
+    porque: 'Las letras representan números. Por eso valen las mismas reglas que con números: lo que se hace a un lado se hace al otro.',
+    ejemplo: '$v = v_0 + at$. Resta $v_0$: $v - v_0 = at$. Divide para $a$: $t = \\dfrac{v - v_0}{a}$.',
+    error: 'Dividir solo una parte del lado: de $v - v_0 = at$ no sale $\\dfrac{v}{a} - v_0$.',
+    rel: ['despejar']
   }
 };
 

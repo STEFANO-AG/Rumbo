@@ -2917,20 +2917,44 @@
         if (a === c || b === d) return null;
         const k = a - c, ans = F(d - b, k);
         if (ans.d > 6) return null;
-        const mov = (c < 0 ? `sumar $${tm(-c)}$` : `restar $${tm(c)}$`) + (b > 0 ? ` y restar $${b}$` : b < 0 ? ` y sumar $${-b}$` : '') + ' en ambos lados';
-        return X(NX(ans, [{ v: F(d + b, k), mis: 'transponer' }, { v: a + c ? F(d - b, a + c) : null, mis: 'transponer' }, { v: d - b ? F(k, d - b) : null, mis: 'despeje-div' }, { v: (d - b) - k, mis: 'despeje-div' }], { lhs: 'x' }), {
+        const bal = ['¿Por qué se hace lo mismo en los dos lados?', 'Una ecuación es como una balanza en equilibrio. Si haces lo mismo en los dos lados, sigue en equilibrio. «Pasa restando» es solo el atajo.'];
+        const pasos = [{ t: `${c < 0 ? 'Suma' : 'Resta'} $${tm(Math.abs(c))}$ en los dos lados para juntar las $x$: $${tm(k)}${b ? ' ' + pm(b) : ''} = ${d}$.`, por: bal }], si = { signoX: { t: `Pasaste $${tm(c)}$ al lado izquierdo sin cambiarle el signo: quedó $${tm(a + c)}$ en lugar de $${tm(k)}$.`, paso: 1 } };
+        if (b) { pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados: $${tm(k)} = ${d} ${pm(-b)} = ${d - b}$.`, por: [`¿Por qué ${b > 0 ? 'restar' : 'sumar'} $${Math.abs(b)}$?`, `Para dejar sola la parte con $x$ hay que quitar el $${b}$. Se quita con la operación contraria, en los dos lados.`] }); si.signoNum = { t: `Pasaste el $${b}$ sin cambiarle el signo. Para quitarlo de un lado se hace la operación contraria en los dos.`, paso: pasos.length }; }
+        if (k !== 1) { pasos.push({ t: `Divide los dos lados para $${k}$: $x = ${d - b} \\div ${P_(k)} = ${fr(ans)}$.`, por: [`¿Por qué se divide para $${k}$?`, `$${tm(k)}$ quiere decir $${k}$ por $x$. Dividir deshace esa multiplicación.`] }); si.invertida = { t: `Dividiste al revés. Se divide el número para el coeficiente de $x$: $${d - b} \\div ${P_(k)}$.`, paso: pasos.length }; si.restaste = { t: `Restaste $${k}$ en lugar de dividir. $${tm(k)}$ es una multiplicación: se deshace dividiendo.`, paso: pasos.length }; }
+        const L = add(mul(a, ans), b), xs = M.par(fr(ans));
+        return X(NX(ans, [{ v: F(d + b, k), mis: 'transponer', e: b ? 'signoNum' : null }, { v: a + c ? F(d - b, a + c) : null, mis: 'transponer', e: 'signoX' }, { v: d - b ? F(k, d - b) : null, mis: 'despeje-div', e: k !== 1 ? 'invertida' : null }, { v: (d - b) - k, mis: 'despeje-div', e: k !== 1 ? 'restaste' : null }], { lhs: 'x' }), {
           q: `Resuelve: $${lf(a, b)} = ${lf(c, d)}$.`,
-          sol: { piden: 'El valor de $x$.', estrategia: 'Junta las $x$ en un lado y los números en el otro: lo que suma en un lado pasa restando al otro.', pasos: UNIQ([[tx`${tm(a)} ${c < 0 ? '+ ' + tm(-c) : '- ' + tm(c)} = ${d}${b ? ' ' + pm(-b) : ''}`, mov], [tx`${tm(k)} = ${d - b}`, 'reducir'], [tx`x = ${fr(ans)}`, k === 1 ? '' : `dividir para $${k}$`]]), res: tx`x = ${fr(ans)}`, comp: `Con $x = ${fr(ans)}$ los dos lados valen $${fr(add(mul(a, ans), b))}$ ✓` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que hace verdadera la igualdad.', metodo: { f: 'despejar', t: 'Junta las $x$ en un lado y los números en el otro, haciendo lo mismo en los dos lados.' },
+            pasos,
+            comp: `Reemplaza en la ecuación de partida: $${a} \\cdot ${xs} ${pm(b)} = ${fr(L)}$ y $${c} \\cdot ${xs} ${pm(d)} = ${fr(L)}$. Los dos lados dan lo mismo.`,
+            si
+          },
           key: `l1${a},${b},${c},${d}`, sy: { e: `solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0]` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Ecuación con paréntesis', micro: 'signos', gen: R => {
         const a = R.int(2, 7), c = R.int(2, 6), b = R.int(1, 6), d = R.int(1, 6), s = R.int(-6, 9);
         if (a === c) return null;
-        const e = a * (s - b) - c * (s + d), k = a - c;
-        return X(NX(s, [{ v: F(e + a * b - c * d, k), mis: 'menos-parentesis' }, { v: F(e + b + c * d, k), mis: 'calculo' }, { v: F(e - a * b - c * d, k), mis: 'transponer' }], { lhs: 'x' }), {
+        const e = a * (s - b) - c * (s + d), k = a - c, ab = a * b, cd = c * d, S = ab + cd;
+        const pasos = [
+          { t: `Quita los paréntesis: $${a}x - ${ab} - ${c}x - ${cd} = ${e}$.`, por: [`¿Por qué $-${c}(x + ${d})$ da $-${c}x - ${cd}$?`, `El $-${c}$ multiplica a los dos términos del paréntesis: $-${c} \\cdot x$ y $-${c} \\cdot ${d} = -${cd}$.`] },
+          { t: `Junta lo parecido: $${tm(k)} - ${S} = ${e}$.`, por: ['¿Qué se junta?', `Las $x$: $${a}x - ${c}x = ${tm(k)}$. Los números: $-${ab} - ${cd} = -${S}$.`] },
+          { t: `Suma $${S}$ en los dos lados: $${tm(k)} = ${e} + ${S} = ${e + S}$.`, por: ['¿Por qué sumar en los dos lados?', 'Una ecuación es una balanza. Para quitar una resta se suma lo mismo en los dos lados, y sigue en equilibrio.'] }
+        ];
+        if (k !== 1) pasos.push({ t: `Divide para $${k}$: $x = ${e + S} \\div ${P_(k)} = ${s}$.`, por: [`¿Por qué se divide para $${k}$?`, `$${tm(k)}$ quiere decir $${k}$ por $x$. Dividir deshace esa multiplicación.`] });
+        return X(NX(s, [{ v: F(e + a * b - c * d, k), mis: 'menos-parentesis', e: 'menosParentesis' }, { v: F(e + b + c * d, k), mis: 'calculo', e: 'sinMultiplicar' }, { v: F(e - a * b - c * d, k), mis: 'transponer', e: 'signoNum' }], { lhs: 'x' }), {
           q: `Resuelve: $${a}(x - ${b}) - ${c}(x + ${d}) = ${e}$.`,
-          sol: { piden: 'El valor de $x$.', estrategia: 'Quita los paréntesis con la propiedad distributiva; el signo menos multiplica a TODO el segundo paréntesis.', pasos: UNIQ([[tx`${a}x - ${a * b} - ${c}x - ${c * d} = ${e}`, `$-${c}\\cdot(+${d}) = -${c * d}$`], [tx`${tm(k)} = ${e} + ${a * b + c * d}`, 'reducir y pasar los números'], [tx`${tm(k)} = ${e + a * b + c * d}`, ''], [tx`x = ${s}`, k === 1 ? '' : `dividir para $${k}$`]]), res: tx`x = ${s}`, comp: `$${a}(${s} - ${b}) - ${c}(${s} + ${d}) = ${a * (s - b)} - ${P_(c * (s + d))} = ${e}$ ✓` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que hace verdadera la igualdad.', metodo: { f: 'despejar', t: 'Primero quita los paréntesis con la propiedad distributiva. Después junta las $x$ y despeja con la balanza.' },
+            pasos,
+            comp: `Reemplaza en la ecuación de partida: $${a}(${s} - ${b}) - ${c}(${s} + ${d}) = ${a * (s - b)} - ${P_(c * (s + d))} = ${e}$.`,
+            si: {
+              menosParentesis: { t: `Escribiste $+${cd}$: el menos no llegó al segundo término del paréntesis. $-${c} \\cdot ${d} = -${cd}$.`, paso: 1 },
+              sinMultiplicar: { t: `Escribiste $-${b}$ en lugar de $-${ab}$. El $${a}$ multiplica también al $${b}$.`, paso: 1 },
+              signoNum: { t: `Pasaste el $-${S}$ al otro lado restando. Para quitar una resta se suma en los dos lados.`, paso: 3 }
+            }
+          },
           key: `l2${a},${b},${c},${d},${s}`, sy: { e: `solve(Eq(${a}*(x-${b})-${c}*(x+${d}),${e}),x)[0]` }
         });
       } },
@@ -2939,9 +2963,22 @@
         if (p === r) return null;
         const m = lcm(p, r), u = m / p, w = m / r, ans = F(m * s + w * q, u + w);
         if (ans.d > 9) return null;
-        return X(NX(ans, [{ v: F(s + w * q, u + w), mis: 'mcm-parcial' }, { v: F(m * s - w * q, u + w), mis: 'menos-parentesis' }, { v: F(m * s + q, u + w), mis: 'mcm-parcial' }], { lhs: 'x' }), {
+        const si = { sinMultS: { t: `No multiplicaste el $${s}$ por $${m}$. Todos los términos se multiplican, también el del lado derecho.`, paso: 2 }, signo: { t: `Escribiste $+${w * q}$. El $${w}$ multiplica a $-${q}$: da $-${w * q}$.`, paso: 3 } };
+        if (w > 1) si.sinMultQ = { t: `Multiplicaste por $${w}$ solo la $x$ del paréntesis. El $${q}$ también se multiplica: $${w} \\cdot ${q} = ${w * q}$.`, paso: 3 };
+        return X(NX(ans, [{ v: F(s + w * q, u + w), mis: 'mcm-parcial', e: 'sinMultS' }, { v: F(m * s - w * q, u + w), mis: 'menos-parentesis', e: 'signo' }, { v: F(m * s + q, u + w), mis: 'mcm-parcial', e: w > 1 ? 'sinMultQ' : null }], { lhs: 'x' }), {
           q: `Resuelve: $\\dfrac{x}{${p}} + \\dfrac{x - ${q}}{${r}} = ${s}$.`,
-          sol: { piden: 'El valor de $x$.', estrategia: `Multiplica TODOS los términos por el mcm de los denominadores, $${m}$.`, pasos: [[tx`${m}\cdot\dfrac{x}{${p}} + ${m}\cdot\dfrac{x - ${q}}{${r}} = ${m}\cdot ${s}`, `$\\text{mcm}(${p}, ${r}) = ${m}$`], [tx`${tm(u)} + ${w === 1 ? '' : w}(x - ${q}) = ${m * s}`, 'simplificar cada fracción'], [tx`${tm(u)} + ${tm(w)} - ${w * q} = ${m * s}`, 'distributiva'], [tx`${tm(u + w)} = ${m * s + w * q}`, ''], [tx`x = ${fr(ans)}`, `dividir para $${u + w}$`]], res: tx`x = ${fr(ans)}` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que hace verdadera la igualdad.', metodo: { f: 'ecuacion-fracciones', t: 'Multiplica todos los términos por el mcm de los denominadores. Así desaparecen las fracciones y queda una ecuación sin fracciones.' },
+            pasos: [
+              { t: `El mcm de $${p}$ y $${r}$ es $${m}$.`, por: ['¿Para qué sirve el mcm?', 'Es el número más pequeño que se puede dividir para los dos denominadores. Multiplicar por él quita todas las fracciones.'] },
+              { t: `Multiplica cada término por $${m}$. Como $${m} \\div ${p} = ${u}$ y $${m} \\div ${r} = ${w}$, queda $${tm(u)} + ${w === 1 ? '' : w}(x - ${q}) = ${m * s}$.`, por: [`¿Por qué se multiplica también el $${s}$?`, `Es la balanza: lo que se hace a un lado se hace al otro. Por eso $${s} \\cdot ${m} = ${m * s}$.`] },
+              { t: `Quita el paréntesis: $${tm(u)} + ${tm(w)} - ${w * q} = ${m * s}$.`, por: [`¿Por qué $-${w * q}$?`, `El $${w}$ multiplica a los dos términos de $(x - ${q})$: $${w} \\cdot (-${q}) = -${w * q}$.`] },
+              { t: `Junta las $x$ y suma $${w * q}$ en los dos lados: $${tm(u + w)} = ${m * s} + ${w * q} = ${m * s + w * q}$.`, por: ['¿Por qué sumar en los dos lados?', `Para quitar el $-${w * q}$ de la izquierda. Haciendo lo mismo en los dos lados, la igualdad se mantiene.`] },
+              { t: `Divide para $${u + w}$: $x = ${m * s + w * q} \\div ${u + w} = ${fr(ans)}$.`, por: [`¿Por qué se divide para $${u + w}$?`, `$${tm(u + w)}$ quiere decir $${u + w}$ por $x$. Dividir deshace esa multiplicación.`] }
+            ],
+            comp: `Reemplaza $x = ${fr(ans)}$ en la ecuación de partida. Primer término: $${M.par(fr(ans))} \\div ${p} = ${fr(div(ans, p))}$. Segundo: $(${fr(ans)} - ${q}) \\div ${r} = ${fr(div(sub(ans, q), r))}$. Suma: $${fr(div(ans, p))} + ${M.par(fr(div(sub(ans, q), r)))} = ${s}$.`,
+            si
+          },
           key: `l3${p},${r},${q},${s}`, sy: { e: `solve(Eq(x/${p}+(x-${q})/${r},${s}),x)[0]` }
         });
       } },
@@ -3053,10 +3090,28 @@
       } },
       { d: 1, kind: 'concepto', tipo: '¿Qué propiedad se usó?', gen: R => {
         const k = R.int(0, 3), a = R.int(2, 9), b = R.int(2, 15), c = R.int(16, 40);
-        if (k === 0) return PROP(R, { from: `${a}x + ${b} = ${c}`, to: `${a}x = ${c - b}`, ok: `Restar ${b} en ambos lados`, wr: [{ t: `Sumar ${b} en ambos lados`, mis: 'transponer' }, `Dividir ambos lados para ${b}`, `Restar ${b} solo en el lado izquierdo`, `Multiplicar ambos lados por ${b}`], why: `Restar el mismo número en los dos lados mantiene la igualdad: $${a}x + ${b} - ${b} = ${c} - ${b}$. Eso es lo que se abrevia como «pasa restando».` });
-        if (k === 1) return PROP(R, { from: `-${a}x = ${a * b}`, to: `x = -${b}`, ok: `Dividir ambos lados para $-${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'signo' }, { t: `Sumar $${a}$ en ambos lados`, mis: 'despeje-div' }, `Multiplicar ambos lados por $-${a}$`, `Restar $${a}$ en ambos lados`], why: `Para dejar sola la $x$ se divide para su coeficiente COMPLETO, con signo: $\\dfrac{-${a}x}{-${a}} = \\dfrac{${a * b}}{-${a}} = -${b}$.` });
-        if (k === 2) return PROP(R, { from: `\\dfrac{x}{${a}} = ${b}`, to: `x = ${a * b}`, ok: `Multiplicar ambos lados por $${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'despeje-div' }, `Restar $${a}$ en ambos lados`, `Sumar $${a}$ en ambos lados`, `Restar $x$ en ambos lados`], why: `Multiplicar los dos lados por $${a}$ deshace la división: $${a}\\cdot\\dfrac{x}{${a}} = ${a}\\cdot ${b}$.` });
-        return PROP(R, { from: `${a}(x - ${b}) = ${c}`, to: `${a}x - ${a * b} = ${c}`, ok: 'Propiedad distributiva', wr: ['Propiedad conmutativa', 'Propiedad asociativa', { t: `Restar ${b} en ambos lados`, mis: 'transponer' }, 'Elemento neutro de la suma'], why: `Se multiplicó $${a}$ por cada término del paréntesis: $${a}\\cdot x - ${a}\\cdot ${b}$.` });
+        const S = (f, t, pasos, si) => ({ sol: { v: 2, tipo: 'concepto', piden: 'La regla que permite pasar de la primera igualdad a la segunda.', metodo: { f, t }, pasos, si, siSinError: 1 } });
+        const igual = 'Compara las dos igualdades, mira qué cambió y busca la operación que produce ese cambio.';
+        if (k === 0) return X(PROP(R, { from: `${a}x + ${b} = ${c}`, to: `${a}x = ${c - b}`, ok: `Restar ${b} en ambos lados`, wr: [{ t: `Sumar ${b} en ambos lados`, mis: 'transponer', e: 'sumar' }, `Dividir ambos lados para ${b}`, `Restar ${b} solo en el lado izquierdo`, `Multiplicar ambos lados por ${b}`], why: `Restar el mismo número en los dos lados mantiene la igualdad: $${a}x + ${b} - ${b} = ${c} - ${b}$. Eso es lo que se abrevia como «pasa restando».` }),
+          S('despejar', igual, [
+            { t: `A la izquierda desapareció el $+ ${b}$, y a la derecha quedó $${c} - ${b} = ${c - b}$.`, por: [`¿Qué operación quita un $+ ${b}$?`, `Restar $${b}$, porque $${b} - ${b} = 0$.`] },
+            { t: `Se restó $${b}$ en los dos lados.`, por: ['¿Por qué en los dos lados?', 'Una igualdad es una balanza. Si haces lo mismo en los dos lados, sigue en equilibrio. «Pasa restando» es el atajo.'] }
+          ], { sumar: { t: `Sumar $${b}$ dejaría $${a}x + ${2 * b}$ a la izquierda. Para quitar el $+ ${b}$ se resta.`, paso: 1 } }));
+        if (k === 1) return X(PROP(R, { from: `-${a}x = ${a * b}`, to: `x = -${b}`, ok: `Dividir ambos lados para $-${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'signo', e: 'sinSigno' }, { t: `Sumar $${a}$ en ambos lados`, mis: 'despeje-div' }, `Multiplicar ambos lados por $-${a}$`, `Restar $${a}$ en ambos lados`], why: `Para dejar sola la $x$ se divide para su coeficiente COMPLETO, con signo: $\\dfrac{-${a}x}{-${a}} = \\dfrac{${a * b}}{-${a}} = -${b}$.` }),
+          S('despejar', igual, [
+            { t: `A la izquierda quedó solo $x$: desapareció el $-${a}$ que multiplicaba.`, por: ['¿Qué deshace una multiplicación?', `La división. $-${a}x$ quiere decir $-${a}$ por $x$.`] },
+            { t: `Se dividió para $-${a}$ en los dos lados: $${a * b} \\div (-${a}) = -${b}$.`, por: [`¿Por qué para $-${a}$ y no para $${a}$?`, `El número que multiplica a $x$ es $-${a}$, con su signo. Dividiendo para $${a}$ quedaría $-x$, no $x$.`] }
+          ], { sinSigno: { t: `Dividir para $${a}$ deja $-x = ${b}$, no $x = -${b}$. Hay que dividir para $-${a}$, con su signo.`, paso: 2 } }));
+        if (k === 2) return X(PROP(R, { from: `\\dfrac{x}{${a}} = ${b}`, to: `x = ${a * b}`, ok: `Multiplicar ambos lados por $${a}$`, wr: [{ t: `Dividir ambos lados para $${a}$`, mis: 'despeje-div', e: 'dividir' }, `Restar $${a}$ en ambos lados`, `Sumar $${a}$ en ambos lados`, `Restar $x$ en ambos lados`], why: `Multiplicar los dos lados por $${a}$ deshace la división: $${a}\\cdot\\dfrac{x}{${a}} = ${a}\\cdot ${b}$.` }),
+          S('despejar', igual, [
+            { t: `A la izquierda desapareció la división para $${a}$.`, por: ['¿Qué deshace una división?', `La multiplicación: $${a}$ por $\\dfrac{x}{${a}}$ da $x$.`] },
+            { t: `Se multiplicó por $${a}$ en los dos lados: $${b} \\cdot ${a} = ${a * b}$.`, por: ['¿Por qué también a la derecha?', 'Es la balanza: lo que se hace a un lado se hace al otro.'] }
+          ], { dividir: { t: `Dividir para $${a}$ daría $\\dfrac{x}{${a * a}}$. Para deshacer una división se multiplica.`, paso: 1 } }));
+        return X(PROP(R, { from: `${a}(x - ${b}) = ${c}`, to: `${a}x - ${a * b} = ${c}`, ok: 'Propiedad distributiva', wr: ['Propiedad conmutativa', 'Propiedad asociativa', { t: `Restar ${b} en ambos lados`, mis: 'transponer', e: 'restar' }, 'Elemento neutro de la suma'], why: `Se multiplicó $${a}$ por cada término del paréntesis: $${a}\\cdot x - ${a}\\cdot ${b}$.` }),
+          S('propiedades', igual, [
+            { t: `Desapareció el paréntesis: el $${a}$ multiplicó a $x$ y a $${b}$.`, por: ['¿Qué propiedad hace eso?', 'La distributiva: un número que multiplica a un paréntesis multiplica a cada término de adentro.'] },
+            { t: `Por eso aparece $-${a * b}$: $${a} \\cdot ${b} = ${a * b}$.`, por: [`¿Por qué no cambió el $${c}$?`, 'La distributiva solo reescribe el lado izquierdo. No se hizo ninguna operación en los dos lados.'] }
+          ], { restar: { t: `Si se restara $${b}$ en los dos lados, cambiaría también el $${c}$. Aquí el $${c}$ sigue igual: solo se quitó el paréntesis.`, paso: 2 } }));
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
         const c = R.int(1, 4), a = c + R.int(2, 6), b = R.int(1, 9), d = R.int(1, 12), v = R.pick([0, 2, null]), k = a - c;
@@ -3064,15 +3119,66 @@
         const st = v === 0 ? [tx`${a}x - ${tm(c)} = ${d} - ${b}`, tx`${tm(k)} = ${d - b}`, tx`x = ${fr(w0)}`]
           : v === 2 ? [tx`${a}x - ${tm(c)} = ${d} + ${b}`, tx`${tm(k)} = ${d + b}`, tx`x = ${d + b} - ${k} = ${d + b - k}`]
             : [tx`${a}x - ${tm(c)} = ${d} + ${b}`, tx`${tm(k)} = ${d + b}`, tx`x = ${fr(ok)}`];
-        return X(STEPERR(R, { intro: `Un estudiante resolvió $${a}x - ${b} = ${tm(c)} + ${d}$:`, steps: st, bad: v, mis: v === 0 ? 'transponer' : 'despeje-div', why: v === 0 ? `Al restar $${tm(c)}$ y SUMAR $${b}$ en ambos lados queda $${tm(k)} = ${d} + ${b}$. El estudiante pasó el $-${b}$ sin cambiarle el signo.` : v === 2 ? `De $${k}x = ${d + b}$ se DIVIDE para $${k}$: $x = ${fr(ok)}$. Restar $${k}$ no deja sola a la $x$.` : `Todo es correcto: $x = ${fr(ok)}$.` }), { key: `se31${a},${b},${c},${d},${v}` });
+        const xs = M.par(fr(ok)), L = sub(mul(a, ok), b);
+        const comp = `Reemplaza en la ecuación de partida: $${a} \\cdot ${xs} - ${b} = ${fr(L)}$ y $${c} \\cdot ${xs} + ${d} = ${fr(L)}$.`;
+        const bien1 = { t: `El paso 1 está bien: restó $${tm(c)}$ y sumó $${b}$ en los dos lados.`, por: ['¿Por qué está bien?', 'Hizo lo mismo en los dos lados: la balanza sigue en equilibrio.'] };
+        const bien2 = { t: `El paso 2 también: $${a}x - ${tm(c)} = ${tm(k)}$.`, por: ['¿Por qué se restan los números de las $x$?', 'Son términos semejantes: se restan sus coeficientes y la $x$ se queda.'] };
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $${a}x - ${b} = ${tm(c)} + ${d}$:`, steps: st, bad: v, mis: v === 0 ? 'transponer' : 'despeje-div', why: v === 0 ? `Al restar $${tm(c)}$ y SUMAR $${b}$ en ambos lados queda $${tm(k)} = ${d} + ${b}$. El estudiante pasó el $-${b}$ sin cambiarle el signo.` : v === 2 ? `De $${k}x = ${d + b}$ se DIVIDE para $${k}$: $x = ${fr(ok)}$. Restar $${k}$ no deja sola a la $x$.` : `Todo es correcto: $x = ${fr(ok)}$.` }), { key: `se31${a},${b},${c},${d},${v}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'despejar', t: 'Revisa cada paso con la balanza: ¿se hizo lo mismo en los dos lados?' },
+            pasos: v === 0 ? [
+              { t: `En el paso 1 pasó el $-${b}$ a la derecha como $-${b}$.`, por: ['¿Qué debía hacer?', `Para quitar un $-${b}$ se suma $${b}$ en los dos lados. A la derecha queda $${d} + ${b}$.`] },
+              { t: `Lo correcto: $${tm(k)} = ${d + b}$, y $x = ${d + b} \\div ${k} = ${fr(ok)}$.`, por: ['¿Cómo se comprueba?', comp] }
+            ] : v === 2 ? [
+              bien1, bien2,
+              { t: `En el paso 3 restó $${k}$. Lo correcto es dividir: $x = ${d + b} \\div ${k} = ${fr(ok)}$.`, por: ['¿Por qué dividir?', `$${tm(k)}$ es $${k}$ por $x$. Una multiplicación se deshace dividiendo.`] }
+            ] : [
+              bien1, bien2,
+              { t: `El paso 3 divide bien: $${d + b} \\div ${k} = ${fr(ok)}$. No hay error.`, por: ['¿Cómo se comprueba?', comp] }
+            ], siSinError: v === 2 ? 3 : 1 } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Despejar una letra en una fórmula', gen: CV([
-        { q: 'En la fórmula del área del trapecio $A = \\dfrac{(B + b)\\,h}{2}$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{2A}{B + b}$', wr: [{ t: '$h = \\dfrac{A}{2(B + b)}$', mis: 'despeje-div' }, { t: '$h = 2A - (B + b)$', mis: 'despeje-div' }, '$h = \\dfrac{2A}{B} - b$', '$h = \\dfrac{A(B + b)}{2}$'], s: { txt: 'Multiplica por 2: $2A = (B + b)h$. Divide para $(B + b)$: $h = \\dfrac{2A}{B + b}$.', res: 'h = \\dfrac{2A}{B + b}' }, k: 'd1' },
-        { q: 'En $v = v_0 + a\\,t$, ¿cuál es el despeje correcto de $t$?', ok: '$t = \\dfrac{v - v_0}{a}$', wr: [{ t: '$t = \\dfrac{v + v_0}{a}$', mis: 'transponer' }, { t: '$t = \\dfrac{v}{a} - v_0$', mis: 'despeje-div' }, '$t = a(v - v_0)$', '$t = v - v_0 - a$'], s: { txt: 'Resta $v_0$: $v - v_0 = a t$. Divide para $a$: $t = \\dfrac{v - v_0}{a}$.', res: 't = \\dfrac{v - v_0}{a}' }, k: 'd2' },
-        { q: 'En el perímetro de un rectángulo $P = 2(\\ell + a)$, ¿cuál es el despeje correcto de $\\ell$?', ok: '$\\ell = \\dfrac{P}{2} - a$', wr: [{ t: '$\\ell = \\dfrac{P}{2} + a$', mis: 'transponer' }, { t: '$\\ell = \\dfrac{P - a}{2}$', mis: 'despeje-div' }, '$\\ell = 2P - a$', '$\\ell = P - 2 - a$'], s: { txt: 'Divide para 2: $\\dfrac{P}{2} = \\ell + a$. Resta $a$: $\\ell = \\dfrac{P}{2} - a$.', res: '\\ell = \\dfrac{P}{2} - a' }, k: 'd3' },
-        { q: 'Para pasar de grados Celsius a Fahrenheit se usa $F = \\dfrac{9}{5}C + 32$. ¿Cuál es el despeje correcto de $C$?', ok: '$C = \\dfrac{5(F - 32)}{9}$', wr: [{ t: '$C = \\dfrac{5F}{9} - 32$', mis: 'despeje-div' }, { t: '$C = \\dfrac{5(F + 32)}{9}$', mis: 'transponer' }, '$C = \\dfrac{9(F - 32)}{5}$', '$C = \\dfrac{5}{9}F + 32$'], s: { txt: 'Resta 32: $F - 32 = \\dfrac{9}{5}C$. Multiplica por $\\dfrac{5}{9}$: $C = \\dfrac{5(F - 32)}{9}$.', res: 'C = \\dfrac{5(F - 32)}{9}' }, k: 'd4' },
-        { q: 'En la ecuación de la recta $y = m x + b$, ¿cuál es el despeje correcto de $x$?', ok: '$x = \\dfrac{y - b}{m}$', wr: [{ t: '$x = \\dfrac{y}{m} - b$', mis: 'despeje-div' }, { t: '$x = \\dfrac{y + b}{m}$', mis: 'transponer' }, '$x = m(y - b)$', '$x = y - b - m$'], s: { txt: 'Resta $b$: $y - b = m x$. Divide para $m$ ($m \\ne 0$): $x = \\dfrac{y - b}{m}$.', res: 'x = \\dfrac{y - b}{m}' }, k: 'd5' },
-        { q: 'En el volumen del cilindro $V = \\pi r^2 h$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{V}{\\pi r^2}$', wr: [{ t: '$h = V - \\pi r^2$', mis: 'despeje-div' }, '$h = \\dfrac{\\pi r^2}{V}$', '$h = \\dfrac{V}{\\pi} - r^2$', '$h = V\\pi r^2$'], s: { txt: 'La $h$ está multiplicada por $\\pi r^2$: divide los dos lados para $\\pi r^2$.', res: 'h = \\dfrac{V}{\\pi r^2}' }, k: 'd6' }
+        { q: 'En la fórmula del área del trapecio $A = \\dfrac{(B + b)\\,h}{2}$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{2A}{B + b}$', wr: [{ t: '$h = \\dfrac{A}{2(B + b)}$', mis: 'despeje-div', e: 'dividirDos' }, { t: '$h = 2A - (B + b)$', mis: 'despeje-div', e: 'restar' }, '$h = \\dfrac{2A}{B} - b$', '$h = \\dfrac{A(B + b)}{2}$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $h$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'Se deshacen las operaciones que rodean a $h$, de afuera hacia adentro, haciendo lo mismo en los dos lados.' },
+            pasos: [
+              { t: 'Multiplica los dos lados por $2$: $2A = (B + b)\\,h$.', por: ['¿Por qué primero por $2$?', 'Todo el lado derecho está dividido para $2$. Multiplicar por $2$ deshace esa división.'] },
+              { t: 'Divide los dos lados para $(B + b)$: $h = \\dfrac{2A}{B + b}$.', por: ['¿Por qué se divide para todo $(B + b)$?', 'La $h$ está multiplicada por todo el paréntesis. Se divide para todo, no solo para una parte.'] }
+            ],
+            si: { dividirDos: { t: 'Dividiste para $2$ en vez de multiplicar. La fórmula ya divide para $2$; para deshacerlo se multiplica.', paso: 1 }, restar: { t: '$(B + b)$ multiplica a $h$: se deshace dividiendo, no restando.', paso: 2 } } }, k: 'd1' },
+        { q: 'En $v = v_0 + a\\,t$, ¿cuál es el despeje correcto de $t$?', ok: '$t = \\dfrac{v - v_0}{a}$', wr: [{ t: '$t = \\dfrac{v + v_0}{a}$', mis: 'transponer', e: 'signo' }, { t: '$t = \\dfrac{v}{a} - v_0$', mis: 'despeje-div', e: 'orden' }, '$t = a(v - v_0)$', '$t = v - v_0 - a$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $t$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'Primero se quita lo que suma; después, lo que multiplica.' },
+            pasos: [
+              { t: 'Resta $v_0$ en los dos lados: $v - v_0 = a\\,t$.', por: ['¿Por qué se resta primero?', 'La $t$ está multiplicada por $a$, y además hay un $v_0$ sumando. Primero se quita lo que suma.'] },
+              { t: 'Divide los dos lados para $a$: $t = \\dfrac{v - v_0}{a}$.', por: ['¿Por qué se divide todo $v - v_0$?', 'Al dividir un lado, se divide el lado completo, no solo una parte.'] }
+            ],
+            si: { signo: { t: 'Pasaste $v_0$ sumando. Está sumando, así que se resta en los dos lados.', paso: 1 }, orden: { t: 'Dividiste solo $v$ para $a$. Al dividir un lado se divide todo: $\\dfrac{v - v_0}{a}$.', paso: 2 } } }, k: 'd2' },
+        { q: 'En el perímetro de un rectángulo $P = 2(\\ell + a)$, ¿cuál es el despeje correcto de $\\ell$?', ok: '$\\ell = \\dfrac{P}{2} - a$', wr: [{ t: '$\\ell = \\dfrac{P}{2} + a$', mis: 'transponer', e: 'signo' }, { t: '$\\ell = \\dfrac{P - a}{2}$', mis: 'despeje-div', e: 'orden' }, '$\\ell = 2P - a$', '$\\ell = P - 2 - a$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $\\ell$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'Primero se quita lo que multiplica a todo el paréntesis; después, lo que suma dentro.' },
+            pasos: [
+              { t: 'Divide los dos lados para $2$: $\\dfrac{P}{2} = \\ell + a$.', por: ['¿Por qué primero dividir?', 'El $2$ multiplica a todo el paréntesis. Al dividir para $2$ queda el paréntesis solo.'] },
+              { t: 'Resta $a$ en los dos lados: $\\ell = \\dfrac{P}{2} - a$.', por: ['¿Por qué se resta $a$?', 'Dentro del paréntesis $a$ está sumando. Se quita restándolo en los dos lados.'] }
+            ],
+            si: { signo: { t: '$a$ está sumando a $\\ell$: se resta, no se suma.', paso: 2 }, orden: { t: 'Restaste $a$ antes de dividir. Pero el $2$ multiplica también a $a$: $2(\\ell + a) = 2\\ell + 2a$.', paso: 1 } } }, k: 'd3' },
+        { q: 'Para pasar de grados Celsius a Fahrenheit se usa $F = \\dfrac{9}{5}C + 32$. ¿Cuál es el despeje correcto de $C$?', ok: '$C = \\dfrac{5(F - 32)}{9}$', wr: [{ t: '$C = \\dfrac{5F}{9} - 32$', mis: 'despeje-div', e: 'orden' }, { t: '$C = \\dfrac{5(F + 32)}{9}$', mis: 'transponer', e: 'signo' }, '$C = \\dfrac{9(F - 32)}{5}$', '$C = \\dfrac{5}{9}F + 32$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $C$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'Primero se quita lo que suma; después, lo que multiplica a $C$.' },
+            pasos: [
+              { t: 'Resta $32$ en los dos lados: $F - 32 = \\dfrac{9}{5}C$.', por: ['¿Por qué se resta primero?', 'El $32$ está sumando aparte. Al quitarlo, la $C$ queda sola con su número delante.'] },
+              { t: 'Multiplica los dos lados por $\\dfrac{5}{9}$: $C = \\dfrac{5(F - 32)}{9}$.', por: ['¿Por qué por $\\dfrac{5}{9}$?', 'La $C$ está multiplicada por $\\dfrac{9}{5}$. Su recíproco la deja sola: $\\dfrac{5}{9} \\cdot \\dfrac{9}{5} = 1$.'] }
+            ],
+            si: { orden: { t: 'Multiplicaste antes de restar el $32$. Al multiplicar por $\\dfrac{5}{9}$ se multiplica todo $F - 32$.', paso: 1 }, signo: { t: 'El $32$ está sumando: se resta en los dos lados.', paso: 1 } } }, k: 'd4' },
+        { q: 'En la ecuación de la recta $y = m x + b$, ¿cuál es el despeje correcto de $x$?', ok: '$x = \\dfrac{y - b}{m}$', wr: [{ t: '$x = \\dfrac{y}{m} - b$', mis: 'despeje-div', e: 'orden' }, { t: '$x = \\dfrac{y + b}{m}$', mis: 'transponer', e: 'signo' }, '$x = m(y - b)$', '$x = y - b - m$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $x$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'Primero se quita lo que suma; después, lo que multiplica a $x$.' },
+            pasos: [
+              { t: 'Resta $b$ en los dos lados: $y - b = m\\,x$.', por: ['¿Por qué se resta primero?', 'La $b$ está sumando aparte. Al quitarla, la $x$ queda sola con su $m$ delante.'] },
+              { t: 'Divide los dos lados para $m$: $x = \\dfrac{y - b}{m}$.', por: ['¿Y si $m = 0$?', 'No se puede dividir para $0$. Por eso este despeje pide $m \\ne 0$.'] }
+            ],
+            si: { orden: { t: 'Dividiste solo $y$ para $m$. Al dividir un lado se divide todo: $\\dfrac{y - b}{m}$.', paso: 2 }, signo: { t: 'La $b$ está sumando: se resta en los dos lados.', paso: 1 } } }, k: 'd5' },
+        { q: 'En el volumen del cilindro $V = \\pi r^2 h$, ¿cuál es el despeje correcto de $h$?', ok: '$h = \\dfrac{V}{\\pi r^2}$', wr: [{ t: '$h = V - \\pi r^2$', mis: 'despeje-div', e: 'restar' }, { t: '$h = \\dfrac{\\pi r^2}{V}$', e: 'invertida' }, '$h = \\dfrac{V}{\\pi} - r^2$', '$h = V\\pi r^2$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La fórmula con $h$ sola a un lado.', metodo: { f: 'despejar-formula', t: 'La $h$ solo está multiplicada. Se deshace dividiendo los dos lados.' },
+            pasos: [
+              { t: 'La $h$ está multiplicada por $\\pi r^2$.', por: ['¿Qué significa $\\pi r^2 h$?', 'Son tres cosas multiplicadas: $\\pi$, $r^2$ y $h$.'] },
+              { t: 'Divide los dos lados para $\\pi r^2$: $h = \\dfrac{V}{\\pi r^2}$.', por: ['¿Por qué dividir?', 'Una multiplicación se deshace dividiendo. Se divide en los dos lados para mantener la igualdad.'] }
+            ],
+            si: { restar: { t: 'Restaste $\\pi r^2$. Pero $\\pi r^2$ multiplica a $h$: se deshace dividiendo.', paso: 2 }, invertida: { t: 'Dividiste al revés. La $h$ queda con $V$ arriba y $\\pi r^2$ abajo.', paso: 2 } } }, k: 'd6' }
       ]) }
     ]
   };

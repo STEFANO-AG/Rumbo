@@ -33,7 +33,7 @@ function cargar(o) {
   vm.runInContext('var __X = (function () {' + app.slice(a, b) + '; return { Q, TOPIC, SUBJ, inst }; })();', ctx);
   const X = ctx.__X, out = { W: win, Q: X.Q, TOPIC: X.TOPIC, SUBJ: X.SUBJ, inst: X.inst, L: win.RFIS };
   if (o.curso) {
-    run('curso.js'); run('fis-curso.js'); run('mat-curso.js');
+    run('repaso.js'); run('curso.js'); run('fis-curso.js'); run('mat-curso.js');
     (o.cursos || []).forEach(c => win.RumboCurso(c));
     const S = { passed: {}, attempts: [], exams: [], errors: {}, placement: {}, lessons: {}, diag: null, settings: {}, profile: {} };
     const shuffle = x => x.slice();

@@ -6,7 +6,7 @@
  *  - Para quitar un subtema: bórralo de "temas". Para agregar uno: agrégalo con un id nuevo; si data-mat.js
  *    todavía no tiene su contenido, la app lo muestra como "contenido en preparación".
  *  - "activar" enciende o apaga partes opcionales (por ejemplo, fórmulas de suma y ángulo doble).
- *  - Formato de los simulacros, umbrales y días de repaso también se cambian aquí.
+ *  - Formato de los simulacros, umbrales, días de repaso y reglas de los repasos (bloque "repaso") también se cambian aquí.
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_MAT = {
@@ -43,7 +43,18 @@ window.RUMBO_TEMARIO_MAT = {
     "certezaAlta": 4,
     "reintentoHoras": 24
   },
-  "repasoDias": [1, 3, 7, 14],
+  "repasoDias": [1, 3, 7, 14, 30, 60],
+  "repaso": {
+    "_nota": "Repasos versión 2 (repaso.js). Los días de arriba son los pasos; después de 60 días, mantenimiento cada «mantenimientoDias». Con fecha de examen, ningún repaso cae después: los que caerían después se adelantan a «repasoFinal» (entre 7 y 3 días antes).",
+    "mantenimientoDias": 60,
+    "consolidadoEnPaso": 4,
+    "repasoFinal": [3, 7],
+    "subtemasPorSesion": 6,
+    "preguntasPorSubtema": 2,
+    "minSubtemasMezclados": 3,
+    "reaprenderEnSesion": true,
+    "mezcla": { "preguntas": 12, "minSubtemas": 4, "cadaDias": 14, "avisarDiasAntes": 28 }
+  },
   "diagnostico": {
     "minutosMax": 75,
     "itemsMaximos": 35,

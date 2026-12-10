@@ -2091,15 +2091,17 @@
   const pval = (cs, x) => cs.reduce((s, c) => s * x + c, 0);
   const lf = (a, b) => (a === 1 ? 'x' : a === -1 ? '-x' : a + 'x') + (b ? (b > 0 ? ' + ' + b : ' - ' + (-b)) : '');   // ax + b
   const LF = (a, b) => `(${lf(a, b)})`;
+  // Reemplaza a y b en la regla de una operación definida, con · explícito y paréntesis en los negativos.
+  const SB = (t, a, b) => { const v = z => (typeof z === 'number' ? P_(z) : z); return t.replace(/(\d)([ab])/g, '$1 \\cdot $2').replace(/ab/g, 'a \\cdot b').replace(/\)\(/g, ') \\cdot (').replace(/a/g, v(a)).replace(/b/g, v(b)); };
 
   // ---------- 2.1 Lenguaje algebraico y operaciones definidas ----------
   const OPS = [
-    { s: '\\star', f: (a, b) => 2 * a - b, t: '2a - b', py: '2*a-b' },
-    { s: '\\star', f: (a, b) => a * b - a, t: 'ab - a', py: 'a*b-a' },
-    { s: '\\diamond', f: (a, b) => a * a - 3 * b, t: 'a^2 - 3b', py: 'a**2-3*b' },
-    { s: '\\diamond', f: (a, b) => a + b * b, t: 'a + b^2', py: 'a+b**2' },
-    { s: '\\otimes', f: (a, b) => 3 * a + 2 * b - 1, t: '3a + 2b - 1', py: '3*a+2*b-1' },
-    { s: '\\otimes', f: (a, b) => (a - b) * (a + b), t: '(a - b)(a + b)', py: '(a-b)*(a+b)' }
+    { s: '\\star', f: (a, b) => 2 * a - b, t: '2a - b', py: '2*a-b', w: 'el doble del primero, menos el segundo' },
+    { s: '\\star', f: (a, b) => a * b - a, t: 'ab - a', py: 'a*b-a', w: 'el primero por el segundo, menos el primero' },
+    { s: '\\diamond', f: (a, b) => a * a - 3 * b, t: 'a^2 - 3b', py: 'a**2-3*b', w: 'el cuadrado del primero, menos el triple del segundo' },
+    { s: '\\diamond', f: (a, b) => a + b * b, t: 'a + b^2', py: 'a+b**2', w: 'el primero, más el cuadrado del segundo' },
+    { s: '\\otimes', f: (a, b) => 3 * a + 2 * b - 1, t: '3a + 2b - 1', py: '3*a+2*b-1', w: 'el triple del primero, más el doble del segundo, menos 1' },
+    { s: '\\otimes', f: (a, b) => (a - b) * (a + b), t: '(a - b)(a + b)', py: '(a-b)*(a+b)', w: 'la resta de los dos por su suma' }
   ];
   C.mt21 = {
     objetivo: ['Traducir enunciados a expresiones y ecuaciones', 'Reducir términos semejantes y quitar paréntesis', 'Evaluar operaciones definidas como $a \\star b = 2a - b$'],
@@ -2116,34 +2118,98 @@
       { d: 1, kind: 'problema', tipo: 'Operación definida', micro: 'signos', gen: R => {
         const op = R.pick(OPS), a = R.int(-6, 7), b = R.int(-6, 7), ans = op.f(a, b);
         if (op.f(a, b) === op.f(b, a)) return null;
-        return X(NX(ans, [{ v: op.f(b, a), mis: 'op-definida' }, { v: ans + 2 * (b < 0 ? b : -b), mis: 'signo' }, { v: -ans, mis: 'signo' }]), {
+        const neg = a < 0 || b < 0, menos = op.t === '2a - b' && b < 0, sb = SB(op.t, a, b);
+        const si = { orden: { t: `Pusiste $${b}$ en el lugar de $a$ y $${a}$ en el de $b$. El número de la izquierda del símbolo va siempre en $a$.`, paso: 1 } };
+        if (menos) si.menosNeg = { t: `Al restar $${P_(b)}$ quitaste el paréntesis sin cambiar el signo. Restar un negativo es sumar: $-${P_(b)} = +${-b}$.`, paso: 3 };
+        return X(NX(ans, [{ v: op.f(b, a), mis: 'op-definida', e: 'orden' }, { v: ans + 2 * (b < 0 ? b : -b), mis: 'signo', e: menos ? 'menosNeg' : null }, { v: -ans, mis: 'signo' }]), {
           q: `Se define $a ${op.s} b = ${op.t}$. Calcula $${P_(a)} ${op.s} ${P_(b)}$.`,
-          sol: { piden: 'El resultado de la operación.', estrategia: `Reemplaza $a = ${a}$ y $b = ${b}$ en la regla, con paréntesis.`, pasos: [[tx`${P_(a)} ${op.s} ${P_(b)} = ${op.t.replace(/a/g, '(' + a + ')').replace(/b/g, '(' + b + ')').replace(/(\d)\(/g, '$1(')}`, 'reemplazo'], [tx`= ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: `El resultado de $${P_(a)} ${op.s} ${P_(b)}$ con la regla nueva.`, metodo: { f: 'operacion-definida', t: 'La regla dice qué hacer con el primer número ($a$) y con el segundo ($b$). Solo hay que reemplazar.' },
+            pasos: [
+              { t: `Identifica los lugares: $a = ${a}$ y $b = ${b}$.`, por: ['¿Cómo se sabe cuál es $a$ y cuál es $b$?', `En $a ${op.s} b$, el número de la izquierda del símbolo ocupa el lugar de $a$. El de la derecha, el de $b$.`] },
+              { t: `Reemplaza en la regla $${op.t}$: queda $${sb}$.`, por: neg ? ['¿Por qué los negativos van entre paréntesis?', 'Cada número reemplaza a una letra completa. El paréntesis evita mezclar su signo con el de la operación.'] : ['¿Qué significa reemplazar?', 'Cada letra se cambia por su número. Todo lo demás de la regla queda igual.'] },
+              { t: `Calcula: $${sb} = ${ans}$.`, por: ['¿En qué orden se calcula?', 'Primero las potencias, después las multiplicaciones y al final las sumas y restas.'] }
+            ],
+            comp: `Lee la regla en palabras: «${op.w}». Con $${a}$ como primero y $${b}$ como segundo da $${ans}$.`,
+            si
+          },
           key: `o1${op.t},${a},${b}`, sy: { e: `(lambda a,b: ${op.py})(${a},${b})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Operación definida dos veces', micro: 'signos', gen: R => {
         const op = R.pick(OPS.filter(o => /star|otimes/.test(o.s))), a = R.int(-4, 5), b = R.int(-3, 4), c = R.int(-3, 4), m = op.f(a, b), ans = op.f(m, c);
         if (Math.abs(ans) > 200 || ans === op.f(a, op.f(b, c))) return null;
-        return X(NX(ans, [{ v: op.f(a, op.f(b, c)), mis: 'jerarquia' }, { v: op.f(c, m), mis: 'op-definida' }, { v: m, mis: 'lectura' }]), {
+        return X(NX(ans, [{ v: op.f(a, op.f(b, c)), mis: 'jerarquia', e: 'alReves' }, { v: op.f(c, m), mis: 'op-definida', e: 'ordenSegunda' }, { v: m, mis: 'lectura', e: 'soloParentesis' }]), {
           q: `Se define $a ${op.s} b = ${op.t}$. Calcula $(${a} ${op.s} ${P_(b)}) ${op.s} ${P_(c)}$.`,
-          sol: { piden: 'El resultado final.', estrategia: 'Primero el paréntesis; su resultado ocupa el lugar de $a$ en la segunda operación.', pasos: [[tx`${a} ${op.s} ${P_(b)} = ${m}`, 'paréntesis'], [tx`${P_(m)} ${op.s} ${P_(c)} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'El resultado final, después de usar la regla dos veces.', metodo: { f: 'operacion-definida', t: 'Se usa la regla dos veces. El resultado de la primera entra como número en la segunda.' },
+            pasos: [
+              { t: `Primero el paréntesis: $${a} ${op.s} ${P_(b)} = ${SB(op.t, a, b)} = ${m}$.`, por: ['¿Por qué se empieza por el paréntesis?', 'Lo que está entre paréntesis se calcula antes que todo. Su resultado es un solo número.'] },
+              { t: `Ese resultado ocupa el lugar de $a$: calcula $${P_(m)} ${op.s} ${P_(c)}$.`, por: ['¿Por qué va en el lugar de $a$?', 'El paréntesis está a la izquierda del símbolo. Lo de la izquierda siempre ocupa el lugar de $a$.'] },
+              { t: `Calcula: $${SB(op.t, m, c)} = ${ans}$.`, por: ['¿Se usa la misma regla?', 'Sí. La regla es la misma; solo cambian los números que entran.'] }
+            ],
+            comp: `Lee la regla en palabras: «${op.w}». Con $${m}$ como primero y $${c}$ como segundo da $${ans}$.`,
+            si: {
+              alReves: { t: `Calculaste primero $${b} ${op.s} ${P_(c)}$. Pero el paréntesis encierra $${a} ${op.s} ${P_(b)}$: eso va primero.`, paso: 1 },
+              ordenSegunda: { t: `En la segunda vuelta pusiste $${c}$ en el lugar de $a$. El resultado del paréntesis está a la izquierda: va en $a$.`, paso: 2 },
+              soloParentesis: { t: `Te detuviste en el paréntesis. Falta usar la regla otra vez con $${P_(c)}$.`, paso: 3 }
+            }
+          },
           key: `o2${op.t},${a},${b},${c}`, sy: { e: `(lambda f: f(f(${a},${b}),${c}))(lambda a,b: ${op.py})` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Traducir a una ecuación', gen: CV([
-        R => { const k = R.int(2, 4), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple'][k - 2]; return { q: `La edad de Ana ($a$) es el ${w} de la edad de Luis ($l$) disminuida en ${m} años. ¿Qué ecuación lo representa?`, ok: `$a = ${k}l - ${m}$`, wr: [{ t: `$a = ${k}(l - ${m})$`, mis: 'lectura' }, { t: `$l = ${k}a - ${m}$`, mis: 'orden' }, `$a - ${m} = ${k}l$`, `$${k}a = l - ${m}$`], s: { txt: `«El ${w} de la edad de Luis» es $${k}l$; «disminuida en ${m}» le resta ${m}.`, res: tx`a = ${k}l - ${m}` }, k: `q1${k},${m}` }; },
-        R => { const s = R.int(21, 99); return { q: `La suma de tres números enteros consecutivos es ${s}. Si $n$ es el menor, ¿qué ecuación lo representa?`, ok: `$n + (n + 1) + (n + 2) = ${s}$`, wr: [`$n + n + n = ${s}$`, `$n(n + 1)(n + 2) = ${s}$`, { t: `$n + 2n + 3n = ${s}$`, mis: 'lectura' }, `$(n - 1) + n + (n + 2) = ${s}$`], s: { txt: 'Consecutivos: $n$, $n + 1$, $n + 2$.', res: tx`3n + 3 = ${s}` }, k: `q2${s}` }; },
-        R => { const m = R.int(3, 15); return { q: `Pedro tiene $p$ dólares y María tiene $m$ dólares. Pedro tiene ${m} dólares más que María. ¿Qué ecuación es correcta?`, ok: `$p = m + ${m}$`, wr: [{ t: `$m = p + ${m}$`, mis: 'orden' }, `$p + m = ${m}$`, `$p = ${m}m$`, `$m - p = ${m}$`], s: { txt: 'Pedro tiene más: a lo de María hay que sumarle ' + m + '.', res: tx`p = m + ${m}` }, k: `q3${m}` }; }
+        R => { const k = R.int(2, 4), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple'][k - 2]; return { q: `La edad de Ana ($a$) es el ${w} de la edad de Luis ($l$) disminuida en ${m} años. ¿Qué ecuación lo representa?`, ok: `$a = ${k}l - ${m}$`, wr: [{ t: `$a = ${k}(l - ${m})$`, mis: 'lectura' }, { t: `$l = ${k}a - ${m}$`, mis: 'orden', e: 'letras' }, `$a - ${m} = ${k}l$`, `$${k}a = l - ${m}$`],
+          s: { v: 2, tipo: 'concepto', piden: 'La ecuación que dice lo mismo que la frase.', metodo: { f: 'lenguaje-algebraico', t: 'Traduce la frase por partes, en el orden en que aparece. Cada parte se vuelve una operación.' },
+            pasos: [
+              { t: 'La frase habla de la edad de Ana: la ecuación empieza con $a =$.', por: ['¿Cómo se sabe qué va a la izquierda?', '«La edad de Ana es…» dice qué es igual a qué. Lo que viene después de «es» va al otro lado del igual.'] },
+              { t: `«El ${w} de la edad de Luis» es $${k}l$.`, por: [`¿Por qué $${k}l$?`, `El ${w} es $${k}$ veces. $${k}$ veces la edad de Luis se escribe $${k} \\cdot l$, o $${k}l$.`] },
+              { t: `«Disminuida en ${m} años» resta $${m}$: queda $a = ${k}l - ${m}$.`, por: ['¿Qué operación es «disminuida en»?', `Disminuir es quitar. Por eso se resta $${m}$.`] }
+            ],
+            si: { letras: { t: 'Cambiaste las letras de lugar. La frase dice cómo es la edad de Ana, así que $a$ va sola a la izquierda.', paso: 1 } } }, k: `q1${k},${m}` }; },
+        R => { const s = R.int(21, 99); return { q: `La suma de tres números enteros consecutivos es ${s}. Si $n$ es el menor, ¿qué ecuación lo representa?`, ok: `$n + (n + 1) + (n + 2) = ${s}$`, wr: [{ t: `$n + n + n = ${s}$`, e: 'mismo' }, { t: `$n(n + 1)(n + 2) = ${s}$`, e: 'producto' }, { t: `$n + 2n + 3n = ${s}$`, mis: 'lectura', e: 'doble' }, `$(n - 1) + n + (n + 2) = ${s}$`],
+          s: { v: 2, tipo: 'concepto', piden: 'La ecuación de la suma de tres consecutivos.', metodo: { f: 'lenguaje-algebraico', t: 'Escribe cada número con la letra $n$ y después traduce «la suma» con signos $+$.' },
+            pasos: [
+              { t: 'Si el menor es $n$, los siguientes son $n + 1$ y $n + 2$.', por: ['¿Por qué se suma $1$ cada vez?', 'Los enteros consecutivos van uno tras otro, como $7$, $8$ y $9$. Cada uno es el anterior más $1$.'] },
+              { t: `«La suma» los une con $+$: $n + (n + 1) + (n + 2) = ${s}$.`, por: ['¿Por qué no se multiplican?', 'La palabra «suma» pide sumar. Multiplicar sería «el producto».'] }
+            ],
+            si: {
+              mismo: { t: 'Escribiste el mismo número tres veces. Los consecutivos son distintos: cada uno es el anterior más $1$.', paso: 1 },
+              producto: { t: 'Multiplicaste los tres números. El enunciado dice «la suma».', paso: 2 },
+              doble: { t: 'Escribiste $2n$ y $3n$, que son el doble y el triple de $n$. El siguiente de $n$ es $n + 1$.', paso: 1 }
+            } }, k: `q2${s}` }; },
+        R => { const m = R.int(3, 15); return { q: `Pedro tiene $p$ dólares y María tiene $m$ dólares. Pedro tiene ${m} dólares más que María. ¿Qué ecuación es correcta?`, ok: `$p = m + ${m}$`, wr: [{ t: `$m = p + ${m}$`, mis: 'orden', e: 'alReves' }, `$p + m = ${m}$`, { t: `$p = ${m}m$`, e: 'veces' }, { t: `$m - p = ${m}$`, e: 'alReves' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La ecuación que dice que Pedro tiene más que María.', metodo: { f: 'lenguaje-algebraico', t: 'Fíjate quién tiene más. Al que tiene menos se le suma la diferencia para igualar al otro.' },
+            pasos: [
+              { t: 'Pedro tiene más, así que $p$ es la cantidad mayor.', por: ['¿Para qué fijarse en quién tiene más?', 'Así sabes a qué lado va la suma. El que tiene menos necesita que le sumen para llegar al otro.'] },
+              { t: `A lo de María súmale $${m}$: $p = m + ${m}$.`, por: ['¿Cómo se comprueba?', `Prueba con números. Si María tiene $10$, Pedro tiene $10 + ${m} = ${10 + m}$. Pedro queda con más.`] }
+            ],
+            si: {
+              alReves: { t: `Esa ecuación dice que María tiene más. Pero el que tiene más es Pedro: a lo de María se le suma $${m}$.`, paso: 1 },
+              veces: { t: `$${m}m$ significa ${m} veces lo de María. «${m} dólares más» es sumar $${m}$, no multiplicar.`, paso: 2 }
+            } }, k: `q3${m}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Valor numérico con dos variables', micro: 'signos', gen: R => {
         const a = R.int(-4, 4), b = R.int(-3, 5), x = nz(R, -3, 3), y = nz(R, -3, 3);
         if (!a || !b) return null;
         const ans = F(a * x * x - b * x * y, x - y || 1);
         if (x === y) return null;
-        return X(NX(ans, [{ v: F(-a * x * x - b * x * y, x - y), mis: 'signo-sust' }, { v: F(a * x * x - b * x * y, y - x), mis: 'orden' }, { v: F(a * x * x + b * x * y, x - y), mis: 'signo' }], { forma: 'simplificada' }), {
+        const N = a * x * x - b * x * y, D = x - y, sg = b > 0 ? '-' : '+', B = Math.abs(b), I = a * x - b * y;
+        const si = { denAlReves: { t: `Restaste al revés en el denominador. Es $x - y$: $${x} - ${P_(y)} = ${D}$.`, paso: 3 }, signoXY: { t: `Revisa el signo del término con $xy$: $${sg} ${B} \\cdot ${P_(x)} \\cdot ${P_(y)} = ${-b * x * y}$.`, paso: 2 } };
+        if (x < 0) si.cuadradoNeg = { t: `Calculaste $${P_(x)}^2$ como negativo. Un negativo al cuadrado es positivo: $${P_(x)}^2 = ${x * x}$.`, paso: 2 };
+        return X(NX(ans, [{ v: F(-a * x * x - b * x * y, x - y), mis: 'signo-sust', e: x < 0 ? 'cuadradoNeg' : null }, { v: F(a * x * x - b * x * y, y - x), mis: 'orden', e: 'denAlReves' }, { v: F(a * x * x + b * x * y, x - y), mis: 'signo', e: 'signoXY' }], { forma: 'simplificada' }), {
           q: `Calcula el valor de $\\dfrac{${a === 1 ? '' : a === -1 ? '-' : a}x^2 ${b > 0 ? '-' : '+'} ${Math.abs(b) === 1 ? '' : Math.abs(b)}xy}{x - y}$ para $x = ${x}$ e $y = ${y}$.`,
-          sol: { piden: 'El valor numérico.', estrategia: 'Reemplaza con paréntesis; numerador y denominador por separado.', pasos: [[tx`\text{numerador} = ${a}(${x})^2 - ${b}(${x})(${y}) = ${a * x * x - b * x * y}`, ''], [tx`\text{denominador} = ${x} - (${y}) = ${x - y}`, ''], [tx`\dfrac{${a * x * x - b * x * y}}{${x - y}} = ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El valor de la fracción cuando $x$ y $y$ toman esos números.', metodo: { f: 'valor-numerico', t: 'Reemplaza cada letra por su número, con paréntesis. Resuelve arriba y abajo por separado y al final divide.' },
+            pasos: [
+              { t: `Reemplaza con paréntesis: $x = ${x}$ y $y = ${y}$.`, por: ['¿Por qué con paréntesis?', 'Así el signo del número no se mezcla con el de la operación. Por ejemplo, $(-2)^2 = 4$, pero $-2^2 = -4$.'] },
+              { t: `Numerador: $${a} \\cdot ${P_(x)}^2 ${sg} ${B} \\cdot ${P_(x)} \\cdot ${P_(y)} = ${a * x * x} ${pm(-b * x * y)} = ${N}$.`, por: ['¿Qué se calcula primero?', `La potencia: $${P_(x)}^2 = ${x * x}$. Después las multiplicaciones, y al final la suma o la resta.`] },
+              { t: `Denominador: $${x} - ${P_(y)} = ${D}$.`, por: ['¿Por qué se calcula aparte?', 'La raya de fracción agrupa todo lo de arriba y todo lo de abajo. Cada parte se resuelve completa antes de dividir.'] },
+              { t: `Divide${isInt(ans) ? '' : ' y simplifica'}: $\\dfrac{${N}}{${D}} = ${fr(ans)}$.`, por: isInt(ans) ? ['¿Cómo se divide con signos?', 'Signos iguales dan positivo; signos distintos, negativo.'] : ['¿Por qué simplificar?', 'Las opciones están simplificadas. Se dividen arriba y abajo para el mismo número hasta que no se pueda más.'] }
+            ],
+            comp: `Otra forma para el numerador: saca $x$ de factor común. $${P_(x)} \\cdot (${a * x} ${pm(-b * y)}) = ${P_(x)} \\cdot ${P_(I)} = ${N}$.`,
+            si
+          },
           key: `o4${a},${b},${x},${y}`, sy: { e: `Rational(${a}*(${x})**2-${b}*(${x})*(${y}),${x}-(${y}))` }
         });
       } },
@@ -2151,16 +2217,46 @@
         const op = R.pick(OPS.filter(o => !/\^2|\(a - b\)/.test(o.t))), b = R.int(-5, 6), x = R.int(-6, 8), ans = op.f(x, b);
         const coef = op.f(1, b) - op.f(0, b);
         if (!coef) return null;
-        return X(NX(x, [{ v: F(ans + op.f(0, b), coef), mis: 'signo' }, { v: F(ans, coef), mis: 'calculo' }, { v: op.f(ans, b), mis: 'lectura' }], { lhs: 'x' }), {
+        const k0 = op.f(0, b), cx = (coef === 1 ? '' : coef === -1 ? '-' : coef) + 'x', r = ans - k0;
+        const pasos = [
+          { t: `Aplica la regla con $x$ en el lugar de $a$: $${SB(op.t, 'x', b)} = ${ans}$.`, por: ['¿Por qué $x$ va en el lugar de $a$?', `En $x ${op.s} ${P_(b)}$, la $x$ está a la izquierda del símbolo. Lo de la izquierda ocupa el lugar de $a$.`] },
+          { t: `Reduce: $${cx}${k0 ? ' ' + pm(k0) : ''} = ${ans}$.`, por: ['¿Cómo se reduce?', 'Multiplica los números que ya se pueden multiplicar. Junta los términos con $x$ y junta los números sueltos.'] }
+        ];
+        const si = { aplicaste: { t: `Calculaste $${P_(ans)} ${op.s} ${P_(b)}$. Pero $${ans}$ es el resultado, no lo que entra. Lo que se busca es la $x$.`, paso: 1 } };
+        if (k0) {
+          pasos.push({ t: `${k0 > 0 ? 'Resta' : 'Suma'} $${Math.abs(k0)}$ en los dos lados: $${cx} = ${r}$.`, por: ['¿Por qué en los dos lados?', 'Una ecuación es una balanza. Si haces lo mismo en los dos lados, sigue en equilibrio.'] });
+          si.signoPasar = { t: `Pasaste el $${k0}$ al otro lado sin cambiarle el signo. Para quitarlo se hace la operación contraria en los dos lados.`, paso: 3 };
+          si.olvidaste = { t: `Dividiste $${ans}$ para $${coef}$ sin quitar antes el número suelto $${k0}$. Primero se quita ese número.`, paso: 3 };
+        }
+        if (coef !== 1) pasos.push({ t: `Divide para $${coef}$ en los dos lados: $x = ${r} \\div ${P_(coef)} = ${x}$.`, por: ['¿Por qué se divide?', `$${cx}$ significa $${coef}$ por $x$. Dividir deshace esa multiplicación.`] });
+        return X(NX(x, [{ v: F(ans + op.f(0, b), coef), mis: 'signo', e: k0 ? 'signoPasar' : null }, { v: F(ans, coef), mis: 'calculo', e: k0 ? 'olvidaste' : null }, { v: op.f(ans, b), mis: 'lectura', e: 'aplicaste' }], { lhs: 'x' }), {
           q: `Se define $a ${op.s} b = ${op.t}$. Si $x ${op.s} ${P_(b)} = ${ans}$, ¿cuánto vale $x$?`,
-          sol: { piden: 'El valor de $x$.', estrategia: 'Aplica la definición con $a = x$ y resuelve la ecuación lineal.', pasos: [[tx`${op.t.replace(/a/g, 'x').replace(/b/g, '(' + b + ')')} = ${ans}`, 'definición'], [tx`${coef === 1 ? '' : coef === -1 ? '-' : coef}x ${pm(op.f(0, b))} = ${ans}`, 'reducir'], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${P_(x)} ${op.s} ${P_(b)} = ${ans}$ ✓` },
+          sol: {
+            v: 2, piden: 'El valor de $x$.', metodo: { f: 'operacion-definida', t: 'La regla convierte el enunciado en una ecuación de primer grado. Después se despeja $x$.' },
+            pasos,
+            comp: `Reemplaza en el enunciado: $${P_(x)} ${op.s} ${P_(b)} = ${SB(op.t, x, b)} = ${ans}$ ✓`,
+            si
+          },
           key: `o5${op.t},${b},${x}`, sy: { e: `solve(Eq((lambda a,b: ${op.py})(x,${b}),${ans}),x)[0]` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Reducir términos semejantes', micro: 'signos', gen: R => {
         const a = R.int(2, 9), b = R.int(2, 5), c = R.int(1, 9), d = R.int(1, 6), A = a - b, B = b * c + d;
-        const ok = $(poly([A, B])), wr = [{ t: $(poly([A, -b * c + d])), mis: 'menos-parentesis' }, { t: $(poly([a + b, -b * c + d])), mis: 'menos-parentesis' }, $(poly([A, c + d])), $(poly([A - 1, B]))].filter(w => (w.t || w) !== ok);
-        return X(CON(R, ok, wr), { q: `Simplifica: $${a}x - ${b}(x - ${c}) + ${d}$.`, kind: 'problema', sol: { piden: 'La expresión reducida.', estrategia: `El $-${b}$ multiplica a los dos términos del paréntesis.`, pasos: [[tx`${a}x - ${b}x + ${b * c} + ${d}`, 'distributiva'], [tx`= ${poly([A, B])}`, 'semejantes']], res: poly([A, B]) }, key: `o6${a},${b},${c},${d}`, sy: { e: `${a}*x-${b}*(x-${c})+${d}`, a: PYp([A, B]) } });
+        const ok = $(poly([A, B])), wr = [{ t: $(poly([A, -b * c + d])), mis: 'menos-parentesis', e: 'signo' }, { t: $(poly([a + b, -b * c + d])), mis: 'menos-parentesis' }, { t: $(poly([A, c + d])), e: 'soloX' }, $(poly([A - 1, B]))].filter(w => (w.t || w) !== ok);
+        return X(CON(R, ok, wr), { q: `Simplifica: $${a}x - ${b}(x - ${c}) + ${d}$.`, kind: 'problema',
+          sol: {
+            v: 2, piden: 'La expresión más corta que vale lo mismo.', metodo: { f: 'terminos-semejantes', t: 'Primero quita el paréntesis repartiendo el número de afuera. Después junta los términos semejantes.' },
+            pasos: [
+              { t: `Reparte el $-${b}$ a los dos términos del paréntesis: $-${b} \\cdot x$ y $-${b} \\cdot (-${c})$.`, por: [`¿Por qué el $-${b}$ multiplica a los dos?`, 'Es la propiedad distributiva: lo que multiplica a un paréntesis multiplica a todo lo de adentro. El signo menos va con el número.'] },
+              { t: `Queda $${a}x - ${b}x + ${b * c} + ${d}$.`, por: [`¿Por qué $-${b} \\cdot (-${c})$ da $+${b * c}$?`, `Menos por menos da más: $-${b} \\cdot (-${c}) = ${b * c}$.`] },
+              { t: `Junta los semejantes: $${a}x - ${b}x = ${poly([A, 0])}$ y $${b * c} + ${d} = ${B}$. Resultado: $${poly([A, B])}$.`, por: ['¿Qué son términos semejantes?', 'Son los que tienen la misma letra con el mismo exponente. Se juntan sumando o restando sus números.'] }
+            ],
+            comp: `Prueba con $x = 1$: $${a} - ${b}(1 - ${c}) + ${d} = ${a - b * (1 - c) + d}$ y $${A} ${pm(B)} = ${A + B}$. Dan lo mismo.`,
+            si: {
+              signo: { t: `Escribiste $-${b} \\cdot (-${c})$ como $-${b * c}$. Menos por menos da más: $+${b * c}$.`, paso: 2 },
+              soloX: { t: `Multiplicaste el $${b}$ solo por la $x$. También multiplica al $${c}$: $-${b} \\cdot (-${c}) = ${b * c}$.`, paso: 1 }
+            }
+          }, key: `o6${a},${b},${c},${d}`, sy: { e: `${a}*x-${b}*(x-${c})+${d}`, a: PYp([A, B]) } });
       } }
     ]
   };

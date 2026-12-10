@@ -534,6 +534,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Con $5$ personas: $5 \\cdot 4 = 20$ y $20 \\div 2 = 10$ saludos. En orden: $4 + 3 + 2 + 1 = 10$.',
     error: 'Olvidar dividir para $2$. Si el orden sí importa, como elegir presidente y secretario, no se divide.',
     rel: ['principio-multiplicativo']
+  },
+  'operacion-definida': {
+    t: 'Operación definida', tema: 'mt21', exam: 'AMBOS',
+    que: 'Es una regla nueva que inventa el enunciado, con un símbolo como $\\star$. Dice qué hacer con dos números.',
+    cuando: 'El enunciado dice «se define $a \\star b = \\dots$» y después pide calcular con números.',
+    como: [
+      'El número de la izquierda del símbolo ocupa el lugar de $a$; el de la derecha, el de $b$.',
+      'Reemplaza cada letra por su número, con paréntesis si es negativo.',
+      'Calcula en el orden de siempre: potencias, multiplicaciones y al final sumas y restas.',
+      'Si hay paréntesis, calcúlalo primero. Su resultado entra como un número más.'
+    ],
+    porque: 'La regla es como una receta con dos ingredientes. Cada ingrediente tiene su lugar, así que cambiar el orden puede cambiar el resultado.',
+    ejemplo: 'Si $a \\star b = 2a - b$, entonces $4 \\star (-1) = 2 \\cdot 4 - (-1) = 8 + 1 = 9$. Al revés: $(-1) \\star 4 = -2 - 4 = -6$.',
+    error: 'Cambiar el orden de los números. $a \\star b$ no tiene por qué ser igual a $b \\star a$.',
+    rel: ['valor-numerico', 'despejar']
+  },
+  'terminos-semejantes': {
+    t: 'Términos semejantes', tema: 'mt21', exam: 'AMBOS',
+    que: 'Son términos con la misma letra y el mismo exponente, como $5x^2$ y $-2x^2$. Solo esos se pueden juntar.',
+    cuando: 'Para simplificar una expresión, sobre todo después de quitar paréntesis.',
+    como: [
+      'Quita los paréntesis: el número de afuera multiplica a todo lo de adentro, con su signo.',
+      'Agrupa los términos que tienen la misma parte con letras.',
+      'Suma o resta solo los números que van delante de las letras. La parte con letras no cambia.'
+    ],
+    porque: '$5x^2 - 2x^2$ son cinco veces $x^2$ menos dos veces $x^2$: quedan tres veces, $3x^2$. Es la propiedad distributiva al revés.',
+    ejemplo: '$7x - 3(x - 2) = 7x - 3x + 6 = 4x + 6$. Prueba con $x = 1$: $7 - 3(1 - 2) = 10$ y $4 + 6 = 10$.',
+    error: 'Juntar términos distintos: $3x + 2x^2$ no es $5x^3$. Se queda como está.',
+    rel: ['propiedades', 'valor-numerico']
   }
 };
 

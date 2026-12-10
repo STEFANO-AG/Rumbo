@@ -86,7 +86,7 @@
   // Intervalos: I = [{a, b, ca, cb}] (a/b null = ∓∞).
   function NI(I, dis) {
     const S = J => $(tx`S = ` + IV(J)), out = [{ t: S(I) }];
-    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null, e: d.e || null }); });
     const flip = I.map(i => ({ a: i.a, b: i.b, ca: !i.ca, cb: !i.cb }));
     [flip, [{ a: null, b: null }], []].forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
     return { o: out, ans: { t: 'int', v: I.map(i => ({ a: i.a == null ? null : norm(i.a), b: i.b == null ? null : norm(i.b), ca: !!i.ca, cb: !!i.cb })) }, sy: { a: PYiv(I) } };
@@ -3945,10 +3945,28 @@
       { d: 1, kind: 'problema', tipo: 'Inecuación lineal', tag: 'AMBOS', micro: 'ineq', gen: R => {
         const a = nz(R, -6, 6), b = R.int(-12, 12), c = R.int(-12, 12), rel = R.pick(RELS), v = F(c - b, a);
         if (v.d > 4) return null;
-        const fin = a < 0 ? flipRel(rel) : rel, I = rayI(fin, v);
-        return X(NI(I, [{ v: rayI(a < 0 ? rel : flipRel(rel), v), mis: 'ineq-signo' }, { v: rayI(fin, F(c + b, a)), mis: 'transponer' }, { v: rayI(strRel(fin), v), mis: 'corchete' }]), {
+        const fin = a < 0 ? flipRel(rel) : rel, I = rayI(fin, v), vs = fr(v), vv = val(v);
+        const pasos = [];
+        if (b) pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados: $${tm(a)} ${rel.t} ${c - b}$.`, por: ['¿Se hace igual que en una ecuación?', `Sí. Sumar o restar lo mismo en los dos lados no cambia el sentido. Aquí: $${c} ${pm(-b)} = ${c - b}$.`] });
+        if (a > 1) pasos.push({ t: `Divide para $${a}$: $x ${fin.t} ${vs}$. El sentido no cambia.`, por: ['¿Por qué no cambia el sentido?', `Dividir para un número positivo mantiene el orden. Aquí: $${c - b} \\div ${a} = ${vs}$.`] });
+        if (a < 0) pasos.push({ t: `Divide para $${P_(a)}$ e invierte el sentido: $x ${fin.t} ${vs}$.`, por: ['¿Por qué se invierte?', `Dividir para un negativo cambia el orden: $2 < 6$, pero $-1 > -3$. Aquí: $${c - b} \\div ${P_(a)} = ${vs}$.`] });
+        const iDiv = Math.max(1, pasos.length);
+        pasos.push({ t: `Escribe el intervalo: $S = ${IV(I)}$.`, por: ['¿Paréntesis o corchete?', `${fin.s ? `Con $${fin.t}$, el $${vs}$ no entra: va paréntesis.` : `Con $${fin.t}$, el $${vs}$ sí entra: va corchete.`} El infinito siempre lleva paréntesis.`] });
+        const tst = fin.lt ? Math.floor(vv) - 1 : Math.ceil(vv) + 1, y = a * tst + b;
+        return X(NI(I, [{ v: rayI(a < 0 ? rel : flipRel(rel), v), mis: 'ineq-signo', e: a < 0 ? 'sinInvertir' : 'invirtio' }, { v: rayI(fin, F(c + b, a)), mis: 'transponer', e: b ? 'transponer' : null }, { v: rayI(strRel(fin), v), mis: 'corchete', e: 'corchete' }]), {
           q: `Resuelve: $${lf(a, b)} ${rel.t} ${c}$.`,
-          sol: { piden: 'Todos los $x$ que cumplen, como intervalo.', estrategia: a < 0 ? 'Despeja como en una ecuación; al dividir para un número NEGATIVO se invierte el sentido.' : 'Despeja como en una ecuación (el número que divide es positivo: el sentido se mantiene).', pasos: UNIQ([[tx`${tm(a)} ${rel.t} ${c - b}`, b > 0 ? `restar $${b}$` : b < 0 ? `sumar $${-b}$` : ''], [tx`x ${fin.t} ${fr(v)}`, a < 0 ? `dividir para $${a}$: se invierte` : a === 1 ? '' : `dividir para $${a}$`]]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen la desigualdad, escritos como intervalo.',
+            metodo: { f: 'inecuacion-lineal', t: 'Despeja la $x$ como en una ecuación. La única diferencia: al multiplicar o dividir para un negativo, el sentido se invierte.' },
+            pasos, fig: nlFig(I, ivAlt(I)),
+            comp: `Prueba un número de la solución, $x = ${tst}$: $${a} \\cdot ${P_(tst)} + ${P_(b)} = ${y}$, y $${y} ${rel.t} ${c}$ se cumple.`,
+            si: {
+              sinInvertir: { t: `No invertiste el sentido. Al dividir para $${P_(a)}$, que es negativo, $${rel.t}$ se vuelve $${fin.t}$.`, paso: iDiv },
+              invirtio: { t: `Invertiste el sentido sin necesidad. Solo se invierte al multiplicar o dividir para un negativo, y $${a}$ es positivo.`, paso: iDiv },
+              ...(b ? { transponer: { t: `${b > 0 ? 'Sumaste' : 'Restaste'} $${Math.abs(b)}$ en lugar de ${b > 0 ? 'restarlo' : 'sumarlo'}. Para quitar un número se hace la operación contraria.`, paso: 1 } } : {}),
+              corchete: { t: `Cambiaste el tipo de extremo. Con $${fin.t}$, el $${vs}$ ${fin.s ? 'no entra y va paréntesis' : 'sí entra y va corchete'}.`, paso: pasos.length }
+            }, siSinError: 1
+          },
           key: `i1${a},${b},${c},${rel.p}`, sy: { e: `solve_univariate_inequality(${a}*x+(${b}) ${rel.p} ${c},x,relational=False)` }
         });
       } },
@@ -3958,10 +3976,27 @@
         if (u.d > 3 || w.d > 3) return null;
         const Lr = cl ? '\\le' : '<', Hr = ch ? '\\le' : '<';
         const I = a > 0 ? [{ a: u, b: w, ca: cl, cb: ch }] : [{ a: w, b: u, ca: ch, cb: cl }];
-        const u2 = F(lo + b, a), w2 = F(hi + b, a);
-        return X(NI(I, [{ v: [{ a: I[0].a, b: I[0].b, ca: !I[0].ca, cb: !I[0].cb }], mis: 'corchete' }, { v: a > 0 ? [{ a: u2, b: w2, ca: cl, cb: ch }] : [{ a: w2, b: u2, ca: ch, cb: cl }], mis: 'transponer' }, { v: [{ a: null, b: I[0].a, cb: I[0].ca }, { a: I[0].b, b: null, ca: I[0].cb }], mis: a < 0 ? 'ineq-signo' : 'lectura' }]), {
+        const u2 = F(lo + b, a), w2 = F(hi + b, a), m = F(lo + hi - 2 * b, 2 * a);
+        const pasos = [];
+        if (b) pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en las tres partes: $${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}$.`, por: ['¿Por qué en las tres partes?', `Son dos desigualdades a la vez. Lo que se hace en una parte se hace en todas: $${lo} ${pm(-b)} = ${lo - b}$ y $${hi} ${pm(-b)} = ${hi - b}$.`] });
+        if (a > 1) pasos.push({ t: `Divide las tres partes para $${a}$: $${fr(u)} ${Lr} x ${Hr} ${fr(w)}$.`, por: ['¿Cambian los sentidos?', 'No. Dividir para un número positivo mantiene el orden.'] });
+        if (a < 0) pasos.push({ t: `Divide las tres partes para $${P_(a)}$ e invierte los dos sentidos: $${fr(u)} ${cl ? '\\ge' : '>'} x ${ch ? '\\ge' : '>'} ${fr(w)}$.`, por: ['¿Por qué se invierten?', 'Dividir para un negativo cambia el orden: $2 < 6$, pero $-1 > -3$. Pasa en los dos sentidos a la vez.'] },
+          { t: `Léelo de menor a mayor: $${fr(w)} ${Hr} x ${Lr} ${fr(u)}$.`, por: ['¿Por qué se da la vuelta?', 'Es la misma desigualdad leída al revés. Así el número menor queda a la izquierda, como en la recta.'] });
+        const iDiv = Math.max(1, pasos.length);
+        pasos.push({ t: `Escribe el intervalo: $S = ${IV(I)}$.`, por: ['¿Paréntesis o corchete?', 'Un extremo con $\\le$ entra y lleva corchete. Uno con $<$ no entra y lleva paréntesis.'] });
+        return X(NI(I, [{ v: [{ a: I[0].a, b: I[0].b, ca: !I[0].ca, cb: !I[0].cb }], mis: 'corchete', e: 'corchete' }, { v: a > 0 ? [{ a: u2, b: w2, ca: cl, cb: ch }] : [{ a: w2, b: u2, ca: ch, cb: cl }], mis: 'transponer', e: b ? 'transponer' : null }, { v: [{ a: null, b: I[0].a, cb: I[0].ca }, { a: I[0].b, b: null, ca: I[0].cb }], mis: a < 0 ? 'ineq-signo' : 'lectura', e: 'afuera' }]), {
           q: `Resuelve: $${lo} ${Lr} ${lf(a, b)} ${Hr} ${hi}$.`,
-          sol: { piden: 'El intervalo solución.', estrategia: a < 0 ? 'Opera en las tres partes a la vez; al dividir para un negativo se invierten los DOS sentidos.' : 'Opera en las tres partes a la vez hasta dejar sola a la $x$ en el centro.', pasos: UNIQ([[tx`${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}`, b > 0 ? `restar $${b}$ en las tres partes` : b < 0 ? `sumar $${-b}$ en las tres partes` : ''], a > 0 ? [tx`${fr(u)} ${Lr} x ${Hr} ${fr(w)}`, a === 1 ? '' : `dividir para $${a}$`] : [tx`${fr(u)} ${cl ? '\\ge' : '>'} x ${ch ? '\\ge' : '>'} ${fr(w)}`, `dividir para $${a}$: se invierten`], a < 0 ? [tx`${fr(w)} ${Hr} x ${Lr} ${fr(u)}`, 'leído de menor a mayor'] : null]), res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen las dos desigualdades, como intervalo.',
+            metodo: { f: 'inecuacion-lineal', t: 'Deja sola la $x$ en el centro, haciendo lo mismo en las tres partes. Si divides para un negativo, se invierten los dos sentidos.' },
+            pasos, fig: nlFig(I, ivAlt(I)),
+            comp: `Prueba el punto medio, $x = ${fr(m)}$: $${a} \\cdot ${M.par(fr(m))} + ${P_(b)} = ${fr(F(lo + hi, 2))}$, que está entre $${lo}$ y $${hi}$.`,
+            si: {
+              corchete: { t: 'Cambiaste los dos extremos. Con $\\le$ el extremo entra y lleva corchete; con $<$, no entra y lleva paréntesis.', paso: pasos.length },
+              ...(b ? { transponer: { t: `${b > 0 ? 'Sumaste' : 'Restaste'} $${Math.abs(b)}$ en lugar de ${b > 0 ? 'restarlo' : 'sumarlo'}. Para quitar un número se hace la operación contraria.`, paso: 1 } } : {}),
+              afuera: a < 0 ? { t: 'Tomaste lo de afuera del intervalo. Aunque se inviertan los sentidos, la $x$ sigue estando entre los dos números.', paso: iDiv } : { t: 'Tomaste lo de afuera. La $x$ está entre los dos números: una inecuación doble da un solo tramo.', paso: pasos.length }
+            }, siSinError: 1
+          },
           key: `i2${a},${b},${lo},${hi},${cl},${ch}`, sy: { e: `Intersection(solve_univariate_inequality(${lo} ${cl ? '<=' : '<'} ${a}*x+(${b}),x,relational=False),solve_univariate_inequality(${a}*x+(${b}) ${ch ? '<=' : '<'} ${hi},x,relational=False))` }
         });
       } },
@@ -3969,9 +4004,29 @@
         const r1 = R.int(-8, 7), r2 = r1 + R.int(1, 9), rel = R.pick(RELS), s = !rel.s;
         const mk = (p, q, inside, c) => (inside ? [{ a: F(p), b: F(q), ca: c, cb: c }] : [{ a: null, b: F(p), cb: c }, { a: F(q), b: null, ca: c }]);
         const I = mk(r1, r2, rel.lt, s);
-        return X(NI(I, [{ v: mk(r1, r2, !rel.lt, s), mis: 'ineq-cuadratica' }, { v: mk(-r2, -r1, rel.lt, s), mis: 'signo' }, { v: mk(r1, r2, rel.lt, !s), mis: 'corchete' }]), {
+        const fA = r => (r === 0 ? 'x' : `(${lf(1, -r)})`), fac = r1 === 0 ? `x${fA(r2)}` : r2 === 0 ? `x${fA(r1)}` : `${fA(r1)}${fA(r2)}`;
+        const pr = t => `$(${t} - ${P_(r1)})(${t} - ${P_(r2)}) = ${(t - r1) * (t - r2)}$`;
+        const prueba = r2 - r1 >= 2 ? `Con $x = ${r1 + 1}$, entre los dos: ${pr(r1 + 1)}, negativo. Con $x = ${r2 + 1}$, a la derecha: ${pr(r2 + 1)}, positivo.`
+          : `Con $x = ${r2 + 1}$, a la derecha: ${pr(r2 + 1)}, positivo. Con $x = ${r1 - 1}$, a la izquierda: ${pr(r1 - 1)}, positivo.`;
+        return X(NI(I, [{ v: mk(r1, r2, !rel.lt, s), mis: 'ineq-cuadratica', e: 'zona' }, { v: mk(-r2, -r1, rel.lt, s), mis: 'signo', e: 'signo' }, { v: mk(r1, r2, rel.lt, !s), mis: 'corchete', e: 'corchete' }]), {
           q: `Resuelve: $${poly([1, -(r1 + r2), r1 * r2])} ${rel.t} 0$.`,
-          sol: { piden: 'El conjunto solución como intervalo o unión de intervalos.', estrategia: 'Factoriza, marca las raíces y mira el signo en cada zona (la parábola abre hacia arriba).', pasos: [[tx`(${lf(1, -r1)})(${lf(1, -r2)}) ${rel.t} 0`, 'factorizar'], [tx`x = ${r1},\quad x = ${r2}`, 'raíces: dividen la recta en tres zonas'], [tx`\text{entre } ${r1} \text{ y } ${r2}: -;\quad \text{afuera}: +`, 'probar un número de cada zona'], [tx`S = ${IV(I)}`, rel.lt ? 'piden negativo: zona de adentro' : 'piden positivo: zonas de afuera']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen la desigualdad, como intervalo o unión de intervalos.',
+            metodo: { f: 'tabla-de-signos', t: 'Factoriza y busca dónde vale $0$. Esos puntos parten la recta en zonas; en cada zona el signo no cambia.' },
+            pasos: [
+              { t: `Factoriza: $${fac} ${rel.t} 0$.`, por: ['¿Cómo se factoriza?', `Busca dos números que multiplicados den $${r1 * r2}$ y sumados den $${-(r1 + r2)}$: $${P_(-r1)} \\cdot ${P_(-r2)} = ${r1 * r2}$ y $${-r1} + ${P_(-r2)} = ${-(r1 + r2)}$.`] },
+              { t: `Los puntos críticos son $x = ${r1}$ y $x = ${r2}$. Parten la recta en tres zonas.`, por: ['¿Qué es un punto crítico?', 'Es donde la expresión vale $0$. Solo ahí puede cambiar de signo.'] },
+              { t: `Prueba un número en cada zona: entre $${r1}$ y $${r2}$ el producto es negativo; afuera, positivo.`, por: ['¿Cómo se prueba?', prueba] },
+              { t: `Piden ${rel.lt ? 'negativo' : 'positivo'}${rel.s ? '' : ' o cero'}: ${rel.lt ? 'la zona de adentro' : 'las zonas de afuera'}. $S = ${IV(I)}$.`, por: ['¿Entran los puntos críticos?', rel.s ? `No. Ahí el producto vale $0$, y $0 ${rel.t} 0$ es falso. Van con paréntesis.` : `Sí. Ahí el producto vale $0$, y $0 ${rel.t} 0$ es cierto. Van con corchete.`] }
+            ],
+            fig: nlFig(I, ivAlt(I)),
+            estrategia: { t: 'Si no recuerdas la tabla, piensa en la gráfica.', pasos: [`$y = ${poly([1, -(r1 + r2), r1 * r2])}$ es una parábola que abre hacia arriba, porque $x^2$ va con $+$.`, `Corta el eje en $${r1}$ y $${r2}$.`, 'Entre esos puntos queda bajo el eje (negativa); afuera, encima (positiva).'], conecta: 'Son los mismos signos de la tabla del paso 3.' },
+            si: {
+              zona: { t: rel.lt ? 'Tomaste las zonas de afuera. Piden negativo, y el producto es negativo entre los puntos críticos.' : 'Tomaste la zona de adentro. Piden positivo, y el producto es positivo afuera de los puntos críticos.', paso: 4 },
+              signo: { t: `Cambiaste los signos de los puntos críticos. De $${lf(1, -r2)} = 0$ sale $x = ${r2}$.`, paso: 2 },
+              corchete: { t: rel.s ? 'Incluiste los puntos críticos. Con $<$ o $>$, el $0$ no cumple: van con paréntesis.' : 'Dejaste fuera los puntos críticos. Con $\\le$ o $\\ge$, el $0$ cumple: van con corchete.', paso: 4 }
+            }, siSinError: 3
+          },
           key: `i3${r1},${r2},${rel.p}`, sy: { e: `solve_univariate_inequality(${PYp([1, -(r1 + r2), r1 * r2])} ${rel.p} 0,x,relational=False)` }
         });
       } },
@@ -3980,26 +4035,68 @@
         const lo = Math.min(a, b), hi = Math.max(a, b), s = !rel.s, cl = v => v === a && s;
         const mk = (inside, cf) => (inside ? [{ a: F(lo), b: F(hi), ca: cf(lo), cb: cf(hi) }] : [{ a: null, b: F(lo), cb: cf(lo) }, { a: F(hi), b: null, ca: cf(hi) }]);
         const I = mk(rel.lt, cl);
-        return X(NI(I, [{ v: mk(rel.lt, () => s), mis: 'dominio-frac' }, { v: mk(!rel.lt, cl), mis: 'ineq-cuadratica' }, { v: rayI(rel, a), mis: 'multiplica-den' }]), {
+        const fq = t => `$\\dfrac{${t} - ${P_(a)}}{${t} - ${P_(b)}} = ${fr(F(t - a, t - b))}$`;
+        const prueba = `Con $x = ${hi + 1}$: ${fq(hi + 1)}, positivo.` + (hi - lo >= 2 ? ` Con $x = ${lo + 1}$: ${fq(lo + 1)}, negativo.` : ` Con $x = ${lo - 1}$: ${fq(lo - 1)}, positivo; en medio cambia.`);
+        return X(NI(I, [{ v: mk(rel.lt, () => s), mis: 'dominio-frac', e: s ? 'incluyeB' : null }, { v: mk(!rel.lt, cl), mis: 'ineq-cuadratica', e: 'zona' }, { v: rayI(rel, a), mis: 'multiplica-den', e: 'multiplico' }]), {
           q: `Resuelve: $\\dfrac{${lf(1, -a)}}{${lf(1, -b)}} ${rel.t} 0$.`, kind: 'pasos',
-          sol: { piden: 'El conjunto solución.', estrategia: 'No multipliques por el denominador: usa los puntos críticos y una tabla de signos.', pasos: [[tx`${lf(1, -a)} = 0 \;\Rightarrow\; x = ${a}`, 'el numerador se anula'], [tx`${lf(1, -b)} = 0 \;\Rightarrow\; x = ${b}`, `$x = ${b}$ nunca entra: anula el denominador`], [tx`(-\infty,\ ${lo}):\ +\qquad (${lo},\ ${hi}):\ -\qquad (${hi},\ +\infty):\ +`, 'probar un número en cada zona'], [tx`S = ${IV(I)}`, '']], res: tx`S = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ que cumplen la desigualdad.',
+            metodo: { f: 'tabla-de-signos', t: 'No multipliques por el denominador: su signo depende de $x$. Busca dónde se anulan el numerador y el denominador, y prueba el signo en cada zona.' },
+            pasos: [
+              { t: `El numerador vale $0$ en $x = ${a}$.`, por: ['¿Por qué buscar dónde vale $0$?', 'Una fracción solo puede cambiar de signo donde su numerador o su denominador valen $0$.'] },
+              { t: `El denominador vale $0$ en $x = ${b}$. Ese valor nunca entra en la solución.`, por: ['¿Por qué nunca entra?', `Con $x = ${b}$ habría una división para $0$.`] },
+              { t: `Prueba un número en cada zona: afuera de $${lo}$ y $${hi}$ la fracción es positiva; entre ellos, negativa.`, por: ['¿Cómo se prueba?', prueba] },
+              { t: `Piden ${rel.lt ? 'negativo' : 'positivo'}${rel.s ? '' : ' o cero'}: ${rel.lt ? 'la zona de adentro' : 'las zonas de afuera'}. $S = ${IV(I)}$.`, por: ['¿Qué extremos entran?', rel.s ? `Ninguno. Con $${rel.t}$ el $0$ no cumple, y $${b}$ anula el denominador.` : `Solo $${a}$, donde la fracción vale $0$. El $${b}$ nunca: anula el denominador.`] }
+            ],
+            fig: nlFig(I, ivAlt(I)),
+            estrategia: { t: 'Otra forma de ver los signos.', pasos: [`Una fracción tiene el mismo signo que el producto $(${lf(1, -a)})(${lf(1, -b)})$.`, 'Ese producto es una parábola que abre hacia arriba: negativa entre los puntos críticos y positiva afuera.', `Al final, quita $x = ${b}$.`], conecta: 'Son los mismos signos de la tabla del paso 3.' },
+            si: {
+              incluyeB: { t: `Incluiste $x = ${b}$, pero ahí el denominador vale $0$. Ese extremo siempre va con paréntesis.`, paso: 2 },
+              zona: { t: rel.lt ? 'Tomaste las zonas de afuera. Piden negativo, y la fracción es negativa entre los puntos críticos.' : 'Tomaste la zona de adentro. Piden positivo, y la fracción es positiva afuera de los puntos críticos.', paso: 4 },
+              multiplico: { t: 'Multiplicaste por el denominador como si fuera positivo. Su signo cambia según $x$, así que no sabes si invertir el sentido.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `i4${a},${b},${rel.p}`, sy: { e: `solve_univariate_inequality((x-(${a}))/(x-(${b})) ${rel.p} 0,x,relational=False)` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Leer la recta numérica', tag: 'AMBOS', gen: R => {
         const a = R.int(-6, 4);
+        const punto = ['¿Cómo se lee cada punto?', 'Punto relleno: ese número entra en la solución. Punto vacío: no entra.'];
+        const met = { f: 'intervalos', t: 'Lo sombreado son los valores que cumplen. Un punto relleno entra ($\\le$ o $\\ge$); un punto vacío no entra ($<$ o $>$).' };
         if (R.int(0, 1) === 0) {
           const b = a + R.int(2, 6), ca = R.int(0, 1) === 1, cb = R.int(0, 1) === 1, L1 = ca ? '\\le' : '<', L2 = cb ? '\\le' : '<', I = [{ a: F(a), b: F(b), ca, cb }];
-          return X(CON(R, `$${a} ${L1} x ${L2} ${b}$`, [{ t: `$${a} ${ca ? '<' : '\\le'} x ${cb ? '<' : '\\le'} ${b}$`, mis: 'corchete' }, { t: `$x ${ca ? '<' : '\\le'} ${a}$ o $x ${cb ? '>' : '\\ge'} ${b}$`, mis: 'lectura' }, { t: `$${a} ${ca ? '<' : '\\le'} x ${L2} ${b}$`, mis: 'corchete' }, { t: `$${-b} ${L2} x ${L1} ${-a}$`, mis: 'signo' }]), {
+          return X(CON(R, `$${a} ${L1} x ${L2} ${b}$`, [{ t: `$${a} ${ca ? '<' : '\\le'} x ${cb ? '<' : '\\le'} ${b}$`, mis: 'corchete', e: 'puntos' }, { t: `$x ${ca ? '<' : '\\le'} ${a}$ o $x ${cb ? '>' : '\\ge'} ${b}$`, mis: 'lectura', e: 'afuera' }, { t: `$${a} ${ca ? '<' : '\\le'} x ${L2} ${b}$`, mis: 'corchete', e: 'puntos' }, { t: `$${-b} ${L2} x ${L1} ${-a}$`, mis: 'signo', e: 'signo' }]), {
             q: '¿Qué desigualdad representa el dibujo?', fig: nlFig(I, ivAlt(I)), kind: 'concepto',
-            sol: { piden: 'La desigualdad que corresponde al dibujo.', txt: 'Punto relleno: el extremo SÍ está incluido ($\\le$). Punto vacío: no está incluido ($<$). El tramo sombreado son los valores que cumplen.', res: tx`${a} ${L1} x ${L2} ${b}` },
+            sol: {
+              v: 2, tipo: 'concepto', piden: 'La desigualdad que corresponde al dibujo.', metodo: met,
+              pasos: [
+                { t: `El tramo sombreado va de $${a}$ a $${b}$: la $x$ está entre esos dos números.`, por: ['¿Qué indica el tramo sombreado?', 'Son todos los valores que cumplen la desigualdad.'] },
+                { t: `En $${a}$ el punto está ${ca ? 'relleno: entra, va $\\le$' : 'vacío: no entra, va $<$'}. En $${b}$ está ${cb ? 'relleno: va $\\le$' : 'vacío: va $<$'}.`, por: punto }
+              ],
+              si: {
+                puntos: { t: 'Confundiste los puntos. Relleno quiere decir que el número entra ($\\le$); vacío, que no entra ($<$).', paso: 2 },
+                afuera: { t: `Tomaste lo de afuera. Lo sombreado está entre $${a}$ y $${b}$.`, paso: 1 },
+                signo: { t: `Cambiaste los signos de los extremos. El dibujo marca $${a}$ y $${b}$.`, paso: 1 }
+              }, siSinError: 1
+            },
             key: `i5s${a},${b},${ca},${cb}`
           });
         }
         const rel = R.pick(RELS), I = rayI(rel, a), o = flipRel(rel);
-        return X(CON(R, `$x ${rel.t} ${a}$`, [{ t: `$x ${strRel(rel).t} ${a}$`, mis: 'corchete' }, { t: `$x ${o.t} ${a}$`, mis: 'lectura' }, `$x ${strRel(o).t} ${a}$`, `$x = ${a}$`]), {
+        return X(CON(R, `$x ${rel.t} ${a}$`, [{ t: `$x ${strRel(rel).t} ${a}$`, mis: 'corchete', e: 'puntos' }, { t: `$x ${o.t} ${a}$`, mis: 'lectura', e: 'direccion' }, { t: `$x ${strRel(o).t} ${a}$`, e: 'direccion' }, { t: `$x = ${a}$`, e: 'igual' }]), {
           q: '¿Qué desigualdad representa el dibujo?', fig: nlFig(I, ivAlt(I)), kind: 'concepto',
-          sol: { piden: 'La desigualdad que corresponde al dibujo.', txt: 'Punto relleno: el extremo SÍ está incluido ($\\le$ o $\\ge$). Punto vacío: no está incluido ($<$ o $>$). La flecha indica hacia dónde siguen los valores.', res: tx`x ${rel.t} ${a}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La desigualdad que corresponde al dibujo.', metodo: met,
+            pasos: [
+              { t: `La flecha sigue hacia la ${rel.lt ? 'izquierda: son los números menores' : 'derecha: son los números mayores'} que $${a}$.`, por: ['¿Hacia dónde crecen los números?', 'En la recta numérica, los números crecen hacia la derecha. A la izquierda están los menores.'] },
+              { t: `En $${a}$ el punto está ${rel.s ? 'vacío: no entra' : 'relleno: entra'}. Por eso va $${rel.t}$.`, por: punto }
+            ],
+            si: {
+              puntos: { t: 'Confundiste el punto. Relleno quiere decir que el número entra; vacío, que no entra.', paso: 2 },
+              direccion: { t: `Leíste la flecha al revés. Apunta a la ${rel.lt ? 'izquierda, donde están los menores' : 'derecha, donde están los mayores'}.`, paso: 1 },
+              igual: { t: `$x = ${a}$ es un solo punto. El dibujo sombrea todo un tramo.`, paso: 1 }
+            }, siSinError: 1
+          },
           key: `i5r${a},${rel.p}`
         });
       } },
@@ -4008,17 +4105,44 @@
         if (c === d) return null;
         const vv = F(d - c, -a), fin = flipRel(rel), use = v === 1 ? rel : fin;
         const st = [tx`-${a}x ${rel.t} ${d - c}`, tx`x ${use.t} ${fr(vv)}`, tx`S = ${IV(rayI(use, vv))}`];
-        return X(STEPERR(R, { intro: `Un estudiante resolvió $${c} - ${a}x ${rel.t} ${d}$:`, steps: st, bad: v, mis: 'ineq-signo', why: v === 1 ? `Al dividir para $-${a}$ (negativo) el sentido se invierte: $x ${fin.t} ${fr(vv)}$.` : 'Todo es correcto: al dividir para un negativo se invirtió el sentido.' }), { key: `se35${a},${c},${d},${v},${rel.p}` });
+        const tst = fin.lt ? Math.floor(val(vv)) - 1 : Math.ceil(val(vv)) + 1;
+        const p1 = { t: `El paso 1 está bien: quitó el $${c}$ de los dos lados: $${d} - ${P_(c)} = ${d - c}$.`, por: ['¿Cambia el sentido al restar?', 'No. Sumar o restar lo mismo en los dos lados nunca cambia el sentido.'] };
+        const inv = ['¿Por qué se invierte?', `Dividir para un negativo cambia el orden: $2 < 6$, pero $-1 > -3$. Aquí: $${d - c} \\div (-${a}) = ${fr(vv)}$.`];
+        return X(STEPERR(R, { intro: `Un estudiante resolvió $${c} - ${a}x ${rel.t} ${d}$:`, steps: st, bad: v, mis: 'ineq-signo', why: v === 1 ? `Al dividir para $-${a}$ (negativo) el sentido se invierte: $x ${fin.t} ${fr(vv)}$.` : 'Todo es correcto: al dividir para un negativo se invirtió el sentido.' }), { key: `se35${a},${c},${d},${v},${rel.p}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'inecuacion-lineal', t: 'Revisa cada paso. Sumar o restar no cambia el sentido; dividir para un negativo, sí.' },
+            pasos: v === 1 ? [
+              p1,
+              { t: `En el paso 2 dividió para $-${a}$ y no invirtió el sentido. Lo correcto: $x ${fin.t} ${fr(vv)}$.`, por: inv }
+            ] : [
+              p1,
+              { t: `El paso 2 divide para $-${a}$ e invierte el sentido, como debe: $x ${fin.t} ${fr(vv)}$.`, por: inv },
+              { t: 'El paso 3 escribe bien el intervalo. No hay error.', por: ['¿Cómo se comprueba?', `Prueba $x = ${tst}$ en la de partida: $${c} - ${a} \\cdot ${P_(tst)} = ${c - a * tst}$, y $${c - a * tst} ${rel.t} ${d}$ se cumple.`] }
+            ], siSinError: v === 1 ? 2 : 1 } });
       } },
       { d: 2, kind: 'problema', tipo: '¿Cuántos enteros cumplen?', tag: 'AMBOS', micro: 'ineq', gen: R => {
         const a = R.pick([2, 3, 4, 5, -2, -3]), b = R.int(-9, 9), lo = R.int(-20, 0), hi = lo + R.int(6, 30), cl = R.int(0, 1) === 1, ch = R.int(0, 1) === 1;
         const xs = [], cnt = (fl, fh) => { let n = 0; for (let x = -300; x <= 300; x++) { const y = a * x + b; if ((fl ? y >= lo : y > lo) && (fh ? y <= hi : y < hi)) n++; } return n; };
         for (let x = -300; x <= 300; x++) { const y = a * x + b; if ((cl ? y >= lo : y > lo) && (ch ? y <= hi : y < hi)) xs.push(x); }
         const n = xs.length; if (n < 2) return null;
-        const u = F(lo - b, a), w = F(hi - b, a), Lr = cl ? '\\le' : '<', Hr = ch ? '\\le' : '<';
-        return X(NX(n, [{ v: cnt(true, true), mis: 'corchete' }, { v: cnt(false, false), mis: 'corchete' }, { v: n + 1, mis: 'calculo' }, { v: hi - lo, mis: 'lectura' }], { pos: true }), {
+        const u = F(lo - b, a), w = F(hi - b, a), Lr = cl ? '\\le' : '<', Hr = ch ? '\\le' : '<', x1 = xs[0], xn = xs[n - 1];
+        const pasos = [];
+        if (b) pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en las tres partes: $${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}$.`, por: ['¿Por qué en las tres partes?', `Lo que se hace en una parte se hace en todas: $${lo} ${pm(-b)} = ${lo - b}$ y $${hi} ${pm(-b)} = ${hi - b}$.`] });
+        pasos.push(a > 0 ? { t: `Divide para $${a}$: $${fr(u)} ${Lr} x ${Hr} ${fr(w)}$.`, por: ['¿Cambian los sentidos?', 'No. Dividir para un número positivo mantiene el orden.'] }
+          : { t: `Divide para $${P_(a)}$, invierte los sentidos y léelo de menor a mayor: $${fr(w)} ${Hr} x ${Lr} ${fr(u)}$.`, por: ['¿Por qué se invierten?', 'Dividir para un negativo cambia el orden: $2 < 6$, pero $-1 > -3$.'] });
+        pasos.push({ t: `Cuenta los enteros de ese tramo: van del $${x1}$ al $${xn}$. Son $${xn} - ${P_(x1)} + 1 = ${n}$.`, por: ['¿Por qué se suma $1$?', `Restar da los saltos entre $${x1}$ y $${xn}$. Los números son uno más que los saltos: de $1$ a $3$ hay $2$ saltos y $3$ números.`] });
+        const fy = x => `$${a} \\cdot ${P_(x)} + ${P_(b)} = ${a * x + b}$`;
+        return X(NX(n, [{ v: cnt(true, true), mis: 'corchete', e: 'conExtremos' }, { v: cnt(false, false), mis: 'corchete', e: 'sinExtremos' }, { v: n + 1, mis: 'calculo' }, { v: hi - lo, mis: 'lectura' }], { pos: true }), {
           q: `¿Cuántos números enteros $x$ cumplen $${lo} ${Lr} ${lf(a, b)} ${Hr} ${hi}$?`,
-          sol: { piden: 'La cantidad de enteros del intervalo solución.', estrategia: 'Resuelve la inecuación doble y cuenta los enteros, mirando si los extremos entran.', pasos: [[tx`${lo - b} ${Lr} ${tm(a)} ${Hr} ${hi - b}`, ''], a > 0 ? [tx`${fr(u)} ${Lr} x ${Hr} ${fr(w)}`, `dividir para $${a}$`] : [tx`${fr(w)} ${Hr} x ${Lr} ${fr(u)}`, `dividir para $${a}$: se invierte`], [n <= 8 ? tx`x \in \{${xs.join(';\ ')}\}` : tx`x = ${xs[0]},\ ${xs[1]},\ \ldots,\ ${xs[n - 1]}`, `son ${n} enteros`]], res: String(n) },
+          sol: {
+            v: 2, piden: 'Cuántos números enteros cumplen la desigualdad.',
+            metodo: { f: 'inecuacion-lineal', t: 'Resuelve la inecuación doble y cuenta los enteros del intervalo, mirando si los extremos entran.' },
+            pasos,
+            comp: `Revisa los bordes en el enunciado. Con $x = ${x1}$: ${fy(x1)}, que cumple. Con $x = ${x1 - 1}$: ${fy(x1 - 1)}, que ya no cumple.`,
+            si: {
+              conExtremos: { t: 'Contaste un extremo que no entra. Con $<$, el borde queda fuera.', paso: pasos.length },
+              sinExtremos: { t: 'Dejaste fuera un extremo que sí entra. Con $\\le$, el borde cuenta.', paso: pasos.length }
+            }, siSinError: pasos.length
+          },
           key: `i7${a},${b},${lo},${hi},${cl},${ch}`, sy: { e: `len([n for n in range(-300,301) if ${lo} ${cl ? '<=' : '<'} ${a}*n+(${b}) ${ch ? '<=' : '<'} ${hi}])` }
         });
       } }

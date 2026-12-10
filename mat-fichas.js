@@ -911,6 +911,50 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Uno tarda $3$ h y otro $6$ h. En una hora: $\dfrac{1}{3} + \dfrac{1}{6} = \dfrac{2}{6} + \dfrac{1}{6} = \dfrac{3}{6} = \dfrac{1}{2}$. Juntos tardan $2$ h.',
     error: 'Sumar o promediar los tiempos. Juntos siempre tardan menos que el más rápido.',
     rel: ['sumar-fracciones']
+  },
+  'intervalos': {
+    t: 'Intervalos y recta numérica', tema: 'mt35', exam: 'AMBOS',
+    que: 'Un intervalo es un tramo de la recta numérica. Sirve para escribir todos los valores que cumplen una desigualdad.',
+    cuando: 'La respuesta de una inecuación, o un dibujo con un tramo sombreado.',
+    como: [
+      'Corchete o punto relleno: el extremo entra ($\le$ o $\ge$).',
+      'Paréntesis o punto vacío: el extremo no entra ($<$ o $>$).',
+      'El infinito siempre va con paréntesis: no es un número que se pueda alcanzar.',
+      'Se escribe de menor a mayor, como se lee la recta de izquierda a derecha.'
+    ],
+    porque: 'Entre dos números hay infinitos valores, así que no se pueden listar. El intervalo dice dónde empieza y dónde termina el tramo, y si sus bordes entran.',
+    ejemplo: '$-2 < x \le 5$ se escribe $(-2,\ 5]$: el $-2$ no entra y el $5$ sí. $x \ge 3$ se escribe $[3,\ +\infty)$.',
+    error: 'Poner corchete junto al infinito, o escribir el número mayor a la izquierda.',
+    rel: ['inecuacion-lineal']
+  },
+  'inecuacion-lineal': {
+    t: 'Inecuación de primer grado', tema: 'mt35', exam: 'AMBOS',
+    que: 'Es como una ecuación de primer grado, pero con $<$, $>$, $\le$ o $\ge$ en lugar de $=$. La respuesta es un tramo de números.',
+    cuando: 'Piden los valores de $x$ que hacen cierta una desigualdad con $x$ sin potencias.',
+    como: [
+      'Despeja la $x$ como en una ecuación: lo mismo en los dos lados.',
+      'Si multiplicas o divides para un negativo, invierte el sentido: $<$ pasa a $>$.',
+      'Escribe la respuesta como intervalo.'
+    ],
+    porque: 'Multiplicar por un negativo da la vuelta al orden. $2 < 6$, pero al multiplicar por $-1$ queda $-2 > -6$: el que era menor ahora es mayor.',
+    ejemplo: '$5 - 2x > 1$. Resta $5$: $-2x > -4$. Divide para $-2$ e invierte: $x < 2$. Intervalo: $(-\infty,\ 2)$.',
+    error: 'Olvidar invertir el sentido al dividir para un negativo. Sumar o restar un negativo no lo invierte.',
+    rel: ['intervalos', 'despejar']
+  },
+  'tabla-de-signos': {
+    t: 'Tabla de signos', tema: 'mt35', exam: 'EPN',
+    que: 'Es una forma de ver dónde una expresión es positiva o negativa, por zonas de la recta.',
+    cuando: 'Inecuaciones con $x^2$ o con $x$ en el denominador.',
+    como: [
+      'Pasa todo a un lado y deja $0$ al otro.',
+      'Halla los puntos críticos: donde se anulan los factores y los denominadores.',
+      'Prueba un número de cada zona y anota el signo.',
+      'Toma las zonas con el signo que piden. Los puntos del denominador nunca entran.'
+    ],
+    porque: 'Una expresión solo cambia de signo donde vale $0$ o donde no existe. Entre dos puntos críticos seguidos, el signo se mantiene.',
+    ejemplo: '$(x - 1)(x - 4) < 0$. Puntos: $1$ y $4$. Con $x = 2$: $(1)(-2) = -2$, negativo. Solución: $(1,\ 4)$.',
+    error: 'Multiplicar por un denominador con $x$ sin saber su signo. Eso puede invertir la desigualdad sin que lo notes.',
+    rel: ['intervalos', 'producto-cero']
   }
 };
 

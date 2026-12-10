@@ -282,6 +282,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$-3 > -8$, porque $-3$ está más cerca del $0$ y queda a la derecha de $-8$.',
     error: 'Creer que $-8$ es mayor que $-3$ porque $8$ es mayor que $3$.',
     rel: ['valor-absoluto']
+  },
+  'factores-primos': {
+    t: 'Descomposición en factores primos', tema: 'mt12', exam: 'AMBOS',
+    que: 'Es escribir un número como una multiplicación de primos. Un primo es un número mayor que $1$ que solo se divide exacto para $1$ y para sí mismo.',
+    cuando: 'Piden «descompón», «factores primos», o hace falta para el MCD, el mcm o simplificar.',
+    como: [
+      'Divide para $2$ mientras se pueda; después para $3$, $5$, $7$…',
+      'Para cuando llegues a $1$.',
+      'Escribe cada primo con un exponente: cuántas veces salió.'
+    ],
+    porque: 'Todo número mayor que $1$ se puede escribir como producto de primos de una sola forma. Por eso la descomposición es como su huella.',
+    ejemplo: '$72 \\div 2 = 36$, $36 \\div 2 = 18$, $18 \\div 2 = 9$, $9 \\div 3 = 3$, $3 \\div 3 = 1$. Entonces $72 = 2^{3}\\cdot 3^{2}$.',
+    error: 'Dejar un factor que no es primo, como $72 = 8 \\cdot 9$. Hay que seguir hasta que todos sean primos.',
+    rel: ['mcd-mcm', 'numeros-primos']
+  },
+  'mcd-mcm': {
+    t: 'Máximo común divisor (MCD) y mínimo común múltiplo (mcm)', tema: 'mt12', exam: 'AMBOS',
+    que: 'El MCD es el número más grande que divide exacto a dos números. El mcm es el número más pequeño que está en la tabla de los dos.',
+    cuando: 'MCD: repartir en partes iguales y lo más grandes posible. mcm: cuándo vuelven a coincidir dos cosas que se repiten.',
+    como: [
+      'Descompón los números en factores primos.',
+      'MCD: toma solo los primos comunes, con el menor exponente.',
+      'mcm: toma todos los primos, con el mayor exponente.'
+    ],
+    porque: 'Un divisor de los dos solo puede usar los primos que ambos tienen. Un múltiplo de los dos debe contener a cada número completo.',
+    ejemplo: '$12 = 2^{2}\\cdot 3$ y $18 = 2 \\cdot 3^{2}$. MCD: $2 \\cdot 3 = 6$. mcm: $2^{2}\\cdot 3^{2} = 36$.',
+    error: 'Usar el mcm cuando piden el MCD. Si la respuesta debe ser menor que los datos, es el MCD; si debe ser mayor, el mcm.',
+    rel: ['factores-primos', 'sumar-fracciones']
+  },
+  'numeros-primos': {
+    t: 'Números primos', tema: 'mt12', exam: 'AMBOS',
+    que: 'Un número primo es mayor que $1$ y solo se divide exacto para $1$ y para sí mismo. El $1$ no es primo.',
+    cuando: 'Preguntan cuál número es primo, o hay que descomponer un número.',
+    como: [
+      'Prueba dividir para $2$, $3$, $5$, $7$…',
+      'Para cuando el primo multiplicado por sí mismo pase el número.',
+      'Si ninguna división fue exacta, el número es primo.'
+    ],
+    porque: 'Si un número es producto de dos factores, uno de ellos es pequeño: su cuadrado no pasa al número. Por eso basta probar los primos pequeños.',
+    ejemplo: '$91$: no se divide para $2$, $3$ ni $5$, pero $91 \\div 7 = 13$. No es primo. En cambio, $89$ no se divide para $2$, $3$, $5$ ni $7$, y $10 \\cdot 10 = 100$ ya pasa a $89$: es primo.',
+    error: 'Creer que todo número impar es primo. $51 = 3 \\cdot 17$ y $91 = 7 \\cdot 13$ son impares y no son primos.',
+    rel: ['factores-primos']
   }
 };
+
 

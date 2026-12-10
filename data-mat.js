@@ -1059,6 +1059,17 @@
   // ---------- 1.2 Teoría de números ----------
   const factTex = n => { const f = []; let m = n; for (let p = 2; p * p <= m; p++) { let e = 0; while (m % p === 0) { m /= p; e++; } if (e) f.push(e > 1 ? `${p}^{${e}}` : String(p)); } if (m > 1) f.push(String(m)); return f.join(' \\cdot '); };
   const isPrime = n => { if (n < 2) return false; for (let p = 2; p * p <= n; p++) if (n % p === 0) return false; return true; };
+  // Pasos de las explicaciones de 1.2 (formato 2).
+  const cadena = n => { const c = []; let m = n, p = 2; while (m > 1) { if (m % p === 0) { c.push(`$${m} \\div ${p} = ${m / p}$`); m /= p; } else p++; } return c.join(', '); };
+  const pasoDesc = n => ({ t: `Descompón $${n}$ en primos: $${n} = ${factTex(n)}$.`, por: ['¿Cómo se descompone?', `Divide para el primo más pequeño que se pueda, y repite: ${cadena(n)}.`] });
+  const pasoMCD = g => ({ t: `Toma los primos que están en los dos, con el menor exponente: $\\text{MCD} = ${factTex(g)} = ${g}$.`, por: ['¿Por qué los comunes, con el menor exponente?', 'Un divisor de los dos solo puede usar primos que estén en ambos. Y cada primo, a lo sumo, tantas veces como en el número que menos lo tiene.'] });
+  const pasoMCM = L => ({ t: `Toma todos los primos, cada uno con su mayor exponente: $\\text{mcm} = ${factTex(L)} = ${L}$.`, por: ['¿Por qué todos, con el mayor exponente?', 'Un múltiplo de los dos debe contener a cada número completo. Por eso lleva cada primo tantas veces como el número que más lo tiene.'] });
+  const CUANDO_P = {
+    2: ['¿Cuándo se puede dividir para $2$?', 'Cuando el número es par: termina en $0$, $2$, $4$, $6$ u $8$.'],
+    3: ['¿Cuándo se puede dividir para $3$?', 'Cuando sus cifras suman un número de la tabla del $3$.'],
+    5: ['¿Cuándo se puede dividir para $5$?', 'Cuando el número termina en $0$ o en $5$.'],
+    7: ['¿Cómo se sabe si se divide para $7$?', 'No hay un truco sencillo: haz la división y mira si es exacta.']
+  };
   C.mt12 = {
     objetivo: ['Descomponer un número en factores primos', 'Calcular el MCD y el mcm y saber cuándo usar cada uno', 'Reconocer primos, múltiplos y divisores'],
     teoria: BOARD({
@@ -1075,9 +1086,17 @@
         const g = R.pick([2, 3, 4, 5, 6, 8, 9, 12, 15]), p = R.int(2, 9), q = R.int(2, 9);
         if (gcd(p, q) !== 1 || p === q) return null;
         const a = g * p, b = g * q, L_ = lcm(a, b);
-        return X(NX(g, [{ v: L_, mis: 'mcm-mcd' }, { v: g * Math.min(p, q), mis: 'calculo' }, { v: a * b, mis: 'mcm-mcd' }], { pos: true }), {
+        return X(NX(g, [{ v: L_, mis: 'mcm-mcd', e: 'mcm' }, { v: g * Math.min(p, q), mis: 'calculo' }, { v: a * b, mis: 'mcm-mcd', e: 'producto' }], { pos: true }), {
           q: `¿Cuál es el máximo común divisor de $${a}$ y $${b}$?`,
-          sol: { piden: 'MCD$(' + a + ',\\ ' + b + ')$.', estrategia: 'Descompón en primos y toma los comunes con el menor exponente.', pasos: [[tx`${a} = ${factTex(a)}`, ''], [tx`${b} = ${factTex(b)}`, ''], [tx`\text{MCD} = ${factTex(g)} = ${g}`, 'comunes, menor exponente']], res: tx`\text{MCD} = ${g}` },
+          sol: {
+            v: 2, piden: `El número más grande que divide exacto a $${a}$ y a $${b}$.`, metodo: { f: 'mcd-mcm', t: 'Descompón los dos en primos y toma solo los primos comunes, con el menor exponente.' },
+            pasos: [pasoDesc(a), pasoDesc(b), pasoMCD(g)],
+            comp: `Divide: $${a} \\div ${g} = ${p}$ y $${b} \\div ${g} = ${q}$. Ningún número mayor que $1$ divide a la vez a $${p}$ y a $${q}$. Por eso no hay un divisor común más grande.`,
+            si: {
+              mcm: { t: 'Calculaste el mcm: todos los primos con el mayor exponente. El MCD usa solo los comunes, con el menor.', paso: 3 },
+              producto: { t: 'Multiplicaste los dos números. Eso da un múltiplo de los dos, no un divisor.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `t1${a},${b}`, sy: { e: `gcd(${a},${b})` }
         });
       } },
@@ -1085,37 +1104,112 @@
         const a = R.pick([4, 6, 8, 9, 10, 12, 14, 15, 18, 20]), b = R.pick([6, 8, 9, 10, 12, 15, 16, 21, 24, 25]);
         if (a === b) return null;
         const L_ = lcm(a, b), g = gcd(a, b);
-        return X(NX(L_, [{ v: g, mis: 'mcm-mcd' }, { v: a * b === L_ ? L_ * 2 : a * b, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true }), {
+        return X(NX(L_, [{ v: g, mis: 'mcm-mcd', e: 'mcd' }, { v: a * b === L_ ? L_ * 2 : a * b, mis: 'calculo', e: a * b === L_ ? null : 'producto' }, { v: a + b, mis: 'calculo' }], { pos: true }), {
           q: `¿Cuál es el mínimo común múltiplo de $${a}$ y $${b}$?`,
-          sol: { piden: 'mcm$(' + a + ',\\ ' + b + ')$.', estrategia: 'Descompón en primos y toma todos los primos con el mayor exponente.', pasos: [[tx`${a} = ${factTex(a)}`, ''], [tx`${b} = ${factTex(b)}`, ''], [tx`\text{mcm} = ${factTex(L_)} = ${L_}`, 'todos, mayor exponente']], res: tx`\text{mcm} = ${L_}`, comp: `$\\text{MCD}\\cdot\\text{mcm} = ${g}\\cdot ${L_} = ${a * b} = ${a}\\cdot ${b}$ ✓` },
+          sol: {
+            v: 2, piden: `El número más pequeño que está en la tabla del $${a}$ y en la del $${b}$.`, metodo: { f: 'mcd-mcm', t: 'Descompón los dos en primos y toma todos los primos, con el mayor exponente.' },
+            pasos: [pasoDesc(a), pasoDesc(b), pasoMCM(L_)],
+            comp: `Divide: $${L_} \\div ${a} = ${L_ / a}$ y $${L_} \\div ${b} = ${L_ / b}$. Las dos son exactas: es múltiplo de los dos.`,
+            si: {
+              mcd: { t: 'Calculaste el MCD: solo los primos comunes. El mcm necesita todos los primos de los dos números.', paso: 3 },
+              producto: { t: `Multiplicaste los dos números. Es un múltiplo común, pero no el menor: $${a}$ y $${b}$ comparten primos.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `t2${a},${b}`, sy: { e: `lcm(${a},${b})` }
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Problema: ¿MCD o mcm?', micro: 'frac', gen: R => {
         const k = R.int(0, 1);
-        if (k === 0) { const a = R.pick([12, 15, 18, 20, 24, 30]), b = R.pick([16, 20, 25, 36, 40, 45]); if (a === b) return null; const L_ = lcm(a, b); return X(NX(L_, [{ v: gcd(a, b), mis: 'mcm-mcd' }, { v: a * b === L_ ? L_ + a : a * b, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true, u: 's' }), { q: `Dos luces se encienden juntas. Una parpadea cada ${a} segundos y la otra cada ${b} segundos. ¿Después de cuántos segundos vuelven a encenderse juntas por primera vez?`, sol: { piden: 'El primer instante común.', estrategia: 'Es un múltiplo de los dos tiempos, el más pequeño: el mcm.', pasos: [[tx`${a} = ${factTex(a)},\quad ${b} = ${factTex(b)}`, ''], [tx`\text{mcm}(${a}, ${b}) = ${L_}`, '']], res: tx`${L_}\ \mathrm{s}`, comp: `$${L_} \\div ${a} = ${L_ / a}$ y $${L_} \\div ${b} = ${L_ / b}$: ambos exactos ✓` }, key: `t3a${a},${b}`, sy: { e: `lcm(${a},${b})` } }); }
+        if (k === 0) { const a = R.pick([12, 15, 18, 20, 24, 30]), b = R.pick([16, 20, 25, 36, 40, 45]); if (a === b) return null; const L_ = lcm(a, b); return X(NX(L_, [{ v: gcd(a, b), mis: 'mcm-mcd', e: 'mcd' }, { v: a * b === L_ ? L_ + a : a * b, mis: 'calculo', e: a * b === L_ ? null : 'producto' }, { v: a + b, mis: 'calculo' }], { pos: true, u: 's' }), { q: `Dos luces se encienden juntas. Una parpadea cada ${a} segundos y la otra cada ${b} segundos. ¿Después de cuántos segundos vuelven a encenderse juntas por primera vez?`,
+          sol: {
+            v: 2, piden: 'El primer momento, en segundos, en que las dos luces vuelven a encenderse juntas.', metodo: { f: 'mcd-mcm', t: 'Coincidir otra vez es estar en la tabla de los dos tiempos. La primera vez es el mcm.' },
+            pasos: [
+              { t: `Busca un tiempo que esté en la tabla del $${a}$ y en la del $${b}$.`, por: ['¿Por qué en las dos tablas?', `La primera luz se enciende a los $${a}$, $${2 * a}$, $${3 * a}$… segundos. Las dos coinciden en un múltiplo de los dos tiempos.`] },
+              { t: `Descompón: $${a} = ${factTex(a)}$ y $${b} = ${factTex(b)}$.`, por: ['¿Cómo se descompone?', `Divide para el primo más pequeño que se pueda, y repite. Por ejemplo: ${cadena(a)}.`] },
+              Object.assign(pasoMCM(L_), { t: `Piden la primera vez: toma todos los primos con su mayor exponente, $\\text{mcm} = ${factTex(L_)} = ${L_}$.` })
+            ],
+            comp: `$${L_} \\div ${a} = ${L_ / a}$ y $${L_} \\div ${b} = ${L_ / b}$: las dos divisiones son exactas.`,
+            si: {
+              mcd: { t: 'Calculaste el MCD. Ese número es menor que los dos tiempos; las luces necesitan un tiempo que sea múltiplo de ambos.', paso: 1 },
+              producto: { t: 'Multiplicaste los dos tiempos. Ahí también coinciden, pero no es la primera vez.', paso: 3 }
+            }, siSinError: 3
+          }, key: `t3a${a},${b}`, sy: { e: `lcm(${a},${b})` } }); }
         const g = R.pick([4, 5, 6, 8, 12]), p = R.int(3, 9), q = R.int(3, 9); if (gcd(p, q) !== 1 || p === q) return null; const a = g * p, b = g * q, ask = R.int(0, 1);
         const ans = ask ? p + q : g;
-        return X(NX(ans, ask ? [{ v: g, mis: 'lectura' }, { v: a + b, mis: 'calculo' }, { v: lcm(a, b) / g, mis: 'mcm-mcd' }] : [{ v: lcm(a, b), mis: 'mcm-mcd' }, { v: g / 2, mis: 'calculo' }, { v: p + q, mis: 'lectura' }], { pos: true, u: ask ? '' : 'cm' }), { q: `Se tienen dos cintas de ${a} cm y ${b} cm. Se quieren cortar en trozos iguales, lo más largos posible, sin que sobre nada. ${ask ? '¿Cuántos trozos se obtienen en total?' : '¿Cuánto mide cada trozo?'}`, sol: { piden: ask ? 'El número total de trozos.' : 'La longitud de cada trozo.', estrategia: 'El trozo debe dividir a las dos longitudes y ser el mayor posible: el MCD.', pasos: [[tx`\text{MCD}(${a}, ${b}) = ${g}`, 'longitud del trozo'], [tx`\dfrac{${a}}{${g}} + \dfrac{${b}}{${g}} = ${p} + ${q} = ${p + q}`, 'número de trozos']], res: ask ? tx`${p + q}\ \text{trozos}` : tx`${g}\ \mathrm{cm}` }, key: `t3b${a},${b},${ask}`, sy: { e: ask ? `${a}/gcd(${a},${b})+${b}/gcd(${a},${b})` : `gcd(${a},${b})` } });
+        return X(NX(ans, ask ? [{ v: g, mis: 'lectura', e: 'medida' }, { v: a + b, mis: 'calculo' }, { v: lcm(a, b) / g, mis: 'mcm-mcd' }] : [{ v: lcm(a, b), mis: 'mcm-mcd', e: 'mcm' }, { v: g / 2, mis: 'calculo' }, { v: p + q, mis: 'lectura', e: 'cuantos' }], { pos: true, u: ask ? '' : 'cm' }), { q: `Se tienen dos cintas de ${a} cm y ${b} cm. Se quieren cortar en trozos iguales, lo más largos posible, sin que sobre nada. ${ask ? '¿Cuántos trozos se obtienen en total?' : '¿Cuánto mide cada trozo?'}`,
+          sol: {
+            v: 2, piden: ask ? 'Cuántos trozos salen entre las dos cintas.' : 'Cuánto mide cada trozo, en centímetros.', metodo: { f: 'mcd-mcm', t: 'El trozo debe caber exacto en las dos cintas y ser el más largo: es el MCD.' },
+            pasos: [
+              { t: `El trozo debe caber exacto en $${a}$ y en $${b}$: es un divisor de los dos.`, por: ['¿Por qué un divisor?', 'Si no sobra nada, el trozo cabe un número exacto de veces en cada cinta.'] },
+              { t: `Descompón: $${a} = ${factTex(a)}$ y $${b} = ${factTex(b)}$.`, por: ['¿Cómo se descompone?', `Divide para el primo más pequeño que se pueda, y repite. Por ejemplo: ${cadena(a)}.`] },
+              Object.assign(pasoMCD(g), { t: `Piden el trozo más largo: toma los primos comunes con el menor exponente, $\\text{MCD} = ${factTex(g)} = ${g}$.` })
+            ].concat(ask ? [{ t: `Cuenta los trozos: $\\dfrac{${a}}{${g}} + \\dfrac{${b}}{${g}} = ${p} + ${q} = ${p + q}$.`, por: ['¿Por qué se divide?', `Cada cinta se parte en trozos de $${g}$ cm. Dividir cuenta cuántos trozos caben en ella.`] }] : []),
+            comp: `$${g}\\cdot ${p} = ${a}$ y $${g}\\cdot ${q} = ${b}$: no sobra nada.`,
+            si: ask ? {
+              medida: { t: `Diste cuánto mide cada trozo, $${g}$ cm. Piden cuántos trozos salen en total.`, paso: 4 }
+            } : {
+              mcm: { t: 'Calculaste el mcm. Ese número es más largo que las cintas: un trozo así no cabe.', paso: 3 },
+              cuantos: { t: 'Diste cuántos trozos salen. Piden cuánto mide cada uno: el MCD.', paso: 3 }
+            }, siSinError: 3
+          }, key: `t3b${a},${b},${ask}`, sy: { e: ask ? `${a}/gcd(${a},${b})+${b}/gcd(${a},${b})` : `gcd(${a},${b})` } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Números primos', gen: R => {
         const primes = [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97], fake = [51, 57, 87, 91, 39, 69, 93, 49, 77, 81, 63];
-        const p = R.pick(primes), w = pickN(R, fake, 4);
-        return X(CON(R, $(String(p)), w.map(n => ({ t: $(String(n)), mis: 'primo-impar' }))), { q: '¿Cuál de estos números es primo?', kind: 'concepto', sol: { piden: 'El número que solo es divisible para 1 y para sí mismo.', estrategia: 'Prueba dividir para los primos 2, 3, 5, 7, 11… hasta la raíz cuadrada del número.', txt: w.map(n => `$${n} = ${factTex(n)}$`).join(', ') + `. En cambio, $${p}$ no es divisible para ningún primo menor que $${Math.ceil(Math.sqrt(p))}$.`, res: String(p) }, key: `t4${p},${w.join(',')}` });
+        const p = R.pick(primes), w = pickN(R, fake, 4), s = Math.floor(Math.sqrt(p)) + 1, ps = [2, 3, 5, 7].filter(x => x < s);
+        const lista = ps.map(x => `$${x}$`).join(', ').replace(/, ([^,]+)$/, ' ni $1');
+        const base = CON(R, $(String(p)), w.map(n => ({ t: $(String(n)), mis: 'primo-impar', e: 'n' + n })));
+        if (!base) return null;
+        const orden = base.o.slice(1).map(o => +o.t.replace(/\$/g, '')), si = {};
+        orden.forEach((n, j) => { si['n' + n] = { t: `$${n}$ es impar, pero ser impar no lo hace primo: $${n} = ${factTex(n)}$.`, paso: j + 2 }; });
+        return X(base, { q: '¿Cuál de estos números es primo?', kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: 'El número que solo se divide exacto para $1$ y para sí mismo.', metodo: { f: 'numeros-primos', t: 'Prueba dividir cada número para los primos pequeños. El que no se deja dividir es primo.' },
+            pasos: [
+              { t: `$${p}$ no se divide exacto para ${lista}. Es primo.`, por: [`¿Por qué basta probar hasta el $${ps[ps.length - 1]}$?`, `Si $${p}$ fuera un producto de dos números, uno sería menor que $${s}$, porque $${s}\\cdot ${s} = ${s * s}$ ya pasa a $${p}$.`] }
+            ].concat(orden.map(n => { const f = [3, 7].find(x => n % x === 0), d = String(n).split('').map(Number); return { opcion: $(String(n)), t: `$${n} = ${factTex(n)}$: no es primo.`, por: f === 3 ? ['¿Cómo se ve que se divide para $3$?', `Sus cifras suman $${d[0]} + ${d[1]} = ${d[0] + d[1]}$, que está en la tabla del $3$. Entonces $${n}$ también.`] : ['¿Cómo se encuentra ese factor?', `Prueba con $7$: $${n} \\div 7 = ${n / 7}$, exacto.`] }; })),
+            si },
+          key: `t4${p},${w.join(',')}` });
       } },
       { d: 2, kind: 'problema', tipo: 'Descomposición en factores primos', gen: R => {
         const ps = [[2, R.int(1, 4)], [3, R.int(0, 3)], [5, R.int(0, 2)], [7, R.int(0, 1)]], n = ps.reduce((m, [p, e]) => m * Math.pow(p, e), 1);
         if (n < 40 || n > 3000) return null;
         const ok = factTex(n), wr = [];
         const alt = (f) => ps.map(([p, e], i) => { const ee = f(i, e); return ee ? (ee > 1 ? `${p}^{${ee}}` : String(p)) : ''; }).filter(Boolean).join(' \\cdot ');
-        [alt((i, e) => (i === 0 ? e + 1 : e)), alt((i, e) => (i === 1 ? e + 1 : e)), alt((i, e) => (i === 0 && e > 1 ? e - 1 : e)), `${n / 2} \\cdot 2`, alt((i, e) => (i === 2 ? e + 1 : e))].forEach(t => { if (t && t !== ok && !wr.includes(t)) wr.push(t); });
-        return X(CON(R, $(ok), wr.map($)), { q: `¿Cuál es la descomposición en factores primos de $${n}$?`, kind: 'problema', sol: { piden: 'El producto de primos igual a ' + n + '.', estrategia: 'Divide sucesivamente para 2, 3, 5, 7… y cuenta cuántas veces sale cada primo.', txt: `$${n} = ${ok}$. Las otras opciones dan otro número o usan factores que no son primos.`, res: ok }, key: `t5${n}`, sy: { e: `${n}`, a: ok.replace(/\\cdot/g, '*').replace(/\^\{(\d+)\}/g, '**$1'), forma: true } });
+        const mitad = `${n / 2} \\cdot 2`;
+        [alt((i, e) => (i === 0 ? e + 1 : e)), alt((i, e) => (i === 1 ? e + 1 : e)), alt((i, e) => (i === 0 && e > 1 ? e - 1 : e)), mitad, alt((i, e) => (i === 2 ? e + 1 : e))].forEach(t => { if (t && t !== ok && !wr.includes(t)) wr.push(t); });
+        const usados = ps.filter(([, e]) => e > 0), pot = usados.map(([p, e]) => Math.pow(p, e));
+        const pasos = []; let m = n;
+        usados.forEach(([p, e]) => { const c = []; for (let j = 0; j < e; j++) { c.push(`$${m} \\div ${p} = ${m / p}$`); m /= p; } pasos.push({ t: `Divide para $${p}$ mientras se pueda: ${c.join(', ')}.`, por: CUANDO_P[p] }); });
+        pasos.push({ t: `Junta los primos que salieron, cada uno con las veces que salió: $${n} = ${ok}$.`, por: ['¿Qué significa el exponente?', 'Dice cuántas veces se multiplica el primo por sí mismo. Por ejemplo, $2^{3} = 2\\cdot 2\\cdot 2 = 8$.'] });
+        return X(CON(R, $(ok), wr.map(t => ({ t: $(t), e: t === mitad ? 'noPrimo' : 'contar' }))), { q: `¿Cuál es la descomposición en factores primos de $${n}$?`, kind: 'problema',
+          sol: { v: 2, piden: `Escribir $${n}$ como una multiplicación de números primos.`, metodo: { f: 'factores-primos', t: 'Divide para $2$, $3$, $5$, $7$… mientras se pueda, y cuenta cuántas veces sale cada primo.' },
+            pasos,
+            comp: `Multiplica para volver: ${usados.map(([p, e], i) => e > 1 ? `$${p}^{${e}} = ${pot[i]}$` : '').filter(Boolean).join(', ')}${usados.some(([, e]) => e > 1) ? ', y ' : ''}$${pot.join('\\cdot ')} = ${n}$.`,
+            si: {
+              contar: { t: 'Contaste mal cuántas veces sale un primo. Esa multiplicación da otro número.', paso: pasos.length },
+              noPrimo: { t: `$${n / 2}$ no es primo: todavía se puede dividir. Todos los factores deben ser primos.`, paso: pasos.length }
+            } },
+          key: `t5${n}`, sy: { e: `${n}`, a: ok.replace(/\\cdot/g, '*').replace(/\^\{(\d+)\}/g, '**$1'), forma: true } });
       } },
       { d: 3, kind: 'problema', tipo: 'Residuos y mcm', micro: 'frac', gen: R => {
         const ns = R.pick([[4, 6], [6, 8], [4, 6, 9], [3, 4, 5], [6, 10], [8, 12], [5, 6, 8]]), r = R.int(1, Math.min(...ns) - 1), L_ = ns.reduce((m, x) => lcm(m, x), 1), ans = L_ + r;
-        return X(NX(ans, [{ v: L_, mis: 'lectura' }, { v: ns.reduce((m, x) => m * x, 1) + r, mis: 'mcm-mcd' }, { v: L_ - r, mis: 'calculo' }], { pos: true }), {
-          q: `¿Cuál es el menor número mayor que ${r} que al dividirlo para ${ns.join(', ').replace(/, (\d+)$/, ' y $1')} deja siempre residuo ${r}?`,
-          sol: { piden: 'El menor número con ese residuo.', estrategia: `Si al número le quitamos ${r}, queda un múltiplo común de todos: el mcm.`, pasos: [[tx`\text{mcm}(${ns.join(',\\ ')}) = ${L_}`, ''], [tx`N = ${L_} + ${r} = ${ans}`, '']], res: tx`N = ${ans}`, comp: ns.map(d => `$${ans} = ${d}\\cdot ${(ans - r) / d} + ${r}$`).join('; ') + ' ✓' },
+        const prod = ns.reduce((m, x) => m * x, 1), y = ns.join(', ').replace(/, (\d+)$/, ' y $1');
+        return X(NX(ans, [{ v: L_, mis: 'lectura', e: 'sinResiduo' }, { v: prod + r, mis: 'mcm-mcd', e: prod === L_ ? null : 'producto' }, { v: L_ - r, mis: 'calculo', e: 'restaste' }], { pos: true }), {
+          q: `¿Cuál es el menor número mayor que ${r} que al dividirlo para ${y} deja siempre residuo ${r}?`,
+          sol: {
+            v: 2, piden: `El número más pequeño que, dividido para ${ns.map(d => `$${d}$`).join(', ').replace(/, ([^,]+)$/, ' y $1')}, siempre deja $${r}$ de sobra.`, metodo: { f: 'mcd-mcm', t: 'Si le quitas el residuo, el número queda en la tabla de todos los divisores: es el mcm.' },
+            pasos: [
+              { t: `Quita el residuo: si al número le quitas $${r}$, la división ya es exacta.`, por: ['¿Por qué quitar el residuo?', `Al dividir sobran $${r}$. Sin esos $${r}$ no sobra nada, así que lo que queda es un múltiplo de todos.`] },
+              { t: `Descompón: ${ns.map(d => `$${d} = ${factTex(d)}$`).join(', ')}.`, por: ['¿Para qué se descompone?', 'Para armar el número más pequeño que está en la tabla de todos: el mínimo común múltiplo.'] },
+              Object.assign(pasoMCM(L_), { t: `Piden el menor: toma todos los primos con su mayor exponente, $\\text{mcm} = ${factTex(L_)} = ${L_}$.` }),
+              { t: `Devuelve el residuo: $${L_} + ${r} = ${ans}$.`, por: ['¿Por qué se suma?', `Al principio quitaste los $${r}$ que sobraban. Ahora se vuelven a poner.`] }
+            ],
+            comp: 'Comprueba en el enunciado: ' + ns.map(d => `$${ans} = ${d}\\cdot ${(ans - r) / d} + ${r}$`).join('; ') + `. Siempre sobran $${r}$.`,
+            si: {
+              sinResiduo: { t: `Diste el mcm. Ese número se divide exacto y no deja residuo $${r}$: falta sumarle el $${r}$.`, paso: 4 },
+              producto: { t: 'Multiplicaste los divisores. Da un múltiplo común, pero no el menor, porque comparten primos.', paso: 3 },
+              restaste: { t: `Restaste el residuo. Lo que sobra se suma al múltiplo: $${L_} + ${r}$.`, paso: 4 }
+            }, siSinError: 3
+          },
           key: `t6${ns.join(',')},${r}`, sy: { e: `ilcm(${ns.join(',')})+${r}` }
         });
       } }

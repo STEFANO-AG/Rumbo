@@ -163,7 +163,7 @@ sol: {
 - **Fichas:** `mat-fichas.js`. Se enlazan con `metodo.f` o dentro del texto con `[[id]]` o `[[id|texto]]`.
 - **Símbolos:** siempre dentro de `$…$` (`\angle ABC`, `m\angle ABC`, `\triangle ABC`, `\overline{AB}`, `\cong`, `\sim`, `\parallel`, `\perp`, `\sqrt{…}`, `\pi`, `|x|`, `\sen`, `\cos`, `\tan`). La burbuja sale sola; el texto está en `mat-glosario.js`.
 - **Cuentas:** siempre dentro de `$…$` y con `=`. La verificación evalúa cada igualdad numérica con aritmética exacta y falla si no da. Una cuenta fuera de `$…$` hace fallar la verificación.
-- **Pasos que dependen de una opción:** `{ opcion: <texto de la opción>, t, por }`. Si esa opción no se muestra (estilo EPN con 4 opciones), el paso se omite.
+- **Pasos que dependen de una opción:** `{ opcion: <texto de la opción>, t, por }`. Si esa opción no se muestra (estilo EPN con 4 opciones), el paso se omite. Pon esos pasos al final y en el orden de las opciones (`base.o`): así el número de paso de «Si elegiste…» no cambia al ocultar la última.
 - **Números:** calcúlalos en la plantilla a partir de los datos (nunca escritos a mano), con `num(...)` para la coma decimal.
 
 ## 14. Verificación y registro

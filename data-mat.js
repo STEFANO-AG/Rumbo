@@ -2452,48 +2452,137 @@
         const g = R.pick([2, 3, 4, 5, 6]), a = R.int(1, 5), b = R.int(1, 5), e1 = R.int(1, 3);
         if (gcd(a, b) !== 1) return null;
         const t1 = `${g * a}x^{${e1 + 1}}y`, t2 = `${g * b}x^{${e1}}y^{2}`, ok = `${g}x^{${e1}}y(${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x');
-        const wr = [{ t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x - ${b * g}y)`.replace('x^{1}', 'x')), mis: 'calculo' }, { t: $(`${g}xy(${a === 1 ? '' : a}x^{${e1}} - ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'calculo' }, $(`x^{${e1}}y(${g * a}x + ${g * b}y)`.replace('x^{1}', 'x')), { t: $(`${g}(${a === 1 ? '' : a}x^{${e1 + 1}}y - ${b === 1 ? '' : b}x^{${e1}}y^{2})`), mis: 'fact-incompleta' }, { t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x + ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'signo' }, { t: $(`${g}x^{${e1 + 1}}y^{2}(${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y)`), mis: 'calculo' }];
-        return X(CON(R, $(ok), wr.filter(w => (w.t || w) !== $(ok))), { q: `Factoriza por completo (saca todo el factor común): $${t1} - ${t2}$.`.replace('x^{1}', 'x'), kind: 'problema', sol: { piden: 'La expresión como producto.', estrategia: 'Saca el MCD de los coeficientes y cada letra con su menor exponente.', pasos: [[tx`\text{factor común} = ${g}x^{${e1}}y`.replace('x^{1}', 'x'), ''], [tx`= ${ok}`, '']], res: ok }, key: `f1${g},${a},${b},${e1}`, sy: { e: `${g * a}*x**${e1 + 1}*y-${g * b}*x**${e1}*y**2`, a: `${g}*x**${e1}*y*(${a}*x-${b}*y)`, forma: true } });
+        const wr = [{ t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x - ${b * g}y)`.replace('x^{1}', 'x')), mis: 'calculo', e: 'sinDividir' }, { t: $(`${g}xy(${a === 1 ? '' : a}x^{${e1}} - ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'calculo', e: 'pocasX' }, $(`x^{${e1}}y(${g * a}x + ${g * b}y)`.replace('x^{1}', 'x')), { t: $(`${g}(${a === 1 ? '' : a}x^{${e1 + 1}}y - ${b === 1 ? '' : b}x^{${e1}}y^{2})`), mis: 'fact-incompleta', e: 'incompleto' }, { t: $(`${g}x^{${e1}}y(${a === 1 ? '' : a}x + ${b === 1 ? '' : b}y)`.replace('x^{1}', 'x')), mis: 'signo', e: 'signo' }, { t: $(`${g}x^{${e1 + 1}}y^{2}(${a === 1 ? '' : a}x - ${b === 1 ? '' : b}y)`), mis: 'calculo', e: 'mayorExp' }];
+        const X1 = e1 === 1 ? 'x' : `x^{${e1}}`, FC = `${g}${X1}y`, v = g * a * Math.pow(2, e1 + 1) - g * b * Math.pow(2, e1);
+        return X(CON(R, $(ok), wr.filter(w => (w.t || w) !== $(ok))), { q: `Factoriza por completo (saca todo el factor común): $${t1} - ${t2}$.`.replace('x^{1}', 'x'), kind: 'problema',
+          sol: {
+            v: 2, piden: 'La expresión escrita como un producto, con todo el factor común afuera.', metodo: { f: 'factor-comun', t: 'Se saca lo que se repite en todos los términos. Es el MCD de los números y cada letra común con su menor exponente.' },
+            pasos: [
+              { t: `Números: el mayor que divide a $${g * a}$ y a $${g * b}$ es $${g}$.`, por: ['¿Cómo se sabe que es el mayor?', `$${g * a} = ${g} \\cdot ${a}$ y $${g * b} = ${g} \\cdot ${b}$. Como $${a}$ y $${b}$ no tienen divisores comunes, no se puede sacar más.`] },
+              { t: `Letras que están en los dos términos, con su menor exponente: $${X1}y$.`, por: ['¿Por qué el menor exponente?', `El primer término tiene $x^{${e1 + 1}}$ y el segundo $${X1}$. Solo se saca lo que está en los dos: $${X1}$. Con la $y$ pasa igual.`] },
+              { t: `Divide cada término para $${FC}$ y escribe lo que queda dentro del paréntesis: $${ok}$.`, por: ['¿Cómo se divide cada término?', 'Divide los números y resta los exponentes de cada letra. Si una letra queda con exponente $0$, desaparece.'] }
+            ],
+            comp: `Prueba con $x = 2$ y $y = 1$: $${g * a} \\cdot 2^{${e1 + 1}} - ${g * b} \\cdot 2^{${e1}} = ${v}$ y $${g} \\cdot 2^{${e1}} \\cdot (${a} \\cdot 2 - ${b}) = ${v}$. Dan lo mismo.`,
+            si: {
+              sinDividir: { t: `Dentro del paréntesis dejaste $${b * g}y$ sin dividirlo para $${g}$. Cada término se divide para todo el factor común.`, paso: 3 },
+              pocasX: { t: `Sacaste solo una $x$. Los dos términos tienen al menos $${X1}$: se saca $${X1}$ completo.`, paso: 2 },
+              incompleto: { t: `Sacaste solo el $${g}$. Las letras $${X1}y$ también están en los dos términos y deben salir.`, paso: 2 },
+              signo: { t: 'Cambiaste la resta por una suma. Al sacar el factor común, cada término conserva su signo.', paso: 3 },
+              mayorExp: { t: `Sacaste $x^{${e1 + 1}}y^2$, pero el segundo término solo tiene $${X1}$ y el primero solo una $y$. Se saca cada letra con su menor exponente.`, paso: 2 }
+            }
+          }, key: `f1${g},${a},${b},${e1}`, sy: { e: `${g * a}*x**${e1 + 1}*y-${g * b}*x**${e1}*y**2`, a: `${g}*x**${e1}*y*(${a}*x-${b}*y)`, forma: true } });
       } },
       { d: 1, kind: 'problema', tipo: 'Diferencia de cuadrados', micro: 'fact', gen: R => {
         const a = R.int(1, 5), b = R.int(1, 9);
         if (gcd(a, b) !== 1) return null;
-        const A = a === 1 ? 'x' : a + 'x', ok = `(${A} - ${b})(${A} + ${b})`;
-        return X(EX(R, ok, [{ t: `(${A} - ${b})^2`, mis: 'binom2' }, { t: `(${A} + ${b})^2`, mis: 'binom2' }, `(${A} - ${b * b})(${A} + 1)`, `${a * a === 1 ? '' : a * a}(x - ${b})(x + ${b})`]), {
-          q: `Factoriza: $${a * a === 1 ? '' : a * a}x^2 - ${b * b}$.`, kind: 'problema',
-          sol: { piden: 'El producto de factores.', estrategia: 'Diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', pasos: [[tx`${a * a === 1 ? '' : a * a}x^2 - ${b * b} = (${A})^2 - ${b}^2`, ''], [tx`= ${ok}`, '']], res: ok },
+        const A = a === 1 ? 'x' : a + 'x', ok = `(${A} - ${b})(${A} + ${b})`, AA = `${a * a === 1 ? '' : a * a}x^2`, v = a * a * 4 - b * b;
+        return X(EX(R, ok, [{ t: `(${A} - ${b})^2`, mis: 'binom2', e: 'cuadrado' }, { t: `(${A} + ${b})^2`, mis: 'binom2', e: 'cuadrado' }, `(${A} - ${b * b})(${A} + 1)`, `${a * a === 1 ? '' : a * a}(x - ${b})(x + ${b})`]), {
+          q: `Factoriza: $${AA} - ${b * b}$.`, kind: 'problema',
+          sol: {
+            v: 2, piden: `$${AA} - ${b * b}$ escrito como producto.`, metodo: { f: 'diferencia-cuadrados', t: 'Un cuadrado menos otro cuadrado se factoriza como $(p - q)(p + q)$.' },
+            pasos: [
+              { t: `Reconoce dos cuadrados: $${AA} = (${A})^2$ y $${b * b} = ${b}^2$.`, por: ['¿Cómo se reconoce un cuadrado?', `Sale de multiplicar algo por sí mismo: $${A} \\cdot ${A} = ${AA}$ y $${b} \\cdot ${b} = ${b * b}$.`] },
+              { t: `Usa $p^2 - q^2 = (p - q)(p + q)$ con $p = ${A}$ y $q = ${b}$: queda $${ok}$.`, por: ['¿Por qué funciona?', 'Al multiplicar $(p - q)(p + q)$, los términos del medio se cancelan y queda $p^2 - q^2$.'] }
+            ],
+            comp: `Prueba con $x = 2$: $${a * a} \\cdot 4 - ${b * b} = ${v}$ y $(${a} \\cdot 2 - ${b})(${a} \\cdot 2 + ${b}) = ${v}$. Dan lo mismo.`,
+            si: { cuadrado: { t: `Un binomio al cuadrado da tres términos, con uno en el medio. $${AA} - ${b * b}$ no tiene término con $x$: es suma por diferencia.`, paso: 2 } }
+          },
           key: `f2${a},${b}`, sy: { e: `${a * a}*x**2-${b * b}`, a: `(${a}*x-${b})*(${a}*x+${b})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Trinomio x² + bx + c', micro: 'fact', gen: R => {
         const p = nz(R, -9, 9), q = nz(R, -9, 9);
         if (p === q || p === -q) return null;
-        const b = p + q, c = p * q, ok = `(${lf(1, p)})(${lf(1, q)})`;
-        return X(EX(R, ok, [{ t: `(${lf(1, -p)})(${lf(1, -q)})`, mis: 'signo' }, `(${lf(1, b)})(${lf(1, 1)})`, `(${lf(1, p)})(${lf(1, -q)})`, `(${lf(1, -p)})(${lf(1, q)})`].concat(p === 1 || q === 1 || c === 1 ? [] : [`(${lf(1, c)})(${lf(1, 1)})`])), {
+        const b = p + q, c = p * q, ok = `(${lf(1, p)})(${lf(1, q)})`, v = 4 + 2 * b + c;
+        return X(EX(R, ok, [{ t: `(${lf(1, -p)})(${lf(1, -q)})`, mis: 'signo', e: 'signos' }, `(${lf(1, b)})(${lf(1, 1)})`, `(${lf(1, p)})(${lf(1, -q)})`, `(${lf(1, -p)})(${lf(1, q)})`].concat(p === 1 || q === 1 || c === 1 ? [] : [`(${lf(1, c)})(${lf(1, 1)})`])), {
           q: `Factoriza: $${poly([1, b, c])}$.`, kind: 'problema',
-          sol: { piden: 'El trinomio como producto de dos binomios.', estrategia: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$.`, pasos: [[tx`${P_(p)}\cdot ${P_(q)} = ${c},\quad ${P_(p)} + ${P_(q)} = ${b}`, ''], [tx`${poly([1, b, c])} = ${ok}`, '']], res: ok },
+          sol: {
+            v: 2, piden: 'El trinomio escrito como producto de dos binomios.', metodo: { f: 'factorizar-trinomio', t: `Se buscan dos números que multiplicados den el último término y sumados den el número de la $x$.` },
+            pasos: [
+              { t: `Busca dos números que multiplicados den $${c}$ y sumados den $${b}$.`, por: ['¿Por qué esos dos números?', '$(x + m)(x + n) = x^2 + (m + n)x + mn$. El número de la $x$ es la suma y el último es el producto.'] },
+              { t: `Son $${p}$ y $${q}$: $${P_(p)} \\cdot ${P_(q)} = ${c}$ y $${P_(p)} + ${P_(q)} = ${b}$.`, por: ['¿Cómo se encuentran?', `Prueba los pares que multiplicados dan $${c}$${c < 0 ? '; como es negativo, uno es positivo y el otro negativo' : ''}. Quédate con el que suma $${b}$.`] },
+              { t: `Escribe un binomio con cada número: $${ok}$.`, por: ['¿Por qué cada número va con su signo?', 'Cada binomio es $x$ más uno de los números. Si el número es negativo, queda una resta.'] }
+            ],
+            comp: `Prueba con $x = 2$: $4 ${pm(2 * b)} ${pm(c)} = ${v}$ y $(2 ${pm(p)})(2 ${pm(q)}) = ${v}$. Dan lo mismo.`,
+            si: { signos: { t: `Cambiaste los signos de los dos números. Con $${-p}$ y $${-q}$ la suma da $${-b}$, no $${b}$.`, paso: 2 } }
+          },
           key: `f3${p},${q}`, sy: { e: PYp([1, b, c]), a: `(x+(${p}))*(x+(${q}))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Trinomio ax² + bx + c', micro: 'fact', gen: R => {
         const a = R.pick([2, 3, 5]), p = nz(R, -5, 5), q = nz(R, -6, 6);
         if (gcd(a, Math.abs(p)) !== 1) return null;
-        const P = pmul([a, p], [1, q]), ok = `(${lf(a, p)})(${lf(1, q)})`;
-        return X(EX(R, ok, [{ t: `(${lf(a, -p)})(${lf(1, -q)})`, mis: 'signo' }, `${a}(${lf(1, p)})(${lf(1, q)})`, { t: `(${lf(a, -p)})(${lf(1, q)})`, mis: 'signo' }, { t: `(${lf(a, p)})(${lf(1, -q)})`, mis: 'signo' }].concat(p === q ? [] : [`(${lf(a, q)})(${lf(1, p)})`, `(${lf(1, p)})(${lf(a, q)})`])), {
+        const P = pmul([a, p], [1, q]), ok = `(${lf(a, p)})(${lf(1, q)})`, aq = a * q, ac = a * P[2], v = P[0] * 4 + P[1] * 2 + P[2];
+        const px = n => (n < 0 ? '- ' : '+ ') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'x';
+        const si = { signos: { t: `Cambiaste los signos de los dos binomios. Así el término de la $x$ daría $${-P[1]}x$, no $${P[1]}x$.`, paso: 2 } };
+        if (p !== q) si.cruzados = { t: `Pusiste los números en los binomios equivocados. En $(${lf(a, q)})(${lf(1, p)})$ el término de la $x$ es $${a} \\cdot ${P_(p)} + ${P_(q)} = ${a * p + q}$, no $${P[1]}$.`, paso: 4 };
+        return X(EX(R, ok, [{ t: `(${lf(a, -p)})(${lf(1, -q)})`, mis: 'signo', e: 'signos' }, `${a}(${lf(1, p)})(${lf(1, q)})`, { t: `(${lf(a, -p)})(${lf(1, q)})`, mis: 'signo' }, { t: `(${lf(a, p)})(${lf(1, -q)})`, mis: 'signo' }].concat(p === q ? [] : [{ t: `(${lf(a, q)})(${lf(1, p)})`, e: 'cruzados' }, `(${lf(1, p)})(${lf(a, q)})`])), {
           q: `Factoriza: $${poly(P)}$.`, kind: 'problema',
-          sol: { piden: 'El trinomio factorizado.', estrategia: `Busca dos números que sumen $${P[1]}$ y multipliquen $${a}\\cdot ${P_(P[2])} = ${a * P[2]}$; separa el término del medio y agrupa.`, pasos: [[tx`${poly(P)} = ${a}x^2 ${pm(a * q)}x ${pm(p)}x ${pm(P[2])}`, `$${a * q} + ${P_(p)} = ${P[1]}$`], [tx`= ${a === 1 ? '' : a}x(${lf(1, q)}) ${p < 0 ? '-' : '+'} ${Math.abs(p)}(${lf(1, q)})`, 'agrupar'], [tx`= ${ok}`, '']], res: ok },
+          sol: {
+            v: 2, piden: 'El trinomio escrito como producto de dos binomios.', metodo: { f: 'factorizar-trinomio', t: 'Con un número delante de $x^2$, se parte el término del medio en dos y se agrupa de dos en dos.' },
+            pasos: [
+              { t: `Multiplica el primer número por el último: $${a} \\cdot ${P_(P[2])} = ${ac}$.`, por: ['¿Para qué sirve ese producto?', `Los dos números que parten el término del medio deben multiplicar $${ac}$ y sumar $${P[1]}$. Así se pueden agrupar después.`] },
+              { t: `Busca esos dos números: $${P_(aq)} \\cdot ${P_(p)} = ${ac}$ y $${P_(aq)} + ${P_(p)} = ${P[1]}$.`, por: ['¿Cómo se buscan?', `Prueba los pares de factores de $${ac}$ hasta encontrar el que suma $${P[1]}$.`] },
+              { t: `Parte el término del medio: $${a}x^2 ${px(aq)} ${px(p)} ${pm(P[2])}$.`, por: ['¿Por qué se puede partir?', `Porque $${P_(aq)} + ${P_(p)} = ${P[1]}$: la expresión sigue valiendo lo mismo.`] },
+              { t: `Agrupa de dos en dos y saca factor común: $${a}x(${lf(1, q)}) ${p < 0 ? '-' : '+'} ${Math.abs(p)}(${lf(1, q)}) = ${ok}$.`, por: ['¿Por qué aparece dos veces el mismo paréntesis?', `Los números se eligieron para eso. El paréntesis común, $(${lf(1, q)})$, se saca como factor.`] }
+            ],
+            comp: `Prueba con $x = 2$: $${P[0]} \\cdot 4 ${pm(P[1])} \\cdot 2 ${pm(P[2])} = ${v}$ y $(${a} \\cdot 2 ${pm(p)})(2 ${pm(q)}) = ${v}$. Dan lo mismo.`,
+            si
+          },
           key: `f4${a},${p},${q}`, sy: { e: PYp(P), a: `(${a}*x+(${p}))*(x+(${q}))` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Factorización completa', micro: 'fact', gen: R => {
         const k = R.int(0, 1), g = R.pick([2, 3, 5]), b = R.int(1, 6);
-        if (k === 0) { const ok = `${g}x(x - ${b})(x + ${b})`; return X(EX(R, ok, [{ t: `${g}x(x^2 - ${b * b})`, mis: 'fact-incompleta' }, { t: `${g}x(x - ${b})^2`, mis: 'binom2' }, `x(${g}x - ${b})(${g}x + ${b})`, `${g}(x - ${b})(x + ${b})`]), { q: `Factoriza por completo: $${g}x^3 - ${g * b * b}x$.`, kind: 'pasos', sol: { piden: 'La factorización completa.', estrategia: 'Factor común primero; después mira si lo que queda es una diferencia de cuadrados.', pasos: [[tx`${g}x^3 - ${g * b * b}x = ${g}x(x^2 - ${b * b})`, 'factor común'], [tx`= ${ok}`, 'diferencia de cuadrados']], res: ok }, key: `f5a${g},${b}`, sy: { e: `${g}*x**3-${g * b * b}*x`, a: `${g}*x*(x-${b})*(x+${b})`, forma: true } }); }
-        const c = R.pick([1, 2, 3]), ok = c === 1 ? `(x - 1)(x + 1)(x^2 + 1)` : `(x - ${c})(x + ${c})(x^2 + ${c * c})`;
-        return X(EX(R, ok, [{ t: `(x^2 - ${c * c})(x^2 + ${c * c})`, mis: 'fact-incompleta' }, `(x - ${c})^2(x + ${c})^2`, `(x - ${c})(x + ${c})(x + ${c})^2`, { t: `(x - ${c})^4`, mis: 'binom2' }]), { q: `Factoriza por completo: $x^4 - ${Math.pow(c, 4)}$.`, kind: 'pasos', sol: { piden: 'La factorización completa (con números reales).', estrategia: 'Es una diferencia de cuadrados dos veces seguidas.', pasos: [[tx`x^4 - ${Math.pow(c, 4)} = (x^2 - ${c * c})(x^2 + ${c * c})`, ''], [tx`= ${ok}`, '$x^2 + ' + c * c + '$ no se factoriza en los reales']], res: ok }, key: `f5b${c}`, sy: { e: `x**4-${Math.pow(c, 4)}`, a: `(x-${c})*(x+${c})*(x**2+${c * c})`, forma: true } });
+        const met = { f: 'factor-comun', t: 'Factoriza por partes: primero el factor común, después revisa cada factor hasta que ninguno se pueda factorizar más.' };
+        if (k === 0) {
+          const ok = `${g}x(x - ${b})(x + ${b})`, v = g * 8 - g * b * b * 2;
+          return X(EX(R, ok, [{ t: `${g}x(x^2 - ${b * b})`, mis: 'fact-incompleta', e: 'incompleto' }, { t: `${g}x(x - ${b})^2`, mis: 'binom2', e: 'cuadrado' }, `x(${g}x - ${b})(${g}x + ${b})`, { t: `${g}(x - ${b})(x + ${b})`, e: 'sinX' }]), { q: `Factoriza por completo: $${g}x^3 - ${g * b * b}x$.`, kind: 'pasos',
+            sol: {
+              v: 2, piden: 'La factorización completa: ningún factor se puede factorizar más.', metodo: met,
+              pasos: [
+                { t: `Saca el factor común $${g}x$: $${g}x^3 - ${g * b * b}x = ${g}x(x^2 - ${b * b})$.`, por: ['¿Por qué se empieza por el factor común?', 'Después de sacarlo quedan números más pequeños, y se ve mejor qué caso es lo que queda.'] },
+                { t: `Lo que queda es una [[diferencia-cuadrados|diferencia de cuadrados]]: $x^2 - ${b * b} = (x - ${b})(x + ${b})$.`, por: ['¿Cómo se reconoce?', `Son dos cuadrados restados: $x^2$ y $${b * b} = ${b}^2$.`] },
+                { t: `Junta todo: $${ok}$.`, por: ['¿Cómo se sabe que ya está completa?', `Ningún factor se puede factorizar más: $x - ${b}$ y $x + ${b}$ ya son de grado $1$.`] }
+              ],
+              comp: `Prueba con $x = 2$: $${g} \\cdot 8 - ${g * b * b} \\cdot 2 = ${v}$ y $${g} \\cdot 2 \\cdot (2 - ${b})(2 + ${b}) = ${v}$. Dan lo mismo.`,
+              si: {
+                incompleto: { t: `Te detuviste en $${g}x(x^2 - ${b * b})$. El paréntesis todavía es una diferencia de cuadrados.`, paso: 2 },
+                cuadrado: { t: `$(x - ${b})^2$ tiene un término del medio. $x^2 - ${b * b}$ no lo tiene: es $(x - ${b})(x + ${b})$.`, paso: 2 },
+                sinX: { t: `Sacaste solo el $${g}$ y se perdió una $x$. Los dos términos tienen $x$: el factor común es $${g}x$.`, paso: 1 }
+              }
+            }, key: `f5a${g},${b}`, sy: { e: `${g}*x**3-${g * b * b}*x`, a: `${g}*x*(x-${b})*(x+${b})`, forma: true } });
+        }
+        const c = R.pick([1, 2, 3]), ok = c === 1 ? `(x - 1)(x + 1)(x^2 + 1)` : `(x - ${c})(x + ${c})(x^2 + ${c * c})`, c2 = c * c, c4 = Math.pow(c, 4), v = 256 - c4;
+        return X(EX(R, ok, [{ t: `(x^2 - ${c * c})(x^2 + ${c * c})`, mis: 'fact-incompleta', e: 'incompleto' }, `(x - ${c})^2(x + ${c})^2`, `(x - ${c})(x + ${c})(x + ${c})^2`, { t: `(x - ${c})^4`, mis: 'binom2' }]), { q: `Factoriza por completo: $x^4 - ${Math.pow(c, 4)}$.`, kind: 'pasos',
+          sol: {
+            v: 2, piden: 'La factorización completa, con números reales.', metodo: { f: 'diferencia-cuadrados', t: 'Es una diferencia de cuadrados dos veces seguidas. Se factoriza hasta que ningún factor se pueda más.' },
+            pasos: [
+              { t: `Mira $x^4 - ${c4}$ como $(x^2)^2 - ${c2}^2$: queda $(x^2 - ${c2})(x^2 + ${c2})$.`, por: ['¿Por qué $x^4$ es un cuadrado?', '$x^4 = x^2 \\cdot x^2$, o sea $(x^2)^2$.'] },
+              { t: `El primer factor otra vez es diferencia de cuadrados: $x^2 - ${c2} = (x - ${c})(x + ${c})$.`, por: ['¿Por qué se sigue?', 'Piden la factorización completa. Si un factor todavía se puede factorizar, falta un paso.'] },
+              { t: `El factor $x^2 + ${c2}$ se queda así. Resultado: $${ok}$.`, por: [`¿Por qué $x^2 + ${c2}$ no se factoriza?`, `Es una suma de cuadrados. $x^2$ nunca es negativo, así que $x^2 + ${c2}$ nunca vale $0$ y no tiene factores de grado $1$.`] }
+            ],
+            comp: `Prueba con $x = 4$: $256 - ${c4} = ${v}$ y $(4 - ${c})(4 + ${c})(16 + ${c2}) = ${v}$. Dan lo mismo.`,
+            si: { incompleto: { t: `Te detuviste en $(x^2 - ${c2})(x^2 + ${c2})$. El primer factor todavía es una diferencia de cuadrados.`, paso: 2 } },
+            siSinError: 2
+          }, key: `f5b${c}`, sy: { e: `x**4-${Math.pow(c, 4)}`, a: `(x-${c})*(x+${c})*(x**2+${c * c})`, forma: true } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Cálculo rápido factorizando', micro: 'fact', gen: R => {
         const m = R.pick([50, 100, 200, 1000]), d = R.int(1, 4), a = m + d, b = m - d, ans = a * a - b * b;
-        return X(NX(ans, [{ v: (a - b) * (a - b), mis: 'binom2' }, { v: 2 * m, mis: 'calculo' }, { v: a + b, mis: 'calculo' }], { pos: true }), { q: `Sin calculadora: ¿cuánto es $${a}^2 - ${b}^2$?`, kind: 'concepto', sol: { piden: 'El valor de la diferencia.', estrategia: 'Factoriza como diferencia de cuadrados: $a^2 - b^2 = (a - b)(a + b)$.', pasos: [[tx`${a}^2 - ${b}^2 = (${a} - ${b})(${a} + ${b})`, ''], [tx`= ${a - b}\cdot ${a + b} = ${ans}`, '']], res: String(ans) }, key: `f6${a},${b}`, sy: { e: `${a}**2-${b}**2` } });
+        return X(NX(ans, [{ v: (a - b) * (a - b), mis: 'binom2', e: 'cuadradoResta' }, { v: 2 * m, mis: 'calculo', e: 'soloSuma' }, { v: a + b, mis: 'calculo', e: 'soloSuma' }], { pos: true }), { q: `Sin calculadora: ¿cuánto es $${a}^2 - ${b}^2$?`, kind: 'concepto',
+          sol: {
+            v: 2, piden: `El valor de $${a}^2 - ${b}^2$ sin elevar al cuadrado números grandes.`, metodo: { f: 'diferencia-cuadrados', t: 'Una resta de cuadrados se escribe como (resta) por (suma), que son cuentas fáciles.' },
+            pasos: [
+              { t: `Factoriza: $${a}^2 - ${b}^2 = (${a} - ${b})(${a} + ${b})$.`, por: ['¿Por qué conviene factorizar?', `Elevar $${a}$ al cuadrado a mano es largo. La resta y la suma de los dos números son cortas.`] },
+              { t: `Calcula: $${a} - ${b} = ${a - b}$ y $${a} + ${b} = ${a + b}$.`, por: ['¿Por qué la suma sale redonda?', `$${a}$ y $${b}$ están a la misma distancia de $${m}$, uno arriba y otro abajo. Al sumarlos, esas distancias se cancelan.`] },
+              { t: `Multiplica: $${a - b} \\cdot ${a + b} = ${ans}$.`, por: ['¿Por qué esta multiplicación es fácil?', `$${a + b}$ es un número redondo: solo se multiplica $${a - b}$ por él.`] }
+            ],
+            comp: `Por el camino largo: $${a}^2 = ${a * a}$ y $${b}^2 = ${b * b}$. Restando, $${a * a} - ${b * b} = ${ans}$.`,
+            si: {
+              cuadradoResta: { t: `Calculaste $(${a} - ${b})^2$. Pero $${a}^2 - ${b}^2$ no es lo mismo: es $(${a} - ${b})(${a} + ${b})$.`, paso: 1 },
+              soloSuma: { t: `Te quedaste con la suma, $${a + b}$. Falta multiplicarla por la resta, $${a - b}$.`, paso: 3 }
+            }
+          }, key: `f6${a},${b}`, sy: { e: `${a}**2-${b}**2` } });
       } }
     ]
   };

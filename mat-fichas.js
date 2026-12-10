@@ -606,6 +606,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$x^2 + 3x - 1$ para $(x - 2)$: baja $1$; $3 + 2 \\cdot 1 = 5$; $-1 + 2 \\cdot 5 = 9$. Cociente $x + 5$, residuo $9$.',
     error: 'Olvidar el $0$ de un grado que falta: $x^3 - 5x + 2$ tiene coeficientes $1$, $0$, $-5$ y $2$.',
     rel: ['teorema-residuo']
+  },
+  'factor-comun': {
+    t: 'Factor común', tema: 'mt23', exam: 'AMBOS',
+    que: 'Factorizar es escribir una suma como un producto. El primer paso siempre es sacar lo que se repite en todos los términos.',
+    cuando: 'Piden factorizar, simplificar una fracción algebraica o resolver una ecuación igualada a $0$.',
+    como: [
+      'Números: saca el MCD de los coeficientes.',
+      'Letras: saca cada letra que esté en todos los términos, con su menor exponente.',
+      'Divide cada término para el factor común y escribe lo que queda dentro del paréntesis.',
+      'Revisa si algún factor se puede factorizar otra vez.'
+    ],
+    porque: 'Es la propiedad distributiva al revés: $ab + ac = a(b + c)$. Si multiplicas para volver, debe salir la expresión de partida.',
+    ejemplo: '$6x^3y - 4x^2y^2 = 2x^2y(3x - 2y)$. Con $x = 1$ y $y = 1$: $6 - 4 = 2$ y $2 \\cdot (3 - 2) = 2$.',
+    error: 'Sacar las letras con el mayor exponente, o quedarse a medias y no sacar todo lo común.',
+    rel: ['mcd-mcm', 'propiedades', 'diferencia-cuadrados']
+  },
+  'diferencia-cuadrados': {
+    t: 'Diferencia de cuadrados', tema: 'mt23', exam: 'AMBOS',
+    que: 'Un cuadrado menos otro cuadrado se factoriza como la resta por la suma: $p^2 - q^2 = (p - q)(p + q)$.',
+    cuando: 'Hay dos términos restados y los dos son cuadrados, como $x^2 - 9$ o $4x^2 - 25$. También sirve para calcular rápido.',
+    como: [
+      'Comprueba que los dos términos son cuadrados y que se restan.',
+      'Saca la raíz de cada uno: esos son $p$ y $q$.',
+      'Escribe $(p - q)(p + q)$.'
+    ],
+    porque: 'Al multiplicar $(p - q)(p + q)$ salen $-pq$ y $+pq$, que se cancelan. Solo quedan $p^2$ y $-q^2$.',
+    ejemplo: '$4x^2 - 25 = (2x - 5)(2x + 5)$. También $52^2 - 48^2 = 4 \\cdot 100 = 400$.',
+    error: 'Confundirla con un binomio al cuadrado: $x^2 - 9$ no es $(x - 3)^2$. Una suma de cuadrados, como $x^2 + 9$, no se factoriza.',
+    rel: ['productos-notables', 'factor-comun']
+  },
+  'factorizar-trinomio': {
+    t: 'Factorizar un trinomio', tema: 'mt23', exam: 'AMBOS',
+    que: 'Un trinomio como $x^2 + 5x + 6$ se escribe como producto de dos binomios: $(x + 2)(x + 3)$.',
+    cuando: 'Hay tres términos: uno con $x^2$, uno con $x$ y un número.',
+    como: [
+      'Si empieza con $x^2$: busca dos números que multiplicados den el último término y sumados den el número de la $x$.',
+      'Si empieza con $ax^2$: busca dos números que multipliquen $a$ por el último y sumen el número de la $x$.',
+      'Con esos dos números parte el término del medio y agrupa de dos en dos.'
+    ],
+    porque: '$(x + m)(x + n) = x^2 + (m + n)x + mn$. Por eso el número de la $x$ es la suma y el último es el producto.',
+    ejemplo: '$x^2 - x - 6$: $(-3) \\cdot 2 = -6$ y $-3 + 2 = -1$. Queda $(x - 3)(x + 2)$.',
+    error: 'Equivocarse en los signos. Si el último término es negativo, un número es positivo y el otro negativo.',
+    rel: ['factor-comun', 'productos-notables']
   }
 };
 

@@ -14,6 +14,7 @@
 - **Lote 11 · 1.7 Conteo** (5 plantillas): menú (principio multiplicativo), diagrama de árbol, códigos con y sin repetición (método de las casillas), números con condiciones (pares de 3 cifras por casos, cifras distintas, apretones de manos) y «¿sumar o multiplicar?». Fichas nuevas: principio multiplicativo, principio aditivo y contar pares.
 - **Lote 12 · 2.1 Lenguaje algebraico y operaciones definidas** (6 plantillas): operación definida (una y dos veces), traducir a una ecuación, valor numérico con dos variables, ecuación con operación definida y reducir términos semejantes. Fichas nuevas: operación definida y términos semejantes. Clave dudosa reportada: «el doble de la edad de Luis disminuida en m» (ver informe).
 - **Lote 13 · 2.2 Polinomios** (6 plantillas): cuadrado de un binomio, producto de polinomios, teorema del residuo, cociente con Ruffini (con figura nueva: la tabla de Ruffini junto a los pasos), «¿en qué paso está el error?» y hallar $k$ para que sea divisible. Fichas nuevas: productos notables, teorema del residuo y división con Ruffini.
+- **Lote 14 · 2.3 Factorización** (6 plantillas): factor común, diferencia de cuadrados, trinomio $x^2 + bx + c$, trinomio $ax^2 + bx + c$ (partir el término del medio y agrupar), factorización completa y cálculo rápido con diferencia de cuadrados. Todas comprueban reemplazando un número. Fichas nuevas: factor común, diferencia de cuadrados y factorizar un trinomio.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

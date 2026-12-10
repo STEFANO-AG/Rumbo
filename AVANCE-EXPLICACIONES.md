@@ -18,7 +18,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 5 | 5 (mt17-1, mt17-2, mt17-3, mt17-4, mt17-5) | 100 % |
 | 2.1 Lenguaje algebraico y operaciones definidas | 6 | 6 (mt21-1, mt21-2, mt21-3, mt21-4, mt21-5, mt21-6) | 100 % |
 | 2.2 Polinomios: operaciones, productos notables, división y Ruffini | 6 | 6 (mt22-1, mt22-2, mt22-3, mt22-4, mt22-5, mt22-6) | 100 % |
-| 2.3 Factorización | 6 | 0 | 0 % |
+| 2.3 Factorización | 6 | 6 (mt23-1, mt23-2, mt23-3, mt23-4, mt23-5, mt23-6) | 100 % |
 | 2.4 Fracciones algebraicas | 6 | 0 | 0 % |
 | 2.5 Patrones y sucesiones simples | 6 | 0 | 0 % |
 | 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 1 (mt31-4) | 14 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **78** | **26 %** |
+| **Total** | **299** | **84** | **28 %** |

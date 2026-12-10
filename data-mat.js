@@ -924,39 +924,112 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Operaciones con enteros', micro: 'signos', gen: R => {
         const a = R.int(-15, 15), b = R.int(2, 12), c = R.int(2, 6), d = R.int(2, 6), ans = a - (-b) + c * (-d);
-        return X(NX(ans, [{ v: a - b + c * (-d), mis: 'menos-parentesis' }, { v: a + b + c * d, mis: 'signo' }, { v: (a + b + c) * (-d), mis: 'jerarquia' }]), {
+        return X(NX(ans, [{ v: a - b + c * (-d), mis: 'menos-parentesis', e: 'menosMenos' }, { v: a + b + c * d, mis: 'signo', e: 'signoProducto' }, { v: (a + b + c) * (-d), mis: 'jerarquia', e: 'sumaPrimero' }]), {
           q: `Calcula $${a} - (-${b}) + ${c}\\cdot(-${d})$.`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'Restar un negativo es sumar; multiplica antes de sumar.', pasos: [[tx`${a} - (-${b}) + ${c}\cdot(-${d}) = ${a} + ${b} - ${c * d}`, 'signos y producto'], [tx`= ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'El número que da toda la expresión.', metodo: { f: 'enteros-signos', t: 'Cambia los dobles signos, multiplica antes de sumar y suma con la recta numérica.' },
+            pasos: [
+              { t: `Cambia el doble signo: $-(-${b}) = +${b}$. Queda $${a} + ${b} + ${c}\\cdot(-${d})$.`, por: ['¿Por qué restar un negativo es sumar?', `Restar es sumar el opuesto, y el opuesto de $-${b}$ es $${b}$. Quitar una deuda de $${b}$ es como ganar $${b}$.`] },
+              { t: `Multiplica: $${c}\\cdot(-${d}) = -${c * d}$.`, por: ['¿Por qué va primero y da negativo?', 'En la [[jerarquia|jerarquía de operaciones]], multiplicar va antes que sumar. Y más por menos da menos.'] },
+              { t: `Suma de izquierda a derecha: $${a} + ${b} = ${a + b}$ y $${a + b} - ${c * d} = ${ans}$.`, por: ['¿Cómo se suma con negativos?', 'En la recta numérica, sumar avanza a la derecha y restar retrocede a la izquierda.'] }
+            ],
+            comp: `Vuelve atrás desde el resultado: $${P_(ans)} + ${c * d} - ${b} = ${a}$, el número del inicio.`,
+            si: {
+              menosMenos: { t: `Dejaste $-(-${b})$ como $-${b}$. Dos signos menos seguidos se convierten en más.`, paso: 1 },
+              signoProducto: { t: `Tomaste $${c}\\cdot(-${d})$ como positivo. Más por menos da menos: $-${c * d}$.`, paso: 2 },
+              sumaPrimero: { t: `Sumaste antes de multiplicar. El $-${d}$ multiplica solo al $${c}$, y eso se hace primero.`, paso: 2 }
+            }
+          },
           key: `e1${a},${b},${c},${d}`, sy: { e: `${a}-(-${b})+${c}*(-${d})` }
         });
       } },
       { d: 2, kind: 'grafica', tipo: 'Distancia en la recta numérica', gen: R => {
         const a = R.int(-9, -1), b = R.int(1, 9), ans = b - a;
-        return X(NX(ans, [{ v: b + a, mis: 'signo' }, { v: Math.abs(b + a) + 2, mis: 'calculo' }, { v: ans - 1, mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: b + a, mis: 'signo', e: 'mismoLado' }, { v: Math.abs(b + a) + 2, mis: 'calculo' }, { v: ans - 1, mis: 'calculo', e: 'marcas' }], { pos: true }), {
           q: 'En la recta numérica están marcados $P$ y $Q$. ¿Cuál es la distancia entre ellos?', fig: { kind: 'nl', min: -10, max: 10, step: 1, pts: [{ x: a, closed: true, l: 'P' }, { x: b, closed: true, l: 'Q' }], alt: `Recta numérica con P en ${a} y Q en ${b}` },
-          sol: { piden: 'La distancia $PQ$.', estrategia: 'La distancia entre $a$ y $b$ es $|a - b|$.', pasos: [[tx`PQ = |${b} - (${a})|`, ''], [tx`= |${ans}| = ${ans}`, '']], res: tx`PQ = ${ans}` },
+          sol: {
+            v: 2, piden: 'Cuántas unidades hay de $P$ a $Q$.', metodo: { f: 'valor-absoluto', t: 'La distancia entre dos números es el mayor menos el menor. Nunca es negativa.' },
+            pasos: [
+              { t: `Lee los puntos: $P$ está en $${a}$ y $Q$ en $${b}$.`, por: ['¿Cómo se leen?', 'Cada marca es una unidad. A la izquierda del $0$ están los negativos.'] },
+              { t: `Resta el mayor menos el menor: $${b} - (${a}) = ${b} + ${-a} = ${ans}$.`, por: [`¿Por qué $- (${a})$ se vuelve suma?`, `Restar un negativo es sumar. Tiene sentido: de $P$ al $0$ hay $${-a}$ unidades, y del $0$ a $Q$ hay $${b}$.`] }
+            ],
+            comp: `Cuenta los saltos en la figura: $${-a}$ hasta el $0$ y $${b}$ después. En total, $${-a} + ${b} = ${ans}$.`,
+            si: {
+              mismoLado: { t: `Restaste $${b} - ${-a}$, como si los dos estuvieran del mismo lado del $0$. Están a lados distintos: las dos distancias al $0$ se suman.`, paso: 2 },
+              marcas: { t: 'Contaste las marcas que hay entre $P$ y $Q$. La distancia cuenta los saltos de una marca a la siguiente.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `e2${a},${b}`, sy: { e: `Abs(${b}-(${a}))` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Comparar enteros y valor absoluto', gen: CV([
-        R => { const a = R.int(2, 9), b = a + R.int(2, 6); return { q: `¿Cuál afirmación es verdadera?`, ok: `$-${a} > -${b}$`, wr: [{ t: `$-${b} > -${a}$`, mis: 'neg-mayor' }, `$|-${b}| < |-${a}|$`, `$-${a} < -${b}$`, `$|-${a}| = -${a}$`], s: { txt: `En la recta, $-${a}$ está a la derecha de $-${b}$; por eso $-${a} > -${b}$.`, res: tx`-${a} > -${b}` }, k: `cmp${a},${b}` }; },
-        R => { const a = R.int(3, 12), b = R.int(2, 9); return { q: `¿Cuánto vale $|-${a}| - |${b}| \\cdot |-1|$?`, ok: `$${a - b}$`, wr: [{ t: `$${-a - b}$`, mis: 'signo' }, `$${a + b}$`, `$${-a + b}$`, `$${(a - b) * -1}$`].filter(x => (typeof x === 'string' ? x : x.t) !== `$${a - b}$`), s: { txt: `$|-${a}| = ${a}$, $|${b}| = ${b}$ y $|-1| = 1$: queda $${a} - ${b} = ${a - b}$.`, res: String(a - b) }, k: `abs${a},${b}` }; }
+        R => { const a = R.int(2, 9), b = a + R.int(2, 6); return { q: `¿Cuál afirmación es verdadera?`, ok: `$-${a} > -${b}$`, wr: [{ t: `$-${b} > -${a}$`, mis: 'neg-mayor', e: 'negMayor' }, `$|-${b}| < |-${a}|$`, { t: `$-${a} < -${b}$`, e: 'negMayor' }, { t: `$|-${a}| = -${a}$`, e: 'absNeg' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La única afirmación que es cierta.', metodo: { f: 'comparar-enteros', t: 'En la recta numérica, el número que está más a la derecha es el mayor.' },
+            pasos: [
+              { t: `En la recta numérica, $-${a}$ está a la derecha de $-${b}$.`, por: [`¿Por qué $-${a}$ queda a la derecha?`, `$-${a}$ está a $${a}$ pasos a la izquierda del $0$, y $-${b}$ a $${b}$ pasos. El que está más cerca del $0$ queda más a la derecha.`] },
+              { t: `El que está más a la derecha es mayor: $-${a} > -${b}$.`, por: [`¿No es mayor $-${b}$, porque $${b}$ es más grande?`, `Piensa en deudas: deber $${b}$ es peor que deber $${a}$. Entre negativos, el más lejano al $0$ vale menos.`] },
+              { t: `Revisa las de valor absoluto: $|-${b}| = ${b}$ y $|-${a}| = ${a}$. Ninguna de esas afirmaciones se cumple.`, por: ['¿Qué es el valor absoluto?', 'Es la distancia del número al $0$. Una distancia nunca es negativa.'] }
+            ],
+            si: {
+              negMayor: { t: `Pensaste que $-${b}$ es mayor porque $${b}$ es mayor que $${a}$. Entre negativos es al revés: $-${b}$ está más a la izquierda.`, paso: 2 },
+              absNeg: { t: `Dejaste el signo dentro del valor absoluto. Es una distancia, así que $|-${a}| = ${a}$.`, paso: 3 }
+            }, siSinError: 3 }, k: `cmp${a},${b}` }; },
+        R => { const a = R.int(3, 12), b = R.int(2, 9); return { q: `¿Cuánto vale $|-${a}| - |${b}| \\cdot |-1|$?`, ok: `$${a - b}$`, wr: [{ t: `$${-a - b}$`, mis: 'signo', e: 'absNeg' }, `$${a + b}$`, `$${-a + b}$`, { t: `$${(a - b) * -1}$`, e: 'absMenosUno' }].filter(x => (typeof x === 'string' ? x : x.t) !== `$${a - b}$`),
+          s: { v: 2, tipo: 'concepto', piden: 'El número que da la expresión.', metodo: { f: 'valor-absoluto', t: 'Cambia cada valor absoluto por la distancia al cero y después opera.' },
+            pasos: [
+              { t: `Calcula cada valor absoluto: $|-${a}| = ${a}$, $|${b}| = ${b}$ y $|-1| = 1$.`, por: [`¿Por qué $|-${a}|$ es positivo?`, 'El valor absoluto es la distancia al $0$, y una distancia nunca es negativa.'] },
+              { t: `Multiplica antes de restar: $${b}\\cdot 1 = ${b}$.`, por: ['¿Por qué se multiplica primero?', 'En la [[jerarquia|jerarquía de operaciones]], multiplicar va antes que restar.'] },
+              { t: `Resta: $${a} - ${b} = ${a - b}$.`, por: ['¿Puede dar negativo?', 'Sí. Las barras quitan el signo solo a lo que está dentro de ellas. La resta de afuera puede dar cualquier signo.'] }
+            ],
+            si: {
+              absNeg: { t: `Tomaste $|-${a}|$ como $-${a}$. Es la distancia del $-${a}$ al $0$: $|-${a}| = ${a}$.`, paso: 1 },
+              absMenosUno: { t: 'Tomaste $|-1|$ como $-1$. Es la distancia del $-1$ al $0$: $|-1| = 1$.', paso: 1 }
+            }, siSinError: 3 }, k: `abs${a},${b}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Cambios de temperatura', micro: 'signos', gen: R => {
         const t1 = R.int(-12, 8), t2 = R.int(-15, 10), city = R.pick(['Quito', 'una ciudad de los Andes', 'un pueblo del páramo', 'una estación de esquí']);
         if (t1 === t2) return null;
         const ans = t2 - t1;
-        return X(NX(ans, [{ v: t1 - t2, mis: 'orden' }, { v: t2 + t1, mis: 'signo' }, { v: Math.abs(t2) - Math.abs(t1), mis: 'signo' }], { u: '^{\\circ}C' }), {
+        return X(NX(ans, [{ v: t1 - t2, mis: 'orden', e: 'alReves' }, { v: t2 + t1, mis: 'signo', e: 'sumaste' }, { v: Math.abs(t2) - Math.abs(t1), mis: 'signo', e: 'sinSignos' }], { u: '^{\\circ}C' }), {
           q: `En ${city} la temperatura pasó de $${t1}\\ ^{\\circ}\\mathrm{C}$ a $${t2}\\ ^{\\circ}\\mathrm{C}$. ¿Cuál fue el cambio de temperatura (final menos inicial)?`,
-          sol: { piden: 'El cambio: final menos inicial.', estrategia: 'Resta con cuidado: restar un negativo es sumar.', pasos: [[tx`\Delta T = ${t2} - (${t1})`, 'final − inicial'], [tx`\Delta T = ${ans}`, '']], res: tx`\Delta T = ${ans}\ ^{\circ}\mathrm{C}`, comp: ans > 0 ? 'Es positivo: la temperatura subió.' : 'Es negativo: la temperatura bajó.' },
+          sol: {
+            v: 2, piden: 'Cuánto cambió la temperatura: la final menos la inicial.', metodo: { f: 'enteros-signos', t: 'Un cambio es lo de después menos lo de antes. El signo dice si subió o bajó.' },
+            pasos: [
+              { t: `Escribe la resta, final menos inicial: $${t2} - ${P_(t1)}$.`, por: ['¿Por qué final menos inicial?', 'Así el signo del resultado dice qué pasó: positivo si subió y negativo si bajó.'] },
+              t1 < 0
+                ? { t: `Restar un negativo es sumar: $${t2} - (${t1}) = ${t2} + ${-t1} = ${ans}$.`, por: ['¿Por qué se vuelve suma?', `Restar es sumar el opuesto, y el opuesto de $${t1}$ es $${-t1}$.`] }
+                : { t: `Resta: $${t2} - ${t1} = ${ans}$.`, por: ['¿Cómo se resta con la recta numérica?', `Parte de $${t2}$ y retrocede $${t1}$ pasos a la izquierda.`] }
+            ],
+            comp: `Vuelve atrás: la inicial más el cambio da la final, $${t1} ${pm(ans)} = ${t2}$. ${ans > 0 ? 'Es positivo: la temperatura subió.' : 'Es negativo: la temperatura bajó.'}`,
+            si: {
+              alReves: { t: 'Restaste inicial menos final. El cambio es final menos inicial; por eso el signo salió al revés.', paso: 1 },
+              sumaste: { t: 'Sumaste las dos temperaturas. Un cambio es una resta: final menos inicial.', paso: 1 },
+              sinSignos: { t: 'Restaste los números sin sus signos. El signo menos es parte de la temperatura y cuenta en la resta.', paso: 2 }
+            }
+          },
           key: `e4${t1},${t2}`, sy: { e: `${t2}-(${t1})` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Potencias y cocientes con signos', micro: 'signos', gen: R => {
         const a = R.pick([2, 3]), n = R.pick([2, 3]), b = R.int(2, 5), k = R.int(2, 4), c = k * R.int(2, 6), ans = Math.pow(-a, n) * (-b) - (-c) / k;
-        return X(NX(ans, [{ v: -Math.pow(a, n) * (-b) - (-c) / k, mis: 'menos-cuadrado' }, { v: Math.pow(-a, n) * (-b) + (-c) / k, mis: 'menos-parentesis' }, { v: Math.pow(-a, n) * b - c / k, mis: 'signo' }]), {
+        const pw = Math.pow(-a, n), pr = pw * -b, q = -c / k;
+        return X(NX(ans, [{ v: -Math.pow(a, n) * (-b) - (-c) / k, mis: 'menos-cuadrado', e: 'potSigno' }, { v: Math.pow(-a, n) * (-b) + (-c) / k, mis: 'menos-parentesis', e: 'menosFraccion' }, { v: Math.pow(-a, n) * b - c / k, mis: 'signo', e: 'sinSignos' }]), {
           q: `Calcula $(-${a})^{${n}}\\cdot(-${b}) - \\dfrac{-${c}}{${k}}$.`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'Potencia primero (con su signo), después producto y cociente, al final la resta.', pasos: [[tx`(-${a})^{${n}} = ${Math.pow(-a, n)}`, n % 2 ? 'exponente impar: negativo' : 'exponente par: positivo'], [tx`${Math.pow(-a, n)}\cdot(-${b}) = ${Math.pow(-a, n) * -b}`, ''], [tx`\dfrac{-${c}}{${k}} = ${-c / k}`, ''], [tx`${Math.pow(-a, n) * -b} - (${-c / k}) = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'El número que da toda la expresión.', metodo: { f: 'enteros-signos', t: 'Sigue la jerarquía: potencia, después multiplicación y división, al final la resta. Cuida el signo en cada paso.' },
+            pasos: [
+              { t: `Calcula la potencia: $${Array(n).fill(`(-${a})`).join('\\cdot ')} = ${pw}$.`, por: [n % 2 ? '¿Por qué da negativo?' : '¿Por qué da positivo?', n % 2 ? 'Cada par de signos menos da más. Con tres factores negativos, sobra uno: el resultado es negativo.' : 'Son dos factores negativos, y menos por menos da más.'] },
+              { t: `Multiplica: $${pw}\\cdot(-${b}) = ${pr}$.`, por: ['¿Qué signo lleva?', 'Al multiplicar, signos iguales dan $+$ y signos distintos dan $-$.'] },
+              { t: `Divide: $\\dfrac{-${c}}{${k}} = ${q}$.`, por: ['¿Qué signo lleva?', 'Al dividir, signos distintos dan $-$.'] },
+              { t: `Resta: $${pr} - (${q}) = ${pr} + ${-q} = ${ans}$.`, por: ['¿Por qué el menos se vuelve más?', 'Restar un negativo es sumar su opuesto.'] }
+            ],
+            comp: `Vuelve atrás desde el resultado: $${P_(ans)} - ${-q} = ${pr}$, el producto del paso 2.`,
+            si: {
+              potSigno: { t: `Calculaste $(-${a})^{${n}}$ como $-${Math.pow(a, n)}$. El paréntesis dice que se eleva el $-${a}$ completo, con su signo.`, paso: 1 },
+              menosFraccion: { t: 'Olvidaste el menos que está delante de la fracción. Restar un negativo es sumar.', paso: 4 },
+              sinSignos: { t: `Tomaste $-${b}$ y $-${c}$ como positivos. El signo menos es parte de cada número.`, paso: 2 }
+            }
+          },
           key: `e5${a},${n},${b},${c},${k}`, sy: { e: `(-${a})**${n}*(-${b})-Rational(-${c},${k})` }
         });
       } },
@@ -965,7 +1038,20 @@
         const s1 = bad === 0 ? tx`${a} - (${b} - ${c}) = ${a} - ${b} - ${c}` : tx`${a} - (${b} - ${c}) = ${a} - ${b} + ${c}`;
         const v1 = bad === 0 ? a - b - c : a - b + c;
         const s2 = bad === 1 ? tx`= ${a - b} + ${c} = ${a - b + c + 2}` : tx`= ${a - b} ${pm(bad === 0 ? -c : c)} = ${v1}`;
-        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} - (${b} - ${c})$:`, steps: [s1, s2, tx`\text{Respuesta: } ${bad === 1 ? a - b + c + 2 : v1}`], bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `El menos delante del paréntesis cambia TODOS los signos: $-(${b} - ${c}) = -${b} + ${c}$. Resultado correcto: $${a - b + c}$.` : bad === 1 ? `El paso 1 está bien, pero $${a - b} + ${c} = ${a - b + c}$.` : 'Todos los pasos son correctos.' }), { key: `se11${a},${b},${c},${bad}` });
+        const bien1 = { t: `El paso 1 está bien: $-(${b} - ${c}) = -${b} + ${c}$.`, por: [`¿Por qué cambia el signo del $${c}$?`, 'Un menos delante de un paréntesis cambia el signo de todo lo que está adentro.'] };
+        const compr = [`¿Cómo se comprueba?`, `Resuelve primero el paréntesis: $${b} - ${c} = ${b - c}$ y $${a} - ${P_(b - c)} = ${a - b + c}$.`];
+        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} - (${b} - ${c})$:`, steps: [s1, s2, tx`\text{Respuesta: } ${bad === 1 ? a - b + c + 2 : v1}`], bad, mis: bad === 0 ? 'menos-parentesis' : 'calculo', why: bad === 0 ? `El menos delante del paréntesis cambia TODOS los signos: $-(${b} - ${c}) = -${b} + ${c}$. Resultado correcto: $${a - b + c}$.` : bad === 1 ? `El paso 1 está bien, pero $${a - b} + ${c} = ${a - b + c}$.` : 'Todos los pasos son correctos.' }), { key: `se11${a},${b},${c},${bad}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'signos-agrupacion', t: 'Un menos delante de un paréntesis cambia el signo de todo lo que está adentro.' },
+            pasos: bad === 0 ? [
+              { t: `En el paso 1, el menos cambió solo el signo del $${b}$.`, por: ['¿Qué debía pasar?', `El menos afecta a todo el paréntesis: $-(${b} - ${c}) = -${b} + ${c}$.`] },
+              { t: `Lo correcto es $${a} - ${b} + ${c} = ${a - b + c}$.`, por: compr }
+            ] : bad === 1 ? [
+              bien1,
+              { t: `En el paso 2, $${a - b} + ${c} = ${a - b + c}$, no $${a - b + c + 2}$.`, por: ['¿Cómo se comprueba la suma?', `Resta para volver: $${a - b + c} - ${c} = ${a - b}$.`] }
+            ] : [
+              bien1,
+              { t: `El paso 2 también: $${a - b} + ${c} = ${a - b + c}$. No hay error.`, por: compr }
+            ], siSinError: bad === 1 ? 2 : 1 } });
       } }
     ]
   };

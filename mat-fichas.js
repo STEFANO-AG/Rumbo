@@ -240,5 +240,48 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$3(2 + 4) = 3 \\cdot 6 = 18$, y también $3 \\cdot 2 + 3 \\cdot 4 = 6 + 12 = 18$.',
     error: 'Repartir solo al primer término: $3(x + 4) = 3x + 4$. El $3$ también multiplica al $4$: $3x + 12$.',
     rel: ['despejar', 'jerarquia']
+  },
+  'enteros-signos': {
+    t: 'Operaciones con números enteros', tema: 'mt11', exam: 'AMBOS',
+    que: 'Los enteros son los números sin coma, positivos, negativos y el $0$. Sirven para deudas, temperaturas bajo cero y cambios.',
+    cuando: 'Cuando hay números con signo menos, dobles signos como $-(-3)$ o cambios que suben y bajan.',
+    como: [
+      'Cambia los dobles signos: $-(-a) = +a$ y $+(-a) = -a$.',
+      'Multiplica y divide: signos iguales dan $+$; signos distintos dan $-$.',
+      'Suma y resta en la recta numérica: sumar avanza a la derecha y restar retrocede.'
+    ],
+    porque: 'Restar es sumar el opuesto. Quitar una deuda de $5$ deja lo mismo que ganar $5$; por eso $-(-5) = +5$.',
+    ejemplo: '$-4 - (-6) + 2 \\cdot (-3) = -4 + 6 - 6 = -4$.',
+    error: 'Usar la regla de los signos para sumar. $-3 + (-4)$ no da $7$: son dos pasos a la izquierda seguidos, $-7$.',
+    rel: ['valor-absoluto', 'jerarquia']
+  },
+  'valor-absoluto': {
+    t: 'Valor absoluto y distancia', tema: 'mt11', exam: 'AMBOS',
+    que: 'El valor absoluto de un número, $|a|$, es su distancia al $0$. Nunca es negativo.',
+    cuando: 'Aparecen barras $|\\ |$, o piden la distancia entre dos puntos de la recta.',
+    como: [
+      'Quita el signo de lo que está dentro de las barras: $|-7| = 7$ y $|7| = 7$.',
+      'La distancia entre dos números es el mayor menos el menor.',
+      'Si están a lados distintos del $0$, suma sus distancias al $0$.'
+    ],
+    porque: 'Una distancia cuenta pasos, sin importar la dirección. De $0$ a $-7$ hay $7$ pasos, igual que de $0$ a $7$.',
+    ejemplo: 'Distancia entre $-3$ y $5$: $5 - (-3) = 5 + 3 = 8$. Del $-3$ al $0$ hay $3$, y del $0$ al $5$ hay $5$.',
+    error: 'Creer que las barras cambian el signo de todo. En $|3| - |5| = 3 - 5 = -2$, la resta de afuera sí puede dar negativo.',
+    rel: ['enteros-signos', 'comparar-enteros']
+  },
+  'comparar-enteros': {
+    t: 'Comparar números enteros', tema: 'mt11', exam: 'AMBOS',
+    que: 'Saber cuál de dos enteros es mayor. Se mira dónde está cada uno en la recta numérica.',
+    cuando: 'Piden el mayor, el menor, ordenar números o decir qué desigualdad es cierta.',
+    como: [
+      'Ubica los números en la recta: los negativos van a la izquierda del $0$.',
+      'El que está más a la derecha es el mayor.',
+      'Lee $a > b$ como «$a$ es mayor que $b$». La abertura del signo mira al mayor.'
+    ],
+    porque: 'Piensa en deudas: deber $8$ es peor que deber $3$. Por eso $-8$ vale menos que $-3$.',
+    ejemplo: '$-3 > -8$, porque $-3$ está más cerca del $0$ y queda a la derecha de $-8$.',
+    error: 'Creer que $-8$ es mayor que $-3$ porque $8$ es mayor que $3$.',
+    rel: ['valor-absoluto']
   }
 };
+

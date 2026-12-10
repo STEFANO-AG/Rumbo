@@ -4,6 +4,7 @@
 - **Lote 2 · 0.2 Jerarquía de operaciones** (6 plantillas): suma con producto, resta de productos, $-a^2$, paréntesis dentro de corchete, de palabras a operaciones, «¿en qué paso está el error?» y llaves con multiplicación. Fichas nuevas: orden de las operaciones y signos de agrupación.
 - **Lote 3 · 0.3 Fracciones y decimales** (6 plantillas): sumar y restar con denominador común, decimal a fracción, multiplicar y dividir, comparar (en cruz), fracción de un resto y fracción sombreada. Fichas nuevas: sumar y restar fracciones, multiplicar y dividir fracciones, de decimal a fracción y comparar fracciones. Los pasos pueden depender de una opción (`opcion`) y se omiten si esa opción no se muestra.
 - **Lote 4 · 0.4 Prealgebra** (6 plantillas): valor numérico con negativos, ecuaciones de un paso, traducir al lenguaje algebraico, ecuaciones de dos pasos, planteamiento con perímetro y «¿qué propiedad se usó?». Fichas nuevas: valor numérico, despejar (la balanza), lenguaje algebraico y propiedades de las operaciones. La comprobación de una ecuación con `a = -1` ya no escribe «$-\cdot$».
+- **Lote 5 · 1.1 Números enteros** (6 plantillas): operaciones con dobles signos, distancia en la recta, comparar y valor absoluto, cambios de temperatura, potencias y cocientes con signo y «¿en qué paso está el error?». Fichas nuevas: operaciones con enteros, valor absoluto y distancia, y comparar enteros.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

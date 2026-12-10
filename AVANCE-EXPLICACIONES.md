@@ -30,7 +30,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 6 | 0 | 0 % |
 | 4.2 Gráficas y transformaciones | 6 | 0 | 0 % |
 | 4.3 Funciones lineal y cuadrática como modelos | 6 | 0 | 0 % |
-| 5.1 Punto, recta y distancia: postulado de la regla | 6 | 0 | 0 % |
+| 5.1 Punto, recta y distancia: postulado de la regla | 6 | 6 (mt51-1, mt51-2, mt51-3, mt51-4, mt51-5, mt51-6) | 100 % |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 0 | 0 % |
 | 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 1 (mt53-5) | 17 % |
 | 5.4 Congruencia de triángulos y demostraciones en dos columnas | 6 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **142** | **47 %** |
+| **Total** | **299** | **148** | **49 %** |

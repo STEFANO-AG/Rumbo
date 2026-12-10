@@ -759,16 +759,16 @@ window.RUMBO_FICHAS_MAT = {
       'Eliminación: multiplica las ecuaciones para que la $x$ lleve el mismo número en las dos. Ese número se llama coeficiente.',
       'Resta las ecuaciones: la $x$ se va y queda una ecuación con solo $y$.',
       'Sustitución: despeja una letra en una ecuación y reemplázala en la otra.',
-      'Con una letra hallada, reemplaza para hallar la otra. Escribe el par en orden: $(x;\ y)$.'
+      'Con una letra hallada, reemplaza para hallar la otra. Escribe el par en orden: $(x;\\ y)$.'
     ],
     porque: 'Si dos igualdades son ciertas, su suma y su resta también lo son. Multiplicar toda una ecuación por un número tampoco la cambia. Por eso se pueden combinar hasta que quede una sola letra.',
-    ejemplo: '$x + y = 7$ y $x - y = 1$. Suma las dos: $2x = 8$, así $x = 4$. Reemplaza: $4 + y = 7$, así $y = 3$. Par: $(4;\ 3)$.',
+    ejemplo: '$x + y = 7$ y $x - y = 1$. Suma las dos: $2x = 8$, así $x = 4$. Reemplaza: $4 + y = 7$, así $y = 3$. Par: $(4;\\ 3)$.',
     error: 'Restar mal un negativo: $3y - (-y)$ es $4y$, no $2y$. Comprueba siempre el par en la ecuación que no usaste.',
     rel: ['tipos-de-sistema', 'despejar']
   },
   'sistemas-3x3': {
     t: 'Sistema de tres ecuaciones (3×3)', tema: 'mt32', exam: 'EPN',
-    que: 'Son tres ecuaciones con tres letras, $x$, $y$ y $z$. La solución es la terna $(x;\ y;\ z)$ que cumple las tres.',
+    que: 'Son tres ecuaciones con tres letras, $x$, $y$ y $z$. La solución es la terna $(x;\\ y;\\ z)$ que cumple las tres.',
     cuando: 'El ejercicio da tres ecuaciones con tres letras.',
     como: [
       'Elige una letra para eliminar, por ejemplo la $z$.',
@@ -792,7 +792,7 @@ window.RUMBO_FICHAS_MAT = {
       'Si el lado derecho no va multiplicado igual, son paralelas: ninguna solución.'
     ],
     porque: 'Los números de la $x$ y de la $y$ fijan la inclinación de la recta. El lado derecho solo la mueve de lugar. Misma inclinación y otro lugar: paralelas.',
-    ejemplo: '$x + 2y = 3$ y $2x + 4y = 7$. La $x$ y la $y$ van por $2$, pero $3 \cdot 2 = 6$, no $7$. Son paralelas: no hay solución.',
+    ejemplo: '$x + 2y = 3$ y $2x + 4y = 7$. La $x$ y la $y$ van por $2$, pero $3 \\cdot 2 = 6$, no $7$. Son paralelas: no hay solución.',
     error: 'Creer que todo sistema tiene una sola solución. Nunca hay exactamente dos: dos rectas distintas se cortan una vez o ninguna.',
     rel: ['sistemas-2x2']
   },
@@ -827,50 +827,50 @@ window.RUMBO_FICHAS_MAT = {
   },
   'formula-general': {
     t: 'Fórmula general de segundo grado', tema: 'mt33', exam: 'AMBOS',
-    que: 'Da las soluciones de cualquier ecuación $ax^2 + bx + c = 0$: $x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}$.',
+    que: 'Da las soluciones de cualquier ecuación $ax^2 + bx + c = 0$: $x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$.',
     cuando: 'La ecuación tiene $x^2$ y no encuentras dos números enteros para factorizar.',
     como: [
       'Pasa todo a un lado e identifica $a$, $b$ y $c$, cada uno con su signo.',
-      'Calcula el discriminante: $\Delta = b^2 - 4ac$.',
-      'Reemplaza: $x = \dfrac{-b \pm \sqrt{\Delta}}{2a}$. El $\pm$ da dos soluciones.',
+      'Calcula el discriminante: $\\Delta = b^2 - 4ac$.',
+      'Reemplaza: $x = \\dfrac{-b \\pm \\sqrt{\\Delta}}{2a}$. El $\\pm$ da dos soluciones.',
       'Simplifica la raíz y luego la fracción.'
     ],
-    porque: 'Sale de completar el cuadrado en $ax^2 + bx + c = 0$: se suma lo necesario para tener $(x + \text{algo})^2$ y se saca raíz.',
-    ejemplo: '$x^2 - 2x - 2 = 0$: $a = 1$, $b = -2$, $c = -2$. $\Delta = 4 + 8 = 12$. $x = \dfrac{2 \pm 2\sqrt{3}}{2} = 1 \pm \sqrt{3}$.',
+    porque: 'Sale de completar el cuadrado en $ax^2 + bx + c = 0$: se suma lo necesario para tener $(x + \\text{algo})^2$ y se saca raíz.',
+    ejemplo: '$x^2 - 2x - 2 = 0$: $a = 1$, $b = -2$, $c = -2$. $\\Delta = 4 + 8 = 12$. $x = \\dfrac{2 \\pm 2\\sqrt{3}}{2} = 1 \\pm \\sqrt{3}$.',
     error: 'Dividir para $2a$ solo la raíz. La raya de la fracción divide también al $-b$.',
     rel: ['discriminante', 'radicales', 'producto-cero']
   },
   'discriminante': {
     t: 'Discriminante', tema: 'mt33', exam: 'AMBOS',
-    que: 'Es el número $\Delta = b^2 - 4ac$, el que va dentro de la raíz en la fórmula general.',
+    que: 'Es el número $\\Delta = b^2 - 4ac$, el que va dentro de la raíz en la fórmula general.',
     cuando: 'Preguntan cuántas soluciones reales tiene una ecuación de segundo grado, sin resolverla.',
     como: [
       'Identifica $a$, $b$ y $c$ en $ax^2 + bx + c = 0$.',
-      'Calcula $\Delta = b^2 - 4ac$.',
+      'Calcula $\\Delta = b^2 - 4ac$.',
       'Si es positivo, hay dos soluciones. Si es $0$, hay una. Si es negativo, no hay solución real.'
     ],
-    porque: 'La fórmula tiene $\pm\sqrt{\Delta}$. Si $\Delta$ es positivo, sumar y restar su raíz da dos valores. Si es $0$, uno solo. Si es negativo, la raíz no existe entre los números reales.',
-    ejemplo: '$x^2 + 2x + 5 = 0$: $\Delta = 4 - 20 = -16$. Es negativo: no hay solución real.',
+    porque: 'La fórmula tiene $\\pm\\sqrt{\\Delta}$. Si $\\Delta$ es positivo, sumar y restar su raíz da dos valores. Si es $0$, uno solo. Si es negativo, la raíz no existe entre los números reales.',
+    ejemplo: '$x^2 + 2x + 5 = 0$: $\\Delta = 4 - 20 = -16$. Es negativo: no hay solución real.',
     error: 'Olvidar el signo de $c$. Con $c$ negativo, $-4ac$ se vuelve positivo.',
     rel: ['formula-general']
   },
   'suma-producto-raices': {
     t: 'Suma y producto de las soluciones', tema: 'mt33', exam: 'AMBOS',
-    que: 'En $ax^2 + bx + c = 0$, las dos soluciones suman $-\dfrac{b}{a}$ y su producto es $\dfrac{c}{a}$.',
+    que: 'En $ax^2 + bx + c = 0$, las dos soluciones suman $-\\dfrac{b}{a}$ y su producto es $\\dfrac{c}{a}$.',
     cuando: 'Piden la suma o el producto de las soluciones sin resolver la ecuación.',
     como: [
       'Identifica $a$, $b$ y $c$, cada uno con su signo.',
-      'Suma: $-\dfrac{b}{a}$. No olvides el signo menos.',
-      'Producto: $\dfrac{c}{a}$.'
+      'Suma: $-\\dfrac{b}{a}$. No olvides el signo menos.',
+      'Producto: $\\dfrac{c}{a}$.'
     ],
     porque: 'Si las soluciones son $x_1$ y $x_2$, la ecuación es $a(x - x_1)(x - x_2) = 0$. Al multiplicar, el número de la $x$ es $-a(x_1 + x_2)$, que es $b$. El número solo es $a x_1 x_2$, que es $c$.',
-    ejemplo: '$x^2 - 5x + 6 = 0$ tiene soluciones $2$ y $3$. Suma: $-\dfrac{-5}{1} = 5 = 2 + 3$. Producto: $\dfrac{6}{1} = 6 = 2 \cdot 3$.',
-    error: 'Olvidar el menos de la suma: es $-\dfrac{b}{a}$, no $\dfrac{b}{a}$.',
+    ejemplo: '$x^2 - 5x + 6 = 0$ tiene soluciones $2$ y $3$. Suma: $-\\dfrac{-5}{1} = 5 = 2 + 3$. Producto: $\\dfrac{6}{1} = 6 = 2 \\cdot 3$.',
+    error: 'Olvidar el menos de la suma: es $-\\dfrac{b}{a}$, no $\\dfrac{b}{a}$.',
     rel: ['formula-general']
   },
   'ecuacion-racional': {
     t: 'Ecuaciones con la incógnita en el denominador', tema: 'mt34', exam: 'PAA',
-    que: 'Son ecuaciones con fracciones que tienen $x$ abajo, como $\dfrac{3}{x - 1} = \dfrac{2}{x + 4}$.',
+    que: 'Son ecuaciones con fracciones que tienen $x$ abajo, como $\\dfrac{3}{x - 1} = \\dfrac{2}{x + 4}$.',
     cuando: 'La $x$ aparece en algún denominador.',
     como: [
       'Anota los valores prohibidos: los que hacen $0$ algún denominador.',
@@ -879,13 +879,13 @@ window.RUMBO_FICHAS_MAT = {
       'Descarta los resultados que sean valores prohibidos.'
     ],
     porque: 'Al multiplicar por una expresión con $x$, se acepta sin querer el valor que la hace $0$. Ese valor puede salir como resultado, pero en la ecuación de partida daría una división para $0$.',
-    ejemplo: '$\dfrac{3}{x - 1} = \dfrac{2}{x + 4}$. Prohibidos: $1$ y $-4$. En cruz: $3(x + 4) = 2(x - 1)$, $3x + 12 = 2x - 2$, $x = -14$. No es prohibido: sirve.',
+    ejemplo: '$\\dfrac{3}{x - 1} = \\dfrac{2}{x + 4}$. Prohibidos: $1$ y $-4$. En cruz: $3(x + 4) = 2(x - 1)$, $3x + 12 = 2x - 2$, $x = -14$. No es prohibido: sirve.',
     error: 'Olvidar revisar los valores prohibidos. Si el resultado anula un denominador, no es solución.',
     rel: ['ecuacion-fracciones', 'producto-cero']
   },
   'ecuacion-radical': {
     t: 'Ecuaciones con raíz cuadrada', tema: 'mt34', exam: 'PAA',
-    que: 'Son ecuaciones donde la $x$ está dentro de una raíz cuadrada, como $\sqrt{x + 3} = 5$.',
+    que: 'Son ecuaciones donde la $x$ está dentro de una raíz cuadrada, como $\\sqrt{x + 3} = 5$.',
     cuando: 'La $x$ aparece debajo de una raíz.',
     como: [
       'Deja sola la raíz a un lado.',
@@ -894,8 +894,8 @@ window.RUMBO_FICHAS_MAT = {
       'Comprueba cada resultado en la ecuación de partida y descarta los que no cumplen.'
     ],
     porque: 'Al elevar al cuadrado, un número y su opuesto dan lo mismo: $3^{2} = 9$ y $(-3)^{2} = 9$. Por eso la ecuación elevada puede tener soluciones de más.',
-    ejemplo: '$\sqrt{x + 3} = 5$. Al cuadrado: $x + 3 = 25$, así $x = 22$. Comprueba: $\sqrt{25} = 5$.',
-    error: 'No comprobar. En $\sqrt{x} = x - 2$ salen $4$ y $1$, pero con $1$ queda $\sqrt{1} = 1$ frente a $1 - 2 = -1$.',
+    ejemplo: '$\\sqrt{x + 3} = 5$. Al cuadrado: $x + 3 = 25$, así $x = 22$. Comprueba: $\\sqrt{25} = 5$.',
+    error: 'No comprobar. En $\\sqrt{x} = x - 2$ salen $4$ y $1$, pero con $1$ queda $\\sqrt{1} = 1$ frente a $1 - 2 = -1$.',
     rel: ['radicales', 'producto-cero']
   },
   'trabajo-conjunto': {
@@ -903,12 +903,12 @@ window.RUMBO_FICHAS_MAT = {
     que: 'Problemas donde dos personas o máquinas hacen juntas un trabajo que cada una hace sola en cierto tiempo.',
     cuando: 'El enunciado da cuánto tarda cada uno solo y pregunta cuánto tardan juntos.',
     como: [
-      'Si uno tarda $a$ horas, en una hora hace $\dfrac{1}{a}$ del trabajo.',
+      'Si uno tarda $a$ horas, en una hora hace $\\dfrac{1}{a}$ del trabajo.',
       'Suma lo que hace cada uno en una hora.',
       'Invierte esa fracción: es el tiempo juntos.'
     ],
     porque: 'Lo que se puede sumar es el trabajo hecho en el mismo tiempo, no los tiempos. El tiempo es el trabajo completo, $1$, dividido para lo que se hace en una hora.',
-    ejemplo: 'Uno tarda $3$ h y otro $6$ h. En una hora: $\dfrac{1}{3} + \dfrac{1}{6} = \dfrac{2}{6} + \dfrac{1}{6} = \dfrac{3}{6} = \dfrac{1}{2}$. Juntos tardan $2$ h.',
+    ejemplo: 'Uno tarda $3$ h y otro $6$ h. En una hora: $\\dfrac{1}{3} + \\dfrac{1}{6} = \\dfrac{2}{6} + \\dfrac{1}{6} = \\dfrac{3}{6} = \\dfrac{1}{2}$. Juntos tardan $2$ h.',
     error: 'Sumar o promediar los tiempos. Juntos siempre tardan menos que el más rápido.',
     rel: ['sumar-fracciones']
   },
@@ -917,19 +917,19 @@ window.RUMBO_FICHAS_MAT = {
     que: 'Un intervalo es un tramo de la recta numérica. Sirve para escribir todos los valores que cumplen una desigualdad.',
     cuando: 'La respuesta de una inecuación, o un dibujo con un tramo sombreado.',
     como: [
-      'Corchete o punto relleno: el extremo entra ($\le$ o $\ge$).',
+      'Corchete o punto relleno: el extremo entra ($\\le$ o $\\ge$).',
       'Paréntesis o punto vacío: el extremo no entra ($<$ o $>$).',
       'El infinito siempre va con paréntesis: no es un número que se pueda alcanzar.',
       'Se escribe de menor a mayor, como se lee la recta de izquierda a derecha.'
     ],
     porque: 'Entre dos números hay infinitos valores, así que no se pueden listar. El intervalo dice dónde empieza y dónde termina el tramo, y si sus bordes entran.',
-    ejemplo: '$-2 < x \le 5$ se escribe $(-2,\ 5]$: el $-2$ no entra y el $5$ sí. $x \ge 3$ se escribe $[3,\ +\infty)$.',
+    ejemplo: '$-2 < x \\le 5$ se escribe $(-2,\\ 5]$: el $-2$ no entra y el $5$ sí. $x \\ge 3$ se escribe $[3,\\ +\\infty)$.',
     error: 'Poner corchete junto al infinito, o escribir el número mayor a la izquierda.',
     rel: ['inecuacion-lineal']
   },
   'inecuacion-lineal': {
     t: 'Inecuación de primer grado', tema: 'mt35', exam: 'AMBOS',
-    que: 'Es como una ecuación de primer grado, pero con $<$, $>$, $\le$ o $\ge$ en lugar de $=$. La respuesta es un tramo de números.',
+    que: 'Es como una ecuación de primer grado, pero con $<$, $>$, $\\le$ o $\\ge$ en lugar de $=$. La respuesta es un tramo de números.',
     cuando: 'Piden los valores de $x$ que hacen cierta una desigualdad con $x$ sin potencias.',
     como: [
       'Despeja la $x$ como en una ecuación: lo mismo en los dos lados.',
@@ -937,7 +937,7 @@ window.RUMBO_FICHAS_MAT = {
       'Escribe la respuesta como intervalo.'
     ],
     porque: 'Multiplicar por un negativo da la vuelta al orden. $2 < 6$, pero al multiplicar por $-1$ queda $-2 > -6$: el que era menor ahora es mayor.',
-    ejemplo: '$5 - 2x > 1$. Resta $5$: $-2x > -4$. Divide para $-2$ e invierte: $x < 2$. Intervalo: $(-\infty,\ 2)$.',
+    ejemplo: '$5 - 2x > 1$. Resta $5$: $-2x > -4$. Divide para $-2$ e invierte: $x < 2$. Intervalo: $(-\\infty,\\ 2)$.',
     error: 'Olvidar invertir el sentido al dividir para un negativo. Sumar o restar un negativo no lo invierte.',
     rel: ['intervalos', 'despejar']
   },
@@ -952,14 +952,14 @@ window.RUMBO_FICHAS_MAT = {
       'Toma las zonas con el signo que piden. Los puntos del denominador nunca entran.'
     ],
     porque: 'Una expresión solo cambia de signo donde vale $0$ o donde no existe. Entre dos puntos críticos seguidos, el signo se mantiene.',
-    ejemplo: '$(x - 1)(x - 4) < 0$. Puntos: $1$ y $4$. Con $x = 2$: $(1)(-2) = -2$, negativo. Solución: $(1,\ 4)$.',
+    ejemplo: '$(x - 1)(x - 4) < 0$. Puntos: $1$ y $4$. Con $x = 2$: $(1)(-2) = -2$, negativo. Solución: $(1,\\ 4)$.',
     error: 'Multiplicar por un denominador con $x$ sin saber su signo. Eso puede invertir la desigualdad sin que lo notes.',
     rel: ['intervalos', 'producto-cero']
   },
   'ecuacion-valor-absoluto': {
     t: 'Ecuaciones con valor absoluto', tema: 'mt36', exam: 'AMBOS',
     que: 'Son ecuaciones con barras de valor absoluto, como $|2x - 1| = 5$.',
-    cuando: 'La $x$ aparece dentro de las barras $|\ |$.',
+    cuando: 'La $x$ aparece dentro de las barras $|\\ |$.',
     como: [
       'Mira el lado derecho. Si es un número negativo, no hay solución.',
       'Si es positivo, plantea dos casos: lo de adentro vale ese número, o vale su opuesto.',
@@ -974,7 +974,7 @@ window.RUMBO_FICHAS_MAT = {
   'inecuacion-valor-absoluto': {
     t: 'Inecuaciones con valor absoluto', tema: 'mt36', exam: 'AMBOS',
     que: 'Son desigualdades con barras de valor absoluto, como $|x - 2| < 3$ o $|x - 2| > 3$.',
-    cuando: 'La $x$ está dentro de las barras y hay $<$, $>$, $\le$ o $\ge$.',
+    cuando: 'La $x$ está dentro de las barras y hay $<$, $>$, $\\le$ o $\\ge$.',
     como: [
       'Menor que $c$: lo de adentro está entre $-c$ y $c$. Queda una inecuación doble y un solo tramo.',
       'Mayor que $c$: lo de adentro es mayor que $c$ o menor que $-c$. Quedan dos tramos.',
@@ -987,17 +987,17 @@ window.RUMBO_FICHAS_MAT = {
   },
   'plano-cartesiano': {
     t: 'Plano cartesiano', tema: 'mt05', exam: 'AMBOS',
-    que: 'Son dos rectas numéricas que se cruzan en $0$: una horizontal, el eje $x$, y una vertical, el eje $y$. Cada punto se nombra con un par $(x;\ y)$.',
+    que: 'Son dos rectas numéricas que se cruzan en $0$: una horizontal, el eje $x$, y una vertical, el eje $y$. Cada punto se nombra con un par $(x;\\ y)$.',
     cuando: 'Hay que ubicar puntos, leer coordenadas o medir distancias en una cuadrícula.',
     como: [
-      'Parte del origen, el cruce de los ejes: $(0;\ 0)$.',
+      'Parte del origen, el cruce de los ejes: $(0;\\ 0)$.',
       'La $x$ dice cuánto ir a la derecha (positiva) o a la izquierda (negativa).',
       'La $y$ dice cuánto subir (positiva) o bajar (negativa).',
       'En la misma horizontal o vertical, la distancia es la mayor coordenada menos la menor.'
     ],
     porque: 'Con dos números se ubica cualquier punto de la hoja, igual que con calle y número se ubica una casa.',
-    ejemplo: '$(3;\ -2)$: tres a la derecha y dos hacia abajo. La distancia de $(-1;\ 4)$ a $(5;\ 4)$ es $5 - (-1) = 6$.',
-    error: 'Escribir el par al revés, $(y;\ x)$. Primero va siempre el movimiento horizontal.',
+    ejemplo: '$(3;\\ -2)$: tres a la derecha y dos hacia abajo. La distancia de $(-1;\\ 4)$ a $(5;\\ 4)$ es $5 - (-1) = 6$.',
+    error: 'Escribir el par al revés, $(y;\\ x)$. Primero va siempre el movimiento horizontal.',
     rel: ['enteros-signos']
   },
   'area-perimetro': {
@@ -1007,27 +1007,27 @@ window.RUMBO_FICHAS_MAT = {
     como: [
       'Perímetro: suma todos los lados. Va en unidades de longitud, como m.',
       'Rectángulo: área = largo por ancho.',
-      'Triángulo: área = base por altura, dividido para $2$. La altura forma $90^\circ$ con la base.',
-      'El área va en unidades cuadradas, como $\mathrm{m^2}$.'
+      'Triángulo: área = base por altura, dividido para $2$. La altura forma $90^\\circ$ con la base.',
+      'El área va en unidades cuadradas, como $\\mathrm{m^2}$.'
     ],
     porque: 'El área cuenta cuántos cuadrados de $1$ por $1$ caben. En un rectángulo de $5$ por $3$ caben $3$ filas de $5$: $15$. Un triángulo es la mitad de un paralelogramo con su misma base y altura.',
-    ejemplo: 'Rectángulo de $8$ m por $3$ m: perímetro $2 \cdot (8 + 3) = 22$ m; área $8 \cdot 3 = 24\ \mathrm{m^2}$. Triángulo de base $8$ y altura $3$: área $12$.',
+    ejemplo: 'Rectángulo de $8$ m por $3$ m: perímetro $2 \\cdot (8 + 3) = 22$ m; área $8 \\cdot 3 = 24\\ \\mathrm{m^2}$. Triángulo de base $8$ y altura $3$: área $12$.',
     error: 'Usar un lado inclinado como altura del triángulo, o confundir área con perímetro.',
     rel: ['area-compuesta']
   },
   'tipos-de-angulo': {
     t: 'Tipos de ángulo', tema: 'mt05', exam: 'AMBOS',
-    que: 'Un ángulo mide cuánto se abren dos rectas desde un mismo punto. Se mide en grados ($^\circ$).',
+    que: 'Un ángulo mide cuánto se abren dos rectas desde un mismo punto. Se mide en grados ($^\\circ$).',
     cuando: 'Piden clasificar un ángulo o hallar una parte de un ángulo conocido.',
     como: [
-      'Agudo: menos de $90^\circ$.',
-      'Recto: $90^\circ$, como la esquina de una hoja.',
-      'Obtuso: entre $90^\circ$ y $180^\circ$. Llano: $180^\circ$, media vuelta.',
+      'Agudo: menos de $90^\\circ$.',
+      'Recto: $90^\\circ$, como la esquina de una hoja.',
+      'Obtuso: entre $90^\\circ$ y $180^\\circ$. Llano: $180^\\circ$, media vuelta.',
       'Si un ángulo se parte en dos, las partes suman el total.'
     ],
-    porque: 'Una vuelta completa mide $360^\circ$. Media vuelta es $180^\circ$ y un cuarto de vuelta, $90^\circ$.',
-    ejemplo: 'Un ángulo recto partido en dos: si una parte mide $35^\circ$, la otra mide $90^\circ - 35^\circ = 55^\circ$.',
-    error: 'Confundir el ángulo recto ($90^\circ$) con el llano ($180^\circ$).',
+    porque: 'Una vuelta completa mide $360^\\circ$. Media vuelta es $180^\\circ$ y un cuarto de vuelta, $90^\\circ$.',
+    ejemplo: 'Un ángulo recto partido en dos: si una parte mide $35^\\circ$, la otra mide $90^\\circ - 35^\\circ = 55^\\circ$.',
+    error: 'Confundir el ángulo recto ($90^\\circ$) con el llano ($180^\\circ$).',
     rel: []
   },
   'area-compuesta': {
@@ -1040,9 +1040,65 @@ window.RUMBO_FICHAS_MAT = {
       'Usa un camino para resolver y el otro para comprobar.'
     ],
     porque: 'El área no cambia si cortas una figura en pedazos y los vuelves a juntar. Por eso se puede sumar por partes o restar lo que falta.',
-    ejemplo: 'Un rectángulo de $10$ por $6$ sin una esquina de $3$ por $2$: $60 - 6 = 54$. Partido en dos: $10 \cdot 4 + 7 \cdot 2 = 54$.',
+    ejemplo: 'Un rectángulo de $10$ por $6$ sin una esquina de $3$ por $2$: $60 - 6 = 54$. Partido en dos: $10 \\cdot 4 + 7 \\cdot 2 = 54$.',
     error: 'Sumar la parte quitada en lugar de restarla.',
     rel: ['area-perimetro']
+  },
+  'postulado-regla': {
+    t: 'Postulado de la regla (distancia en una recta)', tema: 'mt51', exam: 'EPN',
+    que: 'Los puntos de una recta se pueden numerar como una regla. A cada punto le toca un número: su coordenada.',
+    cuando: 'Te dan las coordenadas de dos puntos de una recta y piden la distancia entre ellos.',
+    como: [
+      'Resta las dos coordenadas: $PQ = |p - q|$.',
+      'Si sale negativo, quita el signo.',
+      'Si hay un negativo, recuerda: restar un negativo es sumar.'
+    ],
+    porque: 'La resta cuenta cuántas unidades separan los dos números. El valor absoluto quita el signo que depende del orden en que restaste.',
+    ejemplo: 'De $-3$ a $5$: $5 - (-3) = 5 + 3 = 8$. Contando en la recta: $3$ hasta el $0$ y $5$ más.',
+    error: 'Restar sin cuidar el signo: $5 - 3 = 2$ en lugar de $5 - (-3) = 8$.',
+    rel: ['punto-medio', 'valor-absoluto', 'postulados-basicos']
+  },
+  'punto-medio': {
+    t: 'Punto medio de un segmento', tema: 'mt51', exam: 'AMBOS',
+    que: 'Es el punto que está entre los extremos y parte al segmento en dos mitades iguales.',
+    cuando: 'El enunciado dice «punto medio», «biseca» o «la mitad del segmento».',
+    como: [
+      'En una recta, su coordenada es el promedio: $\\dfrac{a + b}{2}$.',
+      'Si te dan expresiones con $x$, iguala las dos mitades: $AM = MB$.',
+      'El segmento entero mide el doble de una mitad: $AB = 2\\,AM$.'
+    ],
+    porque: 'El promedio de dos números queda justo en la mitad entre ellos: está a la misma distancia de los dos.',
+    ejemplo: 'Extremos en $-4$ y $10$: $\\dfrac{-4 + 10}{2} = \\dfrac{6}{2} = 3$. Comprueba: de $-4$ a $3$ hay $7$, y de $3$ a $10$ también.',
+    error: 'Dividir la distancia para 2. Eso da cuánto mide cada mitad, no dónde está el punto medio.',
+    rel: ['postulado-regla', 'adicion-segmentos']
+  },
+  'adicion-segmentos': {
+    t: 'Adición de segmentos', tema: 'mt51', exam: 'AMBOS',
+    que: 'Si $B$ está entre $A$ y $C$, las dos partes suman el segmento entero: $AB + BC = AC$.',
+    cuando: 'Hay tres puntos en una recta y te dan las partes o el total, a veces con $x$.',
+    como: [
+      'Escribe $AB + BC = AC$ con los datos.',
+      'Resuelve la ecuación para hallar $x$.',
+      'Responde lo que piden: $x$ o una longitud.'
+    ],
+    porque: 'Ir de $A$ a $C$ pasando por $B$ es recorrer las dos partes, una después de la otra.',
+    ejemplo: '$AB = x + 2$, $BC = 2x$ y $AC = 14$: $3x + 2 = 14$, $3x = 12$, $x = 4$. Entonces $AB = 6$.',
+    error: 'Usar $AB = BC$. Eso solo vale si $B$ es el punto medio.',
+    rel: ['punto-medio', 'despejar']
+  },
+  'postulados-basicos': {
+    t: 'Postulados de punto, recta y plano', tema: 'mt51', exam: 'EPN',
+    que: 'Son ideas que se aceptan sin demostrar. Con ellas se demuestra todo lo demás de la geometría.',
+    cuando: 'Preguntas sobre cuántas rectas o planos pasan por ciertos puntos, o dónde se cortan.',
+    como: [
+      'Por dos puntos distintos pasa exactamente una recta.',
+      'Dos rectas distintas se cortan, como mucho, en un punto.',
+      'Tres puntos que no están en una recta determinan exactamente un plano.'
+    ],
+    porque: 'Coinciden con la experiencia: con una regla, por dos puntos solo trazas una línea. Un trípode nunca cojea porque tres puntos fijan un plano.',
+    ejemplo: '¿Cuántas rectas pasan por $A$ y $B$ si son distintos? Una sola.',
+    error: 'Confundir un punto con dos: por un solo punto pasan infinitas rectas.',
+    rel: ['postulado-regla']
   }
 };
 

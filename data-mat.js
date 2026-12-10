@@ -4768,55 +4768,194 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Distancia con coordenadas', micro: 'signos', gen: R => {
         const a = R.int(-9, 6), b = a + R.int(2, 12), sw = R.int(0, 1) === 1, P = sw ? b : a, Q = sw ? a : b, ans = b - a;
-        return X(NX(ans, [{ v: Math.abs(a + b), mis: 'signo' }, { v: Math.abs(Math.abs(a) - Math.abs(b)), mis: 'calculo' }, { v: ans + 1, mis: 'calculo' }], { pos: true }), {
+        const mixto = a < 0 && b > 0, dif = P - Q;
+        return X(NX(ans, [{ v: Math.abs(a + b), mis: 'signo', e: a && b ? 'signo' : null }, { v: Math.abs(Math.abs(a) - Math.abs(b)), mis: 'calculo' }, { v: ans + 1, mis: 'calculo', e: 'contarPuntos' }], { pos: true }), {
           q: `En una recta, al punto $P$ le corresponde la coordenada $${P}$ y al punto $Q$, la coordenada $${Q}$. ¿Cuánto mide $PQ$?`,
           fig: { kind: 'nl', min: a - 2, max: b + 2, step: b - a > 12 ? 2 : 1, pts: [{ x: P, l: 'P' }, { x: Q, l: 'Q' }], alt: `Recta numérica con P en ${P} y Q en ${Q}` },
-          sol: { piden: 'La distancia entre $P$ y $Q$.', estrategia: 'Postulado de la regla: la distancia es el valor absoluto de la diferencia de coordenadas.', pasos: [[tx`PQ = |${P} - ${P_(Q)}|`, ''], [tx`= |${P - Q}| = ${ans}`, '']], res: tx`PQ = ${ans}` },
+          sol: {
+            v: 2, piden: 'La distancia $PQ$: cuántas unidades hay de $P$ a $Q$.',
+            metodo: { f: 'postulado-regla', t: 'Numera la recta como una regla. La distancia entre dos puntos es la resta de sus coordenadas, sin signo.' },
+            pasos: [
+              { t: `Escribe la distancia: $PQ = |${P} - ${P_(Q)}|$.`, por: ['¿Qué hacen las barras $|\\ |$?', 'Son el valor absoluto: quitan el signo. Así la distancia sale positiva, restes en el orden que restes.'] },
+              { t: `Resta: $${P} - ${P_(Q)} = ${dif}$.`, por: Q < 0 ? ['¿Por qué restar un negativo suma?', `Restar $${Q}$ es lo mismo que sumar $${-Q}$: $${P} + ${-Q} = ${dif}$.`] : ['¿Por qué se resta?', 'La resta dice cuántas unidades separan las dos coordenadas en la recta.'] },
+              dif < 0
+                ? { t: `Quita el signo: $PQ = ${ans}$.`, por: ['¿Por qué se quita el signo?', 'Salió negativo solo por el orden de la resta. Una distancia nunca es negativa.'] }
+                : { t: `Ya es positivo: $PQ = ${ans}$.`, por: ['¿Y si hubiera salido negativo?', 'Se quita el signo. Una distancia nunca es negativa.'] }
+            ],
+            comp: mixto ? `Cuenta en la recta: del $${a}$ al $0$ hay $${-a}$, y del $0$ al $${b}$ hay $${b}$. En total, $${-a} + ${b} = ${ans}$.` : `Cuenta los saltos en la recta, de $${a}$ a $${b}$: son $${ans}$.`,
+            si: {
+              signo: { t: mixto ? `Restaste un negativo como si fuera positivo. Restar un negativo suma: $${b} - ${P_(a)} = ${b} + ${-a} = ${ans}$.` : `Sumaste las coordenadas. La distancia es su resta: $${b} - ${P_(a)} = ${ans}$.`, paso: 2 },
+              contarPuntos: { t: 'Contaste las marcas de la recta, incluidas las de $P$ y $Q$. La distancia cuenta los saltos, que son uno menos.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `d1${P},${Q}`, sy: { e: `Abs(${P}-(${Q}))` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Coordenada del punto medio', gen: R => {
         const a = R.int(-12, 6), b = a + R.int(2, 15), ans = F(a + b, 2);
-        return X(NX(ans, [{ v: F(b - a, 2), mis: 'lectura' }, { v: a + b, mis: 'calculo' }, { v: add(ans, 1), mis: 'calculo' }], { dec: true }), {
+        const m = num(val(ans)), mP = val(ans) < 0 ? `(${m})` : m, h = num((b - a) / 2);
+        return X(NX(ans, [{ v: F(b - a, 2), mis: 'lectura', e: a ? 'mitadDist' : null }, { v: a + b, mis: 'calculo', e: a + b ? 'sinDividir' : null }, { v: add(ans, 1), mis: 'calculo' }], { dec: true }), {
           q: `En una recta, $A$ tiene coordenada $${a}$ y $B$ tiene coordenada $${b}$. ¿Qué coordenada tiene el punto medio $M$ de $\\overline{AB}$?`,
-          sol: { piden: 'La coordenada de $M$.', estrategia: 'El punto medio es el promedio de las coordenadas de los extremos.', pasos: [[tx`m = \dfrac{${a} + ${P_(b)}}{2} = \dfrac{${a + b}}{2}`, ''], [tx`= ${num(val(ans))}`, '']], res: tx`m = ${num(val(ans))}`, comp: `$AM = MB = ${num((b - a) / 2)}$ ✓` },
+          sol: {
+            v: 2, piden: 'La coordenada de $M$, el punto que está justo en la mitad de $\\overline{AB}$.',
+            metodo: { f: 'punto-medio', t: 'La coordenada del punto medio es el promedio de las coordenadas de los extremos.' },
+            pasos: [
+              { t: `Suma las coordenadas de los extremos: $${a} + ${P_(b)} = ${a + b}$.`, por: ['¿Por qué se suman?', 'Para promediar dos números se suman y se divide para 2. El promedio queda justo entre los dos.'] },
+              { t: `Divide para 2: $${a + b} \\div 2 = ${m}$.`, por: ['¿Por qué para 2?', 'Son dos extremos. Dividir la suma para 2 reparte el total en partes iguales.'] }
+            ],
+            comp: `$M$ debe quedar a igual distancia de $A$ y de $B$: $${m} - ${P_(a)} = ${h}$ y $${b} - ${mP} = ${h}$.`,
+            si: {
+              mitadDist: { t: `Dividiste la distancia $AB$ para 2. Eso da cuánto mide cada mitad, no dónde está $M$. La coordenada sale de promediar $${a}$ y $${b}$.`, paso: 1 },
+              sinDividir: { t: 'Sumaste las coordenadas, pero no dividiste para 2. Sin dividir no es un promedio.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `d2${a},${b}`, sy: { e: `Rational(${a}+(${b}),2)` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Adición de segmentos', gen: R => {
         const x0 = R.int(2, 9), p = R.int(1, 4), r = R.int(1, 4), q = R.int(-3, 6), s = R.int(-3, 6), AB = p * x0 + q, BC = r * x0 + s, T = AB + BC, w = R.int(0, 1);
         if (AB < 2 || BC < 2) return null;
-        const ans = w ? AB : x0;
-        return X(NX(ans, w ? [{ v: x0, mis: 'lectura' }, { v: BC, mis: 'lectura' }, { v: T, mis: 'lectura' }] : [{ v: AB, mis: 'lectura' }, { v: F(T - q + s, p + r), mis: 'signo' }, { v: F(T, p + r), mis: 'calculo' }], { pos: true }), {
+        const ans = w ? AB : x0, k = p + r, cs = q + s, U = T - cs;
+        const pasos = [
+          { t: `$B$ está entre $A$ y $C$, así que $AB + BC = AC$: $(${lf(p, q)}) + (${lf(r, s)}) = ${T}$.`, por: ['¿Por qué se suman las dos partes?', 'Ir de $A$ a $C$ es ir de $A$ a $B$ y luego de $B$ a $C$. Las dos partes juntas forman el segmento entero.'] },
+          { t: `Junta los términos semejantes: $${tm(k)}${cs ? ' ' + pm(cs) : ''} = ${T}$.`, por: ['¿Qué se junta con qué?', `Las $x$ con las $x$: $${p} + ${r} = ${k}$. Los números solos aparte: $${q} + ${P_(s)} = ${cs}$.`] },
+          { t: cs ? `Despeja: $${tm(k)} = ${T} ${pm(-cs)} = ${U}$, y $x = ${U} \\div ${k} = ${x0}$.` : `Despeja: $x = ${T} \\div ${k} = ${x0}$.`, por: ['¿Por qué se puede pasar al otro lado?', `Una ecuación es una balanza: si haces lo mismo en los dos lados, sigue en equilibrio. ${cs ? 'Primero se quita el número solo; después se divide.' : 'Por eso se dividen los dos lados para el mismo número.'}`] },
+          ...(w ? [{ t: `Responde lo que piden: $AB = ${p === 1 ? '' : p + ' \\cdot '}${x0}${q ? ' ' + pm(q) : ''} = ${AB}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden la longitud de $\\overline{AB}$, no $x$. Reemplaza $x$ en la expresión de $AB$.'] }] : [])
+        ];
+        const fin = w ? 4 : 3;
+        return X(NX(ans, w ? [{ v: x0, mis: 'lectura', e: 'darX' }, { v: BC, mis: 'lectura', e: 'otroSeg' }, { v: T, mis: 'lectura', e: 'total' }] : [{ v: AB, mis: 'lectura', e: 'darAB' }, { v: F(T - q + s, p + r), mis: 'signo', e: s ? 'signoConst' : null }, { v: F(T, p + r), mis: 'calculo', e: cs ? 'sinConst' : null }], { pos: true }), {
           q: `Los puntos $A$, $B$ y $C$ están en una recta y $B$ está entre $A$ y $C$. Si $AB = ${lf(p, q)}$, $BC = ${lf(r, s)}$ y $AC = ${T}$, ¿cuánto ${w ? 'mide $AB$' : 'vale $x$'}?`,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [AB, 0], C: [T, 0] }, h: 110, seg: [['A', 'B', { l: lf(p, q) }], ['B', 'C', { l: lf(r, s) }]], txt: [[T / 2, -T * 0.12, `AC = ${T}`]], dotsOn: true, alt: `Puntos A, B y C alineados; AB = ${lf(p, q)}, BC = ${lf(r, s)} y AC = ${T}` },
-          sol: { piden: w ? 'La longitud de $\\overline{AB}$.' : 'El valor de $x$.', estrategia: '$B$ está entre $A$ y $C$: $AB + BC = AC$.', pasos: [[tx`(${lf(p, q)}) + (${lf(r, s)}) = ${T}`, 'adición de segmentos'], [tx`${tm(p + r)} ${pm(q + s)} = ${T}`, ''], [tx`x = ${x0}`, ''], w ? [tx`AB = ${p === 1 ? '' : p + '\\cdot '}${x0} ${pm(q)} = ${AB}`, 'reemplazar'] : null].filter(Boolean), res: w ? tx`AB = ${AB}` : tx`x = ${x0}` },
+          sol: {
+            v: 2, piden: w ? 'La longitud de $\\overline{AB}$.' : 'El valor de $x$.',
+            metodo: { f: 'adicion-segmentos', t: 'Si un punto está entre otros dos, las dos partes suman el segmento entero. Eso da una ecuación.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en el enunciado: $AB = ${AB}$ y $BC = ${BC}$. Suman $${AB} + ${BC} = ${T}$, igual que $AC$.`,
+            si: w ? {
+              darX: { t: `Te quedaste en $x = ${x0}$. Piden $AB$: reemplaza $x$ en $${lf(p, q)}$.`, paso: 4 },
+              otroSeg: { t: `Calculaste $BC$. Piden $AB$, que es $${lf(p, q)}$.`, paso: 4 },
+              total: { t: `$${T}$ es $AC$, el segmento entero. $AB$ es solo una parte.`, paso: 4 }
+            } : {
+              darAB: { t: `Calculaste $AB$. Piden $x$, que es $${x0}$.`, paso: 3 },
+              signoConst: { t: `Cambiaste mal un signo al despejar. Los dos números solos se quitan de $${T}$: $${T} ${pm(-cs)} = ${U}$.`, paso: 3 },
+              sinConst: { t: `Dividiste $${T}$ para $${k}$ sin quitar antes los números solos. Primero se despejan los números; después se divide.`, paso: 3 }
+            }, siSinError: fin
+          },
           key: `d3${x0},${p},${q},${r},${s},${w}`, sy: { e: w ? `(lambda v: ${p}*v+(${q}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s}),${T}),x)[0])` : `solve(Eq(${p}*x+(${q})+${r}*x+(${s}),${T}),x)[0]` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Postulados y definiciones', gen: CV([
-        { q: 'Si $B$ está entre $A$ y $C$, ¿qué se cumple siempre?', ok: '$AB + BC = AC$', wr: [{ t: '$AB = BC$', mis: 'lectura' }, '$AB + AC = BC$', '$AC < AB$', '$AB \\cdot BC = AC$'], s: { txt: 'Estar entre significa que el camino de $A$ a $C$ pasa por $B$: las dos partes suman el total. $AB = BC$ solo si $B$ es el punto medio.', res: 'AB + BC = AC' }, k: 'po1' },
-        { q: 'Por dos puntos distintos pasa(n)…', ok: 'exactamente una recta', wr: ['infinitas rectas', 'exactamente dos rectas', 'ninguna recta', 'a lo más un plano'], s: { txt: 'Es un postulado: dos puntos distintos determinan una única recta.', res: '\\text{una recta}' }, k: 'po2' },
-        { q: 'Si dos rectas distintas se cortan, su intersección es…', ok: 'exactamente un punto', wr: ['dos puntos', 'infinitos puntos', 'un segmento', 'una recta'], s: { txt: 'Si tuvieran dos puntos en común, por el postulado anterior serían la misma recta.', res: '\\text{un punto}' }, k: 'po3' },
-        { q: 'Tres puntos que no están en una misma recta determinan…', ok: 'exactamente un plano', wr: ['una recta', 'infinitos planos', 'dos planos', 'ningún plano'], s: { txt: 'Postulado del plano: tres puntos no colineales están en un único plano (como un trípode que nunca cojea).', res: '\\text{un plano}' }, k: 'po4' },
-        { q: 'La distancia entre dos puntos distintos es…', ok: 'un número positivo', wr: [{ t: 'un número que puede ser negativo', mis: 'abs-neg' }, 'siempre un número entero', 'cero', 'la suma de sus coordenadas'], s: { txt: 'Postulado de la distancia: a cada par de puntos distintos le corresponde un número positivo. Por eso se usa valor absoluto.', res: '\\text{positiva}' }, k: 'po5' },
-        { q: 'Si $M$ es el punto medio de $\\overline{AB}$, ¿cuál afirmación es FALSA?', ok: '$AM = 2\\,AB$', wr: ['$AM = MB$', '$AB = 2\\,AM$', '$M$ está entre $A$ y $B$', '$AM + MB = AB$'], s: { txt: 'El punto medio divide al segmento en dos partes iguales: $AM = MB = \\dfrac{AB}{2}$, no el doble.', res: 'AM = \\dfrac{AB}{2}' }, k: 'po6' }
+        { q: 'Si $B$ está entre $A$ y $C$, ¿qué se cumple siempre?', ok: '$AB + BC = AC$', wr: [{ t: '$AB = BC$', mis: 'lectura', e: 'puntoMedio' }, { t: '$AB + AC = BC$', e: 'orden' }, { t: '$AC < AB$', e: 'menor' }, '$AB \\cdot BC = AC$'],
+          s: { v: 2, tipo: 'concepto', piden: 'La igualdad que siempre se cumple cuando $B$ está entre $A$ y $C$.',
+            metodo: { f: 'adicion-segmentos', t: 'Si un punto está entre otros dos, las dos partes suman el segmento entero.' },
+            pasos: [
+              { t: '«$B$ está entre $A$ y $C$» quiere decir que $B$ queda en el camino recto de $A$ a $C$.', por: ['¿Qué exige «estar entre»?', 'Que los tres puntos estén en una misma recta y que $B$ quede en medio de los otros dos.'] },
+              { t: 'Por eso $\\overline{AC}$ se parte en dos: $AB + BC = AC$.', por: ['¿Por qué se suman?', 'Recorrer de $A$ a $B$ y luego de $B$ a $C$ es recorrer todo $\\overline{AC}$.'] }
+            ],
+            si: {
+              puntoMedio: { t: '$AB = BC$ solo pasa si $B$ es el punto medio. «Estar entre» no exige partes iguales.', paso: 2 },
+              orden: { t: 'Esa suma pondría a $A$ en medio de $B$ y $C$. Aquí el que está en medio es $B$.', paso: 1 },
+              menor: { t: '$AC$ es el segmento entero y $AB$ es una parte. El entero mide más: $AC > AB$.', paso: 2 }
+            }, siSinError: 2 }, k: 'po1' },
+        { q: 'Por dos puntos distintos pasa(n)…', ok: 'exactamente una recta', wr: [{ t: 'infinitas rectas', e: 'unPunto' }, 'exactamente dos rectas', 'ninguna recta', 'a lo más un plano'],
+          s: { v: 2, tipo: 'concepto', piden: 'Cuántas rectas pasan por dos puntos distintos.',
+            metodo: { f: 'postulados-basicos', t: 'Postulado de la recta: dos puntos distintos determinan una sola recta.' },
+            pasos: [
+              { t: 'Por un solo punto pasan infinitas rectas, en todas las direcciones.', por: ['¿Qué cambia con un segundo punto?', 'La recta ya no puede girar: tiene que pasar también por el otro punto.'] },
+              { t: 'Con dos puntos distintos, la recta queda fija: es exactamente una.', por: ['¿Por qué no dos rectas?', 'Es un postulado: se acepta sin demostrar. Con una regla, por dos puntos solo puedes trazar una línea recta.'] }
+            ],
+            si: { unPunto: { t: 'Infinitas rectas pasan por un solo punto. Con dos puntos distintos, la recta queda fija.', paso: 1 } }, siSinError: 2 }, k: 'po2' },
+        { q: 'Si dos rectas distintas se cortan, su intersección es…', ok: 'exactamente un punto', wr: [{ t: 'dos puntos', e: 'dos' }, { t: 'infinitos puntos', e: 'misma' }, 'un segmento', { t: 'una recta', e: 'misma' }],
+          s: { v: 2, tipo: 'concepto', piden: 'Qué tienen en común dos rectas distintas que se cortan.',
+            metodo: { f: 'postulados-basicos', t: 'Se usa el postulado de la recta: por dos puntos distintos pasa una sola recta.' },
+            pasos: [
+              { t: 'Supón que las rectas tuvieran dos puntos en común.', por: ['¿Por qué suponer eso?', 'Para ver qué pasaría. Si se llega a algo imposible, la suposición era falsa.'] },
+              { t: 'Por esos dos puntos pasa una sola recta. Entonces las dos rectas serían la misma.', por: ['¿Qué postulado se usa?', 'Por dos puntos distintos pasa exactamente una recta.'] },
+              { t: 'Pero las rectas son distintas. Por eso comparten exactamente un punto.', por: ['¿Por qué no ninguno?', 'El enunciado dice que se cortan: tienen al menos un punto en común.'] }
+            ],
+            si: {
+              dos: { t: 'Si compartieran dos puntos, serían la misma recta. Dos rectas distintas se cortan en un solo punto.', paso: 2 },
+              misma: { t: 'Eso pasa solo si las dos rectas son la misma. El enunciado dice que son distintas.', paso: 3 }
+            }, siSinError: 3 }, k: 'po3' },
+        { q: 'Tres puntos que no están en una misma recta determinan…', ok: 'exactamente un plano', wr: [{ t: 'una recta', e: 'recta' }, { t: 'infinitos planos', e: 'colineales' }, 'dos planos', 'ningún plano'],
+          s: { v: 2, tipo: 'concepto', piden: 'Cuántos planos pasan por tres puntos que no están en una misma recta.',
+            metodo: { f: 'postulados-basicos', t: 'Postulado del plano: tres puntos que no están en una misma recta determinan un solo plano.' },
+            pasos: [
+              { t: 'Los tres puntos no están en una recta: forman un triángulo.', por: ['¿Por qué importa que no estén en una recta?', 'Si estuvieran en una recta, un plano podría girar alrededor de ella. Habría infinitos planos.'] },
+              { t: 'Ese triángulo queda apoyado en un solo plano.', por: ['¿Cómo se ve esto en la vida real?', 'Un trípode tiene tres patas y nunca cojea. Sus tres puntos de apoyo fijan un solo plano: el piso.'] }
+            ],
+            si: {
+              recta: { t: 'Los tres puntos no están en una misma recta, así que no determinan una recta.', paso: 1 },
+              colineales: { t: 'Infinitos planos pasan por tres puntos solo si están en una recta. Aquí no lo están.', paso: 1 }
+            }, siSinError: 2 }, k: 'po4' },
+        { q: 'La distancia entre dos puntos distintos es…', ok: 'un número positivo', wr: [{ t: 'un número que puede ser negativo', mis: 'abs-neg', e: 'negativa' }, { t: 'siempre un número entero', e: 'entero' }, { t: 'cero', e: 'cero' }, 'la suma de sus coordenadas'],
+          s: { v: 2, tipo: 'concepto', piden: 'Qué tipo de número es una distancia entre dos puntos distintos.',
+            metodo: { f: 'postulado-regla', t: 'Postulado de la distancia: a cada par de puntos distintos le corresponde un número positivo.' },
+            pasos: [
+              { t: 'La distancia dice cuántas unidades hay de un punto al otro.', por: ['¿Por qué no puede ser negativa?', 'Contar unidades nunca da un número negativo. Por eso la fórmula lleva valor absoluto: $PQ = |p - q|$.'] },
+              { t: 'Si los puntos son distintos, hay separación: la distancia es positiva.', por: ['¿Cuándo sería cero?', 'Solo si los dos puntos fueran el mismo punto.'] }
+            ],
+            si: {
+              negativa: { t: 'Restar coordenadas puede dar un negativo, pero la distancia es ese número sin signo.', paso: 1 },
+              entero: { t: 'Una distancia también puede tener decimales. Por ejemplo, de $0$ a $2{,}5$ hay $2{,}5$ unidades.', paso: 1 },
+              cero: { t: 'La distancia es cero solo de un punto a sí mismo. Aquí los puntos son distintos.', paso: 2 }
+            }, siSinError: 2 }, k: 'po5' },
+        { q: 'Si $M$ es el punto medio de $\\overline{AB}$, ¿cuál afirmación es FALSA?', ok: '$AM = 2\\,AB$', wr: [{ t: '$AM = MB$', e: 'verdadera' }, { t: '$AB = 2\\,AM$', e: 'verdadera' }, { t: '$M$ está entre $A$ y $B$', e: 'verdadera' }, { t: '$AM + MB = AB$', e: 'verdadera' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La única afirmación FALSA sobre el punto medio.',
+            metodo: { f: 'punto-medio', t: 'El punto medio parte al segmento en dos mitades iguales.' },
+            pasos: [
+              { t: '$M$ parte a $\\overline{AB}$ en dos mitades iguales: $AM = MB$.', por: ['¿Qué es el punto medio?', 'Es el punto que está entre $A$ y $B$, a la misma distancia de los dos.'] },
+              { t: 'Cada mitad mide la mitad del total: $AB = 2\\,AM$. Decir $AM = 2\\,AB$ es falso.', por: ['¿Por qué es falsa?', 'Una mitad no puede medir el doble del segmento entero. $AM$ es más corto que $AB$.'] }
+            ],
+            si: { verdadera: { t: 'Esa afirmación es verdadera para el punto medio. La pregunta pide la FALSA.', paso: 2 } }, siSinError: 2 }, k: 'po6' }
       ]) },
       { d: 2, kind: 'pasos', tipo: 'Punto medio con expresiones', gen: R => {
         const x0 = R.int(2, 9), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-6, 6), d = a * x0 + b - c * x0, AM = a * x0 + b, AB = 2 * AM;
         if (AM < 2) return null;
-        return X(NX(AB, [{ v: AM, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: AM + x0, mis: 'calculo' }], { pos: true }), {
+        const k = a - c, U = d - b;
+        const pasos = [
+          { t: `$M$ es el punto medio, así que $AM = MB$: $${lf(a, b)} = ${lf(c, d)}$.`, por: ['¿Por qué se igualan?', 'El punto medio parte al segmento en dos mitades iguales. Las dos expresiones miden lo mismo.'] },
+          { t: `Deja las $x$ a la izquierda y los números a la derecha: $${tm(k)} = ${U}$.`, por: ['¿Cómo se pasan los términos?', `Es una balanza: resta $${tm(c)}$ en los dos lados${b ? ` y ${b > 0 ? 'resta' : 'suma'} $${Math.abs(b)}$` : ''}. Queda $${a} - ${c} = ${k}$ veces $x$.`] },
+          ...(k > 1 ? [{ t: `Divide para $${k}$: $x = ${U} \\div ${k} = ${x0}$.`, por: ['¿Por qué dividir?', `$${tm(k)}$ significa $${k}$ veces $x$. Dividir los dos lados para $${k}$ deja una sola $x$.`] }] : []),
+          { t: `Calcula $AM$: $${a} \\cdot ${x0}${b ? ' ' + pm(b) : ''} = ${AM}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden una longitud, no $x$. Reemplaza $x$ en la expresión de $AM$.'] },
+          { t: `Responde lo que piden: $AB = 2 \\cdot ${AM} = ${AB}$.`, por: ['¿Por qué el doble?', '$\\overline{AB}$ está formado por dos mitades iguales: $AM$ y $MB$.'] }
+        ];
+        const n = pasos.length;
+        return X(NX(AB, [{ v: AM, mis: 'lectura', e: 'soloMitad' }, { v: x0, mis: 'lectura', e: 'darX' }, { v: AM + x0, mis: 'calculo' }], { pos: true }), {
           q: `$M$ es el punto medio de $\\overline{AB}$. Si $AM = ${lf(a, b)}$ y $MB = ${lf(c, d)}$, ¿cuánto mide $AB$?`,
           fig: { kind: 'geo', pts: { A: [0, 0], M: [3, 0], B: [6, 0] }, h: 90, seg: [['A', 'M', { t: 1, l: lf(a, b) }], ['M', 'B', { t: 1, l: lf(c, d) }]], dotsOn: true, alt: `Segmento AB con su punto medio M; AM = ${lf(a, b)} y MB = ${lf(c, d)}` },
-          sol: { piden: 'La longitud de todo el segmento.', estrategia: 'Punto medio: $AM = MB$. Halla $x$ y después $AB = 2\\,AM$.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'definición de punto medio'], [tx`${tm(a - c)} = ${d - b}`, ''], [tx`x = ${x0}`, ''], [tx`AM = ${AM},\quad AB = 2\cdot ${AM} = ${AB}`, '']].filter((r, i, A) => !(A[i + 1] && A[i + 1][0] === r[0])), res: tx`AB = ${AB}` },
+          sol: {
+            v: 2, piden: 'La longitud de todo el segmento $\\overline{AB}$.',
+            metodo: { f: 'punto-medio', t: 'El punto medio da dos mitades iguales. Se igualan, se halla $x$ y se duplica una mitad.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en $MB$: $${c === 1 ? '' : c + ' \\cdot '}${x0}${d ? ' ' + pm(d) : ''} = ${AM}$. Es igual a $AM$, como debe ser.`,
+            si: {
+              soloMitad: { t: `$${AM}$ es solo $AM$, una mitad. $AB$ son las dos mitades: $2 \\cdot ${AM} = ${AB}$.`, paso: n },
+              darX: { t: `$${x0}$ es el valor de $x$, no una longitud. Reemplázalo en $AM$ y duplica.`, paso: n - 1 }
+            }, siSinError: n
+          },
           key: `d5${x0},${a},${b},${c}`, sy: { e: `2*(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Puntos a una distancia dada', micro: 'abs', gen: R => {
         const p = R.int(-8, 8), d = R.int(2, 9);
-        return X(NS([F(p - d), F(p + d)], [{ v: [F(p + d)], mis: 'abs-un-caso' }, { v: [F(d - p), F(-d - p)], mis: 'signo' }, { v: [F(d)], mis: 'lectura' }], { missMis: 'abs-un-caso' }), {
+        return X(NS([F(p - d), F(p + d)], [{ v: [F(p + d)], mis: 'abs-un-caso', e: 'unLado' }, { v: [F(d - p), F(-d - p)], mis: 'signo', e: p ? 'signoP' : null }, { v: [F(d)], mis: 'lectura', e: 'soloD' }], { missMis: 'abs-un-caso' }), {
           q: `En una recta, $P$ tiene coordenada $${p}$. ¿Qué coordenadas puede tener un punto $Q$ tal que $PQ = ${d}$?`, kind: 'problema',
-          sol: { piden: 'Todas las coordenadas posibles de $Q$.', estrategia: 'Hay un punto a cada lado de $P$: $|q - p| = d$.', pasos: [[tx`|q - ${P_(p)}| = ${d}`, 'postulado de la regla'], [tx`q = ${p} + ${d} = ${p + d} \quad\text{o}\quad q = ${p} - ${d} = ${p - d}`, 'a la derecha o a la izquierda']], res: tx`q \in \{${p - d};\ ${p + d}\}` },
+          sol: {
+            v: 2, piden: 'Todas las coordenadas posibles de $Q$.',
+            metodo: { f: 'postulado-regla', t: 'La distancia no dice hacia qué lado está $Q$. Por eso hay un punto a cada lado de $P$.' },
+            pasos: [
+              { t: `$Q$ está a $${d}$ unidades de $P$: a la derecha o a la izquierda.`, por: ['¿Por qué hay dos lugares?', 'La distancia no tiene dirección. Desde $P$ puedes avanzar o retroceder las mismas unidades.'] },
+              { t: `A la derecha, suma: $${p} + ${d} = ${p + d}$.`, por: ['¿Por qué sumar es ir a la derecha?', 'En la recta numérica, los números crecen hacia la derecha.'] },
+              { t: `A la izquierda, resta: $${p} - ${d} = ${p - d}$.`, por: ['¿Puede salir negativo?', 'Sí, y está bien: es una coordenada, no una distancia. Los números decrecen hacia la izquierda.'] }
+            ],
+            comp: `Mide las dos: $${p + d} - ${P_(p)} = ${d}$ y $${p} - ${P_(p - d)} = ${d}$.`,
+            si: {
+              unLado: { t: `Solo miraste a la derecha. También hay un punto a la izquierda: $${p - d}$.`, paso: 3 },
+              signoP: { t: `Cambiaste el signo de $P$. Se parte de $${p}$: $${p} + ${d}$ y $${p} - ${d}$.`, paso: 2 },
+              soloD: { t: `$${d}$ es la distancia, no una coordenada. Súmala y réstala a la coordenada de $P$.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `d6${p},${d}`, sy: { e: `solveset(Eq(Abs(x-(${p})),${d}),x,S.Reals)` }
         });
       } }

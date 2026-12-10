@@ -125,5 +125,62 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$20 - [\\,8 - (5 - 2)\\,]$: el paréntesis vale $5 - 2 = 3$; el corchete, $8 - 3 = 5$; al final $20 - 5 = 15$.',
     error: 'Quitar un paréntesis precedido de menos y cambiar el signo solo del primer número: $10 - (4 - 1)$ es $10 - 4 + 1 = 7$, no $10 - 4 - 1$.',
     rel: ['jerarquia']
+  },
+  'sumar-fracciones': {
+    t: 'Sumar y restar fracciones', tema: 'mt03', exam: 'AMBOS',
+    que: 'Una fracción cuenta pedazos iguales de un entero. El denominador dice en cuántos se partió; el numerador, cuántos se toman.',
+    cuando: 'Cuando hay que juntar o quitar partes de un todo: «la mitad más un tercio», «le quedan».',
+    como: [
+      'Busca un denominador común: el número más pequeño que está en las tablas de los dos denominadores.',
+      'Amplía cada fracción a ese denominador: multiplica arriba y abajo por el mismo número.',
+      'Suma o resta solo los numeradores. El denominador se queda igual.',
+      'Simplifica el resultado.'
+    ],
+    porque: 'Solo se pueden juntar pedazos del mismo tamaño. Multiplicar arriba y abajo por el mismo número es multiplicar por $1$: el valor no cambia.',
+    ejemplo: '$\\dfrac{1}{2} + \\dfrac{1}{3}$: el denominador común es $6$. $\\dfrac{3}{6} + \\dfrac{2}{6} = \\dfrac{5}{6}$.',
+    error: 'Sumar en línea: $\\dfrac{1}{2} + \\dfrac{1}{3}$ no es $\\dfrac{2}{5}$. Basta ver que $\\dfrac{2}{5}$ es menos que $\\dfrac{1}{2}$, y se le sumó algo.',
+    rel: ['multiplicar-fracciones', 'comparar-fracciones']
+  },
+  'multiplicar-fracciones': {
+    t: 'Multiplicar y dividir fracciones', tema: 'mt03', exam: 'AMBOS',
+    que: 'Multiplicar es tomar una fracción de otra. Dividir es multiplicar por la segunda fracción al revés.',
+    cuando: 'Cuando el enunciado dice «la mitad de», «$\\dfrac{2}{3}$ de lo que quedaba», o pide repartir una fracción.',
+    como: [
+      'Para multiplicar: numerador por numerador y denominador por denominador.',
+      'Para dividir: deja la primera igual, invierte la segunda y multiplica.',
+      'Simplifica el resultado.'
+    ],
+    porque: 'Dividir para un número es multiplicar por su inverso, el que multiplicado por él da $1$. Por ejemplo, $\\dfrac{3}{4} \\cdot \\dfrac{4}{3} = 1$.',
+    ejemplo: '$\\dfrac{2}{3} \\div \\dfrac{4}{5} = \\dfrac{2}{3} \\cdot \\dfrac{5}{4} = \\dfrac{10}{12} = \\dfrac{5}{6}$.',
+    error: 'Invertir la primera fracción en lugar de la segunda, o invertir también al multiplicar.',
+    rel: ['sumar-fracciones']
+  },
+  'decimal-a-fraccion': {
+    t: 'De decimal a fracción', tema: 'mt03', exam: 'AMBOS',
+    que: 'Todo decimal finito se puede escribir como fracción.',
+    cuando: 'Cuando las opciones están en fracciones y el dato en decimales, o al revés.',
+    como: [
+      'Cuenta las cifras después de la coma.',
+      'Escribe el número sin coma arriba, y abajo un $1$ con tantos ceros como cifras contaste.',
+      'Simplifica.'
+    ],
+    porque: 'Cada cifra después de la coma es un lugar más pequeño: décimos, centésimos, milésimos. $0{,}25$ son $25$ centésimos.',
+    ejemplo: '$0{,}375$ tiene $3$ cifras decimales: $\\dfrac{375}{1000} = \\dfrac{3}{8}$, dividiendo arriba y abajo para $125$.',
+    error: 'Contar mal las cifras decimales: $0{,}05$ es $\\dfrac{5}{100}$, no $\\dfrac{5}{10}$.',
+    rel: ['sumar-fracciones']
+  },
+  'comparar-fracciones': {
+    t: 'Comparar fracciones', tema: 'mt03', exam: 'AMBOS',
+    que: 'Saber cuál de dos fracciones vale más.',
+    cuando: 'Cuando piden la mayor o la menor, o ordenar fracciones.',
+    como: [
+      'Si tienen el mismo numerador, vale más la de denominador más pequeño.',
+      'Si no, multiplica en cruz: el numerador de cada una por el denominador de la otra.',
+      'Gana la fracción cuyo producto es mayor.'
+    ],
+    porque: 'Multiplicar en cruz es pasar las dos al mismo denominador y comparar solo los numeradores.',
+    ejemplo: '$\\dfrac{3}{5}$ contra $\\dfrac{4}{7}$: $3 \\cdot 7 = 21$ y $4 \\cdot 5 = 20$. Gana $\\dfrac{3}{5}$.',
+    error: 'Creer que $\\dfrac{1}{7}$ es mayor que $\\dfrac{1}{3}$ porque $7$ es mayor que $3$. Un denominador mayor da pedazos más pequeños.',
+    rel: ['sumar-fracciones']
   }
 };

@@ -489,6 +489,10 @@
   };
 
   // ---------- 0.3 Fracciones y decimales desde cero ----------
+  // Paso de simplificar una fracción (explicaciones en formato 2).
+  const simpPaso = (N, D, res) => { const g = gcd(Math.abs(N), D); return g > 1
+    ? { t: `Simplifica: divide arriba y abajo para $${g}$: $\\dfrac{${N}}{${D}} = ${fr(res)}$.`, por: [`¿Por qué para $${g}$?`, `$${g}$ es el número más grande que divide a $${Math.abs(N)}$ y a $${D}$. Así queda simplificada de una vez.`] }
+    : { t: `$\\dfrac{${N}}{${D}}$ ya no se puede simplificar.`, por: ['¿Cómo sé que no se simplifica?', `Ningún número mayor que $1$ divide a la vez a $${Math.abs(N)}$ y a $${D}$.`] }; };
   C.mt03 = {
     objetivo: ['Sumar, restar, multiplicar y dividir fracciones', 'Simplificar y comparar fracciones', 'Pasar de decimal a fracción y de fracción a decimal'],
     teoria: BOARD({
@@ -505,18 +509,44 @@
         const b = R.pick([2, 3, 4, 5, 6, 8, 10, 12]), d = R.pick([3, 4, 5, 6, 8, 9, 10]), a = R.int(1, b + 2), c = R.int(1, d), s = R.sign();
         if (b === d) return null;
         const ans = s > 0 ? add(F(a, b), F(c, d)) : sub(F(a, b), F(c, d)), m = lcm(b, d);
-        return X(NX(ans, [{ v: F(s > 0 ? a + c : a - c, b + d), mis: 'frac-suma' }, { v: F(s > 0 ? a + c : a - c, b * d), mis: 'frac-suma' }, { v: F(s > 0 ? a * d + c * b + 1 : a * d - c * b + 1, b * d), mis: 'calculo' }], { forma: 'simplificada' }), {
+        const op = s > 0 ? '+' : '-', A1 = a * m / b, C1 = c * m / d, Nn = s > 0 ? A1 + C1 : A1 - C1;
+        return X(NX(ans, [{ v: F(s > 0 ? a + c : a - c, b + d), mis: 'frac-suma', e: 'enLinea' }, { v: F(s > 0 ? a + c : a - c, b * d), mis: 'frac-suma', e: 'soloDen' }, { v: F(s > 0 ? a * d + c * b + 1 : a * d - c * b + 1, b * d), mis: 'calculo' }], { forma: 'simplificada' }), {
           q: `Calcula y simplifica: $\\dfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} \\dfrac{${c}}{${d}}$.`,
-          sol: { piden: 'El resultado como fracción simplificada.', estrategia: `Denominador común: el mcm de ${b} y ${d}, que es ${m}.`, pasos: [[tx`\dfrac{${a}}{${b}} ${s > 0 ? '+' : '-'} \dfrac{${c}}{${d}} = \dfrac{${a * m / b}}{${m}} ${s > 0 ? '+' : '-'} \dfrac{${c * m / d}}{${m}}`, `amplificar a denominador ${m}`], [tx`= \dfrac{${s > 0 ? a * m / b + c * m / d : a * m / b - c * m / d}}{${m}}`, 'sumar numeradores'], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `El resultado de $\\dfrac{${a}}{${b}} ${op} \\dfrac{${c}}{${d}}$, como fracción simplificada.`, metodo: { f: 'sumar-fracciones', t: `Pasa las dos fracciones al mismo denominador y ${s > 0 ? 'suma' : 'resta'} solo los numeradores.` },
+            pasos: [
+              { t: `Busca el número más pequeño que está en la tabla del $${b}$ y en la del $${d}$: $${m}$.`, por: ['¿Por qué hace falta un denominador común?', `$\\dfrac{1}{${b}}$ y $\\dfrac{1}{${d}}$ son pedazos de distinto tamaño. Si partes el entero en $${m}$ partes iguales, las dos fracciones se cuentan con el mismo pedazo.`] },
+              { t: `Amplía las dos a denominador $${m}$: $\\dfrac{${a}}{${b}} = \\dfrac{${A1}}{${m}}$ y $\\dfrac{${c}}{${d}} = \\dfrac{${C1}}{${m}}$.`, por: ['¿Por qué se puede multiplicar arriba y abajo?', `Multiplicar arriba y abajo por el mismo número es multiplicar por $1$: el valor no cambia. La primera se multiplica por $${m / b}$ y la segunda por $${m / d}$.`] },
+              { t: `${s > 0 ? 'Suma' : 'Resta'} los numeradores: $\\dfrac{${A1}}{${m}} ${op} \\dfrac{${C1}}{${m}} = \\dfrac{${Nn}}{${m}}$.`, por: ['¿Por qué el denominador no cambia?', 'El denominador dice el tamaño de cada pedazo. Al juntar pedazos del mismo tamaño, cuentas cuántos hay; el tamaño sigue igual.'] },
+              simpPaso(Nn, m, ans)
+            ],
+            comp: `Vuelve atrás con la operación inversa: $${fr(ans)} ${s > 0 ? '-' : '+'} \\dfrac{${c}}{${d}} = \\dfrac{${a}}{${b}}$.`,
+            si: {
+              enLinea: { t: `${s > 0 ? 'Sumaste' : 'Restaste'} numerador con numerador y denominador con denominador. Así no se opera con fracciones: primero hay que tener pedazos del mismo tamaño.`, paso: 1 },
+              soloDen: { t: 'Cambiaste el denominador sin ampliar los numeradores. Si el denominador se multiplica, el numerador se multiplica por el mismo número.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `f1${a}/${b}${s}${c}/${d}`, sy: { e: `Rational(${a},${b})${s > 0 ? '+' : '-'}Rational(${c},${d})` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Decimal a fracción', micro: 'frac', gen: R => {
         const f = R.pick([[1, 4], [3, 4], [1, 8], [3, 8], [5, 8], [7, 8], [1, 5], [2, 5], [3, 5], [4, 5], [1, 20], [3, 20], [7, 20], [9, 25], [6, 25], [1, 40], [3, 50]]), w = R.pick([0, 0, 1, 2]);
         const ans = add(w, F(f[0], f[1])), v = val(ans), dec = num(v), places = (String(+v.toFixed(6)).split('.')[1] || '').length, den = Math.pow(10, places), nm = Math.round(v * den);
-        return X(NX(ans, [{ v: F(nm, Math.pow(10, places - 1)), mis: 'calculo' }, { v: F(nm, den * 10), mis: 'calculo' }, { v: F(f[1], f[0]), mis: 'calculo' }], { forma: 'simplificada' }), {
+        const gg = gcd(nm, den), unidad = { 10: 'décimos', 100: 'centésimos', 1000: 'milésimos' }[den] || 'partes de ' + den;
+        return X(NX(ans, [{ v: F(nm, Math.pow(10, places - 1)), mis: 'calculo', e: places > 1 ? 'unaMenos' : null }, { v: F(nm, den * 10), mis: 'calculo', e: 'unaMas' }, { v: F(f[1], f[0]), mis: 'calculo' }], { forma: 'simplificada' }), {
           q: `Escribe $${dec}$ como fracción simplificada.`,
-          sol: { piden: 'Una fracción simplificada igual al decimal.', estrategia: `Hay ${places} cifras decimales: se divide para $${den}$ y se simplifica.`, pasos: [[tx`${dec} = \dfrac{${nm}}{${den}}`, `${places} decimales`], [tx`= ${fr(ans)}`, `÷ ${gcd(nm, den)} arriba y abajo`]], res: fr(ans), comp: `$${ans.n} \\div ${ans.d} = ${dec}$ ✓` },
+          sol: {
+            v: 2, piden: `Una fracción simplificada que valga lo mismo que $${dec}$.`, metodo: { f: 'decimal-a-fraccion', t: 'Escribe el número sin coma sobre $1$ seguido de tantos ceros como cifras decimales tenga, y simplifica.' },
+            pasos: [
+              { t: `Hay ${places} ${places === 1 ? 'cifra' : 'cifras'} después de la coma. Escribe el número sin coma sobre $${den}$: $${dec} = \\dfrac{${nm}}{${den}}$.`, por: [`¿Por qué sobre $${den}$?`, `Cada cifra después de la coma es un lugar más pequeño: décimos, centésimos, milésimos. Con ${places} ${places === 1 ? 'cifra' : 'cifras'}, el número cuenta ${unidad}.`] },
+              simpPaso(nm, den, ans)
+            ],
+            comp: `Divide para volver: $${ans.n} \\div ${ans.d} = ${dec}$.`,
+            si: {
+              unaMenos: { t: `Pusiste $${Math.pow(10, places - 1)}$ abajo: contaste una cifra decimal de menos. Hay ${places} después de la coma, así que va sobre $${den}$.`, paso: 1 },
+              unaMas: { t: `Pusiste $${den * 10}$ abajo: contaste una cifra decimal de más. Hay ${places} después de la coma, así que va sobre $${den}$.`, paso: 1 }
+            }, siSinError: gg > 1 ? 2 : 1
+          },
           key: `f2${dec}`, sy: { e: `Rational('${String(+v.toFixed(6))}')` }
         });
       } },
@@ -524,10 +554,28 @@
         const a = R.int(1, 9), b = R.int(2, 9), c = R.int(1, 9), d = R.int(2, 9), op = R.int(0, 1);
         if (op && c === 0) return null;
         const ans = op ? div(F(a, b), F(c, d)) : mul(F(a, b), F(c, d));
-        const dis = op ? [{ v: mul(F(a, b), F(c, d)), mis: 'div-frac' }, { v: div(F(c, d), F(a, b)), mis: 'orden' }] : [{ v: F(a * d, b * c), mis: 'div-frac' }, { v: F(a + c, b + d), mis: 'frac-suma' }];
+        const dis = op ? [{ v: mul(F(a, b), F(c, d)), mis: 'div-frac', e: 'sinInvertir' }, { v: div(F(c, d), F(a, b)), mis: 'orden', e: 'orden' }] : [{ v: F(a * d, b * c), mis: 'div-frac', e: 'comoDivision' }, { v: F(a + c, b + d), mis: 'frac-suma', e: 'enLinea' }];
         return X(NX(ans, dis.concat([{ v: F(a * c, b + d), mis: 'calculo' }]), { forma: 'simplificada' }), {
           q: `Calcula y simplifica: $\\dfrac{${a}}{${b}} ${op ? '\\div' : '\\cdot'} \\dfrac{${c}}{${d}}$.`,
-          sol: { piden: 'El resultado simplificado.', estrategia: op ? 'Dividir es multiplicar por el recíproco de la segunda fracción.' : 'Numerador por numerador y denominador por denominador; simplifica al final (o antes, en cruz).', pasos: op ? [[tx`\dfrac{${a}}{${b}} \div \dfrac{${c}}{${d}} = \dfrac{${a}}{${b}} \cdot \dfrac{${d}}{${c}}`, 'recíproco'], [tx`= \dfrac{${a * d}}{${b * c}} = ${fr(ans)}`, 'multiplicar y simplificar']] : [[tx`\dfrac{${a}}{${b}} \cdot \dfrac{${c}}{${d}} = \dfrac{${a * c}}{${b * d}}`, ''], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `El resultado de $\\dfrac{${a}}{${b}} ${op ? '\\div' : '\\cdot'} \\dfrac{${c}}{${d}}$, simplificado.`, metodo: { f: 'multiplicar-fracciones', t: op ? 'Dividir para una fracción es multiplicar por esa fracción al revés.' : 'Numerador por numerador y denominador por denominador.' },
+            pasos: op ? [
+              { t: `Cambia la división por una multiplicación: $\\dfrac{${a}}{${b}} \\div \\dfrac{${c}}{${d}} = \\dfrac{${a}}{${b}} \\cdot \\dfrac{${d}}{${c}}$.`, por: ['¿Por qué se le da la vuelta a la segunda fracción?', `Dividir para un número es multiplicar por su inverso, el que multiplicado por él da $1$: $\\dfrac{${c}}{${d}} \\cdot \\dfrac{${d}}{${c}} = 1$.`] },
+              { t: `Multiplica: $\\dfrac{${a}}{${b}} \\cdot \\dfrac{${d}}{${c}} = \\dfrac{${a * d}}{${b * c}}$.`, por: ['¿Cómo se multiplican dos fracciones?', 'Numerador por numerador y denominador por denominador.'] },
+              simpPaso(a * d, b * c, ans)
+            ] : [
+              { t: `Multiplica: $\\dfrac{${a}}{${b}} \\cdot \\dfrac{${c}}{${d}} = \\dfrac{${a * c}}{${b * d}}$.`, por: ['¿Por qué se multiplica en línea recta?', `Tomar $\\dfrac{${c}}{${d}}$ de algo es partir cada pedazo en $${d}$ y quedarse con $${c}$. Quedan $${a * c}$ pedazos de un entero partido en $${b * d}$.`] },
+              simpPaso(a * c, b * d, ans)
+            ],
+            comp: op ? `Multiplica para volver: $${fr(ans)} \\cdot \\dfrac{${c}}{${d}} = \\dfrac{${a}}{${b}}$.` : `Divide para volver: $${fr(ans)} \\div \\dfrac{${c}}{${d}} = \\dfrac{${a}}{${b}}$.`,
+            si: op ? {
+              sinInvertir: { t: 'Multiplicaste sin darle la vuelta a la segunda fracción. Al dividir, la segunda fracción se invierte antes de multiplicar.', paso: 1 },
+              orden: { t: 'Invertiste la primera fracción en lugar de la segunda. Se invierte la fracción que divide, la de la derecha.', paso: 1 }
+            } : {
+              comoDivision: { t: 'Invertiste la segunda fracción, pero eso se hace solo al dividir. Al multiplicar se va en línea recta.', paso: 1 },
+              enLinea: { t: 'Sumaste numeradores y denominadores. Piden multiplicar.', paso: 1 }
+            }, siSinError: op ? 2 : 1
+          },
           key: `f3${a}/${b}${op}${c}/${d}`, sy: { e: `Rational(${a},${b})${op ? '/' : '*'}Rational(${c},${d})` }
         });
       } },
@@ -535,17 +583,34 @@
         const n = R.int(1, 4), ds = pickN(R, [3, 4, 5, 6, 7, 8, 9, 10, 12], 4), fs = ds.map(d => F(n, d)).concat([F(n + 1, ds[0] + 4)]);
         const best = fs.reduce((m, f) => (val(f) > val(m) ? f : m), fs[0]);
         const maxDen = F(n, Math.max(...ds));
-        const o = [best].concat(fs.filter(f => !eq(f, best))).map(f => ({ t: $(fr(f)), v: val(f), mis: eq(f, maxDen) && !eq(f, best) ? 'den-mayor' : null }));
+        const o = [best].concat(fs.filter(f => !eq(f, best))).map(f => ({ t: $(fr(f)), v: val(f), mis: eq(f, maxDen) && !eq(f, best) ? 'den-mayor' : null, e: eq(f, maxDen) && !eq(f, best) ? 'denMayor' : null }));
+        const otras = fs.filter(f => !eq(f, best)), cruz = (x, k) => ({ opcion: $(fr(x)), t: `$${fr(x)}$ contra $${fr(best)}$: $${x.n} \\cdot ${best.d} = ${x.n * best.d}$ y $${best.n} \\cdot ${x.d} = ${best.n * x.d}$. Gana $${fr(best)}$.`,
+          por: k ? [`¿Por qué gana $${fr(best)}$?`, `Su producto en cruz, $${best.n * x.d}$, es el mayor.`] : ['¿Por qué sirve multiplicar en cruz?', `Es pasar las dos fracciones al mismo denominador, $${x.d} \\cdot ${best.d}$, y comparar solo los numeradores. El de cada una es su numerador por el denominador de la otra.`] });
         if (o.length < 5 || new Set(o.map(x => x.t)).size !== o.length) return null;
-        return { q: '¿Cuál de estas fracciones es la mayor?', o, sort: true, kind: 'concepto', sol: { piden: 'La fracción de mayor valor.', estrategia: 'Con el mismo numerador, gana el denominador más pequeño (partes más grandes). Si no, compara con productos cruzados o con su decimal.', txt: o.map(x => x.t + ' ≈ ' + num(+x.v.toFixed(3))).join(', ') + '.', res: fr(best) }, key: `f4${ds.join(',')}${n}` };
+        return { q: '¿Cuál de estas fracciones es la mayor?', o, sort: true, kind: 'concepto', sol: { v: 2, tipo: 'concepto', piden: 'Cuál de las fracciones vale más.', metodo: { f: 'comparar-fracciones', t: 'Compara de dos en dos multiplicando en cruz. Se queda la que gana cada vez.' },
+          pasos: otras.map(cruz),
+          si: { denMayor: { t: 'Elegiste la de denominador más grande. Un denominador grande corta el entero en más partes, y cada parte es más pequeña.', paso: 1 } } }, key: `f4${ds.join(',')}${n}` };
       } },
       { d: 3, kind: 'pasos', tipo: 'Fracción de un resto', micro: 'frac', gen: R => {
         const a = R.int(1, 3), b = R.pick([4, 5, 6, 7, 8]), c = R.int(1, 2), d = R.pick([3, 4, 5]);
         if (a >= b || c >= d) return null;
         const resto = sub(1, F(a, b)), seg = mul(F(c, d), resto), falta = sub(resto, seg), who = R.pick(['Ana', 'Luis', 'Sofía', 'Mateo']);
-        return X(NX(falta, [{ v: sub(1, add(F(a, b), F(c, d))), mis: 'lectura' }, { v: seg, mis: 'lectura' }, { v: add(F(a, b), seg), mis: 'lectura' }], { forma: 'simplificada' }), {
+        return X(NX(falta, [{ v: sub(1, add(F(a, b), F(c, d))), mis: 'lectura', e: 'delTotal' }, { v: seg, mis: 'lectura', e: 'soloMartes' }, { v: add(F(a, b), seg), mis: 'lectura', e: 'leido' }], { forma: 'simplificada' }), {
           q: `${who} leyó $\\dfrac{${a}}{${b}}$ de un libro el lunes y el martes leyó $\\dfrac{${c}}{${d}}$ de lo que le faltaba. ¿Qué fracción del libro le falta leer?`,
-          sol: { piden: 'La fracción del libro que queda sin leer.', estrategia: '«De lo que le faltaba» significa multiplicar por el resto, no por el libro entero.', pasos: [[tx`1 - \dfrac{${a}}{${b}} = ${fr(resto)}`, 'resto después del lunes'], [tx`\dfrac{${c}}{${d}} \cdot ${fr(resto)} = ${fr(seg)}`, 'leído el martes'], [tx`${fr(resto)} - ${fr(seg)} = ${fr(falta)}`, 'lo que falta']], res: fr(falta), comp: `$\\dfrac{${a}}{${b}} + ${fr(seg)} + ${fr(falta)} = 1$ ✓` },
+          sol: {
+            v: 2, piden: 'Qué fracción del libro le falta leer después del martes.', metodo: { f: 'multiplicar-fracciones', t: '«Una fracción de algo» se calcula multiplicando. Aquí ese algo es lo que faltaba, no el libro entero.' },
+            pasos: [
+              { t: `Lo que faltaba después del lunes: $1 - \\dfrac{${a}}{${b}} = ${fr(resto)}$.`, por: ['¿Por qué se resta de $1$?', 'El libro entero es $1$. Lo que no leyó es el entero menos lo que leyó.'] },
+              { t: `El martes lee $\\dfrac{${c}}{${d}}$ de eso: $\\dfrac{${c}}{${d}} \\cdot ${fr(resto)} = ${fr(seg)}$.`, por: ['¿Por qué se multiplica?', `«$\\dfrac{${c}}{${d}}$ de lo que le faltaba» es una fracción de una cantidad, y eso se calcula multiplicando. La cantidad es lo que faltaba.`] },
+              { t: `Quita lo del martes: $${fr(resto)} - ${fr(seg)} = ${fr(falta)}$.`, por: ['¿Por qué se resta de lo que faltaba?', 'Lo que falta ahora es lo que faltaba el lunes menos lo que leyó el martes.'] }
+            ],
+            comp: `Las tres partes forman el libro entero: $\\dfrac{${a}}{${b}} + ${fr(seg)} + ${fr(falta)} = 1$.`,
+            si: {
+              delTotal: { t: `Tomaste $\\dfrac{${c}}{${d}}$ del libro entero. El enunciado dice «de lo que le faltaba»: es $\\dfrac{${c}}{${d}}$ de $${fr(resto)}$.`, paso: 2 },
+              soloMartes: { t: 'Respondiste lo que leyó el martes. Piden lo que le falta leer.', paso: 3 },
+              leido: { t: 'Respondiste todo lo que ya leyó. Piden lo que le falta leer.', paso: 3 }
+            }
+          },
           key: `f5${a}/${b},${c}/${d}`, sy: { e: `(1-Rational(${a},${b}))*(1-Rational(${c},${d}))` }
         });
       } },
@@ -554,9 +619,20 @@
         const pts = {}, poly = [];
         for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const id = i * cols + j; poly.push({ p: [[j, i], [j + 1, i], [j + 1, i + 1], [j, i + 1]], fill: id < k ? 1 : 0 }); }
         pts._a = [0, 0]; pts._b = [cols, rows];
-        return X(NX(ans, [{ v: F(k, n - k), mis: 'lectura' }, { v: F(n - k, n), mis: 'lectura' }, { v: F(k, n + 1), mis: 'calculo' }], { forma: undefined }), {
+        return X(NX(ans, [{ v: F(k, n - k), mis: 'lectura', e: 'sobreBlancas' }, { v: F(n - k, n), mis: 'lectura', e: 'blancas' }, { v: F(k, n + 1), mis: 'calculo' }], { forma: undefined }), {
           q: 'El rectángulo está dividido en partes iguales. ¿Qué fracción del rectángulo está sombreada?', fig: { kind: 'geo', pts, poly, lab: false, w: 260, h: 160, alt: `Rectángulo dividido en ${n} partes iguales, ${k} sombreadas` },
-          sol: { piden: 'Partes sombreadas sobre partes totales.', estrategia: 'Cuenta las partes iguales (denominador) y las sombreadas (numerador).', pasos: [[tx`\dfrac{\text{sombreadas}}{\text{total}} = \dfrac{${k}}{${n}}`, ''], [tx`= ${fr(ans)}`, 'simplificar']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'Qué parte del rectángulo está sombreada, como fracción.', metodo: { f: 'sumar-fracciones', t: 'Una fracción es partes tomadas sobre partes iguales en total.' },
+            pasos: [
+              { t: `Cuenta las partes iguales: $${rows} \\cdot ${cols} = ${n}$.`, por: ['¿Por qué se multiplica?', `Hay $${rows}$ filas de $${cols}$ partes cada una.`] },
+              { t: `Cuenta las sombreadas: $${k}$. La fracción es $\\dfrac{${k}}{${n}}$.`, por: ['¿Por qué las sombreadas van arriba?', 'El numerador cuenta las partes que se toman. El denominador cuenta en cuántas partes iguales está dividido el todo.'] }
+            ].concat(gcd(k, n) > 1 ? [simpPaso(k, n, ans)] : []),
+            comp: `Las no sombreadas son $${n} - ${k} = ${n - k}$, y $\\dfrac{${k}}{${n}} + \\dfrac{${n - k}}{${n}} = 1$: entre las dos forman el rectángulo.`,
+            si: {
+              sobreBlancas: { t: `Pusiste las sombreadas sobre las no sombreadas. El denominador es el total de partes: $${n}$.`, paso: 2 },
+              blancas: { t: 'Contaste las partes sin sombrear. Piden la parte sombreada.', paso: 2 }
+            }, siSinError: 1
+          },
           key: `f6${k}/${n}/${cols}`, sy: { e: `Rational(${k},${n})` }
         });
       } }

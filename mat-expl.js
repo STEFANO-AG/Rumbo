@@ -126,6 +126,8 @@
     const selErr = hasSel && !ok ? err[sel] : null;
     const si = e.si || {}, miss = selErr && si[selErr] ? si[selErr] : null;
     const marked = miss && miss.paso ? miss.paso : 0;
+    // Un paso puede depender de una opción (p.opcion): si esa opción no se muestra (4 opciones en vez de 5), se omite.
+    const PS = (e.pasos || []).filter(p => !p.opcion || !o.length || o.includes(p.opcion));
     const L_ = (i) => (i >= 0 && i < o.length ? String.fromCharCode(65 + i) + ') ' : '');
     const res = e.res != null ? txt('$' + e.res + '$') : o[ctx.c] != null ? L_(ctx.c) + txt(o[ctx.c]) : '';
 
@@ -134,7 +136,7 @@
     const met = e.metodo ? `<p class="xp-p"><b>${e.tipo === 'concepto' ? 'Idea' : 'Método'}:</b> ${e.metodo.f ? flink(e.metodo.f) + '. ' : ''}${txt(e.metodo.t)}</p>` : '';
     const orden = e.orden || ORDEN(), conecta = e.estrategia && (orden === 'concreto' && e.estrategia.conectaConcreto ? e.estrategia.conectaConcreto : e.estrategia.conecta);
     const estr = e.estrategia ? `<div class="xp-estr"><p class="xp-p"><b>${orden === 'concreto' ? 'Con números concretos' : 'Estrategia de examen'}:</b> ${txt(e.estrategia.t)}</p>${(e.estrategia.pasos || []).length ? `<ul>${e.estrategia.pasos.map(p => `<li>${txt(p)}</li>`).join('')}</ul>` : ''}${conecta ? `<p class="xp-p">${txt(conecta)}</p>` : ''}</div>` : '';
-    const pasos = (e.pasos || []).length ? `<ol class="xp-pasos">${e.pasos.map((p, i) => {
+    const pasos = PS.length ? `<ol class="xp-pasos">${PS.map((p, i) => {
       const n = i + 1, here = n === marked;
       return `<li class="xp-paso${here ? ' xp-aqui' : ''}" id="${id}-p${n}"><div class="xp-t">${txt(p.t)}${here ? ' <span class="xp-mark">Aquí estuvo el error</span>' : ''}</div>${p.por ? `<details class="xp-por"><summary>${txt(p.por[0])}</summary><div class="xp-pa">${txt(p.por[1])}</div></details>` : ''}</li>`;
     }).join('')}</ol>` : '';
@@ -150,7 +152,7 @@
       const items = o.map((t, i) => (i !== ctx.c && err[i] && si[err[i]] ? `<li><b>${L_(i)}${txt(t)}:</b> ${txt(si[err[i]].t)}</li>` : '')).filter(Boolean);
       if (items.length) h += `<details class="xp-errs"><summary>Errores comunes</summary><ul>${items.join('')}</ul></details>`;
     }
-    const nP = (e.pasos || []).length;
+    const nP = PS.length;
     if (ctx.qid) h += `<div class="xp-fb" data-q="${esc(ctx.qid)}"><span>¿Te quedó claro?</span> <button type="button" class="btn small ghost" data-fb="si">Sí</button> <button type="button" class="btn small ghost" data-fb="perdi" aria-expanded="false">Me perdí en un paso</button><span class="xp-fbp" hidden>${Array.from({ length: nP }, (_, i) => `<button type="button" class="btn small ghost" data-fb="${i + 1}" aria-label="Me perdí en el paso ${i + 1}">${i + 1}</button>`).join('')}</span><span class="xp-fbok small muted" role="status"></span></div>`;
     return h + '</div>';
   }

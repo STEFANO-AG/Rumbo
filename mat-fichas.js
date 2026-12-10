@@ -66,5 +66,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'El ángulo del vértice mide $40^{\\circ}$. A la base le quedan $180 - 40 = 140$ grados, y cada ángulo mide $140 \\div 2 = 70$ grados.',
     error: 'Tomar como iguales el ángulo del vértice y uno de la base. Los iguales son los dos de la base.',
     rel: []
+  },
+  'multiplicacion-larga': {
+    t: 'Multiplicación larga', tema: 'mt01', exam: 'AMBOS',
+    que: 'Multiplicar a mano por un número de varias cifras, una cifra a la vez.',
+    cuando: 'Cuando hay que multiplicar sin calculadora y el segundo número tiene dos cifras o más.',
+    como: [
+      'Multiplica el primer número por la cifra de las unidades.',
+      'Multiplícalo por la cifra de las decenas. Escribe ese resultado corrido un lugar a la izquierda, que es lo mismo que agregarle un $0$.',
+      'Suma los dos productos.'
+    ],
+    porque: 'Un número de dos cifras es la suma de sus decenas y sus unidades: $34 = 30 + 4$. Multiplicar por $34$ es multiplicar por $30$ y por $4$, y juntar.',
+    ejemplo: '$215 \\cdot 34$: primero $215 \\cdot 4 = 860$; luego $215 \\cdot 30 = 6450$. Suma: $860 + 6450 = 7310$.',
+    error: 'No correr el segundo producto. Sumar $860 + 645 = 1505$ da mucho menos de lo que debe dar.',
+    rel: ['division-larga']
+  },
+  'division-larga': {
+    t: 'División larga (en casita)', tema: 'mt01', exam: 'AMBOS',
+    que: 'Dividir a mano, cifra por cifra. El dividendo va a la izquierda, el divisor a la derecha y el cociente debajo del divisor.',
+    cuando: 'Para repartir en partes iguales, saber cuántas veces cabe un número en otro o hallar lo que sobra.',
+    como: [
+      'Toma las primeras cifras del dividendo que alcancen para el divisor.',
+      'Mira cuántas veces cabe, escribe esa cifra en el cociente y resta.',
+      'Baja la cifra siguiente y repite. Si no alcanza, escribe $0$ en el cociente.',
+      'Lo que sobra al final es el residuo. Debe ser menor que el divisor.'
+    ],
+    letras: ['$D$: dividendo, lo que se reparte.', '$d$: divisor, en cuántas partes o grupos.', '$q$: cociente, cuántas veces cabe.', '$r$: residuo, lo que sobra.'],
+    porque: 'Cada paso forma la mayor cantidad posible de grupos de $d$ en ese lugar: centenas, decenas, unidades. Por eso al final se cumple $D = d \\cdot q + r$.',
+    ejemplo: '$1236$ para $12$: $12$ cabe $1$ vez en $12$ y sobra $0$. Bajas el $3$: no alcanza, escribes $0$. Bajas el $6$: $12 \\cdot 3 = 36$. Cociente $103$, residuo $0$. Comprueba: $12 \\cdot 103 = 1236$.',
+    error: 'Olvidar el $0$ del cociente: $1236$ para $12$ da $103$, no $13$.',
+    rel: ['multiplicacion-larga']
   }
 };

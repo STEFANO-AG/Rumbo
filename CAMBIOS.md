@@ -1,3 +1,7 @@
+# Fase 5: explicaciones por lotes
+
+- **Lote 1 · 0.1 Naturales y división larga** (6 plantillas, 10-12-2026): multiplicación larga, cociente en casita (paso a paso, cifra por cifra, con el 0 del cociente), residuo, reparto, comprobar una división y cifras del cociente. Fichas nuevas: multiplicación larga y división larga.
+
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 
 Construida según el diseño aprobado de la Fase 3. No cambia ejercicios (la huella sigue igual).

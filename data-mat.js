@@ -203,6 +203,23 @@
   });
 
   // ---------- 0.1 Operaciones con naturales y división larga ----------
+  // Pasos de la división en casita, cifra por cifra (para las explicaciones en formato 2).
+  const vez = c => (c === 1 ? 'vez' : 'veces');
+  const cabePor = (d, c, P) => [`¿Cómo sé que cabe $${c}$ ${vez(c)}?`, `Prueba con la tabla del $${d}$: $${d} \\cdot ${c} = ${d * c}$ no pasa de $${P}$, y $${d} \\cdot ${c + 1} = ${d * (c + 1)}$ ya se pasa.`];
+  function pasosCasita(D, d) {
+    const s = String(D); let k = 0, P = 0, prev = 0;
+    while (k < s.length && P < d) { prev = P; P = P * 10 + +s[k]; k++; }
+    const pasos = [{ t: `Empieza con $${P}$: las primeras cifras de $${D}$ que alcanzan para $${d}$.`,
+      por: ['¿Por qué empezar con ese número?', k > 1 ? `Con una cifra menos tendrías $${prev}$, y ahí $${d}$ no cabe ni una vez.` : `$${P}$ ya alcanza: $${d}$ cabe ahí al menos una vez.`] }];
+    let c = Math.floor(P / d), r = P - c * d, cero = 0;
+    pasos.push({ t: `$${d}$ cabe $${c}$ ${vez(c)} en $${P}$: $${d} \\cdot ${c} = ${d * c}$ y sobran $${P} - ${d * c} = ${r}$.`, por: cabePor(d, c, P) });
+    for (; k < s.length; k++) {
+      P = r * 10 + +s[k]; c = Math.floor(P / d);
+      if (!c) { pasos.push({ t: `Baja el $${s[k]}$: tienes $${P}$, que no alcanza para $${d}$. Escribe $0$ en el cociente.`, por: ['¿Por qué hay que escribir el $0$?', 'El $0$ guarda el lugar de esa cifra. Sin él, el cociente tendría una cifra menos y valdría mucho menos.'] }); r = P; if (!cero) cero = pasos.length; }
+      else { r = P - c * d; pasos.push({ t: `Baja el $${s[k]}$: tienes $${P}$. Cabe $${c}$ ${vez(c)}: $${d} \\cdot ${c} = ${d * c}$ y sobran $${P} - ${d * c} = ${r}$.`, por: cabePor(d, c, P) }); }
+    }
+    return { pasos, cero };
+  }
   const casita = (D, d, oculto) => ({ kind: 'casita', dividendo: D, divisor: d, oculto, alt: `División de ${D} para ${d} en casita: el dividendo a la izquierda, el divisor a la derecha y el cociente debajo del divisor` });
   C.mt01 = {
     objetivo: ['Sumar, restar y multiplicar números naturales a mano', 'Dividir en «casita» como se enseña en Ecuador: dividendo a la izquierda, divisor a la derecha y cociente debajo del divisor', 'Comprobar una división con $D = d \\cdot q + r$'],
@@ -219,26 +236,62 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Multiplicación larga', micro: 'jer', gen: R => {
         const a = R.int(120, 899), b = R.int(12, 89), b1 = b % 10, b2 = Math.floor(b / 10), ans = a * b;
-        return X(NX(ans, [{ v: a * b1 + a * b2, mis: 'valor-posicional' }, { v: a * b1 + a * b2 * 100, mis: 'valor-posicional' }, { v: ans + 10 * a, mis: 'calculo' }, { v: ans - a, mis: 'calculo' }], { pos: true }), {
+        const A0 = Math.floor(a / 100) * 100, B0 = b2 * 10;
+        return X(NX(ans, [{ v: a * b1 + a * b2, mis: 'valor-posicional', e: 'sinCorrer' }, { v: a * b1 + a * b2 * 100, mis: 'valor-posicional', e: 'dosLugares' }, { v: ans + 10 * a, mis: 'calculo' }, { v: ans - a, mis: 'calculo' }], { pos: true }), {
           q: `Calcula sin calculadora: $${a} \\times ${b}$.`,
-          sol: { piden: 'El producto.', estrategia: `Multiplica ${a} por cada cifra de ${b} y suma los productos parciales, corriendo un lugar el de las decenas.`, pasos: [[tx`${a} \times ${b1} = ${a * b1}`, 'unidades'], [tx`${a} \times ${b2}0 = ${a * b2 * 10}`, 'decenas: un lugar a la izquierda'], [tx`${a * b1} + ${a * b2 * 10} = ${ans}`, 'suma de parciales']], res: tx`${a} \times ${b} = ${ans}`, comp: `Estima: $${a} \\times ${b} \\approx ${Math.round(a / 100) * 100} \\times ${Math.round(b / 10) * 10} = ${Math.round(a / 100) * 100 * Math.round(b / 10) * 10}$, cerca del resultado.` },
+          sol: {
+            v: 2, piden: `El resultado de multiplicar $${a}$ por $${b}$.`,
+            metodo: { f: 'multiplicacion-larga', t: 'Multiplica por cada cifra por separado, según el lugar que ocupa, y suma los resultados.' },
+            pasos: [
+              { t: `Multiplica por las unidades de $${b}$: $${a} \\cdot ${b1} = ${a * b1}$.`, por: [`¿Por qué se separa $${b}$ en dos partes?`, `$${b} = ${B0} + ${b1}$. Multiplicar por cada parte es más fácil que por todo junto. Al final se suman.`] },
+              { t: `Multiplica por las decenas: $${a} \\cdot ${B0} = ${a * B0}$.`, por: [`¿Por qué por $${B0}$ y no por $${b2}$?`, `La cifra $${b2}$ está en el lugar de las decenas: vale $${B0}$. Por eso, en el papel, ese producto se escribe corrido un lugar a la izquierda.`] },
+              { t: `Suma los dos productos: $${a * b1} + ${a * B0} = ${ans}$.`, por: ['¿Por qué se suman?', `Multiplicar por $${b}$ es multiplicar por $${B0}$ y por $${b1}$ y juntar: $${a} \\cdot ${b} = ${a * B0} + ${a * b1}$.`] }
+            ],
+            comp: `Estima con números redondos. $${a}$ está entre $${A0}$ y $${A0 + 100}$, y $${b}$ entre $${B0}$ y $${B0 + 10}$. Entonces el resultado está entre $${A0} \\cdot ${B0} = ${A0 * B0}$ y $${A0 + 100} \\cdot ${B0 + 10} = ${(A0 + 100) * (B0 + 10)}$. Y $${ans}$ está ahí.`,
+            si: {
+              sinCorrer: { t: `Sumaste $${a * b1} + ${a * b2}$ sin correr el segundo producto. La cifra $${b2}$ vale $${B0}$, así que ese producto es $${a * B0}$.`, paso: 2 },
+              dosLugares: { t: `Corriste el segundo producto dos lugares, como si la cifra $${b2}$ valiera $${b2 * 100}$. Está en las decenas: vale $${B0}$ y se corre un solo lugar.`, paso: 2 }
+            },
+            siSinError: 3
+          },
           key: `m${a}x${b}`, sy: { e: `${a}*${b}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'División en casita: cociente', micro: 'jer', gen: R => {
         const d = R.pick([6, 7, 8, 9, 12, 15, 24, 25]), q = R.pick([R.int(1, 9) * 100 + R.int(1, 9), R.int(1, 9) * 100 + R.int(1, 9) * 10, R.int(10, 99) * 10 + R.int(1, 9)]), r = R.int(0, d - 1), D = d * q + r;
         const qs = String(q), noZero = +qs.replace(/0/g, '') || q + 1;
-        return X(NX(q, [{ v: noZero, mis: 'cero-cociente' }, { v: q + 1, mis: 'calculo' }, { v: q * 10, mis: 'cero-cociente' }, { v: q - 1, mis: 'calculo' }], { pos: true }), {
+        const pc = pasosCasita(D, d);
+        return X(NX(q, [{ v: noZero, mis: 'cero-cociente', e: qs.includes('0') ? 'sinCero' : null }, { v: q + 1, mis: 'calculo' }, { v: q * 10, mis: 'cero-cociente', e: 'ceroDeMas' }, { v: q - 1, mis: 'calculo' }], { pos: true }), {
           q: `Resuelve en casita la división de $${D}$ para $${d}$. ¿Cuál es el cociente?`, fig: casita(D, d, true),
-          sol: { piden: 'El cociente.', estrategia: 'Divide cifra por cifra de izquierda a derecha; si la cifra que bajas no alcanza, escribe 0 en el cociente.', fig: casita(D, d, false), pasos: [[tx`${D} = ${d} \cdot ${q} + ${r}`, 'comprobación'], [tx`${r} < ${d}`, 'el residuo es menor que el divisor']], res: tx`q = ${q},\quad r = ${r}`, comp: `$${d} \\cdot ${q} + ${r} = ${D}$ ✓` },
+          sol: {
+            v: 2, fig: casita(D, d, false), piden: `El cociente: cuántas veces cabe $${d}$ en $${D}$.`,
+            metodo: { f: 'division-larga', t: 'Divide de izquierda a derecha. Cada cifra que bajas da una cifra del cociente.' },
+            pasos: pc.pasos.concat([{ t: `El cociente es $${q}$ y sobran $${r}$.`, por: ['¿Cómo sé que terminé?', `Ya no quedan cifras por bajar. Lo que sobra, $${r}$, es menor que $${d}$.`] }]),
+            comp: `Multiplica y suma lo que sobró: $${d} \\cdot ${q} + ${r} = ${D}$, que es el número que se dividía.`,
+            si: {
+              sinCero: { t: `Te saltaste el $0$ del cociente. Cuando bajas una cifra y no alcanza para $${d}$, igual se escribe $0$ en el cociente.`, paso: pc.cero || 1 },
+              ceroDeMas: { t: `Escribiste un $0$ de más: $${q * 10}$ tiene una cifra más que el cociente. Cada cifra que bajas da una sola cifra del cociente.`, paso: 1 }
+            },
+            siSinError: pc.pasos.length + 1
+          },
           key: `d${D}/${d}`, sy: { e: `floor(Rational(${D},${d}))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Residuo de una división', micro: 'jer', gen: R => {
         const d = R.pick([7, 8, 9, 11, 12, 13, 15]), q = R.int(21, 140), r = R.int(1, d - 1), D = d * q + r;
-        return X(NX(r, [{ v: q, mis: 'lectura' }, { v: d - r, mis: 'calculo' }, { v: r + d, mis: 'calculo' }], { pos: true }), {
+        return X(NX(r, [{ v: q, mis: 'lectura', e: 'cociente' }, { v: d - r, mis: 'calculo' }, { v: r + d, mis: 'calculo' }], { pos: true }), {
           q: `Al dividir $${D}$ para $${d}$, ¿cuál es el residuo?`,
-          sol: { piden: 'El residuo (lo que sobra).', estrategia: 'Halla el cociente y usa $r = D - d \\cdot q$.', pasos: [[tx`${D} \div ${d} \to q = ${q}`, 'cociente entero'], [tx`r = ${D} - ${d} \cdot ${q} = ${D} - ${d * q} = ${r}`, '']], res: tx`r = ${r}`, comp: `$${r} < ${d}$ ✓ y $${d}\\cdot ${q} + ${r} = ${D}$ ✓` },
+          sol: {
+            v: 2, piden: `El residuo: lo que sobra al repartir $${D}$ en grupos de $${d}$.`,
+            metodo: { f: 'division-larga', t: 'Halla cuántos grupos completos caben y resta lo que ya se repartió.' },
+            pasos: [
+              { t: `Divide en casita: $${d}$ cabe $${q}$ veces en $${D}$.`, por: [`¿Cómo sé que son $${q}$ veces?`, `$${d} \\cdot ${q} = ${d * q}$ no pasa de $${D}$, y $${d} \\cdot ${q + 1} = ${d * (q + 1)}$ ya se pasa.`] },
+              { t: `Resta lo que forman esos grupos: $${D} - ${d * q} = ${r}$.`, por: [`¿Por qué se resta $${d * q}$?`, `$${q}$ grupos de $${d}$ son $${d} \\cdot ${q} = ${d * q}$. Lo que queda después de formar esos grupos es el residuo.`] }
+            ],
+            comp: `Junta los grupos y lo que sobra: $${d} \\cdot ${q} + ${r} = ${D}$. Además, $${r}$ es menor que $${d}$, como debe ser.`,
+            si: { cociente: { t: `Respondiste el cociente: cuántas veces cabe $${d}$. Piden el residuo, lo que sobra después de formar los grupos.`, paso: 2 } },
+            siSinError: 2
+          },
           key: `r${D}/${d}`, sy: { e: `Mod(${D},${d})` }
         });
       } },
@@ -246,21 +299,55 @@
         const k = R.pick([6, 8, 12, 15, 24]), each = R.int(14, 60), left = R.int(1, k - 1), N = k * each + left, ctx = R.pick([['caramelos', 'niños'], ['hojas', 'carpetas'], ['libros', 'cajas'], ['sillas', 'filas']]);
         const ask = R.int(0, 1);
         const ans = ask ? left : each;
-        return X(NX(ans, ask ? [{ v: each, mis: 'lectura' }, { v: k - left, mis: 'calculo' }] : [{ v: each + 1, mis: 'calculo' }, { v: left, mis: 'lectura' }, { v: N - k, mis: 'calculo' }], { pos: true }), {
+        const uno = ctx[1].slice(0, -1);
+        return X(NX(ans, ask ? [{ v: each, mis: 'lectura', e: 'cociente' }, { v: k - left, mis: 'calculo' }] : [{ v: each + 1, mis: 'calculo' }, { v: left, mis: 'lectura', e: 'residuo' }, { v: N - k, mis: 'calculo' }], { pos: true }), {
           q: `Se reparten ${N} ${ctx[0]} en ${k} ${ctx[1]}, en partes iguales y lo más posible en cada una. ${ask ? '¿Cuántos sobran?' : `¿Cuántos ${ctx[0]} van en cada una?`}`,
-          sol: { piden: ask ? 'El residuo de la división.' : 'El cociente de la división.', estrategia: `Divide ${N} para ${k}.`, pasos: [[tx`${N} = ${k} \cdot ${each} + ${left}`, 'división larga'], [tx`q = ${each},\ r = ${left}`, '']], res: ask ? tx`\text{sobran } ${left}` : tx`${each} \text{ en cada una}`, comp: `$${k}\\cdot ${each} + ${left} = ${N}$ ✓` },
+          sol: {
+            v: 2, piden: ask ? `Cuántos ${ctx[0]} sobran después de repartir.` : `Cuántos ${ctx[0]} le tocan a cada ${uno}.`,
+            metodo: { f: 'division-larga', t: `Repartir en partes iguales es dividir: $${N} \\div ${k}$.` },
+            pasos: [
+              { t: `Divide $${N}$ para $${k}$: cabe $${each}$ veces.`, por: [`¿Cómo sé que son $${each}$?`, `$${k} \\cdot ${each} = ${k * each}$ no pasa de $${N}$, y $${k} \\cdot ${each + 1} = ${k * (each + 1)}$ ya se pasa.`] },
+              { t: `Resta lo repartido: $${N} - ${k * each} = ${left}$.`, por: ['¿Por qué no se reparten los que sobran?', `$${left}$ es menor que $${k}$: no alcanza para dar uno más a cada ${uno}.`] },
+              { t: ask ? `Responde lo que piden: sobran $${left}$.` : `Responde lo que piden: $${each}$ ${ctx[0]} por ${uno}.`, por: [ask ? '¿Por qué el residuo?' : '¿Por qué el cociente?', ask ? 'Lo que sobra después de repartir es el residuo de la división.' : `Lo que recibe cada ${uno} es el cociente: cuántas vueltas completas da el reparto.`] }
+            ],
+            comp: `Junta lo repartido y lo que sobra: $${k} \\cdot ${each} + ${left} = ${N}$, los ${ctx[0]} del inicio.`,
+            si: {
+              cociente: { t: `Respondiste cuántos le tocan a cada ${uno}, que es el cociente. Piden cuántos sobran, que es el residuo.`, paso: 3 },
+              residuo: { t: `Respondiste cuántos sobran, que es el residuo. Piden cuántos le tocan a cada ${uno}, que es el cociente.`, paso: 3 }
+            },
+            siSinError: 1
+          },
           key: `rep${N}/${k}/${ask}`, sy: { e: ask ? `Mod(${N},${k})` : `floor(Rational(${N},${k}))` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Comprobar una división', gen: CV([
-        R => { const d = R.int(6, 15), q = R.int(20, 90), r = R.int(1, d - 1), D = d * q + r; return { q: `En la división de $${D}$ para $${d}$ el cociente es $${q}$ y el residuo $${r}$. ¿Qué igualdad comprueba que está bien hecha?`, ok: `$${D} = ${d} \\cdot ${q} + ${r}$`, wr: [`$${D} = ${q} \\cdot ${r} + ${d}$`, `$${d} = ${D} \\cdot ${q} + ${r}$`, `$${D} = ${d} + ${q} + ${r}$`, `$${r} = ${d} \\cdot ${q} - ${D}$`], s: { txt: 'Siempre se cumple $D = d\\cdot q + r$ con $0 \\le r < d$: dividendo = divisor × cociente + residuo.', res: tx`D = d \cdot q + r` }, k: `cmp${D}/${d}` }; },
-        R => { const d = R.int(5, 12), q = R.int(11, 40), r = d + R.int(0, 3), D = d * q + r; return { q: `Un estudiante dividió $${D}$ para $${d}$ y obtuvo cociente $${q}$ y residuo $${r}$. ¿Qué se puede decir?`, ok: `Está mal: el residuo $${r}$ no puede ser mayor o igual que el divisor $${d}$`, wr: ['Está bien, porque se cumple la igualdad de la división', 'Está mal: el residuo debe ser 0', `Está mal: el cociente debe ser menor que $${d}$`, 'Está bien: el residuo puede ser cualquier número'], s: { txt: `Aunque $${d}\\cdot ${q} + ${r} = ${D}$, el residuo debe cumplir $r < d$. Como $${r} \\ge ${d}$, cabe una vez más el divisor: el cociente correcto es $${q + 1}$ y el residuo $${r - d}$.`, res: tx`q = ${q + 1},\ r = ${r - d}` }, k: `res${D}/${d}` }; }
+        R => { const d = R.int(6, 15), q = R.int(20, 90), r = R.int(1, d - 1), D = d * q + r; return { q: `En la división de $${D}$ para $${d}$ el cociente es $${q}$ y el residuo $${r}$. ¿Qué igualdad comprueba que está bien hecha?`, ok: `$${D} = ${d} \\cdot ${q} + ${r}$`, wr: [`$${D} = ${q} \\cdot ${r} + ${d}$`, `$${d} = ${D} \\cdot ${q} + ${r}$`, `$${D} = ${d} + ${q} + ${r}$`, `$${r} = ${d} \\cdot ${q} - ${D}$`], s: { v: 2, tipo: 'concepto', piden: 'La igualdad que sirve para comprobar la división.', metodo: { f: 'division-larga', t: 'El divisor por el cociente, más lo que sobró, devuelve el número que se dividía.' },
+          pasos: [
+            { t: `El cociente $${q}$ dice cuántos grupos de $${d}$ caben: $${d} \\cdot ${q} = ${d * q}$.`, por: ['¿Por qué se multiplica el divisor por el cociente?', `Cada vez que cabe $${d}$ se forma un grupo de $${d}$. Con $${q}$ grupos tienes $${d} \\cdot ${q}$.`] },
+            { t: `Suma lo que sobró: $${d * q} + ${r} = ${D}$, el número que se dividía.`, por: ['¿Por qué se suma el residuo?', 'El residuo es lo que no alcanzó para otro grupo. Los grupos más lo que sobra son todo lo que había.'] }
+          ] }, k: `cmp${D}/${d}` }; },
+        R => { const d = R.int(5, 12), q = R.int(11, 40), r = d + R.int(0, 3), D = d * q + r; return { q: `Un estudiante dividió $${D}$ para $${d}$ y obtuvo cociente $${q}$ y residuo $${r}$. ¿Qué se puede decir?`, ok: `Está mal: el residuo $${r}$ no puede ser mayor o igual que el divisor $${d}$`, wr: [{ t: 'Está bien, porque se cumple la igualdad de la división', e: 'soloIgualdad' }, 'Está mal: el residuo debe ser 0', `Está mal: el cociente debe ser menor que $${d}$`, 'Está bien: el residuo puede ser cualquier número'], s: { v: 2, tipo: 'concepto', piden: 'Si la división del estudiante está bien hecha.', metodo: { f: 'division-larga', t: 'Una división está bien si cumple dos cosas: la igualdad, y que lo que sobra sea menor que el divisor.' },
+          pasos: [
+            { t: `La igualdad se cumple: $${d} \\cdot ${q} + ${r} = ${D}$.`, por: ['¿Entonces por qué no basta?', 'La igualdad también se cumple con un cociente más pequeño y un residuo más grande. Por eso hay una segunda condición.'] },
+            { t: `Pero el residuo $${r}$ no es menor que el divisor $${d}$.`, por: ['¿Por qué el residuo debe ser menor que el divisor?', `Si sobran $${d}$ o más, alcanza para un grupo más. Entonces la división no había terminado.`] },
+            { t: `Con un grupo más, el cociente es $${q + 1}$ y sobran $${r} - ${d} = ${r - d}$.`, por: ['¿Cómo se corrige?', `Se forma un grupo más con $${d}$ de lo que sobraba: $${d} \\cdot ${q + 1} + ${r - d} = ${D}$.`] }
+          ],
+          si: { soloIgualdad: { t: 'Revisaste solo la igualdad. También hace falta que el residuo sea menor que el divisor.', paso: 2 } } }, k: `res${D}/${d}` }; }
       ]) },
       { d: 2, kind: 'concepto', tipo: 'Cifras del cociente', gen: R => {
         const d = R.pick([12, 13, 15, 17, 21, 25]), D = R.int(1000, 9999), first2 = Math.floor(D / 100), q = Math.floor(D / d), nd = String(q).length;
         const opts = [1, 2, 3, 4, 5].filter(k => k !== nd).slice(0, 4).map(k => ({ t: `${k} cifras`, v: k }));
         return { q: `Sin hacer toda la división, ¿cuántas cifras tiene el cociente de $${D}$ para $${d}$?`, o: [{ t: `${nd} cifras`, v: nd }].concat(opts), sort: true, kind: 'concepto',
-          sol: { piden: 'Cuántas cifras tiene el cociente.', estrategia: 'Mira con cuántas cifras del dividendo empieza la división.', txt: `${Math.floor(D / 1000) >= d ? 'Ya la primera cifra alcanza' : first2 >= d ? `Las dos primeras cifras ($${first2}$) alcanzan para $${d}$` : `Hay que tomar tres cifras ($${Math.floor(D / 10)}$)`}: desde ahí, cada cifra que se baja da una cifra del cociente. El cociente es $${q}$.`, res: tx`${nd} \text{ cifras}` }, key: `cif${D}/${d}` };
+          sol: (() => {
+            const dos = first2 >= d, rest = dos ? 2 : 1;
+            return { v: 2, tipo: 'concepto', piden: `Cuántas cifras tiene el cociente de $${D}$ para $${d}$, sin hacer toda la división.`,
+              metodo: { f: 'division-larga', t: 'La primera cifra del cociente sale del primer número que alcanza para el divisor. Después, cada cifra que bajas da una cifra más.' },
+              pasos: [
+                { t: dos ? `Las dos primeras cifras, $${first2}$, ya alcanzan para $${d}$.` : `Las dos primeras cifras, $${first2}$, no alcanzan para $${d}$. Con tres, $${Math.floor(D / 10)}$, sí.`, por: ['¿Por qué se empieza por ahí?', `La división empieza con el primer número que alcanza para $${d}$. Con menos cifras, $${d}$ no cabe ni una vez.`] },
+                { t: `Esa división da la primera cifra. Quedan $${rest}$ por bajar: $1 + ${rest} = ${nd}$ cifras.`, por: ['¿Por qué cada cifra que bajas da una cifra del cociente?', 'Al bajar una cifra siempre se escribe algo en el cociente, aunque sea un $0$.'] }
+              ],
+              comp: `El cociente es $${q}$ y sobran $${D - d * q}$: $${d} \\cdot ${q} + ${D - d * q} = ${D}$. Tiene ${nd} cifras.` };
+          })(), key: `cif${D}/${d}` };
       } }
     ]
   };

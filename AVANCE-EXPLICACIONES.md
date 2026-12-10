@@ -4,7 +4,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 
 | Subtema | Plantillas | Formato nuevo | Avance |
 |---|---|---|---|
-| 0.1 Operaciones con números naturales y división larga | 6 | 0 | 0 % |
+| 0.1 Operaciones con números naturales y división larga | 6 | 6 (mt01-1, mt01-2, mt01-3, mt01-4, mt01-5, mt01-6) | 100 % |
 | 0.2 Jerarquía de operaciones y signos de agrupación | 6 | 0 | 0 % |
 | 0.3 Fracciones y decimales desde cero | 6 | 0 | 0 % |
 | 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 6 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **3** | **1 %** |
+| **Total** | **299** | **9** | **3 %** |

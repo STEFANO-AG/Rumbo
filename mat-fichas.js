@@ -422,8 +422,64 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$(4 \\times 10^{3})\\cdot(5 \\times 10^{2}) = 20 \\times 10^{5} = 2 \\times 10^{6}$.',
     error: 'Multiplicar los exponentes: $10^{3}\\cdot 10^{2}$ no es $10^{6}$, es $10^{5}$.',
     rel: ['leyes-exponentes']
+  },
+  'porcentaje': {
+    t: 'Porcentaje de una cantidad', tema: 'mt15', exam: 'AMBOS',
+    que: 'El porcentaje dice cuántas partes de cada $100$. El $15\\,\\%$ de algo son $15$ de cada $100$ partes.',
+    cuando: 'Aparece el signo $\\%$, o palabras como descuento, aumento, recargo o «por ciento».',
+    como: [
+      'El $1\\,\\%$: divide para $100$, corriendo la coma dos lugares.',
+      'El $10\\,\\%$: corre la coma un lugar. El $5\\,\\%$ es la mitad del $10\\,\\%$.',
+      'Arma el porcentaje que piden: $15\\,\\% = 10\\,\\% + 5\\,\\%$; $25\\,\\%$ es la cuarta parte; $50\\,\\%$, la mitad.'
+    ],
+    porque: 'La cantidad completa es el $100\\,\\%$. Si la partes en $100$ pedazos iguales, cada pedazo es el $1\\,\\%$.',
+    ejemplo: 'El $15\\,\\%$ de $240$: el $10\\,\\%$ es $24$ y el $5\\,\\%$ es $12$. Total: $24 + 12 = 36$.',
+    error: 'Calcular el porcentaje sobre la cantidad equivocada. Si el precio ya bajó, el descuento se calculó sobre el precio original, no sobre el nuevo.',
+    rel: ['pct-multiplicador', 'pct-sucesivos']
+  },
+  'regla-de-tres': {
+    t: 'Proporción directa (regla de tres)', tema: 'mt15', exam: 'AMBOS',
+    que: 'Dos cantidades son directamente proporcionales si, cuando una se duplica, la otra también. Su división no cambia.',
+    cuando: 'Recetas, mapas, precios por unidad, «a más…, más…» en la misma medida.',
+    como: [
+      'Escribe las dos razones en el mismo orden: $\\dfrac{a}{b} = \\dfrac{c}{x}$.',
+      'Multiplica en cruz: $a\\,x = b\\,c$.',
+      'Divide para despejar $x$.'
+    ],
+    porque: 'Si una cantidad se multiplica por un número, la otra se multiplica por el mismo. Por eso la división entre ellas se mantiene igual.',
+    ejemplo: '$3$ cuadernos cuestan $6$ dólares. ¿Y $5$? $\\dfrac{3}{6} = \\dfrac{5}{x}$, así que $3x = 30$ y $x = 10$ dólares.',
+    error: 'Usarla cuando una cantidad sube y la otra baja. Eso es variación inversa.',
+    rel: ['variacion-inversa', 'razones']
+  },
+  'variacion-inversa': {
+    t: 'Variación inversa', tema: 'mt15', exam: 'AMBOS',
+    que: 'Dos cantidades varían en forma inversa si, cuando una se duplica, la otra se reduce a la mitad. Su multiplicación no cambia.',
+    cuando: '«A más…, menos…»: más obreros, menos días; más velocidad, menos tiempo.',
+    como: [
+      'Multiplica los dos datos que van juntos: es el total que no cambia.',
+      'Divide ese total para el nuevo dato.'
+    ],
+    porque: 'El trabajo total es el mismo. Si lo hacen más personas, a cada una le toca menos, y terminan antes.',
+    ejemplo: '$4$ obreros tardan $6$ días: el trabajo es $4\\cdot 6 = 24$ días de un obrero. Con $8$ obreros: $24 \\div 8 = 3$ días.',
+    error: 'Usar una regla de tres directa: daría que $8$ obreros tardan $12$ días, más que $4$ obreros.',
+    rel: ['regla-de-tres']
+  },
+  'razones': {
+    t: 'Razones', tema: 'mt15', exam: 'AMBOS',
+    que: 'Una razón compara dos cantidades: $3 : 5$ se lee «$3$ es a $5$» y dice que por cada $3$ de una hay $5$ de la otra.',
+    cuando: 'El enunciado dice «la razón entre… es», «por cada», o usa los dos puntos.',
+    como: [
+      'Suma las partes de la razón para tener el total de cada grupo.',
+      'La fracción de una parte es esa parte sobre el total.',
+      'Para cantidades reales, multiplica las partes por el mismo número.'
+    ],
+    porque: 'Una razón describe un grupo que se repite. Con $3 : 5$, cada grupo tiene $3 + 5 = 8$ elementos.',
+    ejemplo: 'Niñas a niños es $3 : 5$. Las niñas son $\\dfrac{3}{8}$ del total. Si hay $40$ estudiantes, hay $40 \\div 8 = 5$ grupos: $15$ niñas.',
+    error: 'Responder $\\dfrac{3}{5}$ como fracción del total. Esa fracción compara niñas con niños, no con todos.',
+    rel: ['regla-de-tres']
   }
 };
+
 
 
 

@@ -1591,9 +1591,22 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Porcentaje de una cantidad', micro: 'pct', gen: R => {
         const p = R.pick([5, 8, 12, 15, 20, 25, 30, 35, 40, 45, 60, 75]), N = R.pick([40, 60, 80, 120, 150, 200, 240, 360, 480, 500]), ans = F(p * N, 100);
-        return X(NX(ans, [{ v: F(N * 100, p), mis: 'pct-base' }, { v: add(N, ans), mis: 'lectura' }, { v: F(p * N, 10), mis: 'calculo' }], { pos: true }), {
+        const A = fr(ans, { dec: true });
+        return X(NX(ans, [{ v: F(N * 100, p), mis: 'pct-base', e: 'alReves' }, { v: add(N, ans), mis: 'lectura', e: 'sumaste' }, { v: F(p * N, 10), mis: 'calculo', e: 'unaCifra' }], { pos: true }), {
           q: `¿Cuánto es el $${p}\\,\\%$ de $${N}$?`,
-          sol: { piden: `El ${p} % de ${N}.`, estrategia: '«Por ciento» es dividir para 100 y multiplicar.', pasos: [[tx`\dfrac{${p}}{100}\cdot ${N} = ${fr(ans, { dec: true })}`, '']], res: fr(ans, { dec: true }) },
+          sol: {
+            v: 2, piden: `Cuánto es $${p}$ de cada $100$ partes de $${N}$.`, metodo: { f: 'porcentaje', t: 'Halla el $1\\,\\%$ dividiendo para $100$, y multiplica por el porcentaje.' },
+            pasos: [
+              { t: `El $1\\,\\%$ de $${N}$ es $${N} \\div 100 = ${num(N / 100)}$.`, por: ['¿Por qué dividir para $100$?', 'Por ciento quiere decir «de cada $100$». El $1\\,\\%$ es una de esas cien partes: corre la coma dos lugares a la izquierda.'] },
+              { t: `El $${p}\\,\\%$ es $${p}$ veces eso: $${p}\\cdot ${num(N / 100)} = ${A}$.`, por: ['¿Cómo se multiplica de cabeza?', `Multiplica sin la coma, $${p}\\cdot ${N} = ${p * N}$, y después corre la coma dos lugares: $${p * N} \\div 100 = ${A}$.`] }
+            ],
+            comp: `Otro camino con el $10\\,\\%$: es $${N} \\div 10 = ${num(N / 10)}$, y el $${p}\\,\\%$ es $\\dfrac{${p}}{10}$ veces eso: $\\dfrac{${p}}{10}\\cdot ${num(N / 10)} = ${A}$.`,
+            si: {
+              alReves: { t: `Dividiste $${N}$ para $${p}$ y multiplicaste por $100$. Eso responde otra pregunta: de qué número es $${N}$ el $${p}\\,\\%$.`, paso: 1 },
+              sumaste: { t: `Sumaste el resultado a $${N}$. Eso sería aumentar el $${p}\\,\\%$; piden solo el $${p}\\,\\%$.`, paso: 2 },
+              unaCifra: { t: 'Dividiste para $10$ en vez de $100$. Por ciento es «de cada $100$»: la coma corre dos lugares.', paso: 1 }
+            }
+          },
           key: `p1${p},${N}`, sy: { e: `Rational(${p},100)*${N}` }
         });
       } },
@@ -1663,28 +1676,80 @@
       } },
       { d: 2, kind: 'problema', tipo: 'Proporción directa', micro: 'prop', gen: R => {
         const k = R.int(0, 1);
-        if (k === 0) { const cm = R.int(2, 9), km = R.pick([5, 10, 25, 50]), d = R.int(2, 15), ans = F(d * km, cm); if (!isInt(ans)) return null; return X(NX(ans, [{ v: F(cm * d, km), mis: 'orden' }, { v: d * km, mis: 'calculo' }, { v: F(cm * km, d), mis: 'orden' }], { pos: true, u: 'km' }), { q: `En un mapa, $${cm}\\ \\mathrm{cm}$ representan $${cm * km / cm * cm}\\ \\mathrm{km}$ reales. Dos ciudades están a $${d}\\ \\mathrm{cm}$ en el mapa. ¿A qué distancia real están?`.replace(`$${cm * km / cm * cm}\\ \\mathrm{km}$`, `$${km}\\ \\mathrm{km}$`), sol: { piden: 'La distancia real.', estrategia: 'Distancia real y distancia en el mapa son directamente proporcionales.', pasos: [[tx`\dfrac{${cm}}{${km}} = \dfrac{${d}}{x}`, 'proporción'], [tx`${cm}\,x = ${km}\cdot ${d}`, 'productos cruzados'], [tx`x = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{km}` }, key: `p3a${cm},${km},${d}`, sy: { e: `Rational(${d}*${km},${cm})` } }); }
+        const met = { f: 'regla-de-tres', t: 'Las dos cantidades crecen en la misma medida. Su división no cambia, así que se arma una proporción.' };
+        if (k === 0) { const cm = R.int(2, 9), km = R.pick([5, 10, 25, 50]), d = R.int(2, 15), ans = F(d * km, cm); if (!isInt(ans)) return null; return X(NX(ans, [{ v: F(cm * d, km), mis: 'orden', e: 'alReves' }, { v: d * km, mis: 'calculo', e: 'sinDividir' }, { v: F(cm * km, d), mis: 'orden' }], { pos: true, u: 'km' }), { q: `En un mapa, $${cm}\\ \\mathrm{cm}$ representan $${cm * km / cm * cm}\\ \\mathrm{km}$ reales. Dos ciudades están a $${d}\\ \\mathrm{cm}$ en el mapa. ¿A qué distancia real están?`.replace(`$${cm * km / cm * cm}\\ \\mathrm{km}$`, `$${km}\\ \\mathrm{km}$`),
+          sol: { v: 2, piden: 'Cuántos kilómetros reales hay entre las dos ciudades.', metodo: met,
+            pasos: [
+              { t: `Escribe la proporción, mapa sobre real: $\\dfrac{${cm}}{${km}} = \\dfrac{${d}}{x}$.`, por: ['¿Por qué es una proporción?', 'Si la distancia en el mapa se duplica, la real también. Las dos crecen igual, así que mapa dividido para real no cambia.'] },
+              { t: `Multiplica en cruz: $${cm}\\,x = ${km}\\cdot ${d} = ${km * d}$.`, por: ['¿Por qué se puede multiplicar en cruz?', `Es multiplicar los dos lados por $${km}$ y por $x$. Lo que se hace en los dos lados mantiene la igualdad.`] },
+              { t: `Divide para $${cm}$: $x = ${km * d} \\div ${cm} = ${fr(ans)}$ km.`, por: [`¿Por qué dividir para $${cm}$?`, `$${cm}\\,x$ es $${cm}$ por $x$, y dividir deshace multiplicar.`] }
+            ],
+            comp: `Otro camino: $${d}$ cm son $\\dfrac{${d}}{${cm}}$ veces $${cm}$ cm, así que la distancia real es $\\dfrac{${d}}{${cm}}\\cdot ${km} = ${fr(ans)}$ km.`,
+            si: {
+              alReves: { t: 'Pusiste la proporción al revés en un lado: mapa sobre real a un lado y real sobre mapa al otro. Los dos lados deben ir en el mismo orden.', paso: 1 },
+              sinDividir: { t: `Multiplicaste $${d}\\cdot ${km}$ y no dividiste para $${cm}$. Los $${km}$ km son de $${cm}$ cm, no de $1$ cm.`, paso: 3 }
+            }, siSinError: 2 },
+          key: `p3a${cm},${km},${d}`, sy: { e: `Rational(${d}*${km},${cm})` } }); }
         const g = R.int(2, 6), per = R.pick([150, 200, 250, 300]), want = R.int(3, 12), ans = F(per * want, g);
         if (!isInt(ans) || g === want) return null;
-        return X(NX(ans, [{ v: F(per * g, want), mis: 'inversa-directa' }, { v: per + want - g, mis: 'calculo' }, { v: per * want, mis: 'calculo' }], { pos: true, u: 'g' }), { q: `Una receta para ${g} personas lleva ${per} g de harina. ¿Cuántos gramos se necesitan para ${want} personas?`, sol: { piden: 'La harina para ' + want + ' personas.', estrategia: 'Más personas, más harina: proporción directa.', pasos: [[tx`\dfrac{${per}}{${g}} = \dfrac{x}{${want}}`, ''], [tx`x = \dfrac{${per}\cdot ${want}}{${g}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{g}` }, key: `p3b${g},${per},${want}`, sy: { e: `Rational(${per}*${want},${g})` } });
+        const u = F(per, g);
+        return X(NX(ans, [{ v: F(per * g, want), mis: 'inversa-directa', e: 'inversa' }, { v: per + want - g, mis: 'calculo', e: 'sumaste' }, { v: per * want, mis: 'calculo', e: 'sinDividir' }], { pos: true, u: 'g' }), { q: `Una receta para ${g} personas lleva ${per} g de harina. ¿Cuántos gramos se necesitan para ${want} personas?`,
+          sol: { v: 2, piden: `Cuántos gramos de harina hacen falta para $${want}$ personas.`, metodo: met,
+            pasos: [
+              { t: `Más personas, más harina en la misma medida: $\\dfrac{${per}}{${g}} = \\dfrac{x}{${want}}$.`, por: ['¿Por qué es una proporción directa?', 'Si las personas se duplican, la harina también. Los gramos por persona no cambian.'] },
+              { t: `Despeja: $x = \\dfrac{${per}\\cdot ${want}}{${g}} = \\dfrac{${per * want}}{${g}} = ${fr(ans)}$ g.`, por: [`¿Por qué se multiplica por $${want}$?`, `$x$ está dividida para $${want}$. Multiplicar los dos lados por $${want}$ la deja sola.`] }
+            ],
+            comp: `Por persona van $\\dfrac{${per}}{${g}}${isInt(u) ? ` = ${u.n}` : ''}$ g. Para $${want}$ personas: $${isInt(u) ? u.n : `\\dfrac{${per}}{${g}}`}\\cdot ${want} = ${fr(ans)}$ g.`,
+            si: {
+              inversa: { t: 'Lo resolviste como si más personas necesitaran menos harina. Aquí, a más personas, más harina: es directa.', paso: 1 },
+              sumaste: { t: `Sumaste las $${want - g}$ personas de diferencia como si fueran gramos. La harina no crece sumando: crece en proporción, multiplicando.`, paso: 1 },
+              sinDividir: { t: `Multiplicaste por $${want}$ sin dividir para $${g}$. Los $${per}$ g son para $${g}$ personas, no para una.`, paso: 2 }
+            }, siSinError: 2 },
+          key: `p3b${g},${per},${want}`, sy: { e: `Rational(${per}*${want},${g})` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Variación inversa', micro: 'prop', gen: R => {
         const w1 = R.int(3, 12), w2 = R.int(2, 20);
         if (w1 === w2) return null;
         const ans = F(R.int(1, 6) * w1 / gcd(w1, w2)), d1 = ans.n * w2 / w1;
         if (d1 < 2 || ans.n > 60) return null;
-        return X(NX(ans, [{ v: F(d1 * w2, w1), mis: 'inversa-directa' }, { v: d1 + w1 - w2, mis: 'calculo' }, { v: F(w1 * w2, d1), mis: 'calculo' }], { pos: true }), {
+        const T = w1 * d1;
+        return X(NX(ans, [{ v: F(d1 * w2, w1), mis: 'inversa-directa', e: 'directa' }, { v: d1 + w1 - w2, mis: 'calculo', e: 'sumaste' }, { v: F(w1 * w2, d1), mis: 'calculo' }], { pos: true }), {
           q: `${w1} obreros terminan una obra en ${d1} días. Si trabajan al mismo ritmo, ¿en cuántos días la terminarían ${w2} obreros?`,
-          sol: { piden: 'Los días con ' + w2 + ' obreros.', estrategia: 'Más obreros, menos días: variación inversa (el producto obreros·días es constante).', pasos: [[tx`${w1}\cdot ${d1} = ${w2}\cdot x`, 'producto constante'], [tx`x = \dfrac{${w1 * d1}}{${w2}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \text{días}`, comp: w2 > w1 ? 'Hay más obreros, así que debe tardar menos ✓' : 'Hay menos obreros, así que debe tardar más ✓' },
+          sol: {
+            v: 2, piden: `Cuántos días tardan $${w2}$ obreros en hacer la misma obra.`, metodo: { f: 'variacion-inversa', t: 'Más obreros, menos días. El trabajo total, obreros por días, no cambia.' },
+            pasos: [
+              { t: `Calcula el trabajo total en días de un obrero: $${w1}\\cdot ${d1} = ${T}$.`, por: ['¿Por qué se multiplica?', `Cada uno de los $${w1}$ obreros trabaja $${d1}$ días. Juntos son $${T}$ días de trabajo de un obrero, y la obra necesita eso.`] },
+              { t: `Reparte ese trabajo entre $${w2}$ obreros: $${T} \\div ${w2} = ${fr(ans)}$ días.`, por: ['¿Por qué se divide?', `El mismo trabajo se reparte entre $${w2}$ obreros que trabajan a la vez. Cada uno hace una parte, en menos días si son más.`] }
+            ],
+            comp: `${w2 > w1 ? 'Hay más obreros, así que debe tardar menos' : 'Hay menos obreros, así que debe tardar más'}: $${fr(ans)}$ días contra $${d1}$. Y $${w2}\\cdot ${fr(ans)} = ${T}$.`,
+            si: {
+              directa: { t: 'Usaste una regla de tres directa. Con más obreros se tarda menos: es inversa, y obreros por días no cambia.', paso: 1 },
+              sumaste: { t: 'Sumaste y restaste la diferencia de obreros a los días. Los días no cambian sumando: el producto obreros por días se mantiene.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `p4${w1},${d1},${w2}`, sy: { e: `Rational(${w1}*${d1},${w2})` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Precio original tras un descuento', micro: 'pct', gen: R => {
         const p = R.pick([10, 15, 20, 25, 30, 40]), orig = R.pick([40, 60, 80, 120, 160, 200, 240, 300]), fin = orig * (100 - p) / 100;
         if (!Number.isInteger(fin)) return null;
-        return X(NX(orig, [{ v: F(fin * (100 + p), 100), mis: 'pct-base' }, { v: fin + p, mis: 'calculo' }, { v: F(fin * 100, 100 + p), mis: 'pct-base' }], { pos: true, u: 'USD' }), {
+        const q = gcd(p, 100), k = (100 - p) / q, u = fin / k;
+        return X(NX(orig, [{ v: F(fin * (100 + p), 100), mis: 'pct-base', e: 'subiste' }, { v: fin + p, mis: 'calculo', e: 'sumastePct' }, { v: F(fin * 100, 100 + p), mis: 'pct-base' }], { pos: true, u: 'USD' }), {
           q: `Con un descuento del $${p}\\,\\%$, una chompa cuesta ${fin} dólares. ¿Cuál era su precio original?`,
-          sol: { piden: 'El precio antes del descuento.', estrategia: `Después del descuento se paga el $${100 - p}\\,\\%$ del precio original.`, pasos: [[tx`\dfrac{${100 - p}}{100}\,x = ${fin}`, 'planteamiento'], [tx`x = \dfrac{${fin}\cdot 100}{${100 - p}} = ${orig}`, '']], res: tx`${orig}\ \text{dólares}`, comp: `El $${p}\\,\\%$ de ${orig} es ${orig * p / 100}; $${orig} - ${orig * p / 100} = ${fin}$ ✓. Sumar el ${p} % a ${fin} no da el original, porque el porcentaje se calcula sobre otra base.` },
+          sol: {
+            v: 2, piden: 'El precio de la chompa antes del descuento, en dólares.', metodo: { f: 'porcentaje', t: `Los $${fin}$ dólares son el $${100 - p}\\,\\%$ del precio original. Con eso se arma el $100\\,\\%$.` },
+            pasos: [
+              { t: `Con $${p}\\,\\%$ de descuento pagas el $100\\,\\% - ${p}\\,\\% = ${100 - p}\\,\\%$ del precio original.`, por: [`¿Por qué el $${100 - p}\\,\\%$?`, 'El precio original es el $100\\,\\%$. El descuento quita una parte; lo que pagas es lo que queda.'] },
+              { t: `Parte ese $${100 - p}\\,\\%$ en pedazos de $${q}\\,\\%$: $${100 - p} \\div ${q} = ${k}$ pedazos.`, por: [`¿Para qué pedazos de $${q}\\,\\%$?`, 'Así sabes cuánto vale un pedazo. Con ese valor armas el $100\\,\\%$ de cabeza.'] },
+              { t: `Un pedazo de $${q}\\,\\%$ vale $${fin} \\div ${k} = ${u}$ dólares.`, por: ['¿Por qué se divide?', `Los $${fin}$ dólares son $${k}$ pedazos iguales.`] },
+              { t: `El original es el $100\\,\\%$: $100 \\div ${q} = ${100 / q}$ pedazos. Entonces $${u}\\cdot ${100 / q} = ${orig}$ dólares.`, por: [`¿Por qué $${100 / q}$ pedazos?`, `En el $100\\,\\%$ caben $${100 / q}$ pedazos de $${q}\\,\\%$.`] }
+            ],
+            comp: `Comprueba en el enunciado: el $${p}\\,\\%$ de $${orig}$ es $${orig} \\div 100\\cdot ${p} = ${orig * p / 100}$, y $${orig} - ${orig * p / 100} = ${fin}$.`,
+            si: {
+              subiste: { t: `Le sumaste el $${p}\\,\\%$ a $${fin}$. Pero el descuento se calculó sobre el original, que es mayor. Por eso no vuelves al original.`, paso: 1 },
+              sumastePct: { t: `Sumaste $${p}$ dólares. El descuento es el $${p}\\,\\%$ del precio, no $${p}$ dólares.`, paso: 1 }
+            }, siSinError: 4
+          },
           key: `p5${p},${orig}`, sy: { e: `solve(Eq(Rational(${100 - p},100)*x,${fin}),x)[0]` }
         });
       } },
@@ -1692,9 +1757,18 @@
         const a = R.int(2, 7), b = R.int(2, 9);
         if (gcd(a, b) !== 1) return null;
         const g = R.pick(['niñas', 'estudiantes de la mañana', 'bolas rojas']), h = { 'niñas': 'niños', 'estudiantes de la mañana': 'estudiantes de la tarde', 'bolas rojas': 'bolas azules' }[g];
-        return X(CON(R, $(fr(F(a, a + b))), [{ t: $(fr(F(a, b))), mis: 'razon-total' }, $(fr(F(b, a + b))), { t: $(fr(F(b, a))), mis: 'orden' }, $(fr(F(a, a + b + 1)))]), {
+        return X(CON(R, $(fr(F(a, a + b))), [{ t: $(fr(F(a, b))), mis: 'razon-total', e: 'parteParte' }, { t: $(fr(F(b, a + b))), e: 'laOtra' }, { t: $(fr(F(b, a))), mis: 'orden' }, $(fr(F(a, a + b + 1)))]), {
           q: `La razón entre ${g} y ${h} es $${a} : ${b}$. ¿Qué fracción del total son ${g}?`, kind: 'concepto',
-          sol: { piden: 'La fracción del total.', estrategia: `De cada $${a} + ${b} = ${a + b}$, hay ${a} ${g}.`, pasos: [[tx`\dfrac{${a}}{${a} + ${b}} = \dfrac{${a}}{${a + b}}`, '']], res: fr(F(a, a + b)) }, key: `p6${a},${b},${g}`
+          sol: { v: 2, tipo: 'concepto', piden: `Qué parte de todo el grupo son ${g}.`, metodo: { f: 'razones', t: 'Una razón compara las partes entre sí. Para la fracción del total, el total va abajo.' },
+            pasos: [
+              { t: `La razón $${a} : ${b}$ dice: por cada $${a}$ ${g} hay $${b}$ ${h}.`, por: ['¿Qué es una razón?', 'Compara dos cantidades: cuántas hay de una por cada tantas de la otra.'] },
+              { t: `En cada grupo de $${a} + ${b} = ${a + b}$ hay $${a}$ ${g}. La fracción del total es $\\dfrac{${a}}{${a + b}}$.`, por: ['¿Por qué se suma abajo?', 'El total es todo el grupo: los de un tipo más los del otro. La fracción del total lleva el total abajo.'] }
+            ],
+            si: {
+              parteParte: { t: `Pusiste $\\dfrac{${a}}{${b}}$: comparaste con la otra parte, no con el total.`, paso: 2 },
+              laOtra: { t: `Diste la fracción de ${h}. La pregunta es por ${g}, que son los $${a}$ de la razón.`, paso: 1 }
+            }, siSinError: 2 },
+          key: `p6${a},${b},${g}`
         });
       } }
     ]

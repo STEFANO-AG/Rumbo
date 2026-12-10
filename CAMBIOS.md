@@ -8,6 +8,7 @@
 - **Lote 6 · 1.2 Teoría de números** (6 plantillas): MCD, mcm, problemas de ¿MCD o mcm? (luces y cintas), números primos, descomposición en factores primos y residuos con mcm. Fichas nuevas: descomposición en factores primos, MCD y mcm, y números primos. En «¿cuál es primo?», cada opción incorrecta tiene su propio «Si elegiste…» con su descomposición.
 - **Lote 7 · 1.3 Números racionales** (6 plantillas): números mixtos, fracción compuesta, decimal periódico a fracción, problema de gastos con fracciones, «¿en qué paso está el error?» y un número entre dos fracciones. Fichas nuevas: números mixtos, fracción compuesta y decimal periódico a fracción. Los números mixtos se verifican escritos como suma ($2 + \dfrac{7}{20}$), porque $2\tfrac{7}{20}$ se leería como multiplicación.
 - **Lote 8 · 1.4 Números reales** (6 plantillas): leyes de los exponentes, suma de radicales, racionalizar (con raíz y con conjugado), notación científica, exponente cero y negativo, y exponentes fraccionarios. Fichas nuevas: leyes de los exponentes, simplificar y sumar radicales, racionalizar y notación científica.
+- **Lote 9 · 1.5 Razones, proporciones y porcentajes** (5 plantillas; la de porcentajes sucesivos ya estaba): porcentaje de una cantidad, proporción directa (mapa y receta), variación inversa, precio original tras un descuento (por pedazos de porcentaje, de cabeza) y razón parte:total. Fichas nuevas: porcentaje de una cantidad, proporción directa, variación inversa y razones.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

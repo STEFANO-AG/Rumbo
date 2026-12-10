@@ -96,5 +96,34 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$1236$ para $12$: $12$ cabe $1$ vez en $12$ y sobra $0$. Bajas el $3$: no alcanza, escribes $0$. Bajas el $6$: $12 \\cdot 3 = 36$. Cociente $103$, residuo $0$. Comprueba: $12 \\cdot 103 = 1236$.',
     error: 'Olvidar el $0$ del cociente: $1236$ para $12$ da $103$, no $13$.',
     rel: ['multiplicacion-larga']
+  },
+  'jerarquia': {
+    t: 'Orden de las operaciones', tema: 'mt02', exam: 'AMBOS',
+    que: 'El orden acordado para resolver una expresión con varias operaciones, para que todos lleguen al mismo resultado.',
+    cuando: 'Siempre que una expresión tenga dos o más operaciones distintas, también cuando tiene letras.',
+    como: [
+      'Signos de agrupación, de adentro hacia afuera: paréntesis, corchetes y llaves.',
+      'Potencias y raíces.',
+      'Multiplicaciones y divisiones, de izquierda a derecha.',
+      'Sumas y restas, de izquierda a derecha.'
+    ],
+    porque: 'Multiplicar es una suma abreviada: $3 \\cdot 4 = 4 + 4 + 4$. Por eso se completa antes de sumarla con otros números. Los paréntesis sirven para cambiar ese orden cuando hace falta.',
+    ejemplo: '$12 - 3 \\cdot 2^2$: primero la potencia, $2^2 = 4$. Luego $3 \\cdot 4 = 12$. Al final $12 - 12 = 0$.',
+    error: 'Operar de izquierda a derecha sin mirar el orden: $2 + 3 \\cdot 4$ da $14$, no $20$. Y $-3^2$ vale $-9$: el cuadrado es solo del $3$.',
+    rel: ['signos-agrupacion']
+  },
+  'signos-agrupacion': {
+    t: 'Signos de agrupación', tema: 'mt02', exam: 'AMBOS',
+    que: 'Paréntesis $(\\ )$, corchetes $[\\ ]$ y llaves $\\{\\ \\}$. Juntan lo que debe resolverse antes que lo demás.',
+    cuando: 'Cuando una expresión tiene uno dentro de otro, o un signo menos delante de un paréntesis.',
+    como: [
+      'Resuelve primero el de más adentro hasta que sea un solo número.',
+      'Sigue con el que lo contiene, y así hasta afuera.',
+      'Un menos delante de un paréntesis resta todo lo que vale el paréntesis.'
+    ],
+    porque: 'Cada signo de agrupación es como una caja. Para usar la de afuera, necesitas saber cuánto vale la de adentro.',
+    ejemplo: '$20 - [\\,8 - (5 - 2)\\,]$: el paréntesis vale $5 - 2 = 3$; el corchete, $8 - 3 = 5$; al final $20 - 5 = 15$.',
+    error: 'Quitar un paréntesis precedido de menos y cambiar el signo solo del primer número: $10 - (4 - 1)$ es $10 - 4 + 1 = 7$, no $10 - 4 - 1$.',
+    rel: ['jerarquia']
   }
 };

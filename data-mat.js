@@ -367,45 +367,121 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Jerarquía básica', micro: 'jer', gen: R => {
         const a = R.int(2, 20), b = R.int(2, 9), c = R.int(2, 9), k = R.int(0, 1);
-        if (k === 0) { const ans = a + b * c; return X(NX(ans, [{ v: (a + b) * c, mis: 'jerarquia' }, { v: a * b + c, mis: 'jerarquia' }, { v: ans + 1, mis: 'calculo' }]), { q: `Calcula $${a} + ${b} \\cdot ${c}$.`, sol: { piden: 'El valor de la expresión.', estrategia: 'Primero la multiplicación, después la suma.', pasos: [[tx`${a} + ${b} \cdot ${c} = ${a} + ${b * c}`, 'multiplicación'], [tx`= ${ans}`, 'suma']], res: String(ans) }, key: `j1${a},${b},${c}`, sy: { e: `${a}+${b}*${c}` } }); }
+        if (k === 0) { const ans = a + b * c; return X(NX(ans, [{ v: (a + b) * c, mis: 'jerarquia', e: 'sumaPrimero' }, { v: a * b + c, mis: 'jerarquia' }, { v: ans + 1, mis: 'calculo' }]), { q: `Calcula $${a} + ${b} \\cdot ${c}$.`, sol: {
+          v: 2, piden: `El valor de $${a} + ${b} \\cdot ${c}$.`, metodo: { f: 'jerarquia', t: 'Primero se multiplica y después se suma o se resta.' },
+          pasos: [
+            { t: `Multiplica primero: $${b} \\cdot ${c} = ${b * c}$.`, por: ['¿Por qué no se suma primero?', `La multiplicación va antes que la suma. $${b} \\cdot ${c}$ es una suma abreviada: $${c}$ veces el $${b}$. Primero se completa ese grupo.`] },
+            { t: `Suma: $${a} + ${b * c} = ${ans}$.`, por: ['¿Por qué ahora sí se suma?', 'Ya no queda ninguna multiplicación. Solo falta la suma.'] }
+          ],
+          comp: `Haz las operaciones inversas: $${ans} - ${a} = ${b * c}$ y $${b * c} \\div ${c} = ${b}$. Vuelves a los números del inicio.`,
+          si: { sumaPrimero: { t: `Sumaste $${a} + ${b}$ antes de multiplicar. La multiplicación va primero: el $${c}$ multiplica solo al $${b}$.`, paso: 1 } }, siSinError: 1 }, key: `j1${a},${b},${c}`, sy: { e: `${a}+${b}*${c}` } }); }
         const ans = a * c - b * c;
-        return X(NX(ans, [{ v: (a * c - b) * c, mis: 'jerarquia' }, { v: a * (c - b) * c, mis: 'jerarquia' }, { v: a * c + b * c, mis: 'signo' }]), { q: `Calcula $${a} \\cdot ${c} - ${b} \\cdot ${c}$.`, sol: { piden: 'El valor de la expresión.', estrategia: 'Las dos multiplicaciones primero; después la resta.', pasos: [[tx`${a}\cdot ${c} - ${b}\cdot ${c} = ${a * c} - ${b * c}`, 'multiplicaciones'], [tx`= ${ans}`, 'resta']], res: String(ans) }, key: `j2${a},${b},${c}`, sy: { e: `${a}*${c}-${b}*${c}` } });
+        return X(NX(ans, [{ v: (a * c - b) * c, mis: 'jerarquia', e: 'restaPrimero' }, { v: a * (c - b) * c, mis: 'jerarquia' }, { v: a * c + b * c, mis: 'signo', e: 'signo' }]), { q: `Calcula $${a} \\cdot ${c} - ${b} \\cdot ${c}$.`, sol: {
+          v: 2, piden: `El valor de $${a} \\cdot ${c} - ${b} \\cdot ${c}$.`, metodo: { f: 'jerarquia', t: 'Primero se multiplica y después se suma o se resta.' },
+          pasos: [
+            { t: `Haz las dos multiplicaciones: $${a} \\cdot ${c} = ${a * c}$ y $${b} \\cdot ${c} = ${b * c}$.`, por: ['¿Por qué las dos antes de restar?', 'Las multiplicaciones van antes que las sumas y las restas, estén donde estén.'] },
+            { t: `Resta: $${a * c} - ${b * c} = ${ans}$.`, por: ['¿Por qué ahora sí se resta?', 'Ya no queda ninguna multiplicación. Solo falta la resta.'] }
+          ],
+          comp: `Por otro camino: son $${a}$ veces $${c}$ menos $${b}$ veces $${c}$, es decir, $${a - b}$ veces $${c}$: $${P_(a - b)} \\cdot ${c} = ${ans}$.`,
+          si: {
+            restaPrimero: { t: `Restaste $${a * c} - ${b}$ antes de multiplicar $${b} \\cdot ${c}$. El $${c}$ multiplica solo al $${b}$, y esa multiplicación va primero.`, paso: 1 },
+            signo: { t: 'Sumaste los dos productos. Entre ellos hay un signo menos: se restan.', paso: 2 }
+          }, siSinError: 1 }, key: `j2${a},${b},${c}`, sy: { e: `${a}*${c}-${b}*${c}` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Potencias y signo menos', micro: 'jer', gen: R => {
         const a = R.int(2, 6), b = R.int(2, 5), c = R.int(1, 9), ans = -(a * a) + b * c;
-        return X(NX(ans, [{ v: a * a + b * c, mis: 'menos-cuadrado' }, { v: (-(a * a) + b) * c, mis: 'jerarquia' }, { v: -(a * 2) + b * c, mis: 'calculo' }]), {
+        return X(NX(ans, [{ v: a * a + b * c, mis: 'menos-cuadrado', e: 'menosCuadrado' }, { v: (-(a * a) + b) * c, mis: 'jerarquia', e: 'sumaPrimero' }, { v: -(a * 2) + b * c, mis: 'calculo', e: 'doble' }]), {
           q: `Calcula $-${a}^2 + ${b} \\cdot ${c}$.`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'La potencia va antes que el signo: $-a^2 = -(a^2)$. Después la multiplicación y al final la suma.', pasos: [[tx`-${a}^2 + ${b}\cdot ${c} = -${a * a} + ${b * c}`, 'potencia y producto'], [tx`= ${ans}`, 'suma de enteros']], res: String(ans), comp: `Ojo: $(-${a})^2 = ${a * a}$, pero $-${a}^2 = -${a * a}$.` },
+          sol: {
+            v: 2, piden: `El valor de $-${a}^2 + ${b} \\cdot ${c}$.`, metodo: { f: 'jerarquia', t: 'Primero la potencia, después la multiplicación y al final la suma.' },
+            pasos: [
+              { t: `Eleva al cuadrado solo el $${a}$: $${a}^2 = ${a * a}$, así que $-${a}^2$ vale $-${a * a}$.`, por: [`¿Por qué da $-${a * a}$ y no $${a * a}$?`, `La potencia va antes que el signo menos. El cuadrado afecta solo al $${a}$, que es el número que toca. El menos se pone después.`] },
+              { t: `Multiplica: $${b} \\cdot ${c} = ${b * c}$.`, por: ['¿Por qué la multiplicación antes de la suma?', 'Las multiplicaciones van antes que las sumas.'] },
+              { t: `Suma: $-${a * a} + ${b * c} = ${ans}$.`, por: ['¿Cómo se suma un negativo con un positivo?', `Es lo mismo que restar: $${b * c} - ${a * a} = ${ans}$.${ans < 0 ? ' Como lo que se quita es mayor, el resultado es negativo.' : ''}`] }
+            ],
+            comp: `Vuelve atrás: $${P_(ans)} + ${a * a} = ${b * c}$, que es $${b} \\cdot ${c}$.`,
+            si: {
+              menosCuadrado: { t: `Elevaste $-${a}$ al cuadrado, como si estuviera entre paréntesis. Sin paréntesis, el cuadrado es solo del $${a}$: el resultado lleva el menos.`, paso: 1 },
+              sumaPrimero: { t: `Sumaste $-${a * a} + ${b}$ antes de multiplicar por $${c}$. La multiplicación va primero.`, paso: 2 },
+              doble: { t: `Multiplicaste $${a}$ por $2$. El $2$ de arriba es un exponente: $${a}^2 = ${a} \\cdot ${a} = ${a * a}$.`, paso: 1 }
+            }
+          },
           key: `j3${a},${b},${c}`, sy: { e: `-${a}**2+${b}*${c}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Signos de agrupación', micro: 'signos', gen: R => {
         const a = R.int(10, 30), b = R.int(2, 9), c = R.int(2, 9), d = R.int(1, 9), ans = a - (b - (c - d));
-        return X(NX(ans, [{ v: a - b - c - d, mis: 'menos-parentesis' }, { v: a - b + c + d, mis: 'menos-parentesis' }, { v: a - (b - c) - d, mis: 'menos-parentesis' }]), {
+        const p1 = c - d, p2 = b - p1;
+        return X(NX(ans, [{ v: a - b - c - d, mis: 'menos-parentesis', e: 'sinCambiar' }, { v: a - b + c + d, mis: 'menos-parentesis', e: 'unaVez' }, { v: a - (b - c) - d, mis: 'menos-parentesis' }]), {
           q: `Calcula $${a} - [\\,${b} - (${c} - ${d})\\,]$.`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'De adentro hacia afuera: primero el paréntesis, después el corchete.', pasos: [[tx`${a} - [\,${b} - (${c} - ${d})\,] = ${a} - [\,${b} - ${P_(c - d)}\,]`, 'paréntesis'], [tx`= ${a} - ${P_(b - (c - d))}`, 'corchete'], [tx`= ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: `El valor de $${a} - [\\,${b} - (${c} - ${d})\\,]$.`, metodo: { f: 'signos-agrupacion', t: 'Resuelve de adentro hacia afuera: primero el paréntesis, después el corchete.' },
+            pasos: [
+              { t: `Resuelve el paréntesis de adentro: $${c} - ${d} = ${p1}$.`, por: ['¿Por qué se empieza por adentro?', 'El corchete contiene al paréntesis. Para saber cuánto vale el corchete, primero necesitas el número del paréntesis.'] },
+              { t: `Resuelve el corchete: $${b} - ${P_(p1)} = ${p2}$.`, por: ['¿Qué número se resta aquí?', `El corchete es $${b}$ menos lo que vale el paréntesis, que es $${p1}$.${p1 < 0 ? ' Restar un negativo es sumar.' : ''}`] },
+              { t: `Resta el corchete completo: $${a} - ${P_(p2)} = ${ans}$.`, por: ['¿Por qué se resta todo el corchete?', `El signo menos de afuera afecta a todo el corchete, que vale $${p2}$.`] }
+            ],
+            comp: `Quitando los signos de agrupación: $${a} - ${b} + ${c} - ${d} = ${ans}$. Cada menos delante de un paréntesis cambia el signo de todo lo de adentro.`,
+            si: {
+              sinCambiar: { t: 'Quitaste el corchete y el paréntesis sin cambiar los signos. Un menos delante de un paréntesis cambia el signo de todo lo de adentro.', paso: 2 },
+              unaVez: { t: `Cambiaste el signo del $${d}$ una sola vez. Está dentro de dos signos menos, el del corchete y el del paréntesis: con dos cambios vuelve a ser menos.`, paso: 2 }
+            }
+          },
           key: `j4${a},${b},${c},${d}`, sy: { e: `${a}-(${b}-(${c}-${d}))` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'De palabras a operaciones', micro: 'jer', gen: R => {
         const a = R.int(3, 9), b = R.int(2, 8), c = R.int(2, 5), ans = 2 * (a + b) - c * c;
-        return X(NX(ans, [{ v: 2 * a + b - c * c, mis: 'jerarquia' }, { v: 2 * (a + b) - 2 * c, mis: 'calculo' }, { v: (2 * (a + b) - c) * c, mis: 'jerarquia' }]), {
+        return X(NX(ans, [{ v: 2 * a + b - c * c, mis: 'jerarquia', e: 'sinParentesis' }, { v: 2 * (a + b) - 2 * c, mis: 'calculo', e: 'doble' }, { v: (2 * (a + b) - c) * c, mis: 'jerarquia' }]), {
           q: `Al doble de la suma de ${a} y ${b} réstale el cuadrado de ${c}. ¿Qué número se obtiene?`,
-          sol: { piden: 'El resultado de la operación descrita.', estrategia: '«El doble de la suma» necesita paréntesis: $2(a + b)$.', pasos: [[tx`2(${a} + ${b}) - ${c}^2`, 'traducción'], [tx`= 2 \cdot ${a + b} - ${c * c}`, 'paréntesis y potencia'], [tx`= ${2 * (a + b)} - ${c * c} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'El número que resulta de la operación descrita con palabras.', metodo: { f: 'jerarquia', t: 'Escribe la operación con símbolos, con paréntesis donde haga falta, y resuélvela en orden.' },
+            pasos: [
+              { t: `Escribe la operación: $2(${a} + ${b}) - ${c}^2$.`, por: ['¿Por qué va la suma entre paréntesis?', `«El doble de la suma» dice que primero se suma y después se duplica el resultado. Sin paréntesis, solo se duplicaría el $${a}$.`] },
+              { t: `Resuelve el paréntesis y el cuadrado: $${a} + ${b} = ${a + b}$ y $${c}^2 = ${c * c}$.`, por: [`¿Por qué $${c}^2$ es $${c * c}$?`, `El cuadrado de un número es el número por sí mismo: $${c} \\cdot ${c} = ${c * c}$.`] },
+              { t: `Duplica y resta: $2 \\cdot ${a + b} - ${c * c} = ${2 * (a + b)} - ${c * c} = ${ans}$.`, por: ['¿Por qué se duplica antes de restar?', 'La multiplicación va antes que la resta.'] }
+            ],
+            comp: `Vuelve atrás: $${P_(ans)} + ${c * c} = ${2 * (a + b)}$, que es el doble de $${a + b}$.`,
+            si: {
+              sinParentesis: { t: `Duplicaste solo el $${a}$. «El doble de la suma» pide duplicar $${a} + ${b}$ completo.`, paso: 1 },
+              doble: { t: `Calculaste $${c}^2$ como $2 \\cdot ${c}$. El cuadrado es $${c} \\cdot ${c} = ${c * c}$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `j5${a},${b},${c}`, sy: { e: `2*(${a}+${b})-${c}**2` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
         const a = R.int(2, 9), b = R.int(2, 6), c = R.int(2, 6), bad = R.int(0, 1);
         const steps = bad === 0 ? [tx`${a} + ${b} \cdot ${c} = ${a + b} \cdot ${c}`, tx`= ${(a + b) * c}`, tx`\text{Resultado: } ${(a + b) * c}`] : [tx`${a} + ${b} \cdot ${c} = ${a} + ${b * c}`, tx`= ${a + b * c + 1}`, tx`\text{Resultado: } ${a + b * c + 1}`];
-        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} + ${b} \\cdot ${c}$ así:`, steps, bad, mis: bad === 0 ? 'jerarquia' : 'calculo', why: bad === 0 ? `En el paso 1 sumó antes de multiplicar. Lo correcto: $${a} + ${b * c} = ${a + b * c}$.` : `El paso 1 está bien; en el paso 2 la suma es $${a} + ${b * c} = ${a + b * c}$.` }), { key: `se2${a},${b},${c},${bad}` });
+        return X(STEPERR(R, { intro: `Un estudiante calculó $${a} + ${b} \\cdot ${c}$ así:`, steps, bad, mis: bad === 0 ? 'jerarquia' : 'calculo', why: bad === 0 ? `En el paso 1 sumó antes de multiplicar. Lo correcto: $${a} + ${b * c} = ${a + b * c}$.` : `El paso 1 está bien; en el paso 2 la suma es $${a} + ${b * c} = ${a + b * c}$.` }), { key: `se2${a},${b},${c},${bad}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido.', metodo: { f: 'jerarquia', t: 'Revisa cada paso con el orden de las operaciones: primero se multiplica y después se suma.' },
+            pasos: bad === 0 ? [
+              { t: `En el paso 1 sumó $${a} + ${b}$ antes de multiplicar.`, por: ['¿Por qué eso está mal?', `La multiplicación va antes que la suma: $${b} \\cdot ${c}$ se resuelve primero.`] },
+              { t: `Lo correcto es $${a} + ${b} \\cdot ${c} = ${a} + ${b * c} = ${a + b * c}$.`, por: ['¿Por qué la multiplicación va primero?', `$${b} \\cdot ${c}$ es una suma abreviada: $${c}$ veces el $${b}$. Primero se completa ese grupo y después se suma lo demás.`] }
+            ] : [
+              { t: `El paso 1 está bien: hizo primero $${b} \\cdot ${c} = ${b * c}$.`, por: ['¿Por qué ese paso está bien?', 'Respeta el orden: la multiplicación va antes que la suma.'] },
+              { t: `En el paso 2 la suma da $${a} + ${b * c} = ${a + b * c}$, no $${a + b * c + 1}$.`, por: ['¿Cómo se comprueba la suma?', `Resta para volver: $${a + b * c} - ${b * c} = ${a}$.`] }
+            ] } });
       } },
       { d: 3, kind: 'problema', tipo: 'Expresión con llaves y división', micro: 'jer', gen: R => {
         const b = R.int(2, 5), c = R.int(2, 6), inner = b * c, k = R.pick([2, 3, 4]), a = inner * k + R.int(1, 9), ans = a - inner * k, e = R.int(2, 9);
         const tot = (a - b * c * k) + e;
-        return X(NX(tot, [{ v: a - b * c * k - e, mis: 'menos-parentesis' }, { v: Math.round((a - b * c) * k) + e, mis: 'jerarquia' }, { v: tot + k, mis: 'calculo' }]), {
+        return X(NX(tot, [{ v: a - b * c * k - e, mis: 'menos-parentesis', e: 'menosLlave' }, { v: Math.round((a - b * c) * k) + e, mis: 'jerarquia', e: 'restaPrimero' }, { v: tot + k, mis: 'calculo' }]), {
           q: `Calcula $\\{\\,${a} - ${k}\\,[\\,${b} \\cdot ${c}\\,]\\,\\} + ${e}$.`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'Corchete, después la multiplicación por ' + k + ', luego la llave y al final la suma.', pasos: [[tx`\{\,${a} - ${k}[\,${b}\cdot ${c}\,]\,\} + ${e} = \{\,${a} - ${k}\cdot ${inner}\,\} + ${e}`, 'corchete'], [tx`= \{\,${a} - ${inner * k}\,\} + ${e}`, 'multiplicación'], [tx`= ${ans} + ${e} = ${tot}`, '']], res: String(tot) },
+          sol: {
+            v: 2, piden: `El valor de $\\{\\,${a} - ${k}\\,[\\,${b} \\cdot ${c}\\,]\\,\\} + ${e}$.`, metodo: { f: 'signos-agrupacion', t: 'De adentro hacia afuera. Dentro de cada signo de agrupación, primero se multiplica y después se resta.' },
+            pasos: [
+              { t: `Resuelve el corchete: $${b} \\cdot ${c} = ${inner}$.`, por: ['¿Por qué se empieza por el corchete?', 'Es el signo de agrupación de más adentro. Hay que saber cuánto vale antes de usarlo.'] },
+              { t: `Multiplica: $${k} \\cdot ${inner} = ${inner * k}$.`, por: [`¿Por qué se multiplica por $${k}$?`, `El $${k}$ está pegado al corchete: eso es una multiplicación. Y va antes que la resta.`] },
+              { t: `Resuelve la llave: $${a} - ${inner * k} = ${ans}$.`, por: ['¿Por qué ahora la resta?', 'Dentro de la llave ya no queda ninguna multiplicación.'] },
+              { t: `Suma lo de afuera: $${ans} + ${e} = ${tot}$.`, por: [`¿Por qué el $${e}$ va al final?`, 'Está fuera de la llave. Se suma cuando la llave ya es un solo número.'] }
+            ],
+            comp: `Vuelve atrás: $${tot} - ${e} = ${ans}$ y $${ans} + ${inner * k} = ${a}$, el número del inicio.`,
+            si: {
+              menosLlave: { t: `Restaste también el $${e}$, como si estuviera dentro de la llave. Está afuera y con signo más: se suma.`, paso: 4 },
+              restaPrimero: { t: `Restaste $${a} - ${inner}$ antes de multiplicar por $${k}$. El $${k}$ multiplica solo al corchete, y esa multiplicación va primero.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `j6${a},${b},${c},${k},${e}`, sy: { e: `(${a}-${k}*(${b}*${c}))+${e}` }
         });
       } }

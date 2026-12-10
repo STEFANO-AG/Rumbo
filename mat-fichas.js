@@ -750,6 +750,51 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$v = v_0 + at$. Resta $v_0$: $v - v_0 = at$. Divide para $a$: $t = \\dfrac{v - v_0}{a}$.',
     error: 'Dividir solo una parte del lado: de $v - v_0 = at$ no sale $\\dfrac{v}{a} - v_0$.',
     rel: ['despejar']
+  },
+  'sistemas-2x2': {
+    t: 'Sistema de dos ecuaciones (2×2)', tema: 'mt32', exam: 'AMBOS',
+    que: 'Son dos ecuaciones con dos letras, $x$ e $y$. La solución es el par de valores que cumple las dos a la vez.',
+    cuando: 'Hay dos cantidades que no conoces y dos datos sobre ellas. Por ejemplo: autos y motos, dos tipos de monedas, suma y diferencia.',
+    como: [
+      'Eliminación: multiplica las ecuaciones para que la $x$ lleve el mismo número en las dos. Ese número se llama coeficiente.',
+      'Resta las ecuaciones: la $x$ se va y queda una ecuación con solo $y$.',
+      'Sustitución: despeja una letra en una ecuación y reemplázala en la otra.',
+      'Con una letra hallada, reemplaza para hallar la otra. Escribe el par en orden: $(x;\ y)$.'
+    ],
+    porque: 'Si dos igualdades son ciertas, su suma y su resta también lo son. Multiplicar toda una ecuación por un número tampoco la cambia. Por eso se pueden combinar hasta que quede una sola letra.',
+    ejemplo: '$x + y = 7$ y $x - y = 1$. Suma las dos: $2x = 8$, así $x = 4$. Reemplaza: $4 + y = 7$, así $y = 3$. Par: $(4;\ 3)$.',
+    error: 'Restar mal un negativo: $3y - (-y)$ es $4y$, no $2y$. Comprueba siempre el par en la ecuación que no usaste.',
+    rel: ['tipos-de-sistema', 'despejar']
+  },
+  'sistemas-3x3': {
+    t: 'Sistema de tres ecuaciones (3×3)', tema: 'mt32', exam: 'EPN',
+    que: 'Son tres ecuaciones con tres letras, $x$, $y$ y $z$. La solución es la terna $(x;\ y;\ z)$ que cumple las tres.',
+    cuando: 'El ejercicio da tres ecuaciones con tres letras.',
+    como: [
+      'Elige una letra para eliminar, por ejemplo la $z$.',
+      'Combina dos pares de ecuaciones para que la $z$ se cancele. Quedan dos ecuaciones con $x$ e $y$.',
+      'Resuelve ese sistema 2×2.',
+      'Reemplaza $x$ e $y$ en una ecuación de partida para hallar $z$.'
+    ],
+    porque: 'Cada combinación de ecuaciones ciertas también es cierta. Al quitar la misma letra dos veces, el problema se reduce a uno que ya sabes resolver.',
+    ejemplo: '$x + y + z = 6$, $x - y - z = 0$ y $y - z = 1$. Suma las dos primeras: $2x = 6$, así $x = 3$. Queda $y + z = 3$ y $y - z = 1$: $y = 2$, $z = 1$.',
+    error: 'Eliminar letras distintas en cada par. Si en un par quitas la $z$ y en el otro la $y$, no queda un sistema 2×2.',
+    rel: ['sistemas-2x2']
+  },
+  'tipos-de-sistema': {
+    t: '¿Cuántas soluciones tiene un sistema?', tema: 'mt32', exam: 'AMBOS',
+    que: 'Cada ecuación de un sistema 2×2 es una recta. Las rectas pueden cortarse una vez, no cortarse nunca o ser la misma.',
+    cuando: 'Preguntan cuántas soluciones hay, o qué valor hace que no haya solución o que haya infinitas.',
+    como: [
+      'Compara los números de la $x$ y de la $y$. ¿Los de la segunda son los de la primera por un mismo número?',
+      'Si no: las rectas se cortan en un punto. Hay una solución.',
+      'Si sí, mira el lado derecho. Si también va multiplicado por ese número, es la misma recta: infinitas soluciones.',
+      'Si el lado derecho no va multiplicado igual, son paralelas: ninguna solución.'
+    ],
+    porque: 'Los números de la $x$ y de la $y$ fijan la inclinación de la recta. El lado derecho solo la mueve de lugar. Misma inclinación y otro lugar: paralelas.',
+    ejemplo: '$x + 2y = 3$ y $2x + 4y = 7$. La $x$ y la $y$ van por $2$, pero $3 \cdot 2 = 6$, no $7$. Son paralelas: no hay solución.',
+    error: 'Creer que todo sistema tiene una sola solución. Nunca hay exactamente dos: dos rectas distintas se cortan una vez o ninguna.',
+    rel: ['sistemas-2x2']
   }
 };
 

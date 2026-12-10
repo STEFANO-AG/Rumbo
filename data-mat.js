@@ -94,7 +94,7 @@
   // Par o terna ordenada.
   function NP(vs, dis, names) {
     const S = w => $(tx`\left(${w.map(TX).join(';\ ')}\right)`), out = [{ t: S(vs) }];
-    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null }); });
+    (dis || []).forEach(d => { if (out.length < 5 && !out.some(z => z.t === S(d.v))) out.push({ t: S(d.v), mis: d.mis || null, e: d.e || null }); });
     [vs.slice().reverse(), vs.map(neg), vs.map(v => add(v, 1)), vs.map((v, i) => (i ? v : neg(v))), vs.map((v, i) => (i ? neg(v) : v)), vs.map(v => sub(v, 2)), vs.map(v => mul(v, 2))].forEach(v => { if (out.length < 5 && !out.some(z => z.t === S(v))) out.push({ t: S(v) }); });
     const a = { t: vs.length === 2 ? 'pair' : 'triple', v: vs.map(norm) }; if (names) a.names = names;
     return { o: out, ans: a, sy: { a: `Tuple(${vs.map(PY).join(',')})` } };
@@ -3184,6 +3184,29 @@
   };
 
   // ---------- 3.2 Sistemas de ecuaciones lineales ----------
+  // Eliminación en un sistema 2×2 (formato 2): pasos para hallar y, luego x en (1).
+  const EL2 = (a1, b1, c1, a2, b2, c2, x0, y0) => {
+    const same = a1 === a2, opp = a1 === -a2, m1 = same || opp ? 1 : a2, m2 = same ? 1 : opp ? -1 : a1;
+    const Y = b1 * m1 - b2 * m2, C = c1 * m1 - c2 * m2, V = ['x', 'y'], pasos = [];
+    if (same) pasos.push({ t: `La $x$ ya lleva el mismo número, $${a1}$, en (1) y en (2).`, por: ['¿Para qué sirve que sea el mismo?', 'Al restar las dos ecuaciones, la $x$ se va. Queda una ecuación con una sola letra, la $y$.'] });
+    else if (opp) pasos.push({ t: `La $x$ lleva números opuestos: $${a1}$ en (1) y $${a2}$ en (2).`, por: ['¿Para qué sirven los opuestos?', `Al sumar las dos ecuaciones, la $x$ se va: $${a1} + ${P_(a2)} = 0$. Queda una ecuación con una sola letra, la $y$.`] });
+    else {
+      const qu = [m1 !== 1 ? `(1) por $${P_(m1)}$` : null, m2 !== 1 ? `(2) por $${P_(m2)}$` : null].filter(Boolean).join(' y ');
+      pasos.push({ t: `Multiplica ${qu}. Quedan $${LT([a1 * m1, b1 * m1], V)} = ${c1 * m1}$ y $${LT([a2 * m2, b2 * m2], V)} = ${c2 * m2}$.`, por: ['¿Por qué por esos números?', `Así la $x$ lleva el mismo número, $${a1 * a2}$, en las dos. Multiplicar toda una ecuación por un número la mantiene cierta.`] });
+    }
+    if (opp) pasos.push({ t: `Suma (1) y (2): la $x$ se va y queda $${tm(Y, 'y')} = ${C}$.`, por: [`¿De dónde salen $${Y}$ y $${C}$?`, `La $y$: $${b1} + ${P_(b2)} = ${Y}$. El lado derecho: $${c1} + ${P_(c2)} = ${C}$.`] });
+    else pasos.push({ t: `Resta las ecuaciones${same ? '' : ' nuevas'}: la $x$ se va y queda $${tm(Y, 'y')} = ${C}$.`, por: [`¿De dónde salen $${Y}$ y $${C}$?`, `La $y$: $${b1 * m1} - ${P_(b2 * m2)} = ${Y}$. El lado derecho: $${c1 * m1} - ${P_(c2 * m2)} = ${C}$.${b2 * m2 < 0 || c2 * m2 < 0 ? ' Restar un negativo es sumar.' : ''}`] });
+    pasos.push(Y === 1 ? { t: `Ya tienes $y = ${y0}$.`, por: ['¿Por qué ya está?', 'La $y$ quedó sola: ningún número la multiplica.'] }
+      : { t: `Divide los dos lados para $${P_(Y)}$: $y = ${C} \\div ${P_(Y)} = ${y0}$.`, por: [`¿Por qué para $${P_(Y)}$?`, `$${tm(Y, 'y')}$ quiere decir $${Y}$ por $y$. Dividir deshace la multiplicación. Se hace en los dos lados para mantener el equilibrio.`] });
+    const by = b1 * y0, rx = c1 - by, xs = a1 === 1 ? 'x' : tm(a1);
+    pasos.push(by ? { t: `Reemplaza $y = ${y0}$ en (1): $${xs} ${pm(by)} = ${c1}$. ${by > 0 ? 'Resta' : 'Suma'} $${Math.abs(by)}$ en los dos lados: $${xs} = ${rx}$.`, por: [`¿De dónde sale el $${pm(by)}$?`, `Es el número de la $y$ por su valor: $${P_(b1)} \\cdot ${P_(y0)} = ${by}$. Para dejar sola la $x$ se hace lo mismo en los dos lados.`] }
+      : { t: `Reemplaza $y = 0$ en (1): queda $${xs} = ${c1}$.`, por: ['¿Por qué desaparece la $y$?', `Porque $${P_(b1)} \\cdot 0 = 0$.`] });
+    if (a1 !== 1) pasos.push({ t: `Divide para $${P_(a1)}$: $x = ${rx} \\div ${P_(a1)} = ${x0}$.`, por: [`¿Por qué para $${P_(a1)}$?`, `$${tm(a1)}$ quiere decir $${a1}$ por $x$, y dividir deshace multiplicar.`] });
+    return { pasos, iRes: 2, iX: pasos.length };
+  };
+  const NOMBRA2 = 'Llamamos (1) a la ecuación de arriba y (2) a la de abajo.';
+  const ORDEN = (v, w) => ({ t: `Escribe ${w ? 'la terna' : 'el par'} en orden, primero $x$: $${v}$.`, por: ['¿Por qué importa el orden?', `En ${w ? 'una terna ordenada' : 'un par ordenado'} va siempre primero la $x$${w ? ', luego la $y$ y al final la $z$' : ' y después la $y$'}. Si cambias el orden, es otro punto.`] });
+
   C.mt32 = {
     objetivo: ['Resolver sistemas 2×2 por sustitución, igualación o eliminación', 'Plantear problemas con dos incógnitas', 'Reconocer si un sistema tiene una, ninguna o infinitas soluciones', 'Resolver sistemas 3×3 (EPN)'],
     teoria: BOARD({
@@ -3199,46 +3222,125 @@
       { d: 1, kind: 'problema', tipo: 'Sistema 2×2', micro: 'sist', gen: R => {
         const x0 = R.int(-6, 8), y0 = nz(R, -6, 8), a1 = nz(R, -5, 5), b1 = nz(R, -5, 5), a2 = nz(R, -5, 5), b2 = nz(R, -5, 5);
         const det = a1 * b2 - a2 * b1; if (!det || (Math.abs(a1) === Math.abs(a2) && Math.abs(b1) === Math.abs(b2))) return null;
-        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0, ky = b1 * a2 - b2 * a1, kc = c1 * a2 - c2 * a1;
-        return X(NP([x0, y0], [{ v: [y0, x0], mis: 'orden' }, { v: [x0, -y0], mis: 'sistema-resta' }, { v: [-x0, y0], mis: 'signo' }], ['x', 'y']), {
+        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0, E = EL2(a1, b1, c1, a2, b2, c2, x0, y0), pasos = E.pasos.concat([ORDEN(`(${x0};\\ ${y0})`)]);
+        return X(NP([x0, y0], [{ v: [y0, x0], mis: 'orden', e: 'orden' }, { v: [x0, -y0], mis: 'sistema-resta', e: 'signoY' }, { v: [-x0, y0], mis: 'signo', e: 'signoX' }], ['x', 'y']), {
           q: `Resuelve el sistema: $$${SYS([[a1, b1, c1], [a2, b2, c2]], ['x', 'y'])}$$`, kind: 'problema',
-          sol: { piden: 'El par $(x;\\ y)$ que cumple las dos ecuaciones.', estrategia: 'Eliminación: multiplica las ecuaciones para que la $x$ tenga el mismo coeficiente y resta.', pasos: [[tx`${tm(ky, 'y')} = ${kc}`, `(1) por $${P_(a2)}$ menos (2) por $${P_(a1)}$`], [tx`y = ${y0}`, ''], [tx`${tm(a1)} ${pm(b1 * y0)} = ${c1}`, `reemplazar $y = ${y0}$ en (1)`], [tx`x = ${x0}`, '']], res: PT(F(x0), F(y0)), comp: `En (2): $${a2}\\cdot ${P_(x0)} + ${P_(b2)}\\cdot ${P_(y0)} = ${c2}$ ✓` },
+          sol: {
+            v: 2, piden: `El par $(x;\\ y)$ que cumple las dos ecuaciones. ${NOMBRA2}`,
+            metodo: { f: 'sistemas-2x2', t: 'Eliminación: haz que la $x$ lleve el mismo número en las dos ecuaciones. Al restarlas, la $x$ se va y queda una ecuación con solo $y$.' },
+            pasos,
+            comp: `Reemplaza en (2), la ecuación que no usaste para hallar $x$: $${a2} \\cdot ${P_(x0)} + ${P_(b2)} \\cdot ${P_(y0)} = ${c2}$.`,
+            si: {
+              orden: { t: `Escribiste el par al revés, como $(y;\\ x)$. En un par ordenado va primero la $x$: $(${x0};\\ ${y0})$.`, paso: pasos.length },
+              signoY: { t: `Tu $y$ tiene el signo cambiado: es $${y0}$. Revisa los signos al restar las ecuaciones. Reemplazar el par en (2) detecta este error.`, paso: E.iRes },
+              signoX: { t: `Tu $x$ tiene el signo cambiado: es $${x0}$. Revisa el despeje: lo que pasa al otro lado cambia de signo, y se divide con el signo del número.`, paso: E.iX }
+            }, siSinError: E.iRes
+          },
           key: `s1${[a1, b1, a2, b2, x0, y0].join(',')}`, sy: { e: `tuple(linsolve([${a1}*x+(${b1})*y-(${c1}),${a2}*x+(${b2})*y-(${c2})],[x,y]))[0]` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Valor de una expresión con la solución', micro: 'sist', gen: R => {
         const x0 = R.int(-5, 9), y0 = R.int(-5, 9), a1 = R.int(1, 5), b1 = R.int(1, 5), a2 = R.int(1, 5), b2 = -R.int(1, 5), w = R.int(0, 2);
         const det = a1 * b2 - a2 * b1; if (!det) return null;
-        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0, ky = b1 * a2 - b2 * a1, kc = c1 * a2 - c2 * a1;
-        const ask = [['x + y', x0 + y0], ['x - y', x0 - y0], ['xy', x0 * y0]][w];
-        return X(NX(ask[1], [{ v: x0, mis: 'lectura' }, { v: y0, mis: 'lectura' }, { v: w === 0 ? x0 - y0 : x0 + y0, mis: 'calculo' }, { v: -ask[1], mis: 'signo' }]), {
+        const c1 = a1 * x0 + b1 * y0, c2 = a2 * x0 + b2 * y0;
+        const ask = [['x + y', x0 + y0], ['x - y', x0 - y0], ['xy', x0 * y0]][w], E = EL2(a1, b1, c1, a2, b2, c2, x0, y0);
+        const cuenta = w === 2 ? `${P_(x0)} \\cdot ${P_(y0)}` : `${x0} ${w === 0 ? '+' : '-'} ${P_(y0)}`;
+        const pasos = E.pasos.concat([{ t: `Responde lo que piden: $${ask[0]} = ${cuenta} = ${ask[1]}$.`, por: [`¿Por qué no se responde $x$ o $y$?`, `La pregunta pide $${ask[0]}$. Los valores de $x$ e $y$ son solo el camino para calcularlo.`] }]), L = pasos.length;
+        return X(NX(ask[1], [{ v: x0, mis: 'lectura', e: 'soloX' }, { v: y0, mis: 'lectura', e: 'soloY' }, { v: w === 0 ? x0 - y0 : x0 + y0, mis: 'calculo', e: 'otraOp' }, { v: -ask[1], mis: 'signo', e: w === 1 ? 'alReves' : null }]), {
           q: `Si $(x;\\ y)$ es la solución de $$${SYS([[a1, b1, c1], [a2, b2, c2]], ['x', 'y'])}$$ ¿cuánto vale $${ask[0]}$?`,
-          sol: { piden: `El valor de $${ask[0]}$ (no solo $x$ o $y$).`, estrategia: 'Resuelve el sistema y después calcula lo que piden.', pasos: [[tx`${tm(ky, 'y')} = ${kc}`, `(1) por $${a2}$ menos (2) por $${a1}$`], [tx`y = ${y0},\quad x = ${x0}`, 'despejar y reemplazar'], [tx`${ask[0]} = ${w === 2 ? P_(x0) + '\\cdot ' + P_(y0) : x0 + (w === 0 ? ' + ' : ' - ') + P_(y0)} = ${ask[1]}`, '']], res: String(ask[1]) },
+          sol: {
+            v: 2, piden: `El valor de $${ask[0]}$, no solo $x$ o $y$. ${NOMBRA2}`,
+            metodo: { f: 'sistemas-2x2', t: 'Resuelve el sistema por eliminación: haz que la $x$ lleve el mismo número en las dos ecuaciones y réstalas. Con $x$ e $y$, calcula lo que piden.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ e $y = ${y0}$ en (2): $${a2} \\cdot ${P_(x0)} + ${P_(b2)} \\cdot ${P_(y0)} = ${c2}$.`,
+            si: {
+              soloX: { t: `Respondiste solo $x$. La pregunta pide $${ask[0]}$, que da $${ask[1]}$.`, paso: L },
+              soloY: { t: `Respondiste solo $y$. La pregunta pide $${ask[0]}$, que da $${ask[1]}$.`, paso: L },
+              otraOp: { t: w === 0 ? 'Restaste $x - y$. La pregunta pide la suma, $x + y$.' : w === 1 ? 'Sumaste $x + y$. La pregunta pide la resta, $x - y$.' : 'Sumaste $x + y$. Pero $xy$ quiere decir $x$ por $y$: se multiplica.', paso: L },
+              ...(w === 1 ? { alReves: { t: `Calculaste $y - x$. En una resta el orden importa: $x - y = ${x0} - ${P_(y0)} = ${ask[1]}$.`, paso: L } } : {})
+            }, siSinError: E.iRes
+          },
           key: `s2${[a1, b1, a2, b2, x0, y0, w].join(',')}`, sy: { e: `(lambda s: ${['s[0]+s[1]', 's[0]-s[1]', 's[0]*s[1]'][w]})(tuple(linsolve([${a1}*x+(${b1})*y-(${c1}),${a2}*x+(${b2})*y-(${c2})],[x,y]))[0])` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Problema con dos incógnitas', micro: 'sist', gen: R => {
         const k = R.int(0, 2);
+        const met = { f: 'sistemas-2x2', t: 'Usa una letra para cada cantidad que no conoces. Cada dato del enunciado da una ecuación, y el sistema se resuelve reemplazando una letra.' };
+        const dos = ['¿Por qué dos letras?', 'Hay dos cantidades que no conoces. Cada una lleva su letra, y el enunciado da dos datos para encontrarlas.'];
+        const reemp = ['¿Por qué se reemplaza?', 'Así queda una ecuación con una sola letra, y esa ya sabes resolverla. Este camino se llama sustitución.'];
         if (k === 0) {
           const a = R.int(5, 40), m = R.int(5, 40), V = a + m, W = 4 * a + 2 * m, askA = R.int(0, 1) === 0, ans = askA ? a : m;
-          return X(NX(ans, [{ v: askA ? m : a, mis: 'lectura' }, { v: F(W, 4), mis: 'calculo' }, { v: F(W - 2 * V, 4), mis: 'calculo' }, { v: F(V, 2), mis: 'calculo' }], { pos: true }), {
+          const pasos = [
+            { t: `Nombra: $a$ autos y $m$ motos. Hay ${V} vehículos: $a + m = ${V}$.`, por: dos },
+            { t: `Cuenta las ruedas: $4a + 2m = ${W}$.`, por: ['¿Por qué $4a$ y $2m$?', 'Cada auto tiene $4$ ruedas y cada moto, $2$. Con $a$ autos hay $4a$ ruedas de autos.'] },
+            { t: `De la primera, $m = ${V} - a$. Reemplaza en la segunda: $4a + 2(${V} - a) = ${W}$.`, por: reemp },
+            { t: `Quita el paréntesis y junta: $4a + ${2 * V} - 2a = ${W}$, o sea $2a + ${2 * V} = ${W}$.`, por: ['¿De dónde sale $2a$?', `El $2$ multiplica a cada término del paréntesis: $2 \\cdot ${V} = ${2 * V}$. Luego $4a - 2a = 2a$.`] },
+            { t: `Resta $${2 * V}$ en los dos lados: $2a = ${W} - ${2 * V} = ${W - 2 * V}$. Divide para $2$: $a = ${a}$.`, por: ['¿Por qué en los dos lados?', 'Una ecuación es como una balanza: si haces lo mismo en los dos lados, sigue en equilibrio. $2a$ es $2$ por $a$; dividir para $2$ lo deshace.'] },
+            askA ? { t: `Responde lo que piden: hay $${a}$ autos.`, por: ['¿Por qué se responde $a$?', 'Al principio llamaste $a$ a los autos, que es lo que piden.'] }
+              : { t: `Responde lo que piden, las motos: $m = ${V} - ${a} = ${m}$.`, por: ['¿Por qué no se responde $a$?', `$a$ son los autos. La pregunta pide las motos, que son los ${V} vehículos menos los autos.`] }
+          ];
+          return X(NX(ans, [{ v: askA ? m : a, mis: 'lectura', e: 'otro' }, { v: F(W, 4), mis: 'calculo', e: 'ruedas4' }, { v: F(W - 2 * V, 4), mis: 'calculo', e: askA ? 'dividir4' : null }, { v: F(V, 2), mis: 'calculo', e: 'mitad' }], { pos: true }), {
             q: `En un parqueadero hay ${V} vehículos entre autos y motos, y en total se cuentan ${W} ruedas. ¿${askA ? 'Cuántos autos' : 'Cuántas motos'} hay?`,
-            sol: { piden: `El número de ${askA ? 'autos' : 'motos'}.`, estrategia: 'Autos: $a$; motos: $m$. Una ecuación cuenta vehículos y la otra cuenta ruedas.', pasos: [[tx`a + m = ${V},\quad 4a + 2m = ${W}`, 'plantear'], [tx`4a + 2(${V} - a) = ${W}`, `sustituir $m = ${V} - a$`], [tx`2a = ${W - 2 * V}`, ''], [tx`a = ${a},\quad m = ${m}`, '']], res: String(ans), comp: `$${a} + ${m} = ${V}$ y $4\\cdot ${a} + 2\\cdot ${m} = ${W}$ ✓` },
+            sol: {
+              v: 2, piden: `El número de ${askA ? 'autos' : 'motos'}.`, metodo: met, pasos,
+              estrategia: { t: 'Si no recuerdas el método, supón que todos son motos.', pasos: [`Con ${V} motos habría $2 \\cdot ${V} = ${2 * V}$ ruedas.`, `Faltan $${W} - ${2 * V} = ${W - 2 * V}$ ruedas. Cada auto pone $2$ ruedas más que una moto.`, `Autos: $${W - 2 * V} \\div 2 = ${a}$. Motos: $${V} - ${a} = ${m}$.`], conecta: 'Es la misma cuenta del paso 5: $2a$ son las ruedas de más que ponen los autos.' },
+              comp: `Reemplaza en el enunciado: $${a} + ${m} = ${V}$ vehículos y $4 \\cdot ${a} + 2 \\cdot ${m} = ${W}$ ruedas.`,
+              si: {
+                otro: { t: askA ? 'Respondiste las motos. La pregunta pide los autos.' : 'Respondiste los autos. La pregunta pide las motos.', paso: 6 },
+                ruedas4: { t: 'Dividiste todas las ruedas para $4$, como si todos fueran autos. Pero las motos tienen $2$ ruedas: hay que contar los dos tipos.', paso: 2 },
+                dividir4: { t: `Dividiste $${W - 2 * V}$ para $4$. Pero $${W - 2 * V}$ es $2a$: se divide para $2$.`, paso: 5 },
+                mitad: { t: `Partiste los ${V} vehículos por la mitad. Eso solo pasa si hay tantos autos como motos, y las ruedas dicen que no.`, paso: 2 }
+              }, siSinError: 4
+            },
             key: `s3a${a},${m},${askA}`, sy: { e: `(lambda s: s[${askA ? 0 : 1}])(tuple(linsolve([x+y-${V},4*x+2*y-${W}],[x,y]))[0])` }
           });
         }
         if (k === 1) {
           const p = R.int(4, 30), d = R.int(4, 30), N = p + d, T_ = 25 * p + 10 * d;
-          return X(NX(p, [{ v: d, mis: 'lectura' }, { v: F(T_, 35), mis: 'calculo' }, { v: F(T_ - 10 * N, 25), mis: 'calculo' }, { v: F(N, 2), mis: 'calculo' }], { pos: true }), {
+          const pasos = [
+            { t: `Nombra: $p$ monedas de 25 centavos y $d$ de 10. Hay ${N} monedas: $p + d = ${N}$.`, por: dos },
+            { t: `Cuenta el dinero en centavos: $25p + 10d = ${T_}$.`, por: ['¿Por qué $25p$?', 'Cada moneda de 25 centavos vale $25$. Con $p$ monedas son $25p$ centavos. En centavos no hay decimales.'] },
+            { t: `De la primera, $d = ${N} - p$. Reemplaza en la segunda: $25p + 10(${N} - p) = ${T_}$.`, por: reemp },
+            { t: `Quita el paréntesis y junta: $25p + ${10 * N} - 10p = ${T_}$, o sea $15p + ${10 * N} = ${T_}$.`, por: ['¿De dónde sale $15p$?', `El $10$ multiplica a cada término del paréntesis: $10 \\cdot ${N} = ${10 * N}$. Luego $25p - 10p = 15p$.`] },
+            { t: `Resta $${10 * N}$ en los dos lados: $15p = ${T_} - ${10 * N} = ${T_ - 10 * N}$. Divide para $15$: $p = ${T_ - 10 * N} \\div 15 = ${p}$.`, por: ['¿Por qué en los dos lados?', 'Una ecuación es como una balanza: si haces lo mismo en los dos lados, sigue en equilibrio. $15p$ es $15$ por $p$; dividir para $15$ lo deshace.'] },
+            { t: `Responde lo que piden: hay $${p}$ monedas de 25 centavos.`, por: ['¿Por qué se responde $p$?', 'Al principio llamaste $p$ a las monedas de 25 centavos, que es lo que piden.'] }
+          ];
+          return X(NX(p, [{ v: d, mis: 'lectura', e: 'otro' }, { v: F(T_, 35), mis: 'calculo', e: 'parejas' }, { v: F(T_ - 10 * N, 25), mis: 'calculo', e: 'dividir25' }, { v: F(N, 2), mis: 'calculo', e: 'mitad' }], { pos: true }), {
             q: `En una alcancía hay ${N} monedas, unas de 25 centavos y otras de 10 centavos. En total hay ${T_} centavos. ¿Cuántas monedas de 25 centavos hay?`,
-            sol: { piden: 'Las monedas de 25 centavos.', estrategia: 'Monedas de 25: $p$; de 10: $d$. Una ecuación cuenta monedas y la otra cuenta el dinero (en centavos, sin decimales).', pasos: [[tx`p + d = ${N},\quad 25p + 10d = ${T_}`, 'plantear'], [tx`25p + 10(${N} - p) = ${T_}`, `sustituir $d = ${N} - p$`], [tx`15p = ${T_ - 10 * N}`, ''], [tx`p = ${p}`, '']], res: String(p), comp: `$25\\cdot ${p} + 10\\cdot ${d} = ${T_}$ ✓` },
+            sol: {
+              v: 2, piden: 'Cuántas monedas de 25 centavos hay.', metodo: met, pasos,
+              estrategia: { t: 'Si no recuerdas el método, supón que todas son de 10 centavos.', pasos: [`Con ${N} monedas de 10 habría $10 \\cdot ${N} = ${10 * N}$ centavos.`, `Faltan $${T_} - ${10 * N} = ${T_ - 10 * N}$ centavos. Cada moneda de 25 vale $15$ más que una de 10.`, `Monedas de 25: $${T_ - 10 * N} \\div 15 = ${p}$.`], conecta: 'Es la misma cuenta del paso 5: $15p$ son los centavos de más que ponen las monedas de 25.' },
+              comp: `Reemplaza en el enunciado: $${p} + ${d} = ${N}$ monedas y $25 \\cdot ${p} + 10 \\cdot ${d} = ${T_}$ centavos.`,
+              si: {
+                otro: { t: 'Respondiste las monedas de 10 centavos. La pregunta pide las de 25.', paso: 6 },
+                parejas: { t: 'Dividiste el total para $25 + 10 = 35$, como si hubiera igual número de cada moneda. El enunciado no dice eso.', paso: 2 },
+                dividir25: { t: `Dividiste $${T_ - 10 * N}$ para $25$. Pero al juntar queda $25p - 10p = 15p$: se divide para $15$.`, paso: 4 },
+                mitad: { t: `Partiste las ${N} monedas por la mitad. Eso solo pasa si hay tantas de cada tipo, y el dinero dice que no.`, paso: 2 }
+              }, siSinError: 4
+            },
             key: `s3b${p},${d}`, sy: { e: `solve(Eq(25*x+10*(${N}-x),${T_}),x)[0]` }
           });
         }
         const big = R.int(10, 90), sm = R.int(2, big - 1), S_ = big + sm, D_ = big - sm, askBig = R.int(0, 1) === 0, ans = askBig ? big : sm;
-        return X(NX(ans, [{ v: askBig ? sm : big, mis: 'lectura' }, { v: F(S_, 2), mis: 'calculo' }, { v: S_ - D_, mis: 'calculo' }, { v: D_, mis: 'lectura' }], { pos: true }), {
+        const pasos = [
+          { t: `Nombra: $M$ el mayor y $m$ el menor. Plantea: $M + m = ${S_}$ y $M - m = ${D_}$.`, por: ['¿Por qué $M - m$ y no $m - M$?', 'La diferencia de dos números es el mayor menos el menor, para que dé positiva.'] },
+          { t: `Suma las dos ecuaciones: $2M = ${S_} + ${D_} = ${S_ + D_}$.`, por: ['¿Por qué sumar?', 'En una hay $+m$ y en la otra $-m$: al sumar se cancelan. Si dos igualdades son ciertas, su suma también lo es.'] },
+          { t: `Divide para $2$: $M = ${S_ + D_} \\div 2 = ${big}$.`, por: ['¿Por qué para $2$?', '$2M$ quiere decir $2$ por $M$, y dividir deshace multiplicar.'] },
+          askBig ? { t: `Responde lo que piden: el mayor es $${big}$.`, por: ['¿Por qué se responde $M$?', 'Al principio llamaste $M$ al mayor, que es lo que piden.'] }
+            : { t: `Responde lo que piden, el menor: $m = ${S_} - ${big} = ${sm}$.`, por: ['¿Por qué no se responde $M$?', `$M$ es el mayor. El menor es lo que le falta a $${big}$ para llegar a la suma, $${S_}$.`] }
+        ];
+        return X(NX(ans, [{ v: askBig ? sm : big, mis: 'lectura', e: 'otro' }, { v: F(S_, 2), mis: 'calculo', e: 'mitad' }, { v: S_ - D_, mis: 'calculo', e: askBig ? null : 'sinDividir' }, { v: D_, mis: 'lectura', e: 'diferencia' }], { pos: true }), {
           q: `Dos números suman ${S_} y su diferencia es ${D_}. ¿Cuál es el ${askBig ? 'mayor' : 'menor'}?`,
-          sol: { piden: `El número ${askBig ? 'mayor' : 'menor'}.`, estrategia: 'Mayor: $M$; menor: $m$. Suma las dos ecuaciones y la $m$ se elimina.', pasos: [[tx`M + m = ${S_},\quad M - m = ${D_}`, 'plantear'], [tx`2M = ${S_ + D_}`, 'sumar las ecuaciones'], [tx`M = ${big},\quad m = ${sm}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: `El número ${askBig ? 'mayor' : 'menor'}.`, metodo: { f: 'sistemas-2x2', t: 'Usa una letra para cada número. La suma y la diferencia dan dos ecuaciones; al sumarlas, el menor se cancela.' }, pasos,
+            comp: `Reemplaza en el enunciado: $${big} + ${sm} = ${S_}$ y $${big} - ${sm} = ${D_}$.`,
+            si: {
+              otro: { t: askBig ? 'Respondiste el menor. La pregunta pide el mayor.' : 'Respondiste el mayor. La pregunta pide el menor.', paso: 4 },
+              mitad: { t: `Partiste la suma por la mitad. Eso daría dos números iguales, y su diferencia sería $0$, no $${D_}$.`, paso: 2 },
+              sinDividir: { t: `Restaste las ecuaciones: $2m = ${S_} - ${D_} = ${S_ - D_}$. Faltó dividir para $2$: $m = ${sm}$.`, paso: 3 },
+              diferencia: { t: `Respondiste la diferencia, $${D_}$. La diferencia dice cuánto se separan los dos números; no es ninguno de ellos.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `s3c${big},${sm},${askBig}`, sy: { e: `(lambda s: s[${askBig ? 0 : 1}])(tuple(linsolve([x+y-${S_},x-y-${D_}],[x,y]))[0])` }
         });
       } },
@@ -3247,11 +3349,31 @@
         let a2 = a * m, b2 = b * m, c2 = c * m;
         if (w === 0) c2 = c * m + R.pick([1, 2, 3, -1, -2]);
         if (w === 2) { b2 = b * m + R.pick([1, -1, 2]); if (!b2 || a * b2 - a2 * b === 0) return null; }
-        const opts = ['Ninguna: las rectas son paralelas', 'Infinitas: es la misma recta', 'Exactamente una'];
-        const wr = opts.filter((_, i) => i !== w).map(t => ({ t, mis: w < 2 && t !== opts[2] ? 'sistema-tipo' : null })).concat(['Exactamente dos', 'No se puede saber sin graficar']);
+        const opts = ['Ninguna: las rectas son paralelas', 'Infinitas: es la misma recta', 'Exactamente una'], eid = [w === 2 ? 'soloX' : 'paralelas', w === 2 ? 'soloX' : 'soloXY', 'una'];
+        const wr = opts.map((t, i) => ({ t, i })).filter(z => z.i !== w).map(z => ({ t: z.t, mis: w < 2 && z.t !== opts[2] ? 'sistema-tipo' : null, e: eid[z.i] })).concat([{ t: 'Exactamente dos', e: 'dos' }, { t: 'No se puede saber sin graficar', e: 'graficar' }]);
+        const pasos = [{ t: `Compara los números de la $x$: $${a} \\cdot ${P_(m)} = ${a2}$. En la segunda ecuación, la $x$ va multiplicada por $${m}$.`, por: ['¿Qué se busca al comparar?', 'Si la segunda ecuación es la primera multiplicada por un número, todos sus números salen multiplicados por ese mismo número.'] }];
+        if (w === 2) pasos.push(
+          { t: `Compara los de la $y$: $${b} \\cdot ${P_(m)} = ${b * m}$, pero la segunda tiene $${b2}$.`, por: ['¿Qué quiere decir que no coincida?', `La $y$ no va multiplicada por $${m}$ como la $x$. Las dos rectas tienen distinta inclinación.`] },
+          { t: 'Dos rectas con distinta inclinación se cortan en un solo punto: hay exactamente una solución.', por: ['¿Por qué no hace falta mirar el lado derecho?', 'Rectas con distinta inclinación siempre se cruzan, y solo una vez. El lado derecho solo mueve la recta de lugar.'] });
+        else pasos.push(
+          { t: `Compara los de la $y$: $${b} \\cdot ${P_(m)} = ${b2}$. También van multiplicados por $${m}$.`, por: ['¿Qué quiere decir que coincida?', 'La $x$ y la $y$ van multiplicadas por el mismo número. Las dos rectas tienen la misma inclinación.'] },
+          w === 1 ? { t: `Compara los lados derechos: $${c} \\cdot ${P_(m)} = ${c2}$. Es la misma ecuación multiplicada por $${m}$: es la misma recta, con infinitas soluciones.`, por: ['¿Por qué infinitas?', 'Las dos ecuaciones dibujan la misma recta. Cada punto de esa recta cumple las dos, y una recta tiene infinitos puntos.'] }
+            : { t: `Compara los lados derechos: $${c} \\cdot ${P_(m)} = ${c * m}$, pero la segunda tiene $${c2}$. Son rectas paralelas: no hay solución.`, por: ['¿Por qué ninguna?', 'Misma inclinación pero distinto lugar: las rectas son paralelas y nunca se cortan. Ningún punto cumple las dos ecuaciones.'] });
         return X(CON(R, opts[w], wr, true), {
           q: `¿Cuántas soluciones tiene el sistema $$${SYS([[a, b, c], [a2, b2, c2]], ['x', 'y'])}$$`,
-          sol: { piden: 'Saber si las rectas se cortan, son paralelas o coinciden.', estrategia: 'Compara los coeficientes: ¿la segunda ecuación es la primera multiplicada por un número?', txt: w === 2 ? 'Los coeficientes de $x$ y de $y$ no son proporcionales: las rectas tienen distinta pendiente y se cortan en un solo punto.' : w === 1 ? `La segunda ecuación es la primera multiplicada por $${m}$: es la misma recta y todos sus puntos son solución.` : `Los coeficientes de $x$ y de $y$ de la segunda son los de la primera por $${m}$, pero el término independiente no: rectas paralelas que no se cortan.`, res: tx`\text{${opts[w].split(':')[0]}}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Saber si las dos rectas se cortan en un punto, son paralelas o son la misma.',
+            metodo: { f: 'tipos-de-sistema', t: 'Compara los números de las dos ecuaciones. Si la segunda es la primera multiplicada por un número, son la misma recta. Si eso pasa con la $x$ y la $y$ pero no con el lado derecho, son paralelas.' },
+            pasos,
+            si: {
+              paralelas: { t: `Viste que la $x$ y la $y$ van multiplicadas por $${m}$, y pensaste en paralelas. Pero el lado derecho también: es la misma recta.`, paso: 3 },
+              soloXY: { t: `Viste que la $x$ y la $y$ van multiplicadas por $${m}$, pero no revisaste el lado derecho. Ese no se multiplicó igual: son paralelas.`, paso: 3 },
+              soloX: { t: `Miraste solo la $x$. La $y$ no va multiplicada por el mismo número: las rectas se cortan.`, paso: 2 },
+              una: { t: 'No todo sistema tiene exactamente una solución. Si la $x$ y la $y$ van multiplicadas por el mismo número, las rectas son paralelas o la misma.', paso: 2 },
+              dos: { t: 'Dos rectas distintas se cortan una vez o ninguna. Nunca se cortan en exactamente dos puntos.', paso: pasos.length },
+              graficar: { t: 'Comparar los números de las ecuaciones dice cuántas soluciones hay, sin graficar.', paso: 1 }
+            }, siSinError: 1
+          },
           key: `s4${[a, b, c, a2, b2, c2].join(',')}`
         });
       } },
@@ -3260,11 +3382,39 @@
         const a1 = nz(R, -3, 3), b1 = nz(R, -3, 3), a2 = R.int(-3, 3), b2 = R.int(-3, 3), a3 = R.int(-3, 3), b3 = R.int(-3, 3), c3 = R.pick([2, 3, -2, -1]);
         const A1 = a1 + a2, B1 = b1 + b2, A2 = a3 - c3 * a1, B2 = b3 - c3 * b1;
         if (!(A1 * B2 - A2 * B1) || (!a2 && !b2) || (!a3 && !b3)) return null;
-        const d1 = a1 * x0 + b1 * y0 + z0, d2 = a2 * x0 + b2 * y0 - z0, d3 = a3 * x0 + b3 * y0 + c3 * z0, V = ['x', 'y', 'z'];
+        const d1 = a1 * x0 + b1 * y0 + z0, d2 = a2 * x0 + b2 * y0 - z0, d3 = a3 * x0 + b3 * y0 + c3 * z0, V = ['x', 'y', 'z'], XY = ['x', 'y'];
         const op3 = c3 === -1 ? '(3) más (1)' : c3 < 0 ? `(3) más ${-c3} veces (1)` : `(3) menos ${c3} veces (1)`;
-        return X(NP([x0, y0, z0], [{ v: [y0, x0, z0], mis: 'orden' }, { v: [x0, y0, -z0], mis: 'sistema-resta' }, { v: [-x0, y0, z0], mis: 'signo' }], V), {
+        const E1 = d1 + d2, E2 = d3 - c3 * d1;
+        // Eliminar x entre (4) y (5)
+        let how, K, KC;
+        if (!A1) { how = '(4) ya no tiene $x$'; K = B1; KC = E1; }
+        else if (!A2) { how = '(5) ya no tiene $x$'; K = B2; KC = E2; }
+        else if (A1 === A2) { how = 'Resta (4) menos (5): la $x$ se va'; K = B1 - B2; KC = E1 - E2; }
+        else if (A1 === -A2) { how = 'Suma (4) y (5): la $x$ se va'; K = B1 + B2; KC = E1 + E2; }
+        else { how = `Multiplica (4) por $${P_(A2)}$ y (5) por $${P_(A1)}$, y resta: la $x$ se va`; K = B1 * A2 - B2 * A1; KC = E1 * A2 - E2 * A1; }
+        const yTxt = K === 1 ? `$y = ${y0}$` : `$${tm(K, 'y')} = ${KC}$, así $y = ${KC} \\div ${P_(K)} = ${y0}$`;
+        const [XA, XB, XE, xn] = A1 ? [A1, B1, E1, '(4)'] : [A2, B2, E2, '(5)'], rx = XE - XB * y0;
+        const pasos = [
+          { t: `Suma (1) y (2): la $z$ se va. Queda (4): $${LT([A1, B1], XY)} = ${E1}$.`, por: ['¿Por qué se va la $z$?', 'En (1) hay $+z$ y en (2) hay $-z$: al sumar se cancelan. Si dos igualdades son ciertas, su suma también lo es.'] },
+          { t: `Haz ${op3}: la $z$ se va otra vez. Queda (5): $${LT([A2, B2], XY)} = ${E2}$.`, por: [`¿Por qué ${op3}?`, `En (3) la $z$ lleva $${c3}$ y en (1) lleva $1$. Con ${op3}, las $z$ se cancelan. Lado derecho: $${d3} - ${P_(c3)} \\cdot ${P_(d1)} = ${E2}$.`] },
+          { t: `${how}. Queda ${yTxt}.`, por: !A1 || !A2 ? ['¿Por qué ya sale la $y$?', `${!A1 ? '(4)' : '(5)'} no tiene $x$: es una ecuación con solo $y$.`] : ['¿Qué se hace con (4) y (5)?', 'Son dos ecuaciones con $x$ e $y$: un sistema 2×2. Se busca que la $x$ lleve el mismo número en las dos, y se cancela.'] },
+          { t: `Reemplaza $y = ${y0}$ en ${xn}: $${tm(XA)} = ${XE} - ${P_(XB)} \\cdot ${P_(y0)} = ${rx}$${XA === 1 ? '' : `, y $x = ${rx} \\div ${P_(XA)} = ${x0}$`}.`, por: [`¿Por qué en ${xn}?`, `${xn} solo tiene $x$ e $y$. Con $y$ conocida, queda una ecuación con solo $x$.`] },
+          { t: `Despeja $z$ en (1): $z = ${d1} - ${P_(a1)} \\cdot ${P_(x0)} - ${P_(b1)} \\cdot ${P_(y0)} = ${z0}$.`, por: ['¿Por qué en (1)?', 'En (1) la $z$ no lleva número delante. Se pasa lo demás al otro lado, y lo que pasa cambia de signo.'] },
+          ORDEN(`(${x0};\\ ${y0};\\ ${z0})`, true)
+        ];
+        return X(NP([x0, y0, z0], [{ v: [y0, x0, z0], mis: 'orden', e: 'orden' }, { v: [x0, y0, -z0], mis: 'sistema-resta', e: 'signoZ' }, { v: [-x0, y0, z0], mis: 'signo', e: 'signoX' }], V), {
           q: `Resuelve el sistema: $$${SYS([[a1, b1, 1, d1], [a2, b2, -1, d2], [a3, b3, c3, d3]], V)}$$`, kind: 'pasos',
-          sol: { piden: 'La terna $(x;\\ y;\\ z)$.', estrategia: 'Elimina la misma incógnita ($z$) en dos pares de ecuaciones; queda un sistema 2×2.', pasos: [[tx`${LT([A1, B1], ['x', 'y'])} = ${d1 + d2}`, '(1) más (2): se va la $z$'], [tx`${LT([A2, B2], ['x', 'y'])} = ${d3 - c3 * d1}`, op3], [tx`x = ${x0},\quad y = ${y0}`, 'resolver el sistema 2×2'], [tx`z = ${d1} ${pm(-a1 * x0)} ${pm(-b1 * y0)} = ${z0}`, 'despejar $z$ en (1)']], res: tx`(x;\ y;\ z) = (${x0};\ ${y0};\ ${z0})` },
+          sol: {
+            v: 2, piden: 'La terna $(x;\\ y;\\ z)$ que cumple las tres ecuaciones. Llamamos (1), (2) y (3) a las ecuaciones, de arriba abajo.',
+            metodo: { f: 'sistemas-3x3', t: 'Elimina la misma letra, la $z$, en dos pares de ecuaciones. Quedan dos ecuaciones con $x$ e $y$: un sistema 2×2.' },
+            pasos,
+            comp: `Reemplaza en (2): $${a2} \\cdot ${P_(x0)} + ${P_(b2)} \\cdot ${P_(y0)} - ${P_(z0)} = ${d2}$. Y en (3): $${a3} \\cdot ${P_(x0)} + ${P_(b3)} \\cdot ${P_(y0)} + ${P_(c3)} \\cdot ${P_(z0)} = ${d3}$.`,
+            si: {
+              orden: { t: `Escribiste $x$ e $y$ en el orden contrario. En la terna va primero la $x$: $(${x0};\\ ${y0};\\ ${z0})$.`, paso: 6 },
+              signoZ: { t: `Tu $z$ tiene el signo cambiado: es $${z0}$. Revisa los signos al despejar $z$. Reemplazar la terna en (2) detecta este error.`, paso: 5 },
+              signoX: { t: `Tu $x$ tiene el signo cambiado: es $${x0}$. Revisa el despeje de $x$: se divide con el signo del número.`, paso: 4 }
+            }, siSinError: 2
+          },
           key: `s5${[a1, b1, a2, b2, a3, b3, c3, x0, y0, z0].join(',')}`, sy: { e: `tuple(linsolve([${a1}*x+(${b1})*y+z-(${d1}),${a2}*x+(${b2})*y-z-(${d2}),${a3}*x+(${b3})*y+(${c3})*z-(${d3})],[x,y,z]))[0]` }
         });
       } },
@@ -3273,14 +3423,43 @@
         if (b === e) return null;
         const c1 = a * x0 + b * y0, c2 = a * x0 - e * y0, yy = v === 1 ? F(c1 - c2, b - e) : F(y0);
         const st = [tx`(${LT([a, b], ['x', 'y'])}) - (${LT([a, -e], ['x', 'y'])}) = ${c1} - ${P_(c2)}`, v === 1 ? tx`${tm(b - e, 'y')} = ${c1 - c2}` : tx`${tm(b + e, 'y')} = ${c1 - c2}`, tx`y = ${fr(yy)}`];
-        return X(STEPERR(R, { intro: `Para resolver $$${SYS([[a, b, c1], [a, -e, c2]], ['x', 'y'])}$$ un estudiante restó las ecuaciones.`, steps: st, bad: v, mis: 'sistema-resta', why: v === 1 ? `$${tm(b, 'y')} - (-${tm(e, 'y')}) = ${tm(b + e, 'y')}$: restar un negativo es sumar. Lo correcto es $${tm(b + e, 'y')} = ${c1 - c2}$ y $y = ${y0}$.` : `Todo es correcto: $y = ${y0}$.` }), { key: `se32${a},${b},${e},${x0},${y0},${v}` });
+        const ax = tm(a), comp = `Reemplaza $y = ${y0}$ y despeja $${ax}$ en las dos ecuaciones: $${c1} - ${b} \\cdot ${P_(y0)} = ${a * x0}$ y $${c2} + ${e} \\cdot ${P_(y0)} = ${a * x0}$. Coinciden.`;
+        const p1 = { t: `El paso 1 está bien: las dos ecuaciones tienen $${ax}$, y al restarlas la $x$ se va.`, por: ['¿Se puede restar dos ecuaciones?', 'Sí. Si dos igualdades son ciertas, su diferencia también lo es.'] };
+        const negS = ['¿Por qué se suman?', `Restar un negativo es sumar: $-(-${tm(e, 'y')}) = +${tm(e, 'y')}$. Quitar una deuda te deja con más.`];
+        return X(STEPERR(R, { intro: `Para resolver $$${SYS([[a, b, c1], [a, -e, c2]], ['x', 'y'])}$$ un estudiante restó las ecuaciones.`, steps: st, bad: v, mis: 'sistema-resta', why: v === 1 ? `$${tm(b, 'y')} - (-${tm(e, 'y')}) = ${tm(b + e, 'y')}$: restar un negativo es sumar. Lo correcto es $${tm(b + e, 'y')} = ${c1 - c2}$ y $y = ${y0}$.` : `Todo es correcto: $y = ${y0}$.` }), { key: `se32${a},${b},${e},${x0},${y0},${v}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'sistemas-2x2', t: 'Revisa cada paso con su regla. Al restar ecuaciones, se resta todo el segundo paréntesis, con sus signos.' },
+            pasos: v === 1 ? [
+              p1,
+              { t: `En el paso 2, la $y$ quedó con $${b} - ${e}$. Lo correcto es $${tm(b, 'y')} - (-${tm(e, 'y')}) = ${tm(b + e, 'y')}$.`, por: negS },
+              { t: `Lo correcto: $${tm(b + e, 'y')} = ${c1 - c2}$ y $y = ${c1 - c2} \\div ${b + e} = ${y0}$.`, por: ['¿Cómo se comprueba?', comp] }
+            ] : [
+              p1,
+              { t: `El paso 2 también: $${tm(b, 'y')} - (-${tm(e, 'y')}) = ${tm(b + e, 'y')}$ y $${c1} - ${P_(c2)} = ${c1 - c2}$.`, por: negS },
+              { t: `El paso 3 divide bien: $y = ${c1 - c2} \\div ${b + e} = ${y0}$. No hay error.`, por: ['¿Cómo se comprueba?', comp] }
+            ], siSinError: v === 1 ? 2 : 1 } });
       } },
       { d: 3, kind: 'problema', tipo: 'Valor de k para que no haya solución', gen: R => {
         const b = R.pick([1, 2, 3, 4, -2, -3]), d = R.pick([2, 4, 6, -2, 3, -4]), a = R.int(1, 6), c = R.int(-8, 9), e = R.int(-8, 9);
         const kk = F(a * d, b); if (!isInt(kk) || c * d === e * b) return null;
-        return X(NX(kk, [{ v: F(b * d, a), mis: 'orden' }, { v: neg(kk), mis: 'signo' }, { v: a * d, mis: 'calculo' }, { v: F(a * b, d), mis: 'orden' }], { lhs: 'k' }), {
+        const r = F(d, b), rs = fr(r), ce = F(c * d, b);
+        return X(NX(kk, [{ v: F(b * d, a), mis: 'orden', e: 'cruzado' }, { v: neg(kk), mis: 'signo', e: b < 0 || d < 0 ? 'signo' : null }, { v: a * d, mis: 'calculo', e: 'sinDividir' }, { v: F(a * b, d), mis: 'orden', e: 'invertida' }], { lhs: 'k' }), {
           q: `¿Para qué valor de $k$ el sistema $$\\begin{cases} ${LT([a, b], ['x', 'y'])} = ${c} \\\\ kx ${d < 0 ? '- ' + tm(-d, 'y') : '+ ' + tm(d, 'y')} = ${e} \\end{cases}$$ no tiene solución?`,
-          sol: { piden: 'El valor de $k$ que hace paralelas a las dos rectas.', estrategia: 'Sin solución: coeficientes de $x$ y de $y$ proporcionales, pero términos independientes no.', pasos: [[tx`\dfrac{${a}}{k} = \dfrac{${b}}{${d}}`, 'proporcionalidad'], [tx`${tm(b, 'k')} = ${a * d}`, 'producto cruzado'], [tx`k = ${fr(kk)}`, '']], res: tx`k = ${fr(kk)}`, comp: 'Con ese $k$ los términos independientes no guardan la misma proporción: las rectas son paralelas y distintas ✓' },
+          sol: {
+            v: 2, piden: 'El valor de $k$ que hace paralelas a las dos rectas.',
+            metodo: { f: 'tipos-de-sistema', t: 'Un sistema no tiene solución cuando sus rectas son paralelas y distintas. Eso pasa si la $x$ y la $y$ de la segunda son las de la primera por un mismo número. El lado derecho no.' },
+            pasos: [
+              { t: 'Sin solución quiere decir rectas paralelas: la $x$ y la $y$ van multiplicadas por el mismo número.', por: ['¿Por qué paralelas?', 'Cada ecuación es una recta, y una solución es un punto común. Dos rectas paralelas y distintas no tienen ningún punto común.'] },
+              { t: `Mira la $y$: pasa de $${b}$ a $${d}$. Se multiplicó por $${d} \\div ${P_(b)} = ${rs}$.`, por: [`¿Por qué $${d} \\div ${P_(b)}$ y no al revés?`, `Se busca el número que convierte $${b}$ en $${d}$. Ese número es $${d} \\div ${P_(b)}$.`] },
+              { t: `La $x$ también va multiplicada por $${rs}$: $k = ${a} \\cdot ${M.par(rs)} = ${fr(kk)}$.`, por: ['¿Por qué la $x$ por el mismo número?', 'Si la $x$ y la $y$ van multiplicadas por lo mismo, las rectas tienen la misma inclinación: son paralelas.'] }
+            ],
+            comp: `Revisa el lado derecho: $${c} \\cdot ${M.par(rs)} = ${fr(ce)}$, y la segunda ecuación tiene $${e}$. No coinciden, así que las rectas son paralelas y distintas.`,
+            si: {
+              cruzado: { t: `Mezclaste los números: multiplicaste los de la $y$, $${b} \\cdot ${P_(d)}$, y dividiste para el de la $x$. Compara cada letra con la misma letra.`, paso: 2 },
+              signo: { t: `Tu $k$ tiene el signo cambiado. Revisa el signo al dividir: $${d} \\div ${P_(b)} = ${rs}$.`, paso: 2 },
+              sinDividir: { t: `Multiplicaste $${a} \\cdot ${P_(d)}$ y no dividiste para $${b}$. La $y$ se multiplicó por $${d} \\div ${P_(b)}$, no por $${d}$.`, paso: 2 },
+              invertida: { t: `Tomaste la $y$ al revés: $${b} \\div ${P_(d)}$ en lugar de $${d} \\div ${P_(b)}$. Se divide lo de la segunda ecuación para lo de la primera.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `s7${[a, b, c, d, e].join(',')}`, sy: { e: `solve(Eq(${a}*(${d})-(${b})*x,0),x)[0]` }
         });
       } }

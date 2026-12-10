@@ -7,7 +7,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 0.1 Operaciones con números naturales y división larga | 6 | 6 (mt01-1, mt01-2, mt01-3, mt01-4, mt01-5, mt01-6) | 100 % |
 | 0.2 Jerarquía de operaciones y signos de agrupación | 6 | 6 (mt02-1, mt02-2, mt02-3, mt02-4, mt02-5, mt02-6) | 100 % |
 | 0.3 Fracciones y decimales desde cero | 6 | 6 (mt03-1, mt03-2, mt03-3, mt03-4, mt03-5, mt03-6) | 100 % |
-| 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 6 | 0 | 0 % |
+| 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 6 | 6 (mt04-1, mt04-2, mt04-3, mt04-4, mt04-5, mt04-6) | 100 % |
 | 0.5 Plano cartesiano, ángulos, perímetro y área básicos | 6 | 0 | 0 % |
 | 1.1 Números enteros: operaciones, recta numérica y valor absoluto | 6 | 0 | 0 % |
 | 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | 6 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **21** | **7 %** |
+| **Total** | **299** | **27** | **9 %** |

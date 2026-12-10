@@ -654,48 +654,177 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Valor numérico', micro: 'signos', gen: R => {
         const a = R.int(1, 4), b = nz(R, -5, 5), c = R.int(-6, 6), x = R.int(-4, -1), ans = a * x * x + b * x + c;
-        return X(NX(ans, [{ v: -a * x * x + b * x + c, mis: 'signo-sust' }, { v: a * x * x - b * x + c, mis: 'signo' }, { v: a * 2 * x + b * x + c, mis: 'calculo' }]), {
+        const A = a * x * x, B = b * x, co = a === 1 ? '' : a, cc = c ? ' ' + pm(c) : '';
+        return X(NX(ans, [{ v: -a * x * x + b * x + c, mis: 'signo-sust', e: 'sinParentesis' }, { v: a * x * x - b * x + c, mis: 'signo', e: 'signoProducto' }, { v: a * 2 * x + b * x + c, mis: 'calculo', e: 'doble' }]), {
           q: `Calcula el valor de $${poly([a, b, c])}$ para $x = ${x}$.`,
-          sol: { piden: 'El valor numérico.', estrategia: 'Reemplaza $x$ por el número entre paréntesis y respeta la jerarquía.', pasos: [[tx`${a === 1 ? '' : a}(${x})^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}(${x}) ${pm(c)}`, 'reemplazo con paréntesis'], [tx`= ${a * x * x} ${pm(b * x)} ${pm(c)}`, `$(${x})^2 = ${x * x}$`], [tx`= ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: `El número que resulta al poner $${x}$ en lugar de $x$.`, metodo: { f: 'valor-numerico', t: 'Cambia la letra por el número, entre paréntesis, y calcula con el orden de las operaciones.' },
+            pasos: [
+              { t: `Reemplaza $x$ por $${P_(x)}$: $${co}(${x})^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}(${x})${cc}$.`, por: ['¿Por qué va entre paréntesis?', `El signo menos es parte del número. Sin paréntesis, el cuadrado tocaría solo al $${-x}$ y el menos quedaría afuera.`] },
+              { t: `Calcula primero la potencia: $(${x})^2 = ${P_(x)}\\cdot ${P_(x)} = ${x * x}$.`, por: ['¿Por qué la potencia va primero y da positivo?', 'En el orden de las operaciones, las potencias van antes que lo demás. Y es negativo por negativo: dos signos menos dan más.'] },
+              { t: `Haz las multiplicaciones: $${a}\\cdot ${x * x} = ${A}$ y $${b}\\cdot ${P_(x)} = ${B}$.`, por: ['¿Por qué se multiplica antes de sumar?', 'Por la [[jerarquia|jerarquía de operaciones]]: multiplicaciones antes que sumas y restas. Al multiplicar, signos iguales dan $+$ y signos distintos dan $-$.'] },
+              { t: `Suma de izquierda a derecha: $${A} ${pm(B)}${cc} = ${ans}$.`, por: ['¿Cómo se suman números con signo?', 'En la recta numérica, un $+$ avanza a la derecha y un $-$ retrocede. Ve un número a la vez.'] }
+            ],
+            comp: `Calcula por otro orden: $${co}x^2 ${pm(b)}x$ es lo mismo que $x\\cdot(${co}x ${pm(b)})$, por la [[propiedades|propiedad distributiva]]. Con $x = ${x}$: $${P_(x)}\\cdot(${a}\\cdot ${P_(x)} ${pm(b)})${cc} = ${ans}$.`,
+            si: {
+              sinParentesis: { t: `Elevaste al cuadrado sin paréntesis y el resultado quedó negativo. $(${x})^2$ es negativo por negativo, que da $${x * x}$.`, paso: 2 },
+              signoProducto: { t: `El signo de $${b}\\cdot ${P_(x)}$ quedó mal. ${b < 0 ? 'Dos signos menos dan más' : 'Un más por un menos da menos'}: $${b}\\cdot ${P_(x)} = ${B}$.`, paso: 3 },
+              doble: { t: `Calculaste $(${x})^2$ como $2\\cdot ${P_(x)}$. El cuadrado es el número por sí mismo: $${P_(x)}\\cdot ${P_(x)} = ${x * x}$.`, paso: 2 }
+            }, siSinError: 4
+          },
           key: `p1${a},${b},${c},${x}`, sy: { e: `(${a})*(${x})**2+(${b})*(${x})+(${c})` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Ecuación de un paso', micro: 'lineal', gen: R => {
         const k = R.int(0, 2), a = R.int(2, 9), x = R.int(-12, 15);
-        if (k === 0) { const b = x + a; return X(NX(x, [{ v: b + a, mis: 'signo' }, { v: -x, mis: 'signo' }, { v: F(b, a), mis: 'calculo' }], { lhs: 'x' }), { q: `Resuelve: $x + ${a} = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Resta ${a} en los dos lados.`, pasos: [[tx`x + ${a} - ${a} = ${b} - ${a}`, `$-${a}$ en ambos lados`], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${P_(x)} + ${a} = ${b}$ ✓` }, key: `p2a${a},${b}`, sy: { e: `solve(Eq(x+${a},${b}),x)[0]` } }); }
-        if (k === 1) { const b = a * x; return X(NX(x, [{ v: b - a, mis: 'calculo' }, { v: b * a, mis: 'calculo' }, { v: -x, mis: 'signo' }], { lhs: 'x' }), { q: `Resuelve: $${a}x = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Divide los dos lados para ${a}.`, pasos: [[tx`\dfrac{${a}x}{${a}} = \dfrac{${b}}{${a}}`, `$\\div ${a}$`], [tx`x = ${x}`, '']], res: tx`x = ${x}`, comp: `$${a}\\cdot ${P_(x)} = ${b}$ ✓` }, key: `p2b${a},${b}`, sy: { e: `solve(Eq(${a}*x,${b}),x)[0]` } }); }
-        const b = x; return X(NX(a * b, [{ v: F(b, a), mis: 'calculo' }, { v: b + a, mis: 'calculo' }, { v: -a * b, mis: 'signo' }], { lhs: 'x' }), { q: `Resuelve: $\\dfrac{x}{${a}} = ${b}$.`, sol: { piden: 'El valor de $x$.', estrategia: `Multiplica los dos lados por ${a}.`, pasos: [[tx`${a}\cdot\dfrac{x}{${a}} = ${a}\cdot ${P_(b)}`, `$\\cdot ${a}$`], [tx`x = ${a * b}`, '']], res: tx`x = ${a * b}` }, key: `p2c${a},${b}`, sy: { e: `solve(Eq(x/${a},${b}),x)[0]` } });
+        const met = { f: 'despejar', t: 'Deja sola la $x$ haciendo la operación contraria en los dos lados de la igualdad.' };
+        const balanza = 'Una igualdad es como una balanza en equilibrio. Si haces lo mismo en los dos lados, sigue en equilibrio.';
+        if (k === 0) { const b = x + a; return X(NX(x, [{ v: b + a, mis: 'signo', e: 'sumaste' }, { v: -x, mis: 'signo', e: 'alReves' }, { v: F(b, a), mis: 'calculo', e: 'dividiste' }], { lhs: 'x' }), { q: `Resuelve: $x + ${a} = ${b}$.`,
+          sol: { v: 2, piden: `El número $x$ que, sumado con $${a}$, da $${b}$.`, metodo: met,
+            pasos: [
+              { t: `Resta $${a}$ en los dos lados: $x + ${a} - ${a} = ${b} - ${a}$.`, por: [`¿Por qué restar $${a}$ y en los dos lados?`, `Restar deshace sumar. ${balanza}`] },
+              { t: `Como $${a} - ${a} = 0$, queda $x = ${b} - ${a} = ${x}$.`, por: ['¿Por qué desaparece el $+' + a + '$?', `Sumar $${a}$ y luego restar $${a}$ es no hacer nada: $x$ queda sola.`] }
+            ],
+            comp: `Reemplaza en la ecuación: $${P_(x)} + ${a} = ${b}$.`,
+            si: {
+              sumaste: { t: `Sumaste $${a}$ en vez de restarlo. Para quitar un $+${a}$ se hace lo contrario: restar $${a}$.`, paso: 1 },
+              alReves: { t: `Restaste $${a} - ${P_(b)}$, al revés. En la resta importa el orden: es $${b} - ${a}$.`, paso: 2 },
+              dividiste: { t: `Dividiste para $${a}$. Pero $${a}$ está sumado a $x$, no multiplicado: se quita restando.`, paso: 1 }
+            } },
+          key: `p2a${a},${b}`, sy: { e: `solve(Eq(x+${a},${b}),x)[0]` } }); }
+        if (k === 1) { const b = a * x; return X(NX(x, [{ v: b - a, mis: 'calculo', e: 'restaste' }, { v: b * a, mis: 'calculo', e: 'multiplicaste' }, { v: -x, mis: 'signo', e: 'signoDiv' }], { lhs: 'x' }), { q: `Resuelve: $${a}x = ${b}$.`,
+          sol: { v: 2, piden: `El número $x$ que, multiplicado por $${a}$, da $${b}$.`, metodo: met,
+            pasos: [
+              { t: `$${a}x$ es $${a}$ por $x$. Divide los dos lados para $${a}$: $\\dfrac{${a}x}{${a}} = \\dfrac{${b}}{${a}}$.`, por: ['¿Por qué dividir y no restar?', `$x$ está multiplicada por $${a}$, y dividir deshace multiplicar. ${balanza}`] },
+              { t: `Calcula: $x = ${b} \\div ${a} = ${x}$.`, por: ['¿Qué signo lleva el resultado?', 'Al dividir, signos iguales dan $+$ y signos distintos dan $-$.'] }
+            ],
+            comp: `Reemplaza en la ecuación: $${a}\\cdot ${P_(x)} = ${b}$.`,
+            si: {
+              restaste: { t: `Restaste $${a}$. Pero $${a}x$ es $${a}$ por $x$: se deshace dividiendo para $${a}$.`, paso: 1 },
+              multiplicaste: { t: `Multiplicaste por $${a}$ en vez de dividir. Para deshacer una multiplicación se divide.`, paso: 1 },
+              signoDiv: { t: `El signo quedó mal. $${b} \\div ${a}$ tiene ${b < 0 ? 'signos distintos, así que da negativo' : 'signos iguales, así que da positivo'}.`, paso: 2 }
+            } },
+          key: `p2b${a},${b}`, sy: { e: `solve(Eq(${a}*x,${b}),x)[0]` } }); }
+        const b = x; return X(NX(a * b, [{ v: F(b, a), mis: 'calculo', e: 'dividiste' }, { v: b + a, mis: 'calculo', e: 'sumaste' }, { v: -a * b, mis: 'signo', e: 'signoMul' }], { lhs: 'x' }), { q: `Resuelve: $\\dfrac{x}{${a}} = ${b}$.`,
+          sol: { v: 2, piden: `El número $x$ que, dividido para $${a}$, da $${b}$.`, metodo: met,
+            pasos: [
+              { t: `$\\dfrac{x}{${a}}$ es $x$ dividido para $${a}$. Multiplica los dos lados por $${a}$: $${a}\\cdot\\dfrac{x}{${a}} = ${a}\\cdot ${P_(b)}$.`, por: ['¿Por qué multiplicar?', `Multiplicar deshace dividir: $x$ queda sola. ${balanza}`] },
+              { t: `Calcula: $x = ${a}\\cdot ${P_(b)} = ${a * b}$.`, por: ['¿Qué signo lleva el resultado?', 'Al multiplicar, signos iguales dan $+$ y signos distintos dan $-$.'] }
+            ],
+            comp: `Reemplaza en la ecuación: $\\dfrac{${a * b}}{${a}} = ${b}$.`,
+            si: {
+              dividiste: { t: `Dividiste para $${a}$. Pero $x$ ya está dividida para $${a}$: se deshace multiplicando.`, paso: 1 },
+              sumaste: { t: `Sumaste $${a}$. Pero $${a}$ divide a $x$, no está sumado: se deshace multiplicando.`, paso: 1 },
+              signoMul: { t: `El signo quedó mal. $${a}\\cdot ${P_(b)}$ tiene ${b < 0 ? 'signos distintos, así que da negativo' : 'signos iguales, así que da positivo'}.`, paso: 2 }
+            } },
+          key: `p2c${a},${b}`, sy: { e: `solve(Eq(x/${a},${b}),x)[0]` } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Traducir al lenguaje algebraico', gen: CV([
-        R => { const k = R.int(2, 5), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple', 'quíntuple'][k - 2]; return { q: `¿Qué expresión representa «el ${w} de un número, disminuido en ${m}»?`, ok: `$${k}x - ${m}$`, wr: [{ t: `$${k}(x - ${m})$`, mis: 'lectura' }, `$${m} - ${k}x$`, `$x^{${k}} - ${m}$`, `$${k}x + ${m}$`], s: { txt: `Primero se toma el ${w} del número ($${k}x$) y a eso se le resta ${m}.`, res: tx`${k}x - ${m}` }, k: `t1${k},${m}` }; },
-        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «la mitad de la suma de un número y ${m}»?`, ok: `$\\dfrac{x + ${m}}{2}$`, wr: [{ t: `$\\dfrac{x}{2} + ${m}$`, mis: 'lectura' }, `$2(x + ${m})$`, `$\\dfrac{x}{${m}} + 2$`, `$x + \\dfrac{${m}}{2}$`], s: { txt: '«La mitad de la suma» obliga a sumar primero: la suma va completa en el numerador.', res: tx`\dfrac{x + ${m}}{2}` }, k: `t2${m}` }; },
-        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «el cuadrado de la diferencia entre un número y ${m}»?`, ok: `$(x - ${m})^2$`, wr: [{ t: `$x^2 - ${m}^2$`, mis: 'binom2' }, `$x^2 - ${m}$`, `$${m} - x^2$`, `$2(x - ${m})$`], s: { txt: 'Primero la diferencia $(x - ' + m + ')$ y después se eleva al cuadrado todo el paréntesis.', res: tx`(x - ${m})^2` }, k: `t3${m}` }; }
+        R => { const k = R.int(2, 5), m = R.int(2, 9), w = ['doble', 'triple', 'cuádruple', 'quíntuple'][k - 2]; return { q: `¿Qué expresión representa «el ${w} de un número, disminuido en ${m}»?`, ok: `$${k}x - ${m}$`, wr: [{ t: `$${k}(x - ${m})$`, mis: 'lectura', e: 'parentesis' }, { t: `$${m} - ${k}x$`, e: 'alReves' }, { t: `$x^{${k}} - ${m}$`, e: 'potencia' }, { t: `$${k}x + ${m}$`, e: 'suma' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La expresión con letras que dice lo mismo que la frase.', metodo: { f: 'lenguaje-algebraico', t: 'Traduce la frase por partes, en el orden en que se hacen las operaciones.' },
+            pasos: [
+              { t: '«Un número» es el que no conoces: llámalo $x$.', por: ['¿Para qué sirve la letra?', 'La letra guarda el lugar del número que no conoces. Así puedes escribir operaciones con él.'] },
+              { t: `«El ${w} de un número» es $${k}x$, o sea, $${k}$ por $x$.`, por: [`¿Por qué $${k}x$ y no $x^{${k}}$?`, `El ${w} es $${k}$ veces el número: se multiplica por $${k}$. En cambio, $x^{${k}}$ multiplica $x$ por sí misma $${k}$ veces.`] },
+              { t: `«Disminuido en $${m}$» le resta $${m}$ a ese ${w}: $${k}x - ${m}$.`, por: ['¿Por qué no lleva paréntesis?', `Lo que se disminuye es el ${w} ya calculado. Con paréntesis, $${k}(x - ${m})$, se restaría $${m}$ antes de multiplicar.`] }
+            ],
+            si: {
+              parentesis: { t: `Restaste $${m}$ antes de multiplicar. La frase disminuye el ${w}, ya calculado, así que no va paréntesis.`, paso: 3 },
+              alReves: { t: `Pusiste $${m}$ primero. «Disminuido en $${m}$» quita $${m}$ al ${w}: el ${w} va primero.`, paso: 3 },
+              potencia: { t: `Usaste una potencia. El ${w} es multiplicar por $${k}$, no elevar a la $${k}$.`, paso: 2 },
+              suma: { t: `Sumaste $${m}$. «Disminuido» significa que se hace más pequeño: se resta.`, paso: 3 }
+            } }, k: `t1${k},${m}` }; },
+        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «la mitad de la suma de un número y ${m}»?`, ok: `$\\dfrac{x + ${m}}{2}$`, wr: [{ t: `$\\dfrac{x}{2} + ${m}$`, mis: 'lectura', e: 'soloX' }, { t: `$2(x + ${m})$`, e: 'doble' }, `$\\dfrac{x}{${m}} + 2$`, { t: `$x + \\dfrac{${m}}{2}$`, e: 'soloM' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La expresión con letras que dice lo mismo que la frase.', metodo: { f: 'lenguaje-algebraico', t: 'Traduce la frase por partes, en el orden en que se hacen las operaciones.' },
+            pasos: [
+              { t: `«La suma de un número y $${m}$» es $x + ${m}$.`, por: ['¿Qué pide la palabra «suma»?', `Juntar los dos con un $+$: el número, que llamas $x$, y el $${m}$.`] },
+              { t: `«La mitad de» esa suma la divide para $2$: $\\dfrac{x + ${m}}{2}$.`, por: ['¿Por qué va toda la suma arriba?', '«De la suma» dice que se parte el resultado de sumar. Primero se suma y después se divide para $2$.'] }
+            ],
+            si: {
+              soloX: { t: `Sacaste la mitad solo de $x$. La frase pide la mitad de toda la suma, $x + ${m}$.`, paso: 2 },
+              soloM: { t: `Sacaste la mitad solo de $${m}$. La frase pide la mitad de toda la suma, $x + ${m}$.`, paso: 2 },
+              doble: { t: 'Multiplicaste por $2$, que es el doble. La mitad es dividir para $2$.', paso: 2 }
+            }, siSinError: 2 }, k: `t2${m}` }; },
+        R => { const m = R.int(2, 9); return { q: `¿Qué expresión representa «el cuadrado de la diferencia entre un número y ${m}»?`, ok: `$(x - ${m})^2$`, wr: [{ t: `$x^2 - ${m}^2$`, mis: 'binom2', e: 'cadaUno' }, { t: `$x^2 - ${m}$`, e: 'soloX' }, `$${m} - x^2$`, { t: `$2(x - ${m})$`, e: 'doble' }],
+          s: { v: 2, tipo: 'concepto', piden: 'La expresión con letras que dice lo mismo que la frase.', metodo: { f: 'lenguaje-algebraico', t: 'Traduce la frase por partes, en el orden en que se hacen las operaciones.' },
+            pasos: [
+              { t: `«La diferencia entre un número y $${m}$» es la resta $x - ${m}$.`, por: [`¿Por qué $x - ${m}$ y no $${m} - x$?`, `Diferencia es resta, en el orden en que se nombran: primero el número, después el $${m}$.`] },
+              { t: `«El cuadrado de» esa diferencia eleva toda la resta: $(x - ${m})^2$.`, por: [`¿No es lo mismo que $x^2 - ${m}^2$?`, `No. Pruébalo con $x = 10$: $(10 - ${m})^2 = ${(10 - m) * (10 - m)}$, pero $10^2 - ${m}^2 = ${100 - m * m}$.`] }
+            ],
+            si: {
+              cadaUno: { t: `Elevaste al cuadrado cada parte por separado. La frase eleva el resultado de la resta, $x - ${m}$, completo.`, paso: 2 },
+              soloX: { t: `Elevaste al cuadrado solo $x$. La frase eleva toda la diferencia, $x - ${m}$.`, paso: 2 },
+              doble: { t: 'Multiplicaste por $2$. El cuadrado es multiplicar la resta por sí misma, no por $2$.', paso: 2 }
+            }, siSinError: 1 }, k: `t3${m}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Ecuación de dos pasos', micro: 'lineal', gen: R => {
         const a = nz(R, -6, 9), b = R.int(-12, 12), x0 = F(R.int(-20, 20), R.pick([1, 1, 1, 2, 3])), c = add(mul(a, x0), b);
         if (a === 1 || !isInt(c)) return null;
-        return X(NX(x0, [{ v: div(add(c, b), a), mis: 'signo' }, { v: sub(c, b) .n / 1 === 0 ? 1 : div(a, sub(c, b)), mis: 'calculo' }, { v: sub(div(c, a), b), mis: 'jerarquia' }], { lhs: 'x' }), {
+        const A = a === -1 ? '-' : a, N = c.n - b, g = gcd(Math.abs(N), Math.abs(a));
+        const p1 = b === 0
+          ? { t: `El $+ 0$ no cambia nada: queda $${A}x = ${c.n}$.`, por: ['¿Por qué se puede borrar el $+ 0$?', 'Sumar $0$ deja el número igual.'] }
+          : { t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados: $${A}x = ${c.n} ${pm(-b)} = ${N}$.`, por: [`¿Por qué se quita primero el $${pm(b)}$?`, `A la $x$ primero se la multiplicó y después se le ${b > 0 ? 'sumó' : 'restó'} $${Math.abs(b)}$. Se deshace al revés: primero eso, y en los dos lados para mantener la igualdad.`] };
+        const simp = isInt(x0) ? '' : ` Simplifica dividiendo arriba y abajo para $${g}$.`;
+        const p2 = a > 0
+          ? { t: `Divide los dos lados para $${a}$: $x = \\dfrac{${N}}{${a}} = ${fr(x0)}$.`, por: [`¿Por qué se divide para $${a}$?`, `$${a}x$ es $${a}$ por $x$, y dividir deshace multiplicar. Se hace en los dos lados.${simp}`] }
+          : { t: `Divide los dos lados para $${P_(a)}$: $x = \\dfrac{${N}}{${a}} = ${fr(x0)}$.`, por: ['¿Qué pasa con el signo al dividir para un negativo?', `$${A}x$ es $${P_(a)}$ por $x$, así que se divide para $${P_(a)}$. Signos iguales dan $+$; signos distintos dan $-$.${simp}`] };
+        return X(NX(x0, [{ v: div(add(c, b), a), mis: 'signo', e: 'cambioSigno' }, { v: sub(c, b) .n / 1 === 0 ? 1 : div(a, sub(c, b)), mis: 'calculo', e: N !== 0 ? 'invertiste' : null }, { v: sub(div(c, a), b), mis: 'jerarquia', e: 'dividisteAntes' }], { lhs: 'x' }), {
           q: `Resuelve: $${a === -1 ? '-' : a}x ${pm(b)} = ${c.n}$.`,
-          sol: { piden: 'El valor de $x$.', estrategia: 'Primero quita el término independiente y después divide para el coeficiente.', pasos: [[tx`${a === -1 ? '-' : a}x = ${c.n} ${pm(-b)}`, `$${b < 0 ? '+' : '-'}${Math.abs(b)}$ en ambos lados`], [tx`${a === -1 ? '-' : a}x = ${c.n - b}`, ''], [tx`x = ${fr(x0)}`, `$\\div ${P_(a)}$`]], res: tx`x = ${fr(x0)}`, comp: `$${a === -1 ? '-' : a}\\cdot ${M.par(fr(x0))} ${pm(b)} = ${c.n}$ ✓` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que hace cierta la igualdad.', metodo: { f: 'despejar', t: 'Deshaz las operaciones de la $x$ en orden inverso, haciendo lo mismo en los dos lados.' },
+            pasos: [p1, p2],
+            comp: `Reemplaza en la ecuación: $${P_(a)}\\cdot ${M.par(fr(x0))} ${pm(b)} = ${c.n}$.`,
+            si: {
+              cambioSigno: { t: b > 0 ? `Sumaste $${b}$ en vez de restarlo. Para quitar un $+${b}$ se resta $${b}$ en los dos lados.` : `Restaste $${-b}$ en vez de sumarlo. Para quitar un $-${-b}$ se suma $${-b}$ en los dos lados.`, paso: 1 },
+              invertiste: { t: `Dividiste al revés. Lo que queda al otro lado, $${N}$, va arriba, y el número que multiplica a $x$ va abajo.`, paso: 2 },
+              dividisteAntes: { t: `Dividiste solo el $${c.n}$ y el $${pm(b)}$ quedó sin dividir. Primero quita el $${pm(b)}$; después divide todo lo que queda.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `p4${a},${b},${c.n}`, sy: { e: `solve(Eq(${a}*x+${b},${c.n}),x)[0]` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Planteamiento: perímetro', micro: 'lineal', gen: R => {
         const w = R.int(3, 25), k = R.int(2, 12), P = 2 * (w + w + k), ask = R.int(0, 1), ans = ask ? w + k : w;
-        return X(NX(ans, [{ v: ask ? w : w + k, mis: 'lectura' }, { v: (P - k) / 2, mis: 'calculo' }, { v: (P - 2 * k) / 2, mis: 'calculo' }], { pos: true, u: 'cm' }), {
+        return X(NX(ans, [{ v: ask ? w : w + k, mis: 'lectura', e: 'otroLado' }, { v: (P - k) / 2, mis: 'calculo' }, { v: (P - 2 * k) / 2, mis: 'calculo', e: ask ? null : 'paraDos' }], { pos: true, u: 'cm' }), {
           q: `El largo de un rectángulo mide ${k} cm más que su ancho y su perímetro es ${P} cm. ¿Cuánto mide el ${ask ? 'largo' : 'ancho'}?`,
-          sol: { piden: `El ${ask ? 'largo' : 'ancho'} del rectángulo.`, estrategia: 'Llama $x$ al ancho; el largo es $x + ' + k + '$; el perímetro es la suma de los cuatro lados.', pasos: [[tx`2x + 2(x + ${k}) = ${P}`, 'perímetro'], [tx`4x + ${2 * k} = ${P}`, ''], [tx`4x = ${P - 2 * k}`, ''], [tx`x = ${w}`, '$\\div 4$']], res: ask ? tx`\text{largo} = ${w + k}\ \text{cm}` : tx`\text{ancho} = ${w}\ \text{cm}`, comp: `$2(${w}) + 2(${w + k}) = ${P}$ ✓` },
+          sol: {
+            v: 2, piden: `Cuánto mide el ${ask ? 'largo' : 'ancho'} del rectángulo.`, metodo: { f: 'plantear-ecuacion', t: 'Escribe los dos lados con una sola letra, arma la ecuación del perímetro y despeja.' },
+            pasos: [
+              { t: `Llama $x$ al ancho. El largo mide $${k}$ más: $x + ${k}$.`, por: ['¿Por qué la letra va en el ancho?', 'El largo se describe a partir del ancho. Si nombras el ancho, los dos lados quedan escritos con la misma letra.'] },
+              { t: `El perímetro suma los cuatro lados: $2x + 2(x + ${k}) = ${P}$.`, por: ['¿Por qué $2x$ y $2(x + ' + k + ')$?', 'El perímetro es el largo del borde. Un rectángulo tiene dos anchos iguales y dos largos iguales.'] },
+              { t: `Quita el paréntesis y junta las $x$: $4x + ${2 * k} = ${P}$.`, por: [`¿De dónde sale $4x + ${2 * k}$?`, `El $2$ multiplica a cada término: $2(x + ${k}) = 2x + ${2 * k}$. Luego $2x + 2x = 4x$.`] },
+              { t: `Resta $${2 * k}$ en los dos lados: $4x = ${P} - ${2 * k} = ${P - 2 * k}$.`, por: ['¿Por qué en los dos lados?', 'Una igualdad es como una balanza: si quitas lo mismo de los dos lados, sigue en equilibrio.'] },
+              { t: `Divide para $4$: $x = ${P - 2 * k} \\div 4 = ${w}$.`, por: ['¿Por qué para $4$?', '$4x$ es $4$ por $x$, y dividir deshace multiplicar.'] },
+              ask
+                ? { t: `Responde lo que piden, el largo: $x + ${k} = ${w} + ${k} = ${w + k}$ cm.`, por: ['¿Por qué no se responde $x$?', `$x$ es el ancho. La pregunta pide el largo, que mide $${k}$ más.`] }
+                : { t: `Responde lo que piden: el ancho es $x = ${w}$ cm.`, por: ['¿Por qué se responde $x$?', 'Al principio llamaste $x$ al ancho, que es lo que piden.'] }
+            ],
+            comp: `Comprueba en el enunciado: $${w + k} - ${w} = ${k}$, así que el largo mide $${k}$ más. Y $${w} + ${w + k} + ${w} + ${w + k} = ${P}$.`,
+            si: {
+              otroLado: { t: ask ? `Diste el ancho, que es $x$. La pregunta pide el largo, que mide $${k}$ más.` : `Diste el largo. La pregunta pide el ancho, que es $x$.`, paso: 6 },
+              paraDos: { t: 'Dividiste para $2$. Pero $4x$ es $4$ veces $x$, porque hay cuatro lados: se divide para $4$.', paso: 5 }
+            }, siSinError: 3
+          },
           key: `p5${w},${k},${ask}`, sy: { e: `solve(Eq(2*x+2*(x+${k}),${P}),x)[0]${ask ? '+' + k : ''}` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Qué propiedad se usó?', gen: R => {
         const a = R.int(2, 9), b = R.int(2, 9), c = R.int(2, 9), k = R.int(0, 2);
         const V = [
-          { from: tx`${a}(x + ${b})`, to: tx`${a}x + ${a * b}`, ok: 'Propiedad distributiva', why: `Se multiplicó ${a} por cada término del paréntesis.` },
-          { from: tx`x + ${b} = ${c + b}`, to: tx`x = ${c}`, ok: 'Restar lo mismo en los dos lados de una igualdad', why: `Se restó ${b} en los dos lados.` },
-          { from: tx`${a}\cdot x\cdot ${b}`, to: tx`${a * b}x`, ok: 'Propiedades conmutativa y asociativa de la multiplicación', why: 'El orden de los factores no cambia el producto: se juntaron los números.' }
+          { from: tx`${a}(x + ${b})`, to: tx`${a}x + ${a * b}`, ok: 'Propiedad distributiva', why: `Se multiplicó ${a} por cada término del paréntesis.`,
+            pasos: [
+              { t: `Mira qué cambió: el $${a}$ ya no está afuera. Multiplicó a cada término: $${a}\\cdot x$ y $${a}\\cdot ${b} = ${a * b}$.`, por: ['¿Qué dice la propiedad distributiva?', `Un número que multiplica a una suma multiplica a cada sumando. Con números: $${a}(10 + ${b}) = ${a}\\cdot 10 + ${a}\\cdot ${b} = ${a * (10 + b)}$.`] }
+            ] },
+          { from: tx`x + ${b} = ${c + b}`, to: tx`x = ${c}`, ok: 'Restar lo mismo en los dos lados de una igualdad', why: `Se restó ${b} en los dos lados.`,
+            pasos: [
+              { t: `Mira qué cambió: a la izquierda desapareció el $+${b}$, y a la derecha $${c + b} - ${b} = ${c}$.`, por: ['¿Por qué se puede restar en los dos lados?', 'Una igualdad es como una balanza en equilibrio. Si quitas lo mismo de los dos lados, sigue en equilibrio.'] }
+            ] },
+          { from: tx`${a}\cdot x\cdot ${b}`, to: tx`${a * b}x`, ok: 'Propiedades conmutativa y asociativa de la multiplicación', why: 'El orden de los factores no cambia el producto: se juntaron los números.',
+            pasos: [
+              { t: `Mira qué cambió: los números se juntaron, $${a}\\cdot ${b} = ${a * b}$, y la $x$ quedó al final.`, por: ['¿Por qué se pueden mover los factores?', `Al multiplicar, el orden no cambia el resultado. Tampoco importa qué par multiplicas primero. Ejemplo: $${a}\\cdot 10\\cdot ${b} = ${a}\\cdot ${b}\\cdot 10 = ${a * b * 10}$.`] }
+            ] }
         ][k];
-        return PROP(R, { from: V.from, to: V.to, ok: V.ok, wr: ['Propiedad distributiva', 'Restar lo mismo en los dos lados de una igualdad', 'Propiedades conmutativa y asociativa de la multiplicación', 'Elemento neutro de la suma', 'Ley de los signos'].filter(x => x !== V.ok), why: V.why });
+        return X(PROP(R, { from: V.from, to: V.to, ok: V.ok, wr: ['Propiedad distributiva', 'Restar lo mismo en los dos lados de una igualdad', 'Propiedades conmutativa y asociativa de la multiplicación', 'Elemento neutro de la suma', 'Ley de los signos'].filter(x => x !== V.ok), why: V.why }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'La regla que permite pasar de la primera expresión a la segunda.', metodo: { f: 'propiedades', t: 'Compara las dos expresiones, mira qué cambió y busca la regla que permite ese cambio.' }, pasos: V.pasos, siSinError: 1 } });
       } }
     ]
   };

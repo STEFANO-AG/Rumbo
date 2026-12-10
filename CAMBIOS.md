@@ -3,6 +3,7 @@
 - **Lote 1 · 0.1 Naturales y división larga** (6 plantillas, 10-12-2026): multiplicación larga, cociente en casita (paso a paso, cifra por cifra, con el 0 del cociente), residuo, reparto, comprobar una división y cifras del cociente. Fichas nuevas: multiplicación larga y división larga.
 - **Lote 2 · 0.2 Jerarquía de operaciones** (6 plantillas): suma con producto, resta de productos, $-a^2$, paréntesis dentro de corchete, de palabras a operaciones, «¿en qué paso está el error?» y llaves con multiplicación. Fichas nuevas: orden de las operaciones y signos de agrupación.
 - **Lote 3 · 0.3 Fracciones y decimales** (6 plantillas): sumar y restar con denominador común, decimal a fracción, multiplicar y dividir, comparar (en cruz), fracción de un resto y fracción sombreada. Fichas nuevas: sumar y restar fracciones, multiplicar y dividir fracciones, de decimal a fracción y comparar fracciones. Los pasos pueden depender de una opción (`opcion`) y se omiten si esa opción no se muestra.
+- **Lote 4 · 0.4 Prealgebra** (6 plantillas): valor numérico con negativos, ecuaciones de un paso, traducir al lenguaje algebraico, ecuaciones de dos pasos, planteamiento con perímetro y «¿qué propiedad se usó?». Fichas nuevas: valor numérico, despejar (la balanza), lenguaje algebraico y propiedades de las operaciones. La comprobación de una ecuación con `a = -1` ya no escribe «$-\cdot$».
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

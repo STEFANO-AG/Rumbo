@@ -182,5 +182,63 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$\\dfrac{3}{5}$ contra $\\dfrac{4}{7}$: $3 \\cdot 7 = 21$ y $4 \\cdot 5 = 20$. Gana $\\dfrac{3}{5}$.',
     error: 'Creer que $\\dfrac{1}{7}$ es mayor que $\\dfrac{1}{3}$ porque $7$ es mayor que $3$. Un denominador mayor da pedazos más pequeños.',
     rel: ['sumar-fracciones']
+  },
+  'valor-numerico': {
+    t: 'Valor numérico de una expresión', tema: 'mt04', exam: 'AMBOS',
+    que: 'Es el número que da una expresión con letras cuando cambias cada letra por un número.',
+    cuando: 'El enunciado dice «calcula el valor de… para $x = $…», «evalúa» o «reemplaza».',
+    como: [
+      'Cambia cada letra por su número, entre paréntesis.',
+      'Calcula en orden: potencias, después multiplicaciones y divisiones, al final sumas y restas.',
+      'Cuida los signos: al multiplicar, signos iguales dan $+$ y distintos dan $-$.'
+    ],
+    porque: 'La letra ocupa el lugar de un número. El paréntesis asegura que el número entra completo, con su signo, en cada operación.',
+    ejemplo: '$x^2 + 3x$ para $x = -2$: $(-2)^2 + 3(-2) = 4 - 6 = -2$.',
+    error: 'Escribir $-2^2$ sin paréntesis. Así el cuadrado toca solo al $2$, y el resultado sale negativo.',
+    rel: ['jerarquia', 'propiedades']
+  },
+  'despejar': {
+    t: 'Despejar la incógnita (la balanza)', tema: 'mt04', exam: 'AMBOS',
+    que: 'Despejar es dejar sola la letra de una ecuación para saber cuánto vale. La letra que no conoces se llama incógnita.',
+    cuando: 'Piden «resuelve», «halla $x$» o el valor que hace cierta una igualdad.',
+    como: [
+      'Mira qué operaciones tiene encima la $x$.',
+      'Deshazlas en orden inverso con la operación contraria: la resta deshace la suma y la división deshace la multiplicación.',
+      'Haz cada operación en los dos lados de la igualdad.',
+      'Comprueba reemplazando el resultado en la ecuación.'
+    ],
+    porque: 'Una igualdad es como una balanza en equilibrio. Si haces lo mismo en los dos platos, sigue en equilibrio. «Pasa restando» es un atajo de restar en los dos lados.',
+    ejemplo: '$3x + 5 = 17$. Resta $5$: $3x = 17 - 5 = 12$. Divide para $3$: $x = 12 \\div 3 = 4$. Comprueba: $3 \\cdot 4 + 5 = 17$.',
+    error: 'Dividir antes de quitar lo que se suma. En $3x + 5 = 17$, el $5$ también tendría que dividirse.',
+    rel: ['plantear-ecuacion', 'propiedades']
+  },
+  'lenguaje-algebraico': {
+    t: 'Lenguaje algebraico', tema: 'mt04', exam: 'AMBOS',
+    que: 'Es pasar una frase con palabras a una expresión con números y letras.',
+    cuando: 'Aparecen frases como «un número», «el doble de», «disminuido en», «la mitad de», «la diferencia entre».',
+    como: [
+      'Llama $x$ al número que no conoces.',
+      'Traduce cada palabra: doble $\\to 2x$; mitad $\\to$ dividir para $2$; aumentado $\\to +$; disminuido $\\to -$; cuadrado $\\to$ elevar a $2$.',
+      'Mira qué se hace primero. Si una operación toca a un grupo, ese grupo va entre paréntesis.'
+    ],
+    porque: 'Las frases dicen el orden de las operaciones. «La mitad de la suma» parte el resultado de sumar; por eso la suma va completa.',
+    ejemplo: '«El triple de un número, aumentado en $4$» es $3x + 4$. «El triple de la suma de un número y $4$» es $3(x + 4)$.',
+    error: 'Confundir el doble ($2x$) con el cuadrado ($x^2$). Con $x = 5$: $2 \\cdot 5 = 10$, pero $5^2 = 25$.',
+    rel: ['plantear-ecuacion']
+  },
+  'propiedades': {
+    t: 'Propiedades de las operaciones', tema: 'mt04', exam: 'AMBOS',
+    que: 'Son reglas que permiten cambiar una expresión por otra que vale lo mismo.',
+    cuando: 'Para simplificar, para despejar o cuando preguntan qué propiedad justifica un paso.',
+    como: [
+      'Distributiva: un número que multiplica a una suma multiplica a cada sumando: $a(b + c) = ab + ac$.',
+      'Conmutativa: el orden no cambia una suma ni una multiplicación: $ab = ba$.',
+      'Asociativa: no importa qué par sumas o multiplicas primero.',
+      'Igualdades: si haces lo mismo en los dos lados, la igualdad sigue cierta.'
+    ],
+    porque: 'Multiplicar es sumar varias veces. $3(2 + 4)$ son tres grupos de $2 + 4$: juntos tienen tres $2$ y tres $4$.',
+    ejemplo: '$3(2 + 4) = 3 \\cdot 6 = 18$, y también $3 \\cdot 2 + 3 \\cdot 4 = 6 + 12 = 18$.',
+    error: 'Repartir solo al primer término: $3(x + 4) = 3x + 4$. El $3$ también multiplica al $4$: $3x + 12$.',
+    rel: ['despejar', 'jerarquia']
   }
 };

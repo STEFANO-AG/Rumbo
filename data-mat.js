@@ -3745,68 +3745,184 @@
         if (a === b) return null;
         const ans = F(-(a * q + b * p), a - b);
         if (!isInt(ans) || eq(ans, F(p)) || eq(ans, F(-q))) return null;
-        return X(NX(ans, [{ v: F(a * q + b * p, a - b), mis: 'signo' }, { v: F(a * p + b * q, a - b), mis: 'calculo' }, { v: F(-(a * q + b * p), a + b), mis: 'transponer' }], { lhs: 'x' }), {
+        const x0 = ans.n / ans.d, k = a - b, rhs = -b * p - a * q;
+        const pasos = [
+          { t: `Anota los valores prohibidos: $x \\ne ${p}$ y $x \\ne ${-q}$.`, por: ['¿Por qué están prohibidos?', 'Con esos valores, un denominador vale $0$, y no se puede dividir para $0$. Si la respuesta es uno de ellos, se descarta.'] },
+          { t: `Multiplica en cruz: $${a}(${lf(1, q)}) = ${b}(${lf(1, -p)})$.`, por: ['¿Por qué en cruz?', 'Es multiplicar los dos lados por los dos denominadores. Cada numerador queda multiplicado por el denominador del otro lado.'] },
+          { t: `Quita los paréntesis: $${lf(a, a * q)} = ${lf(b, -b * p)}$.`, por: ['¿Cómo se quitan?', `El número de afuera multiplica a cada término: $${a} \\cdot ${P_(q)} = ${a * q}$ y $${b} \\cdot ${P_(-p)} = ${-b * p}$.`] },
+          { t: `Junta las $x$ a la izquierda y los números a la derecha: $${tm(k)} = ${rhs}$.`, por: ['¿Por qué cambian de signo?', `Se resta lo mismo en los dos lados, como en una balanza. Números: $${-b * p} - ${P_(a * q)} = ${rhs}$.`] }
+        ];
+        if (k !== 1) pasos.push({ t: `Divide para $${P_(k)}$: $x = ${rhs} \\div ${P_(k)} = ${x0}$.`, por: [`¿Por qué para $${P_(k)}$?`, `$${tm(k)}$ quiere decir $${k}$ por $x$, y dividir deshace multiplicar.`] });
+        pasos.push({ t: `Revisa: $${x0}$ no es ningún valor prohibido. La respuesta es $x = ${x0}$.`, por: ['¿Por qué revisar?', 'Al multiplicar por expresiones con $x$ pueden aparecer valores que anulan un denominador. Esos no son solución.'] });
+        return X(NX(ans, [{ v: F(a * q + b * p, a - b), mis: 'signo', e: 'signo' }, { v: F(a * p + b * q, a - b), mis: 'calculo', e: 'cruzado' }, { v: F(-(a * q + b * p), a + b), mis: 'transponer', e: 'transponer' }], { lhs: 'x' }), {
           q: `Resuelve: $\\dfrac{${a}}{${lf(1, -p)}} = \\dfrac{${b}}{${lf(1, q)}}$.`,
-          sol: { piden: 'El valor de $x$ (que no anule ningún denominador).', estrategia: `Anota las restricciones, $x \\ne ${p}$ y $x \\ne ${-q}$, y multiplica en cruz.`, pasos: UNIQ([[tx`${a}(${lf(1, q)}) = ${b}(${lf(1, -p)})`, 'producto cruzado'], [tx`${lf(a, a * q)} = ${lf(b, -b * p)}`, 'distributiva'], [tx`${tm(a - b)} = ${-b * p - a * q}`, ''], [tx`x = ${fr(ans)}`, `cumple $x \\ne ${p}$ y $x \\ne ${-q}$`]]), res: tx`x = ${fr(ans)}` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que cumple la ecuación.',
+            metodo: { f: 'ecuacion-racional', t: 'Anota qué valores anulan los denominadores. Multiplica en cruz para quitar las fracciones, resuelve y descarta esos valores.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en la ecuación de partida: $\\dfrac{${a}}{${x0}${p ? ' ' + pm(-p) : ''}} = ${fr(F(a, x0 - p))}$ y $\\dfrac{${b}}{${x0}${q ? ' ' + pm(q) : ''}} =${fr(F(b, x0 + q))}$. Son iguales.`,
+            si: {
+              signo: { t: `Tu $x$ tiene el signo cambiado: es $${x0}$. Revisa los signos al juntar las $x$ y los números.`, paso: 4 },
+              cruzado: { t: `Multiplicaste cada numerador por su propio denominador. En cruz, el $${a}$ va con $(${lf(1, q)})$, el denominador del otro lado.`, paso: 2 },
+              transponer: { t: `Pasaste $${tm(b)}$ a la izquierda sumando. Para quitarlo de la derecha se resta: queda $${tm(k)}$.`, paso: 4 }
+            }, siSinError: 2
+          },
           key: `r1${a},${b},${p},${q}`, sy: { e: `solve(Eq(${a}/(x-(${p})),${b}/(x+(${q}))),x)[0]` }
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Raíces extrañas en ecuaciones racionales', micro: 'frac', gen: R => {
-        const a = nz(R, -6, 7);
+        const a = nz(R, -6, 7), D = lf(1, -a);
+        const met = { f: 'ecuacion-racional', t: 'Anota el valor que anula el denominador. Multiplica todo por el denominador, resuelve y descarta los valores prohibidos.' };
+        const prohibido = { t: `Anota el valor prohibido: $x \\ne ${a}$.`, por: ['¿Por qué está prohibido?', `Con $x = ${a}$, el denominador vale $${a} - ${P_(a)} = 0$, y no se puede dividir para $0$.`] };
         if (R.int(0, 2) === 0) {
-          return X(NS([], [{ v: [F(a)], mis: 'raiz-extrana' }, { v: [F(0)], mis: 'calculo' }, { v: [F(-a)], mis: 'signo' }]), {
-            q: `Resuelve: $\\dfrac{x}{${lf(1, -a)}} + 1 = \\dfrac{${a}}{${lf(1, -a)}}$.`, kind: 'pasos',
-            sol: { piden: 'El conjunto solución.', estrategia: `Restricción: $x \\ne ${a}$. Multiplica todo por $(${lf(1, -a)})$ y comprueba.`, pasos: [[tx`x + (${lf(1, -a)}) = ${a}`, `multiplicar por $(${lf(1, -a)})$`], [tx`2x = ${2 * a}`, ''], [tx`x = ${a}`, `pero $x = ${a}$ anula el denominador`]], res: tx`S = \varnothing`, comp: `Con $x = ${a}$ aparece una división para cero: no es solución.` },
+          return X(NS([], [{ v: [F(a)], mis: 'raiz-extrana', e: 'extrana' }, { v: [F(0)], mis: 'calculo' }, { v: [F(-a)], mis: 'signo' }]), {
+            q: `Resuelve: $\\dfrac{x}{${D}} + 1 = \\dfrac{${a}}{${D}}$.`, kind: 'pasos',
+            sol: {
+              v: 2, piden: 'El conjunto de todas las soluciones.', metodo: met,
+              pasos: [
+                prohibido,
+                { t: `Multiplica cada término por $(${D})$: $x + (${D}) = ${a}$.`, por: [`¿Por qué el $1$ se vuelve $(${D})$?`, `Se multiplica cada término. En las fracciones, el denominador se cancela; el $1$ por $(${D})$ da $(${D})$.`] },
+                { t: `Junta: $2x ${pm(-a)} = ${a}$, así $2x = ${2 * a}$ y $x = ${a}$.`, por: ['¿Cómo se despeja?', `${-a < 0 ? 'Suma' : 'Resta'} $${Math.abs(a)}$ en los dos lados y divide para $2$: $${2 * a} \\div 2 = ${a}$.`] },
+                { t: `Pero $x = ${a}$ es el valor prohibido: se descarta. No hay solución: $S = \\varnothing$.`, por: ['¿Qué significa $\\varnothing$?', 'Es el conjunto vacío: ningún número cumple la ecuación.'] }
+              ],
+              comp: `Con $x = ${a}$, el denominador vale $${a} - ${P_(a)} = 0$: la ecuación tendría una división para $0$.`,
+              si: { extrana: { t: `Diste $x = ${a}$, pero ese valor anula el denominador. Los valores prohibidos se descartan, y aquí no queda ninguna solución.`, paso: 4 } }, siSinError: 3
+            },
             key: `r2a${a}`, sy: { e: `FiniteSet(*solve(Eq(x/(x-(${a}))+1,${a}/(x-(${a}))),x))`, a: 'EmptySet' }
           });
         }
         const r = nz(R, -7, 8), s = a + r, p = a * r; if (r === a || !s) return null;
-        return X(NS([F(r)], [{ v: [F(a), F(r)], mis: 'raiz-extrana' }, { v: [F(a)], mis: 'raiz-extrana' }, { v: [F(-a), F(-r)], mis: 'signo' }], { extraMis: 'raiz-extrana' }), {
-          q: `Resuelve: $\\dfrac{x^2}{${lf(1, -a)}} = \\dfrac{${lf(s, -p)}}{${lf(1, -a)}}$.`, kind: 'pasos',
-          sol: { piden: 'El conjunto solución.', estrategia: `Restricción: $x \\ne ${a}$. Iguala los numeradores y comprueba cada resultado.`, pasos: [[tx`x^2 = ${lf(s, -p)}`, `multiplicar por $(${lf(1, -a)})$`], [tx`${poly([1, -s, p])} = 0`, ''], [tx`(${lf(1, -a)})(${lf(1, -r)}) = 0`, 'factorizar'], [tx`x = ${a} \quad\text{o}\quad x = ${r}`, `$x = ${a}$ anula el denominador: se descarta`]], res: tx`S = \{${r}\}` },
+        return X(NS([F(r)], [{ v: [F(a), F(r)], mis: 'raiz-extrana', e: 'ambas' }, { v: [F(a)], mis: 'raiz-extrana', e: 'soloExtrana' }, { v: [F(-a), F(-r)], mis: 'signo', e: 'signo' }], { extraMis: 'raiz-extrana' }), {
+          q: `Resuelve: $\\dfrac{x^2}{${D}} = \\dfrac{${lf(s, -p)}}{${D}}$.`, kind: 'pasos',
+          sol: {
+            v: 2, piden: 'El conjunto de todas las soluciones.', metodo: met,
+            pasos: [
+              prohibido,
+              { t: `Multiplica los dos lados por $(${D})$: $x^2 = ${lf(s, -p)}$.`, por: ['¿Por qué desaparecen los denominadores?', 'Los dos lados tienen el mismo denominador. Al multiplicar por él, se cancela en los dos.'] },
+              { t: `Pasa todo a un lado: $${poly([1, -s, p])} = 0$.`, por: ['¿Por qué igualar a $0$?', 'La regla del producto cero solo funciona si un lado vale $0$.'] },
+              { t: `Factoriza: $(${D})(${lf(1, -r)}) = 0$, así $x = ${a}$ o $x = ${r}$.`, por: ['¿Cómo se factoriza?', `Busca dos números que multiplicados den $${p}$ y sumados den $${s}$: $${P_(a)} \\cdot ${P_(r)} = ${p}$ y $${a} + ${P_(r)} = ${s}$.`] },
+              { t: `Descarta $x = ${a}$: es el valor prohibido. Responde: $S = \\{${r}\\}$.`, por: ['¿Por qué se descarta?', `Con $x = ${a}$, el denominador vale $0$. La ecuación de partida no existe ahí.`] }
+            ],
+            comp: `Reemplaza $x = ${r}$: el denominador vale $${r} - ${P_(a)} = ${r - a}$, que no es $0$. Y los numeradores coinciden: $${P_(r)}^{2} = ${r * r}$ y $${s} \\cdot ${P_(r)} - ${P_(p)} = ${s * r - p}$.`,
+            si: {
+              ambas: { t: `Incluiste $x = ${a}$, que anula el denominador. Hay que descartarlo.`, paso: 5 },
+              soloExtrana: { t: `Te quedaste con $x = ${a}$, el valor prohibido, y descartaste el bueno, $x = ${r}$.`, paso: 5 },
+              signo: { t: `Cambiaste los signos al despejar. De $${lf(1, -r)} = 0$ sale $x = ${r}$.`, paso: 4 }
+            }, siSinError: 3
+          },
           key: `r2b${a},${r}`, sy: { e: `FiniteSet(*solve(Eq(x**2/(x-(${a})),(${s}*x-(${p}))/(x-(${a}))),x))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Ecuación con un radical', micro: 'radic', gen: R => {
         const a = R.int(1, 5), b = R.int(-9, 9), c = R.int(2, 7), ans = F(c * c - b, a);
         if (ans.d > 5) return null;
-        return X(NX(ans, [{ v: F(c - b, a), mis: 'eleva-cuadrado' }, { v: F(c * c + b, a), mis: 'transponer' }, { v: c * c - b, mis: 'despeje-div' }, { v: F(c * c, a), mis: 'calculo' }], { lhs: 'x' }), {
+        const pasos = [{ t: `Eleva al cuadrado los dos lados: $${lf(a, b)} = ${c}^{2} = ${c * c}$.`, por: ['¿Por qué al cuadrado?', 'Elevar al cuadrado deshace la raíz cuadrada. Se hace en los dos lados para mantener la igualdad.'] }];
+        if (b) pasos.push({ t: `${b > 0 ? 'Resta' : 'Suma'} $${Math.abs(b)}$ en los dos lados: $${tm(a)} = ${c * c} ${pm(-b)} = ${c * c - b}$.`, por: ['¿Por qué en los dos lados?', 'Una ecuación es como una balanza: si haces lo mismo en los dos lados, sigue en equilibrio.'] });
+        const iB = pasos.length;
+        if (a !== 1) pasos.push({ t: `Divide para $${a}$: $x = ${c * c - b} \\div ${a} = ${fr(ans)}$.`, por: [`¿Por qué para $${a}$?`, `$${tm(a)}$ quiere decir $${a}$ por $x$, y dividir deshace multiplicar.`] });
+        return X(NX(ans, [{ v: F(c - b, a), mis: 'eleva-cuadrado', e: 'sinCuadrado' }, { v: F(c * c + b, a), mis: 'transponer', e: b ? 'transponer' : null }, { v: c * c - b, mis: 'despeje-div', e: a === 1 ? null : 'sinDividir' }, { v: F(c * c, a), mis: 'calculo' }], { lhs: 'x' }), {
           q: `Resuelve: $\\sqrt{${lf(a, b)}} = ${c}$.`,
-          sol: { piden: 'El valor de $x$.', estrategia: 'Eleva al cuadrado los dos lados para quitar la raíz y comprueba.', pasos: UNIQ([[tx`${lf(a, b)} = ${c * c}`, 'elevar al cuadrado los dos lados'], [tx`${tm(a)} = ${c * c - b}`, ''], [tx`x = ${fr(ans)}`, '']]), res: tx`x = ${fr(ans)}`, comp: `Al reemplazar, el radicando vale $${c * c}$ y $\\sqrt{${c * c}} = ${c}$ ✓` },
+          sol: {
+            v: 2, piden: 'El valor de $x$ que cumple la ecuación.',
+            metodo: { f: 'ecuacion-radical', t: 'Para quitar la raíz, eleva al cuadrado los dos lados. Luego despeja y comprueba en la ecuación de partida.' },
+            pasos,
+            comp: `Reemplaza en la ecuación de partida: adentro de la raíz queda $${a} \\cdot ${M.par(fr(ans))} + ${P_(b)} = ${c * c}$, y $\\sqrt{${c * c}} = ${c}$.`,
+            si: {
+              sinCuadrado: { t: `No elevaste el $${c}$ al cuadrado. Para quitar la raíz se elevan los dos lados: $${c}^{2} = ${c * c}$.`, paso: 1 },
+              ...(b ? { transponer: { t: `${b > 0 ? 'Sumaste' : 'Restaste'} $${Math.abs(b)}$ en lugar de ${b > 0 ? 'restarlo' : 'sumarlo'}. Para quitar un número se hace la operación contraria.`, paso: iB } } : {}),
+              ...(a === 1 ? {} : { sinDividir: { t: `Te faltó dividir para $${a}$: $x = ${c * c - b} \\div ${a} = ${fr(ans)}$.`, paso: pasos.length } })
+            }, siSinError: 1
+          },
           key: `r3${a},${b},${c}`, sy: { e: `solve(Eq(sqrt(${a}*x+(${b})),${c}),x)[0]` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Radical con raíz extraña', micro: 'radic', gen: R => {
         const q = R.int(0, 5), r = q + R.int(2, 6), s = 2 * q + 1 - r, p = q * q - r * s;
         const lhs = p ? `\\sqrt{${lf(1, p)}}` : '\\sqrt{x}', rhs = lf(1, -q);
-        return X(NS([F(r)], [{ v: [F(s), F(r)], mis: 'raiz-extrana' }, { v: [F(s)], mis: 'raiz-extrana' }, { v: [F(r + 1)] }], { extraMis: 'raiz-extrana' }), {
+        const pasos = q ? [
+          { t: `Eleva al cuadrado los dos lados: $${lf(1, p)} = (${rhs})^{2}$.`, por: ['¿Por qué al cuadrado?', 'Elevar al cuadrado deshace la raíz cuadrada. Se hace en los dos lados para mantener la igualdad.'] },
+          { t: `Desarrolla el cuadrado: $(${rhs})^{2} = ${poly([1, -2 * q, q * q])}$.`, por: [`¿Por qué no es $x^2 - ${q * q}$?`, `Un binomio al cuadrado tiene tres términos: el primero al cuadrado, el doble producto y el segundo al cuadrado. El doble producto es $2 \\cdot ${q} = ${2 * q}$.`] }
+        ] : [{ t: `Eleva al cuadrado los dos lados: $${lf(1, p)} = x^2$.`, por: ['¿Por qué al cuadrado?', 'Elevar al cuadrado deshace la raíz cuadrada. Se hace en los dos lados para mantener la igualdad.'] }];
+        pasos.push(
+          { t: `Pasa todo a un lado: $${poly([1, -(2 * q + 1), q * q - p])} = 0$.`, por: ['¿Por qué igualar a $0$?', 'Así se puede factorizar y usar la regla del producto cero.'] },
+          s === 0 ? { t: `Saca $x$ como factor común: $x(${lf(1, -r)}) = 0$, así $x = ${r}$ o $x = 0$.`, por: ['¿De dónde sale el paréntesis?', `Los dos términos tienen una $x$. Al sacarla, queda $x - ${r}$. Luego cada factor se iguala a $0$.`] }
+            : { t: `Factoriza: $(${lf(1, -r)})(${lf(1, -s)}) = 0$, así $x = ${r}$ o $x = ${s}$.`, por: ['¿Cómo se factoriza?', `Busca dos números que multiplicados den $${q * q - p}$ y sumados den $${2 * q + 1}$: $${P_(r)} \\cdot ${P_(s)} = ${q * q - p}$ y $${r} + ${P_(s)} = ${2 * q + 1}$.`] },
+          { t: `Comprueba $x = ${s}$: $\\sqrt{${s + p}} = ${q - s}$, pero $${s} - ${q} = ${s - q}$. No cumple.`, por: ['¿Por qué aparece un valor que no cumple?', `Al elevar al cuadrado, $${s - q}$ y $${q - s}$ dan lo mismo. Pero la raíz cuadrada nunca da negativo.`] },
+          { t: `Comprueba $x = ${r}$: $\\sqrt{${r + p}} = ${r - q}$ y $${r} - ${q} = ${r - q}$. Cumple: $S = \\{${r}\\}$.`, por: ['¿Por qué se comprueba en la ecuación de partida?', 'La ecuación elevada al cuadrado acepta valores de más. Solo la de partida dice cuáles sirven.'] });
+        const iS = pasos.length - 1;
+        return X(NS([F(r)], [{ v: [F(s), F(r)], mis: 'raiz-extrana', e: 'ambas' }, { v: [F(s)], mis: 'raiz-extrana', e: 'soloExtrana' }, { v: [F(r + 1)] }], { extraMis: 'raiz-extrana' }), {
           q: `Resuelve: $${lhs} = ${rhs}$.`, kind: 'pasos',
-          sol: { piden: 'El conjunto solución, comprobando cada valor.', estrategia: 'Eleva al cuadrado (el lado derecho como binomio completo), resuelve la cuadrática y comprueba en la ecuación original.', pasos: [[tx`${lf(1, p)} = (${rhs})^2`, 'elevar al cuadrado'], [tx`${lf(1, p)} = ${poly([1, -2 * q, q * q])}`, 'binomio al cuadrado'], [tx`${poly([1, -(2 * q + 1), q * q - p])} = 0`, ''], [tx`(${lf(1, -r)})(${lf(1, -s)}) = 0`, 'factorizar'], [tx`x = ${s}:\ \sqrt{${s + p}} = ${Math.abs(s - q)} \ne ${s - q}`, 'raíz extraña'], [tx`x = ${r}:\ \sqrt{${r + p}} = ${r - q}`, 'sí cumple']], res: tx`S = \{${r}\}` },
+          sol: {
+            v: 2, piden: 'El conjunto de todas las soluciones, comprobando cada valor.',
+            metodo: { f: 'ecuacion-radical', t: 'Eleva al cuadrado los dos lados y resuelve. Al elevar pueden aparecer valores falsos, así que cada uno se comprueba en la ecuación de partida.' },
+            pasos,
+            comp: `Revisa la raíz con la operación inversa: $${r - q}^{2} = ${r + p}$, así que $\\sqrt{${r + p}}$ sí es $${r - q}$.`,
+            si: {
+              ambas: { t: `Incluiste $x = ${s}$ sin comprobarlo. En la ecuación de partida la raíz da $${q - s}$ y el lado derecho, $${s - q}$.`, paso: iS },
+              soloExtrana: { t: `Te quedaste con $x = ${s}$, que no cumple, y descartaste $x = ${r}$, que sí. Comprueba los dos en la ecuación de partida.`, paso: iS }
+            }, siSinError: 1
+          },
           key: `r4${q},${r}`, sy: { e: `FiniteSet(*solve(Eq(sqrt(x+(${p})),x-(${q})),x))` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Qué valores sirven?', gen: R => {
         if (R.int(0, 1) === 0) {
           const a = nz(R, -6, 6), r = nz(R, -6, 6); if (a === r) return null;
-          return X(CON(R, `Solo $x = ${r}$, porque $x = ${a}$ anula el denominador`, [{ t: `Las dos: $x = ${a}$ y $x = ${r}$`, mis: 'raiz-extrana' }, `Solo $x = ${a}$`, 'Ninguna de las dos', 'Cualquier número real']), {
+          return X(CON(R, `Solo $x = ${r}$, porque $x = ${a}$ anula el denominador`, [{ t: `Las dos: $x = ${a}$ y $x = ${r}$`, mis: 'raiz-extrana', e: 'ambas' }, { t: `Solo $x = ${a}$`, e: 'soloExtrana' }, 'Ninguna de las dos', 'Cualquier número real']), {
             q: `Al resolver una ecuación con el denominador $(${lf(1, -a)})$, un estudiante multiplicó por $(${lf(1, -a)})$ y obtuvo $x = ${a}$ y $x = ${r}$. ¿Cuáles son soluciones de la ecuación original?`, kind: 'concepto',
-            sol: { piden: 'Las soluciones válidas.', txt: `Con $x = ${a}$ el denominador vale 0: la ecuación original no existe ahí. Al multiplicar por una expresión con $x$ puede aparecer un valor extraño.`, res: tx`x = ${r}` }, key: `r5a${a},${r}`
+            sol: {
+              v: 2, tipo: 'concepto', piden: 'Cuáles de los dos valores cumplen la ecuación de partida.',
+              metodo: { f: 'ecuacion-racional', t: 'Un valor que anula un denominador nunca es solución. Por eso cada resultado se revisa.' },
+              pasos: [
+                { t: `Con $x = ${a}$, el denominador vale $${a} - ${P_(a)} = 0$.`, por: ['¿Qué pasa si un denominador vale $0$?', 'No se puede dividir para $0$. La ecuación de partida no tiene sentido con ese valor.'] },
+                { t: `Por eso $x = ${a}$ se descarta. La solución es solo $x = ${r}$.`, por: [`¿De dónde salió entonces $x = ${a}$?`, 'Al multiplicar por una expresión con $x$, pueden aparecer valores de más. Por eso cada resultado se revisa.'] }
+              ],
+              si: {
+                ambas: { t: `Incluiste $x = ${a}$, que anula el denominador. Ese valor no es solución.`, paso: 1 },
+                soloExtrana: { t: `Te quedaste con $x = ${a}$, justo el valor que anula el denominador.`, paso: 1 }
+              }, siSinError: 1
+            }, key: `r5a${a},${r}`
           });
         }
         const q = R.int(0, 4), r = q + R.int(2, 5), s = 2 * q + 1 - r, p = q * q - r * s;
-        return X(CON(R, `Solo $x = ${r}$`, [{ t: `Las dos: $x = ${s}$ y $x = ${r}$`, mis: 'raiz-extrana' }, `Solo $x = ${s}$`, 'Ninguna de las dos', 'Cualquier número real']), {
+        return X(CON(R, `Solo $x = ${r}$`, [{ t: `Las dos: $x = ${s}$ y $x = ${r}$`, mis: 'raiz-extrana', e: 'ambas' }, { t: `Solo $x = ${s}$`, e: 'soloExtrana' }, 'Ninguna de las dos', 'Cualquier número real']), {
           q: `Al resolver $${p ? `\\sqrt{${lf(1, p)}}` : '\\sqrt{x}'} = ${lf(1, -q)}$ elevando al cuadrado, se obtuvo $x = ${s}$ y $x = ${r}$. ¿Cuáles son soluciones de la ecuación original?`, kind: 'concepto',
-          sol: { piden: 'Las soluciones que cumplen la ecuación ORIGINAL.', txt: `Con $x = ${s}$: la raíz vale $${Math.abs(s - q)}$ pero el lado derecho vale $${s - q}$; no cumple. Con $x = ${r}$: los dos lados valen $${r - q}$.`, res: tx`x = ${r}` }, key: `r5b${q},${r}`
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Cuáles de los dos valores cumplen la ecuación de partida.',
+            metodo: { f: 'ecuacion-radical', t: 'Al elevar al cuadrado pueden aparecer soluciones falsas. Cada valor se comprueba en la ecuación de partida.' },
+            pasos: [
+              { t: `Comprueba $x = ${s}$: la raíz da $\\sqrt{${s + p}} = ${q - s}$, pero el lado derecho da $${s} - ${q} = ${s - q}$. No cumple.`, por: ['¿Por qué puede fallar?', 'Al elevar al cuadrado, un número y su opuesto dan lo mismo. Así aparecen valores que no cumplen la ecuación de partida.'] },
+              { t: `Comprueba $x = ${r}$: $\\sqrt{${r + p}} = ${r - q}$ y $${r} - ${q} = ${r - q}$. Cumple.`, por: ['¿Por qué se comprueba en la ecuación de partida?', 'La ecuación elevada al cuadrado acepta valores de más. Solo la de partida dice cuáles sirven.'] }
+            ],
+            si: {
+              ambas: { t: `Incluiste $x = ${s}$ sin comprobarlo. En la ecuación de partida, la raíz da $${q - s}$ y el lado derecho, $${s - q}$.`, paso: 1 },
+              soloExtrana: { t: `Te quedaste con $x = ${s}$, que no cumple, y descartaste $x = ${r}$, que sí.`, paso: 1 }
+            }, siSinError: 1
+          }, key: `r5b${q},${r}`
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Trabajo conjunto', micro: 'frac', gen: R => {
         const a = R.int(2, 12), b = R.int(2, 12); if (a === b) return null;
         const ans = F(a * b, a + b); if (ans.d > 8) return null;
         const ctx = R.pick([['Un grifo llena un tanque', 'otro grifo lo llena', 'los dos grifos abiertos a la vez'], ['Una impresora imprime un pedido', 'otra impresora lo imprime', 'las dos impresoras juntas'], ['Ana pinta una pared', 'Luis la pinta', 'los dos trabajando juntos']]);
-        const red = gcd(a * b, a + b) > 1;
-        return X(NX(ans, [{ v: a + b, mis: 'inv-suma' }, { v: F(a + b, 2), mis: 'calculo' }, { v: F(a + b, a * b), mis: 'inv-suma' }, { v: Math.abs(a - b), mis: 'calculo' }], { pos: true, u: 'h' }), {
+        const red = gcd(a * b, a + b) > 1, mn = Math.min(a, b);
+        return X(NX(ans, [{ v: a + b, mis: 'inv-suma', e: 'sumar' }, { v: F(a + b, 2), mis: 'calculo', e: 'promedio' }, { v: F(a + b, a * b), mis: 'inv-suma', e: 'sinInvertir' }, { v: Math.abs(a - b), mis: 'calculo' }], { pos: true, u: 'h' }), {
           q: `${ctx[0]} en ${a} horas y ${ctx[1]} en ${b} horas. ¿En cuántas horas lo hacen ${ctx[2]}?`,
-          sol: { piden: 'El tiempo $t$ trabajando juntos.', estrategia: 'En una hora cada uno hace una fracción del trabajo; esas fracciones se suman.', pasos: [[tx`\dfrac{1}{${a}} + \dfrac{1}{${b}} = \dfrac{1}{t}`, 'lo que hacen en 1 hora'], [tx`\dfrac{${a + b}}{${a * b}} = \dfrac{1}{t}`, ''], [tx`t = \dfrac{${a * b}}{${a + b}}${red ? ' = ' + fr(ans) : ''}`, 'invertir']], res: tx`t = ${fr(ans)}\ \mathrm{h}` },
+          sol: {
+            v: 2, piden: 'El tiempo $t$, en horas, trabajando juntos.',
+            metodo: { f: 'trabajo-conjunto', t: 'Convierte cada tiempo en la parte del trabajo que se hace en una hora. Esas partes se suman; el tiempo juntos es esa fracción invertida.' },
+            pasos: [
+              { t: `En $1$ hora, el primero hace $\\dfrac{1}{${a}}$ del trabajo y el segundo, $\\dfrac{1}{${b}}$.`, por: [`¿Por qué $\\dfrac{1}{${a}}$?`, `Si tarda ${a} horas en todo el trabajo, en cada hora hace una de ${a} partes iguales.`] },
+              { t: `Juntos, en $1$ hora: $\\dfrac{1}{${a}} + \\dfrac{1}{${b}} = \\dfrac{${b}}{${a * b}} + \\dfrac{${a}}{${a * b}} = \\dfrac{${a + b}}{${a * b}}$ del trabajo.`, por: ['¿Por qué se suman las partes y no las horas?', 'Lo que se suma es lo que hace cada uno en la misma hora. Sumar las horas daría más tiempo, y juntos tardan menos.'] },
+              { t: `El trabajo completo toma $t = 1 \\div \\dfrac{${a + b}}{${a * b}} = \\dfrac{${a * b}}{${a + b}}${red ? ' = ' + fr(ans) : ''}$ horas.`, por: ['¿Por qué se invierte la fracción?', 'Tiempo es trabajo total dividido para lo que se hace en una hora. El trabajo total es $1$, y dividir para una fracción es multiplicar por su inversa.'] }
+            ],
+            comp: `En $${fr(ans)}$ horas, el primero hace $${fr(F(b, a + b))}$ del trabajo y el segundo $${fr(F(a, a + b))}$: $${fr(F(b, a + b))} + ${fr(F(a, a + b))} = 1$. Además, juntos tardan menos que el más rápido, que tarda ${mn} horas.`,
+            si: {
+              sumar: { t: 'Sumaste las horas. Trabajando juntos se tarda menos que cualquiera de los dos solo, no más.', paso: 2 },
+              promedio: { t: `Sacaste el promedio de los tiempos. Juntos tardan menos que el más rápido, que tarda ${mn} horas.`, paso: 2 },
+              sinInvertir: { t: 'Esa fracción es lo que hacen juntos en una hora, no el tiempo. El tiempo es la fracción invertida.', paso: 3 }
+            }, siSinError: 2
+          },
           key: `r6${Math.min(a, b)},${Math.max(a, b)},${ctx[2]}`, sy: { e: `solve(Eq(1/x,Rational(1,${a})+Rational(1,${b})),x)[0]` }
         });
       } }

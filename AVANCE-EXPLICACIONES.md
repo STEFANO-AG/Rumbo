@@ -24,7 +24,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 7 (mt31-1, mt31-2, mt31-3, mt31-4, mt31-5, mt31-6, mt31-7) | 100 % |
 | 3.2 Sistemas de ecuaciones lineales 2×2 y 3×3 | 7 | 7 (mt32-1, mt32-2, mt32-3, mt32-4, mt32-5, mt32-6, mt32-7) | 100 % |
 | 3.3 Ecuaciones de segundo grado | 7 | 7 (mt33-1, mt33-2, mt33-3, mt33-4, mt33-5, mt33-6, mt33-7) | 100 % |
-| 3.4 Ecuaciones racionales y con radicales | 6 | 0 | 0 % |
+| 3.4 Ecuaciones racionales y con radicales | 6 | 6 (mt34-1, mt34-2, mt34-3, mt34-4, mt34-5, mt34-6) | 100 % |
 | 3.5 Inecuaciones lineales, cuadráticas y racionales | 7 | 0 | 0 % |
 | 3.6 Valor absoluto: ecuaciones e inecuaciones | 7 | 0 | 0 % |
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 6 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **116** | **39 %** |
+| **Total** | **299** | **122** | **41 %** |

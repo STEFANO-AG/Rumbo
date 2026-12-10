@@ -867,6 +867,50 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$x^2 - 5x + 6 = 0$ tiene soluciones $2$ y $3$. Suma: $-\dfrac{-5}{1} = 5 = 2 + 3$. Producto: $\dfrac{6}{1} = 6 = 2 \cdot 3$.',
     error: 'Olvidar el menos de la suma: es $-\dfrac{b}{a}$, no $\dfrac{b}{a}$.',
     rel: ['formula-general']
+  },
+  'ecuacion-racional': {
+    t: 'Ecuaciones con la incógnita en el denominador', tema: 'mt34', exam: 'PAA',
+    que: 'Son ecuaciones con fracciones que tienen $x$ abajo, como $\dfrac{3}{x - 1} = \dfrac{2}{x + 4}$.',
+    cuando: 'La $x$ aparece en algún denominador.',
+    como: [
+      'Anota los valores prohibidos: los que hacen $0$ algún denominador.',
+      'Multiplica por los denominadores para quitar las fracciones. Con una fracción a cada lado, multiplica en cruz.',
+      'Resuelve la ecuación que queda.',
+      'Descarta los resultados que sean valores prohibidos.'
+    ],
+    porque: 'Al multiplicar por una expresión con $x$, se acepta sin querer el valor que la hace $0$. Ese valor puede salir como resultado, pero en la ecuación de partida daría una división para $0$.',
+    ejemplo: '$\dfrac{3}{x - 1} = \dfrac{2}{x + 4}$. Prohibidos: $1$ y $-4$. En cruz: $3(x + 4) = 2(x - 1)$, $3x + 12 = 2x - 2$, $x = -14$. No es prohibido: sirve.',
+    error: 'Olvidar revisar los valores prohibidos. Si el resultado anula un denominador, no es solución.',
+    rel: ['ecuacion-fracciones', 'producto-cero']
+  },
+  'ecuacion-radical': {
+    t: 'Ecuaciones con raíz cuadrada', tema: 'mt34', exam: 'PAA',
+    que: 'Son ecuaciones donde la $x$ está dentro de una raíz cuadrada, como $\sqrt{x + 3} = 5$.',
+    cuando: 'La $x$ aparece debajo de una raíz.',
+    como: [
+      'Deja sola la raíz a un lado.',
+      'Eleva al cuadrado los dos lados. Si el otro lado es un binomio, desarrolla su cuadrado completo.',
+      'Resuelve la ecuación que queda.',
+      'Comprueba cada resultado en la ecuación de partida y descarta los que no cumplen.'
+    ],
+    porque: 'Al elevar al cuadrado, un número y su opuesto dan lo mismo: $3^{2} = 9$ y $(-3)^{2} = 9$. Por eso la ecuación elevada puede tener soluciones de más.',
+    ejemplo: '$\sqrt{x + 3} = 5$. Al cuadrado: $x + 3 = 25$, así $x = 22$. Comprueba: $\sqrt{25} = 5$.',
+    error: 'No comprobar. En $\sqrt{x} = x - 2$ salen $4$ y $1$, pero con $1$ queda $\sqrt{1} = 1$ frente a $1 - 2 = -1$.',
+    rel: ['radicales', 'producto-cero']
+  },
+  'trabajo-conjunto': {
+    t: 'Trabajo conjunto', tema: 'mt34', exam: 'PAA',
+    que: 'Problemas donde dos personas o máquinas hacen juntas un trabajo que cada una hace sola en cierto tiempo.',
+    cuando: 'El enunciado da cuánto tarda cada uno solo y pregunta cuánto tardan juntos.',
+    como: [
+      'Si uno tarda $a$ horas, en una hora hace $\dfrac{1}{a}$ del trabajo.',
+      'Suma lo que hace cada uno en una hora.',
+      'Invierte esa fracción: es el tiempo juntos.'
+    ],
+    porque: 'Lo que se puede sumar es el trabajo hecho en el mismo tiempo, no los tiempos. El tiempo es el trabajo completo, $1$, dividido para lo que se hace en una hora.',
+    ejemplo: 'Uno tarda $3$ h y otro $6$ h. En una hora: $\dfrac{1}{3} + \dfrac{1}{6} = \dfrac{2}{6} + \dfrac{1}{6} = \dfrac{3}{6} = \dfrac{1}{2}$. Juntos tardan $2$ h.',
+    error: 'Sumar o promediar los tiempos. Juntos siempre tardan menos que el más rápido.',
+    rel: ['sumar-fracciones']
   }
 };
 

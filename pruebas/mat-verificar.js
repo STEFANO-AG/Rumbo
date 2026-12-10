@@ -62,8 +62,8 @@ const sinMath = s => CK.fueraMath(s).replace(CK.LINK, (m, id, t) => t || 'ficha'
 const palabras = s => sinMath(s).split(/\s+/).filter(w => /[A-Za-zÁÉÍÓÚáéíóúÑñ0-9]/.test(w)).length + (String(s).match(/\$[^$]+\$/g) || []).length;
 function frases(s) {
   // Corta en . ? ! seguidos de espacio y mayúscula/¿/¡ (no en decimales ni en $…$).
-  const t = String(s).replace(/\$[^$]+\$/g, 'F');
-  return t.split(/(?<=[.?!:])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/);
+  const t = String(s).replace(/\$[^$]+\$/g, 'X');
+  return t.split(/(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«“"$])/);
 }
 function texto(donde, s, o) {
   o = o || {};
@@ -108,7 +108,7 @@ function revisarExpl(donde, e, q) {
   });
   sumar(texto(donde + ' qué piden', e.piden)); if (e.metodo) sumar(texto(donde + ' método', e.metodo.t));
   if (!conc && !e.estrategia && !e.comp) F_(donde, 'falta la estrategia de examen o la comprobación');
-  if (e.estrategia) { sumar(texto(donde + ' estrategia', e.estrategia.t)); (e.estrategia.pasos || []).forEach((x, i) => sumar(texto(`${donde} estrategia ${i + 1}`, x))); sumar(texto(donde + ' estrategia', e.estrategia.conecta)); }
+  if (e.estrategia) { sumar(texto(donde + ' estrategia', e.estrategia.t)); (e.estrategia.pasos || []).forEach((x, i) => sumar(texto(`${donde} estrategia ${i + 1}`, x))); sumar(texto(donde + ' estrategia', e.estrategia.conecta)); sumar(texto(donde + ' estrategia', e.estrategia.conectaConcreto)); }
   if (e.comp) sumar(texto(donde + ' comprobación', e.comp));
   if (e.res != null && q.o && q.o[q.c] != null && String(q.o[q.c]).replace(/^\$|\$$/g, '') !== String(e.res)) F_(donde, `la respuesta escrita (${e.res}) no coincide con la opción correcta (${q.o[q.c]})`);
   Object.keys(e.si || {}).forEach(k => {
@@ -152,7 +152,7 @@ for (const id of qids) {
   }
   huella[id] = h.digest('hex').slice(0, 16);
   if (v2 && !oculta) { pt.v2++; pt.ids.push(id); }
-  if (huellaVieja && huellaVieja[id] && huellaVieja[id] !== huella[id]) F_(id, 'cambió el enunciado, las opciones, la respuesta correcta o la dificultad respecto a la huella guardada');
+  if (huellaVieja && huellaVieja._semillas === SEM && huellaVieja[id] && huellaVieja[id] !== huella[id]) F_(id, 'cambió el enunciado, las opciones, la respuesta correcta o la dificultad respecto a la huella guardada');
 }
 
 // ---------- Fichas y glosario ----------

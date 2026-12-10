@@ -117,6 +117,8 @@
     // Química: solución tipo pizarra propia (datos, ecuación balanceada, masas molares, factores en cadena, tabla I/C/F…).
     if (s && typeof s === 'object' && s.qsol && window.RQUI && typeof window.RQUI.sol === 'function') return window.RQUI.sol(s);
     if (!s) return '';
+    // Matemática, formato 2 (mat-expl.js): sin la opción elegida (para eso app.js usa msol con sel).
+    if (typeof s === 'object' && s.v === 2 && window.RMAT && window.RMAT.expl) return window.RMAT.expl(s);
     if (typeof s === 'object' && !s.qsol && (s.piden != null || s.estrategia != null) && window.RMAT) return window.RMAT.sol(s);
     if (typeof s === 'string') return L.tex(s);
     let h = '<div class="sol">';

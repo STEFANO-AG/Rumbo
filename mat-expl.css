@@ -46,3 +46,9 @@ a.flink{color:var(--accent);text-decoration:underline;text-decoration-style:soli
 .fm-l input,.fm-l select{width:100%;max-width:100%;min-height:44px;font-size:max(16px,1rem);border:1px solid var(--input);border-radius:var(--r-md);background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-weight:400}
 .fm-card h2{font-size:1.2rem;margin:0 0 2px}
 @media (prefers-reduced-motion:reduce){.xp *{scroll-behavior:auto}}
+/* Figura junto a los pasos. */
+.xp-dos{display:grid;grid-template-columns:minmax(160px,280px) 1fr;gap:16px;align-items:start}
+.xp-fig{position:sticky;top:12px}
+.xp-fig svg{max-width:100%;height:auto}
+.xp-col{min-width:0}
+@media (max-width:640px){.xp-dos{grid-template-columns:1fr}.xp-fig{position:static;max-width:280px;margin:0 auto}}

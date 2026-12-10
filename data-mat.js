@@ -840,9 +840,62 @@
         const f = mul(F(100 + (up ? a : -a), 100), F(100 + (up ? -b : b), 100)), net = mul(sub(f, 1), 100);
         if (!net.n) return null;
         const name = R.pick(['El precio de un celular', 'La matrícula de un curso', 'El arriendo de un local', 'El precio de una bicicleta']);
-        return X(NX(net, [{ v: up ? a - b : b - a, mis: 'pct-ida-vuelta' }, { v: up ? a + b : -(a + b), mis: 'pct-ida-vuelta' }, { v: mul(f, 100), mis: 'lectura' }]), {
+        // Explicación (formato 2, GUIA-EXPLICACIONES.md). s1/s2: sentido de cada cambio; m1, m2: multiplicadores;
+        // P1, P2: el mismo camino con precio 100; p: lo que mueve el segundo cambio sobre m1; q: lo mismo sobre P1.
+        const s1 = up ? 1 : -1, s2 = -s1, N = x => num(x), pc = x => `${N(x)}\\,\\%`, N2 = x => num(x, 2);
+        const m1 = F(100 + s1 * a, 100), m2 = F(100 + s2 * b, 100), p = mul(m1, F(b, 100)), P1 = F(100 + s1 * a), q = mul(P1, F(b, 100)), P2 = mul(f, 100);
+        const verbo = s => (s > 0 ? 'Sube' : 'Baja'), op = s => (s > 0 ? '+' : '-');
+        const decs = x => { const t = String(+val(x).toFixed(10)); return t.includes('.') ? t.split('.')[1].length : 0; };
+        // «El b % de X …»: el camino de cabeza según b.
+        const pctDe = (X, b_) => {
+          const r = mul(X, F(b_, 100)), d10 = mul(X, F(1, 10));
+          if (b_ === 10) return `es $${N(r)}$: corres la coma un lugar a la izquierda`;
+          if (b_ === 25) return `es la cuarta parte: $${N(X)} \\div 4 = ${N(r)}$`;
+          if (b_ === 50) return `es la mitad: $${N(X)} \\div 2 = ${N(r)}$`;
+          const k = b_ / 10;
+          return `sale del $10\\,\\%$, que es $${N(d10)}$ (corres la coma): $${k} \\cdot ${N(d10)} = ${N(r)}$`;
+        };
+        const fr = !isInt(net), mal1 = up ? a - b : b - a, mal2 = up ? a + b : -(a + b);
+        // Regla 3.6: si el producto no se hace de cabeza en dos movimientos, el camino principal es el del precio 100.
+        const dificil = decs(p) >= 4 || ([30, 40].includes(b) && decs(p) >= 3);
+        const porPaso = (s, x, P, m) => s > 0
+          ? [`¿Por qué por $${N2(m)}$?`, `El precio original es el $100\\,\\%$. Al subir $${pc(x)}$ queda el $100\\,\\% + ${pc(x)} = ${pc(P)}$. Para pasar un porcentaje a número, divide entre $100$: $${N(P)} \\div 100 = ${N2(m)}$.`]
+          : [`¿Por qué por $${N2(m)}$ y no por $${N2(F(x, 100))}$?`, `Bajar $${pc(x)}$ es quedarte con lo que sobra: $100\\,\\% - ${pc(x)} = ${pc(P)}$. Y $${N(P)} \\div 100 = ${N2(m)}$. Multiplicar por $${N2(F(x, 100))}$ daría solo la parte que se quita.`];
+        const sol = {
+          v: 2,
+          piden: 'Cuánto cambió el precio en total, en porcentaje del precio original.',
+          metodo: { f: 'pct-sucesivos', t: 'Cada cambio se convierte en un [[pct-multiplicador|multiplicador]], y los multiplicadores se multiplican. Los porcentajes no se suman ni se restan.' },
+          pasos: [
+            { t: `${verbo(s1)} $${pc(a)}$: multiplica por $${N2(m1)}$.`, por: porPaso(s1, a, 100 + s1 * a, m1) },
+            { t: `${verbo(s2)} $${pc(b)}$: multiplica por $${N2(m2)}$.`, por: porPaso(s2, b, 100 + s2 * b, m2) },
+            { t: `Junta los dos cambios: $${N2(m1)} \\cdot ${N2(m2)} = ${N(m1)} ${op(s2)} ${N(p)} = ${N(f)}$.`,
+              por: ['¿Por qué se multiplica en vez de juntar los dos porcentajes?', `El segundo cambio se aplica sobre el precio que ya cambió. Multiplicar por $${N2(m2)}$ es ${s2 > 0 ? 'añadir' : 'quitar'} el $${pc(b)}$. El $${pc(b)}$ de $${N(m1)}$ ${pctDe(m1, b)}.`] },
+            { t: `Pasa a porcentaje: $${N(f)} \\cdot 100\\,\\% = ${pc(P2)}$ del precio original.`,
+              por: [`¿Por qué $${pc(P2)}$ quiere decir que ${net.n > 0 ? 'subió' : 'bajó'}?`, `El precio original era el $100\\,\\%$. La diferencia es $${pc(P2)} - 100\\,\\% = ${pc(net)}$. Como es ${net.n > 0 ? 'positiva, subió' : 'negativa, bajó'}.`] },
+            { t: `Responde con el signo que pide el enunciado: $${N(net)}$${fr ? `, que en las opciones es $${TX(net)}$` : ''}.`,
+              por: [`¿Por qué ${net.n > 0 ? 'positivo' : 'negativo'}${fr ? ' y por qué como fracción' : ''}?`, `El enunciado pide positivo si sube y negativo si baja; aquí ${net.n > 0 ? 'subió' : 'bajó'}.${fr ? ` Las opciones escriben el número como fracción: $${N(abs(net))} = ${TX(abs(net))}$.` : ''}`] }
+          ],
+          estrategia: {
+            t: 'Si no recuerdas el método, supón que el precio es $100$.',
+            pasos: [
+              `${verbo(s1)} $${pc(a)}$: $100 ${op(s1)} ${a} = ${N(P1)}$.`,
+              `El $${pc(b)}$ de $${N(P1)}$ ${pctDe(P1, b)}.`,
+              `${verbo(s2)} esa cantidad: $${N(P1)} ${op(s2)} ${N(q)} = ${N(P2)}$.`,
+              `Cambió $${N(P2)} - 100 = ${N(net)}$ sobre $100$, es decir, $${pc(net)}$.`
+            ],
+            conecta: `Son los mismos números del método, multiplicados por $100$: $${N(m1)}$ es $${N(P1)}$ y $${N(f)}$ es $${N(P2)}$.`,
+            conectaConcreto: `Los pasos de abajo hacen lo mismo con multiplicadores: $${N(P1)}$ y $${N(P2)}$ divididos entre $100$ son $${N(m1)}$ y $${N(f)}$.`
+          },
+          si: {
+            resta: { t: `Juntaste $${a}$ y $${b}$ como si los dos porcentajes salieran del mismo precio. Pero el segundo se calcula sobre $${N(P1)}$, no sobre $100$: cambia $${N(q)}$ y no $${b}$.`, paso: 3 },
+            suma: { t: 'Sumaste los dos porcentajes como si los dos cambios fueran en el mismo sentido. Pero uno sube y el otro baja.', paso: 2 },
+            nivel: { t: `Respondiste el precio final como porcentaje del original${isInt(P2) ? '' : `: $${TX(P2)} = ${N(P2)}$`}. Piden cuánto cambió: $${N(P2)} - 100 = ${N(net)}$.`, paso: 4 }
+          }
+        };
+        if (dificil) sol.orden = 'concreto';
+        return X(NX(net, [{ v: mal1, mis: 'pct-ida-vuelta', e: 'resta' }, { v: mal2, mis: 'pct-ida-vuelta', e: 'suma' }, { v: mul(f, 100), mis: 'lectura', e: 'nivel' }]), {
           q: `${name} ${up ? `sube un $${a}\\,\\%$ y después baja un $${b}\\,\\%$` : `baja un $${a}\\,\\%$ y después sube un $${b}\\,\\%$`}. ¿Cuál es el cambio porcentual total? (Positivo si sube, negativo si baja.)`,
-          sol: { piden: 'El porcentaje de cambio respecto al precio original.', estrategia: 'Los cambios sucesivos se MULTIPLICAN; el segundo se aplica sobre el precio ya cambiado.', pasos: [[tx`${num((100 + (up ? a : -a)) / 100)} \cdot ${num((100 + (up ? -b : b)) / 100)} = ${num(val(f))}`, 'factores de cambio'], [tx`${num(val(f))} - 1 = ${num(val(sub(f, 1)))}`, ''], [tx`${num(val(sub(f, 1)))} \cdot 100\,\% = ${num(val(net))}\,\%`, '']], res: tx`${num(val(net))}\,\%`, comp: `Con un precio de 100: ${up ? `$100 \\to ${100 + a} \\to ${num(val(mul(f, 100)))}$` : `$100 \\to ${100 - a} \\to ${num(val(mul(f, 100)))}$`} ✓` },
+          sol,
           key: `p2${a},${b},${up}`, sy: { e: `(Rational(${100 + (up ? a : -a)},100)*Rational(${100 + (up ? -b : b)},100)-1)*100` }
         });
       } },
@@ -1449,34 +1502,107 @@
       } },
       { d: 2, kind: 'problema', tipo: 'Problema de planteamiento', micro: 'lineal', gen: R => {
         const k = R.int(0, 3);
+        // Explicaciones en formato 2 (GUIA-EXPLICACIONES.md). El despeje se justifica con la balanza y la
+        // comprobación reemplaza en el ENUNCIADO, no en la ecuación armada.
+        const met = { f: 'plantear-ecuacion', t: 'Escribe con una letra lo que no conoces y traduce el enunciado a una [[plantear-ecuacion|ecuación]]. Luego despeja la letra con la balanza.' };
+        const balanza = q_ => [q_ || '¿Por qué se hace lo mismo en los dos lados?', 'Una ecuación es como una balanza en equilibrio. Si haces lo mismo en los dos lados, sigue en equilibrio. «Pasa restando» es solo el atajo de esto.'];
+        const divide = (c, v) => [`¿Por qué se divide entre $${c}$?`, `$${c}${v}$ quiere decir $${c}$ por $${v}$. Dividir entre $${c}$ deshace esa multiplicación; se hace en los dos lados para mantener el equilibrio.`];
         if (k === 0) {
           const n = 2 * R.int(5, 40), N = 3 * n + 6, ans = n + 4;
-          return X(NX(ans, [{ v: n, mis: 'lectura' }, { v: n + 2, mis: 'lectura' }, { v: F(N, 3), mis: 'calculo' }, { v: n + 6, mis: 'calculo' }], { pos: true }), {
+          return X(NX(ans, [{ v: n, mis: 'lectura', e: 'menor' }, { v: n + 2, mis: 'lectura', e: 'medio' }, { v: F(N, 3), mis: 'calculo' }, { v: n + 6, mis: 'calculo', e: 'tercio' }], { pos: true }), {
             q: `La suma de tres números pares consecutivos es ${N}. ¿Cuál es el mayor de los tres?`,
-            sol: { piden: 'El mayor de los tres pares.', estrategia: 'Los pares consecutivos van de 2 en 2: $n$, $n + 2$, $n + 4$.', pasos: [[tx`n + (n + 2) + (n + 4) = ${N}`, 'plantear'], [tx`3n + 6 = ${N}`, ''], [tx`n = ${n}`, ''], [tx`n + 4 = ${ans}`, 'piden el mayor']], res: String(ans), comp: `$${n} + ${n + 2} + ${n + 4} = ${N}$ ✓` },
+            sol: {
+              v: 2, piden: 'El mayor de los tres números pares.', metodo: met,
+              pasos: [
+                { t: 'Nombra los números: el menor es $n$; los siguientes, $n + 2$ y $n + 4$.', por: ['¿Por qué se suma de $2$ en $2$?', 'Consecutivos quiere decir uno detrás de otro. Entre dos pares seguidos hay un impar: después de $6$ viene $8$, y $6 + 2 = 8$.'] },
+                { t: `Plantea la ecuación: $n + (n + 2) + (n + 4) = ${N}$.`, por: [`¿Por qué se iguala a $${N}$?`, `El enunciado dice que la suma de los tres es ${N}. La ecuación escribe esa frase con símbolos.`] },
+                { t: `Junta lo parecido: $3n + 6 = ${N}$.`, por: ['¿De dónde salen $3n$ y $6$?', 'Hay tres veces $n$: $n + n + n = 3n$. Los números sueltos suman $2 + 4 = 6$.'] },
+                { t: `Resta $6$ en los dos lados: $3n = ${N} - 6 = ${N - 6}$.`, por: balanza('¿Por qué se resta $6$ en los dos lados?') },
+                { t: `Divide los dos lados entre $3$: $n = ${N - 6} \\div 3 = ${n}$.`, por: divide(3, 'n') },
+                { t: `Responde lo que piden, el mayor: $${n} + 4 = ${ans}$.`, por: ['¿Por qué no se responde $n$?', `La pregunta pide el mayor de los tres. $n = ${n}$ es el menor; el mayor es $n + 4$.`] }
+              ],
+              estrategia: { t: 'Atajo: con tres números seguidos y separados igual, el del medio es la suma dividida entre $3$.', pasos: [`El del medio: $${N} \\div 3 = ${n + 2}$.`, `El mayor está $2$ más arriba: $${n + 2} + 2 = ${ans}$.`] },
+              comp: `Reemplaza en el enunciado: los números son $${n}$, $${n + 2}$ y $${ans}$. Son pares y seguidos, y $${n} + ${n + 2} + ${ans} = ${N}$.`,
+              si: {
+                menor: { t: `Respondiste $n$, el menor de los tres. La pregunta pide el mayor: $${n} + 4 = ${ans}$.`, paso: 6 },
+                medio: { t: `Respondiste el número del medio. La pregunta pide el mayor, que está $2$ más arriba: $${n + 2} + 2 = ${ans}$.`, paso: 6 },
+                tercio: { t: `Dividiste la suma entre $3$ como si fuera el menor y le sumaste $4$. Pero $${N} \\div 3 = ${n + 2}$ es el del medio, porque la suma tiene el $+ 6$.`, paso: 3 }
+              }
+            },
             key: `p0${N}`, sy: { e: `solve(Eq(3*x+6,${N}),x)[0]+4` }
           });
         }
         if (k === 1) {
           const m = R.pick([3, 4]), h = R.int(4, 14), f = (m - 2) * h, Mh = m * h, nm = R.pick(['Marta', 'Rosa', 'Elena', 'Lucía']);
-          return X(NX(h, [{ v: Mh, mis: 'lectura' }, { v: h + f, mis: 'lectura' }, { v: F(f, m), mis: 'calculo' }, { v: 2 * h, mis: 'calculo' }], { pos: true }), {
-            q: `Hoy la edad de ${nm} es ${m === 3 ? 'el triple' : 'el cuádruple'} de la de su hijo. Dentro de ${f} años, la edad de ${nm} será el doble de la de su hijo. ¿Cuántos años tiene hoy el hijo?`,
-            sol: { piden: 'La edad actual del hijo.', estrategia: `Hijo: $h$; ${nm}: $${m}h$. Dentro de ${f} años, cada uno tiene ${f} años más.`, pasos: UNIQ([[tx`${m}h + ${f} = 2(h + ${f})`, 'plantear'], [tx`${m}h + ${f} = 2h + ${2 * f}`, 'distributiva'], [tx`${tm(m - 2, 'h')} = ${f}`, ''], [tx`h = ${h}`, '']]), res: String(h), comp: `Hoy: ${h} y ${Mh} años. En ${f} años: ${h + f} y ${Mh + f}, y $${Mh + f} = 2 \\cdot ${h + f}$ ✓` },
+          const veces = m === 3 ? 'el triple' : 'el cuádruple';
+          const pasos = [
+            { t: `Nombra lo que no conoces: hoy el hijo tiene $h$ años y ${nm}, $${m}h$.`, por: [`¿Por qué ${nm} tiene $${m}h$ años?`, `Su edad es ${veces} de la del hijo, es decir, $${m}$ veces $h$. $${m}h$ quiere decir $${m}$ por $h$.`] },
+            { t: `Suma ${f} años a cada uno: el hijo tendrá $h + ${f}$ y ${nm}, $${m}h + ${f}$.`, por: ['¿Por qué se suman a los dos?', `Dentro de ${f} años, los dos habrán vivido ${f} años más. El tiempo pasa igual para todos.`] },
+            { t: `Plantea la ecuación: $${m}h + ${f} = 2(h + ${f})$.`, por: [`¿Por qué $2(h + ${f})$ y no $2h + ${f}$?`, `El enunciado pide el doble de la edad futura del hijo, que es $h + ${f}$. El paréntesis hace que se duplique todo, también los ${f} años.`] },
+            { t: `Quita el paréntesis: $${m}h + ${f} = 2h + ${2 * f}$.`, por: [`¿De dónde sale $${2 * f}$?`, `El $2$ multiplica a todo lo que está dentro del paréntesis: $2 \\cdot h = 2h$ y $2 \\cdot ${f} = ${2 * f}$.`] },
+            { t: `Resta $2h$ y $${f}$ en los dos lados: $${tm(m - 2, 'h')} = ${2 * f} - ${f} = ${f}$.`, por: balanza('¿Por qué se resta en los dos lados?') }
+          ];
+          pasos.push(m === 3
+            ? { t: `Responde lo que piden: hoy el hijo tiene $h = ${h}$ años.`, por: ['¿Por qué esta es la respuesta y no la edad de dentro de unos años?', `La pregunta pide la edad de hoy, que es $h$. Dentro de ${f} años tendrá $${h} + ${f} = ${h + f}$.`] }
+            : { t: `Divide entre $2$ y responde: hoy el hijo tiene $h = ${f} \\div 2 = ${h}$ años.`, por: divide(2, 'h') });
+          return X(NX(h, [{ v: Mh, mis: 'lectura', e: 'madre' }, { v: h + f, mis: 'lectura', e: 'futuro' }, { v: F(f, m), mis: 'calculo' }, { v: 2 * h, mis: 'calculo' }], { pos: true }), {
+            q: `Hoy la edad de ${nm} es ${veces} de la de su hijo. Dentro de ${f} años, la edad de ${nm} será el doble de la de su hijo. ¿Cuántos años tiene hoy el hijo?`,
+            sol: {
+              v: 2, piden: 'La edad que tiene hoy el hijo.', metodo: met, pasos,
+              comp: `Reemplaza en el enunciado: hoy el hijo tiene $${h}$ y ${nm} $${m} \\cdot ${h} = ${Mh}$. En ${f} años tendrán $${h + f}$ y $${Mh + f}$, y $2 \\cdot ${h + f} = ${Mh + f}$.`,
+              si: {
+                madre: { t: `Respondiste la edad de ${nm}. La pregunta pide la edad del hijo: $h = ${h}$.`, paso: 6 },
+                futuro: { t: `Respondiste la edad del hijo dentro de ${f} años. La pregunta pide la de hoy: $${h + f} - ${f} = ${h}$.`, paso: 6 }
+              }
+            },
             key: `p1${m},${h}`, sy: { e: `solve(Eq(${m}*x+${f},2*(x+${f})),x)[0]` }
           });
         }
         if (k === 2) {
           const A = R.pick([6, 8, 10, 12]), B = R.pick([3, 4, 5]), x = R.int(20, 90), y = R.int(15, 80), N = x + y, T_ = A * x + B * y;
-          return X(NX(x, [{ v: y, mis: 'lectura' }, { v: F(T_ - B * N, A + B), mis: 'calculo' }, { v: F(T_, A + B), mis: 'calculo' }, { v: F(N, 2), mis: 'calculo' }], { pos: true }), {
+          return X(NX(x, [{ v: y, mis: 'lectura', e: 'ninos' }, { v: F(T_ - B * N, A + B), mis: 'calculo', e: 'signo' }, { v: F(T_, A + B), mis: 'calculo', e: 'parejas' }, { v: F(N, 2), mis: 'calculo', e: 'mitad' }], { pos: true }), {
             q: `Para una función de teatro se vendieron ${N} entradas: las de adulto a ${A} dólares y las de niño a ${B} dólares. Se recaudaron ${T_} dólares. ¿Cuántas entradas de adulto se vendieron?`,
-            sol: { piden: 'El número de entradas de adulto.', estrategia: `Adultos: $a$; niños: $${N} - a$. El dinero total es la suma de los dos grupos.`, pasos: [[tx`${A}a + ${B}(${N} - a) = ${T_}`, 'plantear'], [tx`${A}a + ${B * N} - ${B}a = ${T_}`, 'distributiva'], [tx`${A - B}a = ${T_ - B * N}`, ''], [tx`a = ${x}`, '']], res: String(x), comp: `$${A}\\cdot ${x} + ${B}\\cdot ${y} = ${T_}$ ✓` },
+            sol: {
+              v: 2, piden: 'Cuántas entradas de adulto se vendieron.', metodo: met,
+              pasos: [
+                { t: `Nombra lo que no conoces: entradas de adulto, $a$; de niño, $${N} - a$.`, por: [`¿Por qué las de niño son $${N} - a$?`, `En total hay ${N} entradas. Si $a$ son de adulto, las que sobran son de niño.`] },
+                { t: `Plantea el dinero: $${A}a + ${B}(${N} - a) = ${T_}$.`, por: ['¿Por qué se multiplica cada grupo por su precio?', `Cada entrada de adulto deja ${A} dólares, así que $a$ entradas dejan $${A}a$. Con las de niño pasa lo mismo, a ${B} dólares.`] },
+                { t: `Quita el paréntesis: $${A}a + ${B * N} - ${B}a = ${T_}$.`, por: [`¿De dónde sale $${B * N}$?`, `El $${B}$ multiplica a los dos términos del paréntesis: $${B} \\cdot ${N} = ${B * N}$ y $${B} \\cdot a = ${B}a$.`] },
+                { t: `Junta las $a$: $${A - B}a + ${B * N} = ${T_}$.`, por: [`¿Por qué $${A}a - ${B}a$ da $${A - B}a$?`, `Son ${A} veces $a$ menos ${B} veces $a$: quedan $${A} - ${B} = ${A - B}$ veces $a$.`] },
+                { t: `Resta $${B * N}$ en los dos lados: $${A - B}a = ${T_} - ${B * N} = ${T_ - B * N}$.`, por: balanza(`¿Por qué se resta $${B * N}$ en los dos lados?`) },
+                { t: `Divide entre $${A - B}$: $a = ${T_ - B * N} \\div ${A - B} = ${x}$.`, por: divide(A - B, 'a') }
+              ],
+              comp: `Reemplaza en el enunciado: $${x}$ de adulto y $${N} - ${x} = ${y}$ de niño. Dinero: $${A} \\cdot ${x} + ${B} \\cdot ${y} = ${T_}$.`,
+              si: {
+                ninos: { t: `Respondiste las entradas de niño. La pregunta pide las de adulto: $${N} - ${y} = ${x}$.`, paso: 1 },
+                signo: { t: `Al juntar las $a$ sumaste $${A}a + ${B}a$. Pero el $${B}a$ va restando, porque sale de $-${B} \\cdot a$.`, paso: 4 },
+                parejas: { t: 'Dividiste el dinero entre la suma de los dos precios. Eso supone que se vendió una de niño por cada una de adulto, y el enunciado no lo dice.', paso: 2 },
+                mitad: { t: 'Repartiste las entradas por mitades. El enunciado no dice que se vendió el mismo número de cada tipo.', paso: 1 }
+              }
+            },
             key: `p2${A},${B},${x},${y}`, sy: { e: `solve(Eq(${A}*x+${B}*(${N}-x),${T_}),x)[0]` }
           });
         }
         const w = R.int(3, 25), d = R.int(2, 12), P = 4 * w + 2 * d;
-        return X(NX(w, [{ v: w + d, mis: 'lectura' }, { v: F(P - d, 4), mis: 'calculo' }, { v: F(P - 2 * d, 2), mis: 'calculo' }, { v: w * (w + d), mis: 'perim-area' }], { pos: true, u: 'cm' }), {
+        return X(NX(w, [{ v: w + d, mis: 'lectura', e: 'largo' }, { v: F(P - d, 4), mis: 'calculo', e: 'parentesis' }, { v: F(P - 2 * d, 2), mis: 'calculo' }, { v: w * (w + d), mis: 'perim-area', e: 'area' }], { pos: true, u: 'cm' }), {
           q: `El largo de un rectángulo mide ${d} cm más que el ancho, y su perímetro es ${P} cm. ¿Cuánto mide el ancho?`,
-          sol: { piden: 'El ancho del rectángulo.', estrategia: `Ancho: $a$; largo: $a + ${d}$. El perímetro suma los cuatro lados.`, pasos: [[tx`2a + 2(a + ${d}) = ${P}`, 'plantear'], [tx`4a + ${2 * d} = ${P}`, ''], [tx`4a = ${P - 2 * d}`, ''], [tx`a = ${w}`, '']], res: tx`${w}\ \mathrm{cm}`, comp: `Ancho ${w} cm y largo ${w + d} cm: $2\\cdot ${w} + 2\\cdot ${w + d} = ${P}$ ✓` },
+          sol: {
+            v: 2, piden: 'Cuánto mide el ancho del rectángulo.', metodo: met,
+            pasos: [
+              { t: `Nombra lo que no conoces: el ancho es $a$ y el largo, $a + ${d}$.`, por: [`¿Por qué el largo es $a + ${d}$?`, `El largo mide ${d} cm más que el ancho: al ancho se le suman ${d}.`] },
+              { t: `Plantea el perímetro: $2a + 2(a + ${d}) = ${P}$.`, por: ['¿Por qué hay dos anchos y dos largos?', 'El perímetro es la suma de los cuatro lados. Un rectángulo tiene dos anchos iguales y dos largos iguales.'] },
+              { t: `Quita el paréntesis y junta las $a$: $4a + ${2 * d} = ${P}$.`, por: [`¿De dónde salen $4a$ y $${2 * d}$?`, `El $2$ multiplica a todo lo de adentro: $2 \\cdot ${d} = ${2 * d}$. Y $2a + 2a$ son cuatro veces $a$, o sea, $4a$.`] },
+              { t: `Resta $${2 * d}$ en los dos lados: $4a = ${P} - ${2 * d} = ${P - 2 * d}$.`, por: balanza(`¿Por qué se resta $${2 * d}$ en los dos lados?`) },
+              { t: `Divide entre $4$: $a = ${P - 2 * d} \\div 4 = ${w}$.`, por: divide(4, 'a') },
+              { t: `Responde lo que piden: el ancho mide $${w}\\ \\mathrm{cm}$.`, por: ['¿Por qué no se responde el largo?', `La pregunta pide el ancho, que es $a$. El largo mide $${w} + ${d} = ${w + d}$ cm.`] }
+            ],
+            comp: `Reemplaza en el enunciado: ancho $${w}$ cm y largo $${w + d}$ cm, que son ${d} más. Perímetro: $2 \\cdot ${w} + 2 \\cdot ${w + d} = ${P}$.`,
+            si: {
+              largo: { t: `Respondiste el largo. La pregunta pide el ancho, que mide ${d} cm menos: $${w + d} - ${d} = ${w}$.`, paso: 6 },
+              parentesis: { t: `En $2(a + ${d})$ multiplicaste solo la $a$ y dejaste el ${d} sin duplicar. El $2$ multiplica a todo lo que está dentro.`, paso: 3 },
+              area: { t: 'Multiplicaste el ancho por el largo: eso es el área. La pregunta pide el ancho.', paso: 6 }
+            }
+          },
           key: `p3${w},${d}`, sy: { e: `solve(Eq(2*x+2*(x+${d}),${P}),x)[0]` }
         });
       } },
@@ -2494,9 +2620,55 @@
       } },
       { d: 2, kind: 'pasos', tipo: 'Triángulo isósceles', gen: R => {
         const w = R.int(0, 1);
-        if (w === 0) { const a = 2 * R.int(10, 75), ans = (180 - a) / 2; return X(NX(ans, [{ v: 180 - a, mis: 'calculo' }, { v: a, mis: 'lectura' }, { v: 90 - a / 2 === ans ? ans + 10 : 90 - a / 2, mis: 'calculo' }], { deg: true }), { q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle A = ${DG(a)}$. ¿Cuánto mide $\\angle B$?` + ESC, fig: triFig(['B', 'C', 'A'], { A: a + '°', B: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo A de ${a} grados`, apex(ans, ans)), sol: { piden: '$m\\angle B$.', estrategia: 'En un isósceles, los ángulos opuestos a los lados iguales (los de la base) son iguales.', pasos: [[tx`m\angle B = m\angle C`, 'ángulos de la base'], [tx`2\,m\angle B + ${a} = 180`, 'suma de ángulos'], [tx`m\angle B = \dfrac{${180 - a}}{2} = ${DG(ans)}`, '']], res: tx`m\angle B = ${DG(ans)}` }, key: `p5a${a}`, sy: { e: `Rational(180-${a},2)` } }); }
+        // Explicación en formato 2 (GUIA-EXPLICACIONES.md), con la figura junto a los pasos.
+        const met = { f: 'triangulo-isosceles', t: 'Dos lados iguales obligan a que los ángulos de la base sean iguales. Con eso y la suma de $180^{\\circ}$ se despeja el ángulo que falta.' };
+        const lee = { t: 'Lee la marca: $\\overline{AB} \\cong \\overline{AC}$, así que $\\triangle ABC$ es [[triangulo-isosceles|isósceles]].', por: ['¿Qué quiere decir que dos lados sean congruentes?', 'Congruentes quiere decir que miden lo mismo. Un triángulo con dos lados iguales se llama isósceles.'] };
+        const base = q_ => ({ t: q_, por: ['¿Por qué $\\angle B$ y $\\angle C$ miden lo mismo?', 'En un isósceles, los ángulos frente a los lados iguales miden lo mismo. $\\angle B$ está frente a $\\overline{AC}$, y $\\angle C$ frente a $\\overline{AB}$.'] });
+        const suma = { t: 'Usa la suma de los ángulos: $m\\angle A + m\\angle B + m\\angle C = 180^{\\circ}$.', por: ['¿Por qué suman $180^{\\circ}$?', 'Los tres ángulos de cualquier triángulo suman $180^{\\circ}$. Vale para todos los triángulos, de cualquier forma.'] };
+        if (w === 0) {
+          const a = 2 * R.int(10, 75), ans = (180 - a) / 2;
+          const fig = triFig(['B', 'C', 'A'], { A: a + '°', B: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo A de ${a} grados`, apex(ans, ans));
+          return X(NX(ans, [{ v: 180 - a, mis: 'calculo', e: 'sinMitad' }, { v: a, mis: 'lectura', e: 'vertice' }, { v: 90 - a / 2 === ans ? ans + 10 : 90 - a / 2, mis: 'calculo' }], { deg: true }), {
+            q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle A = ${DG(a)}$. ¿Cuánto mide $\\angle B$?` + ESC, fig,
+            sol: {
+              v: 2, fig, piden: 'Cuántos grados mide $\\angle B$, uno de los ángulos de la base.', metodo: met,
+              pasos: [
+                lee,
+                base('Usa la propiedad del isósceles: $m\\angle B = m\\angle C$.'),
+                suma,
+                { t: `Reemplaza y resta: $2\\,m\\angle B = 180^{\\circ} - ${DG(a)} = ${DG(180 - a)}$.`, por: ['¿Por qué queda $2\\,m\\angle B$?', `Como $m\\angle C = m\\angle B$, sumar los dos es sumar dos veces $m\\angle B$. Luego se resta $${DG(a)}$ en los dos lados, como en una balanza.`] },
+                { t: `Divide entre $2$: $m\\angle B = \\dfrac{${180 - a}^{\\circ}}{2} = ${DG(ans)}$.`, por: ['¿Por qué se divide entre $2$?', `Los $${DG(180 - a)}$ se reparten por igual entre $\\angle B$ y $\\angle C$. La mitad de $${180 - a}$ es $${ans}$.`] }
+              ],
+              comp: `Suma los tres ángulos: $${a} + ${ans} + ${ans} = 180$. Además, los dos ángulos de la base salen menores que $90^{\\circ}$, como en todo isósceles.`,
+              si: {
+                sinMitad: { t: `$${DG(180 - a)}$ es lo que miden $\\angle B$ y $\\angle C$ juntos. Falta repartirlo entre los dos: $${180 - a} \\div 2 = ${ans}$.`, paso: 5 },
+                vertice: { t: 'Respondiste la medida de $\\angle A$. Los ángulos iguales son los de la base, $\\angle B$ y $\\angle C$; $\\angle A$ es el del vértice.', paso: 2 }
+              }
+            },
+            key: `p5a${a}`, sy: { e: `Rational(180-${a},2)` }
+          });
+        }
         const b = R.int(20, 85), ans = 180 - 2 * b;
-        return X(NX(ans, [{ v: 180 - b, mis: 'calculo' }, { v: b, mis: 'lectura' }, { v: 90 - b, mis: 'compl-supl' }], { deg: true }), { q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle B = ${DG(b)}$. ¿Cuánto mide $\\angle A$?` + ESC, fig: triFig(['B', 'C', 'A'], { B: b + '°', A: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo B de ${b} grados`, apex(b, b)), sol: { piden: '$m\\angle A$.', estrategia: 'Los ángulos de la base son iguales: $m\\angle C = m\\angle B$.', pasos: [[tx`m\angle C = m\angle B = ${DG(b)}`, 'ángulos de la base'], [tx`m\angle A = 180^{\circ} - 2\cdot ${DG(b)} = ${DG(ans)}`, 'suma de ángulos']], res: tx`m\angle A = ${DG(ans)}` }, key: `p5b${b}`, sy: { e: `180-2*${b}` } });
+        const fig = triFig(['B', 'C', 'A'], { B: b + '°', A: '?' }, {}, `Triángulo isósceles con AB igual a AC y el ángulo B de ${b} grados`, apex(b, b));
+        return X(NX(ans, [{ v: 180 - b, mis: 'calculo', e: 'unaVez' }, { v: b, mis: 'lectura', e: 'igual' }, { v: 90 - b, mis: 'compl-supl', e: 'complemento' }], { deg: true }), {
+          q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$ y $m\\angle B = ${DG(b)}$. ¿Cuánto mide $\\angle A$?` + ESC, fig,
+          sol: {
+            v: 2, fig, piden: 'Cuántos grados mide $\\angle A$, el ángulo del vértice.', metodo: met,
+            pasos: [
+              lee,
+              base(`Usa la propiedad del isósceles: $m\\angle C = m\\angle B = ${DG(b)}$.`),
+              suma,
+              { t: `Resta los dos ángulos de la base: $m\\angle A = 180^{\\circ} - ${DG(b)} - ${DG(b)} = ${DG(ans)}$.`, por: [`¿Por qué se resta $${DG(b)}$ dos veces?`, `A los $180^{\\circ}$ hay que quitarles los dos ángulos de la base, y los dos miden $${DG(b)}$. De cabeza: $2 \\cdot ${b} = ${2 * b}$ y $180 - ${2 * b} = ${ans}$.`] }
+            ],
+            comp: `Suma los tres ángulos: $${ans} + ${b} + ${b} = 180$.`,
+            si: {
+              unaVez: { t: `Restaste solo un ángulo de la base. Pero $\\angle C$ también mide $${DG(b)}$: hay que restar los dos.`, paso: 4 },
+              igual: { t: 'Tomaste $\\angle A$ igual a $\\angle B$. Los ángulos iguales son los de la base, $\\angle B$ y $\\angle C$; el del vértice puede ser distinto.', paso: 2 },
+              complemento: { t: `Restaste de $90^{\\circ}$. Pero los ángulos de un triángulo suman $180^{\\circ}$, y hay que restar los dos de la base.`, paso: 3 }
+            }
+          },
+          key: `p5b${b}`, sy: { e: `180-2*${b}` }
+        });
       } },
       { d: 2, kind: 'concepto', tipo: 'La figura no está a escala', gen: R => {
         const a = R.int(35, 60), b = R.int(32, 58), c = 180 - a - b; if (c === 90 || Math.abs(c - 90) > 12) return null;

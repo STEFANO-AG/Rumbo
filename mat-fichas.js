@@ -37,5 +37,34 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Un libro de $40$ dólares baja $10\\,\\%$: $40 \\cdot 0{,}90 = 40 - 4 = 36$ dólares.',
     error: 'Multiplicar por $0{,}10$ para bajar $10\\,\\%$. Eso da la parte que se quita, no el precio que queda.',
     rel: ['pct-sucesivos']
+  },
+  'plantear-ecuacion': {
+    t: 'Plantear y resolver una ecuación de primer grado', tema: 'mt31', exam: 'AMBOS',
+    que: 'Una ecuación es una igualdad con un número que no conoces: la incógnita. Resolverla es encontrar ese número.',
+    cuando: 'El problema relaciona cantidades («la suma es», «el doble de», «en total») y pide una de ellas.',
+    como: [
+      'Nombra con una letra lo que no conoces y escribe las demás cantidades con esa letra.',
+      'Traduce el enunciado a una igualdad.',
+      'Despeja la letra haciendo lo mismo en los dos lados.',
+      'Responde lo que piden y comprueba en el enunciado.'
+    ],
+    porque: 'Una ecuación es como una balanza en equilibrio. Si sumas, restas, multiplicas o divides lo mismo en los dos lados, sigue en equilibrio. «Pasa restando» y «pasa dividiendo» son atajos de esto.',
+    ejemplo: 'Un número más $7$ es $19$: $x + 7 = 19$. Resta $7$ en los dos lados: $x = 19 - 7 = 12$. Comprueba: $12 + 7 = 19$.',
+    error: 'Comprobar en la ecuación que tú armaste. Si la ecuación está mal, el error no aparece. Comprueba en el enunciado.',
+    rel: []
+  },
+  'triangulo-isosceles': {
+    t: 'Triángulo isósceles', tema: 'mt53', exam: 'AMBOS',
+    que: 'Un triángulo con dos lados iguales. Los ángulos frente a esos lados, llamados ángulos de la base, también son iguales.',
+    cuando: 'El enunciado o la figura dicen que dos lados son congruentes ($\\overline{AB} \\cong \\overline{AC}$) o los marcan con rayitas iguales.',
+    como: [
+      'Ubica los dos lados iguales y el vértice donde se juntan.',
+      'Los dos ángulos frente a esos lados miden lo mismo.',
+      'Usa que los tres ángulos suman $180^{\\circ}$ para hallar el que falta.'
+    ],
+    porque: 'Si doblas el triángulo por la línea que baja del vértice al medio de la base, las dos mitades coinciden. Por eso los ángulos de la base miden lo mismo.',
+    ejemplo: 'El ángulo del vértice mide $40^{\\circ}$. A la base le quedan $180 - 40 = 140$ grados, y cada ángulo mide $140 \\div 2 = 70$ grados.',
+    error: 'Tomar como iguales el ángulo del vértice y uno de la base. Los iguales son los dos de la base.',
+    rel: []
   }
 };

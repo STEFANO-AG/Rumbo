@@ -13,7 +13,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | 6 | 0 | 0 % |
 | 1.3 Números racionales: fracciones, fracciones compuestas y decimales | 6 | 0 | 0 % |
 | 1.4 Números reales: exponentes, radicales, racionalización y notación científica | 6 | 0 | 0 % |
-| 1.5 Razones, proporciones, porcentajes y variación | 6 | 0 | 0 % |
+| 1.5 Razones, proporciones, porcentajes y variación | 6 | 1 (mt15-2) | 17 % |
 | 1.6 Conjuntos y diagramas de Venn | 5 | 0 | 0 % |
 | 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 5 | 0 | 0 % |
 | 2.1 Lenguaje algebraico y operaciones definidas | 6 | 0 | 0 % |
@@ -21,7 +21,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 2.3 Factorización | 6 | 0 | 0 % |
 | 2.4 Fracciones algebraicas | 6 | 0 | 0 % |
 | 2.5 Patrones y sucesiones simples | 6 | 0 | 0 % |
-| 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 0 | 0 % |
+| 3.1 Ecuaciones de primer grado y problemas de planteamiento | 7 | 1 (mt31-4) | 14 % |
 | 3.2 Sistemas de ecuaciones lineales 2×2 y 3×3 | 7 | 0 | 0 % |
 | 3.3 Ecuaciones de segundo grado | 7 | 0 | 0 % |
 | 3.4 Ecuaciones racionales y con radicales | 6 | 0 | 0 % |
@@ -32,7 +32,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 4.3 Funciones lineal y cuadrática como modelos | 6 | 0 | 0 % |
 | 5.1 Punto, recta y distancia: postulado de la regla | 6 | 0 | 0 % |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 0 | 0 % |
-| 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 0 | 0 % |
+| 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 1 (mt53-5) | 17 % |
 | 5.4 Congruencia de triángulos y demostraciones en dos columnas | 6 | 0 | 0 % |
 | 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | 8 | 0 | 0 % |
 | 5.6 Desigualdad triangular y triángulos especiales | 6 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **0** | **0 %** |
+| **Total** | **299** | **3** | **1 %** |

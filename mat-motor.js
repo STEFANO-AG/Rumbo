@@ -659,7 +659,7 @@
   };
   // Respuesta correcta en TeX.
   M.ansTex = ans => {
-    if (ans.t === 'num') return (ans.lhs ? ans.lhs + ' = ' : '') + exTex(ans.v) + (ans.u ? `\\ \\mathrm{${ans.u}}` : '');
+    if (ans.t === 'num') return (ans.lhs ? ans.lhs + ' = ' : '') + (ans.dec && ans.v && ans.v.d != null && M.terminating(ans.v) ? num(val(ans.v)) : exTex(ans.v)) + (ans.u ? `\\ \\mathrm{${ans.u}}` : '');
     if (ans.t === 'deg') return exTex(ans.v) + '^\\circ';
     if (ans.t === 'pair' || ans.t === 'triple') return `\\left(${ans.v.map(exTex).join(';\\ ')}\\right)`;
     if (ans.t === 'set') return 'S = ' + (ans.v.length ? `\\{${ans.v.map(exTex).join(';\\ ')}\\}` : '\\varnothing');

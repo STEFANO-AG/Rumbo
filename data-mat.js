@@ -49,7 +49,11 @@
     if (isInt(a)) { const n = a.n, s = Math.max(1, Math.round(Math.abs(n) / 10)); return [n + s, n - s, n + 2 * s, n * 2 || 3, n - 2 * s, -n || 4, n + 3 * s].map(v => ({ v })); }
     return [add(a, 1), sub(a, 1), F(a.d, a.n || 1), F(a.n + 1, a.d), F(a.n, a.d + 1), neg(a), mul(a, 2)].map(v => ({ v }));
   }
-  const optTex = (x, o) => { x = norm(x); let t = o && o.mixed && !x.r && !x.pi ? M.mixed(x) : o && o.dec && !x.r && !x.pi && M.terminating(x) ? num(val(x)) : TX(x); if (o && o.deg) t += '^{\\circ}'; if (o && o.u) t += tx`\ \mathrm{${o.u}}`; return $(t); };
+  // Opciones en el formato del ejercicio: porcentajes y dinero en decimal (dinero con 2 decimales), nunca como fracción.
+  // Solo cambia cómo se muestra el número; el valor guardado es el mismo.
+  const optTex = (x, o) => { x = norm(x); o = o || {}; const plano = !x.r && !x.pi, din = o.money || o.u === 'USD', pct = o.u === '\\%', red = din || pct || o.redondea;
+    let t = o.mixed && plano ? M.mixed(x) : plano && !isInt(x) && (o.dec || red) && (red || M.terminating(x)) ? (din || !M.terminating(x) ? num(val(x), 2) : num(val(x))) : TX(x);
+    if (o.deg) t += '^{\\circ}'; if (o.u) t += tx`\ \mathrm{${o.u}}`; return $(t); };
   function NX(ans, dis, o) {
     o = o || {}; ans = norm(ans);
     const out = [{ t: optTex(ans, o), v: M.exVal(ans) }], seen = [ans];
@@ -67,7 +71,7 @@
     if (out.length < 5 && o.max != null && !ans.r && !ans.pi) [F(ans.n, ans.d + 2), F(Math.max(1, ans.n - 1), ans.d), F(1, ans.d), F(ans.n, 2 * ans.d), F(ans.n + 2, ans.d + 3), F(1, 2), F(1, 3), F(2, 3), F(1, 4), F(3, 4), F(1, 5)].forEach(v => tryAdd({ v }));
     if (out.length < 5) [1, 2, 3, 5, 7, 10, 12].forEach(k => tryAdd({ v: ans.r ? { c: add(ans.c, k), r: ans.r } : ans.pi ? { pi: add(ans.pi, k) } : add(ans, k) }));
     const a = { t: o.deg ? 'deg' : 'num', v: ans };
-    if (o.lhs) a.lhs = o.lhs; if (o.u) a.u = o.u; if (o.forma) a.forma = o.forma;
+    if (o.lhs) a.lhs = o.lhs; if (o.u) a.u = o.u; if (o.forma) a.forma = o.forma; if (o.dec || o.money || o.redondea || o.u === '\\%' || o.u === 'USD') a.dec = true;
     return out.length >= 4 ? { o: out, sort: true, ans: a, sy: { a: PY(ans) } } : null;
   }
   // Conjunto solución: vals (exactos) y distractores [{v: [..], mis}].
@@ -1592,7 +1596,7 @@
       { d: 1, kind: 'problema', tipo: 'Porcentaje de una cantidad', micro: 'pct', gen: R => {
         const p = R.pick([5, 8, 12, 15, 20, 25, 30, 35, 40, 45, 60, 75]), N = R.pick([40, 60, 80, 120, 150, 200, 240, 360, 480, 500]), ans = F(p * N, 100);
         const A = fr(ans, { dec: true });
-        return X(NX(ans, [{ v: F(N * 100, p), mis: 'pct-base', e: 'alReves' }, { v: add(N, ans), mis: 'lectura', e: 'sumaste' }, { v: F(p * N, 10), mis: 'calculo', e: 'unaCifra' }], { pos: true }), {
+        return X(NX(ans, [{ v: F(N * 100, p), mis: 'pct-base', e: 'alReves' }, { v: add(N, ans), mis: 'lectura', e: 'sumaste' }, { v: F(p * N, 10), mis: 'calculo', e: 'unaCifra' }], { pos: true, dec: true, redondea: true }), {
           q: `¿Cuánto es el $${p}\\,\\%$ de $${N}$?`,
           sol: {
             v: 2, piden: `Cuánto es $${p}$ de cada $100$ partes de $${N}$.`, metodo: { f: 'porcentaje', t: 'Halla el $1\\,\\%$ dividiendo para $100$, y multiplica por el porcentaje.' },
@@ -1668,7 +1672,7 @@
           }
         };
         if (dificil) sol.orden = 'concreto';
-        return X(NX(net, [{ v: mal1, mis: 'pct-ida-vuelta', e: 'resta' }, { v: mal2, mis: 'pct-ida-vuelta', e: 'suma' }, { v: mul(f, 100), mis: 'lectura', e: 'nivel' }]), {
+        return X(NX(net, [{ v: mal1, mis: 'pct-ida-vuelta', e: 'resta' }, { v: mal2, mis: 'pct-ida-vuelta', e: 'suma' }, { v: mul(f, 100), mis: 'lectura', e: 'nivel' }], { u: '\\%' }), {
           q: `${name} ${up ? `sube un $${a}\\,\\%$ y después baja un $${b}\\,\\%$` : `baja un $${a}\\,\\%$ y después sube un $${b}\\,\\%$`}. ¿Cuál es el cambio porcentual total? (Positivo si sube, negativo si baja.)`,
           sol,
           key: `p2${a},${b},${up}`, sy: { e: `(Rational(${100 + (up ? a : -a)},100)*Rational(${100 + (up ? -b : b)},100)-1)*100` }
@@ -5375,11 +5379,11 @@
       { d: 3, kind: 'pasos', tipo: 'Precio con descuento e IVA', micro: 'combinado', gen: R => {
         const dsc = R.pick([10, 20, 25, 30, 40, 50]), stp = 2000 / gcd(2000, 100 - dsc), P0 = stp * R.int(1, Math.max(1, Math.floor(1000 / stp))), fin = F(P0 * (100 - dsc) * 115, 10000); if (!isInt(fin)) return null;
         const f = fin.n, w = R.int(0, 1);
-        if (w === 0) return X(NX(P0, [{ v: F(f * (100 + dsc), 115), mis: 'pct-ida-vuelta' }, { v: F(f * 100, 115), mis: 'lectura' }, { v: F(f * 100, 100 + 15 - dsc), mis: 'pct-ida-vuelta' }, { v: F(f * (100 - 15 + dsc), 100), mis: 'pct-ida-vuelta' }], { pos: true }), {
+        if (w === 0) return X(NX(P0, [{ v: F(f * (100 + dsc), 115), mis: 'pct-ida-vuelta' }, { v: F(f * 100, 115), mis: 'lectura' }, { v: F(f * 100, 100 + 15 - dsc), mis: 'pct-ida-vuelta' }, { v: F(f * (100 - 15 + dsc), 100), mis: 'pct-ida-vuelta' }], { pos: true, money: true }), {
           q: `Una tienda rebaja un ${dsc} % el precio de un artículo y luego cobra el IVA del 15 % sobre el precio rebajado. Si se pagan $${f}$ dólares, ¿cuál era el precio original, en dólares?`,
           sol: { piden: 'El precio original $x$.', estrategia: 'Los porcentajes sucesivos se MULTIPLICAN: rebajar es multiplicar por $1 - \\tfrac{d}{100}$ y el IVA, por $1{,}15$.', pasos: [[tx`x\cdot ${fr(F(100 - dsc, 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'rebaja y luego IVA'], [tx`x\cdot ${fr(F((100 - dsc) * 115, 10000))} = ${f}`, ''], [tx`x = ${f}\cdot ${fr(F(10000, (100 - dsc) * 115))} = ${P0}`, '']], res: String(P0), comp: `$${P0}\\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}$; con IVA: $${fr(F(P0 * (100 - dsc), 100))}\\cdot 1{,}15 = ${f}$ ✓.` },
           key: `n4a${P0},${dsc}`, sy: { e: `solve(Eq(x*Rational(${100 - dsc},100)*Rational(115,100), ${f}), x)[0]` } });
-        return X(NX(f, [{ v: F(P0 * (100 - dsc + 15), 100), mis: 'pct-ida-vuelta' }, { v: F(P0 * (100 - dsc), 100), mis: 'lectura' }, { v: F(P0 * 115, 100), mis: 'lectura' }, { v: F(P0 * (100 - dsc) * 85, 10000), mis: 'calculo' }], { pos: true }), {
+        return X(NX(f, [{ v: F(P0 * (100 - dsc + 15), 100), mis: 'pct-ida-vuelta' }, { v: F(P0 * (100 - dsc), 100), mis: 'lectura' }, { v: F(P0 * 115, 100), mis: 'lectura' }, { v: F(P0 * (100 - dsc) * 85, 10000), mis: 'calculo' }], { pos: true, money: true }), {
           q: `Un artículo cuesta ${P0} dólares. Se rebaja un ${dsc} % y luego se cobra el IVA del 15 % sobre el precio rebajado. ¿Cuánto se paga, en dólares?`,
           sol: { piden: 'El precio final.', estrategia: 'Rebaja y luego IVA: se multiplican los factores.', pasos: [[tx`${P0}\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}`, 'precio rebajado'], [tx`${fr(F(P0 * (100 - dsc), 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'con IVA']], res: String(f) },
           key: `n4b${P0},${dsc}`, sy: { e: `${P0}*Rational(${100 - dsc},100)*Rational(115,100)` } });

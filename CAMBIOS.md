@@ -10,6 +10,7 @@
 - **Lote 8 · 1.4 Números reales** (6 plantillas): leyes de los exponentes, suma de radicales, racionalizar (con raíz y con conjugado), notación científica, exponente cero y negativo, y exponentes fraccionarios. Fichas nuevas: leyes de los exponentes, simplificar y sumar radicales, racionalizar y notación científica.
 - **Lote 9 · 1.5 Razones, proporciones y porcentajes** (5 plantillas; la de porcentajes sucesivos ya estaba): porcentaje de una cantidad, proporción directa (mapa y receta), variación inversa, precio original tras un descuento (por pedazos de porcentaje, de cabeza) y razón parte:total. Fichas nuevas: porcentaje de una cantidad, proporción directa, variación inversa y razones.
 - **Lote 10 · 1.6 Conjuntos y diagramas de Venn** (5 plantillas): unión con el diagrama, encuesta con dos conjuntos, operaciones con conjuntos, encuesta con tres conjuntos y región sombreada. Ficha nueva: conjuntos y diagramas de Venn.
+- **Formato de opciones** (pedido de Stefano): porcentajes y dinero se muestran como en el ejercicio (12,5 %, 36,40 USD), nunca como fracción (25/2, 182/5). Solo cambia cómo se ve; valores, claves y dificultad iguales. 15 plantillas (mt15-1, mt15-2, mt15-5, mt71-2, mt80-4 y sus variantes). Huella regenerada.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

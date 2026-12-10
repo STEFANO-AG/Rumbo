@@ -641,7 +641,7 @@ window.RUMBO_FICHAS_MAT = {
     que: 'Un trinomio como $x^2 + 5x + 6$ se escribe como producto de dos binomios: $(x + 2)(x + 3)$.',
     cuando: 'Hay tres términos: uno con $x^2$, uno con $x$ y un número.',
     como: [
-      'Si empieza con $x^2$: busca dos números que multiplicados den el último término y sumados den el número de la $x$.',
+      'Si empieza con $x^2$: busca dos números que multiplicados den el último término y sumados, el número de la $x$.',
       'Si empieza con $ax^2$: busca dos números que multipliquen $a$ por el último y sumen el número de la $x$.',
       'Con esos dos números parte el término del medio y agrupa de dos en dos.'
     ],
@@ -649,6 +649,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$x^2 - x - 6$: $(-3) \\cdot 2 = -6$ y $-3 + 2 = -1$. Queda $(x - 3)(x + 2)$.',
     error: 'Equivocarse en los signos. Si el último término es negativo, un número es positivo y el otro negativo.',
     rel: ['factor-comun', 'productos-notables']
+  },
+  'fraccion-algebraica': {
+    t: 'Simplificar fracciones algebraicas', tema: 'mt24', exam: 'AMBOS',
+    que: 'Es una fracción con letras arriba o abajo. Se simplifica igual que $\\dfrac{6}{9} = \\dfrac{2}{3}$: cancelando factores comunes.',
+    cuando: 'Piden simplificar, o preguntan para qué valores la fracción no está definida.',
+    como: [
+      'Factoriza el numerador y el denominador.',
+      'Cancela solo los factores que están arriba y abajo.',
+      'Los valores que hacen cero el denominador original quedan prohibidos, aunque su factor se cancele.'
+    ],
+    porque: 'Un factor común multiplica a todo arriba y a todo abajo. Dividir arriba y abajo para lo mismo es dividir para $1$: el valor no cambia.',
+    ejemplo: '$\\dfrac{x^2 + 3x}{x^2 - 9} = \\dfrac{x(x + 3)}{(x - 3)(x + 3)} = \\dfrac{x}{x - 3}$, con $x \\ne 3$ y $x \\ne -3$.',
+    error: 'Tachar términos que suman: en $\\dfrac{x + 2}{x + 5}$ no se cancela la $x$. Esa fracción ya está simplificada.',
+    rel: ['factor-comun', 'diferencia-cuadrados', 'operar-fracciones-algebraicas']
+  },
+  'operar-fracciones-algebraicas': {
+    t: 'Operar fracciones algebraicas', tema: 'mt24', exam: 'AMBOS',
+    que: 'Se suman, restan, multiplican y dividen con las mismas reglas que las fracciones de números.',
+    cuando: 'Hay dos o más fracciones con letras unidas por $+$, $-$, $\\cdot$ o $\\div$.',
+    como: [
+      'Sumar o restar: busca un denominador común, amplifica y junta los numeradores.',
+      'Multiplicar: arriba por arriba y abajo por abajo. Antes, factoriza y cancela.',
+      'Dividir: multiplica por la segunda fracción volteada.',
+      'Si hay un menos delante de una fracción, cambia el signo de todo su numerador.'
+    ],
+    porque: 'Las letras representan números. Por eso las reglas de las fracciones de números siguen valiendo.',
+    ejemplo: '$\\dfrac{1}{x} + \\dfrac{2}{x + 1} = \\dfrac{(x + 1) + 2x}{x(x + 1)} = \\dfrac{3x + 1}{x(x + 1)}$.',
+    error: 'Sumar numeradores con numeradores y denominadores con denominadores. Eso tampoco vale con números: $\\dfrac{1}{2} + \\dfrac{1}{2}$ no es $\\dfrac{2}{4}$.',
+    rel: ['sumar-fracciones', 'fraccion-algebraica']
   }
 };
 

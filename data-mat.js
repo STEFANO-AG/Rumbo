@@ -2519,7 +2519,7 @@
         return X(EX(R, ok, [{ t: `(${lf(a, -p)})(${lf(1, -q)})`, mis: 'signo', e: 'signos' }, `${a}(${lf(1, p)})(${lf(1, q)})`, { t: `(${lf(a, -p)})(${lf(1, q)})`, mis: 'signo' }, { t: `(${lf(a, p)})(${lf(1, -q)})`, mis: 'signo' }].concat(p === q ? [] : [{ t: `(${lf(a, q)})(${lf(1, p)})`, e: 'cruzados' }, `(${lf(1, p)})(${lf(a, q)})`])), {
           q: `Factoriza: $${poly(P)}$.`, kind: 'problema',
           sol: {
-            v: 2, piden: 'El trinomio escrito como producto de dos binomios.', metodo: { f: 'factorizar-trinomio', t: 'Con un número delante de $x^2$, se parte el término del medio en dos y se agrupa de dos en dos.' },
+            v: 2, piden: 'El trinomio escrito como producto de dos binomios.', metodo: { f: 'factorizar-trinomio', t: 'Si hay un número delante de $x^2$, se parte el término del medio y se agrupa de dos en dos.' },
             pasos: [
               { t: `Multiplica el primer número por el último: $${a} \\cdot ${P_(P[2])} = ${ac}$.`, por: ['¿Para qué sirve ese producto?', `Los dos números que parten el término del medio deben multiplicar $${ac}$ y sumar $${P[1]}$. Así se pueden agrupar después.`] },
               { t: `Busca esos dos números: $${P_(aq)} \\cdot ${P_(p)} = ${ac}$ y $${P_(aq)} + ${P_(p)} = ${P[1]}$.`, por: ['¿Cómo se buscan?', `Prueba los pares de factores de $${ac}$ hasta encontrar el que suma $${P[1]}$.`] },
@@ -2575,7 +2575,7 @@
             pasos: [
               { t: `Factoriza: $${a}^2 - ${b}^2 = (${a} - ${b})(${a} + ${b})$.`, por: ['¿Por qué conviene factorizar?', `Elevar $${a}$ al cuadrado a mano es largo. La resta y la suma de los dos números son cortas.`] },
               { t: `Calcula: $${a} - ${b} = ${a - b}$ y $${a} + ${b} = ${a + b}$.`, por: ['¿Por qué la suma sale redonda?', `$${a}$ y $${b}$ están a la misma distancia de $${m}$, uno arriba y otro abajo. Al sumarlos, esas distancias se cancelan.`] },
-              { t: `Multiplica: $${a - b} \\cdot ${a + b} = ${ans}$.`, por: ['¿Por qué esta multiplicación es fácil?', `$${a + b}$ es un número redondo: solo se multiplica $${a - b}$ por él.`] }
+              { t: `Multiplica: $${a - b} \\cdot ${a + b} = ${ans}$.`, por: ['¿Por qué esta multiplicación sale rápido?', `$${a + b}$ es un número redondo: solo se multiplica $${a - b}$ por él.`] }
             ],
             comp: `Por el camino largo: $${a}^2 = ${a * a}$ y $${b}^2 = ${b * b}$. Restando, $${a * a} - ${b * b} = ${ans}$.`,
             si: {
@@ -2604,9 +2604,24 @@
         const a = nz(R, -7, 7), b = nz(R, -7, 7);
         if (a === b || a === -b) return null;
         const num_ = pmul([1, a], [1, b]), den = pmul([1, a], [1, 0]), ok = tx`\dfrac{${lf(1, b)}}{x}`;
-        return X(EX(R, ok, [{ t: tx`\dfrac{${b}}{x}`, mis: 'cancela-terminos' }, { t: tx`${lf(1, b)}`, mis: 'cancela-terminos' }, tx`\dfrac{${lf(1, -b)}}{x}`, tx`\dfrac{${lf(1, b)}}{${lf(1, a)}}`]), {
+        const x0 = a === -1 ? 2 : 1, N0 = pval(num_, x0), D0 = pval(den, x0);
+        return X(EX(R, ok, [{ t: tx`\dfrac{${b}}{x}`, mis: 'cancela-terminos', e: 'terminos' }, { t: tx`${lf(1, b)}`, mis: 'cancela-terminos', e: 'xDeMas' }, { t: tx`\dfrac{${lf(1, -b)}}{x}`, e: 'signo' }, { t: tx`\dfrac{${lf(1, b)}}{${lf(1, a)}}`, e: 'cancelX' }]), {
           q: `Simplifica: $\\dfrac{${poly(num_)}}{${poly(den)}}$.`, kind: 'problema',
-          sol: { piden: 'La fracción simplificada.', estrategia: 'Factoriza numerador y denominador y cancela el factor común.', pasos: [[tx`\dfrac{${poly(num_)}}{${poly(den)}} = \dfrac{\cancel{(${lf(1, a)})}(${lf(1, b)})}{x\,\cancel{(${lf(1, a)})}}`, 'factorizar'], [tx`= ${ok}`, `$x \\ne 0,\\ x \\ne ${-a}$`]], res: ok },
+          sol: {
+            v: 2, piden: 'La fracción más simple que vale lo mismo.', metodo: { f: 'fraccion-algebraica', t: 'Se factoriza arriba y abajo. Después se cancelan los factores que se repiten.' },
+            pasos: [
+              { t: `Factoriza el numerador: $${poly(num_)} = (${lf(1, a)})(${lf(1, b)})$.`, por: ['¿Cómo se factoriza?', `Busca dos números que multiplicados den $${a * b}$ y sumados den $${a + b}$: son $${a}$ y $${b}$.`] },
+              { t: `Factoriza el denominador: $${poly(den)} = x(${lf(1, a)})$.`, por: ['¿Qué se sacó?', 'Factor común: los dos términos tienen $x$.'] },
+              { t: `Cancela el factor que se repite, $(${lf(1, a)})$. Queda $${ok}$.`, por: ['¿Por qué se puede cancelar?', `$(${lf(1, a)})$ multiplica a todo arriba y a todo abajo. Dividir arriba y abajo para lo mismo no cambia el valor.`] }
+            ],
+            comp: `Prueba con $x = ${x0}$: $\\dfrac{${N0}}{${D0}} = ${fr(F(N0, D0))}$ y $\\dfrac{${x0 + b}}{${x0}} = ${fr(F(x0 + b, x0))}$. Dan lo mismo.`,
+            si: {
+              terminos: { t: 'Tachaste las $x$ que están sumando. Solo se cancelan factores: cosas que multiplican a todo.', paso: 3 },
+              xDeMas: { t: 'Cancelaste también la $x$ de abajo. Arriba no hay un factor $x$ para cancelarla.', paso: 3 },
+              signo: { t: `Cambiaste el signo del número. El factor que queda arriba es $(${lf(1, b)})$.`, paso: 1 },
+              cancelX: { t: `Cancelaste la $x$ en lugar de $(${lf(1, a)})$. La $x$ no es factor del numerador.`, paso: 3 }
+            }
+          },
           key: `a1${a},${b}`, sy: { e: `cancel((${PYp(num_)})/(${PYp(den)}))`, a: `(x+(${b}))/x` }
         });
       } },
@@ -2615,44 +2630,99 @@
         if (a === b) return null;
         const N = [p + s * q, p * b + s * q * a], D = pmul([1, a], [1, b]);
         if (!N[0] && !N[1]) return null;
-        const ok = tx`\dfrac{${poly(N)}}{(${lf(1, a)})(${lf(1, b)})}`;
-        return X(EX(R, ok, [{ t: tx`\dfrac{${p + s * q}}{${poly([2, a + b])}}`, mis: 'frac-suma' }, { t: tx`\dfrac{${poly([p - s * q, p * b - s * q * a])}}{(${lf(1, a)})(${lf(1, b)})}`, mis: 'menos-parentesis' }, tx`\dfrac{${poly(N)}}{${lf(1, a)}}`, tx`\dfrac{${poly([p + s * q, p * a + s * q * b])}}{(${lf(1, a)})(${lf(1, b)})}`]), {
+        const ok = tx`\dfrac{${poly(N)}}{(${lf(1, a)})(${lf(1, b)})}`, op = s > 0 ? '+' : '-', mono = v => poly([v, 0]);
+        const x0 = [1, 2, 3, 4, 6, 7].find(z => z !== -a && z !== -b), V = add(F(p, x0 + a), F(s * q, x0 + b)), N0 = pval(N, x0), D0 = pval(D, x0);
+        const red = s > 0 ? `${mono(p)} ${pm(p * b)} + ${mono(q)} ${pm(q * a)}` : `${mono(p)} ${pm(p * b)} - ${mono(q)} ${pm(-q * a)}`;
+        const si = { sumaTodo: { t: 'Sumaste numeradores con numeradores y denominadores con denominadores. Con fracciones eso no vale: primero se busca un denominador común.', paso: 1 }, cruzado: { t: `Multiplicaste cada numerador por su propio binomio. A la primera fracción le falta $(${lf(1, b)})$, no $(${lf(1, a)})$.`, paso: 2 } };
+        if (s < 0) si.menos = { t: `Sumaste $${q}(${lf(1, a)})$ en lugar de restarlo. El menos de la segunda fracción cambia el signo de todo su numerador.`, paso: 3 };
+        return X(EX(R, ok, [{ t: tx`\dfrac{${p + s * q}}{${poly([2, a + b])}}`, mis: 'frac-suma', e: 'sumaTodo' }, { t: tx`\dfrac{${poly([p - s * q, p * b - s * q * a])}}{(${lf(1, a)})(${lf(1, b)})}`, mis: 'menos-parentesis', e: s < 0 ? 'menos' : null }, tx`\dfrac{${poly(N)}}{${lf(1, a)}}`, { t: tx`\dfrac{${poly([p + s * q, p * a + s * q * b])}}{(${lf(1, a)})(${lf(1, b)})}`, e: 'cruzado' }]), {
           q: `Efectúa: $\\dfrac{${p}}{${lf(1, a)}} ${s > 0 ? '+' : '-'} \\dfrac{${q}}{${lf(1, b)}}$.`, kind: 'problema',
-          sol: { piden: 'Una sola fracción.', estrategia: 'Denominador común: el producto de los dos binomios.', pasos: [[tx`= \dfrac{${p}(${lf(1, b)}) ${s > 0 ? '+' : '-'} ${q}(${lf(1, a)})}{(${lf(1, a)})(${lf(1, b)})}`, 'amplificar'], [tx`= ${ok}`, 'reducir el numerador']], res: ok },
+          sol: {
+            v: 2, piden: 'Una sola fracción.', metodo: { f: 'operar-fracciones-algebraicas', t: 'Como con números: se busca un denominador común, se amplifica y se suman los numeradores.' },
+            pasos: [
+              { t: `Usa como denominador común $(${lf(1, a)})(${lf(1, b)})$.`, por: ['¿Por qué ese denominador?', 'Los dos binomios no tienen factores comunes. Su producto es el menor que contiene a los dos.'] },
+              { t: `Amplifica cada fracción. Arriba queda $${p}(${lf(1, b)}) ${op} ${q}(${lf(1, a)})$.`, por: ['¿Qué es amplificar?', `Multiplicar arriba y abajo por lo que le falta al denominador. A la primera le falta $(${lf(1, b)})$; a la segunda, $(${lf(1, a)})$.`] },
+              { t: `Reduce el numerador: $${red} = ${poly(N)}$. Queda $${ok}$.`, por: s < 0 ? [`¿Por qué cambia el signo de $${q * a}$?`, `El menos va delante de todo $${q}(${lf(1, a)})$. Multiplica a los dos términos del paréntesis.`] : ['¿Cómo se reduce?', 'Reparte cada número y junta los términos con $x$ y los números sueltos.'] }
+            ],
+            comp: `Prueba con $x = ${x0}$: $\\dfrac{${p}}{${x0 + a}} ${op} \\dfrac{${q}}{${x0 + b}} = ${fr(V)}$ y $\\dfrac{${N0}}{${D0}} = ${fr(V)}$. Dan lo mismo.`,
+            si
+          },
           key: `a2${a},${b},${p},${q},${s}`, sy: { e: `together(${p}/(x+(${a}))${s > 0 ? '+' : '-'}${q}/(x+(${b})))`, a: `(${PYp(N)})/((x+(${a}))*(x+(${b})))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Producto y cociente', micro: 'fact', gen: R => {
         const a = R.int(1, 6), b = R.int(1, 5), k = R.int(2, 4);
         const ok = tx`\dfrac{${k}}{x - ${b}}`;
-        return X(EX(R, ok, [{ t: tx`\dfrac{${k}(x + ${a})}{x - ${b}}`, mis: 'calculo' }, { t: tx`\dfrac{x - ${b}}{${k}}`, mis: 'div-frac' }, tx`\dfrac{${k}}{x + ${b}}`, { t: tx`\dfrac{${k * a}}{${b}}`, mis: 'cancela-terminos' }]), {
+        return X(EX(R, ok, [{ t: tx`\dfrac{${k}(x + ${a})}{x - ${b}}`, mis: 'calculo', e: 'sinCancelar' }, { t: tx`\dfrac{x - ${b}}{${k}}`, mis: 'div-frac', e: 'invertiste' }, { t: tx`\dfrac{${k}}{x + ${b}}`, e: 'otroFactor' }, { t: tx`\dfrac{${k * a}}{${b}}`, mis: 'cancela-terminos', e: 'terminos' }]), {
           q: `Simplifica: $\\dfrac{${k}x + ${k * a}}{x^2 - ${b * b}} \\div \\dfrac{x + ${a}}{x + ${b}}$.`, kind: 'problema',
-          sol: { piden: 'La expresión simplificada.', estrategia: 'Dividir es multiplicar por el recíproco; después factoriza y cancela factores.', pasos: [[tx`= \dfrac{${k}(x + ${a})}{(x - ${b})(x + ${b})}\cdot\dfrac{x + ${b}}{x + ${a}}`, 'recíproco y factorizar'], [tx`= \dfrac{${k}\,\cancel{(x + ${a})}\,\cancel{(x + ${b})}}{(x - ${b})\,\cancel{(x + ${b})}\,\cancel{(x + ${a})}}`, ''], [tx`= ${ok}`, '']], res: ok },
+          sol: {
+            v: 2, piden: 'La expresión más simple que vale lo mismo.', metodo: { f: 'operar-fracciones-algebraicas', t: 'Dividir es multiplicar por la fracción volteada. Después se factoriza y se cancelan factores.' },
+            pasos: [
+              { t: `Cambia la división por una multiplicación por la fracción volteada: $\\dfrac{${k}x + ${k * a}}{x^2 - ${b * b}} \\cdot \\dfrac{x + ${b}}{x + ${a}}$.`, por: ['¿Por qué se voltea la segunda?', 'Dividir para una fracción es multiplicar por su recíproca: la misma fracción, volteada.'] },
+              { t: `Factoriza: $${k}x + ${k * a} = ${k}(x + ${a})$ y $x^2 - ${b * b} = (x - ${b})(x + ${b})$.`, por: ['¿Qué casos de factorización son?', `Arriba, [[factor-comun|factor común]] $${k}$. Abajo, [[diferencia-cuadrados|diferencia de cuadrados]].`] },
+              { t: `Cancela lo que está arriba y abajo: $(x + ${a})$ y $(x + ${b})$. Queda $${ok}$.`, por: ['¿Por qué se pueden cancelar?', 'Cada uno multiplica arriba y también abajo. Dividir arriba y abajo para lo mismo no cambia el valor.'] }
+            ],
+            comp: `Prueba con $x = 0$: $\\dfrac{${k * a}}{-${b * b}} \\div \\dfrac{${a}}{${b}} = ${fr(F(-k, b))}$ y $\\dfrac{${k}}{0 - ${b}} = ${fr(F(-k, b))}$. Dan lo mismo.`,
+            si: {
+              sinCancelar: { t: `Dejaste $(x + ${a})$ arriba. También está abajo, en la fracción volteada: se cancela.`, paso: 3 },
+              invertiste: { t: 'Volteaste la fracción equivocada, o el resultado. Solo se voltea la que divide, la segunda.', paso: 1 },
+              otroFactor: { t: `Cancelaste $(x - ${b})$, pero ese factor solo está abajo. El que está arriba y abajo es $(x + ${b})$.`, paso: 3 },
+              terminos: { t: 'Tachaste las $x$ que están sumando. Solo se cancelan factores completos.', paso: 3 }
+            }
+          },
           key: `a3${a},${b},${k}`, sy: { e: `cancel((${k}*x+${k * a})/(x**2-${b * b})/((x+${a})/(x+${b})))`, a: `${k}/(x-${b})` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Fracción compuesta algebraica', micro: 'frac', gen: R => {
-        const a = R.int(1, 5), ok = tx`\dfrac{x}{x + ${a}}`;
-        return X(EX(R, ok, [{ t: tx`\dfrac{x + ${a}}{x}`, mis: 'compleja' }, tx`\dfrac{x}{x - ${a}}`, { t: tx`\dfrac{1}{${a}}`, mis: 'cancela-terminos' }, tx`x - ${a}`]), {
+        const a = R.int(1, 5), ok = tx`\dfrac{x}{x + ${a}}`, a2 = a * a, x0 = a + 1;
+        return X(EX(R, ok, [{ t: tx`\dfrac{x + ${a}}{x}`, mis: 'compleja', e: 'invertida' }, tx`\dfrac{x}{x - ${a}}`, { t: tx`\dfrac{1}{${a}}`, mis: 'cancela-terminos' }, tx`x - ${a}`]), {
           q: `Simplifica: $$\\dfrac{1 - \\dfrac{${a}}{x}}{1 - \\dfrac{${a * a}}{x^2}}$$`, kind: 'pasos',
-          sol: { piden: 'La fracción simplificada.', estrategia: 'Resuelve arriba y abajo, divide y factoriza.', pasos: [[tx`1 - \dfrac{${a}}{x} = \dfrac{x - ${a}}{x}`, 'arriba'], [tx`1 - \dfrac{${a * a}}{x^2} = \dfrac{(x - ${a})(x + ${a})}{x^2}`, 'abajo'], [tx`\dfrac{x - ${a}}{x}\cdot\dfrac{x^2}{(x - ${a})(x + ${a})} = ${ok}`, 'dividir y cancelar']], res: ok },
+          sol: {
+            v: 2, piden: 'La fracción más simple que vale lo mismo.', metodo: { f: 'fraccion-compuesta', t: 'Se resuelve arriba y abajo por separado. Después se divide, se factoriza y se cancela.' },
+            pasos: [
+              { t: `Arriba: $1 - \\dfrac{${a}}{x} = \\dfrac{x - ${a}}{x}$.`, por: ['¿Por qué $1$ se escribe como $\\dfrac{x}{x}$?', 'Para restar fracciones hace falta el mismo denominador. Un número dividido para sí mismo es $1$.'] },
+              { t: `Abajo: $1 - \\dfrac{${a2}}{x^2} = \\dfrac{x^2 - ${a2}}{x^2} = \\dfrac{(x - ${a})(x + ${a})}{x^2}$.`, por: [`¿Por qué se factoriza $x^2 - ${a2}$?`, 'Es una diferencia de cuadrados. Factorizada, se ve qué se puede cancelar.'] },
+              { t: `Divide: multiplica lo de arriba por lo de abajo volteado, $\\dfrac{x - ${a}}{x} \\cdot \\dfrac{x^2}{(x - ${a})(x + ${a})}$.`, por: ['¿Por qué se voltea la de abajo?', 'La raya grande es una división. Dividir es multiplicar por la fracción volteada.'] },
+              { t: `Cancela $(x - ${a})$ y una $x$. Queda $${ok}$.`, por: ['¿Por qué se cancela solo una $x$?', 'Arriba hay $x^2 = x \\cdot x$ y abajo una sola $x$. Se cancela una y queda una $x$ arriba.'] }
+            ],
+            comp: `Prueba con $x = ${x0}$: $\\dfrac{1 - \\dfrac{${a}}{${x0}}}{1 - \\dfrac{${a2}}{${x0 * x0}}} = ${fr(F(x0, x0 + a))}$ y $\\dfrac{${x0}}{${x0 + a}} = ${fr(F(x0, x0 + a))}$. Dan lo mismo.`,
+            si: { invertida: { t: 'Volteaste la fracción equivocada y el resultado quedó al revés. La que se voltea es la de abajo.', paso: 3 } },
+            siSinError: 4
+          },
           key: `a4${a}`, sy: { e: `cancel((1-${a}/x)/(1-${a * a}/x**2))`, a: `x/(x+${a})` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Valores no permitidos', gen: R => {
         const a = nz(R, -6, 6), b = nz(R, -6, 6);
         if (a === b) return null;
-        const ok = `$x \\ne ${-a}$ y $x \\ne ${-b}$`;
-        return X(CON(R, ok, [{ t: `$x \\ne ${a}$ y $x \\ne ${b}$`, mis: 'signo' }, { t: `$x \\ne ${-b}$`, mis: 'dominio-frac' }, `$x \\ne 0$`, `Cualquier número real`]), {
-          q: `¿Para qué valores NO está definida $\\dfrac{${lf(1, b)}}{${poly(pmul([1, a], [1, b]))}}$?`, kind: 'concepto',
-          sol: { piden: 'Los valores que anulan el denominador original.', estrategia: 'Factoriza el denominador e iguala cada factor a 0. Aunque $(' + lf(1, b) + ')$ se cancele, ese valor sigue prohibido.', pasos: [[tx`${poly(pmul([1, a], [1, b]))} = (${lf(1, a)})(${lf(1, b)}) = 0`, ''], [tx`x = ${-a}\ \text{o}\ x = ${-b}`, '']], res: tx`x \ne ${-a},\ x \ne ${-b}` }, key: `a5${a},${b}`
+        const ok = `$x \\ne ${-a}$ y $x \\ne ${-b}$`, D = poly(pmul([1, a], [1, b]));
+        return X(CON(R, ok, [{ t: `$x \\ne ${a}$ y $x \\ne ${b}$`, mis: 'signo', e: 'signo' }, { t: `$x \\ne ${-b}$`, mis: 'dominio-frac' }, `$x \\ne 0$`, `Cualquier número real`]), {
+          q: `¿Para qué valores NO está definida $\\dfrac{${lf(1, b)}}{${D}}$?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Los valores de $x$ que hacen cero el denominador.', metodo: { f: 'fraccion-algebraica', t: 'Una fracción no existe donde su denominador vale $0$. Esos valores se buscan en la fracción original.' },
+            pasos: [
+              { t: 'Una fracción no está definida cuando su denominador vale $0$.', por: ['¿Por qué no se puede dividir para $0$?', 'Dividir es buscar qué número por el divisor da el dividendo. Ningún número por $0$ da algo distinto de $0$.'] },
+              { t: `Factoriza el denominador: $${D} = (${lf(1, a)})(${lf(1, b)})$.`, por: ['¿Para qué factorizar?', 'Un producto vale $0$ cuando alguno de sus factores vale $0$. Así se ve cada caso.'] },
+              { t: `Iguala cada factor a $0$: $x = ${-a}$ o $x = ${-b}$.`, por: [`¿Y si $(${lf(1, b)})$ se cancela con el numerador?`, 'Igual está prohibido. Los valores no permitidos se miran en la fracción original, antes de simplificar.'] }
+            ],
+            si: { signo: { t: `Tomaste los números con el signo con que aparecen en los binomios. $${lf(1, a)}$ vale $0$ cuando $x = ${-a}$, no $${a}$.`, paso: 3 } }
+          }, key: `a5${a},${b}`
         });
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
         const a = R.int(2, 9), b = R.int(2, 9), bad = R.pick([0, null]);
         if (a === b) return null;
         const st = bad === 0 ? [tx`\dfrac{x + ${a}}{x + ${b}} = \dfrac{\cancel{x} + ${a}}{\cancel{x} + ${b}}`, tx`= \dfrac{${a}}{${b}}`, tx`\text{Resultado: } \dfrac{${a}}{${b}}`] : [tx`\dfrac{x^2 - ${a * a}}{x + ${a}} = \dfrac{(x - ${a})(x + ${a})}{x + ${a}}`, tx`= x - ${a}`, tx`\text{con } x \ne ${-a}`];
-        return X(STEPERR(R, { intro: bad === 0 ? `Un estudiante simplificó $\\dfrac{x + ${a}}{x + ${b}}$:` : `Un estudiante simplificó $\\dfrac{x^2 - ${a * a}}{x + ${a}}$:`, steps: st, bad, mis: 'cancela-terminos', why: bad === 0 ? 'La $x$ está sumando, no multiplicando a todo el numerador: no se puede cancelar. La fracción ya está simplificada.' : 'Todo está bien: se factorizó y se canceló un factor.' }), { key: `se24${a},${b},${bad}` });
+        return X(STEPERR(R, { intro: bad === 0 ? `Un estudiante simplificó $\\dfrac{x + ${a}}{x + ${b}}$:` : `Un estudiante simplificó $\\dfrac{x^2 - ${a * a}}{x + ${a}}$:`, steps: st, bad, mis: 'cancela-terminos', why: bad === 0 ? 'La $x$ está sumando, no multiplicando a todo el numerador: no se puede cancelar. La fracción ya está simplificada.' : 'Todo está bien: se factorizó y se canceló un factor.' }), { key: `se24${a},${b},${bad}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'fraccion-algebraica', t: 'Solo se cancelan factores: cosas que multiplican a todo el numerador y a todo el denominador.' },
+            pasos: bad === 0 ? [
+              { t: 'En el paso 1 tachó la $x$ de arriba con la de abajo.', por: ['¿Por qué eso no vale?', 'La $x$ está sumando, no multiplica a todo el numerador. Solo se cancelan factores.'] },
+              { t: `Compruébalo con $x = 1$: $\\dfrac{1 + ${a}}{1 + ${b}} = ${fr(F(1 + a, 1 + b))}$, que no es $\\dfrac{${a}}{${b}}$.`, por: ['¿Entonces cómo se simplifica?', 'No se puede: arriba y abajo no tienen factores comunes. La fracción ya está simplificada.'] }
+            ] : [
+              { t: `El paso 1 está bien: $x^2 - ${a * a} = (x - ${a})(x + ${a})$.`, por: ['¿Qué caso de factorización es?', 'Diferencia de cuadrados: un cuadrado menos otro cuadrado.'] },
+              { t: `El paso 2 también: cancela $(x + ${a})$, que multiplica arriba y abajo.`, por: ['¿Por qué esta vez sí se cancela?', `Porque $(x + ${a})$ es un factor: multiplica a todo el numerador y a todo el denominador.`] },
+              { t: `El paso 3 anota bien que $x \\ne ${-a}$. No hay error.`, por: ['¿Por qué hace falta esa nota?', `En la fracción original, $x = ${-a}$ hace cero el denominador.`] }
+            ], siSinError: 1 } });
       } }
     ]
   };

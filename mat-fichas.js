@@ -1099,6 +1099,48 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '¿Cuántas rectas pasan por $A$ y $B$ si son distintos? Una sola.',
     error: 'Confundir un punto con dos: por un solo punto pasan infinitas rectas.',
     rel: ['postulado-regla']
+  },
+  'pares-de-angulos': {
+    t: 'Par lineal y ángulos opuestos por el vértice', tema: 'mt52', exam: 'AMBOS',
+    que: 'Un par lineal son dos ángulos vecinos cuyos lados no comunes forman una recta. Los opuestos por el vértice quedan frente a frente cuando dos rectas se cortan.',
+    cuando: 'Hay un rayo que sale de una recta, o dos rectas que se cortan.',
+    como: [
+      'Par lineal: los dos ángulos suman $180^{\\circ}$.',
+      'Opuestos por el vértice: los dos ángulos miden lo mismo.',
+      'Si hay expresiones con $x$, plantea la suma o la igualdad y resuelve.'
+    ],
+    porque: 'Dos opuestos por el vértice forman par lineal con el mismo vecino. Los dos son $180^{\\circ}$ menos ese vecino, así que son iguales.',
+    ejemplo: 'Dos rectas se cortan y un ángulo mide $70^{\\circ}$. Su opuesto mide $70^{\\circ}$, y cada vecino, $180 - 70 = 110^{\\circ}$.',
+    error: 'Creer que dos ángulos vecinos cualesquiera suman $180^{\\circ}$. Solo si sus otros lados forman una recta.',
+    rel: ['complemento-suplemento', 'tipos-de-angulo']
+  },
+  'complemento-suplemento': {
+    t: 'Complemento y suplemento', tema: 'mt52', exam: 'AMBOS',
+    que: 'Dos ángulos son complementarios si suman $90^{\\circ}$, y suplementarios si suman $180^{\\circ}$.',
+    cuando: 'El enunciado dice «complemento», «suplemento», «complementarios» o «suplementarios».',
+    como: [
+      'El complemento de $x$ es $90 - x$.',
+      'El suplemento de $x$ es $180 - x$.',
+      'Traduce el enunciado a una ecuación con esas expresiones y resuelve.'
+    ],
+    porque: 'El complemento es lo que le falta al ángulo para una esquina. El suplemento, lo que le falta para media vuelta.',
+    ejemplo: 'Un ángulo de $35^{\\circ}$: complemento $90 - 35 = 55^{\\circ}$; suplemento $180 - 35 = 145^{\\circ}$.',
+    error: 'Confundirlos. Truco: la c de complemento va antes que la s de suplemento, y 0$ va antes que 80$.',
+    rel: ['pares-de-angulos', 'tipos-de-angulo']
+  },
+  'bisectriz': {
+    t: 'Bisectriz de un ángulo', tema: 'mt52', exam: 'AMBOS',
+    que: 'Es el rayo que sale del vértice y parte al ángulo en dos ángulos iguales.',
+    cuando: 'El enunciado dice «bisectriz» o «biseca el ángulo».',
+    como: [
+      'Iguala las dos mitades.',
+      'Resuelve para hallar $x$.',
+      'Responde lo que piden: una mitad, o el doble para el ángulo entero.'
+    ],
+    porque: 'Si las dos partes son iguales y juntas forman el ángulo, cada una es la mitad del total.',
+    ejemplo: 'Si la bisectriz parte un ángulo de $80^{\\circ}$, cada mitad mide $80 \\div 2 = 40^{\\circ}$.',
+    error: 'Responder con una sola mitad cuando piden el ángulo entero.',
+    rel: ['pares-de-angulos', 'punto-medio']
   }
 };
 

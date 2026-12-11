@@ -4980,69 +4980,195 @@
       { d: 1, kind: 'problema', tipo: 'Par lineal', gen: R => {
         const x0 = R.int(5, 30), a = R.int(1, 4), c = R.int(1, 5), b = R.int(-10, 30), A1 = a * x0 + b, d = 180 - A1 - c * x0, A2 = c * x0 + d, w = R.int(0, 1);
         if (A1 < 25 || A1 > 155 || Math.abs(d) > 60) return null;
-        const ans = w ? A2 : x0;
-        return X(NX(ans, w ? [{ v: A1, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: 90 - A1 > 0 ? 90 - A1 : 360 - A2, mis: 'compl-supl' }] : [{ v: F(90 - b - d, a + c), mis: 'compl-supl' }, { v: A1, mis: 'lectura' }, { v: x0 + 2, mis: 'calculo' }], w ? { deg: true } : {}), {
+        const ans = w ? A2 : x0, k = a + c, cs = b + d, U = 180 - cs;
+        const pasos = [
+          { t: `Los dos ángulos forman un par lineal, así que suman $180^{\\circ}$: $(${lf(a, b)}) + (${lf(c, d)}) = 180$.`, por: ['¿Por qué suman $180^{\\circ}$?', 'Juntos forman una línea recta, que es media vuelta. Media vuelta mide $180^{\\circ}$.'] },
+          { t: `Junta los términos semejantes: $${tm(k)}${cs ? ' ' + pm(cs) : ''} = 180$.`, por: ['¿Qué se junta con qué?', `Las $x$ con las $x$: $${a} + ${c} = ${k}$. Los números solos aparte: $${b} + ${P_(d)} = ${cs}$.`] },
+          { t: cs ? `Despeja: $${tm(k)} = 180 ${pm(-cs)} = ${U}$, y $x = ${U} \\div ${k} = ${x0}$.` : `Despeja: $x = 180 \\div ${k} = ${x0}$.`, por: ['¿Por qué se puede pasar al otro lado?', `Una ecuación es una balanza: si haces lo mismo en los dos lados, sigue en equilibrio. ${cs ? 'Primero se quita el número solo; después se divide.' : 'Por eso se dividen los dos lados para el mismo número.'}`] },
+          ...(w ? [{ t: `Responde lo que piden: $${c === 1 ? '' : c + ' \\cdot '}${x0}${d ? ' ' + pm(d) : ''} = ${A2}$. El ángulo mide $${A2}^{\\circ}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden la medida del ángulo, no $x$. Reemplaza $x$ en su expresión.'] }] : [])
+        ];
+        return X(NX(ans, w ? [{ v: A1, mis: 'lectura', e: 'otroAng' }, { v: x0, mis: 'lectura', e: 'darX' }, { v: 90 - A1 > 0 ? 90 - A1 : 360 - A2, mis: 'compl-supl', e: 90 - A1 > 0 ? 'compl' : null }] : [{ v: F(90 - b - d, a + c), mis: 'compl-supl', e: 'usar90' }, { v: A1, mis: 'lectura', e: 'darAngulo' }, { v: x0 + 2, mis: 'calculo' }], w ? { deg: true } : {}), {
           q: `En la figura, los dos ángulos forman un par lineal. ¿Cuánto ${w ? `mide el ángulo de $(${lf(c, d)})^{\\circ}$` : 'vale $x$'}?` + ESC, fig: linFig(A1, `(${lf(a, b)})°`, `(${lf(c, d)})°`),
-          sol: { piden: w ? 'La medida del segundo ángulo.' : 'El valor de $x$.', estrategia: 'Par lineal: los dos ángulos suman $180^\\circ$.', pasos: [[tx`(${lf(a, b)}) + (${lf(c, d)}) = 180`, 'par lineal'], [tx`${tm(a + c)} ${pm(b + d)} = 180`, ''], [tx`x = ${x0}`, ''], w ? [tx`${c === 1 ? '' : c + '\\cdot '}${x0} ${pm(d)} = ${DG(A2)}`, 'reemplazar'] : null].filter(Boolean), res: w ? DG(A2) : tx`x = ${x0}` },
+          sol: {
+            v: 2, piden: w ? `La medida del ángulo de $(${lf(c, d)})^{\\circ}$.` : 'El valor de $x$.',
+            metodo: { f: 'pares-de-angulos', t: 'Un par lineal son dos ángulos vecinos sobre una recta. Siempre suman $180^{\\circ}$.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$: los ángulos miden $${A1}^{\\circ}$ y $${A2}^{\\circ}$. Suman $${A1} + ${A2} = 180$.`,
+            si: w ? {
+              otroAng: { t: `$${A1}^{\\circ}$ es el otro ángulo, el de $(${lf(a, b)})^{\\circ}$. Piden el de $(${lf(c, d)})^{\\circ}$.`, paso: 4 },
+              darX: { t: `$${x0}$ es el valor de $x$, no el ángulo. Reemplázalo en $${lf(c, d)}$.`, paso: 4 },
+              ...(90 - A1 > 0 ? { compl: { t: 'Restaste de $90^{\\circ}$, como si fueran complementarios. Un par lineal suma $180^{\\circ}$.', paso: 1 } } : {})
+            } : {
+              usar90: { t: 'Igualaste la suma a $90^{\\circ}$. Un par lineal forma una recta: suma $180^{\\circ}$.', paso: 1 },
+              darAngulo: { t: `$${A1}$ es la medida del primer ángulo. Piden $x$, que es $${x0}$.`, paso: 3 }
+            }, siSinError: w ? 4 : 3
+          },
           key: `a1${x0},${a},${b},${c},${w}`, sy: { e: w ? `(lambda v: ${c}*v+(${d}))(solve(Eq(${a}*x+(${b})+${c}*x+(${d}),180),x)[0])` : `solve(Eq(${a}*x+(${b})+${c}*x+(${d}),180),x)[0]` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Opuestos por el vértice', gen: R => {
         const x0 = R.int(4, 25), a = R.int(2, 6), c = R.int(1, a - 1), b = R.int(-20, 20), A = a * x0 + b, d = A - c * x0, w = R.int(0, 1);
         if (A < 20 || A > 160 || A === 90) return null;
-        const ans = w ? 180 - A : A;
-        return X(NX(ans, [{ v: w ? A : 180 - A, mis: w ? 'lectura' : 'compl-supl' }, { v: x0, mis: 'lectura' }, { v: 90 - A > 0 ? 90 - A : A + 10, mis: 'compl-supl' }], { deg: true }), {
+        const ans = w ? 180 - A : A, k = a - c, U = d - b;
+        const pasos = [
+          { t: `Los opuestos por el vértice miden lo mismo: $${lf(a, b)} = ${lf(c, d)}$.`, por: ['¿Por qué miden lo mismo?', 'Cada uno forma un par lineal con el mismo ángulo vecino. Los dos son $180^{\\circ}$ menos ese vecino.'] },
+          { t: `Deja las $x$ a la izquierda y los números a la derecha: $${tm(k)} = ${U}$.`, por: ['¿Cómo se pasan los términos?', `Es una balanza: resta $${tm(c)}$ en los dos lados${b ? ` y ${b > 0 ? 'resta' : 'suma'} $${Math.abs(b)}$` : ''}. Queda $${a} - ${c} = ${k}$ veces $x$.`] },
+          ...(k > 1 ? [{ t: `Divide para $${k}$: $x = ${U} \\div ${k} = ${x0}$.`, por: ['¿Por qué dividir?', `$${tm(k)}$ significa $${k}$ veces $x$. Dividir los dos lados para $${k}$ deja una sola $x$.`] }] : []),
+          { t: `Calcula el ángulo: $${a} \\cdot ${x0}${b ? ' ' + pm(b) : ''} = ${A}$. Mide $${A}^{\\circ}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden un ángulo, no $x$. Reemplaza $x$ en una de las expresiones.'] },
+          ...(w ? [{ t: `Los otros dos forman par lineal con él: $180 - ${A} = ${180 - A}$. Miden $${180 - A}^{\\circ}$.`, por: ['¿Por qué $180$ menos?', 'Cada vecino forma una línea recta con este ángulo. Juntos suman $180^{\\circ}$.'] }] : [])
+        ];
+        const n = pasos.length, iA = w ? n - 1 : n;
+        return X(NX(ans, [{ v: w ? A : 180 - A, mis: w ? 'lectura' : 'compl-supl', e: w ? 'opuesto' : 'vecino' }, { v: x0, mis: 'lectura', e: 'darX' }, { v: 90 - A > 0 ? 90 - A : A + 10, mis: 'compl-supl', e: 90 - A > 0 ? 'compl' : null }], { deg: true }), {
           q: `Dos rectas se cortan y forman los ángulos opuestos por el vértice de $(${lf(a, b)})^{\\circ}$ y $(${lf(c, d)})^{\\circ}$. ¿Cuánto mide ${w ? 'cada uno de los otros dos ángulos' : 'cada uno de esos dos ángulos'}?` + ESC,
           fig: vertFig([`(${lf(a, b)})°`, w ? '?' : null, `(${lf(c, d)})°`, null], 'Dos rectas que se cortan; dos ángulos opuestos por el vértice rotulados con expresiones en x', A),
-          sol: { piden: w ? 'La medida de los ángulos adyacentes.' : 'La medida de los ángulos opuestos.', estrategia: 'Opuestos por el vértice: son iguales. Los adyacentes suman $180^\\circ$.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'opuestos por el vértice'], [tx`x = ${x0}`, ''], [tx`${a === 1 ? '' : a + '\\cdot '}${x0} ${pm(b)} = ${DG(A)}`, 'reemplazar'], w ? [tx`180^{\circ} - ${DG(A)} = ${DG(180 - A)}`, 'par lineal'] : null].filter(Boolean), res: DG(ans) },
+          sol: {
+            v: 2, piden: w ? 'La medida de los dos ángulos que no tienen rótulo.' : 'La medida de los dos ángulos rotulados.',
+            metodo: { f: 'pares-de-angulos', t: 'Los opuestos por el vértice son iguales. Los vecinos forman un par lineal y suman $180^{\\circ}$.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en la otra expresión: $${c === 1 ? '' : c + ' \\cdot '}${x0}${d ? ' ' + pm(d) : ''} = ${A}$. Los dos miden lo mismo.`,
+            si: {
+              ...(w ? { opuesto: { t: `$${A}^{\\circ}$ es lo que miden los ángulos rotulados. Piden los otros dos, sus vecinos: $180 - ${A} = ${180 - A}$.`, paso: n } } : { vecino: { t: `$${180 - A}^{\\circ}$ es lo que miden los vecinos. Piden los ángulos rotulados, que miden $${A}^{\\circ}$.`, paso: n } }),
+              darX: { t: `$${x0}$ es el valor de $x$, no un ángulo. Reemplázalo en una de las expresiones.`, paso: iA },
+              ...(90 - A > 0 ? { compl: { t: 'Restaste de $90^{\\circ}$. Los ángulos de dos rectas que se cortan se relacionan con $180^{\\circ}$, no con $90^{\\circ}$.', paso: n } } : {})
+            }, siSinError: n
+          },
           key: `a2${x0},${a},${b},${c},${w}`, sy: { e: `${w ? '180-' : ''}(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Complementos y suplementos', gen: R => {
         const w = R.int(0, 2);
+        const met = { f: 'complemento-suplemento', t: 'El complemento de un ángulo es lo que le falta para $90^{\\circ}$. El suplemento, lo que le falta para $180^{\\circ}$.' };
         if (w === 0) {
           const k = R.pick([3, 4, 7, 10]), ans = (90 * k - 180) / (k - 1);
-          return X(NX(ans, [{ v: 90 - ans, mis: 'lectura' }, { v: F(180 * k - 90, k - 1) , mis: 'compl-supl' }, { v: 180 - ans, mis: 'lectura' }], { deg: true }), {
+          return X(NX(ans, [{ v: 90 - ans, mis: 'lectura', e: 'complemento' }, { v: F(180 * k - 90, k - 1) , mis: 'compl-supl', e: 'alReves' }, { v: 180 - ans, mis: 'lectura', e: 'suplemento' }], { deg: true }), {
             q: `El suplemento de un ángulo mide ${k} veces lo que mide su complemento. ¿Cuánto mide el ángulo?`,
-            sol: { piden: 'La medida del ángulo.', estrategia: 'Si el ángulo es $x$: complemento $90 - x$, suplemento $180 - x$.', pasos: [[tx`180 - x = ${k}(90 - x)`, 'plantear'], [tx`180 - x = ${90 * k} - ${k}x`, ''], [tx`${k - 1}x = ${90 * k - 180}`, ''], [tx`x = ${DG(ans)}`, '']], res: DG(ans), comp: `Complemento $${90 - ans}^{\\circ}$, suplemento $${180 - ans}^{\\circ}$ y $${180 - ans} = ${k}\\cdot ${90 - ans}$ ✓` },
+            sol: {
+              v: 2, piden: 'La medida del ángulo (no la de su complemento ni la de su suplemento).', metodo: met,
+              pasos: [
+                { t: 'Llama $x$ al ángulo. Su complemento es $90 - x$ y su suplemento, $180 - x$.', por: ['¿Por qué $90 - x$?', 'Al ángulo le falta $90 - x$ para llegar a $90^{\\circ}$. Y le falta $180 - x$ para llegar a $180^{\\circ}$.'] },
+                { t: `Traduce el enunciado: $180 - x = ${k}(90 - x)$.`, por: [`¿Cómo se traduce «mide ${k} veces»?`, `El suplemento es igual a ${k} por el complemento.`] },
+                { t: `Multiplica el paréntesis: $180 - x = ${90 * k} - ${k}x$.`, por: [`¿Por qué el ${k} multiplica a los dos términos?`, `Multiplica a todo el paréntesis: $${k} \\cdot 90 = ${90 * k}$ y $${k}$ por $x$ es $${k}x$.`] },
+                { t: `Deja las $x$ a la izquierda y los números a la derecha: $${k - 1}x = ${90 * k - 180}$.`, por: [`¿Por qué queda $${k - 1}x$?`, `Suma $${k}x$ y resta $180$ en los dos lados. Queda $${k}x - x = ${k - 1}x$, y $${90 * k} - 180 = ${90 * k - 180}$.`] },
+                { t: `Divide para $${k - 1}$: $x = ${90 * k - 180} \\div ${k - 1} = ${ans}$. El ángulo mide $${ans}^{\\circ}$.`, por: ['¿Por qué dividir?', `$${k - 1}x$ significa $${k - 1}$ veces $x$. Dividir deja una sola $x$.`] }
+              ],
+              comp: `Complemento: $90 - ${ans} = ${90 - ans}$. Suplemento: $180 - ${ans} = ${180 - ans}$. Y $${k} \\cdot ${90 - ans} = ${180 - ans}$, como dice el enunciado.`,
+              si: {
+                complemento: { t: `$${90 - ans}^{\\circ}$ es el complemento. Piden el ángulo, que es $x$.`, paso: 5 },
+                suplemento: { t: `$${180 - ans}^{\\circ}$ es el suplemento. Piden el ángulo, que es $x$.`, paso: 5 },
+                alReves: { t: `Planteaste $90 - x = ${k}(180 - x)$, al revés. Es el suplemento el que mide ${k} veces el complemento.`, paso: 2 }
+              }, siSinError: 5
+            },
             key: `a3a${k}`, sy: { e: `solve(Eq(180-x,${k}*(90-x)),x)[0]` }
           });
         }
         if (w === 1) {
-          const dd = 2 * R.int(3, 35), big = (90 + dd) / 2;
-          return X(NX(big, [{ v: big - dd, mis: 'lectura' }, { v: (180 + dd) / 2, mis: 'compl-supl' }, { v: 90 - dd, mis: 'calculo' }], { deg: true }), {
+          const dd = 2 * R.int(3, 35), big = (90 + dd) / 2, sm = big - dd;
+          return X(NX(big, [{ v: big - dd, mis: 'lectura', e: 'menor' }, { v: (180 + dd) / 2, mis: 'compl-supl', e: 'usar180' }, { v: 90 - dd, mis: 'calculo' }], { deg: true }), {
             q: `Dos ángulos son complementarios y uno mide ${dd}° más que el otro. ¿Cuánto mide el mayor?`,
-            sol: { piden: 'El ángulo mayor.', estrategia: 'Menor: $x$; mayor: $x + ' + dd + '$; suman $90^\\circ$.', pasos: [[tx`x + (x + ${dd}) = 90`, 'complementarios'], [tx`2x = ${90 - dd}`, ''], [tx`x = ${(90 - dd) / 2},\quad x + ${dd} = ${DG(big)}`, '']], res: DG(big) },
+            sol: {
+              v: 2, piden: 'La medida del ángulo mayor.', metodo: { f: 'complemento-suplemento', t: 'Dos ángulos complementarios suman $90^{\\circ}$. Con eso se arma una ecuación.' },
+              pasos: [
+                { t: `Llama $x$ al menor. El mayor es $x + ${dd}$.`, por: ['¿Por qué así?', `El mayor mide ${dd}° más que el menor.`] },
+                { t: `Complementarios suman $90^{\\circ}$: $x + (x + ${dd}) = 90$.`, por: ['¿Qué son ángulos complementarios?', 'Dos ángulos que juntos forman una esquina, como la de una hoja: suman $90^{\\circ}$.'] },
+                { t: `Despeja: $2x = 90 - ${dd} = ${90 - dd}$, y $x = ${90 - dd} \\div 2 = ${sm}$.`, por: ['¿Por qué $2x$?', `$x + x$ son dos veces $x$. Luego se resta $${dd}$ en los dos lados y se divide para 2.`] },
+                { t: `Responde lo que piden: el mayor mide $${sm} + ${dd} = ${big}$, o sea $${big}^{\\circ}$.`, por: ['¿Por qué no se responde con $x$?', '$x$ es el ángulo menor. Piden el mayor.'] }
+              ],
+              comp: `Los ángulos miden $${sm}^{\\circ}$ y $${big}^{\\circ}$. Suman $${sm} + ${big} = 90$ y se diferencian en $${big} - ${sm} = ${dd}$.`,
+              si: {
+                menor: { t: `$${sm}^{\\circ}$ es el ángulo menor. Piden el mayor: súmale $${dd}$.`, paso: 4 },
+                usar180: { t: 'Usaste $180^{\\circ}$. Los complementarios suman $90^{\\circ}$; los que suman $180^{\\circ}$ son los suplementarios.', paso: 2 }
+              }, siSinError: 4
+            },
             key: `a3b${dd}`, sy: { e: `solve(Eq(2*x+${dd},90),x)[0]+${dd}` }
           });
         }
         const c = R.int(10, 80), ans = 90 + c;
-        return X(NX(ans, [{ v: 180 - c, mis: 'compl-supl' }, { v: 90 - c, mis: 'compl-supl' }, { v: c, mis: 'lectura' }], { deg: true }), {
+        return X(NX(ans, [{ v: 180 - c, mis: 'compl-supl', e: 'suplDelCompl' }, { v: 90 - c, mis: 'compl-supl', e: 'elAngulo' }, { v: c, mis: 'lectura', e: 'dato' }], { deg: true }), {
           q: `El complemento de un ángulo mide ${c}°. ¿Cuánto mide su suplemento?`,
-          sol: { piden: 'El suplemento del ángulo (no del complemento).', estrategia: 'Primero halla el ángulo con el complemento; después su suplemento.', pasos: [[tx`x = 90^{\circ} - ${DG(c)} = ${DG(90 - c)}`, 'el ángulo'], [tx`180^{\circ} - ${DG(90 - c)} = ${DG(ans)}`, 'su suplemento']], res: DG(ans) },
+          sol: {
+            v: 2, piden: 'El suplemento del ángulo (no el del complemento).', metodo: met,
+            pasos: [
+              { t: `Halla el ángulo: $90 - ${c} = ${90 - c}$. Mide $${90 - c}^{\\circ}$.`, por: ['¿Por qué $90$ menos?', `El ángulo y su complemento suman $90^{\\circ}$. Si el complemento mide $${c}^{\\circ}$, el ángulo es lo que falta.`] },
+              { t: `Halla su suplemento: $180 - ${90 - c} = ${ans}$. Mide $${ans}^{\\circ}$.`, por: ['¿Por qué $180$ menos?', 'El suplemento es lo que le falta al ángulo para llegar a $180^{\\circ}$.'] }
+            ],
+            comp: `Otro camino: el suplemento siempre mide $90^{\\circ}$ más que el complemento. $${c} + 90 = ${ans}$.`,
+            si: {
+              suplDelCompl: { t: `Calculaste el suplemento del complemento: $180 - ${c}$. Piden el suplemento del ángulo, que mide $${90 - c}^{\\circ}$.`, paso: 2 },
+              elAngulo: { t: `$${90 - c}^{\\circ}$ es el ángulo. Falta un paso: su suplemento.`, paso: 2 },
+              dato: { t: `$${c}^{\\circ}$ es el complemento que te dieron. Piden el suplemento del ángulo.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `a3c${c}`, sy: { e: `180-(90-${c})` }
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Bisectriz de un ángulo', gen: R => {
         const x0 = R.int(4, 20), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-10, 15), h = a * x0 + b, d = h - c * x0, tot = 2 * h;
         if (h < 10 || tot > 170) return null;
-        return X(NX(tot, [{ v: h, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: 180 - tot, mis: 'compl-supl' }], { deg: true }), {
+        const k = a - c, U = d - b;
+        const pasos = [
+          { t: `$\\overrightarrow{BD}$ es la bisectriz, así que $m\\angle ABD = m\\angle DBC$: $${lf(a, b)} = ${lf(c, d)}$.`, por: ['¿Qué hace una bisectriz?', 'Es un rayo que sale del vértice y parte al ángulo en dos ángulos iguales.'] },
+          { t: `Deja las $x$ a la izquierda y los números a la derecha: $${tm(k)} = ${U}$.`, por: ['¿Cómo se pasan los términos?', `Es una balanza: resta $${tm(c)}$ en los dos lados${b ? ` y ${b > 0 ? 'resta' : 'suma'} $${Math.abs(b)}$` : ''}. Queda $${a} - ${c} = ${k}$ veces $x$.`] },
+          ...(k > 1 ? [{ t: `Divide para $${k}$: $x = ${U} \\div ${k} = ${x0}$.`, por: ['¿Por qué dividir?', `$${tm(k)}$ significa $${k}$ veces $x$. Dividir los dos lados para $${k}$ deja una sola $x$.`] }] : []),
+          { t: `Calcula una mitad: $m\\angle ABD = ${a} \\cdot ${x0}${b ? ' ' + pm(b) : ''} = ${h}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden un ángulo, no $x$. Reemplaza $x$ en la expresión de una mitad.'] },
+          { t: `Responde lo que piden: $m\\angle ABC = 2 \\cdot ${h} = ${tot}$. Mide $${tot}^{\\circ}$.`, por: ['¿Por qué el doble?', '$\\angle ABC$ está formado por las dos mitades iguales: $\\angle ABD$ y $\\angle DBC$.'] }
+        ];
+        const n = pasos.length;
+        return X(NX(tot, [{ v: h, mis: 'lectura', e: 'soloMitad' }, { v: x0, mis: 'lectura', e: 'darX' }, { v: 180 - tot, mis: 'compl-supl', e: 'suple' }], { deg: true }), {
           q: `$\\overrightarrow{BD}$ es la bisectriz de $\\angle ABC$. Si $m\\angle ABD = (${lf(a, b)})^{\\circ}$ y $m\\angle DBC = (${lf(c, d)})^{\\circ}$, ¿cuánto mide $\\angle ABC$?` + ESC,
           fig: { kind: 'geo', h: 170, pts: { B: [0, 0], A: [4, 0], D: [4 * Math.cos(h * RAD), 4 * Math.sin(h * RAD)], C: [4 * Math.cos(tot * RAD), 4 * Math.sin(tot * RAD)] }, seg: [['B', 'A', { ray: true }], ['B', 'D', { ray: true }], ['B', 'C', { ray: true }]], ang: [{ v: 'B', a: 'A', b: 'D', r: 26 }, { v: 'B', a: 'D', b: 'C', r: 30 }], alt: 'Ángulo ABC con el rayo BD en su interior que lo divide en dos ángulos iguales' },
-          sol: { piden: 'La medida de todo el ángulo $ABC$.', estrategia: 'La bisectriz divide al ángulo en dos partes iguales.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'definición de bisectriz'], [tx`x = ${x0}`, ''], [tx`m\angle ABD = ${DG(h)}`, ''], [tx`m\angle ABC = 2\cdot ${DG(h)} = ${DG(tot)}`, '']], res: tx`m\angle ABC = ${DG(tot)}` },
+          sol: {
+            v: 2, piden: 'La medida de todo el ángulo $\\angle ABC$.',
+            metodo: { f: 'bisectriz', t: 'La bisectriz parte al ángulo en dos mitades iguales. Se igualan, se halla $x$ y se duplica una mitad.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en $m\\angle DBC$: $${c === 1 ? '' : c + ' \\cdot '}${x0}${d ? ' ' + pm(d) : ''} = ${h}$. Es igual a $m\\angle ABD$, como debe ser.`,
+            si: {
+              soloMitad: { t: `$${h}^{\\circ}$ es solo una mitad, $\\angle ABD$. El ángulo entero son las dos mitades: $2 \\cdot ${h} = ${tot}$.`, paso: n },
+              darX: { t: `$${x0}$ es el valor de $x$, no un ángulo. Reemplázalo en una mitad y duplica.`, paso: n - 1 },
+              suple: { t: 'Restaste de $180^{\\circ}$. Aquí no hay par lineal: el ángulo entero son las dos mitades.', paso: n }
+            }, siSinError: n
+          },
           key: `a4${x0},${a},${b},${c}`, sy: { e: `2*(lambda v: ${a}*v+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Reconocer pares de ángulos', gen: R => {
         const w = R.int(0, 1), pr = [[1, 2], [2, 3], [3, 4], [4, 1]], vt = [[1, 3], [2, 4]], s = p => `$\\angle ${p[0]}$ y $\\angle ${p[1]}$`;
         const fig = vertFig(['1', '2', '3', '4'], 'Dos rectas que se cortan y forman cuatro ángulos numerados del 1 al 4 en sentido antihorario');
-        if (w === 0) { const ok = R.pick(vt); return X(CON(R, s(ok), pr.map(p => ({ t: s(p), mis: 'lectura' })).concat(['Ninguna pareja'])), { q: '¿Qué pareja de ángulos de la figura son opuestos por el vértice?', fig, kind: 'concepto', sol: { piden: 'Dos ángulos con el mismo vértice cuyos lados son rayos opuestos.', txt: `Los opuestos por el vértice no comparten lado: ${s(vt[0])} y ${s(vt[1])}. Los que comparten un lado sobre una recta forman par lineal.`, res: tx`\angle ${ok[0]}\ \text{y}\ \angle ${ok[1]}` }, key: `a5a${ok.join('')}` }); }
-        const ok = R.pick(pr); return X(CON(R, s(ok), vt.map(p => ({ t: s(p), mis: 'lectura' })).concat([s(pr.find(p => p !== ok && p[0] !== ok[0] && p[1] !== ok[1]) || [1, 1]), 'Ninguna pareja']).filter(z => (z.t || z) !== s(ok))), { q: '¿Qué pareja de ángulos de la figura forma un par lineal?', fig, kind: 'concepto', sol: { piden: 'Dos ángulos adyacentes cuyos lados no comunes forman una recta.', txt: `Son vecinos y juntos forman media vuelta ($180^\\circ$): ${s(ok)}.`, res: tx`\angle ${ok[0]}\ \text{y}\ \angle ${ok[1]}` }, key: `a5b${ok.join('')}` });
+        const met = { f: 'pares-de-angulos', t: 'Los ángulos vecinos sobre una recta forman un par lineal. Los que están frente a frente son opuestos por el vértice.' };
+        if (w === 0) { const ok = R.pick(vt); return X(CON(R, s(ok), pr.map(p => ({ t: s(p), mis: 'lectura', e: 'parLineal' })).concat([{ t: 'Ninguna pareja', e: 'ninguna' }])), { q: '¿Qué pareja de ángulos de la figura son opuestos por el vértice?', fig, kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: 'Dos ángulos con el mismo vértice que no comparten ningún lado.', metodo: met,
+            pasos: [
+              { t: 'Dos rectas que se cortan forman cuatro ángulos alrededor del punto de corte.', por: ['¿Qué son ángulos opuestos por el vértice?', 'Los que comparten el vértice y no comparten ningún lado. Quedan uno frente al otro.'] },
+              { t: `Frente a frente están los ángulos 1 y 3, y también los ángulos 2 y 4. En las opciones aparecen los ángulos ${ok[0]} y ${ok[1]}.`, por: ['¿Cómo distinguirlos de un par lineal?', 'Los de un par lineal son vecinos: comparten un lado. Los opuestos por el vértice no se tocan.'] }
+            ],
+            si: {
+              parLineal: { t: 'Esos ángulos son vecinos: comparten un lado y forman un par lineal. Los opuestos por el vértice no se tocan.', paso: 2 },
+              ninguna: { t: 'Dos rectas que se cortan siempre forman dos parejas de ángulos opuestos por el vértice.', paso: 1 }
+            }, siSinError: 2 }, key: `a5a${ok.join('')}` }); }
+        const ok = R.pick(pr); return X(CON(R, s(ok), vt.map(p => ({ t: s(p), mis: 'lectura', e: 'opuestos' })).concat([s(pr.find(p => p !== ok && p[0] !== ok[0] && p[1] !== ok[1]) || [1, 1]), { t: 'Ninguna pareja', e: 'ninguna' }]).filter(z => (z.t || z) !== s(ok))), { q: '¿Qué pareja de ángulos de la figura forma un par lineal?', fig, kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: 'Dos ángulos vecinos cuyos lados no comunes forman una recta.', metodo: met,
+            pasos: [
+              { t: 'Un par lineal son dos ángulos vecinos: comparten un lado, y los otros dos lados forman una recta.', por: ['¿Por qué suman $180^{\\circ}$?', 'Juntos forman una línea recta, que es media vuelta.'] },
+              { t: `Los ángulos ${ok[0]} y ${ok[1]} son vecinos y juntos forman media vuelta: son un par lineal.`, por: ['¿Cómo se ve en la figura?', 'Comparten un lado, y sus otros dos lados quedan sobre la misma recta.'] }
+            ],
+            si: {
+              opuestos: { t: 'Esos ángulos están frente a frente: son opuestos por el vértice, no un par lineal.', paso: 1 },
+              ninguna: { t: 'Dos rectas que se cortan forman cuatro pares lineales: cada ángulo con cada uno de sus dos vecinos.', paso: 1 }
+            }, siSinError: 2 }, key: `a5b${ok.join('')}` });
       } },
       { d: 2, kind: 'concepto', tipo: '¿En qué paso está el error?', gen: R => {
         const c = R.int(12, 78), v = R.pick([0, null]);
         const st = v === 0 ? [tx`m\angle A + m\angle B = 180^{\circ}`, tx`m\angle B = 180^{\circ} - ${DG(c)}`, tx`m\angle B = ${DG(180 - c)}`] : [tx`m\angle A + m\angle B = 90^{\circ}`, tx`m\angle B = 90^{\circ} - ${DG(c)}`, tx`m\angle B = ${DG(90 - c)}`];
-        return X(STEPERR(R, { intro: `$\\angle A$ y $\\angle B$ son complementarios y $m\\angle A = ${DG(c)}$. Un estudiante calculó $m\\angle B$:`, steps: st, bad: v, mis: 'compl-supl', why: v === 0 ? `Complementarios suman $90^\\circ$, no $180^\\circ$: $m\\angle B = ${DG(90 - c)}$.` : 'Todo es correcto: los complementarios suman $90^\\circ$.' }), { key: `se52${c},${v}` });
+        return X(STEPERR(R, { intro: `$\\angle A$ y $\\angle B$ son complementarios y $m\\angle A = ${DG(c)}$. Un estudiante calculó $m\\angle B$:`, steps: st, bad: v, mis: 'compl-supl', why: v === 0 ? `Complementarios suman $90^\\circ$, no $180^\\circ$: $m\\angle B = ${DG(90 - c)}$.` : 'Todo es correcto: los complementarios suman $90^\\circ$.' }), { key: `se52${c},${v}`,
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'complemento-suplemento', t: 'Revisa cada paso con la definición: complementarios suman $90^{\\circ}$; suplementarios, $180^{\\circ}$.' },
+            pasos: v === 0 ? [
+              { t: 'En el paso 1 escribió que los ángulos suman $180^{\\circ}$.', por: ['¿Qué está mal?', 'Los complementarios suman $90^{\\circ}$. Los que suman $180^{\\circ}$ son los suplementarios.'] },
+              { t: `Lo correcto: $m\\angle B = 90 - ${c} = ${90 - c}$, o sea $${90 - c}^{\\circ}$.`, por: ['¿Cómo se comprueba?', `$${c} + ${90 - c} = 90$: juntos forman una esquina.`] }
+            ] : [
+              { t: 'El paso 1 usa bien que los complementarios suman $90^{\\circ}$.', por: ['¿Qué son ángulos complementarios?', 'Dos ángulos que juntos forman una esquina: suman $90^{\\circ}$.'] },
+              { t: `El paso 2 resta $${c}^{\\circ}$ en los dos lados para despejar $m\\angle B$.`, por: ['¿Por qué se puede restar?', 'Es una balanza: lo que haces en un lado lo haces en el otro.'] },
+              { t: `El paso 3 calcula bien: $90 - ${c} = ${90 - c}$. No hay error.`, por: ['¿Cómo se comprueba?', `$${c} + ${90 - c} = 90$: juntos forman una esquina.`] }
+            ], siSinError: v === 0 ? 1 : 3 } });
       } }
     ]
   };

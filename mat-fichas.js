@@ -2131,6 +2131,21 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$60$ lanzamientos con $P = \\dfrac{2}{3}$: $60 \\div 3 = 20$, y $20\\cdot 2 = 40$ canastas.',
     error: 'Restar del total y dar las veces que NO ocurre.',
     rel: ['probabilidad']
+  },
+  'problema-combinado': {
+    t: 'Resolver un problema combinado', tema: 'mt80', exam: 'AMBOS',
+    que: 'Un problema largo que junta dos o tres temas que ya conoces. Lo difícil es plantearlo.',
+    cuando: 'El enunciado da varios datos y la pregunta no sale con una sola fórmula.',
+    como: [
+      'Lee qué piden y nombra con una letra lo que no sabes.',
+      'Haz un dibujo o una tabla con los datos.',
+      'Traduce cada dato a una ecuación y resuélvelas.',
+      'Responde lo que piden y comprueba en el enunciado.'
+    ],
+    porque: 'Cada dato es un eslabón de una cadena. Si nombras bien las incógnitas, cada eslabón es un tema que ya sabes.',
+    ejemplo: 'Rectángulo de perímetro $14$ y área $12$: $x + y = 7$ y $xy = 12$. Los lados son $4$ y $3$.',
+    error: 'Responder un valor intermedio, como un lado, cuando piden otro, como la diagonal.',
+    rel: ['plantear-ecuacion', 'sistemas-2x2', 'pitagoras']
   }
 };
 

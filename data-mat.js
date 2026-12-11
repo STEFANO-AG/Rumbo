@@ -9748,6 +9748,12 @@
   Object.assign(MICRO, {
     combinado: { t: 'Resolver un problema combinado', tema: 'mt80', html: '1) Lee qué piden y nombra la incógnita. 2) Haz un dibujo o una tabla con los datos. 3) Escribe la ecuación (o el sistema) que une los datos. 4) Resuelve sin calculadora, con valores exactos. 5) Comprueba en el enunciado y descarta soluciones que no tengan sentido (longitudes negativas, por ejemplo).' }
   });
+  // Raíz cuadrada con los cuadrados sacados afuera, paso a paso: √50 = √(25·2) = 5√2.
+  const sqK = n => { let k = 1; for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) k = i; return k; };
+  const raizT = n => { const k = sqK(n), m = n / (k * k); return k === 1 ? `\\sqrt{${n}}` : m === 1 ? `\\sqrt{${n}} = ${k}` : `\\sqrt{${n}} = \\sqrt{${k * k}\\cdot ${m}} = ${k}\\sqrt{${m}}`; };
+  const raizH = n => { const k = sqK(n); return k === 1 ? '' : ` Para simplificar, saca $${k * k}$ de la raíz: $\\sqrt{${k * k}} = ${k}$.`; };
+  const dec = v => String(Math.round(v * 10000) / 10000).replace('.', '{,}');
+  const metComb = { f: 'problema-combinado', t: 'Nombra las incógnitas, traduce cada dato a una ecuación, resuelve y responde lo que piden.' };
   C.mt80 = {
     objetivo: ['Combinar álgebra, geometría, trigonometría y porcentajes en un mismo problema', 'Plantear la ecuación a partir de un enunciado largo', 'Comprobar y descartar soluciones sin sentido'],
     teoria: BOARD({
@@ -9763,99 +9769,356 @@
       { d: 3, kind: 'pasos', tipo: 'Rectángulo: perímetro y área → diagonal', micro: 'combinado', gen: R => {
         const b = R.int(2, 12), a = b + R.int(1, 9), P = 2 * (a + b), A = a * b, w = R.int(0, 2), d2 = a * a + b * b;
         const ans = w === 0 ? { c: 1, r: d2 } : w === 1 ? a : a - b;
-        const dis = w === 0 ? [{ v: a + b, mis: 'pitagoras' }, { v: d2, mis: 'calculo' }, { v: a, mis: 'lectura' }] : w === 1 ? [{ v: b, mis: 'lectura' }, { v: a + b, mis: 'lectura' }, { v: F(P, 4), mis: 'perim-area' }] : [{ v: a + b, mis: 'lectura' }, { v: a, mis: 'lectura' }, { v: b, mis: 'lectura' }];
+        const dis = w === 0 ? [{ v: a + b, mis: 'pitagoras', e: 'sumaLados' }, { v: d2, mis: 'calculo', e: 'sinRaiz' }, { v: a, mis: 'lectura', e: 'intermedio' }] : w === 1 ? [{ v: b, mis: 'lectura', e: 'menor' }, { v: a + b, mis: 'lectura', e: 'semiper' }, { v: F(P, 4), mis: 'perim-area', e: 'cuadrado' }] : [{ v: a + b, mis: 'lectura', e: 'suma' }, { v: a, mis: 'lectura', e: 'largo' }, { v: b, mis: 'lectura', e: 'ancho' }];
+        const s = P / 2;
+        const pFin = [
+          { t: tx`Diagonal por Pitágoras: $d = \sqrt{${a}^2 + ${b}^2} = ${raizT(d2)}$.`, por: ['¿Por qué Pitágoras?', `La diagonal parte el rectángulo en dos triángulos rectángulos. Sus catetos son el largo y el ancho: $${a * a} + ${b * b} = ${d2}$.${raizH(d2)}`] },
+          { t: `Responde el lado mayor: $${a}$.`, por: [`¿Por qué $${a}$?`, 'Los dos números son el largo y el ancho. Piden el mayor.'] },
+          { t: `Responde la diferencia: $${a} - ${b} = ${a - b}$.`, por: ['¿Por qué restar?', 'Piden cuántos metros más mide el largo: largo menos ancho.'] }
+        ][w];
         return X(NX(ans, dis, { pos: true }), {
           q: `Un terreno rectangular tiene un perímetro de ${P} m y un área de ${A} m². ¿${['Cuánto mide su diagonal, en m', 'Cuánto mide su lado mayor, en m', 'Cuántos metros más mide el largo que el ancho'][w]}?`,
-          sol: { piden: ['La diagonal.', 'El lado mayor.', 'La diferencia entre largo y ancho.'][w], estrategia: 'Del perímetro sale la suma de los lados y del área, su producto: una cuadrática.', pasos: [[tx`x + y = ${P / 2},\quad x\,y = ${A}`, 'semiperímetro y área'], [tx`x(${P / 2} - x) = ${A} \Rightarrow x^2 - ${P / 2}x + ${A} = 0`, ''], [tx`(x - ${a})(x - ${b}) = 0 \Rightarrow \text{lados } ${a}\ \text{y}\ ${b}`, 'se factoriza'], [w === 0 ? tx`d = \sqrt{${a}^2 + ${b}^2} = \sqrt{${d2}} = ${TX(ans)}` : w === 1 ? tx`\text{lado mayor} = ${a}` : tx`${a} - ${b} = ${a - b}`, w === 0 ? 'Pitágoras' : '']], res: TX(ans) + tx`\ \mathrm{m}` },
+          sol: {
+            v: 2, piden: ['La diagonal del terreno.', 'El lado mayor del terreno.', 'Cuánto más mide el largo que el ancho.'][w],
+            metodo: { f: 'problema-combinado', t: 'El perímetro da la suma de los lados y el área, su producto. Con eso se hallan los lados.' },
+            pasos: [
+              { t: tx`Llama $x$ y $y$ a los lados. Del perímetro: $x + y = ${P} \div 2 = ${s}$.`, por: ['¿Por qué la mitad del perímetro?', `El perímetro es $2x + 2y = ${P}$. Al dividir para $2$ queda un largo más un ancho.`] },
+              { t: `Del área: $xy = ${A}$.`, por: ['¿Por qué multiplicar?', 'El área de un rectángulo es largo por ancho.'] },
+              { t: `Busca dos números que sumen $${s}$ y multiplicados den $${A}$: $${a}$ y $${b}$.`, por: ['¿Por qué eso resuelve el problema?', `Al reemplazar $y = ${s} - x$ queda $x^2 - ${s}x + ${A} = 0$. Se [[factorizar-trinomio|factoriza]] como $(x - ${a})(x - ${b}) = 0$.`] },
+              pFin
+            ],
+            comp: `Revisa en el enunciado: $2(${a} + ${b}) = ${P}$ y $${a}\\cdot ${b} = ${A}$.`,
+            si: [{
+              sumaLados: { t: 'Sumaste los lados. La diagonal sale de Pitágoras, no de la suma.', paso: 4 },
+              sinRaiz: { t: `Te quedaste en $${d2}$, que es $d^2$. Falta sacar la raíz.`, paso: 4 },
+              intermedio: { t: 'Diste el lado mayor, un valor intermedio. Piden la diagonal.', paso: 4 }
+            }, {
+              menor: { t: 'Diste el lado menor. Piden el mayor.', paso: 4 },
+              semiper: { t: `Diste $${a + b}$, la suma de los lados. Falta separarla en largo y ancho.`, paso: 3 },
+              cuadrado: { t: 'Dividiste el perímetro para 4, como si fuera un cuadrado. Aquí los lados son distintos.', paso: 3 }
+            }, {
+              suma: { t: 'Sumaste los lados. Piden la diferencia: se restan.', paso: 4 },
+              largo: { t: 'Diste el largo. Falta restarle el ancho.', paso: 4 },
+              ancho: { t: 'Diste el ancho. Piden cuánto más mide el largo.', paso: 4 }
+            }][w], siSinError: 4
+          },
           key: `n1${a},${b},${w}`, sy: { e: w === 0 ? `(lambda S: sqrt(S[0]**2+S[1]**2))(solve(Eq(x*(${P / 2}-x), ${A}), x))` : w === 1 ? `max(solve(Eq(x*(${P / 2}-x), ${A}), x))` : `(lambda S: abs(S[0]-S[1]))(solve(Eq(x*(${P / 2}-x), ${A}), x))` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Triángulo rectángulo con lados en función de x', micro: 'combinado', gen: R => {
         const [p, q, r] = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [20, 21, 29]]), k = R.int(1, p === 3 ? 4 : 1), x0 = p * k, d1 = (q - p) * k, d2 = (r - p) * k, w = R.int(0, 1);
         const A = x0 * (x0 + d1) / 2, Pm = x0 + (x0 + d1) + (x0 + d2), ans = w ? Pm : A;
-        return X(NX(ans, w ? [{ v: A, mis: 'perim-area' }, { v: 3 * x0, mis: 'lectura' }, { v: x0, mis: 'lectura' }] : [{ v: 2 * A, mis: 'tri-mitad' }, { v: Pm, mis: 'perim-area' }, { v: x0, mis: 'lectura' }], { pos: true }), {
+        const ot = (d1 * d1 - d2 * d2) / x0;
+        return X(NX(ans, w ? [{ v: A, mis: 'perim-area', e: 'area' }, { v: 3 * x0, mis: 'lectura', e: 'tresX' }, { v: x0, mis: 'lectura', e: 'soloX' }] : [{ v: 2 * A, mis: 'tri-mitad', e: 'sinMitad' }, { v: Pm, mis: 'perim-area', e: 'perimetro' }, { v: x0, mis: 'lectura', e: 'soloX' }], { pos: true }), {
           q: `Los catetos de un triángulo rectángulo miden $x$ y $x + ${d1}$, y la hipotenusa mide $x + ${d2}$ (en cm). ¿Cuál es ${w ? 'su perímetro, en cm' : 'su área, en cm²'}?`,
-          sol: { piden: w ? 'El perímetro.' : 'El área.', estrategia: 'Pitágoras da una ecuación en $x$; la solución negativa no sirve.', pasos: [[tx`x^2 + (x + ${d1})^2 = (x + ${d2})^2`, 'Pitágoras'], [tx`x^2 + ${2 * d1 - 2 * d2}x + ${d1 * d1 - d2 * d2} = 0`, 'se desarrolla y se simplifica'], [tx`x = ${x0}\quad (\text{la otra raíz no es positiva})`, 'se resuelve'], [w ? tx`P = ${x0} + ${x0 + d1} + ${x0 + d2} = ${Pm}` : tx`A = \dfrac{${x0}\cdot ${x0 + d1}}{2} = ${A}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: w ? 'El perímetro del triángulo.' : 'El área del triángulo.',
+            metodo: { f: 'pitagoras', t: 'Pitágoras une los tres lados en una ecuación con $x$. Con $x$ se calcula lo que piden.' },
+            pasos: [
+              { t: tx`Plantea Pitágoras: $x^2 + (x + ${d1})^2 = (x + ${d2})^2$.`, por: ['¿Por qué así?', `En un triángulo rectángulo, la suma de los cuadrados de los catetos es el cuadrado de la hipotenusa, $x + ${d2}$.`] },
+              { t: tx`Desarrolla: $x^2 + x^2 + ${2 * d1}x + ${d1 * d1} = x^2 + ${2 * d2}x + ${d2 * d2}$.`, por: [`¿Cómo se desarrolla $(x + ${d1})^2$?`, `Es $x^2 + 2\\cdot ${d1}\\cdot x + ${d1}^2$: el [[productos-notables|cuadrado de un binomio]].`] },
+              { t: tx`Pasa todo a un lado: $${M.poly([1, 2 * d1 - 2 * d2, d1 * d1 - d2 * d2])} = 0$.`, por: ['¿Cómo se pasa?', `Resta $x^2 + ${2 * d2}x + ${d2 * d2}$ en los dos lados. Queda cero a la derecha.`] },
+              { t: tx`Factoriza: $(x - ${x0})(x ${pm(-ot)}) = 0$, así que $x = ${x0}$ o $x = ${ot}$.`, por: [`¿Por qué se descarta $${ot}$?`, `Un lado no puede medir una cantidad negativa. Solo sirve $x = ${x0}$.`] },
+              w
+                ? { t: `Perímetro: $${x0} + ${x0 + d1} + ${x0 + d2} = ${Pm}$.`, por: ['¿De dónde salen los lados?', `Reemplaza $x = ${x0}$: los lados miden $${x0}$, $${x0 + d1}$ y $${x0 + d2}$.`] }
+                : { t: tx`Área: $\dfrac{${x0}\cdot ${x0 + d1}}{2} = ${A}$.`, por: ['¿Por qué la mitad?', `Los catetos, $${x0}$ y $${x0 + d1}$, son la base y la altura. El triángulo es la mitad del rectángulo con esos lados.`] }
+            ],
+            comp: `Revisa Pitágoras con los números: $${x0 * x0} + ${(x0 + d1) * (x0 + d1)} = ${(x0 + d2) * (x0 + d2)}$, que es $${x0 + d2}^2$.`,
+            si: w ? {
+              area: { t: 'Calculaste el área. Piden el perímetro: la suma de los tres lados.', paso: 5 },
+              tresX: { t: `Sumaste $x$ tres veces. Faltan los $${d1}$ y $${d2}$ que se suman a dos de los lados.`, paso: 5 },
+              soloX: { t: `Diste $x$, que es solo un cateto. Piden el perímetro.`, paso: 5 }
+            } : {
+              sinMitad: { t: 'Multiplicaste los catetos sin dividir para 2. Eso es el área del rectángulo.', paso: 5 },
+              perimetro: { t: 'Sumaste los lados: ese es el perímetro. Piden el área.', paso: 5 },
+              soloX: { t: `Diste $x$, que es solo un cateto. Piden el área.`, paso: 5 }
+            }, siSinError: 5
+          },
           key: `n2${x0},${d1},${d2},${w}`, sy: { e: w ? `(lambda s: s + (s+${d1}) + (s+${d2}))(max(solve(Eq(x**2+(x+${d1})**2,(x+${d2})**2),x)))` : `(lambda s: s*(s+${d1})/2)(max(solve(Eq(x**2+(x+${d1})**2,(x+${d2})**2),x)))` } });
       } },
       { d: 3, kind: 'pasos', tag: 'EPN', tipo: 'Altura con dos ángulos de elevación', micro: 'combinado', gen: R => {
         const d = 2 * R.int(2, 30), w = R.int(0, 1), h = { c: F(d, 2), r: 3 }, xN = F(d, 2);
         const ctx = R.pick(['un edificio', 'una torre', 'un árbol']);
-        return X(NX(w ? xN : h, w ? [{ v: d, mis: 'lectura' }, { v: { c: F(d, 2), r: 3 }, mis: 'lectura' }, { v: F(d, 3), mis: 'notables' }] : [{ v: { c: F(d, 3), r: 3 }, mis: 'notables' }, { v: { c: d, r: 3 }, mis: 'calculo' }, { v: F(d, 2), mis: 'sohcahtoa' }]), {
+        return X(NX(w ? xN : h, w ? [{ v: d, mis: 'lectura', e: 'caminado' }, { v: { c: F(d, 2), r: 3 }, mis: 'lectura', e: 'altura' }, { v: F(d, 3), mis: 'notables' }] : [{ v: { c: F(d, 3), r: 3 }, mis: 'notables' }, { v: { c: d, r: 3 }, mis: 'calculo' }, { v: F(d, 2), mis: 'sohcahtoa', e: 'soloX' }]), {
           q: `Desde un punto $A$ del suelo se ve la parte más alta de ${ctx} con un ángulo de elevación de $30^\\circ$. Después de caminar ${d} m en línea recta hacia ${ctx}, el ángulo de elevación es $60^\\circ$. ¿${w ? `A qué distancia de la base de ${ctx} está el segundo punto, en m` : `Cuál es la altura de ${ctx}, en m`}?`,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [2, 0], _P: [3, 0], T: [3, 1.732] }, lab: { A: 's', B: 's', T: 'n' }, seg: [['A', 'B', { l: d + ' m' }], ['B', '_P', { l: 'x' }], ['_P', 'T', { l: 'h' }], ['A', 'T', { d: true }], ['B', 'T', { d: true }]], ang: [{ v: 'A', a: 'B', b: 'T', l: '30°' }, { v: 'B', a: '_P', b: 'T', l: '60°' }, { v: '_P', a: 'B', b: 'T', right: true }], alt: `Dos puntos del suelo separados ${d} metros desde los que se ve la punta T con ángulos de 30 y 60 grados` },
-          sol: { piden: w ? 'La distancia $x$ del segundo punto a la base.' : 'La altura $h$.', estrategia: 'Dos triángulos rectángulos con la misma altura: se escribe $h$ de dos formas con la tangente.', pasos: [[tx`h = x\tan 60^{\circ} = x\sqrt{3}`, 'desde el segundo punto'], [tx`h = (x + ${d})\tan 30^{\circ} = \dfrac{x + ${d}}{\sqrt{3}}`, 'desde el primer punto'], [tx`x\sqrt{3} = \dfrac{x + ${d}}{\sqrt{3}} \Rightarrow 3x = x + ${d} \Rightarrow x = ${fr(xN)}`, 'se igualan'], [w ? tx`x = ${fr(xN)}\ \mathrm{m}` : tx`h = ${fr(xN)}\sqrt{3} = ${TX(h)}\ \mathrm{m}`, '']], res: (w ? fr(xN) : TX(h)) + tx`\ \mathrm{m}` },
+          sol: {
+            v: 2, piden: w ? 'La distancia $x$ del segundo punto, $B$, a la base.' : 'La altura $h$.',
+            metodo: { f: 'elevacion-depresion', t: 'Escribe la altura de dos formas, una por cada triángulo rectángulo, con la tangente. Luego iguálalas.' },
+            pasos: [
+              { t: tx`Desde el segundo punto: $\tan 60^{\circ} = \dfrac{h}{x}$, así que $h = x\sqrt{3}$.`, por: ['¿Por qué la tangente?', 'Une el cateto opuesto (la altura) con el adyacente (la distancia en el suelo). Además, $\\tan 60^{\\circ} = \\sqrt{3}$, un [[valores-notables|valor notable]].'] },
+              { t: tx`Desde el punto $A$: $\tan 30^{\circ} = \dfrac{h}{x + ${d}}$, así que $h = \dfrac{x + ${d}}{\sqrt{3}}$.`, por: [`¿Por qué $x + ${d}$?`, `El punto $A$ está $${d}$ m más lejos que el segundo. Y $\\tan 30^{\\circ} = \\dfrac{1}{\\sqrt{3}}$.`] },
+              { t: tx`Iguala y multiplica por $\sqrt{3}$: $3x = x + ${d}$, así que $2x = ${d}$ y $x = ${fr(xN)}$.`, por: ['¿Por qué igualar?', 'Las dos expresiones son la misma altura. Al multiplicar por $\\sqrt{3}$ se usa que $\\sqrt{3}\\cdot\\sqrt{3} = 3$.'] },
+              w
+                ? { t: `Responde la distancia: $x = ${fr(xN)}$.`, por: [`¿Por qué no $${d}$?`, `$${d}$ m es lo que se caminó. Piden la distancia del segundo punto a la base.`] }
+                : { t: tx`Altura: $h = x\sqrt{3} = ${fr(xN)}\sqrt{3}$.`, por: ['¿De dónde sale?', 'Es la ecuación del primer paso, con el valor de $x$.'] }
+            ],
+            comp: w
+              ? `Revisa con otro camino: el triángulo $ABT$ tiene $30^{\\circ}$ en $A$ y $120^{\\circ}$ en $B$. Arriba quedan $30^{\\circ}$: es isósceles: $BT = ${d}$. Luego $x = ${d}\\cdot\\cos 60^{\\circ} = ${fr(xN)}$.`
+              : `Revisa con otro camino: el triángulo $ABT$ tiene $30^{\\circ}$ en $A$ y $120^{\\circ}$ en $B$. Arriba quedan $30^{\\circ}$: es isósceles: $BT = ${d}$. Luego $h = ${d}\\cdot\\sin 60^{\\circ} = ${fr(xN)}\\sqrt{3}$.`,
+            si: w ? {
+              caminado: { t: `Diste los $${d}$ m que se caminó. Piden la distancia del segundo punto a la base.`, paso: 4 },
+              altura: { t: 'Diste la altura. Piden la distancia en el suelo, $x$.', paso: 4 }
+            } : {
+              soloX: { t: 'Diste $x$, la distancia en el suelo. Piden la altura: $h = x\\sqrt{3}$.', paso: 4 }
+            }, siSinError: 4
+          },
           key: `n3${d},${w}`, sy: { e: w ? `solve(Eq(x*tan(pi/3), (x+${d})*tan(pi/6)), x)[0]` : `solve(Eq(x*tan(pi/3), (x+${d})*tan(pi/6)), x)[0]*tan(pi/3)` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Precio con descuento e IVA', micro: 'combinado', gen: R => {
         const dsc = R.pick([10, 20, 25, 30, 40, 50]), stp = 2000 / gcd(2000, 100 - dsc), P0 = stp * R.int(1, Math.max(1, Math.floor(1000 / stp))), fin = F(P0 * (100 - dsc) * 115, 10000); if (!isInt(fin)) return null;
         const f = fin.n, w = R.int(0, 1);
-        if (w === 0) return X(NX(P0, [{ v: F(f * (100 + dsc), 115), mis: 'pct-ida-vuelta' }, { v: F(f * 100, 115), mis: 'lectura' }, { v: F(f * 100, 100 + 15 - dsc), mis: 'pct-ida-vuelta' }, { v: F(f * (100 - 15 + dsc), 100), mis: 'pct-ida-vuelta' }], { pos: true, money: true }), {
+        const m1 = dec((100 - dsc) / 100), reb = P0 * (100 - dsc) / 100;
+        const pReb = { t: `Rebajar el $${dsc}\\,\\%$ es multiplicar por $${m1}$.`, por: ['¿Por qué por ese número?', `Quedas con el $${100 - dsc}\\,\\%$ del precio, y $${100 - dsc} \\div 100 = ${m1}$.`] };
+        const pIva = { t: 'Cobrar el IVA del $15\\,\\%$ es multiplicar por $1{,}15$.', por: ['¿Por qué por 1,15?', 'Pagas el precio más el $15\\,\\%$: el $115\\,\\%$. Y $115 \\div 100 = 1{,}15$.'] };
+        const metIva = { f: 'pct-sucesivos', t: 'Cada cambio es un multiplicador, y se aplican en orden. Para volver al original, se deshacen al revés.' };
+        if (w === 0) return X(NX(P0, [{ v: F(f * (100 + dsc), 115), mis: 'pct-ida-vuelta', e: 'sumarRebaja' }, { v: F(f * 100, 115), mis: 'lectura', e: 'soloIva' }, { v: F(f * 100, 100 + 15 - dsc), mis: 'pct-ida-vuelta', e: 'juntarPct' }, { v: F(f * (100 - 15 + dsc), 100), mis: 'pct-ida-vuelta', e: 'sobreFinal' }], { pos: true, money: true }), {
           q: `Una tienda rebaja un ${dsc} % el precio de un artículo y luego cobra el IVA del 15 % sobre el precio rebajado. Si se pagan $${f}$ dólares, ¿cuál era el precio original, en dólares?`,
-          sol: { piden: 'El precio original $x$.', estrategia: 'Los porcentajes sucesivos se MULTIPLICAN: rebajar es multiplicar por $1 - \\tfrac{d}{100}$ y el IVA, por $1{,}15$.', pasos: [[tx`x\cdot ${fr(F(100 - dsc, 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'rebaja y luego IVA'], [tx`x\cdot ${fr(F((100 - dsc) * 115, 10000))} = ${f}`, ''], [tx`x = ${f}\cdot ${fr(F(10000, (100 - dsc) * 115))} = ${P0}`, '']], res: String(P0), comp: `$${P0}\\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}$; con IVA: $${fr(F(P0 * (100 - dsc), 100))}\\cdot 1{,}15 = ${f}$ ✓.` },
+          sol: {
+            v: 2, piden: 'El precio original, antes de la rebaja y del IVA.',
+            metodo: metIva,
+            pasos: [
+              pReb, pIva,
+              { t: tx`Plantea: $x\cdot ${m1}\cdot 1{,}15 = ${f}$.`, por: ['¿Por qué se multiplican?', 'El IVA se cobra sobre el precio ya rebajado. Encadenar cambios es multiplicar, no sumar porcentajes.'] },
+              { t: tx`Deshaz el IVA: $${f} \div 1{,}15 = ${reb}$.`, por: ['¿Cómo se divide para 1,15 sin calculadora?', `Comprueba al revés: el $15\\,\\%$ de $${reb}$ es $${dec(reb * 0.15)}$, y $${reb} + ${dec(reb * 0.15)} = ${f}$.`] },
+              { t: tx`Deshaz la rebaja: $${reb} \div ${m1} = ${P0}$.`, por: [`¿Cómo se divide para $${m1}$?`, `Busca el número que por $${m1}$ da $${reb}$. Comprueba: el $${dsc}\\,\\%$ de $${P0}$ es $${dec(P0 * dsc / 100)}$, y $${P0} - ${dec(P0 * dsc / 100)} = ${reb}$.`] }
+            ],
+            comp: tx`Revisa en el enunciado: $${P0}$ rebajado es $${reb}$, y con IVA, $${reb} + ${dec(reb * 0.15)} = ${f}$.`,
+            si: {
+              sumarRebaja: { t: `Para deshacer la rebaja sumaste el $${dsc}\\,\\%$. Hay que dividir para $${m1}$: el $${dsc}\\,\\%$ se calculó sobre el precio original.`, paso: 5 },
+              soloIva: { t: 'Deshiciste solo el IVA. Falta deshacer la rebaja.', paso: 5 },
+              juntarPct: { t: `Juntaste los porcentajes en uno solo, $15 - ${dsc}$. Los cambios se multiplican, no se suman.`, paso: 3 },
+              sobreFinal: { t: 'Aplicaste los porcentajes sobre lo que se pagó. Cada uno se calculó sobre otro precio.', paso: 3 }
+            }, siSinError: 5
+          },
           key: `n4a${P0},${dsc}`, sy: { e: `solve(Eq(x*Rational(${100 - dsc},100)*Rational(115,100), ${f}), x)[0]` } });
-        return X(NX(f, [{ v: F(P0 * (100 - dsc + 15), 100), mis: 'pct-ida-vuelta' }, { v: F(P0 * (100 - dsc), 100), mis: 'lectura' }, { v: F(P0 * 115, 100), mis: 'lectura' }, { v: F(P0 * (100 - dsc) * 85, 10000), mis: 'calculo' }], { pos: true, money: true }), {
+        return X(NX(f, [{ v: F(P0 * (100 - dsc + 15), 100), mis: 'pct-ida-vuelta', e: 'juntarPct' }, { v: F(P0 * (100 - dsc), 100), mis: 'lectura', e: 'sinIva' }, { v: F(P0 * 115, 100), mis: 'lectura', e: 'sinRebaja' }, { v: F(P0 * (100 - dsc) * 85, 10000), mis: 'calculo', e: 'restarIva' }], { pos: true, money: true }), {
           q: `Un artículo cuesta ${P0} dólares. Se rebaja un ${dsc} % y luego se cobra el IVA del 15 % sobre el precio rebajado. ¿Cuánto se paga, en dólares?`,
-          sol: { piden: 'El precio final.', estrategia: 'Rebaja y luego IVA: se multiplican los factores.', pasos: [[tx`${P0}\cdot ${fr(F(100 - dsc, 100))} = ${fr(F(P0 * (100 - dsc), 100))}`, 'precio rebajado'], [tx`${fr(F(P0 * (100 - dsc), 100))}\cdot ${fr(F(115, 100))} = ${f}`, 'con IVA']], res: String(f) },
+          sol: {
+            v: 2, piden: 'Cuánto se paga al final.',
+            metodo: metIva,
+            pasos: [
+              { t: `Rebaja: el $${dsc}\\,\\%$ de $${P0}$ es $${dec(P0 * dsc / 100)}$, y $${P0} - ${dec(P0 * dsc / 100)} = ${reb}$.`, por: [`¿Cómo se calcula el $${dsc}\\,\\%$ de cabeza?`, `El $10\\,\\%$ de $${P0}$ es $${dec(P0 / 10)}$ (corres la coma). Con eso se arma el $${dsc}\\,\\%$.`] },
+              { t: `IVA: el $15\\,\\%$ de $${reb}$ es $${dec(reb * 0.15)}$.`, por: ['¿Por qué sobre el precio rebajado?', `El enunciado lo dice: el IVA se cobra después de la rebaja. El $15\\,\\%$ es el $10\\,\\%$, $${dec(reb / 10)}$, más su mitad.`] },
+              { t: `Suma: $${reb} + ${dec(reb * 0.15)} = ${f}$.`, por: ['¿Por qué se suma?', 'El IVA es un cobro extra sobre el precio rebajado.'] }
+            ],
+            comp: tx`Revisa con multiplicadores: $${P0}\cdot ${m1}\cdot 1{,}15 = ${P0}\cdot ${dec((100 - dsc) * 1.15 / 100)} = ${f}$.`,
+            si: {
+              juntarPct: { t: `Juntaste los porcentajes: $15 - ${dsc}$. El IVA se calcula sobre el precio rebajado, no sobre el original.`, paso: 2 },
+              sinIva: { t: 'Te quedaste con el precio rebajado. Falta cobrar el IVA.', paso: 3 },
+              sinRebaja: { t: 'Cobraste el IVA sobre el precio original. Primero va la rebaja.', paso: 1 },
+              restarIva: { t: 'Restaste el IVA. El IVA es un cobro extra: se suma.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `n4b${P0},${dsc}`, sy: { e: `${P0}*Rational(${100 - dsc},100)*Rational(115,100)` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Edades y mezclas (sistemas)', micro: 'combinado', gen: R => {
         const w = R.int(0, 1);
         if (w === 0) {
           const B = R.int(4, 20), k = R.int(2, 3), n = R.int(2, 10), A = k * (B + n) - n; if (A <= B || A > 70) return null;
-          const S = A + B;
-          return X(NX(A, [{ v: B, mis: 'lectura' }, { v: k * B, mis: 'calculo' }, { v: A + n, mis: 'lectura' }, { v: S - k * B, mis: 'calculo' }], { pos: true }), {
+          const S = A + B, vez = k === 2 ? 'el doble' : 'el triple';
+          return X(NX(A, [{ v: B, mis: 'lectura', e: 'bruno' }, { v: k * B, mis: 'calculo', e: 'hoy' }, { v: A + n, mis: 'lectura', e: 'futura' }, { v: S - k * B, mis: 'calculo' }], { pos: true }), {
             q: `La suma de las edades de Ana y Bruno es ${S} años. Dentro de ${n} años, Ana tendrá ${k === 2 ? 'el doble' : 'el triple'} de la edad que tenga Bruno. ¿Cuántos años tiene Ana ahora?`,
-            sol: { piden: 'La edad actual de Ana ($a$).', estrategia: 'Dos incógnitas, dos ecuaciones: una de hoy y otra de dentro de ' + n + ' años.', pasos: [[tx`a + b = ${S}`, 'hoy'], [tx`a + ${n} = ${k}(b + ${n})`, `dentro de ${n} años`], [tx`(${S} - b) + ${n} = ${k}b + ${k * n} \Rightarrow b = ${B}`, 'sustitución'], [tx`a = ${S} - ${B} = ${A}`, '']], res: String(A), comp: `Dentro de ${n} años: Ana ${A + n} y Bruno ${B + n}; $${A + n} = ${k}\\cdot ${B + n}$ ✓.` },
+            sol: {
+              v: 2, piden: 'La edad de Ana hoy.',
+              metodo: { f: 'sistemas-2x2', t: 'Dos edades desconocidas piden dos ecuaciones: una de hoy y otra del futuro.' },
+              pasos: [
+                { t: `Llama $a$ y $b$ a las edades de hoy. La suma: $a + b = ${S}$.`, por: ['¿Por qué dos letras?', 'Hay dos edades desconocidas. Con dos ecuaciones se hallan las dos.'] },
+                { t: `Dentro de $${n}$ años: $a + ${n} = ${k}(b + ${n})$.`, por: [`¿Por qué se suma $${n}$ a los dos?`, `Pasan $${n}$ años para los dos. ${vez[0].toUpperCase() + vez.slice(1)} se aplica a la edad futura de Bruno.`] },
+                { t: `Reemplaza $a = ${S} - b$: $${S} - b + ${n} = ${k}b + ${k * n}$.`, por: [`¿De dónde sale $a = ${S} - b$?`, 'De la primera ecuación: resta $b$ en los dos lados. A la derecha se distribuyó el ' + k + '.'] },
+                { t: `Agrupa: $${S + n} - ${k * n} = ${k}b + b$, o sea $${S + n - k * n} = ${k + 1}b$, y $b = ${B}$.`, por: ['¿Cómo se agrupa?', `Suma $b$ y resta $${k * n}$ en los dos lados. Luego divide para $${k + 1}$.`] },
+                { t: `Edad de Ana: $a = ${S} - ${B} = ${A}$.`, por: [`¿Por qué no $${B}$?`, `$${B}$ es la edad de Bruno. Piden la de Ana.`] }
+              ],
+              comp: `Revisa en el enunciado: $${A} + ${B} = ${S}$. Dentro de $${n}$ años: Ana $${A + n}$ y Bruno $${B + n}$, y $${A + n} = ${k}\\cdot ${B + n}$.`,
+              si: {
+                bruno: { t: 'Diste la edad de Bruno. Piden la de Ana.', paso: 5 },
+                hoy: { t: `Aplicaste ${vez} a la edad de Bruno de hoy. La condición es dentro de $${n}$ años.`, paso: 2 },
+                futura: { t: `Diste la edad de Ana dentro de $${n}$ años. Piden la de hoy.`, paso: 5 }
+              }, siSinError: 5
+            },
             key: `n5a${A},${B},${n},${k}`, sy: { e: `solve([Eq(x+y,${S}), Eq(x+${n}, ${k}*(y+${n}))], [x, y])[x]` } });
         }
         const p1 = R.pick([2, 3, 4, 5]), p2 = p1 + R.int(2, 6), x1 = R.int(2, 12), x2 = R.int(2, 12), T_ = x1 + x2, V = p1 * x1 + p2 * x2;
-        return X(NX(x2, [{ v: x1, mis: 'lectura' }, { v: F(V, p2), mis: 'calculo' }, { v: T_ - x1 + 1, mis: 'calculo' }, { v: F(V - p1 * T_, p2 + p1), mis: 'sistema-resta' }], { pos: true }), {
+        return X(NX(x2, [{ v: x1, mis: 'lectura', e: 'otroCafe' }, { v: F(V, p2), mis: 'calculo', e: 'todoCaro' }, { v: T_ - x1 + 1, mis: 'calculo' }, { v: F(V - p1 * T_, p2 + p1), mis: 'sistema-resta', e: 'signo' }], { pos: true }), {
           q: `Se mezclan dos tipos de café: uno de ${p1} dólares el kilo y otro de ${p2} dólares el kilo. Se obtienen ${T_} kg de mezcla que valen ${V} dólares en total. ¿Cuántos kilos del café de ${p2} dólares se usaron?`,
-          sol: { piden: `Los kilos del café de ${p2} dólares ($y$).`, estrategia: 'Una ecuación para los kilos y otra para el dinero.', pasos: [[tx`x + y = ${T_}`, 'kilos'], [tx`${p1}x + ${p2}y = ${V}`, 'dólares'], [tx`${p1}(${T_} - y) + ${p2}y = ${V} \Rightarrow ${p2 - p1}y = ${V - p1 * T_}`, 'sustitución'], [tx`y = ${x2}`, '']], res: String(x2) },
+          sol: {
+            v: 2, piden: `Los kilos del café de $${p2}$ dólares.`,
+            metodo: { f: 'sistemas-2x2', t: 'Una ecuación para los kilos y otra para el dinero. Se resuelven por sustitución.' },
+            pasos: [
+              { t: `Llama $x$ a los kilos de $${p1}$ dólares y $y$ a los de $${p2}$. Kilos: $x + y = ${T_}$.`, por: ['¿Por qué sumar los kilos?', `La mezcla se forma con los dos cafés: juntos pesan $${T_}$ kg.`] },
+              { t: `Dinero: $${p1}x + ${p2}y = ${V}$.`, por: [`¿Por qué $${p1}x$?`, `Cada kilo del primer café vale $${p1}$ dólares. Entonces $x$ kilos valen $${p1}x$.`] },
+              { t: `Reemplaza $x = ${T_} - y$: $${p1}(${T_} - y) + ${p2}y = ${V}$.`, por: [`¿De dónde sale $x = ${T_} - y$?`, 'De la ecuación de los kilos: resta $y$ en los dos lados.'] },
+              { t: `Distribuye y agrupa: $${p1 * T_} + ${p2 - p1}y = ${V}$, así que $${p2 - p1}y = ${V - p1 * T_}$.`, por: ['¿Cómo se agrupa?', `$-${p1}y + ${p2}y = ${p2 - p1}y$. Luego resta $${p1 * T_}$ en los dos lados.`] },
+              { t: tx`Divide: $y = \dfrac{${V - p1 * T_}}{${p2 - p1}} = ${x2}$.`, por: ['¿Por qué $y$ es la respuesta?', `$y$ son los kilos del café de $${p2}$ dólares, que es lo que piden.`] }
+            ],
+            comp: `Revisa en el enunciado: $${x1} + ${x2} = ${T_}$ kg, y $${p1}\\cdot ${x1} + ${p2}\\cdot ${x2} = ${p1 * x1} + ${p2 * x2} = ${V}$ dólares.`,
+            si: {
+              otroCafe: { t: `Diste los kilos del café de $${p1}$ dólares. Piden los del de $${p2}$.`, paso: 5 },
+              todoCaro: { t: `Dividiste todo el dinero para $${p2}$, como si solo hubiera café caro. La mezcla tiene los dos.`, paso: 2 },
+              signo: { t: `Al agrupar sumaste $${p1} + ${p2}$. Pero $-${p1}y + ${p2}y = ${p2 - p1}y$.`, paso: 4 }
+            }, siSinError: 5
+          },
           key: `n5b${p1},${p2},${x1},${x2}`, sy: { e: `solve([Eq(x+y,${T_}), Eq(${p1}*x+${p2}*y, ${V})], [x, y])[y]` } });
       } },
       { d: 3, kind: 'problema', tag: 'EPN', tipo: 'Recta que corta a una parábola', micro: 'combinado', gen: R => {
         const r1 = R.int(-5, 3), r2 = r1 + R.int(1, 6), m = r1 + r2, b = -r1 * r2, w = R.int(0, 1);
+        const fac = z => z === 0 ? 'x' : `(x ${pm(-z)})`;
+        const pIg = { t: tx`Iguala: $x^2 = ${RHS(F(m), F(b))}$, o sea $${M.poly([1, -m, -b])} = 0$.`, por: ['¿Por qué igualar?', 'En los puntos de corte, la recta y la parábola tienen la misma $y$.'] };
+        const pFac = { t: tx`Factoriza: $${fac(r1)}${fac(r2)} = 0$, así que $x = ${r1}$ o $x = ${r2}$.`, por: ['¿Cómo se factoriza?', `Busca dos números que sumen $${m}$ y multiplicados den $${-b}$: son $${r1}$ y $${r2}$. Es [[factorizar-trinomio|factorizar un trinomio]].`] };
+        const pPts = { t: tx`Halla las $y$ con $y = x^2$: $P${ptT(r1, r1 * r1)}$ y $Q${ptT(r2, r2 * r2)}$.`, por: ['¿Por qué usar $y = x^2$?', 'Los dos puntos están en la parábola. Es la cuenta más corta.'] };
+        const compR = `Revisa en la recta: los dos puntos también la cumplen. Con $x = ${r1}$ da $y = ${r1 * r1}$, y con $x = ${r2}$ da $y = ${r2 * r2}$.`;
         if (w === 0) { const d = r2 - r1, ans = { c: d, r: 1 + m * m };
-          return X(NX(ans, [{ v: d, mis: 'lectura' }, { v: { c: 1, r: d * d + (r2 * r2 - r1 * r1) }, mis: 'calculo' }, { v: { c: d, r: 1 + m * m + 1 }, mis: 'calculo' }, { v: Math.abs(r2 * r2 - r1 * r1) || 2 * d, mis: 'lectura' }], { pos: true }), {
+          const dy = r2 * r2 - r1 * r1, dd = d * d + dy * dy;
+          return X(NX(ans, [{ v: d, mis: 'lectura', e: 'soloX' }, { v: { c: 1, r: d * d + (r2 * r2 - r1 * r1) }, mis: 'calculo' }, { v: { c: d, r: 1 + m * m + 1 }, mis: 'calculo' }, Object.assign({ v: Math.abs(r2 * r2 - r1 * r1) || 2 * d, mis: 'lectura' }, dy ? { e: 'soloY' } : {})], { pos: true }), {
             q: `La recta $${LINE(F(m), F(b))}$ corta a la parábola $y = x^2$ en dos puntos $P$ y $Q$. ¿Cuál es la distancia $PQ$?`,
             fig: { kind: 'cart', x: [Math.min(-2, r1 - 1), Math.max(2, r2 + 1)], y: [-2, Math.max(r1 * r1, r2 * r2) + 2], grid: true, labStep: 2, curves: [{ f: 'par', a: 1, h: 0, k: 0 }], lines: [{ m, b }], pts: [{ p: [r1, r1 * r1], l: 'P' }, { p: [r2, r2 * r2], l: 'Q' }], alt: `Parábola y igual a x al cuadrado cortada por una recta en dos puntos P y Q` },
-            sol: { piden: 'La distancia entre los puntos de corte.', estrategia: 'Igualar para hallar los cortes; luego la distancia entre puntos.', pasos: [[tx`x^2 = ${RHS(F(m), F(b))} \Rightarrow ${M.poly([1, -m, -b])} = 0`, 'se igualan'], [tx`(x ${pm(-r1)})(x ${pm(-r2)}) = 0 \Rightarrow x = ${r1},\ x = ${r2}`, ''], [tx`P${ptT(r1, r1 * r1)},\quad Q${ptT(r2, r2 * r2)}`, '$y = x^2$'], [tx`PQ = \sqrt{${d}^2 + ${r2 * r2 - r1 * r1 < 0 ? `(${r2 * r2 - r1 * r1})` : r2 * r2 - r1 * r1}^2} = ${TX(ans)}`, 'distancia']], res: TX(ans) },
+            sol: {
+              v: 2, piden: 'La distancia entre los dos puntos de corte.',
+              metodo: { f: 'distancia-puntos', t: 'Primero se hallan los puntos de corte igualando. Luego se usa la distancia entre dos puntos.' },
+              pasos: [pIg, pFac, pPts,
+                { t: tx`Distancia: $PQ = \sqrt{${d}^2 + ${dy < 0 ? `(${dy})` : dy}^2} = ${raizT(dd)}$.`, por: ['¿De dónde sale la fórmula?', `Es Pitágoras: los catetos son el cambio en $x$, $${d}$, y el cambio en $y$, $${dy}$. Suma $${d * d} + ${dy * dy} = ${dd}$.${raizH(dd)}`] }
+              ],
+              comp: compR,
+              si: Object.assign({ soloX: { t: 'Restaste solo las $x$. La distancia usa también el cambio en $y$.', paso: 4 } }, dy ? { soloY: { t: 'Restaste solo las $y$. La distancia usa también el cambio en $x$.', paso: 4 } } : {}), siSinError: 4
+            },
             key: `n6a${r1},${r2}`, sy: { e: `(lambda S: Point(S[0], S[0]**2).distance(Point(S[1], S[1]**2)))(sorted(solve(Eq(x**2, ${m}*x + (${b})), x)))` } }); }
         const Mx = F(r1 + r2, 2), My = F(r1 * r1 + r2 * r2, 2);
-        return X(NP([Mx, My], [{ v: [Mx, mul(Mx, Mx)], mis: 'lectura' }, { v: [F(r1 + r2), F(r1 * r1 + r2 * r2)], mis: 'calculo' }, { v: [My, Mx], mis: 'orden' }]), {
+        return X(NP([Mx, My], [{ v: [Mx, mul(Mx, Mx)], mis: 'lectura', e: 'enParabola' }, { v: [F(r1 + r2), F(r1 * r1 + r2 * r2)], mis: 'calculo', e: 'sinDividir' }, { v: [My, Mx], mis: 'orden', e: 'orden' }]), {
           q: `La recta $${LINE(F(m), F(b))}$ corta a la parábola $y = x^2$ en los puntos $P$ y $Q$. ¿Cuál es el punto medio del segmento $PQ$?`,
-          sol: { piden: 'El punto medio de $PQ$.', estrategia: 'Hallar los cortes y promediar coordenadas.', pasos: [[tx`${M.poly([1, -m, -b])} = 0 \Rightarrow x = ${r1},\ x = ${r2}`, 'se igualan'], [tx`P${ptT(r1, r1 * r1)},\quad Q${ptT(r2, r2 * r2)}`, ''], [tx`M = ${ptT(Mx, My)}`, 'promedios']], res: ptT(Mx, My) },
+          sol: {
+            v: 2, piden: 'El punto medio del segmento $PQ$.',
+            metodo: { f: 'punto-medio-plano', t: 'Primero se hallan los puntos de corte igualando. El punto medio promedia sus coordenadas.' },
+            pasos: [pIg, pFac, pPts,
+              { t: tx`Promedia: $M = \left(\dfrac{${r1} + ${r2}}{2};\ \dfrac{${r1 * r1} + ${r2 * r2}}{2}\right) = ${ptT(Mx, My)}$.`, por: ['¿Por qué promediar?', 'El punto medio está a mitad de camino en $x$ y también en $y$.'] }
+            ],
+            comp: compR,
+            si: {
+              enParabola: { t: 'Elevaste al cuadrado la $x$ del punto medio. El punto medio no está en la parábola: se promedian las $y$.', paso: 4 },
+              sinDividir: { t: 'Sumaste las coordenadas sin dividir para 2.', paso: 4 },
+              orden: { t: 'Invertiste el orden. En un punto va primero $x$ y luego $y$.', paso: 4 }
+            }, siSinError: 4
+          },
           key: `n6b${r1},${r2}`, sy: { e: `(lambda S: Tuple((S[0]+S[1])/2, (S[0]**2+S[1]**2)/2))(solve(Eq(x**2, ${m}*x + (${b})), x))` } });
       } },
       { d: 3, kind: 'problema', tag: 'EPN', tipo: 'Cuerda de una circunferencia', micro: 'combinado', gen: R => {
         const r = R.int(3, 10), c = R.int(1, r - 1), h = R.int(-4, 4), k = R.int(-4, 4), ans = { c: 2, r: r * r - c * c }, vert = R.int(0, 1) === 1;
-        return X(NX(ans, [{ v: { c: 1, r: r * r - c * c }, mis: 'lectura' }, { v: 2 * (r - c), mis: 'calculo' }, { v: { c: 2, r: r * r + c * c }, mis: 'pitagoras' }, { v: 2 * r, mis: 'lectura' }], { pos: true }), {
+        const L0 = vert ? h : k, Lr = L0 + c, nn = r * r - c * c, half = { c: 1, r: nn }, par = z => z < 0 ? `(${z})` : z;
+        return X(NX(ans, [{ v: { c: 1, r: r * r - c * c }, mis: 'lectura', e: 'mitad' }, { v: 2 * (r - c), mis: 'calculo', e: 'restaLados' }, { v: { c: 2, r: r * r + c * c }, mis: 'pitagoras', e: 'sumaCuad' }, { v: 2 * r, mis: 'lectura', e: 'diametro' }], { pos: true }), {
           q: `¿Cuánto mide la cuerda que la recta $${vert ? 'x' : 'y'} = ${(vert ? h : k) + c}$ determina en la circunferencia $${CIRC(h, k, r * r)}$?`,
           fig: circFig(h, k, r, { lines: [vert ? { vx: h + c } : { m: 0, b: k + c }], alt: `Circunferencia de centro (${h}; ${k}) y radio ${r} cortada por una recta ${vert ? 'vertical' : 'horizontal'}` }),
-          sol: { piden: 'La longitud de la cuerda.', estrategia: 'La distancia del centro a la recta, el radio y media cuerda forman un triángulo rectángulo.', pasos: [[tx`\text{distancia del centro a la recta} = ${c}`, ''], [tx`\text{media cuerda} = \sqrt{${r}^2 - ${c}^2} = ${TX({ c: 1, r: r * r - c * c })}`, 'Pitágoras'], [tx`\text{cuerda} = ${TX(ans)}`, 'el doble']], res: TX(ans) },
+          sol: {
+            v: 2, piden: 'La longitud de la cuerda: el pedazo de recta que queda dentro de la circunferencia.',
+            metodo: { f: 'ecuacion-circunferencia', t: 'La distancia del centro a la recta, el radio y media cuerda forman un triángulo rectángulo.' },
+            pasos: [
+              { t: tx`Lee la circunferencia: centro $${ptT(h, k)}$ y radio $\sqrt{${r * r}} = ${r}$.`, por: ['¿Cómo se lee?', `En $(x - h)^2 + (y - k)^2 = r^2$, el centro es $(h;\\ k)$ y a la derecha está el radio al cuadrado.${h === 0 || k === 0 ? ' Si aparece $' + (h === 0 ? 'x' : 'y') + '^2$ sola, esa coordenada del centro es $0$.' : ''}`] },
+              { t: `Distancia del centro a la recta: $${Lr} - ${par(L0)} = ${c}$.`, por: ['¿Por qué se restan así?', `La recta es ${vert ? 'vertical' : 'horizontal'}. La distancia es la diferencia entre ${vert ? 'las $x$' : 'las $y$'} de la recta y del centro.`] },
+              { t: tx`Media cuerda: $\sqrt{${r}^2 - ${c}^2} = ${raizT(nn)}$.`, por: ['¿Por qué Pitágoras?', `El radio, del centro a un extremo de la cuerda, es la hipotenusa. Los catetos son la distancia, $${c}$, y media cuerda: $${r * r} - ${c * c} = ${nn}$.${raizH(nn)}`] },
+              { t: tx`Cuerda completa: $2\cdot ${TX(half)} = ${TX(ans)}$.`, por: ['¿Por qué el doble?', 'La perpendicular desde el centro corta la cuerda en dos mitades iguales.'] }
+            ],
+            comp: `Revisa: la cuerda debe ser menor que el diámetro, $${2 * r}$. Compara sus cuadrados: $(${TX(ans)})^2 = ${4 * nn}$ y $${2 * r}^2 = ${4 * r * r}$.`,
+            si: {
+              mitad: { t: 'Diste media cuerda. Falta multiplicar por 2.', paso: 4 },
+              restaLados: { t: 'Restaste el radio menos la distancia. En un triángulo rectángulo los lados se relacionan con Pitágoras, con cuadrados.', paso: 3 },
+              sumaCuad: { t: 'Sumaste los cuadrados. El radio es la hipotenusa: su cuadrado menos el de la distancia.', paso: 3 },
+              diametro: { t: 'Diste el diámetro. Esa sería la cuerda si la recta pasara por el centro, y no pasa.', paso: 2 }
+            }, siSinError: 4
+          },
           key: `n7${r},${c},${h},${k},${vert}`, sy: { e: vert ? `(lambda S: abs(S[0]-S[1]))(solve(Eq((${c})**2 + (y-(${k}))**2, ${r * r}), y))` : `(lambda S: abs(S[0]-S[1]))(solve(Eq((x-(${h}))**2 + (${c})**2, ${r * r}), x))` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Ingreso máximo (modelo cuadrático)', micro: 'combinado', gen: R => {
         const p0 = R.int(5, 20), k = R.int(2, 10), x0 = R.int(1, 15), q0 = k * (2 * x0 + p0), best = p0 + x0, Rmax = best * (q0 - k * x0), w = R.int(0, 1);
-        return X(NX(w ? Rmax : best, w ? [{ v: p0 * q0, mis: 'lectura' }, { v: best * q0, mis: 'calculo' }, { v: Rmax + k, mis: 'calculo' }] : [{ v: p0, mis: 'lectura' }, { v: x0, mis: 'lectura' }, { v: p0 + 2 * x0, mis: 'calculo' }], { pos: true }), {
+        const qv = q0 - k * x0, z = q0 / k;
+        return X(NX(w ? Rmax : best, w ? [{ v: p0 * q0, mis: 'lectura', e: 'hoy' }, { v: best * q0, mis: 'calculo', e: 'sinRestar' }, { v: Rmax + k, mis: 'calculo' }] : [{ v: p0, mis: 'lectura', e: 'sinSubir' }, { v: x0, mis: 'lectura', e: 'soloSubida' }, { v: p0 + 2 * x0, mis: 'calculo' }], { pos: true }), {
           q: `Un cine cobra ${p0} dólares por entrada y vende ${q0} entradas por función. Por cada dólar que sube el precio, vende ${k} entradas menos. ¿${w ? 'Cuál es el ingreso máximo por función, en dólares' : 'Qué precio, en dólares, da el mayor ingreso'}?`,
-          sol: { piden: w ? 'El ingreso máximo.' : 'El precio que maximiza el ingreso.', estrategia: 'Ingreso = precio por cantidad; es una parábola que abre hacia abajo: el máximo está en el vértice.', pasos: [[tx`I(x) = (${p0} + x)(${q0} - ${k}x)`, '$x$: dólares que sube'], [tx`\text{raíces: } x = -${p0},\ x = ${q0 / k}`, ''], [tx`x_v = \dfrac{-${p0} + ${q0 / k}}{2} = ${x0}`, 'el vértice está en el punto medio de las raíces'], [w ? tx`I(${x0}) = ${best}\cdot ${q0 - k * x0} = ${Rmax}` : tx`\text{precio} = ${p0} + ${x0} = ${best}`, '']], res: String(w ? Rmax : best) },
+          sol: {
+            v: 2, piden: w ? 'El ingreso más alto posible por función.' : 'El precio que da el ingreso más alto.',
+            metodo: { f: 'maximo-minimo-cuadratica', t: 'Ingreso = precio por entradas. Es una parábola que abre hacia abajo: el máximo está en el vértice.' },
+            pasos: [
+              { t: `Llama $x$ a los dólares que sube. Precio: $${p0} + x$. Entradas: $${q0} - ${k}x$.`, por: [`¿Por qué $${k}x$?`, `Por cada dólar se venden $${k}$ entradas menos. Con $x$ dólares, son $${k}x$ menos.`] },
+              { t: `Ingreso: $I(x) = (${p0} + x)(${q0} - ${k}x)$.`, por: ['¿Por qué multiplicar?', 'Lo que entra es el precio de cada entrada por cuántas se venden.'] },
+              { t: `Raíces: $x = -${p0}$ y $x = ${z}$.`, por: ['¿Cómo salen las raíces?', `Cada paréntesis vale cero: $${p0} + x = 0$ da $-${p0}$, y $${q0} - ${k}x = 0$ da $${q0} \\div ${k} = ${z}$.`] },
+              { t: tx`El vértice está en el punto medio: $x = \dfrac{-${p0} + ${z}}{2} = ${x0}$.`, por: ['¿Por qué en el punto medio?', 'La parábola es simétrica. Su punto más alto está justo entre las dos raíces.'] },
+              w
+                ? { t: `Ingreso máximo: $${best}\\cdot ${qv} = ${Rmax}$.`, por: ['¿De dónde salen esos números?', `Precio: $${p0} + ${x0} = ${best}$. Entradas: $${q0} - ${k}\\cdot ${x0} = ${qv}$.`] }
+                : { t: `Precio: $${p0} + ${x0} = ${best}$.`, por: ['¿Por qué sumar?', `$x = ${x0}$ es cuánto sube el precio, no el precio.`] }
+            ],
+            comp: `Revisa con un dólar más y uno menos: $${best + 1}\\cdot ${qv - k} = ${(best + 1) * (qv - k)}$ y $${best - 1}\\cdot ${qv + k} = ${(best - 1) * (qv + k)}$. Los dos son menores que $${Rmax}$.`,
+            si: w ? {
+              hoy: { t: 'Calculaste el ingreso de hoy, sin subir el precio.', paso: 4 },
+              sinRestar: { t: 'Usaste el precio nuevo con las entradas de hoy. Al subir el precio se venden menos.', paso: 5 }
+            } : {
+              sinSubir: { t: 'Diste el precio de hoy. Piden el precio que da el mayor ingreso.', paso: 4 },
+              soloSubida: { t: `Diste cuánto sube, $${x0}$. Falta sumarlo al precio de hoy.`, paso: 5 }
+            }, siSinError: 5
+          },
           key: `n8${p0},${k},${x0},${w}`, sy: { e: w ? `(lambda f: f.subs(x, solve(diff(f,x),x)[0]))((${p0}+x)*(${q0}-${k}*x))` : `${p0}+solve(diff((${p0}+x)*(${q0}-${k}*x),x),x)[0]` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál es el planteamiento correcto?', gen: R => {
         const a = R.int(2, 9), b = R.int(10, 60), c = R.int(2, 6);
         const S = [
-          [`El largo de un rectángulo mide ${a} cm más que el ancho $x$ y su área es ${b} cm².`, tx`x(x + ${a}) = ${b}`, [[tx`2x + 2(x + ${a}) = ${b}`, 'perim-area'], [tx`x + (x + ${a}) = ${b}`, 'perim-area'], [tx`x(x - ${a}) = ${b}`, 'lectura'], [tx`x^2 + ${a} = ${b}`, 'calculo'], [tx`\dfrac{x(x + ${a})}{2} = ${b}`, 'tri-mitad']]],
-          [`La suma de un número $x$ y su cuadrado es ${b}.`, tx`x + x^2 = ${b}`, [[tx`(x + x)^2 = ${b}`, 'lectura'], [tx`2x = ${b}`, 'lectura'], [tx`x^2 = ${b} + x`, 'transponer'], [tx`x\cdot x^2 = ${b}`, 'lectura']]],
-          [`Un número $x$ aumentado en su ${c === 2 ? 'mitad' : c === 3 ? 'tercera parte' : c === 4 ? 'cuarta parte' : 'quinta parte'} da ${b}.`, tx`x + \dfrac{x}{${c}} = ${b}`, [[tx`\dfrac{x + ${b}}{${c}} = x`, 'lectura'], [tx`x + ${c}x = ${b}`, 'lectura'], [tx`\dfrac{x}{${c}} = ${b}`, 'lectura'], [tx`x - \dfrac{x}{${c}} = ${b}`, 'transponer']]],
-          [`Un precio $x$ con un aumento del ${a * 5} % es ${b * 10} dólares.`, tx`x\left(1 + \dfrac{${a * 5}}{100}\right) = ${b * 10}`, [[tx`x + ${a * 5} = ${b * 10}`, 'proporcion-aditiva'], [tx`\dfrac{${a * 5}}{100}x = ${b * 10}`, 'pct-base'], [tx`${b * 10}\left(1 - \dfrac{${a * 5}}{100}\right) = x`, 'pct-ida-vuelta'], [tx`x\left(1 - \dfrac{${a * 5}}{100}\right) = ${b * 10}`, 'signo-sust']]],
-          [`La hipotenusa de un triángulo rectángulo mide ${a + 10} cm y un cateto mide ${c} cm más que el otro, $x$.`, tx`x^2 + (x + ${c})^2 = ${(a + 10) ** 2}`, [[tx`x + (x + ${c}) = ${a + 10}`, 'pitagoras'], [tx`x^2 + x^2 + ${c * c} = ${(a + 10) ** 2}`, 'binom2'], [tx`x^2 + (x + ${c})^2 = ${a + 10}`, 'pitagoras'], [tx`(x + ${c})^2 - x^2 = ${(a + 10) ** 2}`, 'pitagoras']]]
+          [`El largo de un rectángulo mide ${a} cm más que el ancho $x$ y su área es ${b} cm².`, tx`x(x + ${a}) = ${b}`, [[tx`2x + 2(x + ${a}) = ${b}`, 'perim-area', 'perimetro'], [tx`x + (x + ${a}) = ${b}`, 'perim-area', 'suma'], [tx`x(x - ${a}) = ${b}`, 'lectura', 'resta'], [tx`x^2 + ${a} = ${b}`, 'calculo', 'distribuir'], [tx`\dfrac{x(x + ${a})}{2} = ${b}`, 'tri-mitad', 'triangulo']]],
+          [`La suma de un número $x$ y su cuadrado es ${b}.`, tx`x + x^2 = ${b}`, [[tx`(x + x)^2 = ${b}`, 'lectura', 'cuadradoSuma'], [tx`2x = ${b}`, 'lectura', 'doble'], [tx`x^2 = ${b} + x`, 'transponer', 'signo'], [tx`x\cdot x^2 = ${b}`, 'lectura', 'producto']]],
+          [`Un número $x$ aumentado en su ${c === 2 ? 'mitad' : c === 3 ? 'tercera parte' : c === 4 ? 'cuarta parte' : 'quinta parte'} da ${b}.`, tx`x + \dfrac{x}{${c}} = ${b}`, [[tx`\dfrac{x + ${b}}{${c}} = x`, 'lectura'], [tx`x + ${c}x = ${b}`, 'lectura', 'multiplica'], [tx`\dfrac{x}{${c}} = ${b}`, 'lectura', 'soloParte'], [tx`x - \dfrac{x}{${c}} = ${b}`, 'transponer', 'resta']]],
+          [`Un precio $x$ con un aumento del ${a * 5} % es ${b * 10} dólares.`, tx`x\left(1 + \dfrac{${a * 5}}{100}\right) = ${b * 10}`, [[tx`x + ${a * 5} = ${b * 10}`, 'proporcion-aditiva', 'sumaPct'], [tx`\dfrac{${a * 5}}{100}x = ${b * 10}`, 'pct-base', 'soloAumento'], [tx`${b * 10}\left(1 - \dfrac{${a * 5}}{100}\right) = x`, 'pct-ida-vuelta', 'idaVuelta'], [tx`x\left(1 - \dfrac{${a * 5}}{100}\right) = ${b * 10}`, 'signo-sust', 'descuento']]],
+          [`La hipotenusa de un triángulo rectángulo mide ${a + 10} cm y un cateto mide ${c} cm más que el otro, $x$.`, tx`x^2 + (x + ${c})^2 = ${(a + 10) ** 2}`, [[tx`x + (x + ${c}) = ${a + 10}`, 'pitagoras', 'sinCuadrados'], [tx`x^2 + x^2 + ${c * c} = ${(a + 10) ** 2}`, 'binom2', 'binomio'], [tx`x^2 + (x + ${c})^2 = ${a + 10}`, 'pitagoras', 'hipotenusa'], [tx`(x + ${c})^2 - x^2 = ${(a + 10) ** 2}`, 'pitagoras', 'resta']]]
         ];
         const [txt, ok, wr] = R.pick(S);
-        return X(EX(R, ok, wr.map(([t, mis]) => ({ t, mis }))), {
+        const iS = S.findIndex(s => s[0] === txt), parte = c === 2 ? 'mitad' : c === 3 ? 'tercera parte' : c === 4 ? 'cuarta parte' : 'quinta parte', H = a + 10;
+        const SOL = [
+          { f: 'area-perimetro', pasos: [
+            { t: `El ancho es $x$ y el largo, $x + ${a}$.`, por: [`¿Por qué $x + ${a}$?`, `«Mide ${a} cm más que el ancho»: al ancho se le suma ${a}.`] },
+            { t: `Área = largo por ancho: $x(x + ${a}) = ${b}$.`, por: ['¿Por qué multiplicar?', 'El área de un rectángulo es largo por ancho. El perímetro sería la suma de los cuatro lados.'] }
+          ], si: {
+            perimetro: { t: 'Esa es la ecuación del perímetro. El dato es el área: largo por ancho.', paso: 2 },
+            suma: { t: 'Sumaste el largo y el ancho. El área los multiplica.', paso: 2 },
+            resta: { t: `«Más que» es sumar: el largo es $x + ${a}$.`, paso: 1 },
+            distribuir: { t: `$x(x + ${a})$ es $x^2 + ${a}x$, no $x^2 + ${a}$. El ${a} también se multiplica por $x$.`, paso: 2 },
+            triangulo: { t: 'Dividir para 2 da el área de un triángulo. Es un rectángulo.', paso: 2 }
+          } },
+          { f: 'lenguaje-algebraico', pasos: [
+            { t: 'Su cuadrado es $x^2$.', por: ['¿Qué es el cuadrado de un número?', 'El número multiplicado por sí mismo: $x\\cdot x = x^2$.'] },
+            { t: `La suma de los dos: $x + x^2 = ${b}$.`, por: ['¿Por qué sumar?', '«La suma de un número y su cuadrado» junta los dos con un más.'] }
+          ], si: {
+            cuadradoSuma: { t: 'Elevaste al cuadrado la suma $x + x$. Solo el segundo término es el cuadrado.', paso: 1 },
+            doble: { t: '$x + x = 2x$ suma el número dos veces. El segundo término es su cuadrado, $x^2$.', paso: 1 },
+            signo: { t: `Al pasar $x$ al otro lado cambia de signo: quedaría $x^2 = ${b} - x$.`, paso: 2 },
+            producto: { t: 'Multiplicaste. «La suma» pide sumar.', paso: 2 }
+          } },
+          { f: 'lenguaje-algebraico', pasos: [
+            { t: tx`Su ${parte} es $\dfrac{x}{${c}}$.`, por: [`¿Por qué dividir para ${c}?`, `La ${parte} de algo es repartirlo en ${c} partes iguales y tomar una.`] },
+            { t: tx`«Aumentado en» es sumar: $x + \dfrac{x}{${c}} = ${b}$.`, por: ['¿Por qué está también $x$?', 'Al número se le suma su parte. El número sigue ahí.'] }
+          ], si: {
+            multiplica: { t: `La ${parte} es dividir para ${c}, no multiplicar.`, paso: 1 },
+            soloParte: { t: 'Falta el número $x$. «Aumentado en» suma la parte al número.', paso: 2 },
+            resta: { t: '«Aumentado» es sumar, no restar.', paso: 2 }
+          } },
+          { f: 'pct-multiplicador', pasos: [
+            { t: tx`Aumentar el $${a * 5}\,\%$ es multiplicar por $1 + \dfrac{${a * 5}}{100}$.`, por: ['¿Por qué $1 + \\ldots$?', `Pagas el $100\\,\\%$ del precio más el $${a * 5}\\,\\%$. El $1$ es el precio completo.`] },
+            { t: tx`El precio $x$ por ese número da $${b * 10}$: $x\left(1 + \dfrac{${a * 5}}{100}\right) = ${b * 10}$.`, por: ['¿Por qué el aumento se aplica a $x$?', 'El porcentaje se calcula sobre el precio de antes, que es $x$.'] }
+          ], si: {
+            sumaPct: { t: `Sumaste $${a * 5}$ como si fueran dólares. Es un porcentaje de $x$.`, paso: 1 },
+            soloAumento: { t: 'Eso es solo el aumento. Falta el precio $x$ al que se le suma.', paso: 1 },
+            idaVuelta: { t: `Quitaste el $${a * 5}\\,\\%$ al precio final. El aumento se calculó sobre $x$, no sobre $${b * 10}$.`, paso: 2 },
+            descuento: { t: 'Es un aumento: se suma el porcentaje, no se resta.', paso: 1 }
+          } },
+          { f: 'pitagoras', pasos: [
+            { t: `Los catetos miden $x$ y $x + ${c}$.`, por: [`¿Por qué $x + ${c}$?`, `Un cateto mide ${c} cm más que el otro.`] },
+            { t: `Pitágoras: $x^2 + (x + ${c})^2 = ${H}^2 = ${H * H}$.`, por: ['¿Por qué al cuadrado?', 'En un triángulo rectángulo, la suma de los cuadrados de los catetos es el cuadrado de la hipotenusa.'] }
+          ], si: {
+            sinCuadrados: { t: 'Sumaste los catetos sin elevarlos al cuadrado. Pitágoras usa cuadrados.', paso: 2 },
+            binomio: { t: `$(x + ${c})^2$ no es $x^2 + ${c * c}$: falta el término $${2 * c}x$.`, paso: 2 },
+            hipotenusa: { t: `Faltó elevar la hipotenusa al cuadrado: $${H}^2 = ${H * H}$.`, paso: 2 },
+            resta: { t: 'Restaste los cuadrados de los catetos. Pitágoras los suma.', paso: 2 }
+          } }
+        ][iS];
+        return X(EX(R, ok, wr.map(([t, mis, e]) => Object.assign({ t, mis }, e ? { e } : {}))), {
           q: `${txt} ¿Qué ecuación representa la situación?`, kind: 'concepto',
-          sol: { piden: 'La ecuación que traduce el enunciado.', txt: `Se traduce cada frase: la ecuación correcta es $${ok}$. Las otras confunden área con perímetro, suman en lugar de multiplicar o cambian un signo.`, res: ok }, key: `n9${S.findIndex(s => s[0] === txt)},${a},${b},${c}` });
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La ecuación que dice lo mismo que el enunciado.',
+            metodo: { f: SOL.f, t: 'Traduce el enunciado frase por frase a símbolos.' },
+            pasos: SOL.pasos,
+            comp: 'Revisa leyendo la ecuación en palabras: debe decir lo mismo que el enunciado.',
+            si: SOL.si, siSinError: 2
+          }, key: `n9${S.findIndex(s => s[0] === txt)},${a},${b},${c}` });
       } }
     ]
   };

@@ -49,5 +49,5 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.1 Lectura de tablas y gráficos | 7 | 7 (mt71-1, mt71-2, mt71-3, mt71-4, mt71-5, mt71-6, mt71-7) | 100 % |
 | 7.2 Media, mediana y moda | 8 | 8 (mt72-1, mt72-2, mt72-3, mt72-4, mt72-5, mt72-6, mt72-7, mt72-8) | 100 % |
 | 7.3 Probabilidad de un evento simple | 8 | 8 (mt73-1, mt73-2, mt73-3, mt73-4, mt73-5, mt73-6, mt73-7, mt73-8) | 100 % |
-| N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **290** | **97 %** |
+| N2 Problemas combinados tipo examen | 9 | 9 (mt80-1, mt80-2, mt80-3, mt80-4, mt80-5, mt80-6, mt80-7, mt80-8, mt80-9) | 100 % |
+| **Total** | **299** | **299** | **100 %** |

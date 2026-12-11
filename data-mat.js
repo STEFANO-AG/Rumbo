@@ -6184,55 +6184,185 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Circunferencia y área', gen: R => {
         const w = R.int(0, 3), r = R.int(2, 12);
-        const cfg = [[`Un círculo tiene radio ${r} cm. ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r * r, 'perim-area'], [r, 'calculo'], [4 * r, 'radio-diam']], tx`C = 2\pi\cdot ${r} = ${2 * r}\pi`], [`Un círculo tiene radio ${r} cm. ¿Cuál es su área, en cm²?`, r * r, [[2 * r, 'perim-area'], [4 * r * r, 'radio-diam'], [2 * r * r, 'calculo']], tx`A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`Un círculo tiene diámetro ${2 * r} cm. ¿Cuál es su área, en cm²?`, r * r, [[4 * r * r, 'radio-diam'], [2 * r, 'perim-area'], [2 * r * r, 'calculo']], tx`r = ${r},\quad A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`El área de un círculo es $${r * r}\\pi$ cm². ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r, 'calculo'], [r * r, 'lectura'], [4 * r, 'radio-diam']], tx`r^2 = ${r * r} \Rightarrow r = ${r},\quad C = 2\pi\cdot ${r} = ${2 * r}\pi`]][w];
-        return X(NX(PI(cfg[1]), cfg[2].map(([v, m]) => ({ v: PI(v), mis: m }))), {
+        const cfg = [[`Un círculo tiene radio ${r} cm. ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r * r, 'perim-area', 'area'], [r, 'calculo', 'sinDos'], [4 * r, 'radio-diam', 'diametro']], tx`C = 2\pi\cdot ${r} = ${2 * r}\pi`], [`Un círculo tiene radio ${r} cm. ¿Cuál es su área, en cm²?`, r * r, [[2 * r, 'perim-area', 'longitud'], [4 * r * r, 'radio-diam', 'diametro'], [2 * r * r, 'calculo']], tx`A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`Un círculo tiene diámetro ${2 * r} cm. ¿Cuál es su área, en cm²?`, r * r, [[4 * r * r, 'radio-diam', 'diametro'], [2 * r, 'perim-area', 'longitud'], [2 * r * r, 'calculo']], tx`r = ${r},\quad A = \pi\cdot ${r}^2 = ${r * r}\pi`], [`El área de un círculo es $${r * r}\\pi$ cm². ¿Cuál es la longitud de su circunferencia, en cm?`, 2 * r, [[r, 'calculo', 'sinDos'], [r * r, 'lectura', 'area'], [4 * r, 'radio-diam', 'diametro']], tx`r^2 = ${r * r} \Rightarrow r = ${r},\quad C = 2\pi\cdot ${r} = ${2 * r}\pi`]][w];
+        const pk = k => TX(PI(k));
+        const pLong = { t: `Circunferencia: $2 \\cdot ${r} = ${2 * r}$. Mide $${pk(2 * r)}$ cm.`, por: ['¿Por qué $2\\pi r$?', '$\\pi$ es cuántas veces cabe el diámetro en el contorno. El diámetro es $2r$, así que el contorno mide $\\pi \\cdot 2r$.'] };
+        const pArea = { t: `Área: $${r}^2 = ${r} \\cdot ${r} = ${r * r}$. Mide $${pk(r * r)}$ cm².`, por: ['¿Por qué solo el radio va al cuadrado?', 'En $\\pi r^2$ el exponente afecta solo a $r$. El $\\pi$ queda multiplicando una sola vez.'] };
+        const pasos = [
+          [{ t: `Usa la fórmula de la circunferencia, $2\\pi r$, con $r = ${r}$.`, por: ['¿Por qué se deja $\\pi$ sin calcular?', 'Las opciones dejan $\\pi$ como letra. Así el resultado es exacto y no hace falta calculadora.'] }, pLong],
+          [{ t: `Usa la fórmula del área, $\\pi r^2$, con $r = ${r}$.`, por: ['¿Por qué $\\pi r^2$?', 'Si cortas el círculo en tajadas finas, se arma casi un rectángulo. Mide $\\pi r$ de base y $r$ de alto.'] }, pArea],
+          [{ t: `Halla el radio: $${2 * r} \\div 2 = ${r}$.`, por: ['¿Por qué la mitad del diámetro?', 'El diámetro cruza el círculo pasando por el centro. Mide dos radios.'] }, pArea],
+          [{ t: `Halla el radio: $r^2 = ${r * r}$, entonces $r = ${r}$.`, por: [`¿Por qué $r = ${r}$?`, `El área es $\\pi r^2 = ${pk(r * r)}$, así que $r^2 = ${r * r}$. Y $${r} \\cdot ${r} = ${r * r}$.`] }, pLong]
+        ][w];
+        const si = [
+          { area: { t: `$${pk(r * r)}$ es el área, $\\pi r^2$. Piden la circunferencia, $2\\pi r$.`, paso: 2 }, sinDos: { t: `Usaste $\\pi r$. La circunferencia es $2\\pi r$: falta el 2.`, paso: 2 }, diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es $${r}$.`, paso: 1 } },
+          { longitud: { t: `$${pk(2 * r)}$ es la circunferencia, $2\\pi r$. Piden el área, $\\pi r^2$.`, paso: 1 }, diametro: { t: `Elevaste al cuadrado el diámetro, $${2 * r}$. La fórmula usa el radio, $${r}$.`, paso: 2 } },
+          { diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es la mitad: $${r}$.`, paso: 1 }, longitud: { t: `$${pk(2 * r)}$ es la circunferencia. Piden el área, $\\pi r^2$.`, paso: 2 } },
+          { sinDos: { t: `Usaste $\\pi r$. La circunferencia es $2\\pi r$: falta el 2.`, paso: 2 }, area: { t: `$${pk(r * r)}$ es el área que da el enunciado. Piden la circunferencia.`, paso: 2 }, diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es $${r}$.`, paso: 2 } }
+        ][w];
+        const comp = w === 0 || w === 3
+          ? `Estima con $\\pi \\approx 3$: $3 \\cdot ${2 * r} = ${6 * r}$. El contorno mide un poco más de $3$ diámetros.`
+          : `Estima con $\\pi \\approx 3$: $3 \\cdot ${r * r} = ${3 * r * r}$. Es menor que el cuadrado que rodea al círculo: $${2 * r} \\cdot ${2 * r} = ${4 * r * r}$.`;
+        return X(NX(PI(cfg[1]), cfg[2].map(([v, m, e]) => (e ? { v: PI(v), mis: m, e } : { v: PI(v), mis: m }))), {
           q: cfg[0], fig: { kind: 'geo', pts: { O: [0, 0], _p: [w === 2 ? -2 : 0, 0], _q: [2, 0] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2 }], seg: [['_p', '_q', { l: w === 2 ? `${2 * r} cm` : w === 3 ? 'r' : `${r} cm`, ls: w === 2 }]], dotsOn: false, alt: `Círculo de centro O con ${w === 2 ? 'su diámetro de ' + 2 * r + ' cm' : w === 3 ? 'su radio r' : 'radio ' + r + ' cm'}` },
-          sol: { piden: w === 0 || w === 3 ? 'La longitud de la circunferencia.' : 'El área del círculo.', estrategia: 'Identifica el radio y usa la fórmula correcta: longitud $2\\pi r$, área $\\pi r^2$.', pasos: [[cfg[3], '']], res: tx`${cfg[1]}\pi` },
+          sol: {
+            v: 2, piden: w === 0 || w === 3 ? 'La longitud de la circunferencia, en cm.' : 'El área del círculo, en cm².',
+            metodo: { f: 'circulo', t: 'Todo sale del radio $r$. La circunferencia (el contorno) mide $2\\pi r$ y el área mide $\\pi r^2$.' },
+            pasos, comp, si, siSinError: 2
+          },
           key: `o1${w},${r}`, sy: { e: `${cfg[1]}*pi` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Longitud de arco', gen: R => {
         const th = R.pick([30, 40, 45, 60, 72, 90, 120, 135, 150, 180, 240, 270]), r = R.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18]), ans = F(th * 2 * r, 360);
         if (ans.d > 4) return null;
-        return X(NX({ pi: ans }, [{ v: { pi: F(th * r * r, 360) }, mis: 'perim-area' }, { v: { pi: F(th * r, 360) }, mis: 'calculo' }, { v: { pi: F(2 * r) }, mis: 'lectura' }]), {
+        const q = F(th, 360);
+        return X(NX({ pi: ans }, [{ v: { pi: F(th * r * r, 360) }, mis: 'perim-area', e: 'sector' }, { v: { pi: F(th * r, 360) }, mis: 'calculo', e: 'sinDos' }, { v: { pi: F(2 * r) }, mis: 'lectura', e: 'completa' }]), {
           q: `En un círculo de radio ${r} cm, un ángulo central de $${DG(th)}$ abarca un arco. ¿Cuál es la longitud del arco, en cm?`,
           fig: { kind: 'geo', pts: { O: [0, 0], _a: [2, 0], _b: [2 * Math.cos(th * RAD), 2 * Math.sin(th * RAD)] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2, dash: true }], sector: [{ c: 'O', r: 2, a1: 0, a2: th, fill: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], ang: [{ v: 'O', a: '_a', b: '_b', l: th + '°', r: 12 }], alt: `Círculo de radio ${r} cm con un sector de ${th} grados sombreado` },
-          sol: { piden: 'La longitud del arco.', estrategia: 'El arco es la fracción $\\dfrac{\\theta}{360^\\circ}$ de la circunferencia.', pasos: [[tx`\ell = \dfrac{${th}}{360}\cdot 2\pi\cdot ${r}`, ''], [tx`= ${TX({ pi: ans })}`, 'simplificar']], res: tx`${TX({ pi: ans })}\ \mathrm{cm}` },
+          sol: {
+            v: 2, piden: 'La longitud del arco, en cm.',
+            metodo: { f: 'arco-sector', t: 'Un arco es una parte de la circunferencia. La parte es el ángulo central entre $360^{\\circ}$.' },
+            pasos: [
+              { t: `Parte de la vuelta: $\\dfrac{${th}}{360} = ${TX(q)}$.`, por: ['¿Por qué entre $360$?', 'Una vuelta completa mide $360^{\\circ}$. El ángulo central dice qué parte de la vuelta ocupa el arco.'] },
+              { t: `Circunferencia completa: $2 \\cdot ${r} = ${2 * r}$, o sea $${TX(PI(2 * r))}$ cm.`, por: ['¿Por qué $2\\pi r$?', 'El contorno mide $\\pi$ veces el diámetro, y el diámetro es $2r$.'] },
+              { t: `Toma esa parte: $${TX(q)} \\cdot ${2 * r} = ${TX(ans)}$. El arco mide $${TX({ pi: ans })}$ cm.`, por: ['¿Por qué multiplicar por la parte?', 'El arco ocupa solo esa parte del contorno. Por ejemplo, un cuarto de vuelta es un cuarto del contorno.'] }
+            ],
+            comp: `Revisa el tamaño: $${th} < 360$, así que el arco debe ser menor que la circunferencia completa, $${TX(PI(2 * r))}$ cm.`,
+            si: {
+              sector: { t: 'Usaste $\\pi r^2$, que es de área. El arco es una longitud: sale de $2\\pi r$.', paso: 2 },
+              sinDos: { t: 'Usaste $\\pi r$. La circunferencia es $2\\pi r$: falta el 2.', paso: 2 },
+              completa: { t: `$${TX(PI(2 * r))}$ es la circunferencia completa. Falta tomar solo la parte $${TX(q)}$.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `o2${th},${r}`, sy: { e: `Rational(${th},360)*2*pi*${r}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Área de un sector', gen: R => {
         const th = R.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270, 300]), r = R.pick([2, 3, 4, 6, 8, 9, 10, 12]), ans = F(th * r * r, 360);
         if (ans.d > 4) return null;
-        return X(NX({ pi: ans }, [{ v: { pi: F(th * 2 * r, 360) }, mis: 'perim-area' }, { v: { pi: F(r * r) }, mis: 'lectura' }, { v: { pi: F(th * r * r, 180) }, mis: 'calculo' }]), {
+        const q = F(th, 360);
+        return X(NX({ pi: ans }, [{ v: { pi: F(th * 2 * r, 360) }, mis: 'perim-area', e: 'arco' }, { v: { pi: F(r * r) }, mis: 'lectura', e: 'completa' }, { v: { pi: F(th * r * r, 180) }, mis: 'calculo', e: 'entre180' }]), {
           q: `¿Cuál es el área, en cm², de un sector circular de radio ${r} cm y ángulo central $${DG(th)}$?`,
           fig: { kind: 'geo', pts: { O: [0, 0], _a: [2, 0], _b: [2 * Math.cos(th * RAD), 2 * Math.sin(th * RAD)] }, lab: { O: 's' }, circ: [{ c: 'O', r: 2, dash: true }], sector: [{ c: 'O', r: 2, a1: 0, a2: th, fill: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], ang: [{ v: 'O', a: '_a', b: '_b', l: th + '°', r: 12 }], alt: `Sector circular de radio ${r} cm y ángulo de ${th} grados` },
-          sol: { piden: 'El área del sector.', estrategia: 'El sector es la fracción $\\dfrac{\\theta}{360^\\circ}$ del área del círculo.', pasos: [[tx`A_s = \dfrac{${th}}{360}\cdot\pi\cdot ${r}^2`, ''], [tx`= ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^2}` },
+          sol: {
+            v: 2, piden: 'El área del sector, en cm².',
+            metodo: { f: 'arco-sector', t: 'Un sector es una parte del círculo, como una tajada de pizza. La parte es el ángulo central entre $360^{\\circ}$.' },
+            pasos: [
+              { t: `Parte de la vuelta: $\\dfrac{${th}}{360} = ${TX(q)}$.`, por: ['¿Por qué entre $360$?', 'Una vuelta completa mide $360^{\\circ}$. El ángulo central dice qué parte del círculo ocupa el sector.'] },
+              { t: `Área del círculo completo: $${r} \\cdot ${r} = ${r * r}$, o sea $${TX(PI(r * r))}$ cm².`, por: ['¿Por qué $\\pi r^2$?', 'Es el área de todo el círculo. El sector es solo una parte de ella.'] },
+              { t: `Toma esa parte: $${TX(q)} \\cdot ${r * r} = ${TX(ans)}$. El sector mide $${TX({ pi: ans })}$ cm².`, por: ['¿Por qué multiplicar por la parte?', 'El sector ocupa solo esa parte del círculo. Por ejemplo, un cuarto de vuelta es un cuarto del área.'] }
+            ],
+            comp: `Revisa el tamaño: $${th} < 360$, así que el sector debe ser menor que el círculo completo, $${TX(PI(r * r))}$ cm².`,
+            si: {
+              arco: { t: 'Usaste $2\\pi r$, que da el largo del arco. Piden un área: sale de $\\pi r^2$.', paso: 2 },
+              completa: { t: `$${TX(PI(r * r))}$ es el área del círculo completo. Falta tomar solo la parte $${TX(q)}$.`, paso: 3 },
+              entre180: { t: 'Dividiste entre $180$. Una vuelta completa mide $360^{\\circ}$.', paso: 1 }
+            }, siSinError: 3
+          },
           key: `o3${th},${r}`, sy: { e: `Rational(${th},360)*pi*${r}**2` }
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Área sombreada con círculos', gen: R => {
         const w = R.int(0, 1), s = 2 * R.int(1, 7);
         const T = (a, b) => `$${a} - ${b === 1 ? '' : b}\\pi$`;
-        if (w === 0) { const r = s / 2; return X(CON(R, T(s * s, r * r), [{ t: T(s * s, s * s), mis: 'radio-diam' }, { t: T(4 * s, s), mis: 'perim-area' }, { t: `$${r * r}\\pi - ${s * s}$`, mis: 'lectura' }, T(s * s, 2 * r)]), { q: `Un cuadrado de lado ${s} cm tiene dibujado adentro el círculo más grande posible. ¿Cuál es el área de la región del cuadrado que queda fuera del círculo, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _o: [s / 2, s / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }], circ: [{ c: '_o', r: s / 2, fill: 'w' }], seg: [['_a', '_b', { l: s + ' cm' }]], alt: `Cuadrado sombreado de lado ${s} centímetros con un círculo blanco inscrito` }, kind: 'pasos', sol: { piden: 'Área del cuadrado menos área del círculo.', estrategia: 'El diámetro del círculo es el lado del cuadrado: $r = ' + r + '$.', pasos: [[tx`A_\square = ${s}^2 = ${s * s}`, ''], [tx`A_\circ = \pi\cdot ${r}^2 = ${r * r}\pi`, `$r = \\dfrac{${s}}{2}$`], [tx`A = ${s * s} - ${r * r === 1 ? '' : r * r}\pi`, '']], res: T(s * s, r * r).replace(/\$/g, '') }, key: `o4a${s}`, sy: { e: `${s}**2-pi*${r}**2`, a: `${s * s}-${r * r}*pi` } }); }
+        const met = { f: 'area-compuesta', t: 'Área sombreada: calcula la figura completa y resta lo que no está sombreado.' };
+        const pk = k => TX(PI(k));
+        const piR2 = ['¿Por qué $\\pi r^2$?', 'Es la fórmula del área del círculo. El exponente afecta solo al radio.'];
+        const pRes = ['¿Por qué la resta queda indicada?', 'Uno de los términos lleva $\\pi$ y el otro no. No son términos semejantes, así que no se juntan.'];
+        if (w === 0) { const r = s / 2; return X(CON(R, T(s * s, r * r), [{ t: T(s * s, s * s), mis: 'radio-diam', e: 'diametro' }, { t: T(4 * s, s), mis: 'perim-area', e: 'perimetro' }, { t: `$${r * r}\\pi - ${s * s}$`, mis: 'lectura', e: 'alReves' }, T(s * s, 2 * r)]), { q: `Un cuadrado de lado ${s} cm tiene dibujado adentro el círculo más grande posible. ¿Cuál es el área de la región del cuadrado que queda fuera del círculo, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _o: [s / 2, s / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }], circ: [{ c: '_o', r: s / 2, fill: 'w' }], seg: [['_a', '_b', { l: s + ' cm' }]], alt: `Cuadrado sombreado de lado ${s} centímetros con un círculo blanco inscrito` }, kind: 'pasos',
+          sol: {
+            v: 2, piden: 'El área del cuadrado que queda fuera del círculo, en cm².', metodo: met,
+            pasos: [
+              { t: `Área del cuadrado: $${s} \\cdot ${s} = ${s * s}$.`, por: ['¿Por qué empezar por el cuadrado?', 'Lo sombreado es el cuadrado sin el círculo. Primero se calcula todo y luego se quita el círculo.'] },
+              { t: `Radio del círculo: $${s} \\div 2 = ${r}$.`, por: ['¿Por qué la mitad del lado?', 'El círculo más grande toca los cuatro lados. Su diámetro mide lo mismo que el lado.'] },
+              { t: `Área del círculo: $${r} \\cdot ${r} = ${r * r}$, o sea $${pk(r * r)}$.`, por: piR2 },
+              { t: `Resta: la región mide $${s * s} - ${pk(r * r)}$ cm².`, por: pRes }
+            ],
+            comp: `Estima con $\\pi \\approx 3$: $${s * s} - 3 \\cdot ${r * r} = ${s * s - 3 * r * r}$. Es positivo y menor que $${s * s}$: cuadra.`,
+            si: {
+              diametro: { t: `Usaste el lado, $${s}$, como radio. El radio es la mitad: $${r}$.`, paso: 2 },
+              perimetro: { t: 'Restaste contornos: $4$ lados y $\\pi d$. Piden un área: lado por lado y $\\pi r^2$.', paso: 1 },
+              alReves: { t: 'Restaste al revés. El círculo está dentro del cuadrado: se resta del cuadrado.', paso: 4 }
+            }, siSinError: 4
+          }, key: `o4a${s}`, sy: { e: `${s}**2-pi*${r}**2`, a: `${s * s}-${r * r}*pi` } }); }
         const r = s / 2, sq = 2 * r * r;
-        return X(CON(R, `$${r * r === 1 ? '' : r * r}\\pi - ${sq}$`, [{ t: `$${r * r === 1 ? '' : r * r}\\pi - ${4 * r * r}$`, mis: 'radio-diam' }, { t: `$${4 * r * r}\\pi - ${sq}$`, mis: 'radio-diam' }, { t: `$${2 * r}\\pi - ${4 * r}$`, mis: 'perim-area' }, `$${sq} - ${r * r === 1 ? '' : r * r}\\pi$`]), { q: `Un círculo de radio ${r} cm tiene dibujado adentro un cuadrado cuyos vértices tocan la circunferencia. ¿Cuál es el área de la región del círculo que queda fuera del cuadrado, en cm²?`, fig: { kind: 'geo', pts: { _o: [0, 0], _a: [r, 0], _b: [0, r], _c: [-r, 0], _d: [0, -r] }, lab: false, circ: [{ c: '_o', r, fill: true }], poly: [{ p: ['_a', '_b', '_c', '_d'], fill: false }], seg: [['_a', '_b'], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_o', '_a', { d: true, l: r + ' cm' }]], alt: `Círculo sombreado de radio ${r} centímetros con un cuadrado blanco inscrito` }, kind: 'pasos', sol: { piden: 'Área del círculo menos área del cuadrado.', estrategia: 'Las diagonales del cuadrado son diámetros: miden $2r$; el área de un cuadrado es $\\dfrac{d^2}{2}$.', pasos: [[tx`A_\circ = \pi\cdot ${r}^2 = ${r * r}\pi`, ''], [tx`A_\square = \dfrac{(${2 * r})^2}{2} = ${sq}`, 'diagonal = diámetro'], [tx`A = ${r * r === 1 ? '' : r * r}\pi - ${sq}`, '']], res: tx`${r * r === 1 ? '' : r * r}\pi - ${sq}` }, key: `o4b${r}`, sy: { e: `pi*${r}**2-(2*${r})**2/2`, a: `${r * r}*pi-${sq}` } });
+        return X(CON(R, `$${r * r === 1 ? '' : r * r}\\pi - ${sq}$`, [{ t: `$${r * r === 1 ? '' : r * r}\\pi - ${4 * r * r}$`, mis: 'radio-diam', e: 'ladoDiam' }, { t: `$${4 * r * r}\\pi - ${sq}$`, mis: 'radio-diam', e: 'diametro' }, { t: `$${2 * r}\\pi - ${4 * r}$`, mis: 'perim-area', e: 'perimetro' }, { t: `$${sq} - ${r * r === 1 ? '' : r * r}\\pi$`, e: 'alReves' }]), { q: `Un círculo de radio ${r} cm tiene dibujado adentro un cuadrado cuyos vértices tocan la circunferencia. ¿Cuál es el área de la región del círculo que queda fuera del cuadrado, en cm²?`, fig: { kind: 'geo', pts: { _o: [0, 0], _a: [r, 0], _b: [0, r], _c: [-r, 0], _d: [0, -r] }, lab: false, circ: [{ c: '_o', r, fill: true }], poly: [{ p: ['_a', '_b', '_c', '_d'], fill: false }], seg: [['_a', '_b'], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_o', '_a', { d: true, l: r + ' cm' }]], alt: `Círculo sombreado de radio ${r} centímetros con un cuadrado blanco inscrito` }, kind: 'pasos',
+          sol: {
+            v: 2, piden: 'El área del círculo que queda fuera del cuadrado, en cm².', metodo: met,
+            pasos: [
+              { t: `Área del círculo: $${r} \\cdot ${r} = ${r * r}$, o sea $${pk(r * r)}$.`, por: piR2 },
+              { t: `La diagonal del cuadrado es un diámetro: $2 \\cdot ${r} = ${2 * r}$.`, por: ['¿Por qué la diagonal es un diámetro?', 'Los vértices tocan la circunferencia. La diagonal une dos vértices opuestos y pasa por el centro.'] },
+              { t: `Área del cuadrado con su diagonal: $\\dfrac{${2 * r} \\cdot ${2 * r}}{2} = ${sq}$.`, por: ['¿Por qué diagonal por diagonal entre 2?', `Las diagonales parten el cuadrado en $4$ triángulos rectángulos. Cada uno tiene catetos de $${r}$, y $4 \\cdot \\dfrac{${r} \\cdot ${r}}{2} = ${sq}$.`] },
+              { t: `Resta: la región mide $${pk(r * r)} - ${sq}$ cm².`, por: pRes }
+            ],
+            comp: `Estima con $\\pi \\approx 3$: $3 \\cdot ${r * r} - ${sq} = ${r * r}$. Es positivo: el círculo es mayor que el cuadrado de adentro.`,
+            si: {
+              ladoDiam: { t: `Usaste el diámetro, $${2 * r}$, como lado: $${2 * r} \\cdot ${2 * r} = ${4 * r * r}$. El diámetro es la diagonal, no el lado.`, paso: 3 },
+              diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es $${r}$.`, paso: 1 },
+              perimetro: { t: 'Restaste contornos: $2\\pi r$ y $4$ lados. Piden un área.', paso: 1 },
+              alReves: { t: 'Restaste al revés. El cuadrado está dentro del círculo: se resta del círculo.', paso: 4 }
+            }, siSinError: 4
+          }, key: `o4b${r}`, sy: { e: `pi*${r}**2-(2*${r})**2/2`, a: `${r * r}*pi-${sq}` } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Ángulo inscrito y central', gen: R => {
         const c = 2 * R.int(20, 80), w = R.int(0, 1), ans = w ? c : c / 2, given = w ? c / 2 : c;
         const P = a => [2 * Math.cos(a * RAD), 2 * Math.sin(a * RAD)], a0 = -90 + (360 - c) / 2 - 180;
-        return X(NX(ans, [{ v: given, mis: 'lectura' }, { v: w ? c / 4 : 2 * c, mis: 'calculo' }, { v: 180 - ans, mis: 'compl-supl' }], { deg: true }), {
+        return X(NX(ans, [{ v: given, mis: 'lectura', e: 'igual' }, { v: w ? c / 4 : 2 * c, mis: 'calculo', e: 'alReves' }, { v: 180 - ans, mis: 'compl-supl', e: 'suplemento' }], { deg: true }), {
           q: w ? `Un ángulo inscrito en una circunferencia mide $${DG(given)}$. ¿Cuánto mide el ángulo central que abarca el mismo arco?` : `En una circunferencia, un ángulo central mide $${DG(given)}$. ¿Cuánto mide un ángulo inscrito que abarca el mismo arco?`,
           fig: { kind: 'geo', pts: { O: [0, 0], A: P(a0), B: P(a0 + c), V: P(a0 + c + (360 - c) / 2) }, lab: { O: 's' }, circ: [{ c: 'O', r: 2 }], seg: [['O', 'A'], ['O', 'B'], ['V', 'A'], ['V', 'B']], ang: [{ v: 'O', a: 'A', b: 'B', l: w ? '?' : given + '°', r: 12 }, { v: 'V', a: 'A', b: 'B', l: w ? given + '°' : '?', r: 16 }], alt: `Circunferencia de centro O con el ángulo central AOB y el ángulo inscrito AVB, que abarcan el mismo arco AB` },
-          sol: { piden: w ? 'El ángulo central.' : 'El ángulo inscrito.', estrategia: 'El ángulo inscrito mide la mitad del central que abarca el mismo arco.', pasos: [[w ? tx`m\angle AOB = 2\cdot ${DG(given)} = ${DG(ans)}` : tx`m\angle AVB = \dfrac{${DG(given)}}{2} = ${DG(ans)}`, '']], res: DG(ans) },
+          sol: {
+            v: 2, tipo: 'concepto', piden: w ? 'La medida del ángulo central.' : 'La medida del ángulo inscrito.',
+            metodo: { f: 'angulo-inscrito', t: 'Un ángulo inscrito mide la mitad del ángulo central que abarca el mismo arco.' },
+            pasos: [
+              { t: 'Reconoce los ángulos: $\\angle AOB$ es central y $\\angle AVB$ es inscrito.', por: ['¿Cómo se distinguen?', 'El central tiene el vértice en el centro $O$. El inscrito tiene el vértice sobre la circunferencia. Los dos abarcan el arco entre $A$ y $B$.'] },
+              w ? { t: `El central es el doble: $2 \\cdot ${given} = ${ans}$. Mide $${DG(ans)}$.`, por: ['¿Por qué el doble?', 'Desde el centro, el arco se ve con el doble de apertura que desde un punto del borde. La ficha muestra por qué.'] }
+                : { t: `El inscrito es la mitad: $${given} \\div 2 = ${ans}$. Mide $${DG(ans)}$.`, por: ['¿Por qué la mitad?', 'Desde un punto del borde, el arco se ve con la mitad de apertura que desde el centro. La ficha muestra por qué.'] }
+            ],
+            comp: 'Mira la figura: desde el centro, los lados del ángulo se abren más que desde $V$. El central siempre es el mayor.',
+            si: {
+              igual: { t: 'Pusiste los dos ángulos iguales. Abarcan el mismo arco, pero el inscrito mide la mitad del central.', paso: 2 },
+              alReves: { t: w ? 'Dividiste entre 2. El central es el mayor: es el doble del inscrito.' : 'Multiplicaste por 2. El inscrito es el menor: es la mitad del central.', paso: 2 },
+              suplemento: { t: 'Restaste de $180^{\\circ}$, como en un par lineal. Aquí la relación es de mitad y doble.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `o5${c},${w}`, sy: { e: w ? `2*${given}` : `Rational(${given},2)` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Del área a la circunferencia (y al revés)', gen: R => {
         const r = R.int(2, 15), w = R.int(0, 1);
-        if (w === 0) return X(NX(PI(r * r), [{ v: PI(2 * r), mis: 'perim-area' }, { v: PI(4 * r * r), mis: 'radio-diam' }, { v: PI(r), mis: 'calculo' }]), { q: `La circunferencia de una rueda mide $${2 * r}\\pi$ cm. ¿Cuál es el área del círculo, en cm²?`, sol: { piden: 'El área.', estrategia: 'De la circunferencia sale el radio.', pasos: [[tx`2\pi r = ${2 * r}\pi \Rightarrow r = ${r}`, ''], [tx`A = \pi\cdot ${r}^2 = ${r * r}\pi`, '']], res: tx`${r * r}\pi\ \mathrm{cm^2}` }, key: `o6a${r}`, sy: { e: `pi*${r}**2` } });
+        const pk = k => TX(PI(k));
+        const met = { f: 'circulo', t: 'Todo sale del radio $r$. La circunferencia (el contorno) mide $2\\pi r$ y el área mide $\\pi r^2$.' };
+        const piR2c = ['¿Por qué $\\pi r^2$?', 'Es la fórmula del área del círculo. El exponente afecta solo al radio.'];
+        if (w === 0) return X(NX(PI(r * r), [{ v: PI(2 * r), mis: 'perim-area', e: 'longitud' }, { v: PI(4 * r * r), mis: 'radio-diam', e: 'diametro' }, { v: PI(r), mis: 'calculo', e: 'sinCuadrado' }]), { q: `La circunferencia de una rueda mide $${2 * r}\\pi$ cm. ¿Cuál es el área del círculo, en cm²?`,
+          sol: {
+            v: 2, piden: 'El área del círculo, en cm².', metodo: met,
+            pasos: [
+              { t: `Halla el radio: $2\\pi r = ${pk(2 * r)}$, así que $r = ${2 * r} \\div 2 = ${r}$.`, por: ['¿Por qué se divide entre 2?', `En $2\\pi r$ el radio está multiplicado por $2$ y por $\\pi$. Los dos lados llevan $\\pi$, así que $2r = ${2 * r}$.`] },
+              { t: `Área: $${r} \\cdot ${r} = ${r * r}$. Mide $${pk(r * r)}$ cm².`, por: piR2c }
+            ],
+            comp: `Vuelve al dato: con radio $${r}$, la circunferencia es $2 \\cdot ${r} = ${2 * r}$, o sea $${pk(2 * r)}$ cm. Coincide.`,
+            si: {
+              longitud: { t: `$${pk(2 * r)}$ es la circunferencia que da el enunciado. Piden el área.`, paso: 2 },
+              diametro: { t: `Usaste $${2 * r}$ como radio. Ese número es el diámetro: el radio es $${r}$.`, paso: 1 },
+              sinCuadrado: { t: `$${pk(r)}$ usa el radio sin elevarlo al cuadrado. El área es $\\pi r^2$.`, paso: 2 }
+            }, siSinError: 2
+          }, key: `o6a${r}`, sy: { e: `pi*${r}**2` } });
         const n = R.int(2, 10), d = 2 * r;
-        return X(NX(PI(n * d), [{ v: PI(n * r), mis: 'radio-diam' }, { v: PI(n * r * r), mis: 'perim-area' }, { v: PI(d), mis: 'lectura' }]), { q: `Una rueda de ${d} cm de diámetro da ${n} vueltas completas sin resbalar. ¿Qué distancia recorre, en cm?`, sol: { piden: 'La distancia recorrida.', estrategia: 'En cada vuelta la rueda avanza su circunferencia: $\\pi d$.', pasos: [[tx`C = \pi\cdot ${d} = ${d}\pi`, 'una vuelta'], [tx`${n}\cdot ${d}\pi = ${n * d}\pi`, `${n} vueltas`]], res: tx`${n * d}\pi\ \mathrm{cm}` }, key: `o6b${r},${n}`, sy: { e: `${n}*pi*${d}` } });
+        return X(NX(PI(n * d), [{ v: PI(n * r), mis: 'radio-diam', e: 'radio' }, { v: PI(n * r * r), mis: 'perim-area', e: 'area' }, { v: PI(d), mis: 'lectura', e: 'unaVuelta' }]), { q: `Una rueda de ${d} cm de diámetro da ${n} vueltas completas sin resbalar. ¿Qué distancia recorre, en cm?`,
+          sol: {
+            v: 2, piden: 'La distancia recorrida, en cm.', metodo: met,
+            pasos: [
+              { t: `Una vuelta avanza la circunferencia: $\\pi \\cdot ${d} = ${pk(d)}$ cm.`, por: ['¿Por qué una vuelta avanza la circunferencia?', 'Al rodar sin resbalar, el borde se va apoyando en el suelo. En una vuelta, todo el contorno tocó el suelo una vez.'] },
+              { t: `En ${n} vueltas: $${n} \\cdot ${d} = ${n * d}$. Recorre $${pk(n * d)}$ cm.`, por: ['¿Por qué se multiplica?', `Cada vuelta avanza lo mismo. Son ${n} vueltas iguales.`] }
+            ],
+            comp: `Estima con $\\pi \\approx 3$: cada vuelta avanza unos $3 \\cdot ${d} = ${3 * d}$ cm. Y $${n} \\cdot ${3 * d} = ${3 * n * d}$, un poco menos que $${pk(n * d)}$.`,
+            si: {
+              radio: { t: `Usaste el radio, $${r}$: $\\pi r$ es solo media vuelta. La circunferencia es $\\pi d$.`, paso: 1 },
+              area: { t: 'Usaste el área, $\\pi r^2$. La distancia es una longitud: sale de la circunferencia.', paso: 1 },
+              unaVuelta: { t: `$${pk(d)}$ es una sola vuelta. Falta multiplicar por ${n}.`, paso: 2 }
+            }, siSinError: 2
+          }, key: `o6b${r},${n}`, sy: { e: `${n}*pi*${d}` } });
       } }
     ]
   };

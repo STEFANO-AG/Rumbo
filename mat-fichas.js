@@ -1364,6 +1364,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Pentágono: $5 \\cdot 2 \\div 2 = 5$ diagonales.',
     error: 'Olvidar dividir entre 2.',
     rel: ['angulos-poligono', 'contar-pares']
+  },
+  'circulo': {
+    t: 'Circunferencia y área del círculo', tema: 'mt58', exam: 'AMBOS',
+    que: 'La circunferencia es el contorno del círculo. El área es lo que encierra. Las dos salen del radio $r$.',
+    cuando: 'Ruedas, pistas, pizzas o figuras redondas. Dan el radio, el diámetro, la circunferencia o el área.',
+    como: [
+      'Halla el radio. Si dan el diámetro $d$, el radio es $d \\div 2$.',
+      'Circunferencia: $C = 2\\pi r$, en cm.',
+      'Área: $A = \\pi r^2$, en cm².',
+      'Deja $\\pi$ como letra si las opciones lo traen.'
+    ],
+    porque: '$\\pi$ es cuántas veces cabe el diámetro en el contorno: $C = \\pi d = 2\\pi r$. Corta el círculo en tajadas finas y alterna sus puntas. Se arma casi un rectángulo de base $\\pi r$ y altura $r$. Por eso el área es $\\pi r^2$.',
+    ejemplo: 'Radio $5$: circunferencia $2 \\cdot 5 = 10$, o sea $10\\pi$ cm. Área $5 \\cdot 5 = 25$, o sea $25\\pi$ cm².',
+    error: 'Usar el diámetro en lugar del radio en $\\pi r^2$, o confundir $2\\pi r$ (longitud) con $\\pi r^2$ (área).',
+    rel: ['arco-sector', 'area-compuesta']
+  },
+  'arco-sector': {
+    t: 'Longitud de arco y área de un sector', tema: 'mt58', exam: 'AMBOS',
+    que: 'Un arco es una parte de la circunferencia. Un sector es una parte del círculo, como una tajada de pizza.',
+    cuando: 'Dan un ángulo central y el radio, y preguntan por un arco o por una tajada.',
+    como: [
+      'Halla la parte de la vuelta: ángulo central entre $360$.',
+      'Arco: esa parte por la circunferencia, $2\\pi r$.',
+      'Sector: esa parte por el área, $\\pi r^2$.'
+    ],
+    porque: 'Una vuelta completa mide $360^{\\circ}$. Si el ángulo ocupa un cuarto de la vuelta, el arco es un cuarto del contorno. El sector es un cuarto del área.',
+    ejemplo: 'Radio $6$ y ángulo $90^{\\circ}$: la parte es $\\dfrac{90}{360} = \\dfrac{1}{4}$. Arco: $\\dfrac{1}{4} \\cdot 12 = 3$, o sea $3\\pi$. Sector: $\\dfrac{1}{4} \\cdot 36 = 9$, o sea $9\\pi$.',
+    error: 'Dividir entre $180$ en lugar de $360$, o usar $\\pi r^2$ para un arco.',
+    rel: ['circulo', 'angulo-inscrito']
+  },
+  'angulo-inscrito': {
+    t: 'Ángulo inscrito y ángulo central', tema: 'mt58', exam: 'AMBOS',
+    que: 'Un ángulo central tiene el vértice en el centro. Un ángulo inscrito tiene el vértice sobre la circunferencia.',
+    cuando: 'Un ángulo con vértice en el borde y otro en el centro abarcan el mismo arco.',
+    como: [
+      'Revisa que los dos abarquen el mismo arco.',
+      'Inscrito = central $\\div 2$.',
+      'Central = inscrito $\\cdot 2$.'
+    ],
+    porque: 'Une el vértice del inscrito con el centro. Se forman triángulos isósceles, porque sus lados son radios. El ángulo exterior de cada uno es la suma de dos ángulos iguales. Así el central queda como el doble del inscrito.',
+    ejemplo: 'Central de $100^{\\circ}$: el inscrito mide $100 \\div 2 = 50$, o sea $50^{\\circ}$.',
+    error: 'Creer que los dos son iguales, o tomar ángulos que abarcan arcos distintos.',
+    rel: ['arco-sector', 'angulo-exterior']
   }
 };
 

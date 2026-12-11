@@ -37,7 +37,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | 8 | 8 (mt55-1, mt55-2, mt55-3, mt55-4, mt55-5, mt55-6, mt55-7, mt55-8) | 100 % |
 | 5.6 Desigualdad triangular y triángulos especiales | 6 | 6 (mt56-1, mt56-2, mt56-3, mt56-4, mt56-5, mt56-6) | 100 % |
 | 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 7 | 7 (mt57-1, mt57-2, mt57-3, mt57-4, mt57-5, mt57-6, mt57-7) | 100 % |
-| 5.8 Círculo: arcos, longitud y área | 6 | 0 | 0 % |
+| 5.8 Círculo: arcos, longitud y área | 6 | 6 (mt58-1, mt58-2, mt58-3, mt58-4, mt58-5, mt58-6) | 100 % |
 | 5.9 Sólidos: volumen | 6 | 0 | 0 % |
 | 5.10 Transformaciones geométricas y sentido espacial | 6 | 0 | 0 % |
 | 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 7 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **186** | **62 %** |
+| **Total** | **299** | **192** | **64 %** |

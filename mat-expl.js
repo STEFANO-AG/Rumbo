@@ -180,7 +180,7 @@
   // Lección (guía, sección 11): de lo concreto a lo general. Una o varias por subtema.
   // { t, para, palabras: [[término, qué es]], concreto: { t, pasos, cierre }, metodo: { t, pasos, conecta },
   //   ejemplo2: { cambia, t, pasos, cierre }, error, fichas: [id], ahora: { q, sol: [línea] } }
-  // pasos: [{ t, por: [pregunta, respuesta] }]. Devuelve HTML con las fórmulas aún en $…$: lo dibuja L.tex(…, true).
+  // pasos: [{ t, por: [pregunta, respuesta] }]; fig (opcional, HTML ya dibujado con L.fig) en concreto, metodo y ejemplo2. Devuelve HTML con las fórmulas aún en $…$: lo dibuja L.tex(…, true).
   // =====================================================================================
   const src = s => marcaTex(String(s == null ? '' : s).replace(LINK, (m, id, lab) => `<a href="#" class="flink" data-f="${esc(id)}">${lab || (FI[id] ? FI[id].t : id)}</a>`));
   const lecPasos = ps => (ps || []).length ? `<ol class="xp-pasos">${ps.map(p => `<li class="xp-paso"><div class="xp-t">${src(p.t)}</div>${p.por ? `<details class="xp-por"><summary>${src(p.por[0])}</summary><div class="xp-pa">${src(p.por[1])}</div></details>` : ''}</li>`).join('')}</ol>` : '';
@@ -189,9 +189,9 @@
     let h = `<div class="board lec">${l.t ? `<h4 class="lec-t">${src(l.t)}</h4>` : ''}`;
     h += `<h4>Para qué sirve</h4>${lecP(l.para)}`;
     if ((l.palabras || []).length) h += `<h4>Palabras y símbolos nuevos</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
-    if (l.concreto) h += `<h4>Un caso con números fáciles</h4>${lecP(l.concreto.t)}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
-    if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
-    if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
+    if (l.concreto) h += `<h4>Un caso con números fáciles</h4>${lecP(l.concreto.t)}${l.concreto.fig || ''}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
+    if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${l.metodo.fig || ''}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
+    if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${l.ejemplo2.fig || ''}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
     if (l.error) h += `<h4>Error típico</h4>${lecP(l.error)}`;
     if ((l.fichas || []).length) h += `<h4>Fichas del tema</h4><p class="xp-p">${l.fichas.map(id => `<a href="#" class="flink" data-f="${esc(id)}">${FI[id] ? FI[id].t : id}</a>`).join(' · ')}</p>`;
     if (l.ahora) h += `<h4>Ahora tú</h4>${lecP(l.ahora.q)}<details class="xp-por"><summary>Ver la solución</summary><div class="xp-pa">${(l.ahora.sol || []).map(lecP).join('')}</div></details>`;

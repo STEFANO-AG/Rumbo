@@ -235,6 +235,112 @@
       porque: '<p>Cada paso resta del dividendo la mayor cantidad posible de «grupos de $d$» en ese lugar (centenas, decenas, unidades). Lo que queda es el residuo. Por eso al final $d \\cdot q + r$ devuelve el dividendo.</p>',
       extra: '<h4>Ejemplo en casita</h4>' + L.fig(casita(1236, 12, false))
     }),
+    leccion: [
+      {
+        t: 'Multiplicación larga',
+        para: 'En la EPN y en la PAA no hay calculadora. Multiplicar a mano por un número de dos cifras aparece en casi todos los problemas.',
+        palabras: [['Factor', 'cada número que se multiplica.'], ['Producto parcial', 'el resultado de multiplicar por una sola cifra.']],
+        concreto: {
+          t: 'Calcula $23 \\cdot 4$.',
+          pasos: [
+            { t: 'Separa $23$ en $20 + 3$.', por: ['¿Para qué separar?', 'Multiplicar por $20$ y por $3$ es más fácil que por $23$ de una vez.'] },
+            { t: 'Multiplica cada parte: $20 \\cdot 4 = 80$ y $3 \\cdot 4 = 12$.', por: ['¿Por qué cada parte va por 4?', 'Cuatro veces $23$ son cuatro veces $20$ más cuatro veces $3$.'] },
+            { t: 'Suma: $80 + 12 = 92$.', por: ['¿Por qué sumar al final?', 'Las dos partes juntas forman el $23$ de partida.'] }
+          ],
+          cierre: 'Entonces $23 \\cdot 4 = 92$.'
+        },
+        metodo: {
+          t: 'Para multiplicar por un número de dos cifras, multiplica por las unidades, luego por las decenas, y suma.',
+          pasos: [
+            { t: 'Calcula $215 \\cdot 34$. Primero por las unidades: $215 \\cdot 4 = 860$.', por: ['¿Cómo se hace $215 \\cdot 4$?', '$200 \\cdot 4 = 800$ y $15 \\cdot 4 = 60$. Juntos dan $860$.'] },
+            { t: 'Luego por las decenas: $215 \\cdot 30 = 6450$.', por: ['¿Por qué por 30 y no por 3?', 'El $3$ de $34$ está en las decenas: vale $30$. Se hace $215 \\cdot 3 = 645$ y se agrega un $0$.'] },
+            { t: 'Suma los productos parciales: $860 + 6450 = 7310$.', por: ['¿Por qué sumarlos?', '$34$ es $30 + 4$. Multiplicar por $34$ es multiplicar por $30$ y por $4$, y juntar.'] }
+          ],
+          conecta: 'Es la idea del caso: separar en decenas y unidades, multiplicar cada parte y sumar.'
+        },
+        ejemplo2: {
+          cambia: 'el primer número tiene un cero en medio',
+          t: 'Calcula $206 \\cdot 34$.',
+          pasos: [
+            { t: 'Por las unidades: $206 \\cdot 4 = 824$.', por: ['¿Qué pasa con el 0 de 206?', '$0 \\cdot 4 = 0$: en ese lugar no se suma nada.'] },
+            { t: 'Por las decenas: $206 \\cdot 30 = 6180$.', por: ['¿Cómo se calcula?', '$206 \\cdot 3 = 618$, y se agrega un $0$ porque el $3$ vale $30$.'] },
+            { t: 'Suma: $824 + 6180 = 7004$.', por: ['¿Cómo se suma de cabeza?', '$6180 + 800 = 6980$ y $6980 + 24 = 7004$.'] }
+          ]
+        },
+        error: 'No correr el segundo producto parcial: sumar $860 + 645 = 1505$. El $3$ de $34$ vale $30$, así que el producto es $6450$.',
+        fichas: ['multiplicacion-larga'],
+        ahora: { q: 'Calcula $125 \\cdot 23$.', sol: ['Por las unidades: $125 \\cdot 3 = 375$. Por las decenas: $125 \\cdot 20 = 2500$.', 'Suma: $375 + 2500 = 2875$.'] }
+      },
+      {
+        t: 'División en casita',
+        para: 'Repartir en partes iguales y simplificar fracciones exige dividir a mano. En Ecuador se escribe en «casita».',
+        palabras: [['Dividendo', 'el número que se reparte. Va a la izquierda de la casita.'], ['Divisor', 'entre cuántos se reparte. Va dentro de la casita, a la derecha.'], ['Cociente', 'cuánto le toca a cada parte. Va debajo del divisor.'], ['Residuo', 'lo que sobra. Siempre es menor que el divisor.']],
+        concreto: {
+          t: 'Reparte $75$ caramelos entre $3$ niños.',
+          pasos: [
+            { t: 'Reparte las decenas: $7$ decenas entre $3$ dan $2$ decenas a cada uno. Sobra $1$ decena.', por: ['¿Por qué empezar por las decenas?', 'Se reparte primero lo más grande. Como $2 \\cdot 3 = 6$, de las $7$ decenas sobra $1$.'] },
+            { t: 'La decena que sobra son $10$ caramelos. Con los $5$ sueltos son $15$.', por: ['¿Por qué se juntan?', 'Una decena son $10$ caramelos: $10 + 5 = 15$.'] },
+            { t: 'Reparte $15$ entre $3$: $5$ a cada uno. Cada niño recibe $20 + 5 = 25$.', por: ['¿De dónde sale 25?', 'Cada niño recibió $2$ decenas y $5$ unidades.'] }
+          ],
+          cierre: 'Entonces $75 \\div 3 = 25$, y no sobra nada.'
+        },
+        metodo: {
+          t: 'En la casita se hace lo mismo, cifra por cifra, de izquierda a derecha: dividir, multiplicar, restar y bajar.',
+          fig: L.fig(casita(1236, 12, false)),
+          pasos: [
+            { t: 'Calcula $1236 \\div 12$. Toma $12$: cabe $1$ vez, y $12 - 12 = 0$.', por: ['¿Por qué tomar 12 y no solo el 1?', 'El $1$ solo no alcanza para $12$. Se toman cifras hasta que el divisor quepa.'] },
+            { t: 'Baja el $3$: no alcanza para $12$. Escribe $0$ en el cociente.', por: ['¿Por qué escribir 0?', 'Ese $0$ dice que en ese lugar no cabe ningún $12$. Sin él, el cociente sale corrido.'] },
+            { t: 'Baja el $6$: queda $36$, y $12$ cabe $3$ veces. El cociente es $103$.', por: ['¿Cómo se sabe que cabe 3 veces?', '$12 \\cdot 3 = 36$ justo. Con $4$ sería $48$, que se pasa.'] }
+          ],
+          conecta: 'Como con los caramelos: se reparte por partes, y lo que sobra en un lugar pasa al siguiente.'
+        },
+        ejemplo2: {
+          cambia: 'al final sobra algo',
+          t: 'Calcula $1239 \\div 12$.',
+          pasos: [
+            { t: 'Todo es igual hasta bajar la última cifra: queda $39$.', por: ['¿Por qué igual?', 'Las cifras $1$, $2$ y $3$ no cambiaron.'] },
+            { t: '$12$ cabe $3$ veces en $39$: $3 \\cdot 12 = 36$ y $39 - 36 = 3$.', por: ['¿Por qué no 4 veces?', '$4 \\cdot 12 = 48$, que se pasa de $39$.'] }
+          ],
+          cierre: 'El cociente es $103$ y el residuo $3$. Comprueba: $12 \\cdot 103 + 3 = 1239$.'
+        },
+        error: 'Olvidar el $0$ del cociente: $1236 \\div 12$ no es $13$. Revisa: $12 \\cdot 13 = 156$, muy lejos de $1236$.',
+        fichas: ['division-larga'],
+        ahora: { q: 'Calcula $856 \\div 4$.', sol: ['El $8$ da $2$. Baja el $5$: cabe $1$ vez y sobra $1$. Baja el $6$: queda $16$, que da $4$.', 'El cociente es $214$. Comprueba: $4 \\cdot 214 = 856$.'] }
+      },
+      {
+        t: 'Comprobar una división',
+        para: 'En la EPN hay preguntas sobre si una división está bien hecha. Una igualdad lo comprueba sin volver a dividir.',
+        palabras: [['$D = d \\cdot q + r$', 'dividendo igual a divisor por cociente, más residuo.']],
+        concreto: {
+          t: 'Reparte $17$ lápices en grupos de $5$.',
+          pasos: [
+            { t: 'Caben $3$ grupos de $5$, que usan $3 \\cdot 5 = 15$ lápices.', por: ['¿Por qué no 4 grupos?', '$4 \\cdot 5 = 20$, y solo hay $17$.'] },
+            { t: 'Sobran $17 - 15 = 2$ lápices.', por: ['¿Podrían sobrar 5 o más?', 'No: con $5$ se formaría otro grupo.'] },
+            { t: 'Junta todo: $5 \\cdot 3 + 2 = 17$.', por: ['¿Por qué vuelve a dar 17?', 'Los grupos más lo que sobra son todos los lápices.'] }
+          ],
+          cierre: 'Cociente $3$ y residuo $2$.'
+        },
+        metodo: {
+          t: 'Una división está bien si cumple dos cosas.',
+          pasos: [
+            { t: 'La igualdad: dividendo $=$ divisor por cociente, más residuo.', por: ['¿Por qué funciona?', 'Es juntar los grupos y lo que sobró, como con los lápices.'] },
+            { t: 'El residuo es menor que el divisor.', por: ['¿Qué pasa si no lo es?', 'Con lo que sobra se forma otro grupo: el cociente debía ser mayor.'] }
+          ],
+          conecta: 'Con los lápices: $17 = 5 \\cdot 3 + 2$, y $2$ es menor que $5$.'
+        },
+        ejemplo2: {
+          cambia: 'la división está mal hecha',
+          t: 'Un estudiante dijo que $47 \\div 6$ da cociente $6$ y residuo $11$.',
+          pasos: [
+            { t: 'La igualdad se cumple: $6 \\cdot 6 + 11 = 47$.', por: ['¿Entonces está bien?', 'Todavía no. Falta revisar el residuo.'] },
+            { t: 'Pero el residuo $11$ no es menor que $6$: está mal.', por: ['¿Cuál es la división correcta?', 'Con $11$ se forma otro grupo de $6$. Queda cociente $7$ y residuo $5$: $6 \\cdot 7 + 5 = 47$.'] }
+          ]
+        },
+        error: 'Revisar solo la igualdad. La igualdad se cumple aunque el residuo sea demasiado grande.',
+        fichas: ['division-larga'],
+        ahora: { q: '¿Está bien que $100 \\div 7$ dé cociente $14$ y residuo $2$?', sol: ['La igualdad: $7 \\cdot 14 + 2 = 98 + 2 = 100$. Se cumple.', 'El residuo $2$ es menor que $7$. La división está bien.'] }
+      }
+    ],
     ej: [[1, 7], [3, 4], [0, 2]],
     errores: ['Olvidar el 0 del cociente: $1236 \\div 12 = 103$, no $13$.', 'Dejar un residuo mayor que el divisor.', 'En la multiplicación larga, no correr un lugar el segundo producto parcial.', 'Restar mal al «bajar» la cifra siguiente.'],
     preguntas: [
@@ -366,6 +472,109 @@
       no: '<p>No operes simplemente de izquierda a derecha: $2 + 3 \\cdot 4 = 14$, no $20$. No olvides que $-3^2 = -9$: el exponente se aplica solo al 3.</p>',
       porque: '<p>La multiplicación es una suma abreviada ($3\\cdot 4 = 4 + 4 + 4$), así que se resuelve antes de sumarla con otros términos. Los paréntesis existen justamente para cambiar ese orden cuando hace falta.</p>'
     }),
+    leccion: [
+      {
+        t: 'Jerarquía de las operaciones',
+        para: 'En las preguntas de «calcula el valor de…» de la EPN y la PAA, el resultado cambia según el orden. Hay un orden que todos usan.',
+        palabras: [['Jerarquía', 'el orden en que se hacen las operaciones.'], ['Potencia', 'multiplicar un número por sí mismo: $3^2 = 3 \\cdot 3 = 9$.']],
+        concreto: {
+          t: 'Compras $2$ cuadernos de $3$ dólares y un lápiz de $1$ dólar. El total se escribe $1 + 2 \\cdot 3$.',
+          pasos: [
+            { t: 'Primero los cuadernos: $2 \\cdot 3 = 6$.', por: ['¿Por qué multiplicar primero?', '$2 \\cdot 3$ es lo que cuestan los cuadernos. Hay que saberlo antes de sumar el lápiz.'] },
+            { t: 'Luego suma el lápiz: $1 + 6 = 7$ dólares.', por: ['¿Por qué no sumar primero?', '$1 + 2$ no es el precio de nada en la compra. Daría $3 \\cdot 3 = 9$, y pagarías de más.'] }
+          ],
+          cierre: 'Pagas $7$ dólares: $1 + 2 \\cdot 3 = 7$.'
+        },
+        metodo: {
+          t: 'El orden es: agrupación, potencias, multiplicaciones y divisiones, sumas y restas.',
+          pasos: [
+            { t: 'Calcula $20 - 3 \\cdot 2^2$. Primero la potencia: $2^2 = 4$.', por: ['¿Por qué la potencia antes?', 'La potencia es una multiplicación repetida. Va antes que las multiplicaciones sueltas.'] },
+            { t: 'Luego la multiplicación: $3 \\cdot 4 = 12$.', por: ['¿Por qué no restar $20 - 3$?', 'La resta va al final. El $3$ multiplica a la potencia.'] },
+            { t: 'Al final la resta: $20 - 12 = 8$.', por: ['¿Y si hay varias sumas y restas?', 'Se hacen de izquierda a derecha.'] }
+          ],
+          conecta: 'En el caso, el precio de los cuadernos era una multiplicación. Por eso iba antes que la suma.'
+        },
+        ejemplo2: {
+          cambia: 'hay un paréntesis',
+          t: 'Calcula $(20 - 3) \\cdot 2^2$.',
+          pasos: [
+            { t: 'Primero el paréntesis: $20 - 3 = 17$.', por: ['¿Por qué ahora la resta va primero?', 'El paréntesis manda: lo de adentro se hace antes que todo.'] },
+            { t: 'La potencia y la multiplicación: $2^2 = 4$ y $17 \\cdot 4 = 68$.', por: ['¿Cómo se hace $17 \\cdot 4$ de cabeza?', '$10 \\cdot 4 = 40$ y $7 \\cdot 4 = 28$. Juntos dan $68$.'] }
+          ],
+          cierre: 'El paréntesis cambió el resultado: $68$ en vez de $8$.'
+        },
+        error: 'Operar de izquierda a derecha sin mirar qué operación es: $1 + 2 \\cdot 3$ no es $9$. Las multiplicaciones van antes que las sumas.',
+        fichas: ['jerarquia'],
+        ahora: { q: 'Calcula $18 \\div 3 + 2 \\cdot 5$.', sol: ['Primero la división y la multiplicación: $18 \\div 3 = 6$ y $2 \\cdot 5 = 10$.', 'Luego la suma: $6 + 10 = 16$.'] }
+      },
+      {
+        t: 'Paréntesis, corchetes y llaves',
+        para: 'En la EPN aparecen expresiones con varios signos de agrupación. Hay que saber por dónde empezar y qué hace un menos delante.',
+        palabras: [['Signos de agrupación', 'paréntesis $(\\ )$, corchetes $[\\ ]$ y llaves $\\{\\ \\}$. Agrupan lo que va junto.'], ['Menos delante de un paréntesis', 'cambia el signo de todo lo que está adentro.']],
+        concreto: {
+          t: 'Tienes $10$ dólares y gastas $3$ en pan y $2$ en leche. Lo que queda se escribe $10 - (3 + 2)$.',
+          pasos: [
+            { t: 'Primero lo que gastas: $3 + 2 = 5$.', por: ['¿Por qué el paréntesis va primero?', 'Agrupa los dos gastos: juntos son lo que sale de tu bolsillo.'] },
+            { t: 'Te quedan $10 - 5 = 5$ dólares.', por: ['¿Y si quito el paréntesis?', 'Queda $10 - 3 - 2 = 5$. Se restan los dos gastos: el menos afecta a los dos.'] }
+          ],
+          cierre: 'Entonces $10 - (3 + 2) = 10 - 3 - 2 = 5$.'
+        },
+        metodo: {
+          t: 'Se resuelve de adentro hacia afuera: paréntesis, luego corchetes, luego llaves.',
+          pasos: [
+            { t: 'Calcula $2 \\cdot [12 - (4 + 5)]$. Lo de más adentro: $4 + 5 = 9$.', por: ['¿Por qué empezar por adentro?', 'El corchete necesita el valor del paréntesis para calcularse.'] },
+            { t: 'El corchete: $12 - 9 = 3$.', por: ['¿Ya se puede multiplicar?', 'Sí: el corchete ya es un solo número.'] },
+            { t: 'Afuera: $2 \\cdot 3 = 6$.', por: ['¿Por qué el 2 va al final?', 'Está fuera de todo: multiplica al resultado del corchete.'] }
+          ],
+          conecta: 'Como con los gastos: primero se junta lo agrupado y después se usa.'
+        },
+        ejemplo2: {
+          cambia: 'adentro hay una resta',
+          t: 'Calcula $10 - (6 - 2)$.',
+          pasos: [
+            { t: 'Adentro: $6 - 2 = 4$. Luego $10 - 4 = 6$.', por: ['¿Se puede hacer sin calcular adentro?', 'Sí, si cambias los dos signos: queda $10 - 6 + 2$.'] },
+            { t: 'Comprueba sin paréntesis: $10 - 6 + 2 = 6$.', por: ['¿Por qué el 2 pasa a sumar?', 'Debías restar $6 - 2$, que es menos que $6$. Si restas el $6$ entero, quitaste $2$ de más: hay que devolverlos.'] }
+          ]
+        },
+        error: 'Quitar un paréntesis con un menos delante sin cambiar los signos: $10 - (6 - 2)$ no es $10 - 6 - 2$, que daría $2$.',
+        fichas: ['signos-agrupacion', 'jerarquia'],
+        ahora: { q: 'Calcula $20 - [3 + (8 - 5)]$.', sol: ['Adentro: $8 - 5 = 3$. El corchete: $3 + 3 = 6$.', 'Afuera: $20 - 6 = 14$.'] }
+      },
+      {
+        t: 'De palabras a símbolos',
+        para: 'Muchos problemas dicen la operación con palabras: «el doble de», «la diferencia entre». Hay que escribirla bien antes de calcular.',
+        palabras: [['Doble, triple', 'multiplicar por $2$, por $3$.'], ['Mitad, tercera parte', 'dividir para $2$, para $3$.'], ['Suma, diferencia, producto, cociente', 'los resultados de sumar, restar, multiplicar y dividir.']],
+        concreto: {
+          t: '«El doble de la suma de $3$ y $4$».',
+          pasos: [
+            { t: 'La suma de $3$ y $4$: $3 + 4$.', por: ['¿Por qué empezar por la suma?', '«El doble de» se aplica a algo: a la suma. Primero se arma esa suma.'] },
+            { t: 'El doble de esa suma: $2 \\cdot (3 + 4) = 2 \\cdot 7 = 14$.', por: ['¿Por qué el paréntesis?', 'Se duplica toda la suma. Sin paréntesis, $2 \\cdot 3 + 4 = 10$ duplicaría solo el $3$.'] }
+          ],
+          cierre: 'La frase vale $14$.'
+        },
+        metodo: {
+          t: 'La primera operación que se nombra es la última que se hace. Lo que viene después de «de» o «entre» va agrupado.',
+          pasos: [
+            { t: '«La diferencia entre $20$ y el triple de $4$»: la operación principal es una resta.', por: ['¿Cómo se reconoce?', '«La diferencia entre» se nombra primero: es $20$ menos algo.'] },
+            { t: 'Lo que se resta es el triple de $4$: $3 \\cdot 4$.', por: ['¿Hace falta paréntesis aquí?', 'No: la multiplicación ya va antes que la resta.'] },
+            { t: 'Escribe y calcula: $20 - 3 \\cdot 4 = 20 - 12 = 8$.', por: ['¿Por qué el 20 va primero?', '«Entre $20$ y…»: el primero que se nombra va primero en la resta.'] }
+          ],
+          conecta: 'En el caso, la frase empezaba con «el doble de». Esa era la operación principal, y la suma iba en paréntesis.'
+        },
+        ejemplo2: {
+          cambia: 'las mismas palabras en otro orden',
+          t: '«El triple de la diferencia entre $20$ y $4$».',
+          pasos: [
+            { t: 'La operación principal es «el triple de»: se multiplica por $3$ todo lo que sigue.', por: ['¿Cómo se reconoce?', 'Es lo primero que se dice.'] },
+            { t: 'Lo que sigue es la diferencia: $3 \\cdot (20 - 4) = 3 \\cdot 16 = 48$.', por: ['¿Por qué ahora sí hay paréntesis?', 'Se triplica toda la resta, no solo el $20$.'] }
+          ],
+          cierre: 'Sale $48$ en vez de $8$: el orden de las palabras cambió la cuenta.'
+        },
+        error: 'Olvidar el paréntesis: «el doble de la suma de $3$ y $4$» no es $2 \\cdot 3 + 4$. Así solo se duplica el $3$.',
+        fichas: ['jerarquia', 'signos-agrupacion'],
+        ahora: { q: 'Escribe y calcula «la mitad de la suma de $10$ y $6$».', sol: ['La operación principal es «la mitad de»: $(10 + 6) \\div 2$.', 'Calcula: $16 \\div 2 = 8$.'] }
+      }
+    ],
     ej: [[1, 3], [2, 8]],
     errores: ['Sumar antes de multiplicar: $5 + 2 \\cdot 3 = 21$ ✗ (es $11$).', 'Creer que $-3^2 = 9$ ✗ (es $-9$).', 'Al quitar un paréntesis precedido de menos, cambiar solo el primer signo.', 'Dividir de derecha a izquierda: $24 \\div 4 \\div 2 = 3$, no $12$.'],
     preguntas: [
@@ -506,6 +715,105 @@
       no: '<p>No sumes numerador con numerador y denominador con denominador: $\\dfrac12 + \\dfrac13 \\ne \\dfrac25$. No simplifiques sumandos, solo factores.</p>',
       porque: '<p>Solo se pueden sumar partes del mismo tamaño: por eso primero se cambia a un denominador común. Multiplicar arriba y abajo por el mismo número no cambia el valor, porque es multiplicar por 1.</p>'
     }),
+    leccion: [
+      {
+        t: 'Sumar y restar fracciones',
+        para: 'Las fracciones aparecen en casi todos los temas de la EPN y la PAA: recetas, probabilidades, ecuaciones. Sumarlas bien es la base.',
+        palabras: [['Numerador', 'el número de arriba: cuántas partes tomas.'], ['Denominador', 'el número de abajo: en cuántas partes iguales se divide el entero.'], ['Fracciones equivalentes', 'valen lo mismo aunque se escriban distinto: $\\dfrac{1}{2} = \\dfrac{2}{4}$.']],
+        concreto: {
+          t: 'Comes $\\dfrac{1}{4}$ de una pizza y luego $\\dfrac{2}{4}$.',
+          pasos: [
+            { t: 'Las dos fracciones son cuartos: puedes contar cuartos.', por: ['¿Por qué importa que sean cuartos?', 'Los pedazos son del mismo tamaño. Así se pueden contar juntos.'] },
+            { t: '$1$ cuarto más $2$ cuartos son $3$ cuartos: $\\dfrac{1}{4} + \\dfrac{2}{4} = \\dfrac{3}{4}$.', por: ['¿Por qué no se suman los 4?', 'El $4$ dice el tamaño del pedazo, y ese no cambia. Solo cambia cuántos pedazos tienes.'] }
+          ],
+          cierre: 'Comiste $\\dfrac{3}{4}$ de la pizza.'
+        },
+        metodo: {
+          t: 'Si los denominadores son distintos, primero se pasan a pedazos del mismo tamaño.',
+          pasos: [
+            { t: 'Calcula $\\dfrac{1}{2} + \\dfrac{1}{3}$. Busca un denominador común: $6$.', por: ['¿Por qué 6?', 'Es el menor número que se divide para $2$ y para $3$. Medios y tercios se pueden partir en sextos.'] },
+            { t: 'Cambia cada una: $\\dfrac{1}{2} = \\dfrac{3}{6}$ y $\\dfrac{1}{3} = \\dfrac{2}{6}$.', por: ['¿Cómo se pasa de medios a sextos?', 'Cada medio se parte en $3$ sextos: se multiplica arriba y abajo por $3$.'] },
+            { t: 'Suma los sextos: $\\dfrac{3}{6} + \\dfrac{2}{6} = \\dfrac{5}{6}$.', por: ['¿Se puede simplificar?', 'No: ningún número mayor que $1$ divide a la vez a $5$ y a $6$.'] }
+          ],
+          conecta: 'Es lo mismo que con la pizza: con pedazos del mismo tamaño, se cuentan.'
+        },
+        ejemplo2: {
+          cambia: 'es una resta',
+          t: 'Calcula $\\dfrac{3}{4} - \\dfrac{1}{6}$.',
+          pasos: [
+            { t: 'Denominador común $12$: $\\dfrac{3}{4} = \\dfrac{9}{12}$ y $\\dfrac{1}{6} = \\dfrac{2}{12}$.', por: ['¿Por qué 12?', 'Es el menor número que se divide para $4$ y para $6$.'] },
+            { t: 'Resta los doceavos: $\\dfrac{9}{12} - \\dfrac{2}{12} = \\dfrac{7}{12}$.', por: ['¿Cambia algo por ser resta?', 'No: con pedazos iguales, se quitan pedazos.'] }
+          ]
+        },
+        error: 'Sumar arriba con arriba y abajo con abajo: $\\dfrac{1}{2} + \\dfrac{1}{3}$ no es $\\dfrac{2}{5}$. Media pizza más un poco no puede dar menos de media, y $\\dfrac{2}{5}$ es menos.',
+        fichas: ['sumar-fracciones', 'comparar-fracciones'],
+        ahora: { q: 'Calcula $\\dfrac{2}{3} + \\dfrac{1}{4}$.', sol: ['Denominador común $12$: $\\dfrac{2}{3} = \\dfrac{8}{12}$ y $\\dfrac{1}{4} = \\dfrac{3}{12}$.', 'Suma: $\\dfrac{8}{12} + \\dfrac{3}{12} = \\dfrac{11}{12}$.'] }
+      },
+      {
+        t: 'Multiplicar y dividir fracciones',
+        para: '«La mitad de los tres cuartos» o «cuántas porciones de un octavo caben» son multiplicaciones y divisiones de fracciones. Aparecen en la PAA y en la EPN.',
+        palabras: [['Recíproco', 'la fracción volteada: el recíproco de $\\dfrac{2}{3}$ es $\\dfrac{3}{2}$.'], ['Simplificar', 'dividir arriba y abajo para el mismo número.']],
+        concreto: {
+          t: 'Tienes $\\dfrac{3}{4}$ de una torta y te comes la mitad de eso.',
+          pasos: [
+            { t: 'Parte cada cuarto en $2$: la torta queda en $8$ pedazos iguales.', por: ['¿Por qué partir en 2?', 'Quieres la mitad de cada cuarto. Un cuarto partido en $2$ son dos octavos.'] },
+            { t: 'De cada cuarto te comes $1$ octavo. Son $3$ cuartos: te comes $3$ octavos.', por: ['¿Por qué 3 octavos?', 'Un octavo por cada uno de los $3$ cuartos.'] }
+          ],
+          cierre: 'La mitad de $\\dfrac{3}{4}$ es $\\dfrac{3}{8}$.'
+        },
+        metodo: {
+          t: 'Para multiplicar: arriba por arriba y abajo por abajo. Para dividir: multiplica por el recíproco.',
+          pasos: [
+            { t: 'Multiplica: $\\dfrac{1}{2} \\cdot \\dfrac{3}{4} = \\dfrac{1 \\cdot 3}{2 \\cdot 4} = \\dfrac{3}{8}$.', por: ['¿Por qué «la mitad de» es multiplicar?', '«La mitad de algo» es $\\dfrac{1}{2}$ por ese algo.'] },
+            { t: 'Divide $\\dfrac{3}{4} \\div \\dfrac{1}{8}$: voltea la segunda, $\\dfrac{3}{4} \\cdot \\dfrac{8}{1} = \\dfrac{24}{4} = 6$.', por: ['¿Por qué se voltea?', 'Dividir para $\\dfrac{1}{8}$ es preguntar cuántos octavos caben. En cada entero caben $8$, así que se multiplica por $8$.'] }
+          ],
+          conecta: 'En el caso partiste en $2 \\cdot 4 = 8$ pedazos y tomaste $1 \\cdot 3 = 3$: son los mismos productos.'
+        },
+        ejemplo2: {
+          cambia: 'conviene simplificar antes de multiplicar',
+          t: 'Calcula $\\dfrac{4}{9} \\cdot \\dfrac{3}{8}$.',
+          pasos: [
+            { t: 'Simplifica en cruz: el $4$ con el $8$, para $4$; el $3$ con el $9$, para $3$.', por: ['¿Se puede simplificar en cruz?', 'Sí: todo se multiplica junto. Cualquier número de arriba se simplifica con cualquiera de abajo.'] },
+            { t: 'Queda $\\dfrac{1}{3} \\cdot \\dfrac{1}{2} = \\dfrac{1}{6}$.', por: ['¿Da lo mismo sin simplificar?', 'Sí: sale $\\dfrac{12}{72}$, que también es $\\dfrac{1}{6}$. Pero los números quedan más grandes.'] }
+          ]
+        },
+        error: 'Al dividir, voltear la primera fracción en vez de la segunda. Se voltea la que divide.',
+        fichas: ['multiplicar-fracciones'],
+        ahora: { q: 'Calcula $\\dfrac{2}{3} \\div \\dfrac{4}{9}$.', sol: ['Voltea la segunda: $\\dfrac{2}{3} \\cdot \\dfrac{9}{4} = \\dfrac{18}{12}$.', 'Simplifica para $6$: $\\dfrac{18}{12} = \\dfrac{3}{2}$.'] }
+      },
+      {
+        t: 'De decimal a fracción y de fracción a decimal',
+        para: 'Las opciones de la EPN y la PAA mezclan $0{,}75$ y $\\dfrac{3}{4}$. Hay que pasar de una forma a otra sin calculadora.',
+        palabras: [['Décimo, centésimo', '$0{,}1 = \\dfrac{1}{10}$ y $0{,}01 = \\dfrac{1}{100}$.']],
+        concreto: {
+          t: 'Tienes $0{,}75$ dólares: $75$ centavos.',
+          pasos: [
+            { t: 'Un dólar tiene $100$ centavos: $75$ centavos son $\\dfrac{75}{100}$ de dólar.', por: ['¿Por qué sobre 100?', 'Cada centavo es una de las $100$ partes del dólar.'] },
+            { t: 'Simplifica para $25$: $\\dfrac{75}{100} = \\dfrac{3}{4}$.', por: ['¿Por qué para 25?', '$25$ divide a los dos: $75 \\div 25 = 3$ y $100 \\div 25 = 4$.'] }
+          ],
+          cierre: 'Entonces $0{,}75 = \\dfrac{3}{4}$: tres monedas de $25$ centavos.'
+        },
+        metodo: {
+          t: 'Decimal a fracción: las cifras van sobre $10$, $100$ o $1000$, y se simplifica. Fracción a decimal: se divide arriba para abajo.',
+          pasos: [
+            { t: 'Decimal a fracción: $0{,}4 = \\dfrac{4}{10} = \\dfrac{2}{5}$.', por: ['¿Cómo se sabe si va sobre 10 o sobre 100?', 'Una cifra después de la coma: sobre $10$. Dos cifras: sobre $100$.'] },
+            { t: 'Fracción a decimal: $\\dfrac{3}{8}$ es $3 \\div 8 = 0{,}375$.', por: ['¿Cómo se divide 3 para 8?', 'Agrega ceros. $30 \\div 8$ da $3$ y sobra $6$; $60 \\div 8$ da $7$ y sobra $4$; $40 \\div 8 = 5$.'] }
+          ],
+          conecta: 'Los centavos del caso son eso mismo: dos cifras después de la coma, sobre $100$.'
+        },
+        ejemplo2: {
+          cambia: 'el denominador es 25',
+          t: 'Pasa $\\dfrac{7}{25}$ a decimal.',
+          pasos: [
+            { t: 'Multiplica arriba y abajo por $4$: $\\dfrac{7}{25} = \\dfrac{28}{100}$.', por: ['¿Por qué por 4?', 'Porque $25 \\cdot 4 = 100$. Con denominador $100$, el decimal se lee directo.'] },
+            { t: 'Lee: $\\dfrac{28}{100} = 0{,}28$.', por: ['¿Por qué dos cifras?', 'Son centésimos: dos lugares después de la coma.'] }
+          ]
+        },
+        error: 'Leer $0{,}4$ como $\\dfrac{1}{4}$. Son $4$ décimos, $\\dfrac{4}{10}$, no un cuarto.',
+        fichas: ['decimal-a-fraccion', 'comparar-fracciones'],
+        ahora: { q: 'Pasa $0{,}35$ a fracción.', sol: ['Dos cifras: $0{,}35 = \\dfrac{35}{100}$.', 'Simplifica para $5$: $\\dfrac{35}{100} = \\dfrac{7}{20}$.'] }
+      }
+    ],
     ej: [[0, 5], [2, 3], [4, 9]],
     errores: ['Sumar «en línea»: $\\dfrac{a}{b} + \\dfrac{c}{d} = \\dfrac{a + c}{b + d}$ ✗.', 'Dividir sin invertir la segunda fracción.', 'Creer que $\\dfrac17 > \\dfrac13$ porque 7 es mayor que 3.', 'Escribir $0{,}25 = \\dfrac{25}{10}$ (son centésimos: $\\dfrac{25}{100}$).'],
     preguntas: [
@@ -653,6 +961,76 @@
       no: '<p>No confundas «el triple de un número disminuido en 5» ($3x - 5$) con «el triple de un número disminuido en 5 unidades antes» ($3(x - 5)$): lee con cuidado dónde va el paréntesis. Al reemplazar un negativo, no olvides el paréntesis.</p>',
       porque: '<p>Una ecuación es una balanza en equilibrio: si se suma, resta, multiplica o divide lo mismo en los dos lados (sin dividir para 0), sigue en equilibrio y la solución no cambia.</p>'
     }),
+    leccion: [
+      {
+        t: 'Letras que guardan números',
+        para: 'En la EPN y la PAA muchos datos vienen con letras. Hay que traducir frases a letras y reemplazar números.',
+        palabras: [['Variable', 'una letra que guarda un número que puede cambiar.'], ['Expresión algebraica', 'una cuenta con números y letras, como $3n + 2$.'], ['Valor numérico', 'el número que da la expresión al cambiar la letra por un número.']],
+        concreto: {
+          t: 'Un taxi cobra $2$ dólares al subir y $3$ dólares por kilómetro. ¿Cuánto cuesta un viaje de $4$ km?',
+          pasos: [
+            { t: 'Los kilómetros cuestan $3 \\cdot 4 = 12$ dólares.', por: ['¿Por qué se multiplica?', 'Cada kilómetro suma $3$ dólares. Cuatro kilómetros son cuatro veces $3$.'] },
+            { t: 'Suma lo de subir: $12 + 2 = 14$ dólares.', por: ['¿Por qué el $2$ se suma una sola vez?', 'Se paga al subir, una vez por viaje. No depende de los kilómetros.'] }
+          ],
+          cierre: 'El viaje cuesta $14$ dólares.'
+        },
+        metodo: {
+          t: 'Llama $n$ a los kilómetros. La regla del taxi es $3n + 2$, y sirve para cualquier viaje.',
+          pasos: [
+            { t: '$3n$ significa $3 \\cdot n$: el número pegado a la letra la multiplica.', por: ['¿Por qué no se escribe el punto?', 'Es una costumbre para escribir menos. $3n$ se lee «tres por ene».'] },
+            { t: 'Para $n = 4$: $3(4) + 2 = 12 + 2 = 14$.', por: ['¿Por qué el $4$ va entre paréntesis?', 'Así se ve que el $3$ multiplica al $4$. Sin paréntesis parecería el número $34$.'] }
+          ],
+          conecta: 'Es la misma cuenta del caso: $3 \\cdot 4 + 2$. La letra solo guarda el lugar de los kilómetros.'
+        },
+        ejemplo2: {
+          cambia: 'el número es negativo y hay un cuadrado',
+          t: 'Calcula $x^2 - 2x$ para $x = -3$.',
+          pasos: [
+            { t: 'Reemplaza con paréntesis: $(-3)^2 - 2(-3)$.', por: ['¿Por qué aquí el paréntesis importa más?', 'El menos es parte del número. Sin paréntesis, el cuadrado tocaría solo al $3$.'] },
+            { t: 'La potencia primero: $(-3)^2 = (-3) \\cdot (-3) = 9$.', por: ['¿Por qué da positivo?', 'Menos por menos da más.'] },
+            { t: 'Luego $-2(-3) = 6$, y al final $9 + 6 = 15$.', por: ['¿Por qué $-2(-3)$ da $6$ positivo?', 'Otra vez es menos por menos, que da más.'] }
+          ],
+          cierre: 'El valor es $15$. Lo que cambió fue el paréntesis: con negativos no se puede omitir.'
+        },
+        error: 'Reemplazar un negativo sin paréntesis. Escribir $-3^2$ eleva solo el $3$ y da $-9$. Con paréntesis, $(-3)^2$ da $9$.',
+        fichas: ['lenguaje-algebraico', 'valor-numerico'],
+        ahora: { q: 'Una entrada de cine cuesta $5$ dólares y un canguil, $3$ dólares. Escribe el costo de $n$ entradas y un canguil. Calcúlalo para $n = 6$.', sol: ['Cada entrada suma $5$: son $5n$ dólares. El canguil va una vez: $5n + 3$.', 'Para $n = 6$: $5(6) + 3 = 30 + 3 = 33$ dólares.'] }
+      },
+      {
+        t: 'Ecuaciones de uno y dos pasos',
+        para: 'La EPN pide resolver ecuaciones en casi todo el examen. Sirven para hallar un número que no conoces.',
+        palabras: [['Ecuación', 'una igualdad con una letra desconocida, como $2x + 3 = 11$.'], ['Incógnita', 'la letra cuyo valor buscas.'], ['Solución', 'el número que hace verdadera la igualdad.'], ['Despejar', 'dejar sola la incógnita en un lado de la igualdad.']],
+        concreto: {
+          t: 'Una balanza tiene $2$ cajas iguales y $3$ kg sueltos en un lado. En el otro hay $11$ kg. Está en equilibrio.',
+          pasos: [
+            { t: 'Quita $3$ kg de cada lado: quedan $2$ cajas contra $11 - 3 = 8$ kg.', por: ['¿Por qué de los dos lados?', 'Si quitas peso de un solo lado, la balanza se inclina. Quitando lo mismo de ambos, sigue en equilibrio.'] },
+            { t: 'Reparte en dos: una caja contra $8 \\div 2 = 4$ kg.', por: ['¿Por qué se divide para $2$?', 'Dos cajas iguales pesan $8$ kg. Una sola pesa la mitad.'] }
+          ],
+          cierre: 'Cada caja pesa $4$ kg.'
+        },
+        metodo: {
+          t: 'Escribe la balanza como ecuación: $2x + 3 = 11$. Haz en los dos lados la operación contraria.',
+          pasos: [
+            { t: 'Resta $3$ en los dos lados: $2x = 8$.', por: ['¿Por qué se quita primero el $3$?', 'El $3$ está sumado aparte. El $2$ está pegado a la $x$ y se quita después, como en la balanza.'] },
+            { t: 'Divide para $2$ los dos lados: $x = 4$.', por: ['¿Por qué dividir y no restar $2$?', 'El $2$ multiplica a la $x$. Lo contrario de multiplicar es dividir.'] },
+            { t: 'Comprueba: $2(4) + 3 = 8 + 3 = 11$.', por: ['¿Para qué se comprueba?', 'Si al reemplazar sale el número del otro lado, la solución es correcta.'] }
+          ],
+          conecta: 'Cada paso es uno de la balanza. Quitar $3$ kg es restar $3$, y repartir en dos es dividir para $2$.'
+        },
+        ejemplo2: {
+          cambia: 'la $x$ está dividida y hay una resta',
+          t: 'Resuelve $\\dfrac{x}{3} - 2 = 5$.',
+          pasos: [
+            { t: 'Suma $2$ en los dos lados: $\\dfrac{x}{3} = 7$.', por: ['¿Por qué sumar?', 'El $2$ está restando. Lo contrario de restar es sumar.'] },
+            { t: 'Multiplica por $3$ los dos lados: $x = 21$.', por: ['¿Por qué multiplicar?', 'La $x$ está dividida para $3$. Lo contrario de dividir es multiplicar.'] }
+          ],
+          cierre: 'Comprueba: $21 \\div 3 - 2 = 7 - 2 = 5$. El orden es el mismo: primero lo que está aparte, luego lo pegado a la $x$.'
+        },
+        error: 'Quitar restando un número que multiplica. En $2x = 8$, restar $2$ daría $x = 6$, pero $2 \\cdot 6 = 12$. Lo que multiplica se quita dividiendo.',
+        fichas: ['despejar', 'plantear-ecuacion'],
+        ahora: { q: 'Resuelve $5x - 4 = 26$.', sol: ['Suma $4$ en los dos lados: $5x = 30$.', 'Divide para $5$: $x = 6$.', 'Comprueba: $5(6) - 4 = 30 - 4 = 26$.'] }
+      }
+    ],
     ej: [[0, 4], [3, 2]],
     errores: ['Reemplazar $x = -2$ en $x^2$ sin paréntesis: $-2^2 = -4$ ✗.', 'Pasar a restar un número que multiplica.', 'Traducir «la diferencia entre a y b» como $b - a$.', 'Olvidar comprobar la solución en la ecuación original.'],
     preguntas: [
@@ -843,6 +1221,110 @@
       no: '<p>No inviertas el orden del par: $(2;\\ 5) \\ne (5;\\ 2)$. No des un área en cm (es cm²). La altura de un triángulo es perpendicular a la base, no un lado inclinado.</p>',
       porque: '<p>Un rectángulo de $b \\times h$ contiene $b \\cdot h$ cuadraditos de 1×1. Un triángulo es la mitad de un rectángulo de la misma base y altura; por eso se divide para 2.</p>'
     }),
+    leccion: [
+      {
+        t: 'El plano cartesiano',
+        para: 'Las gráficas de la PAA y la geometría de la EPN ubican puntos con dos números. Hay que leerlos sin cambiar el orden.',
+        palabras: [['Ejes', 'dos rectas numéricas que se cruzan. La horizontal es el eje $x$ y la vertical, el eje $y$.'], ['Origen', 'el cruce de los ejes, el punto $(0;\\ 0)$.'], ['Par ordenado', '$(x;\\ y)$: primero el avance horizontal, luego el vertical.'], ['Cuadrantes', 'las cuatro zonas que forman los ejes. Se numeran I, II, III y IV, empezando arriba a la derecha y girando hacia la izquierda.']],
+        concreto: {
+          t: 'Sales de la plaza. Caminas $3$ cuadras hacia la derecha y luego $2$ cuadras hacia arriba.',
+          fig: L.fig({ kind: 'cart', x: [-1, 5], y: [-1, 4], grid: true, pts: [{ p: [3, 2], l: 'P' }], alt: 'Punto P tres cuadras a la derecha y dos hacia arriba del origen' }),
+          pasos: [
+            { t: 'El avance horizontal es $3$ hacia la derecha: $x = 3$.', por: ['¿Por qué es positivo?', 'A la derecha del origen los números son positivos, como en la recta numérica.'] },
+            { t: 'El avance vertical es $2$ hacia arriba: $y = 2$.', por: ['¿Por qué va segundo?', 'Es la regla del par ordenado: primero se dice el horizontal y después el vertical.'] }
+          ],
+          cierre: 'Tu posición es el punto $(3;\\ 2)$.'
+        },
+        metodo: {
+          t: 'Para leer cualquier punto, sal del origen y mide dos avances con su signo.',
+          pasos: [
+            { t: 'Horizontal: a la derecha es positivo y a la izquierda, negativo.', por: ['¿Por qué hay negativos?', 'El eje $x$ es una recta numérica completa. A la izquierda del cero están los negativos.'] },
+            { t: 'Vertical: arriba es positivo y abajo, negativo.', por: ['¿Por qué arriba es positivo?', 'El eje $y$ es otra recta numérica, puesta de pie. Los positivos quedan arriba del cero.'] },
+            { t: 'Escribe $(x;\\ y)$ en ese orden.', por: ['¿Qué pasa si cambio el orden?', 'Es otro punto: $(3;\\ 2)$ y $(2;\\ 3)$ quedan en lugares distintos.'] }
+          ],
+          conecta: 'En el caso, la derecha y arriba dieron dos positivos. Con la izquierda o abajo, el número lleva signo menos.'
+        },
+        ejemplo2: {
+          cambia: 'el punto está a la izquierda del origen',
+          t: 'Un punto está $4$ unidades a la izquierda y $3$ hacia arriba.',
+          pasos: [
+            { t: 'A la izquierda es negativo: $x = -4$.', por: ['¿Por qué cambia solo la $x$?', 'Solo el avance horizontal fue hacia la izquierda. El vertical sigue hacia arriba.'] },
+            { t: 'Hacia arriba es positivo: $y = 3$. El punto es $(-4;\\ 3)$.', por: ['¿En qué cuadrante queda?', 'Izquierda y arriba es el cuadrante II.'] }
+          ],
+          cierre: 'Los pasos son los mismos. Solo cambió el signo de la $x$.'
+        },
+        error: 'Escribir el par al revés: $(y;\\ x)$. Primero va siempre el avance horizontal.',
+        fichas: ['plano-cartesiano'],
+        ahora: { q: '¿En qué cuadrante está el punto $(-4;\\ -2)$?', sol: ['$x = -4$ es negativo: el punto está a la izquierda.', '$y = -2$ es negativo: el punto está abajo.', 'Izquierda y abajo es el cuadrante III.'] }
+      },
+      {
+        t: 'Ángulos y sus tipos',
+        para: 'La geometría de la EPN y la PAA mide ángulos en grados. Hay que reconocer si un ángulo es agudo, recto, obtuso o llano.',
+        palabras: [['Ángulo', 'la abertura entre dos lados que salen del mismo punto.'], ['Vértice', 'el punto de donde salen los dos lados.'], ['Grado ($^\\circ$)', 'la unidad para medir ángulos. Una vuelta completa mide $360^\\circ$.'], ['Agudo, recto, obtuso, llano', 'menos de $90^\\circ$; justo $90^\\circ$; entre $90^\\circ$ y $180^\\circ$; justo $180^\\circ$.']],
+        concreto: {
+          t: 'Un reloj marca las $3$ en punto. ¿Cuánto mide el ángulo entre las agujas?',
+          pasos: [
+            { t: 'Una vuelta del reloj son $360^\\circ$ y tiene $12$ horas: cada hora es $360 \\div 12 = 30^\\circ$.', por: ['¿Por qué dividir para $12$?', 'Los $12$ números parten la vuelta en $12$ pedazos iguales.'] },
+            { t: 'De las $12$ a las $3$ hay $3$ horas: $3 \\cdot 30 = 90^\\circ$.', por: ['¿Por qué se cuenta desde las $12$?', 'A las $3$ en punto, la aguja larga apunta al $12$ y la corta al $3$.'] }
+          ],
+          cierre: 'Las agujas forman $90^\\circ$, una esquina: es un ángulo recto.'
+        },
+        metodo: {
+          t: 'Para clasificar un ángulo, compáralo con $90^\\circ$ y con $180^\\circ$.',
+          pasos: [
+            { t: 'Si mide menos de $90^\\circ$, es agudo. Si mide justo $90^\\circ$, es recto.', por: ['¿Por qué $90^\\circ$ es la referencia?', 'Es la esquina de una hoja, un cuarto de vuelta. Se reconoce a simple vista.'] },
+            { t: 'Entre $90^\\circ$ y $180^\\circ$ es obtuso. Justo $180^\\circ$ es llano.', por: ['¿Qué es un ángulo llano?', 'Media vuelta: los dos lados forman una línea recta.'] }
+          ],
+          conecta: 'El reloj de las $3$ dio justo $90^\\circ$. Por eso es la referencia para separar agudos de obtusos.'
+        },
+        ejemplo2: {
+          cambia: 'son las $5$ en punto',
+          t: '¿Qué tipo de ángulo forman las agujas a las $5$ en punto?',
+          pasos: [
+            { t: 'Hay $5$ horas desde las $12$: $5 \\cdot 30 = 150^\\circ$.', por: ['¿Por qué se usa otra vez $30^\\circ$?', 'Cada hora del reloj sigue midiendo $30^\\circ$. Solo cambia cuántas horas cuentas.'] },
+            { t: '$150^\\circ$ está entre $90^\\circ$ y $180^\\circ$: es obtuso.', por: ['¿Por qué no es llano?', 'Llano sería justo $180^\\circ$, a las $6$. Le faltan $30^\\circ$.'] }
+          ],
+          cierre: 'Con más horas, el ángulo se abre más y pasa de recto a obtuso.'
+        },
+        error: 'Fijarse en lo largos que son los lados. El tamaño de un ángulo es su abertura; alargar los lados no lo cambia.',
+        fichas: ['tipos-de-angulo'],
+        ahora: { q: '¿Cuánto mide y de qué tipo es el ángulo de las agujas a las $6$ en punto?', sol: ['Son $6$ horas desde las $12$: $6 \\cdot 30 = 180^\\circ$.', 'Justo $180^\\circ$ es un ángulo llano: las agujas forman una línea recta.'] }
+      },
+      {
+        t: 'Perímetro y área',
+        para: 'La PAA pregunta por cercas, pisos y terrenos. Hay que saber si piden el borde (perímetro) o la superficie (área).',
+        palabras: [['Perímetro', 'el largo de todo el borde. Se mide en m, cm…'], ['Área', 'cuánta superficie cubre la figura. Se mide en m², cm²…'], ['Altura de un triángulo', 'la distancia de un vértice al lado de enfrente, medida en ángulo recto.']],
+        concreto: {
+          t: 'Un patio rectangular mide $5$ m de largo y $3$ m de ancho.',
+          pasos: [
+            { t: 'Perímetro: $5 + 3 + 5 + 3 = 16$ m.', por: ['¿Por qué se suman cuatro lados?', 'Para cercar el patio hay que recorrer todo el borde: dos largos y dos anchos.'] },
+            { t: 'Área: $5 \\cdot 3 = 15$ m².', por: ['¿Por qué se multiplica?', 'Caben $3$ filas de $5$ baldosas de $1$ m de lado. Contarlas es multiplicar.'] }
+          ],
+          cierre: 'La cerca mide $16$ m y el piso cubre $15$ m².'
+        },
+        metodo: {
+          t: 'Rectángulo: área $= b \\cdot h$. Triángulo: área $= \\dfrac{b \\cdot h}{2}$. Perímetro: la suma de los lados.',
+          pasos: [
+            { t: 'Calcula el área de un triángulo de base $10$ cm y altura $7$ cm: $\\dfrac{10 \\cdot 7}{2} = \\dfrac{70}{2} = 35$ cm².', por: ['¿Por qué se divide para $2$?', 'Un rectángulo de $10$ por $7$ se parte en dos triángulos iguales por la diagonal. El triángulo es la mitad.'] },
+            { t: 'La altura se mide en ángulo recto con la base.', por: ['¿Por qué no sirve un lado inclinado?', 'El lado inclinado es más largo que la altura. Daría un área mayor que la real.'] }
+          ],
+          conecta: 'En el patio, $b = 5$ y $h = 3$. La fórmula del rectángulo es la cuenta de baldosas del caso.'
+        },
+        ejemplo2: {
+          cambia: 'la figura tiene forma de L',
+          t: 'Un terreno de $6$ m por $4$ m tiene recortada una esquina de $2$ m por $2$ m.',
+          fig: L.fig({ kind: 'geo', pts: { A: [0, 0], B: [6, 0], C: [6, 2], D: [4, 2], E: [4, 4], G: [0, 4] }, poly: [{ p: ['A', 'B', 'C', 'D', 'E', 'G'], fill: 1 }], seg: [['A', 'B', { l: '6 m' }], ['B', 'C'], ['C', 'D', { l: '2 m' }], ['D', 'E', { l: '2 m' }], ['E', 'G'], ['G', 'A', { l: '4 m' }]], ang: [{ v: 'A', a: 'B', b: 'G', right: true }, { v: 'B', a: 'C', b: 'A', right: true }], lab: false, alt: 'Rectángulo de 6 m por 4 m sin una esquina de 2 m por 2 m' }),
+          pasos: [
+            { t: 'Área: el rectángulo entero menos el recorte, $6 \\cdot 4 - 2 \\cdot 2 = 24 - 4 = 20$ m².', por: ['¿Por qué se resta?', 'La esquina recortada no es parte del terreno. Se calcula el rectángulo lleno y se quita lo que falta.'] },
+            { t: 'Perímetro: $6 + 2 + 2 + 2 + 4 + 4 = 20$ m.', por: ['¿De dónde salen los lados sin número?', 'El lado derecho mide $4 - 2 = 2$ m. El de arriba mide $6 - 2 = 4$ m.'] }
+          ],
+          cierre: 'El recorte bajó el área, pero el perímetro quedó igual al del rectángulo entero: $2 \\cdot (6 + 4) = 20$ m.'
+        },
+        error: 'Dar el perímetro cuando piden el área, o al revés. El área va en unidades cuadradas, como m², y el perímetro en m.',
+        fichas: ['area-perimetro', 'area-compuesta'],
+        ahora: { q: 'Un cuadrado tiene lados de $6$ cm. Calcula su perímetro y su área.', sol: ['Perímetro: cuatro lados iguales, $4 \\cdot 6 = 24$ cm.', 'Área: $6 \\cdot 6 = 36$ cm².'] }
+      }
+    ],
     ej: [[0, 3], [2, 6], [4, 2]],
     errores: ['Leer $(y;\\ x)$ en lugar de $(x;\\ y)$.', 'Dar el perímetro cuando piden el área, o al revés.', 'Olvidar dividir para 2 en el área del triángulo.', 'Usar como altura un lado inclinado.'],
     preguntas: [

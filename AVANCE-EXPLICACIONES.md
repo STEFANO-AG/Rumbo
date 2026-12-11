@@ -56,11 +56,11 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 
 | Subtema | Lecciones nuevas |
 |---|---|
-| 0.1 Operaciones con números naturales y división larga | — |
-| 0.2 Jerarquía de operaciones y signos de agrupación | — |
-| 0.3 Fracciones y decimales desde cero | — |
-| 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | — |
-| 0.5 Plano cartesiano, ángulos, perímetro y área básicos | — |
+| 0.1 Operaciones con números naturales y división larga | 3 |
+| 0.2 Jerarquía de operaciones y signos de agrupación | 3 |
+| 0.3 Fracciones y decimales desde cero | 3 |
+| 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 2 |
+| 0.5 Plano cartesiano, ángulos, perímetro y área básicos | 3 |
 | 1.1 Números enteros: operaciones, recta numérica y valor absoluto | — |
 | 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | — |
 | 1.3 Números racionales: fracciones, fracciones compuestas y decimales | — |
@@ -103,4 +103,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 1 de 46.
+Subtemas con lección nueva: 6 de 46.

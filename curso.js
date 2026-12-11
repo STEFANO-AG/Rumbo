@@ -187,6 +187,9 @@
     // Mezcla mínima de cada test (Física: conceptual, gráfica y varios pasos; Matemática: comprensión, procedimiento y aplicación).
     const MIX = cfg.mix || [['concepto', 2], ['fig', 2], ['pasos', 3]], MIXT = cfg.mixText || 'al menos una conceptual, una de gráfica o diagrama y un problema de varios pasos';
     const mk = (qid, extra) => Object.assign({ qid, seed: freshSeed(qid) }, extra || {});
+    // Piezas para la escalera de refuerzo (mat-escalera.js): el motor de sesiones, la lección del subtema y la
+    // elección de ejercicios no vistos. Una materia sin escalera no las usa.
+    EXT.esc = { runSession: c => runSession(c), mk, exhausted: id => exhausted(id), lesson: tid => lessonHTML(tid) };
     // Juego de preguntas con al menos una conceptual, una de gráfica o diagrama y un problema de varios pasos.
     function mixedSet(tid, n, ds) { return enPrueba(() => mixedSet0(tid, n, ds)); }
     function mixedSet0(tid, n, ds) {
@@ -265,7 +268,7 @@
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
             ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
             ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
-            ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${msol(q)}</div>`;
+            ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${cfg0.fbExtra ? cfg0.fbExtra(r, q, cfg) : ''}${msol(q, r.sel)}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
         const btns = !st.checked
@@ -314,7 +317,7 @@
         const res = { qid: it.qid, seed: it.seed, key: q.key, t: q.topic, d: q.d, kind: q.kind, ok, conf, cri, mis, idk, help: st.help, sel: idk ? null : cur.open ? 'open' : st.sel, open: cur.open, val: st.val, unit: st.unit, yours: cur.open && OPEN.yours ? OPEN.yours(st, q) : null, tag: it.tag, ms: now() - shown, msg, tipo: q.tipo || null };
         if (cur.why) Object.assign(res, { ansOk, whyOk, wsel: idk ? null : st.wsel, wOrder: cur.wOrder });
         if (!idk && mis) noteMis(mis, conf, q.topic);
-        if (cfg.record !== false && !(idk && cfg.recMode === 'diag')) record(it.qid, ok, { mode: cfg.recMode || 'practice', help: st.help, ms: res.ms, seed: it.seed, cat: idk ? 'desconocimiento' : '' });
+        if (cfg.record !== false && !(idk && cfg.recMode === 'diag')) record(it.qid, ok, { mode: cfg.recMode || 'practice', help: st.help, ms: res.ms, seed: it.seed, cat: idk ? 'desconocimiento' : '', sel: res.sel, prueba: !cfg.immediate });
         // Microlección: dos fallos seguidos del mismo tipo de ejercicio.
         const prev = results.length ? results[results.length - 1] : null;
         if (cfg0.micro) { const mc = cfg0.micro(res, prev, q, results); if (mc) res.micro = mc; }
@@ -350,7 +353,7 @@
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
           <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div>${A.lecturaBox ? A.lecturaBox(q) : ''}<div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
           <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>${why}
-          ${!r.ok && r.mis ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q)}</details>`}</div></div>`;
+          ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q, r.sel)}</details>`}</div></div>`;
       }).join('')}</div>`;
     }
     // hiWrong: concepciones erróneas (respuesta incorrecta con certeza alta). En ítems de tres niveles se usa la
@@ -422,6 +425,8 @@
       for (let i = 0; i < ks.length; i++) if (!stepDone(tid, ks[i])) return ks[i];
       return 7;
     }
+    // Lección completa de un subtema (clase y ejemplos resueltos), para mostrarla fuera de su página.
+    const lessonHTML = tid => { const t = TOPIC[tid]; return `<h3>Clase</h3>${L.tex(t.teoria, true)}<h3>Ejemplos resueltos</h3>${t.ej.map((e, i) => exampleHTML(t, e, i)).join('')}`; };
     function exampleHTML(t, e, i) {
       let q;
       if (e && e.static) { const x = e.static; q = { tex: true, q: x.q, qk: [x.g ? `Usa $g = ${x.g === 9.8 ? '9{,}8' : '10'}\\un{m/s^2}$.` : '', x.conv].filter(Boolean).join(' '), fig: x.fig, s: x.sol }; }

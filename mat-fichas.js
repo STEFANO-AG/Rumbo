@@ -1921,6 +1921,34 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$y = 2(x + 1)^2 - 3$: vértice $(-1;\\ -3)$; abre hacia arriba porque $2 > 0$.',
     error: 'Leer el vértice de $(x + 2)^2 - 1$ como $(2;\\ -1)$. Es $(-2;\\ -1)$.',
     rel: ['transformaciones-funciones', 'dominio-recorrido']
+  },
+  'modelo-lineal': {
+    t: 'Modelo lineal', tema: 'mt43', exam: 'AMBOS',
+    que: 'Una fórmula $y = mx + b$ para algo que cambia lo mismo por cada unidad. $b$ es el valor inicial y $m$, el cambio por unidad.',
+    cuando: 'Hay un cargo fijo más un precio por unidad, o algo que crece o baja a ritmo constante.',
+    como: [
+      'Identifica el valor inicial $b$: lo que hay cuando $x = 0$.',
+      'Identifica el cambio por unidad $m$. Con dos datos, $m = \\dfrac{\\Delta y}{\\Delta x}$.',
+      'Escribe $y = mx + b$ y reemplaza el valor que piden.'
+    ],
+    porque: 'Si cada unidad suma lo mismo, después de $x$ unidades se sumó $m$ unas $x$ veces. Eso es $mx$, más lo que había al inicio.',
+    ejemplo: 'Taxi: $2$ dólares al subir y $0{,}5$ por kilómetro. Con $10$ km: $2 + 0{,}5 \\cdot 10 = 7$ dólares.',
+    error: 'Multiplicar también el cargo fijo por la cantidad de unidades.',
+    rel: ['pendiente', 'ecuacion-recta']
+  },
+  'maximo-minimo-cuadratica': {
+    t: 'Máximo o mínimo de una cuadrática', tema: 'mt43', exam: 'AMBOS',
+    que: 'Una función $y = ax^2 + bx + c$ tiene su valor más alto o más bajo en el vértice de su parábola.',
+    cuando: 'Piden la altura máxima, la ganancia o el ingreso máximo, o el valor mínimo.',
+    como: [
+      'El vértice está en $x = -\\dfrac{b}{2a}$, o justo en medio de las dos raíces.',
+      'Si $a < 0$, la parábola abre hacia abajo y es un máximo. Si $a > 0$, es un mínimo.',
+      'Reemplaza esa $x$ en la función para obtener el valor máximo o mínimo.'
+    ],
+    porque: 'La parábola es simétrica: sube y baja igual a los dos lados del vértice. Por eso el vértice queda en medio de las raíces.',
+    ejemplo: '$h = -5t^2 + 20t$: $t = -\\dfrac{20}{2 \\cdot (-5)} = 2$, y $h(2) = -20 + 40 = 20$.',
+    error: 'Dar la $x$ del vértice cuando piden el valor máximo o mínimo.',
+    rel: ['forma-vertice', 'formula-general']
   }
 };
 

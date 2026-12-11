@@ -42,6 +42,7 @@
 - **Lote 39 · 6.6 Circunferencia** (7 plantillas): centro y radio, de la forma general a la ordinaria, ecuación de la circunferencia, circunferencia, punto o nada, posición de un punto, recta tangente, tangentes horizontales y verticales, paso incorrecto. Fichas nuevas: ecuacion-circunferencia, forma-general-circunferencia, tangente-circunferencia.
 - **Lote 40 · 4.1 Concepto de función** (6 plantillas): evaluar, composición, dominio, ¿es función?, leer una gráfica, recorrido. Fichas nuevas: funcion, composicion-funciones, dominio-recorrido. Clave dudosa: en «¿para qué x se cumple f(x) = k?» la gráfica alcanza esa altura en otra x en la mitad de los casos.
 - **Lote 41 · 4.2 Gráficas y transformaciones** (6 plantillas): vértice de una parábola, nueva ecuación tras trasladar, parábola de la figura, seguir un punto, reflexiones, recta de la figura. Fichas nuevas: transformaciones-funciones, forma-vertice.
+- **Lote 42 · 4.3 Modelos lineal y cuadrático** (6 plantillas): cargo fijo, modelo desde una tabla, máximo de un modelo cuadrático, interpretar un modelo, modelo con dos datos, mínimo de una cuadrática. Fichas nuevas: modelo-lineal, maximo-minimo-cuadratica.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

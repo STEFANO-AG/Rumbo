@@ -4829,35 +4829,88 @@
       { d: 1, kind: 'problema', tipo: 'Modelo lineal con cargo fijo', gen: R => {
         const ctx = R.pick([['Un gimnasio cobra una inscripción de', 'y una mensualidad de', 'meses', 'pagar en total quien se inscribe y asiste'], ['Un servicio de internet cobra una instalación de', 'y una tarifa mensual de', 'meses', 'pagar en total una familia que lo usa'], ['Un parqueadero cobra', 'por entrar y', 'horas', 'pagar quien deja su auto']]);
         const I = R.pick([10, 15, 20, 25, 30, 40, 50]), m = R.int(3, 35), n = R.int(3, 14), ans = I + m * n;
-        const hora = ctx[2] === 'horas';
-        return X(NX(ans, [{ v: (I + m) * n, mis: 'modelo-lineal' }, { v: I * n + m, mis: 'modelo-lineal' }, { v: m * n, mis: 'lectura' }, { v: I + m * (n - 1), mis: 'calculo' }], { pos: true }), {
+        const hora = ctx[2] === 'horas', un = hora ? 'hora' : 'mes';
+        return X(NX(ans, [{ v: (I + m) * n, mis: 'modelo-lineal', e: 'fijoRepetido' }, { v: I * n + m, mis: 'modelo-lineal', e: 'cruzado' }, { v: m * n, mis: 'lectura', e: 'sinFijo' }, { v: I + m * (n - 1), mis: 'calculo' }], { pos: true }), {
           q: hora ? `Un parqueadero cobra ${I} dólares fijos por entrar y ${m} dólares por cada hora. ¿Cuánto debe pagar quien deja su auto ${n} horas?` : `${ctx[0]} ${I} dólares ${ctx[1]} ${m} dólares. ¿Cuánto debe ${ctx[3]} ${n} ${ctx[2]}?`,
-          sol: { piden: 'El costo total.', estrategia: 'Costo = lo fijo + (precio por unidad) por (número de unidades).', pasos: [[tx`C(n) = ${I} + ${m}n`, 'modelo lineal'], [tx`C(${n}) = ${I} + ${m}\cdot ${n} = ${ans}`, '']], res: tx`${ans}\ \text{dólares}` },
+          sol: {
+            v: 2, piden: `El costo total, en dólares, por ${n} ${ctx[2]}.`,
+            metodo: { f: 'modelo-lineal', t: 'Costo total = lo fijo + precio por unidad × número de unidades.' },
+            pasos: [
+              { t: `Separa lo fijo ($${I}$) de lo que se paga por cada ${un} ($${m}$).`, por: ['¿Cómo se reconoce lo fijo?', `Se paga una sola vez, sin importar ${hora ? 'cuántas' : 'cuántos'} ${ctx[2]} sean. Lo otro se paga en cada ${un}.`] },
+              { t: tx`Plantea el costo con $n$ ${ctx[2]}: $C = ${I} + ${m}\cdot n$.`, por: ['¿Por qué solo se multiplica el precio por unidad?', `Cada ${un} suma $${m}$ otra vez. Lo fijo se suma una sola vez.`] },
+              { t: tx`Reemplaza $n = ${n}$: $C = ${I} + ${m}\cdot ${n} = ${I} + ${m * n} = ${ans}$.`, por: ['¿En qué orden se calcula?', 'Primero la multiplicación y luego la suma. Ver [[jerarquia]].'] }
+            ],
+            comp: `Con 1 ${un} pagarías $${I} + ${m} = ${I + m}$. Cada ${un} más suma $${m}$: $${I + m} + ${m}\\cdot ${n - 1} = ${ans}$.`,
+            si: {
+              fijoRepetido: { t: `Cobraste lo fijo en cada ${un}. Lo fijo se paga una sola vez.`, paso: 2 },
+              cruzado: { t: `Multiplicaste lo fijo por ${n} y sumaste la tarifa una vez. Es al revés: lo que se repite es la tarifa.`, paso: 1 },
+              sinFijo: { t: `Te faltó lo fijo: los $${I}$ dólares se pagan además de las ${ctx[2]}.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `m1${I},${m},${n},${hora}`, sy: { e: `${I}+${m}*${n}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Modelo desde una tabla', micro: 'pend', gen: R => {
         const m = nz(R, -6, 9), b = R.int(-10, 20), x0 = R.int(0, 2), st = R.pick([1, 2]), xs = [0, 1, 2, 3].map(i => x0 + i * st), K = R.int(15, 60), ans = m * K + b;
         const tab = tx`\begin{array}{c|c|c|c|c} x & ${xs.join(' & ')} \\ \hline y & ${xs.map(x => m * x + b).join(' & ')} \end{array}`;
-        return X(NX(ans, [{ v: m * K, mis: 'lectura' }, { v: (m * st) * K + b, mis: 'pendiente-inv' }, { v: m * (K - x0) + (m * x0 + b) + m, mis: 'calculo' }, { v: m * K - b, mis: 'signo' }]), {
+        const yA = m * xs[0] + b, yB = m * xs[1] + b;
+        return X(NX(ans, [Object.assign({ v: m * K, mis: 'lectura' }, b ? { e: 'sinB' } : {}), Object.assign({ v: (m * st) * K + b, mis: 'pendiente-inv' }, st > 1 ? { e: 'sinDividir' } : {}), { v: m * (K - x0) + (m * x0 + b) + m, mis: 'calculo' }, Object.assign({ v: m * K - b, mis: 'signo' }, b ? { e: 'signoB' } : {})]), {
           q: `La tabla muestra valores de una función lineal. ¿Cuánto vale $y$ cuando $x = ${K}$? $$${tab}$$`,
-          sol: { piden: `El valor de $y$ para $x = ${K}$.`, estrategia: 'La pendiente es el cambio de $y$ dividido para el cambio de $x$ (no solo lo que cambia $y$ de una columna a otra).', pasos: [[tx`m = \dfrac{${m * xs[1] + b} - ${P_(m * xs[0] + b)}}{${xs[1]} - ${xs[0]}} = ${m}`, 'pendiente'], [tx`y = ${m}x ${b ? pm(b) : ''}`, x0 === 0 ? 'cuando $x = 0$, $y = ' + b + '$' : `$b = ${m * x0 + b} - ${P_(m)}\\cdot ${x0} = ${b}$`], [tx`y(${K}) = ${m}\cdot ${K} ${b ? pm(b) : ''} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: `El valor de $y$ cuando $x = ${K}$.`,
+            metodo: { f: 'modelo-lineal', t: 'Con la tabla se hallan la pendiente y el valor inicial. Con la ecuación se llega a cualquier $x$.' },
+            pasos: [
+              { t: tx`Halla la pendiente con dos columnas: $m = \dfrac{${yB} - ${P_(yA)}}{${xs[1]} - ${xs[0]}} = \dfrac{${yB - yA}}{${st}} = ${m}$.`, por: ['¿Por qué dividir entre el cambio de $x$?', `La pendiente es el cambio de $y$ por UNA unidad de $x$. Aquí $x$ avanza de ${st} en ${st}.`] },
+              x0 === 0 ? { t: `Lee $b$: cuando $x = 0$, $y = ${b}$.`, por: ['¿Por qué ese valor es $b$?', 'En $y = mx + b$, con $x = 0$ queda $y = b$.'] }
+                : { t: tx`Halla $b$ con el punto $${ptT(x0, yA)}$: $b = ${yA} - ${P_(m)}\cdot ${x0} = ${b}$.`, por: ['¿De dónde sale esa resta?', 'De $y = mx + b$: resta $mx$ en los dos lados y queda $b = y - mx$.'] },
+              { t: tx`Reemplaza en $y = ${lf(m, b)}$: con $x = ${K}$, $y = ${m}\cdot ${K} ${b ? pm(b) : ''} = ${ans}$.`, por: ['¿Por qué usar la ecuación?', `La tabla no llega hasta $x = ${K}$. La ecuación sirve para cualquier $x$.`] }
+            ],
+            comp: `Revisa con la tabla: con $x = ${xs[3]}$, la ecuación da $${m * xs[3] + b}$, igual que la tabla.`,
+            si: {
+              sinB: { t: `Multiplicaste por la pendiente pero olvidaste $b = ${b}$.`, paso: 3 },
+              sinDividir: { t: `Tomaste el cambio entre columnas, $${yB - yA}$, como pendiente. Pero $x$ avanza de ${st} en ${st}: hay que dividir.`, paso: 1 },
+              signoB: { t: `El número $b$ quedó con el signo cambiado: es $${b}$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `m2${m},${b},${x0},${st},${K}`, sy: { e: `${m}*${K}+(${b})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Máximo de un modelo cuadrático', micro: 'cuad', gen: R => {
         if (R.int(0, 1) === 0) {
           const t = R.int(1, 5), v = 10 * t, h0 = R.pick([0, 5, 10, 15, 20, 25]), hm = h0 + 5 * t * t;
-          return X(NX(hm, [{ v: t, mis: 'lectura' }, { v: h0, mis: 'lectura' }, { v: h0 + v * t, mis: 'calculo' }, { v: h0 + 10 * t * t, mis: 'formula-general' }], { pos: true, u: 'm' }), {
+          return X(NX(hm, [{ v: t, mis: 'lectura', e: 'tiempo' }, Object.assign({ v: h0, mis: 'lectura' }, h0 ? { e: 'inicial' } : {}), { v: h0 + v * t, mis: 'calculo', e: 'sinCuadrado' }, { v: h0 + 10 * t * t, mis: 'formula-general' }], { pos: true, u: 'm' }), {
             q: `La altura de una piedra lanzada hacia arriba es $h(t) = -5t^2 + ${v}t${h0 ? ' + ' + h0 : ''}$ ($h$ en metros, $t$ en segundos). ¿Cuál es la altura máxima?`,
-            sol: { piden: 'La altura máxima (no el tiempo).', estrategia: 'El máximo está en el vértice: $t = -\\dfrac{b}{2a}$.', pasos: [[tx`t = -\dfrac{${v}}{2\cdot(-5)} = ${t}`, 'tiempo del máximo'], [tx`h(${t}) = -5\cdot ${t}^2 + ${v}\cdot ${t}${h0 ? ' + ' + h0 : ''} = ${hm}`, 'altura en ese tiempo']], res: tx`${hm}\ \mathrm{m}` },
+            sol: {
+              v: 2, piden: 'La altura máxima, en metros (no el tiempo en que ocurre).',
+              metodo: { f: 'maximo-minimo-cuadratica', t: 'El máximo de una parábola que abre hacia abajo está en su vértice, en $t = -\\dfrac{b}{2a}$.' },
+              pasos: [
+                { t: tx`Halla cuándo ocurre el máximo: $t = -\dfrac{b}{2a} = -\dfrac{${v}}{2\cdot(-5)} = \dfrac{${v}}{10} = ${t}$ s.`, por: ['¿Por qué ahí está el máximo?', 'El número de $t^2$ es $-5$, negativo: la parábola abre hacia abajo. Su punto más alto es el vértice.'] },
+                { t: tx`Calcula la altura en ese tiempo: $h(${t}) = -5\cdot ${t}^2 + ${v}\cdot ${t}${h0 ? ' + ' + h0 : ''} = -${5 * t * t} + ${v * t}${h0 ? ' + ' + h0 : ''} = ${hm}$ m.`, por: ['¿Por qué hace falta este paso?', 'Piden la altura. El tiempo solo dice cuándo ocurre el máximo.'] }
+              ],
+              comp: `Por simetría, un segundo antes y uno después la piedra está a la misma altura: $h(${t - 1}) = h(${t + 1}) = ${hm - 5}$ m, menos que $${hm}$.`,
+              si: {
+                tiempo: { t: `Diste el tiempo del máximo, $${t}$ s. Piden la altura: reemplaza ese tiempo en $h(t)$.`, paso: 2 },
+                inicial: { t: `$${h0}$ es la altura al lanzar, con $t = 0$. La piedra sigue subiendo después.`, paso: 1 },
+                sinCuadrado: { t: `Olvidaste el término $-5t^2$. Con $t = ${t}$ resta $${5 * t * t}$.`, paso: 2 }
+              }, siSinError: 2
+            },
             key: `m3a${t},${h0}`, sy: { e: `maximum(-5*x**2+${v}*x+${h0}, x, S.Reals)` }
           });
         }
         const a = 2 * R.int(10, 60), p = a / 2, I = p * p, u = R.pick([['precio', 'dólares', 'ingreso'], ['precio', 'dólares', 'ingreso diario']]);
-        return X(NX(I, [{ v: p, mis: 'lectura' }, { v: a * a, mis: 'calculo' }, { v: F(a * a, 2), mis: 'calculo' }], { pos: true }), {
+        return X(NX(I, [{ v: p, mis: 'lectura', e: 'precio' }, { v: a * a, mis: 'calculo' }, { v: F(a * a, 2), mis: 'calculo' }], { pos: true }), {
           q: `Si un producto se vende a $p$ dólares, se venden $${a} - p$ unidades, así que el ingreso es $I(p) = p(${a} - p)$. ¿Cuál es el ingreso máximo posible, en dólares?`,
-          sol: { piden: 'El valor máximo de $I(p)$.', estrategia: 'Las raíces son $p = 0$ y $p = ' + a + '$; por simetría el máximo está justo en medio.', pasos: [[tx`p = \dfrac{0 + ${a}}{2} = ${p}`, 'en medio de las raíces'], [tx`I(${p}) = ${p}\cdot(${a} - ${p}) = ${I}`, '']], res: tx`${I}\ \text{dólares}` },
+          sol: {
+            v: 2, piden: 'El ingreso máximo, en dólares (no el precio).',
+            metodo: { f: 'maximo-minimo-cuadratica', t: 'La parábola es simétrica: su vértice está justo en medio de las dos raíces.' },
+            pasos: [
+              { t: `Halla las raíces: $I(p) = 0$ cuando $p = 0$ o $p = ${a}$.`, por: ['¿Por qué esas raíces?', `Un producto vale $0$ si uno de sus factores vale $0$: $p = 0$ o $${a} - p = 0$.`] },
+              { t: tx`El máximo está en medio: $p = \dfrac{0 + ${a}}{2} = ${p}$.`, por: ['¿Por qué en medio?', 'La parábola es simétrica: su vértice queda a igual distancia de las dos raíces. Y abre hacia abajo, así que es un máximo.'] },
+              { t: tx`Calcula el ingreso: $I(${p}) = ${p}\cdot(${a} - ${p}) = ${p}\cdot ${p} = ${I}$.`, por: ['¿Por qué hace falta este paso?', 'Piden el ingreso máximo. El precio solo dice dónde ocurre.'] }
+            ],
+            comp: `Prueba un precio vecino: $I(${p + 1}) = ${p + 1}\\cdot ${p - 1} = ${I - 1}$, que es menor que $${I}$.`,
+            si: { precio: { t: `Diste el precio que da el máximo, $${p}$. Piden el ingreso: reemplaza ese precio.`, paso: 3 } }, siSinError: 3
+          },
           key: `m3b${a},${u[2]}`, sy: { e: `maximum(x*(${a}-x), x, S.Reals)` }
         });
       } },
@@ -4865,25 +4918,60 @@
         const b = R.int(5, 60), m = R.int(2, 25), ctx = R.pick([['C', 'n', 'el costo, en dólares, de imprimir $n$ camisetas'], ['V', 't', 'el valor, en dólares, de una cuenta de ahorros después de $t$ semanas'], ['L', 'd', 'el nivel de agua, en centímetros, de un tanque después de $d$ días']]), w = R.int(0, 1);
         const qv = w === 0 ? b : m, ok = w === 0 ? `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 0$ (el valor inicial)` : `Lo que aumenta $${ctx[0]}$ por cada unidad de $${ctx[1]}$`;
         const other = w === 0 ? `Lo que aumenta $${ctx[0]}$ por cada unidad de $${ctx[1]}$` : `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 0$ (el valor inicial)`;
-        return X(CON(R, ok, [{ t: other, mis: 'modelo-lineal' }, `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 1$`, `El valor máximo de $${ctx[0]}$`, `El número de unidades que hay que alcanzar`]), {
+        return X(CON(R, ok, [{ t: other, mis: 'modelo-lineal', e: 'cruzado' }, `El valor de $${ctx[0]}$ cuando $${ctx[1]} = 1$`, `El valor máximo de $${ctx[0]}$`, `El número de unidades que hay que alcanzar`]), {
           q: `La fórmula $${ctx[0]} = ${b} + ${m}${ctx[1]}$ da ${ctx[2]}. ¿Qué representa el número $${qv}$?`, kind: 'concepto',
-          sol: { piden: 'El significado del número en el contexto.', txt: `En $${ctx[0]} = ${b} + ${m}${ctx[1]}$: si $${ctx[1]} = 0$, $${ctx[0]} = ${b}$ (valor inicial); cada vez que $${ctx[1]}$ aumenta 1, $${ctx[0]}$ aumenta ${m} (la pendiente).`, res: tx`\text{${w === 0 ? 'valor inicial' : 'cambio por unidad'}}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `Qué significa el número $${qv}$ en la situación.`,
+            metodo: { f: 'modelo-lineal', t: 'El número suelto es el valor inicial. El que multiplica a la letra es el cambio por unidad.' },
+            pasos: [
+              { t: `Reemplaza $${ctx[1]} = 0$: $${ctx[0]} = ${b} + ${m}\\cdot 0 = ${b}$. Así, $${b}$ es el valor inicial.`, por: ['¿Por qué probar con $0$?', 'Al comienzo todavía no hay unidades. Lo que queda es el valor inicial.'] },
+              { t: `Cada vez que $${ctx[1]}$ aumenta $1$, $${ctx[0]}$ aumenta $${m}$. Así, $${m}$ es el cambio por unidad.`, por: [`¿Por qué aumenta $${m}$?`, `Al sumar $1$ a $${ctx[1]}$, el término $${m}${ctx[1]}$ crece en $${m}$. El $${b}$ no cambia.`] }
+            ],
+            si: { cruzado: { t: 'Cruzaste los papeles. El número suelto es el valor inicial; el que multiplica a la letra, el cambio por unidad.', paso: w === 0 ? 1 : 2 } },
+            siSinError: w === 0 ? 1 : 2
+          },
           key: `m4${b},${m},${ctx[0]},${w}`
         });
       } },
       { d: 3, kind: 'pasos', tipo: 'Modelo lineal con dos datos', micro: 'pend', gen: R => {
         const y1 = R.pick([2014, 2016, 2018]), gap = R.pick([2, 4, 5]), y2 = y1 + gap, P1 = 10 * R.int(20, 80), r = R.int(1, 12) * 5, P2 = P1 + r * gap, yq = y2 + R.int(3, 10), ans = P2 + r * (yq - y2);
-        return X(NX(ans, [{ v: P2 + (P2 - P1) * (yq - y2), mis: 'pendiente-inv' }, { v: P1 + r * (yq - y2), mis: 'lectura' }, { v: P2 + r * (yq - y1), mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: P2 + (P2 - P1) * (yq - y2), mis: 'pendiente-inv', e: 'sinDividir' }, { v: P1 + r * (yq - y2), mis: 'lectura', e: 'desdeInicio' }, { v: P2 + r * (yq - y1), mis: 'calculo', e: 'anios' }], { pos: true }), {
           q: `Una ciudad tenía ${P1} mil habitantes en ${y1} y ${P2} mil en ${y2}. Si la población crece de forma lineal, ¿cuántos miles de habitantes tendrá en ${yq}?`,
-          sol: { piden: `La población en ${yq}, en miles.`, estrategia: 'Calcula cuánto crece por año (pendiente) y avanza desde el último dato.', pasos: [[tx`m = \dfrac{${P2} - ${P1}}{${y2} - ${y1}} = \dfrac{${P2 - P1}}{${gap}} = ${r}`, 'miles por año'], [tx`${yq} - ${y2} = ${yq - y2}\ \text{años}`, ''], [tx`P = ${P2} + ${r}\cdot ${yq - y2} = ${ans}`, '']], res: tx`${ans}\ \text{mil}` },
+          sol: {
+            v: 2, piden: `La población en ${yq}, en miles de habitantes.`,
+            metodo: { f: 'modelo-lineal', t: 'Crecer de forma lineal es crecer lo mismo cada año. Se calcula cuánto por año y se avanza.' },
+            pasos: [
+              { t: tx`Halla cuánto crece por año: $m = \dfrac{${P2} - ${P1}}{${y2} - ${y1}} = \dfrac{${P2 - P1}}{${gap}} = ${r}$ mil.`, por: ['¿Por qué dividir entre los años?', `Creció $${P2 - P1}$ mil en ${gap} años. Si crece lo mismo cada año, se reparte en ${gap} partes iguales.`] },
+              { t: tx`Cuenta los años desde el último dato: $${yq} - ${y2} = ${yq - y2}$ años.`, por: [`¿Por qué desde ${y2}?`, `Se parte del dato más reciente, $${P2}$ mil en ${y2}.`] },
+              { t: tx`Avanza: $${P2} + ${r}\cdot ${yq - y2} = ${P2} + ${r * (yq - y2)} = ${ans}$ mil.`, por: ['¿Por qué se multiplica?', 'Cada año suma lo mismo. Se multiplica por la cantidad de años.'] }
+            ],
+            comp: `Otro camino, desde ${y1}: $${P1} + ${r}\\cdot ${yq - y1} = ${ans}$. Da lo mismo.`,
+            si: {
+              sinDividir: { t: `Usaste $${P2 - P1}$ como crecimiento por año. Ese es el crecimiento de ${gap} años: hay que dividir.`, paso: 1 },
+              desdeInicio: { t: `Partiste de $${P1}$, el dato de ${y1}, pero contaste los años desde ${y2}.`, paso: 2 },
+              anios: { t: `Contaste los años desde ${y1}, pero partiste de $${P2}$, el dato de ${y2}.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `m5${y1},${gap},${P1},${r},${yq}`, sy: { e: `${P2}+Rational(${P2 - P1},${gap})*(${yq}-${y2})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Mínimo de una cuadrática', micro: 'cuad', gen: R => {
         const h = nz(R, -6, 6), k = R.int(-12, 10), b = -2 * h, c = h * h + k;
-        return X(NX(k, [{ v: c, mis: 'lectura' }, { v: h, mis: 'lectura' }, { v: c + h * h, mis: 'signo' }, { v: -h, mis: 'formula-general' }]), {
+        return X(NX(k, [Object.assign({ v: c, mis: 'lectura' }, { e: 'suelto' }), { v: h, mis: 'lectura', e: 'xVertice' }, { v: c + h * h, mis: 'signo' }, { v: -h, mis: 'formula-general' }]), {
           q: `¿Cuál es el valor mínimo de $f(x) = ${poly([1, b, c])}$?`,
-          sol: { piden: 'El menor valor de $f(x)$ (la altura del vértice).', estrategia: 'El vértice está en $x = -\\dfrac{b}{2a}$; el mínimo es $f$ en ese punto.', pasos: [[tx`x = -\dfrac{${b}}{2} = ${h}`, 'abscisa del vértice'], [tx`f(${h}) = ${P_(h)}^2 ${pm(b)}\cdot ${P_(h)} ${pm(c)} = ${k}`, '']], res: tx`f_{\min} = ${k}` },
+          sol: {
+            v: 2, piden: 'El menor valor que toma $f(x)$: la altura del vértice.',
+            metodo: { f: 'maximo-minimo-cuadratica', t: 'Una parábola que abre hacia arriba tiene su mínimo en el vértice, en $x = -\\dfrac{b}{2a}$.' },
+            pasos: [
+              { t: tx`Ubica el vértice: $x = -\dfrac{b}{2a} = -\dfrac{${b}}{2} = ${h}$.`, por: ['¿Por qué ahí está el mínimo?', 'El número de $x^2$ es $1$, positivo: la parábola abre hacia arriba. Su punto más bajo es el vértice.'] },
+              { t: tx`Calcula la altura: $f(${h}) = ${P_(h)}^2 ${pm(b)}\cdot ${P_(h)} ${c ? pm(c) : ''} = ${h * h} ${pm(b * h)} ${c ? pm(c) : ''} = ${k}$.`, por: ['¿Por qué hace falta este paso?', 'Piden el valor mínimo, que es una altura. El vértice en $x$ solo dice dónde ocurre.'] }
+            ],
+            comp: tx`Completando el cuadrado, $f(x) = (${lf(1, -h)})^2 ${k ? pm(k) : ''}$. El cuadrado vale como mínimo $0$, así que el mínimo es $${k}$.`,
+            si: {
+              suelto: { t: `Tomaste el número suelto, $${c}$. Ese es $f(0)$, no el mínimo.`, paso: 1 },
+              xVertice: { t: `Diste dónde ocurre el mínimo, $x = ${h}$. Piden el valor: reemplaza en $f$.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `m6${h},${k}`, sy: { e: `minimum(${PYp([1, b, c])}, x, S.Reals)` }
         });
       } }

@@ -33,6 +33,7 @@
 - **Lote 30 · 5.7 Polígonos y áreas sombreadas** (7 plantillas): suma de ángulos interiores, número de lados, área sombreada, trapecio y paralelogramo, escala y área, del perímetro al área y diagonales. Fichas nuevas: ángulos de un polígono, área del trapecio y del paralelogramo, diagonales de un polígono.
 - **Lote 31 · 5.8 Círculo** (6 plantillas): circunferencia y área, longitud de arco, área de un sector, áreas sombreadas con círculos, ángulo inscrito y central, y de la circunferencia al área (ruedas). Fichas nuevas: circunferencia y área del círculo, arco y sector, ángulo inscrito. Pendiente estético: con radio 1, una opción de mt58-4 se muestra «1π − 4» en vez de «π − 4» (no se tocó: es texto de opción).
 - **Lote 32 · 5.9 Sólidos: volumen** (6 plantillas): prisma, cilindro, cono y pirámide, esfera, escala y volumen, nivel del agua y cubitos en una caja. Fichas nuevas: volumen del prisma y del cilindro, del cono y de la pirámide, de la esfera, y escala y volumen.
+- **Lote 33 · 5.10 Transformaciones y sentido espacial** (6 plantillas): reflexiones, rotaciones, dos transformaciones seguidas, ejes de simetría, cubo pintado, y caras, aristas y vértices. Fichas nuevas: reflexiones, rotaciones, traslaciones, ejes de simetría, cubo pintado y poliedros. En «ejes de simetría» no hay «Si elegiste…»: sus opciones incorrectas no salen de un error reconocible.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

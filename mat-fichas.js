@@ -1463,6 +1463,91 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Un cubo de lado $1$ tiene volumen $1$. Con lado $2$ ($k = 2$), el volumen es $2 \\cdot 2 \\cdot 2 = 8$.',
     error: 'Multiplicar el volumen solo por $k$, o por $k^2$, que es el factor del área.',
     rel: ['area-semejantes', 'volumen-prisma']
+  },
+  'reflexiones': {
+    t: 'Reflexiones en el plano', tema: 'mt510', exam: 'PAA',
+    que: 'Reflejar un punto es verlo en un espejo: queda a la misma distancia del espejo, pero del otro lado.',
+    cuando: 'Piden la imagen de un punto reflejado en el eje $x$, en el eje $y$ o en la recta $y = x$.',
+    como: [
+      'Eje $x$: cambia el signo de la $y$. $(x;\\ y) \\to (x;\\ -y)$.',
+      'Eje $y$: cambia el signo de la $x$. $(x;\\ y) \\to (-x;\\ y)$.',
+      'Recta $y = x$: intercambia. $(x;\\ y) \\to (y;\\ x)$.'
+    ],
+    porque: 'El eje $x$ es un espejo horizontal: el punto solo se mueve arriba o abajo. El eje $y$ es vertical: solo se mueve a los lados. En la recta $y = x$ las dos coordenadas cambian de papel.',
+    ejemplo: '$P(3;\\ -2)$ reflejado en el eje $x$ queda en $(3;\\ 2)$. En el eje $y$ queda en $(-3;\\ -2)$.',
+    error: 'Cambiar el signo de la coordenada equivocada. En el eje $x$ cambia la $y$, no la $x$.',
+    rel: ['rotaciones', 'plano-cartesiano']
+  },
+  'rotaciones': {
+    t: 'Rotaciones alrededor del origen', tema: 'mt510', exam: 'PAA',
+    que: 'Rotar un punto es girarlo alrededor del origen. Su distancia al origen no cambia.',
+    cuando: 'Piden la imagen de un punto girado $90^{\\circ}$ o $180^{\\circ}$, en sentido horario o antihorario.',
+    como: [
+      '$90^{\\circ}$ antihorario: $(x;\\ y) \\to (-y;\\ x)$.',
+      '$90^{\\circ}$ horario: $(x;\\ y) \\to (y;\\ -x)$.',
+      '$180^{\\circ}$: $(x;\\ y) \\to (-x;\\ -y)$.'
+    ],
+    porque: 'Prueba con $(1;\\ 0)$. Antihorario llega a $(0;\\ 1)$, horario a $(0;\\ -1)$ y media vuelta a $(-1;\\ 0)$. Las reglas reproducen esos movimientos.',
+    ejemplo: '$P(2;\\ 5)$ girado $90^{\\circ}$ antihorario: intercambia a $(5;\\ 2)$ y cambia el signo de la primera: $(-5;\\ 2)$.',
+    error: 'Girar en el sentido contrario. Antihorario es al revés que las agujas del reloj.',
+    rel: ['reflexiones', 'traslaciones']
+  },
+  'traslaciones': {
+    t: 'Traslaciones y transformaciones seguidas', tema: 'mt510', exam: 'PAA',
+    que: 'Trasladar es mover un punto sin girarlo: a la derecha o izquierda, y arriba o abajo.',
+    cuando: 'Dicen «se traslada» o «se mueve» unidades en una dirección. O piden dos transformaciones seguidas.',
+    como: [
+      'A la derecha suma a la $x$; a la izquierda resta.',
+      'Arriba suma a la $y$; abajo resta.',
+      'Si hay dos transformaciones, aplica una por una, en el orden dado.'
+    ],
+    porque: 'La $x$ mide la posición horizontal y la $y$ la vertical. Moverse en una dirección cambia solo esa coordenada.',
+    ejemplo: '$P(1;\\ 4)$ trasladado $3$ a la derecha y $2$ abajo: $1 + 3 = 4$ y $4 - 2 = 2$. Queda en $(4;\\ 2)$.',
+    error: 'Cambiar el orden de dos transformaciones. Reflejar y luego trasladar no da lo mismo que al revés.',
+    rel: ['reflexiones', 'rotaciones']
+  },
+  'ejes-simetria': {
+    t: 'Ejes de simetría', tema: 'mt510', exam: 'PAA',
+    que: 'Un eje de simetría es una recta que dobla una figura en dos mitades que coinciden exactamente.',
+    cuando: 'Preguntan cuántos ejes de simetría tiene una figura, o si una recta es eje.',
+    como: [
+      'Imagina doblar la figura por una recta.',
+      'Si las dos mitades coinciden, es un eje.',
+      'En un polígono regular de $n$ lados hay $n$ ejes.'
+    ],
+    porque: 'Al doblar por un eje, cada punto cae sobre su reflejo. Si algún punto no tiene pareja del otro lado, esa recta no es eje.',
+    ejemplo: 'Un rectángulo que no es cuadrado tiene $2$ ejes: los que pasan por los puntos medios de lados opuestos.',
+    error: 'Contar las diagonales del rectángulo como ejes. Al doblar por una diagonal, las esquinas no coinciden.',
+    rel: ['reflexiones', 'angulos-poligono']
+  },
+  'cubo-pintado': {
+    t: 'Cubo pintado y cortado', tema: 'mt510', exam: 'PAA',
+    que: 'Un cubo de arista $n$ se pinta por fuera y se corta en cubitos de $1$. Cuántas caras pintadas tiene cada cubito depende de dónde está.',
+    cuando: 'Preguntan cuántos cubitos tienen $3$, $2$, $1$ o $0$ caras pintadas.',
+    como: [
+      '$3$ caras: las $8$ esquinas.',
+      '$2$ caras: $12$ aristas por $(n - 2)$.',
+      '$1$ cara: $6$ caras por $(n - 2)^2$.',
+      '$0$ caras: el interior, $(n - 2)^3$.'
+    ],
+    porque: 'En cada arista, cara o interior se quitan los cubitos del borde. Por eso aparece $n - 2$: se quita uno de cada extremo.',
+    ejemplo: 'Cubo de arista $4$: $8$ esquinas, $12 \\cdot 2 = 24$ en aristas, $6 \\cdot 4 = 24$ en caras y $2 \\cdot 2 \\cdot 2 = 8$ adentro. Suman $64$.',
+    error: 'Contar las esquinas dentro de las aristas. Una esquina tiene $3$ caras pintadas, no $2$.',
+    rel: ['poliedros', 'volumen-prisma']
+  },
+  'poliedros': {
+    t: 'Caras, aristas y vértices', tema: 'mt510', exam: 'PAA',
+    que: 'Las caras son las superficies planas de un sólido. Las aristas son sus bordes y los vértices, sus puntas.',
+    cuando: 'Preguntan cuántas caras, aristas o vértices tiene un prisma o una pirámide.',
+    como: [
+      'Prisma de base con $n$ lados: $n + 2$ caras, $3n$ aristas, $2n$ vértices.',
+      'Pirámide de base con $n$ lados: $n + 1$ caras, $2n$ aristas, $n + 1$ vértices.',
+      'Comprueba: caras + vértices − aristas $= 2$.'
+    ],
+    porque: 'Un prisma tiene dos bases y una cara lateral por cada lado. Una pirámide tiene una base y un triángulo por cada lado. La comprobación es la fórmula de Euler.',
+    ejemplo: 'Prisma triangular: $3 + 2 = 5$ caras, $3 \\cdot 3 = 9$ aristas y $2 \\cdot 3 = 6$ vértices. Y $5 + 6 - 9 = 2$.',
+    error: 'Contar un prisma como si tuviera una sola base, como una pirámide.',
+    rel: ['cubo-pintado', 'volumen-cono-piramide']
   }
 };
 

@@ -6566,52 +6566,193 @@
       { d: 1, kind: 'problema', tipo: 'Reflexiones de un punto', gen: R => {
         const x = nz(R, -6, 6), y = nz(R, -6, 6), w = R.int(0, 2); if (x === y || x === -y) return null;
         const img = [[x, -y], [-x, y], [y, x]][w], nm = ['el eje $x$', 'el eje $y$', 'la recta $y = x$'][w];
-        return X(NP(img, [{ v: w === 0 ? [-x, y] : w === 1 ? [x, -y] : [-y, -x], mis: 'reflexion' }, { v: [-x, -y], mis: 'reflexion' }, { v: w === 2 ? [x, -y] : [y, x], mis: 'orden' }], ['x', 'y']), {
+        const E = w === 2 ? ['diagonalOtra', 'ambos', 'ejeX'] : ['otroEje', 'ambos', 'intercambio'];
+        const pt = (a, b) => `(${a};\\ ${b})`;
+        const pasos = [
+          [{ t: 'Reflejar en el eje $x$ deja igual la $x$ y cambia el signo de la $y$.', por: ['¿Por qué solo cambia la $y$?', 'El eje $x$ es horizontal, como un espejo acostado. El punto pasa al otro lado, arriba o abajo, a la misma distancia.'] },
+            { t: `La $y$ pasa de $${y}$ a $${-y}$. La imagen es $${pt(x, -y)}$.`, por: ['¿Por qué no cambia la $x$?', 'El reflejo mueve el punto en vertical. No lo mueve ni a la izquierda ni a la derecha.'] }],
+          [{ t: 'Reflejar en el eje $y$ deja igual la $y$ y cambia el signo de la $x$.', por: ['¿Por qué solo cambia la $x$?', 'El eje $y$ es vertical, como un espejo de pie. El punto pasa al otro lado, a la misma distancia.'] },
+            { t: `La $x$ pasa de $${x}$ a $${-x}$. La imagen es $${pt(-x, y)}$.`, por: ['¿Por qué no cambia la $y$?', 'El reflejo mueve el punto en horizontal. No lo mueve ni arriba ni abajo.'] }],
+          [{ t: 'Reflejar en la recta $y = x$ intercambia las coordenadas.', por: ['¿Por qué se intercambian?', 'En la recta $y = x$ las dos coordenadas son iguales. El espejo cambia los papeles de $x$ y de $y$.'] },
+            { t: `La imagen es $${pt(y, x)}$.`, por: ['¿Cambian los signos?', 'No. Solo cambian de lugar: la primera coordenada pasa a segunda y al revés.'] }]
+        ][w];
+        const comp = [
+          `El punto medio entre $P$ y su imagen es $${pt(x, 0)}$: está sobre el eje $x$, que es el espejo.`,
+          `El punto medio entre $P$ y su imagen es $${pt(0, y)}$: está sobre el eje $y$, que es el espejo.`,
+          'El punto medio entre $P$ y su imagen tiene sus dos coordenadas iguales. Está sobre la recta $y = x$, el espejo.'
+        ][w];
+        const si = w === 2 ? {
+          diagonalOtra: { t: 'Intercambiaste y cambiaste los dos signos. Eso refleja en la otra diagonal, $y = -x$.', paso: 2 },
+          ambos: { t: 'Cambiaste los dos signos. Eso es un giro de $180^{\\circ}$. Aquí solo se intercambian.', paso: 1 },
+          ejeX: { t: 'Cambiaste el signo de la $y$: eso refleja en el eje $x$. Aquí el espejo es $y = x$.', paso: 1 }
+        } : {
+          otroEje: { t: `Cambiaste el signo de la otra coordenada. Eso refleja en el eje ${w ? '$x$' : '$y$'}.`, paso: 1 },
+          ambos: { t: 'Cambiaste los dos signos. Eso es un giro de $180^{\\circ}$, no un reflejo.', paso: 1 },
+          intercambio: { t: 'Intercambiaste las coordenadas. Eso refleja en la recta $y = x$.', paso: 1 }
+        };
+        return X(NP(img, [{ v: w === 0 ? [-x, y] : w === 1 ? [x, -y] : [-y, -x], mis: 'reflexion', e: E[0] }, { v: [-x, -y], mis: 'reflexion', e: E[1] }, { v: w === 2 ? [x, -y] : [y, x], mis: 'orden', e: E[2] }], ['x', 'y']), {
           q: `¿Cuáles son las coordenadas de la imagen del punto $P(${x};\\ ${y})$ al reflejarlo en ${nm}?`, fig: planoPt([x, y], 'P', `Punto P en (${x}, ${y}) en el plano cartesiano`),
-          sol: { piden: 'El punto reflejado.', estrategia: ['En el eje $x$ cambia el signo de $y$.', 'En el eje $y$ cambia el signo de $x$.', 'En $y = x$ se intercambian las coordenadas.'][w], pasos: [[tx`(${x};\ ${y}) \to (${img[0]};\ ${img[1]})`, '']], res: PT(F(img[0]), F(img[1])) },
+          sol: {
+            v: 2, piden: 'Las coordenadas del punto reflejado.',
+            metodo: { f: 'reflexiones', t: 'Un reflejo deja el punto a la misma distancia del espejo, pero del otro lado.' },
+            pasos, comp, si, siSinError: 2
+          },
           key: `w1${x},${y},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Rotaciones de un punto', gen: R => {
         const x = nz(R, -6, 6), y = nz(R, -6, 6), w = R.int(0, 2); if (Math.abs(x) === Math.abs(y)) return null;
         const img = [[-y, x], [y, -x], [-x, -y]][w], nm = ['$90^\\circ$ en sentido antihorario', '$90^\\circ$ en sentido horario', '$180^\\circ$'][w];
-        return X(NP(img, [{ v: w === 0 ? [y, -x] : w === 1 ? [-y, x] : [x, -y], mis: w < 2 ? 'orden' : 'reflexion' }, { v: [-x, y], mis: 'reflexion' }, { v: [y, x], mis: 'orden' }], ['x', 'y']), {
+        const pt = (a, b) => `(${a};\\ ${b})`;
+        const E = w < 2 ? ['sentido', 'reflejo', 'intercambio'] : ['unaCoord', 'unaCoord', 'intercambio'];
+        const regla = [
+          { t: 'Regla del giro de $90^{\\circ}$ antihorario: $(x;\\ y) \\to (-y;\\ x)$.', por: ['¿De dónde sale la regla?', 'El punto $(1;\\ 0)$ está sobre el eje $x$. Al girar $90^{\\circ}$ antihorario llega a $(0;\\ 1)$, sobre el eje $y$.'] },
+          { t: 'Regla del giro de $90^{\\circ}$ horario: $(x;\\ y) \\to (y;\\ -x)$.', por: ['¿De dónde sale la regla?', 'El punto $(1;\\ 0)$ está sobre el eje $x$. Al girar $90^{\\circ}$ horario llega a $(0;\\ -1)$, hacia abajo.'] },
+          { t: 'Regla del giro de $180^{\\circ}$: $(x;\\ y) \\to (-x;\\ -y)$.', por: ['¿De dónde sale la regla?', 'Media vuelta lleva el punto al lado opuesto del origen. Las dos coordenadas cambian de signo.'] }
+        ][w];
+        const apl = [
+          { t: `Aplica: la imagen es $${pt(-y, x)}$.`, por: ['¿Cómo no confundir los signos?', `Primero intercambia: $${pt(y, x)}$. Luego cambia el signo de la primera.`] },
+          { t: `Aplica: la imagen es $${pt(y, -x)}$.`, por: ['¿Cómo no confundir los signos?', `Primero intercambia: $${pt(y, x)}$. Luego cambia el signo de la segunda.`] },
+          { t: `Aplica: la imagen es $${pt(-x, -y)}$.`, por: ['¿Se intercambian las coordenadas?', 'No. En media vuelta solo cambian los dos signos.'] }
+        ][w];
+        return X(NP(img, [{ v: w === 0 ? [y, -x] : w === 1 ? [-y, x] : [x, -y], mis: w < 2 ? 'orden' : 'reflexion', e: E[0] }, { v: [-x, y], mis: 'reflexion', e: E[1] }, { v: [y, x], mis: 'orden', e: E[2] }], ['x', 'y']), {
           q: `El punto $P(${x};\\ ${y})$ se rota ${nm} alrededor del origen. ¿Cuáles son las coordenadas de su imagen?`, fig: planoPt([x, y], 'P', `Punto P en (${x}, ${y}) en el plano cartesiano`),
-          sol: { piden: 'El punto rotado.', estrategia: ['Antihorario $90^\\circ$: $(x;\\ y) \\to (-y;\\ x)$.', 'Horario $90^\\circ$: $(x;\\ y) \\to (y;\\ -x)$.', '$180^\\circ$: $(x;\\ y) \\to (-x;\\ -y)$.'][w], pasos: [[tx`(${x};\ ${y}) \to (${img[0]};\ ${img[1]})`, '']], res: PT(F(img[0]), F(img[1])) },
+          sol: {
+            v: 2, piden: 'Las coordenadas del punto rotado.',
+            metodo: { f: 'rotaciones', t: 'Un giro alrededor del origen mantiene la distancia al origen. Cada giro tiene su regla para las coordenadas.' },
+            pasos: [regla, apl],
+            comp: `La distancia al origen no cambia: $${P_(x)}^2 + ${P_(y)}^2 = ${x * x + y * y}$ y $${P_(img[0])}^2 + ${P_(img[1])}^2 = ${x * x + y * y}$.`,
+            si: w < 2 ? {
+              sentido: { t: `Giraste en el sentido contrario. ${w ? 'Horario es como las agujas del reloj.' : 'Antihorario es al revés que las agujas del reloj.'}`, paso: 1 },
+              reflejo: { t: 'Cambiaste un signo sin intercambiar. Eso es un reflejo, no un giro de $90^{\\circ}$.', paso: 1 },
+              intercambio: { t: 'Intercambiaste sin cambiar ningún signo. Eso es un reflejo en la recta $y = x$.', paso: 2 }
+            } : {
+              unaCoord: { t: 'Cambiaste el signo de una sola coordenada. Eso es un reflejo; media vuelta cambia las dos.', paso: 1 },
+              intercambio: { t: 'Intercambiaste las coordenadas. En media vuelta no se intercambian: solo cambian de signo.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `w2${x},${y},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Dos transformaciones seguidas', gen: R => {
         const x = R.int(-5, 5), y = nz(R, -5, 5), a = nz(R, -4, 4), b = nz(R, -4, 4), w = R.int(0, 1);
         const img = w ? [x + a, -(y + b)] : [x + a, -y + b];
-        return X(NP(img, [{ v: w ? [x + a, -y + b] : [x + a, -(y + b)], mis: 'orden' }, { v: [x - a, -y - b], mis: 'signo' }, { v: [-(x + a), y + b], mis: 'reflexion' }], ['x', 'y']), {
+        const pt = (p, q) => `(${p};\\ ${q})`;
+        const tras = ['¿Cómo se traslada?', 'A la derecha se suma a la $x$ y a la izquierda se resta. Arriba se suma a la $y$ y abajo se resta.'];
+        const refl = ['¿Por qué solo cambia la $y$?', 'El eje $x$ es horizontal. El reflejo mueve el punto solo arriba o abajo, a la misma distancia del eje.'];
+        const pasos = w ? [
+          { t: `Primero traslada: $${x} ${pm(a)} = ${x + a}$ y $${y} ${pm(b)} = ${y + b}$. Queda en $${pt(x + a, y + b)}$.`, por: tras },
+          { t: `Luego refleja en el eje $x$: la $y$ cambia de signo. Queda en $${pt(x + a, -(y + b))}$.`, por: refl }
+        ] : [
+          { t: `Primero refleja en el eje $x$: la $y$ cambia de signo. Queda en $${pt(x, -y)}$.`, por: refl },
+          { t: `Luego traslada: $${x} ${pm(a)} = ${x + a}$ y $${-y} ${pm(b)} = ${-y + b}$. Queda en $${pt(x + a, -y + b)}$.`, por: tras }
+        ];
+        const comp = w
+          ? `Deshaz al revés. Reflejar otra vez da $${pt(x + a, y + b)}$. Y $${x + a} ${pm(-a)} = ${x}$, $${y + b} ${pm(-b)} = ${y}$: vuelves a $P$.`
+          : `Deshaz al revés. $${x + a} ${pm(-a)} = ${x}$ y $${-y + b} ${pm(-b)} = ${-y}$. Reflejar otra vez da $${pt(x, y)}$: vuelves a $P$.`;
+        return X(NP(img, [{ v: w ? [x + a, -y + b] : [x + a, -(y + b)], mis: 'orden', e: 'orden' }, w ? { v: [x - a, -y - b], mis: 'signo' } : { v: [x - a, -y - b], mis: 'signo', e: 'signo' }, w ? { v: [-(x + a), y + b], mis: 'reflexion', e: 'ejeY' } : { v: [-(x + a), y + b], mis: 'reflexion' }], ['x', 'y']), {
           q: w ? `El punto $P(${x};\\ ${y})$ se traslada $${a > 0 ? a + '$ unidades a la derecha' : -a + '$ unidades a la izquierda'} y $${b > 0 ? b + '$ hacia arriba' : -b + '$ hacia abajo'}, y LUEGO se refleja en el eje $x$. ¿Dónde queda?` : `El punto $P(${x};\\ ${y})$ se refleja en el eje $x$ y LUEGO se traslada $${a > 0 ? a + '$ unidades a la derecha' : -a + '$ unidades a la izquierda'} y $${b > 0 ? b + '$ hacia arriba' : -b + '$ hacia abajo'}. ¿Dónde queda?`,
-          sol: { piden: 'El punto final.', estrategia: 'Aplica las transformaciones en el orden dado, una por una.', pasos: w ? [[tx`(${x};\ ${y}) \to (${x + a};\ ${y + b})`, 'traslación'], [tx`\to (${x + a};\ ${-(y + b)})`, 'reflexión en el eje x']] : [[tx`(${x};\ ${y}) \to (${x};\ ${-y})`, 'reflexión en el eje x'], [tx`\to (${x + a};\ ${-y + b})`, 'traslación']], res: PT(F(img[0]), F(img[1])) },
+          sol: {
+            v: 2, piden: 'Las coordenadas finales del punto.',
+            metodo: { f: 'traslaciones', t: 'Aplica las transformaciones una por una, en el orden del enunciado. Cada una parte del punto que dejó la anterior.' },
+            pasos, comp,
+            si: w ? {
+              orden: { t: 'Hiciste las transformaciones en el otro orden. El orden cambia el resultado: sigue el del enunciado.', paso: 1 },
+              ejeY: { t: 'Cambiaste el signo de la $x$: eso refleja en el eje $y$. En el eje $x$ cambia la $y$.', paso: 2 }
+            } : {
+              orden: { t: 'Hiciste las transformaciones en el otro orden. El orden cambia el resultado: sigue el del enunciado.', paso: 1 },
+              signo: { t: 'Trasladaste al revés. A la derecha y arriba se suma; a la izquierda y abajo se resta.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `w3${x},${y},${a},${b},${w}`, sy: { e: `Tuple(${img[0]},${img[1]})` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Ejes de simetría', gen: R => {
         const S = R.pick([['un cuadrado', 4], ['un rectángulo que no es cuadrado', 2], ['un triángulo equilátero', 3], ['un triángulo isósceles que no es equilátero', 1], ['un pentágono regular', 5], ['un hexágono regular', 6], ['un rombo que no es cuadrado', 2], ['un paralelogramo que no es rectángulo ni rombo', 0], ['un octógono regular', 8], ['un trapecio isósceles', 1]]);
+        const n = S[1], reg = /regular|equilátero|cuadrado$/.test(S[0]) && !/no es/.test(S[0]);
+        const por = {
+          'un cuadrado': 'Dos ejes pasan por los puntos medios de lados opuestos. Los otros dos son las diagonales.',
+          'un rectángulo que no es cuadrado': 'Dos ejes pasan por los puntos medios de lados opuestos. Las diagonales no sirven: al doblar, las esquinas no coinciden.',
+          'un triángulo equilátero': 'Cada eje va de un vértice al punto medio del lado opuesto. Hay 3 vértices.',
+          'un triángulo isósceles que no es equilátero': 'El único eje va del vértice entre los lados iguales al punto medio del lado desigual.',
+          'un pentágono regular': 'Cada eje va de un vértice al punto medio del lado opuesto. Hay 5 vértices.',
+          'un hexágono regular': '3 ejes unen vértices opuestos y otros 3 unen puntos medios de lados opuestos.',
+          'un rombo que no es cuadrado': 'Los dos ejes son las diagonales. Las rectas por los puntos medios de los lados no sirven.',
+          'un paralelogramo que no es rectángulo ni rombo': 'Ninguna recta lo dobla en dos mitades que coincidan. Media vuelta sí lo deja igual, pero eso no es un eje.',
+          'un octógono regular': '4 ejes unen vértices opuestos y otros 4 unen puntos medios de lados opuestos.',
+          'un trapecio isósceles': 'El único eje pasa por los puntos medios de los dos lados paralelos.'
+        }[S[0]];
         return X(NX(S[1], [{ v: S[1] * 2, mis: 'lectura' }, { v: S[1] + 1, mis: 'calculo' }, { v: S[1] === 4 ? 2 : 4, mis: 'lectura' }]), {
           q: `¿Cuántos ejes de simetría tiene ${S[0]}?`, kind: 'concepto',
-          sol: { piden: 'El número de rectas que dividen la figura en dos mitades que coinciden al doblar.', txt: S[1] === 0 ? 'Ninguna recta lo divide en dos mitades que coincidan al doblar: tiene simetría de rotación ($180^\\circ$), pero no ejes.' : `Tiene ${S[1]} ${S[1] === 1 ? 'eje' : 'ejes'}: imagina doblar la figura por cada recta y verifica que las dos mitades coinciden.`, res: String(S[1]) },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Cuántas rectas doblan la figura en dos mitades que coinciden.',
+            metodo: { f: 'ejes-simetria', t: 'Un eje de simetría es una recta que dobla la figura en dos mitades que coinciden exactamente.' },
+            pasos: [
+              { t: 'Busca las rectas que doblan la figura en dos mitades iguales.', por: ['¿Cómo se comprueba un eje?', 'Imagina doblar la figura por esa recta. Si las dos mitades quedan una encima de la otra, es un eje.'] },
+              { t: `${por} ${n === 0 ? 'No tiene ejes.' : n === 1 ? 'Tiene 1 eje.' : `Tiene ${n} ejes.`}`, por: reg ? ['¿Hay una regla?', 'Un polígono regular de $n$ lados tiene $n$ ejes de simetría.'] : ['¿Por qué no hay más?', 'Prueba otra recta cualquiera. Al doblar, alguna esquina queda fuera de la otra mitad.'] }
+            ],
+            si: {}, siSinError: 2
+          },
           key: `w4${S[0]}`, sy: { e: `${S[1]}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Cubo pintado', gen: R => {
         const n = R.int(3, 6), w = R.int(0, 3), vals = [8, 12 * (n - 2), 6 * (n - 2) * (n - 2), (n - 2) ** 3], nm = ['exactamente 3 caras pintadas', 'exactamente 2 caras pintadas', 'exactamente 1 cara pintada', 'ninguna cara pintada'][w], ans = vals[w];
-        return X(NX(ans, vals.filter((v, i) => i !== w).map(v => ({ v, mis: 'lectura' })).concat([{ v: n ** 3, mis: 'lectura' }]), { pos: true }), {
+        const EI = ['esquinas', 'aristas', 'caras', 'interior'], m = n - 2;
+        const grupo = ['3 caras pintadas', '2 caras pintadas', '1 cara pintada', 'ninguna cara pintada'];
+        const pasos = [
+          [{ t: 'Los cubitos con 3 caras pintadas están en las esquinas.', por: ['¿Por qué en las esquinas?', 'En una esquina se juntan 3 caras del cubo grande. Ningún otro lugar toca 3 caras.'] },
+            { t: 'Un cubo tiene 8 esquinas: son 8 cubitos.', por: ['¿Por qué 8?', 'Hay 4 esquinas arriba y 4 abajo.'] }],
+          [{ t: 'Los cubitos con 2 caras pintadas están en las aristas, sin contar las esquinas.', por: ['¿Por qué en las aristas?', 'En una arista se juntan 2 caras. Las esquinas tocan 3, así que no cuentan.'] },
+            { t: `Cada arista tiene $${n} - 2 = ${m}$ de ellos, y hay 12 aristas: $12 \\cdot ${m} = ${vals[1]}$.`, por: [`¿Por qué ${n} menos 2?`, `Cada arista tiene ${n} cubitos. Los 2 de las puntas son esquinas. Las 12 aristas son 4 arriba, 4 abajo y 4 de pie.`] }],
+          [{ t: 'Los cubitos con 1 cara pintada están en el centro de cada cara, sin tocar los bordes.', por: ['¿Por qué sin los bordes?', 'Un cubito del borde de una cara toca también otra cara.'] },
+            { t: `Cada cara tiene un cuadrado de $${m} \\cdot ${m} = ${m * m}$, y hay 6 caras: $6 \\cdot ${m * m} = ${vals[2]}$.`, por: [`¿Por qué ${m} por lado?`, `Cada lado de la cara tiene ${n} cubitos. Se quitan los 2 del borde.`] }],
+          [{ t: 'Los cubitos sin pintar están adentro, sin tocar la superficie.', por: ['¿Por qué adentro?', 'Cualquier cubito de la superficie tiene al menos una cara pintada.'] },
+            { t: `El interior es un cubo de lado $${n} - 2 = ${m}$: $${m} \\cdot ${m} \\cdot ${m} = ${vals[3]}$.`, por: [`¿Por qué ${n} menos 2?`, 'Se quita una capa de cubitos a cada lado: una al principio y otra al final.'] }]
+        ][w];
+        const si = {};
+        vals.forEach((v, i) => { if (i !== w) si[EI[i]] = { t: `$${v}$ es el número de cubitos con ${grupo[i]}. Piden los de ${grupo[w]}.`, paso: 1 }; });
+        si.total = { t: `$${n ** 3}$ es el total de cubitos. Piden solo los de ${grupo[w]}.`, paso: 1 };
+        return X(NX(ans, vals.map((v, i) => ({ v, mis: 'lectura', e: EI[i] })).filter((v, i) => i !== w).concat([{ v: n ** 3, mis: 'lectura', e: 'total' }]), { pos: true }), {
           q: `Un cubo de ${n} cm de arista se pinta por fuera y luego se corta en cubitos de 1 cm. ¿Cuántos cubitos tienen ${nm}?`, fig: { kind: 'solido', tipo: 'cubo', l: { a: n + ' cm' }, alt: `Cubo de ${n} centímetros de arista` },
-          sol: { piden: `Los cubitos con ${nm}.`, estrategia: '3 caras: las esquinas. 2 caras: en las aristas, sin las esquinas. 1 cara: en el centro de cada cara. 0 caras: el interior.', pasos: [[[tx`8\ \text{esquinas}`, tx`12\cdot(${n} - 2) = ${vals[1]}`, tx`6\cdot(${n} - 2)^2 = ${vals[2]}`, tx`(${n} - 2)^3 = ${vals[3]}`][w], ''], [tx`8 + ${vals[1]} + ${vals[2]} + ${vals[3]} = ${n ** 3} = ${n}^3`, 'comprobación: suman todos']], res: String(ans) },
+          sol: {
+            v: 2, piden: `Cuántos cubitos tienen ${nm}.`,
+            metodo: { f: 'cubo-pintado', t: 'Cuántas caras pintadas tiene un cubito depende de dónde está: esquina, arista, centro de cara o interior.' },
+            pasos,
+            comp: `Los cuatro grupos suman el total: $8 + ${vals[1]} + ${vals[2]} + ${vals[3]} = ${n ** 3}$, que es $${n} \\cdot ${n} \\cdot ${n}$.`,
+            si, siSinError: 2
+          },
           key: `w5${n},${w}`, sy: { e: `${['8', `12*(${n}-2)`, `6*(${n}-2)**2`, `(${n}-2)**3`][w]}` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Caras, aristas y vértices', gen: R => {
         const n = R.int(3, 10), pr = R.int(0, 1) === 1, w = R.int(0, 2), nm = { 3: 'triangular', 4: 'cuadrangular', 5: 'pentagonal', 6: 'hexagonal', 7: 'heptagonal', 8: 'octagonal', 9: 'de base de 9 lados', 10: 'decagonal' }[n];
         const v = pr ? [n + 2, 3 * n, 2 * n] : [n + 1, 2 * n, n + 1], ans = v[w], what = ['caras', 'aristas', 'vértices'][w];
-        return X(NX(ans, [{ v: v[(w + 1) % 3], mis: 'lectura' }, { v: pr ? [n + 1, 2 * n, n + 1][w] : [n + 2, 3 * n, 2 * n][w], mis: 'lectura' }, { v: ans + 2, mis: 'calculo' }], { pos: true }), {
+        const o = (w + 1) % 3;
+        const p1 = pr
+          ? { t: `Un prisma ${nm} tiene dos bases iguales de ${n} lados, unidas por caras laterales.`, por: ['¿Qué es un prisma?', 'Es un sólido con dos bases iguales y paralelas. Sus caras laterales son rectángulos.'] }
+          : { t: `Una pirámide ${nm} tiene una base de ${n} lados y una punta arriba.`, por: ['¿Qué es una pirámide?', 'Es un sólido con una base y caras triangulares que suben hasta una punta.'] };
+        const p2 = (pr ? [
+          { t: `Caras: $2$ bases y ${n} laterales: $2 + ${n} = ${n + 2}$.`, por: [`¿Por qué ${n} caras laterales?`, 'Cada lado de la base sube formando una cara lateral.'] },
+          { t: `Aristas: ${n} arriba, ${n} abajo y ${n} laterales: $3 \\cdot ${n} = ${3 * n}$.`, por: ['¿Qué es una arista?', 'Es un borde donde se juntan dos caras.'] },
+          { t: `Vértices: ${n} arriba y ${n} abajo: $2 \\cdot ${n} = ${2 * n}$.`, por: ['¿Qué es un vértice?', 'Es una punta donde se juntan aristas.'] }
+        ] : [
+          { t: `Caras: $1$ base y ${n} triángulos: $1 + ${n} = ${n + 1}$.`, por: [`¿Por qué ${n} triángulos?`, 'Cada lado de la base sube hasta la punta formando un triángulo.'] },
+          { t: `Aristas: ${n} en la base y ${n} que suben a la punta: $2 \\cdot ${n} = ${2 * n}$.`, por: ['¿Qué es una arista?', 'Es un borde donde se juntan dos caras.'] },
+          { t: `Vértices: ${n} en la base y $1$ arriba: $${n} + 1 = ${n + 1}$.`, por: ['¿Qué es un vértice?', 'Es una punta donde se juntan aristas.'] }
+        ])[w];
+        return X(NX(ans, [{ v: v[o], mis: 'lectura', e: 'otraCosa' }, { v: pr ? [n + 1, 2 * n, n + 1][w] : [n + 2, 3 * n, 2 * n][w], mis: 'lectura', e: 'otroSolido' }, { v: ans + 2, mis: 'calculo' }], { pos: true }), {
           q: `¿Cuántas ${what} tiene una ${pr ? 'prisma' : 'pirámide'} ${nm}?`.replace('una prisma', 'un prisma'), kind: 'concepto',
-          sol: { piden: `El número de ${what}.`, txt: pr ? `Un prisma ${nm} tiene dos bases de ${n} lados: ${n + 2} caras, ${3 * n} aristas (${n} arriba, ${n} abajo y ${n} laterales) y ${2 * n} vértices.` : `Una pirámide ${nm} tiene una base de ${n} lados y un vértice arriba: ${n + 1} caras, ${2 * n} aristas y ${n + 1} vértices.`, res: String(ans), comp: `Fórmula de Euler: caras + vértices − aristas $= ${v[0]} + ${v[2]} - ${v[1]} = 2$ ✓` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `El número de ${what}.`,
+            metodo: { f: 'poliedros', t: 'Cuenta por partes: lo que hay en la base, lo que hay arriba y lo que une las dos.' },
+            pasos: [p1, p2],
+            comp: `Fórmula de Euler: caras + vértices − aristas $= 2$. Aquí: $${v[0]} + ${v[2]} - ${v[1]} = 2$.`,
+            si: {
+              otraCosa: { t: `$${v[o]}$ es el número de ${['caras', 'aristas', 'vértices'][o]}. Piden ${what}.`, paso: 2 },
+              otroSolido: { t: pr ? 'Contaste como en una pirámide. Un prisma tiene dos bases, no una base y una punta.' : 'Contaste como en un prisma. Una pirámide tiene una sola base y una punta.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `w6${n},${pr},${w}`, sy: { e: `${ans}` }
         });
       } }

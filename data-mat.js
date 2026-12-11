@@ -5548,6 +5548,7 @@
   };
 
   // ---------- 5.5 Semejanza, Tales y Pitágoras ----------
+  const RAIZ = s => { let f = 1; for (let i = 2; i * i <= s; i++) if (s % (i * i) === 0) f = i; const m = s / (f * f); return { f, m, paso: L => (m === 1 ? { t: `Saca la raíz cuadrada: $${L} = \\sqrt{${s}} = ${f}$.`, por: ['¿Por qué la raíz?', `Buscas el número que multiplicado por sí mismo da $${s}$: $${f} \\cdot ${f} = ${s}$.`] } : f > 1 ? { t: `Saca la raíz y simplifica: $${L} = \\sqrt{${s}} = \\sqrt{${f * f} \\cdot ${m}} = ${f}\\sqrt{${m}}$.`, por: ['¿Cómo se simplifica la raíz?', `$${f * f}$ es un cuadrado perfecto: $${f} \\cdot ${f} = ${f * f}$. Sale de la raíz como $${f}$, y el $${m}$ se queda adentro.`] } : { t: `Saca la raíz cuadrada: $${L} = \\sqrt{${s}}$.`, por: ['¿Por qué se deja como raíz?', `$${s}$ no es un cuadrado perfecto ni tiene uno como factor. La respuesta exacta es $\\sqrt{${s}}$.`] }) }; };
   const rtFig = (lab, alt) => ({ kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [0, 3] }, seg: [['A', 'B', { l: lab.c1 }], ['A', 'C', { l: lab.c2 }], ['B', 'C', { l: lab.h }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }], alt });
   C.mt55 = {
     objetivo: ['Usar el teorema de Pitágoras y su recíproco', 'Resolver proporciones en triángulos semejantes y con el teorema de Tales', 'Usar que las áreas de figuras semejantes cambian con $k^2$'],
@@ -5563,55 +5564,144 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Pitágoras: hipotenusa', micro: 'pit', gen: R => {
         const T = R.pick([[3, 4], [5, 12], [8, 15], [6, 8], [1, 2], [2, 3], [1, 3], [2, 5], [3, 5], [4, 7], [2, 4], [3, 6]]), k = R.pick([1, 1, 2, 3]), a = T[0] * k, b = T[1] * k, s = a * a + b * b, ans = { c: 1, r: s };
-        return X(NX(ans, [{ v: a + b, mis: 'pitagoras' }, { v: s, mis: 'calculo' }, { v: Math.abs(b * b - a * a) ? { c: 1, r: Math.abs(b * b - a * a) } : null, mis: 'pitagoras' }]), {
+        const rz = RAIZ(s);
+        return X(NX(ans, [{ v: a + b, mis: 'pitagoras', e: 'sumaLados' }, { v: s, mis: 'calculo', e: 'sinRaiz' }, { v: Math.abs(b * b - a * a) ? { c: 1, r: Math.abs(b * b - a * a) } : null, mis: 'pitagoras', e: 'resta' }]), {
           q: `Los catetos de un triángulo rectángulo miden ${a} y ${b}. ¿Cuánto mide la hipotenusa?`, fig: rtFig({ c1: String(b), c2: String(a), h: 'c' }, `Triángulo rectángulo con catetos ${a} y ${b} e hipotenusa c`),
-          sol: { piden: 'La hipotenusa $c$.', estrategia: 'Pitágoras: $c^2 = a^2 + b^2$.', pasos: [[tx`c^2 = ${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${s}`, ''], [tx`c = \sqrt{${s}} = ${TX(ans)}`, 'raíz positiva (es una longitud)']].filter((r, i) => !(i === 1 && TX(ans) === tx`\sqrt{${s}}`) || true), res: tx`c = ${TX(ans)}` },
+          sol: {
+            v: 2, piden: 'La hipotenusa $c$, el lado frente al ángulo recto.',
+            metodo: { f: 'pitagoras', t: 'En un triángulo rectángulo, $c^2 = a^2 + b^2$, donde $c$ es la hipotenusa.' },
+            pasos: [
+              { t: `Usa Pitágoras con los catetos: $c^2 = ${a}^2 + ${b}^2$.`, por: ['¿Qué dice el teorema de Pitágoras?', 'En un triángulo rectángulo, la hipotenusa al cuadrado es igual a la suma de los catetos al cuadrado.'] },
+              { t: `Calcula y suma los cuadrados: $${a * a} + ${b * b} = ${s}$. Entonces $c^2 = ${s}$.`, por: ['¿Qué es elevar al cuadrado?', `Multiplicar el número por sí mismo: $${a} \\cdot ${a} = ${a * a}$ y $${b} \\cdot ${b} = ${b * b}$.`] },
+              rz.paso('c')
+            ],
+            comp: `La hipotenusa es el lado más largo, pero más corta que los catetos juntos. Debe estar entre $${Math.max(a, b)}$ y $${a + b}$.`,
+            si: {
+              sumaLados: { t: `Sumaste los catetos. Pitágoras suma sus cuadrados, no los lados: $c^2 = ${a * a} + ${b * b}$.`, paso: 1 },
+              sinRaiz: { t: `$${s}$ es $c^2$, no $c$. Falta sacar la raíz cuadrada.`, paso: 3 },
+              resta: { t: 'Restaste los cuadrados. Para hallar la hipotenusa, los cuadrados de los catetos se suman.', paso: 1 }
+            }, siSinError: 3
+          },
           key: `s1${a},${b}`, sy: { e: `sqrt(${a}**2+${b}**2)` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Pitágoras: cateto', micro: 'pit', gen: R => {
         const T = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [2, null, 3], [3, null, 4], [4, null, 6], [5, null, 7]]), k = R.pick([1, 1, 2]), a = T[0] * k, c = T[2] * k, d2 = c * c - a * a, ans = { c: 1, r: d2 };
-        return X(NX(ans, [{ v: { c: 1, r: c * c + a * a }, mis: 'pitagoras' }, { v: c - a, mis: 'pitagoras' }, { v: d2, mis: 'calculo' }]), {
+        const rz = RAIZ(d2);
+        return X(NX(ans, [{ v: { c: 1, r: c * c + a * a }, mis: 'pitagoras', e: 'suma' }, { v: c - a, mis: 'pitagoras', e: 'restaLados' }, { v: d2, mis: 'calculo', e: 'sinRaiz' }]), {
           q: `En un triángulo rectángulo la hipotenusa mide ${c} y un cateto mide ${a}. ¿Cuánto mide el otro cateto?`, fig: rtFig({ c1: 'b', c2: String(a), h: String(c) }, `Triángulo rectángulo con hipotenusa ${c}, un cateto ${a} y el otro cateto b`),
-          sol: { piden: 'El cateto $b$.', estrategia: 'Despeja de Pitágoras: $b^2 = c^2 - a^2$.', pasos: [[tx`b^2 = ${c}^2 - ${a}^2 = ${c * c} - ${a * a} = ${d2}`, ''], [tx`b = \sqrt{${d2}} = ${TX(ans)}`, '']], res: tx`b = ${TX(ans)}` },
+          sol: {
+            v: 2, piden: 'El cateto $b$ que falta.',
+            metodo: { f: 'pitagoras', t: 'En un triángulo rectángulo, $a^2 + b^2 = c^2$. Si falta un cateto, se despeja restando.' },
+            pasos: [
+              { t: `La hipotenusa mide $${c}$. Pitágoras: $b^2 + ${a}^2 = ${c}^2$.`, por: ['¿Qué dice el teorema de Pitágoras?', 'En un triángulo rectángulo, la hipotenusa al cuadrado es igual a la suma de los catetos al cuadrado.'] },
+              { t: `Despeja $b^2$: $b^2 = ${c * c} - ${a * a} = ${d2}$.`, por: ['¿Por qué se resta?', `Es una balanza: resta $${a}^2 = ${a * a}$ en los dos lados. Así $b^2$ queda sola.`] },
+              rz.paso('b')
+            ],
+            comp: `Un cateto siempre es más corto que la hipotenusa, que mide $${c}$. Así que $b$ debe ser menor que $${c}$.`,
+            si: {
+              suma: { t: `Sumaste los cuadrados, como si buscaras la hipotenusa. Aquí la hipotenusa ya es $${c}$: se resta.`, paso: 2 },
+              restaLados: { t: `Restaste los lados. Pitágoras resta sus cuadrados: $${c * c} - ${a * a}$.`, paso: 2 },
+              sinRaiz: { t: `$${d2}$ es $b^2$, no $b$. Falta sacar la raíz cuadrada.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `s2${a},${c}`, sy: { e: `sqrt(${c}**2-${a}**2)` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Triángulos semejantes', gen: R => {
         const a = R.int(2, 9), b = R.int(2, 12), k = R.pick([F(2), F(3), F(3, 2), F(5, 2), F(4, 3), F(1, 2)]), a2 = mul(a, k), ans = mul(b, k);
         if (!isInt(a2) || a === b || ans.d > 2) return null;
-        return X(NX(ans, [{ v: add(b, sub(a2, a)), mis: 'proporcion-aditiva' }, { v: div(mul(b, a), a2), mis: 'inversa-directa' }, { v: a2, mis: 'lectura' }], { dec: true }), {
+        const K = M.terminating(k) ? num(val(k)) : fr(k), res = num(val(ans)), gr = val(k) > 1;
+        return X(NX(ans, [{ v: add(b, sub(a2, a)), mis: 'proporcion-aditiva', e: 'suma' }, { v: div(mul(b, a), a2), mis: 'inversa-directa', e: 'inversa' }, { v: a2, mis: 'lectura', e: 'dato' }], { dec: true }), {
           q: `$\\triangle ABC \\sim \\triangle DEF$, con $AB = ${a}$, $BC = ${b}$ y $DE = ${fr(a2)}$. ¿Cuánto mide $EF$?` + ESC,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [0.9, 1.8], D: [4.5, 0], E: [4.5 + 3 * val(k), 0], F: [4.5 + 0.9 * val(k), 1.8 * val(k)] }, seg: [['A', 'B', { l: String(a) }], ['B', 'C', { l: String(b) }], ['C', 'A'], ['D', 'E', { l: num(val(a2)) }], ['E', 'F', { l: '?' }], ['F', 'D']], alt: `Triángulos semejantes ABC y DEF; AB = ${a}, BC = ${b}, DE = ${num(val(a2))} y se pregunta EF` },
-          sol: { piden: '$EF$, el lado que corresponde a $\\overline{BC}$.', estrategia: 'Los lados correspondientes son proporcionales: halla la razón con $\\dfrac{DE}{AB}$.', pasos: [[tx`k = \dfrac{DE}{AB} = \dfrac{${fr(a2)}}{${a}} = ${fr(k)}`, 'razón de semejanza'], [tx`EF = k\cdot BC = ${fr(k)}\cdot ${b} = ${num(val(ans))}`, '']], res: tx`EF = ${num(val(ans))}` },
+          sol: {
+            v: 2, piden: 'La longitud de $\\overline{EF}$, el lado que corresponde a $\\overline{BC}$.',
+            metodo: { f: 'semejanza', t: 'En triángulos semejantes, cada lado es su pareja multiplicada por un mismo número: la razón de semejanza.' },
+            pasos: [
+              { t: '$\\overline{AB}$ va con $\\overline{DE}$, y $\\overline{BC}$ va con $\\overline{EF}$.', por: ['¿Cómo se sabe qué lado va con cuál?', 'Por el orden de las letras en $\\triangle ABC \\sim \\triangle DEF$: $A$ con $D$, $B$ con $E$, $C$ con $F$.'] },
+              { t: `Halla la razón: $DE \\div AB = ${fr(a2)} \\div ${a} = ${K}$.`, por: ['¿Qué es la razón de semejanza?', 'Es el número por el que se multiplica cada lado de $\\triangle ABC$ para obtener su pareja. Es el mismo para todos los lados.'] },
+              { t: `Multiplica $BC$ por la razón: $EF = ${K} \\cdot ${b} = ${res}$.`, por: ['¿Por qué se multiplica $BC$?', '$\\overline{EF}$ es la pareja de $\\overline{BC}$. Todos los lados cambian por el mismo número.'] }
+            ],
+            comp: `$DE$ es ${gr ? 'mayor' : 'menor'} que $AB$, así que $EF$ debe ser ${gr ? 'mayor' : 'menor'} que $BC = ${b}$. Lo es: $${res}$.`,
+            si: {
+              suma: { t: `Sumaste a $BC$ la diferencia $${fr(a2)} - ${a}$. En la semejanza los lados se multiplican por la razón; no se suman.`, paso: 2 },
+              inversa: { t: 'Usaste la razón al revés, $AB \\div DE$. Para ir de $\\triangle ABC$ a $\\triangle DEF$ se usa $DE \\div AB$.', paso: 2 },
+              dato: { t: `$${fr(a2)}$ es $DE$, un dato. Piden $EF$.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `s3${a},${b},${fr(k)}`, sy: { e: `Rational(${a2.n},${a2.d})/${a}*${b}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Teorema de Tales', gen: R => {
         const p = R.int(2, 9), q = R.int(2, 9), r = R.int(2, 12), ans = F(r * q, p);
         if (p === q || ans.d > 2) return null;
-        return X(NX(ans, [{ v: F(r * p, q), mis: 'inversa-directa' }, { v: r + q - p > 0 ? r + q - p : null, mis: 'proporcion-aditiva' }, { v: add(ans, r), mis: 'lectura' }], { dec: true, pos: true }), {
+        const res = num(val(ans));
+        return X(NX(ans, [{ v: F(r * p, q), mis: 'inversa-directa', e: 'alReves' }, { v: r + q - p > 0 ? r + q - p : null, mis: 'proporcion-aditiva', e: 'suma' }, { v: add(ans, r), mis: 'lectura', e: 'todoAC' }], { dec: true, pos: true }), {
           q: `En $\\triangle ABC$, $\\overline{DE} \\parallel \\overline{BC}$ con $D$ en $\\overline{AB}$ y $E$ en $\\overline{AC}$. Si $AD = ${p}$, $DB = ${q}$ y $AE = ${r}$, ¿cuánto mide $EC$?` + ESC,
           fig: { kind: 'geo', pts: { A: [1.5, 4], B: [0, 0], C: [5, 0], D: [0.75, 2], E: [3.25, 2] }, seg: [['A', 'D', { l: String(p) }], ['D', 'B', { l: String(q) }], ['A', 'E', { l: String(r) }], ['E', 'C', { l: '?' }], ['D', 'E', { p: 1 }], ['B', 'C', { p: 1 }]], alt: `Triángulo ABC con DE paralelo a BC; AD = ${p}, DB = ${q}, AE = ${r} y se pregunta EC` },
-          sol: { piden: '$EC$.', estrategia: 'Tales: la paralela corta los dos lados en la misma proporción.', pasos: [[tx`\dfrac{AD}{DB} = \dfrac{AE}{EC}`, 'teorema de Tales'], [tx`\dfrac{${p}}{${q}} = \dfrac{${r}}{EC}`, ''], [tx`EC = \dfrac{${r}\cdot ${q}}{${p}} = ${num(val(ans))}`, 'producto cruzado']], res: tx`EC = ${num(val(ans))}` },
+          sol: {
+            v: 2, piden: 'La longitud de $\\overline{EC}$, el pedazo de abajo del lado $\\overline{AC}$.',
+            metodo: { f: 'teorema-tales', t: 'Teorema de Tales: una paralela a un lado corta a los otros dos en pedazos proporcionales.' },
+            pasos: [
+              { t: 'Como $\\overline{DE} \\parallel \\overline{BC}$, los dos lados quedan cortados en la misma proporción.', por: ['¿Qué dice el teorema de Tales?', 'Si una recta paralela a un lado corta a los otros dos, los parte en pedazos proporcionales.'] },
+              { t: `Plantea: $\\dfrac{AD}{DB} = \\dfrac{AE}{EC}$, o sea $\\dfrac{${p}}{${q}} = \\dfrac{${r}}{EC}$.`, por: ['¿Por qué arriba van los pedazos de arriba?', 'Cada fracción compara el pedazo de arriba con el de abajo de un mismo lado. Así las dos fracciones son iguales.'] },
+              { t: `Despeja con producto cruzado: $EC = ${r} \\cdot ${q} \\div ${p} = ${r * q} \\div ${p} = ${res}$.`, por: ['¿Qué es el producto cruzado?', `En dos fracciones iguales, se multiplica en cruz. Aquí $${p} \\cdot EC = ${q} \\cdot ${r}$, y luego se divide para $${p}$.`] }
+            ],
+            comp: `Producto cruzado: $${p} \\cdot ${res} = ${p * val(ans)}$ y $${q} \\cdot ${r} = ${q * r}$. Coinciden.`,
+            si: {
+              alReves: { t: `Pusiste $${p}$ y $${q}$ al revés. $AD$ y $AE$ son los pedazos de arriba: van en el mismo lugar de cada fracción.`, paso: 2 },
+              suma: { t: 'Sumaste la diferencia de los pedazos. Tales usa proporciones: se multiplica y se divide, no se suma.', paso: 2 },
+              todoAC: { t: `$${num(val(add(ans, r)))}$ es todo $AC$. Piden solo el pedazo $EC$.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `s4${p},${q},${r}`, sy: { e: `Rational(${r * q},${p})` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Áreas de figuras semejantes', gen: R => {
         const a = R.int(1, 4), b = R.int(a + 1, 6), A = R.pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20]) * a * a, ans = F(A * b * b, a * a), fig = R.pick(['dos triángulos semejantes', 'dos rectángulos semejantes', 'dos terrenos con la misma forma (uno es ampliación del otro)']);
         if (ans.d > 1 || gcd(a, b) !== 1) return null;
-        return X(NX(ans, [{ v: F(A * b, a), mis: 'area-k' }, { v: F(A * b * b * b, a * a * a), mis: 'calculo' }, { v: A + (b - a), mis: 'proporcion-aditiva' }], { pos: true }), {
+        const kT = a === 1 ? `${b}` : `\\dfrac{${b}}{${a}}`, k2 = a === 1 ? `${b * b}` : `\\dfrac{${b * b}}{${a * a}}`, Aa = A / (a * a);
+        return X(NX(ans, [{ v: F(A * b, a), mis: 'area-k', e: 'lineal' }, { v: F(A * b * b * b, a * a * a), mis: 'calculo', e: 'cubo' }, { v: A + (b - a), mis: 'proporcion-aditiva' }], { pos: true }), {
           q: `Se tienen ${fig}. Sus lados correspondientes están en la razón $${a} : ${b}$. Si el área de la figura menor es ${A} cm², ¿cuál es el área de la mayor, en cm²?`,
-          sol: { piden: 'El área de la figura mayor.', estrategia: 'Si los lados se multiplican por $k$, el área se multiplica por $k^2$.', pasos: [[tx`k = \dfrac{${b}}{${a}}`, 'razón de los lados'], [tx`A' = ${A}\cdot\left(\dfrac{${b}}{${a}}\right)^2 = ${A}\cdot\dfrac{${b * b}}{${a * a}} = ${fr(ans)}`, 'el área va con $k^2$']], res: tx`${fr(ans)}\ \mathrm{cm^2}` },
+          sol: {
+            v: 2, piden: 'El área de la figura mayor, en cm².',
+            metodo: { f: 'area-semejantes', t: 'Si los lados se multiplican por $k$, el área se multiplica por $k^2$.' },
+            pasos: [
+              { t: `Halla la razón de los lados: $k = ${kT}$.`, por: [`¿Qué dice la razón $${a} : ${b}$?`, `Cada lado de la figura mayor mide $${kT}$ veces su pareja en la menor.`] },
+              { t: `El área cambia con $k^2$: $${a === 1 ? `${b}^{2}` : `\\left(${kT}\\right)^{2}`} = ${k2}$.`, por: ['¿Por qué al cuadrado?', 'El área usa dos medidas, largo y ancho. Cada una se multiplica por $k$, así que el área se multiplica por $k \\cdot k$.'] },
+              { t: a === 1 ? `Multiplica: $${A} \\cdot ${b * b} = ${fr(ans)}$. Son $${fr(ans)}$ cm².` : `Multiplica: $${A} \\cdot ${k2} = ${fr(ans)}$. Son $${fr(ans)}$ cm².`, por: ['¿Cómo se hace de cabeza?', a === 1 ? `Descompón: $${A} \\cdot ${b * b}$ es ${b * b} veces $${A}$.` : `Divide primero: $${A} \\div ${a * a} = ${Aa}$. Luego $${Aa} \\cdot ${b * b} = ${fr(ans)}$.`] }
+            ],
+            comp: `Con cuadrados: uno de lado $${a}$ tiene área $${a * a}$, y uno de lado $${b}$, área $${b * b}$. El área crece más rápido que los lados.`,
+            si: {
+              lineal: { t: 'Multiplicaste el área por $k$. Pero el área usa dos medidas, así que cambia con $k^2$.', paso: 2 },
+              cubo: { t: 'Usaste $k^3$. Eso es para volúmenes; el área cambia con $k^2$.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `s5${a},${b},${A}`, sy: { e: `${A}*Rational(${b},${a})**2` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Alturas con sombras', gen: R => {
         const h = R.pick([F(3, 2), F(8, 5), F(17, 10), F(9, 5), F(2)]), s = R.pick([F(1), F(6, 5), F(2), F(5, 2), F(3)]), S = R.int(4, 20), ans = div(mul(h, S), s);
         if (!M.terminating(ans) || ans.d > 20) return null;
-        return X(NX(ans, [{ v: div(mul(s, S), h), mis: 'inversa-directa' }, { v: add(S, sub(h, s)), mis: 'proporcion-aditiva' }, { v: mul(h, S), mis: 'calculo' }], { dec: true, u: 'm', pos: true }), {
+        const hs = num(val(h)), ss = num(val(s)), res = num(val(ans)), hS = num(val(mul(h, S)));
+        return X(NX(ans, [{ v: div(mul(s, S), h), mis: 'inversa-directa', e: 'alReves' }, { v: add(S, sub(h, s)), mis: 'proporcion-aditiva', e: 'suma' }, { v: mul(h, S), mis: 'calculo', e: 'sinDividir' }], { dec: true, u: 'm', pos: true }), {
           q: `A la misma hora, una persona de $${num(val(h))}\\ \\mathrm{m}$ de estatura proyecta una sombra de $${num(val(s))}\\ \\mathrm{m}$ y un árbol proyecta una sombra de $${S}\\ \\mathrm{m}$. ¿Cuánto mide el árbol?`,
-          sol: { piden: 'La altura del árbol.', estrategia: 'Los rayos del sol llegan paralelos: los triángulos persona-sombra y árbol-sombra son semejantes.', pasos: [[tx`\dfrac{H}{${S}} = \dfrac{${num(val(h))}}{${num(val(s))}}`, 'altura entre sombra'], [tx`H = \dfrac{${num(val(h))}\cdot ${S}}{${num(val(s))}} = ${num(val(ans))}`, '']], res: tx`H = ${num(val(ans))}\ \mathrm{m}` },
+          sol: {
+            v: 2, piden: 'La altura $H$ del árbol, en metros.',
+            metodo: { f: 'semejanza', t: 'La persona y el árbol forman con sus sombras triángulos semejantes. Por eso altura entre sombra da lo mismo en los dos.' },
+            pasos: [
+              { t: 'Los rayos del sol llegan paralelos: persona y árbol forman triángulos semejantes con sus sombras.', por: ['¿Por qué son semejantes?', 'Los dos tienen un ángulo recto con el piso y el mismo ángulo de los rayos. Dos ángulos iguales bastan para la semejanza.'] },
+              { t: `Plantea altura entre sombra: $\\dfrac{H}{${S}} = \\dfrac{${hs}}{${ss}}$.`, por: ['¿Por qué altura entre sombra?', 'En triángulos semejantes, la razón entre dos lados es la misma. Aquí, altura entre sombra.'] },
+              { t: `Despeja: $H = ${hs} \\cdot ${S} \\div ${ss} = ${hS} \\div ${ss} = ${res}$.`, por: ['¿Cómo se despeja $H$?', `Multiplica los dos lados por $${S}$. Así $H$ queda sola.`] }
+            ],
+            comp: `Revisa el tamaño: la sombra del árbol es más larga que la de la persona. Entonces el árbol debe medir más de $${hs}$ m, y $${res}$ m cumple.`,
+            si: {
+              alReves: { t: 'Pusiste la proporción al revés. Si arriba va la altura del árbol, arriba también va la altura de la persona.', paso: 2 },
+              suma: { t: 'Sumaste una diferencia. En la semejanza las medidas se multiplican por el mismo número; no se suman.', paso: 2 },
+              sinDividir: { t: `Multiplicaste $${hs} \\cdot ${S}$, pero faltó dividir para la sombra de la persona, $${ss}$.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `s6${fr(h)},${fr(s)},${S}`, sy: { e: `Rational(${h.n},${h.d})*${S}/Rational(${s.n},${s.d})` }
         });
       } },
@@ -5620,16 +5710,56 @@
         if (ok[2] > 60) return null;
         const near = [[ok[0], ok[1], ok[2] + 1], [ok[0] + 1, ok[1], ok[2]], [ok[0], ok[1], ok[0] + ok[1] - 1], [ok[0] * 2, ok[1], ok[2] + ok[0]], [ok[0], ok[1] + 2, ok[2] + 1]];
         const S = t => `${t[0]}, ${t[1]} y ${t[2]}`;
-        return X(CON(R, S(ok), near.filter(t => t[0] * t[0] + t[1] * t[1] !== t[2] * t[2] && t[0] + t[1] > t[2]).map(t => ({ t: S(t), mis: t[2] === ok[0] + ok[1] - 1 ? 'pitagoras' : null }))), {
+        const malos = near.filter(t => t[0] * t[0] + t[1] * t[1] !== t[2] * t[2] && t[0] + t[1] > t[2]);
+        const si = {};
+        malos.forEach((t, i) => { const m = Math.max(...t), o = t.filter((_, j) => j !== t.indexOf(m)); si['n' + i] = { t: `Con ${S(t)}: $${o[0]}^2 + ${o[1]}^2 = ${o[0] * o[0] + o[1] * o[1]}$, pero $${m}^2 = ${m * m}$. No coinciden.`, paso: 2 }; });
+        return X(CON(R, S(ok), malos.map((t, i) => ({ t: S(t), mis: t[2] === ok[0] + ok[1] - 1 ? 'pitagoras' : null, e: 'n' + i }))), {
           q: '¿Con cuál de estas medidas se forma un triángulo RECTÁNGULO?', kind: 'concepto',
-          sol: { piden: 'La terna que cumple $c^2 = a^2 + b^2$ (recíproco de Pitágoras).', pasos: [[tx`${ok[0]}^2 + ${ok[1]}^2 = ${ok[0] * ok[0]} + ${ok[1] * ok[1]} = ${ok[2] * ok[2]} = ${ok[2]}^2`, 'se cumple']], res: tx`${ok[0]},\ ${ok[1]},\ ${ok[2]}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Las tres medidas que cumplen el teorema de Pitágoras.',
+            metodo: { f: 'pitagoras', t: 'Recíproco de Pitágoras. Si el lado mayor al cuadrado es la suma de los otros dos al cuadrado, hay ángulo recto.' },
+            pasos: [
+              { t: 'Para cada terna, compara el cuadrado del lado mayor con la suma de los cuadrados de los otros dos.', por: ['¿Por qué el lado mayor?', 'En un triángulo rectángulo, la hipotenusa es siempre el lado más largo.'] },
+              { t: `Con ${S(ok)}: $${ok[0]}^2 + ${ok[1]}^2 = ${ok[0] * ok[0]} + ${ok[1] * ok[1]} = ${ok[2] * ok[2]}$, y $${ok[2]}^2 = ${ok[2] * ok[2]}$. Se cumple.`, por: ['¿Por qué eso prueba que es rectángulo?', 'Pitágoras también vale al revés: si los cuadrados cumplen la igualdad, el ángulo frente al lado mayor mide $90^{\\circ}$.'] }
+            ],
+            si, siSinError: 2
+          },
           key: `s7${ok.join(',')}`
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Pitágoras en un problema', micro: 'pit', gen: R => {
         const T = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [7, 24, 25]]), w = R.int(0, 1);
-        if (w === 0) return X(NX(T[1], [{ v: T[2] - T[0], mis: 'pitagoras' }, { v: { c: 1, r: T[2] * T[2] + T[0] * T[0] }, mis: 'pitagoras' }, { v: T[0], mis: 'lectura' }], { u: 'm', pos: true }), { q: `Una escalera de ${T[2]} m se apoya en una pared vertical. Su pie está a ${T[0]} m de la pared. ¿A qué altura de la pared llega la escalera?`, fig: { kind: 'geo', pts: { _s: [0, 0], _p: [0, 4], P: [3, 0], T: [0, 4] }, lab: false, seg: [['_s', 'P', { l: T[0] + ' m' }], ['_s', '_p', { w: true }], ['P', 'T', { l: T[2] + ' m' }]], ang: [{ v: '_s', a: 'P', b: '_p', right: true }], alt: `Escalera de ${T[2]} metros apoyada en una pared, con el pie a ${T[0]} metros de la pared` }, sol: { piden: 'La altura $h$ en la pared.', estrategia: 'Pared, piso y escalera forman un triángulo rectángulo; la escalera es la hipotenusa.', pasos: [[tx`h^2 + ${T[0]}^2 = ${T[2]}^2`, 'Pitágoras'], [tx`h^2 = ${T[2] * T[2]} - ${T[0] * T[0]} = ${T[1] * T[1]}`, ''], [tx`h = ${T[1]}`, '']], res: tx`${T[1]}\ \mathrm{m}` }, key: `s8a${T.join(',')}`, sy: { e: `sqrt(${T[2]}**2-${T[0]}**2)` } });
-        return X(NX(T[2], [{ v: T[0] + T[1], mis: 'pitagoras' }, { v: 2 * (T[0] + T[1]), mis: 'perim-area' }, { v: T[1], mis: 'lectura' }], { u: 'm', pos: true }), { q: `Un terreno rectangular mide ${T[0]} m por ${T[1]} m. ¿Cuánto mide el camino recto que lo cruza de una esquina a la esquina opuesta?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [4, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: T[1] + ' m' }], ['B', 'C', { l: T[0] + ' m' }], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: '?' }]], alt: `Rectángulo de ${T[0]} por ${T[1]} metros con su diagonal punteada` }, sol: { piden: 'La diagonal del rectángulo.', estrategia: 'La diagonal divide al rectángulo en dos triángulos rectángulos: es la hipotenusa.', pasos: [[tx`d^2 = ${T[0]}^2 + ${T[1]}^2 = ${T[2] * T[2]}`, 'Pitágoras'], [tx`d = ${T[2]}`, '']], res: tx`${T[2]}\ \mathrm{m}` }, key: `s8b${T.join(',')}`, sy: { e: `sqrt(${T[0]}**2+${T[1]}**2)` } });
+        const [c0, c1, c2] = T, met = { f: 'pitagoras', t: 'En un triángulo rectángulo, $c^2 = a^2 + b^2$, donde $c$ es la hipotenusa.' };
+        if (w === 0) return X(NX(T[1], [{ v: T[2] - T[0], mis: 'pitagoras', e: 'restaLados' }, { v: { c: 1, r: T[2] * T[2] + T[0] * T[0] }, mis: 'pitagoras', e: 'suma' }, { v: T[0], mis: 'lectura', e: 'dato' }], { u: 'm', pos: true }), { q: `Una escalera de ${T[2]} m se apoya en una pared vertical. Su pie está a ${T[0]} m de la pared. ¿A qué altura de la pared llega la escalera?`, fig: { kind: 'geo', pts: { _s: [0, 0], _p: [0, 4], P: [3, 0], T: [0, 4] }, lab: false, seg: [['_s', 'P', { l: T[0] + ' m' }], ['_s', '_p', { w: true }], ['P', 'T', { l: T[2] + ' m' }]], ang: [{ v: '_s', a: 'P', b: '_p', right: true }], alt: `Escalera de ${T[2]} metros apoyada en una pared, con el pie a ${T[0]} metros de la pared` },
+          sol: {
+            v: 2, piden: 'La altura $h$ a la que llega la escalera, en metros.', metodo: met,
+            pasos: [
+              { t: `Pared, piso y escalera forman un triángulo rectángulo. La escalera, de $${c2}$ m, es la hipotenusa.`, por: ['¿Por qué la escalera es la hipotenusa?', 'La pared y el piso forman el ángulo recto. La escalera queda frente a ese ángulo.'] },
+              { t: `Pitágoras: $h^2 + ${c0}^2 = ${c2}^2$. Despeja: $h^2 = ${c2 * c2} - ${c0 * c0} = ${c1 * c1}$.`, por: ['¿Por qué se resta?', `Es una balanza: resta $${c0}^2 = ${c0 * c0}$ en los dos lados.`] },
+              { t: `Saca la raíz: $h = ${c1}$, porque $${c1} \\cdot ${c1} = ${c1 * c1}$. Llega a $${c1}$ m.`, por: ['¿Por qué solo la raíz positiva?', 'Es una altura, y una longitud nunca es negativa.'] }
+            ],
+            comp: `Reemplaza en el enunciado: $${c0}^2 + ${c1}^2 = ${c0 * c0} + ${c1 * c1} = ${c2 * c2}$, que es $${c2}^2$.`,
+            si: {
+              restaLados: { t: `Restaste los lados. Pitágoras resta sus cuadrados: $${c2 * c2} - ${c0 * c0}$.`, paso: 2 },
+              suma: { t: 'Sumaste los cuadrados, como si la escalera fuera un cateto. La escalera es la hipotenusa: se resta.', paso: 1 },
+              dato: { t: `$${c0}$ m es la distancia del pie a la pared. Piden la altura.`, paso: 3 }
+            }, siSinError: 3
+          }, key: `s8a${T.join(',')}`, sy: { e: `sqrt(${T[2]}**2-${T[0]}**2)` } });
+        return X(NX(T[2], [{ v: T[0] + T[1], mis: 'pitagoras', e: 'sumaLados' }, { v: 2 * (T[0] + T[1]), mis: 'perim-area', e: 'perimetro' }, { v: T[1], mis: 'lectura', e: 'dato' }], { u: 'm', pos: true }), { q: `Un terreno rectangular mide ${T[0]} m por ${T[1]} m. ¿Cuánto mide el camino recto que lo cruza de una esquina a la esquina opuesta?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [4, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: T[1] + ' m' }], ['B', 'C', { l: T[0] + ' m' }], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: '?' }]], alt: `Rectángulo de ${T[0]} por ${T[1]} metros con su diagonal punteada` },
+          sol: {
+            v: 2, piden: 'El largo $d$ de la diagonal del terreno, en metros.', metodo: met,
+            pasos: [
+              { t: 'La diagonal parte el rectángulo en dos triángulos rectángulos. La diagonal es la hipotenusa.', por: ['¿Por qué hay un ángulo recto?', 'Las esquinas de un rectángulo miden $90^{\\circ}$. Los lados del terreno son los catetos.'] },
+              { t: `Pitágoras: $d^2 = ${c0}^2 + ${c1}^2 = ${c0 * c0} + ${c1 * c1} = ${c2 * c2}$.`, por: ['¿Qué es elevar al cuadrado?', `Multiplicar el número por sí mismo: $${c0} \\cdot ${c0} = ${c0 * c0}$.`] },
+              { t: `Saca la raíz: $d = ${c2}$, porque $${c2} \\cdot ${c2} = ${c2 * c2}$. Mide $${c2}$ m.`, por: ['¿Por qué solo la raíz positiva?', 'Es una longitud, y una longitud nunca es negativa.'] }
+            ],
+            comp: `La diagonal debe ser más larga que el lado mayor, $${c1}$ m, y más corta que $${c0} + ${c1} = ${c0 + c1}$ m. $${c2}$ m cumple.`,
+            si: {
+              sumaLados: { t: 'Sumaste los lados: eso es ir por el borde. El camino recto es más corto; Pitágoras suma los cuadrados.', paso: 2 },
+              perimetro: { t: 'Calculaste el perímetro, el contorno entero. Piden la diagonal.', paso: 1 },
+              dato: { t: `$${c1}$ m es un lado del terreno. Piden la diagonal.`, paso: 1 }
+            }, siSinError: 3
+          }, key: `s8b${T.join(',')}`, sy: { e: `sqrt(${T[0]}**2+${T[1]}**2)` } });
       } }
     ]
   };

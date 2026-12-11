@@ -1225,6 +1225,62 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Afirmación: $\\overline{AD} \\cong \\overline{AD}$. Razón: propiedad reflexiva, porque todo segmento es congruente consigo mismo.',
     error: 'Escribir «Dado» para algo que no está en el enunciado.',
     rel: ['criterios-congruencia', 'partes-correspondientes']
+  },
+  'pitagoras': {
+    t: 'Teorema de Pitágoras', tema: 'mt55', exam: 'AMBOS',
+    que: 'En un triángulo rectángulo, la hipotenusa al cuadrado es igual a la suma de los catetos al cuadrado: $c^2 = a^2 + b^2$.',
+    cuando: 'Hay un ángulo recto y conoces dos lados. También para saber si un triángulo es rectángulo.',
+    como: [
+      'Ubica la hipotenusa $c$: el lado frente al ángulo recto, el más largo.',
+      'Si falta $c$, suma los cuadrados. Si falta un cateto, resta: $b^2 = c^2 - a^2$.',
+      'Saca la raíz cuadrada. Una longitud siempre es positiva.'
+    ],
+    porque: 'Sobre cada lado se dibuja un cuadrado. Las áreas de los dos cuadrados pequeños juntas llenan el cuadrado grande.',
+    ejemplo: 'Catetos $6$ y $8$: $c^2 = 36 + 64 = 100$, así que $c = 10$.',
+    error: 'Sumar los lados en lugar de sus cuadrados: $6 + 8 = 14$, pero la hipotenusa mide $10$.',
+    rel: ['semejanza', 'radicales']
+  },
+  'semejanza': {
+    t: 'Triángulos semejantes', tema: 'mt55', exam: 'AMBOS',
+    que: 'Dos triángulos son semejantes ($\\sim$) si tienen la misma forma. Sus lados correspondientes son proporcionales.',
+    cuando: 'Dice «semejantes», hay una ampliación o reducción, o hay sombras a la misma hora.',
+    como: [
+      'Empareja los lados por el orden de las letras.',
+      'Halla la razón: un lado del segundo dividido para su pareja del primero.',
+      'Multiplica el lado que conoces por esa razón.'
+    ],
+    porque: 'Ampliar una figura multiplica todas sus medidas por el mismo número. Los ángulos no cambian.',
+    ejemplo: 'Lados $4$ y $6$ en un triángulo; en el semejante, el lado de $4$ mide $10$. Razón: $10 \\div 4 = 2{,}5$. El otro lado: $2{,}5 \\cdot 6 = 15$.',
+    error: 'Sumar la diferencia en vez de multiplicar: de $4$ a $10$ no es «sumar $6$» a cada lado.',
+    rel: ['teorema-tales', 'area-semejantes', 'razones']
+  },
+  'teorema-tales': {
+    t: 'Teorema de Tales', tema: 'mt55', exam: 'AMBOS',
+    que: 'Si una recta paralela a un lado de un triángulo corta a los otros dos, los parte en pedazos proporcionales.',
+    cuando: 'Hay un segmento paralelo a un lado del triángulo, con puntos sobre los otros dos lados.',
+    como: [
+      'Escribe pedazo de arriba entre pedazo de abajo, en cada lado.',
+      'Iguala las dos fracciones.',
+      'Despeja con producto cruzado.'
+    ],
+    porque: 'La paralela forma un triángulo pequeño semejante al grande. Por eso sus lados cambian en la misma proporción.',
+    ejemplo: '$\\dfrac{2}{3} = \\dfrac{4}{EC}$: $2 \\cdot EC = 3 \\cdot 4 = 12$, así que $EC = 6$.',
+    error: 'Poner un pedazo de arriba con uno de abajo en la misma posición de las fracciones.',
+    rel: ['semejanza', 'regla-de-tres']
+  },
+  'area-semejantes': {
+    t: 'Áreas de figuras semejantes', tema: 'mt55', exam: 'AMBOS',
+    que: 'Si los lados de una figura se multiplican por $k$, su área se multiplica por $k^2$.',
+    cuando: 'Dan la razón entre lados de dos figuras semejantes y preguntan por el área.',
+    como: [
+      'Halla la razón de los lados, $k$.',
+      'Elévala al cuadrado.',
+      'Multiplica el área conocida por $k^2$.'
+    ],
+    porque: 'El área usa dos medidas, largo y ancho. Cada una se multiplica por $k$.',
+    ejemplo: 'Un cuadrado de lado $2$ tiene área $4$. Con lado $6$ ($k = 3$), el área es $4 \\cdot 9 = 36$.',
+    error: 'Multiplicar el área solo por $k$.',
+    rel: ['semejanza', 'area-perimetro']
   }
 };
 

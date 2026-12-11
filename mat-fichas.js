@@ -1548,6 +1548,61 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Prisma triangular: $3 + 2 = 5$ caras, $3 \\cdot 3 = 9$ aristas y $2 \\cdot 3 = 6$ vértices. Y $5 + 6 - 9 = 2$.',
     error: 'Contar un prisma como si tuviera una sola base, como una pirámide.',
     rel: ['cubo-pintado', 'volumen-cono-piramide']
+  },
+  'grados-radianes': {
+    t: 'Grados, radianes y longitud de arco', tema: 'mt61', exam: 'EPN',
+    que: 'Los ángulos se miden en grados o en radianes. Media vuelta mide $180^{\\circ}$ o $\\pi$ radianes.',
+    cuando: 'El ángulo viene con $\\pi$, dicen «rad», o piden un arco con el ángulo en radianes.',
+    como: [
+      'De grados a radianes: multiplica por $\\dfrac{\\pi}{180}$ y simplifica.',
+      'De radianes a grados: cambia $\\pi$ por $180$ y calcula.',
+      'Arco: $s = r\\,\\theta$, con $\\theta$ en radianes y $r$ el radio.'
+    ],
+    porque: 'Un radián es el ángulo cuyo arco mide exactamente un radio. La circunferencia completa mide $2\\pi r$, o sea $2\\pi$ radios. Por eso una vuelta son $2\\pi$ radianes.',
+    ejemplo: '$60^{\\circ}$: $\\dfrac{60}{180} = \\dfrac{1}{3}$, son $\\dfrac{\\pi}{3}$ rad. Con radio $6$, el arco mide $6 \\cdot \\dfrac{1}{3} = 2$, o sea $2\\pi$.',
+    error: 'Multiplicar por $\\dfrac{180}{\\pi}$ cuando se va de grados a radianes, o usar $s = r\\,\\theta$ con el ángulo en grados.',
+    rel: ['circulo-unitario', 'arco-sector']
+  },
+  'valores-notables': {
+    t: 'Valores notables de seno, coseno y tangente', tema: 'mt61', exam: 'EPN',
+    que: 'Los ángulos de $30^{\\circ}$, $45^{\\circ}$ y $60^{\\circ}$ tienen valores exactos. Se calculan sin calculadora.',
+    cuando: 'Aparecen $30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$, $0^{\\circ}$ o $90^{\\circ}$, o sus equivalentes en radianes.',
+    como: [
+      'Seno: $\\dfrac{1}{2}$, $\\dfrac{\\sqrt{2}}{2}$, $\\dfrac{\\sqrt{3}}{2}$ para $30^{\\circ}$, $45^{\\circ}$, $60^{\\circ}$.',
+      'Coseno: los mismos en orden inverso.',
+      'Tangente: seno entre coseno.'
+    ],
+    porque: 'Medio triángulo equilátero de lado $2$ tiene lados $1$, $\\sqrt{3}$ y $2$: da $30^{\\circ}$ y $60^{\\circ}$. Medio cuadrado de lado $1$ tiene diagonal $\\sqrt{2}$: da $45^{\\circ}$.',
+    ejemplo: '$\\tan 60^{\\circ} = \\dfrac{\\sqrt{3}}{2} \\div \\dfrac{1}{2} = \\sqrt{3}$.',
+    error: 'Cruzar el seno con el coseno. El seno crece de $0^{\\circ}$ a $90^{\\circ}$; el coseno decrece.',
+    rel: ['circulo-unitario', 'triangulos-especiales']
+  },
+  'circulo-unitario': {
+    t: 'Círculo unitario, referencia y signo', tema: 'mt61', exam: 'EPN',
+    que: 'En la circunferencia de radio $1$ con centro en el origen, el ángulo $\\theta$ marca un punto. Su $x$ es $\\cos\\theta$ y su $y$ es $\\operatorname{sen}\\theta$.',
+    cuando: 'Piden seno, coseno o tangente de un ángulo mayor que $90^{\\circ}$.',
+    como: [
+      'Ubica el cuadrante: I, II, III o IV, de $90^{\\circ}$ en $90^{\\circ}$.',
+      'Halla el ángulo de referencia, el agudo con el eje $x$: $180 - \\theta$, $\\theta - 180$ o $360 - \\theta$.',
+      'Toma su valor notable y ponle el signo del cuadrante.'
+    ],
+    porque: 'El punto del ángulo y el de su referencia son reflejos: tienen las mismas coordenadas, salvo el signo. A la izquierda del eje $y$ la $x$ es negativa; abajo del eje $x$, la $y$.',
+    ejemplo: '$\\cos 120^{\\circ}$: cuadrante II, referencia $180 - 120 = 60$. En el II el coseno es negativo: $-\\dfrac{1}{2}$.',
+    error: 'Medir la referencia desde el eje $y$, u olvidar el signo del cuadrante.',
+    rel: ['valores-notables', 'coterminales']
+  },
+  'coterminales': {
+    t: 'Ángulos coterminales', tema: 'mt61', exam: 'EPN',
+    que: 'Dos ángulos son coterminales si terminan en el mismo lugar. Difieren en vueltas completas de $360^{\\circ}$.',
+    cuando: 'El ángulo es negativo o mayor que $360^{\\circ}$, o preguntan por el mismo lado terminal.',
+    como: [
+      'Suma o resta $360^{\\circ}$ las veces necesarias.',
+      'Detente cuando quede entre $0^{\\circ}$ y $360^{\\circ}$.'
+    ],
+    porque: 'Una vuelta completa deja el lado terminal donde estaba. Por eso seno, coseno y tangente no cambian.',
+    ejemplo: '$-300^{\\circ} + 360^{\\circ} = 60^{\\circ}$. Y $780^{\\circ} - 2 \\cdot 360^{\\circ} = 60^{\\circ}$.',
+    error: 'Quitar el signo negativo. $-300^{\\circ}$ no es $300^{\\circ}$: gira en el otro sentido.',
+    rel: ['circulo-unitario', 'grados-radianes']
   }
 };
 

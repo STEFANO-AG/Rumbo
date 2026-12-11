@@ -6833,13 +6833,37 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Grados ↔ radianes', micro: 'notables', gen: R => {
         const k = R.pick([15, 18, 20, 30, 36, 40, 45, 60, 72, 75, 90, 105, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330, 360, 540, 720]), th = { pi: F(k, 180) }, f = F(k, 180);
-        if (R.int(0, 1) === 0) return X(NX(th, [{ v: f, mis: 'radian' }, { v: { pi: F(180, k) }, mis: 'radian' }, { v: { pi: F(k, 360) }, mis: 'calculo' }, { v: { pi: F(k, 90) }, mis: 'calculo' }]), {
+        const met = { f: 'grados-radianes', t: 'Media vuelta mide $180^{\\circ}$ o $\\pi$ radianes. Con esa equivalencia se cambia de unidad.' };
+        if (R.int(0, 1) === 0) return X(NX(th, [{ v: f, mis: 'radian', e: 'sinPi' }, { v: { pi: F(180, k) }, mis: 'radian', e: 'invertido' }, { v: { pi: F(k, 360) }, mis: 'calculo', e: 'entre360' }, { v: { pi: F(k, 90) }, mis: 'calculo' }]), {
           q: `Expresa el ángulo de $${DG(k)}$ en radianes.`,
-          sol: { piden: 'La medida del ángulo en radianes.', estrategia: 'Como $180^\\circ = \\pi$ rad, se multiplica por $\\dfrac{\\pi}{180^\\circ}$.', pasos: [[tx`${DG(k)}\cdot\dfrac{\pi}{180^{\circ}} = \dfrac{${k}\pi}{180}`, 'factor de conversión'], [tx`= ${TX(th)}`, 'se simplifica la fracción']], res: tx`${TX(th)}\ \text{rad}`, comp: `De regreso: $${TX(th)}\\cdot\\dfrac{180^\\circ}{\\pi} = ${DG(k)}$.` },
+          sol: {
+            v: 2, piden: 'La medida del ángulo en radianes.', metodo: met,
+            pasos: [
+              { t: 'Usa $180^{\\circ} = \\pi$ rad: multiplica por $\\dfrac{\\pi}{180}$.', por: ['¿Por qué ese factor?', 'Media vuelta mide $180^{\\circ}$ o $\\pi$ radianes. Multiplicar por $\\dfrac{\\pi}{180}$ cambia la unidad, no el ángulo.'] },
+              { t: `Simplifica: $\\dfrac{${k}}{180} = ${TX(f)}$. El ángulo mide $${TX(th)}$ rad.`, por: ['¿Cómo se simplifica?', `Divide arriba y abajo entre $${gcd(k, 180)}$, el mayor número que divide a ${k} y a 180.`] }
+            ],
+            comp: `De regreso, cambia $\\pi$ por $180$: $${TX(f)} \\cdot 180 = ${k}$. Son $${DG(k)}$.`,
+            si: {
+              sinPi: { t: 'Te faltó el $\\pi$. Va en el resultado porque $180^{\\circ}$ equivale a $\\pi$ radianes.', paso: 2 },
+              invertido: { t: 'Multiplicaste por $\\dfrac{180}{\\pi}$, que pasa de radianes a grados. Aquí se va de grados a radianes.', paso: 1 },
+              entre360: { t: 'Usaste $360^{\\circ} = \\pi$. Una vuelta completa son $2\\pi$; media vuelta, $180^{\\circ}$, es $\\pi$.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `g1a${k}`, sy: { e: `Rational(${k},180)*pi` } });
-        return X(NX(k, [{ v: f, mis: 'radian' }, { v: 2 * k, mis: 'calculo' }, { v: F(k, 2), mis: 'calculo' }, { v: k + 180, mis: 'calculo' }], { deg: true, pos: true }), {
+        return X(NX(k, [{ v: f, mis: 'radian', e: 'sinPor180' }, { v: 2 * k, mis: 'calculo' }, { v: F(k, 2), mis: 'calculo' }, { v: k + 180, mis: 'calculo', e: 'suma180' }], { deg: true, pos: true }), {
           q: `Expresa en grados el ángulo de $${TX(th)}$ radianes.`,
-          sol: { piden: 'La medida en grados.', estrategia: 'Se multiplica por $\\dfrac{180^\\circ}{\\pi}$: es lo mismo que cambiar $\\pi$ por $180^\\circ$.', pasos: [[tx`${TX(th)}\cdot\dfrac{180^{\circ}}{\pi} = ${f.d === 1 ? tx`${f.n}\cdot 180^{\circ}` : tx`\dfrac{${f.n === 1 ? '' : f.n + tx`\cdot `}180^{\circ}}{${f.d}}`}`, 'se cancela $\\pi$'], [tx`= ${DG(k)}`, '']], res: DG(k) },
+          sol: {
+            v: 2, piden: 'La medida del ángulo en grados.', metodo: met,
+            pasos: [
+              { t: `Cambia $\\pi$ por $180^{\\circ}$: queda $${TX(f)} \\cdot 180$.`, por: ['¿Por qué se puede cambiar?', '$\\pi$ radianes es media vuelta, igual que $180^{\\circ}$. Es el mismo ángulo con otra unidad.'] },
+              { t: `Calcula: $${TX(f)} \\cdot 180 = ${k}$. Mide $${DG(k)}$.`, por: ['¿Cómo se calcula de cabeza?', `Divide $180$ entre $${f.d}$ y multiplica por $${f.n}$: $180 \\div ${f.d} = ${180 / f.d}$ y $${180 / f.d} \\cdot ${f.n} = ${k}$.`] }
+            ],
+            comp: `De regreso: $${k} \\div 180 = ${TX(f)}$, y vuelve a ser $${TX(th)}$ rad.`,
+            si: {
+              sinPor180: { t: 'Quitaste el $\\pi$ sin cambiarlo por $180^{\\circ}$.', paso: 1 },
+              suma180: { t: 'Sumaste $180$. El $\\pi$ está multiplicando: se cambia por $180$ y se multiplica.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `g1b${k}`, sy: { e: `Rational(${k},180)*pi*180/pi` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Valores notables sin calculadora', micro: 'notables', gen: R => {
@@ -6860,9 +6884,29 @@
           const EP = [`${p}*${py(f, A)}**2+(${q})*${py(g, B)}**2`, `${p}*${py(f, A)}*${py(g, B)}`, `${py(f, A)}/${py(g, B)}`, `${p}*${py(f, A)}+(${q})*${py(g, B)}`][w];
           const va = QV(TRIG(f, A)), vb = QV(TRIG(g, B)), P_a = TX(va), P_b = TX(vb), par = s => (/^-|\\sqrt|dfrac/.test(s) ? tx`\left(${s}\right)` : s);
           const S = [tx`${co6(p)}${par(P_a)}^2 ${sgq} ${co6(aq)}${par(P_b)}^2`, tx`${p === 1 ? '' : p + tx`\cdot `}${P_a}\cdot ${par(P_b)}`, tx`\dfrac{${P_a}}{${P_b}}`, tx`${p === 1 ? '' : p + tx`\cdot `}${par(P_a)} ${sgq} ${aq === 1 ? '' : aq + tx`\cdot `}${par(P_b)}`][w];
-          return X(NX(QV(ans), [{ v: QV(val(true)), mis: 'notables' }, { v: w === 0 ? QV(val(false, true)) : null, mis: 'calculo' }, { v: QV(qneg(ans)), mis: null }]), {
+          const Sd = w === 0 ? tx`${p === 1 ? '' : p + tx` \cdot `}${par(P_a)}^2 ${sgq} ${aq === 1 ? '' : aq + tx` \cdot `}${par(P_b)}^2` : S;
+          const como = [
+            'Cada valor al cuadrado: una raíz al cuadrado da lo de adentro, y $\\left(\\dfrac{1}{2}\\right)^2 = \\dfrac{1}{4}$. Luego multiplica y suma.',
+            'Multiplica los números de arriba entre sí y los de abajo entre sí. Raíz por raíz: $\\sqrt{2} \\cdot \\sqrt{3} = \\sqrt{6}$.',
+            'Dividir fracciones es multiplicar por la segunda volteada. Si abajo queda una raíz, se racionaliza.',
+            'Multiplica cada valor por su número. Solo se juntan los términos con la misma raíz.'
+          ][w];
+          return X(NX(QV(ans), [{ v: QV(val(true)), mis: 'notables', e: 'cruzar' }, { v: w === 0 ? QV(val(false, true)) : null, mis: 'calculo', e: 'sinCuadrado' }, { v: QV(qneg(ans)), mis: null }]), {
             q: `Calcula el valor exacto (sin calculadora): $$${E}$$`,
-            sol: { piden: 'El valor exacto de la expresión.', estrategia: 'Se reemplaza cada razón por su valor notable y se opera con fracciones y radicales.', pasos: [[tx`${tf(f, A)} = ${P_a},\quad ${tf(g, B)} = ${P_b}`, 'valores notables'], [tx`${E} = ${S}`, 'se reemplaza'], [tx`= ${TX(QV(ans))}`, 'se opera']], res: TX(QV(ans)) },
+            sol: {
+              v: 2, piden: 'El valor exacto de la expresión.',
+              metodo: { f: 'valores-notables', t: 'Los ángulos de $30^{\\circ}$, $45^{\\circ}$ y $60^{\\circ}$ tienen valores exactos. Se reemplazan y se opera con fracciones y raíces.' },
+              pasos: [
+                { t: `Valores notables: $${tf(f, A)} = ${P_a}$ y $${tf(g, B)} = ${P_b}$.`, por: ['¿De dónde salen estos valores?', 'Del medio triángulo equilátero (lados $1$, $\\sqrt{3}$ y $2$) y del medio cuadrado (lados $1$, $1$ y $\\sqrt{2}$). La ficha tiene la tabla.'] },
+                { t: `Reemplaza: $${E} = ${Sd}$.`, por: ['¿Por qué con paréntesis?', 'El cuadrado o el signo afecta a todo el valor, incluida la raíz o la fracción.'] },
+                { t: `Opera: $${Sd} = ${TX(QV(ans))}$.`, por: ['¿Cómo se opera?', como] }
+              ],
+              comp: 'Revisa cada valor con su triángulo: medio equilátero de lado $2$ o medio cuadrado de lado $1$. El seno es opuesto entre hipotenusa.',
+              si: {
+                cruzar: { t: 'Cruzaste valores notables, por ejemplo el seno con el coseno. El seno crece de $0^{\\circ}$ a $90^{\\circ}$; el coseno decrece.', paso: 1 },
+                ...(w === 0 ? { sinCuadrado: { t: 'Olvidaste elevar al cuadrado. El $^2$ va sobre el valor de cada razón.', paso: 3 } } : {})
+              }, siSinError: 3
+            },
             key: `g2${w}${f}${A}${g}${B}${p}${q}`, sy: { e: EP } });
         }
         return null;
@@ -6870,55 +6914,145 @@
       { d: 2, kind: 'problema', tipo: 'Círculo unitario: referencia y signo', micro: 'notables', gen: R => {
         const d = R.pick([120, 135, 150, 210, 225, 240, 300, 315, 330]), fn = R.pick(['sen', 'cos', 'tan']), v = TRIG(fn, d), [r, , , qd] = refOf(d);
         const cx = Math.cos(d * RAD), cy = Math.sin(d * RAD), neg_ = v.c.n < 0, alt = TRIG(fn, 90 - r);
-        return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables' }, { v: QV(neg_ ? qneg(alt) : alt), mis: 'angulo-ref' }, { v: QV(qneg(TRIG(SWF[fn], d))), mis: 'notables' }]), {
+        const nmF = { sen: 'el seno', cos: 'el coseno', tan: 'la tangente' }[fn], sgW = neg_ ? (fn === 'tan' ? 'negativa' : 'negativo') : (fn === 'tan' ? 'positiva' : 'positivo');
+        return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo', e: 'signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables', e: 'cruzar' }, { v: QV(neg_ ? qneg(alt) : alt), mis: 'angulo-ref', e: 'refEjeY' }, { v: QV(qneg(TRIG(SWF[fn], d))), mis: 'notables' }]), {
           q: `En el círculo unitario de la figura, el lado terminal del ángulo $\\theta = ${DG(d)}$ corta a la circunferencia en $P$. ¿Cuál es el valor exacto de $${FNT[fn]}\\,${DG(d)}$?`,
           fig: { kind: 'cart', x: [-1.5, 1.5], y: [-1.5, 1.5], grid: false, labStep: 1, circles: [{ c: [0, 0], r: 1 }], segs: [{ p1: [0, 0], p2: [cx, cy] }, { p1: [cx, cy], p2: [cx, 0], d: true }], pts: [{ p: [cx, cy], l: 'P', pos: cx < 0 ? (cy < 0 ? 'so' : 'no') : (cy < 0 ? 'se' : 'ne') }], alt: `Círculo unitario con el punto P sobre el lado terminal de un ángulo de ${d} grados, en el cuadrante ${QR[qd]}` },
-          sol: { piden: `El valor de $${FNT[fn]}\\,${DG(d)}$.`, estrategia: 'Ángulo de referencia (con el eje $x$) y signo del cuadrante.', pasos: [[tx`${DG(d)}\ \text{está en el cuadrante ${QR[qd]}}`, ''], [tx`\theta_{\text{ref}} = ${refTex(d)} = ${DG(r)}`, 'ángulo agudo con el eje $x$'], [tx`${FNT[fn]}\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\,${DG(r)} = ${TX(QV(v))}`, `en el cuadrante ${QR[qd]} ${FNT[fn] === SEN ? 'el seno' : fn === 'cos' ? 'el coseno' : 'la tangente'} es ${neg_ ? 'negativ' : 'positiv'}${fn === 'tan' ? 'a' : 'o'}`]], res: TX(QV(v)), comp: `El punto $P$ está ${cx < 0 ? 'a la izquierda' : 'a la derecha'} del eje $y$ y ${cy < 0 ? 'debajo' : 'encima'} del eje $x$: su coseno es ${cx < 0 ? 'negativo' : 'positivo'} y su seno ${cy < 0 ? 'negativo' : 'positivo'}.` },
+          sol: {
+            v: 2, piden: `El valor exacto de $${FNT[fn]}\\,${DG(d)}$.`,
+            metodo: { f: 'circulo-unitario', t: 'El valor sale del ángulo de referencia, y el signo lo da el cuadrante.' },
+            pasos: [
+              { t: `$${DG(d)}$ está en el cuadrante ${QR[qd]}.`, por: ['¿Cómo se ubica el cuadrante?', 'Se cuentan de $90^{\\circ}$ en $90^{\\circ}$, contra las agujas del reloj. El I llega hasta $90^{\\circ}$, el II hasta $180^{\\circ}$, el III hasta $270^{\\circ}$ y el IV hasta $360^{\\circ}$.'] },
+              { t: `Ángulo de referencia: $${refTex(d)} = ${DG(r)}$.`, por: ['¿Qué es el ángulo de referencia?', 'Es el ángulo agudo entre el lado terminal y el eje $x$. Siempre se mide con el eje $x$.'] },
+              { t: `En el cuadrante ${QR[qd]}, ${nmF} es ${sgW}: $${FNT[fn]}\\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\\,${DG(r)} = ${TX(QV(v))}$.`, por: ['¿De dónde sale el signo?', 'En el círculo unitario, el coseno es la $x$ del punto y el seno es la $y$. La tangente es seno entre coseno.'] }
+            ],
+            comp: `El punto $P$ está ${cx < 0 ? 'a la izquierda' : 'a la derecha'} del eje $y$ y ${cy < 0 ? 'debajo' : 'encima'} del eje $x$. Su coseno es ${cx < 0 ? 'negativo' : 'positivo'} y su seno, ${cy < 0 ? 'negativo' : 'positivo'}.`,
+            si: {
+              signo: { t: 'Pusiste el signo contrario. Mira dónde está $P$: el coseno es su $x$ y el seno es su $y$.', paso: 3 },
+              cruzar: { t: 'Usaste el valor de la otra razón. Revisa en la tabla si es seno o coseno.', paso: 3 },
+              refEjeY: { t: 'Mediste el ángulo de referencia desde el eje $y$. Se mide siempre con el eje $x$.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `g3${d}${fn}`, sy: { e: TPY(fn, d) } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Cuadrantes, referencia y ángulos coterminales', gen: CV([
         R => {
           const qd = R.int(1, 4), sS = [1, 1, -1, -1][qd - 1], cS = [1, -1, -1, 1][qd - 1], useTan = R.int(0, 1) === 1, Q4 = ['Primer cuadrante', 'Segundo cuadrante', 'Tercer cuadrante', 'Cuarto cuadrante'];
           const c2 = useTan ? tx`\tan\theta ${sS * cS > 0 ? '>' : '<'} 0` : tx`\cos\theta ${cS > 0 ? '>' : '<'} 0`;
-          return { q: `Si $${SEN}\\,\\theta ${sS > 0 ? '>' : '<'} 0$ y $${c2}$, ¿en qué cuadrante está el lado terminal de $\\theta$?`, ok: Q4[qd - 1], wr: Q4.filter((_, i) => i !== qd - 1).map(t => ({ t, mis: 'cuadrante-signo' })).concat(['Sobre uno de los ejes']),
-            s: { piden: 'El cuadrante a partir de los signos.', txt: `En el círculo unitario, $\\cos\\theta$ es la abscisa y $${SEN}\\,\\theta$ la ordenada del punto. Seno ${sS > 0 ? 'positivo: el punto está ARRIBA' : 'negativo: el punto está ABAJO'} del eje $x$. ${useTan ? `La tangente es seno entre coseno; como es ${sS * cS > 0 ? 'positiva' : 'negativa'}, el coseno ${cS > 0 ? 'es positivo' : 'es negativo'}` : `Coseno ${cS > 0 ? 'positivo' : 'negativo'}`}: el punto está a la ${cS > 0 ? 'DERECHA' : 'IZQUIERDA'} del eje $y$. Eso es el ${Q4[qd - 1].toLowerCase()}.`, res: tx`\text{${Q4[qd - 1]}}` }, k: `g4a${qd}${useTan}` };
+          const SS = [1, 1, -1, -1], CS = [1, -1, -1, 1];
+          const eOf = i => (SS[i] !== sS && CS[i] === cS ? 'senoAlReves' : SS[i] === sS && CS[i] !== cS ? 'cosenoAlReves' : null);
+          const ps = [{ t: `Seno ${sS > 0 ? 'positivo' : 'negativo'}: el punto está ${sS > 0 ? 'arriba' : 'abajo'} del eje $x$.`, por: ['¿Por qué el seno dice arriba o abajo?', 'En el círculo unitario, el seno es la coordenada $y$ del punto.'] }];
+          if (useTan) ps.push({ t: `La tangente es seno entre coseno. Como es ${sS * cS > 0 ? 'positiva' : 'negativa'}, el coseno es ${cS > 0 ? 'positivo' : 'negativo'}.`, por: ['¿Por qué cambia el signo del coseno?', 'Un cociente es positivo si los dos números tienen el mismo signo. Es negativo si tienen signos distintos.'] });
+          ps.push({ t: `Coseno ${cS > 0 ? 'positivo' : 'negativo'}: el punto está a la ${cS > 0 ? 'derecha' : 'izquierda'} del eje $y$. Es el ${Q4[qd - 1].toLowerCase()}.`, por: ['¿Por qué el coseno dice derecha o izquierda?', 'En el círculo unitario, el coseno es la coordenada $x$ del punto.'] });
+          return { q: `Si $${SEN}\\,\\theta ${sS > 0 ? '>' : '<'} 0$ y $${c2}$, ¿en qué cuadrante está el lado terminal de $\\theta$?`, ok: Q4[qd - 1], wr: Q4.map((t, i) => [t, i]).filter(([, i]) => i !== qd - 1).map(([t, i]) => (eOf(i) ? { t, mis: 'cuadrante-signo', e: eOf(i) } : { t, mis: 'cuadrante-signo' })).concat(['Sobre uno de los ejes']),
+            s: { v: 2, tipo: 'concepto', piden: 'El cuadrante donde termina el ángulo, a partir de los signos.',
+              metodo: { f: 'circulo-unitario', t: 'En el círculo unitario, el coseno es la $x$ del punto y el seno es la $y$. Sus signos dicen el cuadrante.' },
+              pasos: ps,
+              si: {
+                senoAlReves: { t: `Leíste al revés el signo del seno. Seno ${sS > 0 ? 'positivo es arriba' : 'negativo es abajo'} del eje $x$.`, paso: 1 },
+                cosenoAlReves: { t: useTan ? 'Te equivocaste en el signo del coseno que sale de la tangente.' : `Leíste al revés el signo del coseno. Coseno ${cS > 0 ? 'positivo es a la derecha' : 'negativo es a la izquierda'} del eje $y$.`, paso: 2 }
+              }, siSinError: ps.length }, k: `g4a${qd}${useTan}` };
         },
         R => {
           let d; do { d = 5 * R.int(19, 71); } while (d % 90 === 0);
           const [r, , , qd] = refOf(d), cand = [Math.abs(d - 90), 90 - r, 360 - d, d - 180, d, 90 + r, 180 - r + 90].filter(v => v > 0 && v !== r);
-          return { q: `¿Cuál es el ángulo de referencia de $${DG(d)}$?`, ok: '$' + DG(r) + '$', wr: cand.map((v, i) => ({ t: '$' + DG(v) + '$', mis: i < 2 ? 'angulo-ref' : 'calculo' })),
-            s: { piden: 'El ángulo agudo que forma el lado terminal con el eje $x$.', txt: `$${DG(d)}$ está en el cuadrante ${QR[qd]}, así que el ángulo de referencia es $${refTex(d)} = ${DG(r)}$. Se mide SIEMPRE con el eje $x$.`, res: DG(r) }, k: `g4b${d}` };
+          const eOf = v => (v === Math.abs(d - 90) || v === 90 - r ? 'ejeY' : v === 360 - d || v === d - 180 ? 'otroCuadrante' : v === d ? 'mismo' : null);
+          return { q: `¿Cuál es el ángulo de referencia de $${DG(d)}$?`, ok: '$' + DG(r) + '$', wr: cand.map((v, i) => (eOf(v) ? { t: '$' + DG(v) + '$', mis: i < 2 ? 'angulo-ref' : 'calculo', e: eOf(v) } : { t: '$' + DG(v) + '$', mis: i < 2 ? 'angulo-ref' : 'calculo' })),
+            s: { v: 2, tipo: 'concepto', piden: 'El ángulo agudo que forma el lado terminal con el eje $x$.',
+              metodo: { f: 'circulo-unitario', t: 'El ángulo de referencia es el agudo entre el lado terminal y el eje $x$. Su resta depende del cuadrante.' },
+              pasos: [
+                { t: `$${DG(d)}$ está en el cuadrante ${QR[qd]}.`, por: ['¿Cómo se ubica el cuadrante?', 'Se cuentan de $90^{\\circ}$ en $90^{\\circ}$, contra las agujas del reloj. El II llega hasta $180^{\\circ}$, el III hasta $270^{\\circ}$ y el IV hasta $360^{\\circ}$.'] },
+                { t: `Mide hasta el eje $x$ más cercano: $${refTex(d)} = ${DG(r)}$.`, por: ['¿Por qué esa resta?', `En el cuadrante ${QR[qd]}, el eje $x$ más cercano está en $${DG(qd === 4 ? 360 : 180)}$. La distancia hasta ahí es el ángulo agudo.`] }
+              ],
+              si: {
+                ejeY: { t: 'Mediste desde el eje $y$. El ángulo de referencia se mide siempre con el eje $x$.', paso: 2 },
+                otroCuadrante: { t: `Usaste la resta de otro cuadrante. $${DG(d)}$ está en el ${QR[qd]}: ahí es $${refTex(d)}$.`, paso: 1 },
+                mismo: { t: 'Ese es el ángulo completo. El de referencia es el agudo que queda junto al eje $x$.', paso: 2 }
+              }, siSinError: 2 }, k: `g4b${d}` };
         },
         R => {
           let b; do { b = 5 * R.int(2, 70); } while (b % 90 === 0);
-          const k = R.pick([1, -1, 2]), okv = b + 360 * k;
-          return { q: `¿Cuál de estos ángulos es coterminal con $${DG(b)}$ (tiene el mismo lado terminal)?`, ok: '$' + DG(okv) + '$', wr: [{ t: '$' + DG(b + 180) + '$', mis: 'calculo' }, { t: '$' + DG(180 - b) + '$', mis: 'angulo-ref' }, { t: '$' + DG(360 - b) + '$', mis: 'calculo' }, { t: '$' + DG(-b) + '$', mis: 'calculo' }, { t: '$' + DG(b + 90) + '$', mis: 'calculo' }],
-            s: { piden: 'Un ángulo que difiera en vueltas completas.', txt: `Dos ángulos son coterminales si difieren en un múltiplo de $360^\\circ$: $${DG(okv)} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + tx`\cdot `}360^\\circ = ${DG(b)}$.`, res: DG(okv) }, k: `g4c${b},${k}` };
+          const k = R.pick([1, -1, 2]), okv = b + 360 * k, ak = Math.abs(k);
+          return { q: `¿Cuál de estos ángulos es coterminal con $${DG(b)}$ (tiene el mismo lado terminal)?`, ok: '$' + DG(okv) + '$', wr: [{ t: '$' + DG(b + 180) + '$', mis: 'calculo', e: 'mediaVuelta' }, { t: '$' + DG(180 - b) + '$', mis: 'angulo-ref', e: 'suplemento' }, { t: '$' + DG(360 - b) + '$', mis: 'calculo', e: 'resta360' }, { t: '$' + DG(-b) + '$', mis: 'calculo', e: 'signo' }, { t: '$' + DG(b + 90) + '$', mis: 'calculo' }],
+            s: { v: 2, tipo: 'concepto', piden: 'El ángulo que termina en el mismo lugar que el dado.',
+              metodo: { f: 'coterminales', t: 'Dos ángulos son coterminales si difieren en vueltas completas de $360^{\\circ}$.' },
+              pasos: [
+                { t: 'Busca el ángulo que difiere del dado en vueltas completas de $360^{\\circ}$.', por: ['¿Por qué vueltas completas?', 'Una vuelta completa deja el lado terminal donde estaba.'] },
+                { t: `Revisa: $${DG(okv)} ${k > 0 ? '-' : '+'} ${ak === 1 ? '' : ak + ' \\cdot '}360^{\\circ} = ${DG(b)}$. Difiere en ${ak === 1 ? 'una vuelta' : ak + ' vueltas'}.`, por: ['¿Y las otras opciones?', 'Ninguna difiere del ángulo dado en un múltiplo de $360^{\\circ}$.'] }
+              ],
+              si: {
+                mediaVuelta: { t: 'Sumaste media vuelta, $180^{\\circ}$. Así el lado terminal apunta al lado opuesto.', paso: 1 },
+                suplemento: { t: 'Ese es el suplemento, $180^{\\circ}$ menos el ángulo. Termina en otro lugar.', paso: 1 },
+                resta360: { t: 'Restaste el ángulo de $360^{\\circ}$. Eso da lo que falta para la vuelta, no el mismo lado terminal.', paso: 1 },
+                signo: { t: 'Cambiaste el signo. Un ángulo negativo gira en el otro sentido y termina en otro lugar.', paso: 1 }
+              }, siSinError: 2 }, k: `g4c${b},${k}` };
         }
       ]) },
       { d: 2, kind: 'pasos', tipo: 'Radianes: valor exacto y longitud de arco', micro: 'notables', gen: R => {
         const w = R.int(0, 2);
+        const metR = { f: 'grados-radianes', t: 'Con el ángulo en radianes, el arco es radio por ángulo: $s = r\\,\\theta$.' };
         if (w === 0) {
-          const den = R.pick([6, 4, 3]), n = R.pick({ 6: [5, 7, 11], 4: [3, 5, 7], 3: [2, 4, 5] }[den]), d = 180 * n / den, fn = R.pick(['sen', 'cos', 'tan']), v = TRIG(fn, d), [r, , , qd] = refOf(d), neg_ = v.c.n < 0;
-          return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables' }, { v: QV(TRIG(fn, r)), mis: 'cuadrante-signo' }, { v: QV(TRIG(SWF[fn], r)), mis: 'notables' }]), {
+          const den = R.pick([6, 4, 3]), n = R.pick({ 6: [5, 7, 11], 4: [3, 5, 7], 3: [2, 4, 5] }[den]), d = 180 * n / den, fn = R.pick(['sen', 'cos', 'tan']), v = TRIG(fn, d), [r, ss, cs, qd] = refOf(d), neg_ = v.c.n < 0;
+          const nmF = { sen: 'el seno', cos: 'el coseno', tan: 'la tangente' }[fn], sgW = neg_ ? (fn === 'tan' ? 'negativa' : 'negativo') : (fn === 'tan' ? 'positiva' : 'positivo');
+          return X(NX(QV(v), [{ v: QV(qneg(v)), mis: 'cuadrante-signo', e: 'signo' }, { v: QV(TRIG(SWF[fn], d)), mis: 'notables', e: 'cruzar' }, { v: QV(TRIG(fn, r)), mis: 'cuadrante-signo', e: 'sinSigno' }, { v: QV(TRIG(SWF[fn], r)), mis: 'notables' }]), {
             q: `Calcula el valor exacto de $${FNT[fn]}\\left(\\dfrac{${n}\\pi}{${den}}\\right)$.`,
-            sol: { piden: 'El valor exacto.', estrategia: 'Se pasa a grados, se busca el ángulo de referencia y se pone el signo del cuadrante.', pasos: [[tx`\dfrac{${n}\pi}{${den}} = \dfrac{${n}\cdot 180^{\circ}}{${den}} = ${DG(d)}`, 'se cambia $\\pi$ por $180^\\circ$'], [tx`${DG(d)} \in \text{cuadrante ${QR[qd]}},\quad \theta_{\text{ref}} = ${DG(r)}`, ''], [tx`${FNT[fn]}\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\,${DG(r)} = ${TX(QV(v))}`, 'signo del cuadrante']], res: TX(QV(v)) },
+            sol: {
+              v: 2, piden: 'El valor exacto.',
+              metodo: { f: 'circulo-unitario', t: 'Pasa a grados. El valor sale del ángulo de referencia, y el signo lo da el cuadrante.' },
+              pasos: [
+                { t: `Pasa a grados, cambiando $\\pi$ por $180$: $\\dfrac{${n} \\cdot 180}{${den}} = ${d}$. Son $${DG(d)}$.`, por: ['¿Por qué se cambia $\\pi$ por $180$?', '$\\pi$ radianes es media vuelta, igual que $180^{\\circ}$.'] },
+                { t: `Está en el cuadrante ${QR[qd]}. Referencia: $${refTex(d)} = ${DG(r)}$.`, por: ['¿Qué es el ángulo de referencia?', 'Es el ángulo agudo entre el lado terminal y el eje $x$.'] },
+                { t: `En el cuadrante ${QR[qd]}, ${nmF} es ${sgW}: $${FNT[fn]}\\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\\,${DG(r)} = ${TX(QV(v))}$.`, por: ['¿De dónde sale el signo?', 'En el círculo unitario, el coseno es la $x$ del punto y el seno es la $y$. La tangente es seno entre coseno.'] }
+              ],
+              comp: `Ubica el punto: en el cuadrante ${QR[qd]} el coseno es ${cs > 0 ? 'positivo' : 'negativo'} y el seno, ${ss > 0 ? 'positivo' : 'negativo'}.`,
+              si: {
+                signo: { t: 'Pusiste el signo contrario al del cuadrante.', paso: 3 },
+                cruzar: { t: 'Usaste el valor de la otra razón. Revisa en la tabla si es seno o coseno.', paso: 3 },
+                sinSigno: { t: 'Tomaste el valor de la referencia, pero olvidaste el signo del cuadrante.', paso: 3 }
+              }, siSinError: 3
+            },
             key: `g5a${n},${den}${fn}`, sy: { e: `${FPY[fn]}(${n}*pi/${den})` } });
         }
         if (w === 1) {
           const r = R.int(2, 12), den = R.pick([2, 3, 4, 6]); let n; do { n = R.int(1, 2 * den - 1); } while (gcd(n, den) !== 1);
           const th = { pi: F(n, den) }, s = { pi: F(r * n, den) }, deg = 180 * n / den;
-          return X(NX(s, [{ v: { pi: F(2 * r * n, den) }, mis: 'radio-diam' }, { v: r * deg, mis: 'radian' }, { v: { pi: F(n, den * r) }, mis: 'calculo' }, { v: { pi: F(r * r * n, den) }, mis: 'perim-area' }], { u: 'cm' }), {
+          return X(NX(s, [{ v: { pi: F(2 * r * n, den) }, mis: 'radio-diam', e: 'diametro' }, { v: r * deg, mis: 'radian', e: 'grados' }, { v: { pi: F(n, den * r) }, mis: 'calculo', e: 'dividir' }, { v: { pi: F(r * r * n, den) }, mis: 'perim-area', e: 'area' }], { u: 'cm' }), {
             q: `En una circunferencia de radio ${r} cm, un ángulo central de $${TX(th)}$ radianes abarca un arco. ¿Cuánto mide el arco, en cm?`,
             fig: { kind: 'geo', pts: { O: [0, 0], _a: [3, 0], _b: [3 * Math.cos(deg * RAD), 3 * Math.sin(deg * RAD)] }, lab: false, sector: [{ c: 'O', r: 3, a1: 0, a2: deg, fill: true }], circ: [{ c: 'O', r: 3, dash: true }], seg: [['O', '_a', { l: r + ' cm' }], ['O', '_b']], alt: `Circunferencia de radio ${r} centímetros con un sector de ángulo central de ${deg} grados sombreado` },
-            sol: { piden: 'La longitud del arco $s$.', estrategia: 'Con el ángulo EN RADIANES, el arco es radio por ángulo.', pasos: [[tx`s = r\,\theta`, '$\\theta$ en radianes'], [tx`s = ${r}\cdot ${TX(th)} = ${TX(s)}`, '']], res: tx`${TX(s)}\ \mathrm{cm}` },
+            sol: {
+              v: 2, piden: 'La longitud del arco, en cm.', metodo: metR,
+              pasos: [
+                { t: 'Con el ángulo en radianes, el arco es radio por ángulo: $s = r\\,\\theta$.', por: ['¿Por qué tan simple?', 'Un radián es el ángulo cuyo arco mide un radio. Así, $\\theta$ radianes abarcan $\\theta$ radios de arco.'] },
+                { t: `Multiplica: $${r} \\cdot ${TX(F(n, den))} = ${TX(F(r * n, den))}$. El arco mide $${TX(s)}$ cm.`, por: ['¿Qué pasa con el $\\pi$?', 'Se queda como letra, igual que en las opciones.'] }
+              ],
+              comp: `Con la fórmula en grados: $\\dfrac{${deg}}{360} \\cdot 2 \\cdot ${r} = ${TX(F(r * n, den))}$. Es el mismo número delante de $\\pi$.`,
+              si: {
+                diametro: { t: 'Usaste el diámetro. La fórmula $s = r\\,\\theta$ usa el radio.', paso: 1 },
+                grados: { t: `Multiplicaste por los grados, ${deg}. La fórmula $s = r\\,\\theta$ solo vale con radianes.`, paso: 1 },
+                dividir: { t: 'Dividiste entre el radio. El arco es radio por ángulo.', paso: 2 },
+                area: { t: 'Usaste $r^2$, como en un área. El arco es una longitud: $r\\,\\theta$.', paso: 2 }
+              }, siSinError: 2
+            },
             key: `g5b${r},${n},${den}`, sy: { e: `${r}*${n}*pi/${den}` } });
         }
         const r = R.int(2, 12), s = R.int(1, 30); if (s === r) return null;
         const th = F(s, r);
-        return X(NX(th, [{ v: F(r, s), mis: 'calculo' }, { v: { pi: th }, mis: 'radian' }, { v: F(s, 2 * r), mis: 'radio-diam' }, { v: s * r, mis: 'calculo' }]), {
+        return X(NX(th, [{ v: F(r, s), mis: 'calculo', e: 'invertido' }, { v: { pi: th }, mis: 'radian', e: 'conPi' }, { v: F(s, 2 * r), mis: 'radio-diam', e: 'diametro' }, { v: s * r, mis: 'calculo', e: 'multiplicar' }]), {
           q: `En una circunferencia de radio ${r} cm, un arco mide ${s} cm. ¿Cuánto mide el ángulo central que lo abarca, en radianes?`,
-          sol: { piden: 'El ángulo central $\\theta$ en radianes.', estrategia: 'De $s = r\\,\\theta$ se despeja $\\theta$.', pasos: [[tx`${s} = ${r}\,\theta`, '$s = r\\,\\theta$'], [tx`\theta = \dfrac{${s}}{${r}} = ${fr(th)}`, '']], res: tx`${fr(th)}\ \text{rad}`, comp: 'Un radián es el ángulo cuyo arco mide lo mismo que el radio: por eso la respuesta no lleva $\\pi$.' },
+          sol: {
+            v: 2, piden: 'El ángulo central en radianes.', metodo: metR,
+            pasos: [
+              { t: `Usa $s = r\\,\\theta$: $${s} = ${r}\\,\\theta$.`, por: ['¿Qué es cada letra?', '$s$ es el arco, $r$ el radio y $\\theta$ el ángulo en radianes.'] },
+              { t: `Despeja: $${s} \\div ${r} = ${fr(th)}$. Mide $${fr(th)}$ rad.`, por: ['¿Por qué se divide?', `El ángulo está multiplicado por $${r}$. Divide los dos lados entre $${r}$ y queda solo.`] }
+            ],
+            comp: `Vuelve: $${r} \\cdot ${fr(th)} = ${s}$, que es el arco. No lleva $\\pi$: un radián es el ángulo cuyo arco mide un radio.`,
+            si: {
+              invertido: { t: 'Dividiste al revés: radio entre arco. El ángulo es arco entre radio.', paso: 2 },
+              conPi: { t: 'Agregaste $\\pi$. Aquí el ángulo sale de dividir dos longitudes: no aparece $\\pi$.', paso: 2 },
+              diametro: { t: 'Usaste el diámetro. La fórmula usa el radio.', paso: 1 },
+              multiplicar: { t: 'Multiplicaste arco por radio. Para despejar el ángulo hay que dividir.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `g5c${r},${s}`, sy: { e: `Rational(${s},${r})` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (círculo unitario)', gen: R => {
@@ -6933,14 +7067,49 @@
           : bad === 1 ? `El paso 2 mide el ángulo desde el eje $y$. El ángulo de referencia se mide con el eje $x$: $${refTex(d)} = ${DG(r)}$.`
             : bad === 2 ? `El paso 3 pone mal el signo: en el cuadrante ${QR[qd]} ${fn === 'sen' ? 'el seno' : 'el coseno'} es ${neg_ ? 'negativo' : 'positivo'}.`
               : `El paso 4 cruza los valores notables: $${FNT[fn]}\\,${DG(r)} = ${TX(QV(TRIG(fn, r)))}$, no $${TX(QV(TRIG(SWF[fn], r)))}$.`;
-        return STEPERR(R, { intro: `Un estudiante calculó $${FNT[fn]}\\,${DG(d)}$ así.`, steps, bad, mis: [null, 'angulo-ref', 'cuadrante-signo', 'notables'][bad || 0], why });
+        const nmF = fn === 'sen' ? 'el seno' : 'el coseno', sgW = neg_ ? 'negativo' : 'positivo', ok = TRIG(fn, d);
+        const pCuad = ['¿Cómo se ubica el cuadrante?', 'Se cuentan de $90^{\\circ}$ en $90^{\\circ}$, contra las agujas del reloj. El I llega hasta $90^{\\circ}$, el II hasta $180^{\\circ}$, el III hasta $270^{\\circ}$ y el IV hasta $360^{\\circ}$.'];
+        const pRef = ['¿Por qué con el eje $x$?', 'El ángulo de referencia es el agudo entre el lado terminal y el eje $x$. Nunca se mide con el eje $y$.'];
+        const pSig = ['¿De dónde sale el signo?', 'En el círculo unitario, el coseno es la $x$ del punto y el seno es la $y$.'];
+        const pNot = ['¿Cómo no cruzar los valores?', 'El seno crece de $0^{\\circ}$ a $90^{\\circ}$: vale $\\dfrac{1}{2}$ en $30^{\\circ}$ y $\\dfrac{\\sqrt{3}}{2}$ en $60^{\\circ}$. El coseno va al revés.'];
+        const pasos = bad == null ? [
+          { t: `El paso 1 ubica bien: $${DG(d)}$ está en el cuadrante ${QR[qd]}.`, por: pCuad },
+          { t: `El paso 2 mide con el eje $x$: $${refTex(d)} = ${DG(r)}$.`, por: pRef },
+          { t: `El paso 3 pone bien el signo: en el cuadrante ${QR[qd]}, ${nmF} es ${sgW}.`, por: pSig },
+          { t: 'El paso 4 usa bien el valor notable. No hay error.', por: pNot }
+        ] : bad === 1 ? [
+          { t: 'El paso 2 mide el ángulo de referencia desde el eje $y$.', por: pRef },
+          { t: `Lo correcto: $${refTex(d)} = ${DG(r)}$.`, por: pCuad }
+        ] : bad === 2 ? [
+          { t: `El paso 3 pone mal el signo: en el cuadrante ${QR[qd]}, ${nmF} es ${sgW}.`, por: pSig },
+          { t: `Lo correcto: $${FNT[fn]}\\,${DG(d)} = ${neg_ ? '-' : ''}${FNT[fn]}\\,${DG(r)} = ${TX(QV(ok))}$.`, por: pCuad }
+        ] : [
+          { t: `El paso 4 cruza los valores: $${FNT[fn]}\\,${DG(r)} = ${TX(QV(TRIG(fn, r)))}$.`, por: pNot },
+          { t: `Lo correcto: $${FNT[fn]}\\,${DG(d)} = ${TX(QV(ok))}$.`, por: pSig }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante calculó $${FNT[fn]}\\,${DG(d)}$ así.`, steps, bad, mis: [null, 'angulo-ref', 'cuadrante-signo', 'notables'][bad || 0], why }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'circulo-unitario', t: 'Revisa cada paso con su regla: cuadrante, referencia con el eje $x$, signo y valor notable.' },
+            pasos, si: {}, siSinError: bad == null ? 4 : 1 } });
       } },
       { d: 1, kind: 'problema', tipo: 'Ángulo coterminal entre 0° y 360°', gen: R => {
         let b; do { b = 5 * R.int(1, 71); } while (b % 90 === 0);
-        const k = R.pick([-2, -1, 1, 2, 3]), th = b + 360 * k;
-        return X(NX(b, [{ v: 360 - b, mis: 'calculo' }, { v: Math.abs(th) % 360, mis: 'calculo' }, { v: (b + 180) % 360, mis: 'calculo' }, { v: Math.abs(th) % 180 || 90, mis: 'calculo' }], { deg: true, pos: true }), {
+        const k = R.pick([-2, -1, 1, 2, 3]), th = b + 360 * k, ak = Math.abs(k);
+        return X(NX(b, [{ v: 360 - b, mis: 'calculo', e: 'resta' }, { v: Math.abs(th) % 360, mis: 'calculo', e: 'signo' }, { v: (b + 180) % 360, mis: 'calculo' }, { v: Math.abs(th) % 180 || 90, mis: 'calculo' }], { deg: true, pos: true }), {
           q: `¿Qué ángulo entre $0^\\circ$ y $360^\\circ$ es coterminal con $${DG(th)}$?`,
-          sol: { piden: 'El ángulo coterminal en una sola vuelta.', estrategia: 'Se suman o restan vueltas completas ($360^\\circ$) hasta caer entre $0^\\circ$ y $360^\\circ$.', pasos: [[tx`${DG(th)} ${k > 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k) + tx`\cdot `}360^{\circ} = ${DG(th)} ${k > 0 ? '-' : '+'} ${DG(360 * Math.abs(k))} = ${DG(b)}`, `${Math.abs(k) === 1 ? 'una vuelta' : Math.abs(k) + ' vueltas'}`]], res: DG(b) },
+          sol: {
+            v: 2, piden: 'El ángulo entre $0^{\\circ}$ y $360^{\\circ}$ que termina en el mismo lugar.',
+            metodo: { f: 'coterminales', t: 'Sumar o restar vueltas completas de $360^{\\circ}$ no cambia el lado terminal.' },
+            pasos: [
+              { t: `${k > 0 ? 'Resta' : 'Suma'} vueltas de $360^{\\circ}$ hasta caer entre $0^{\\circ}$ y $360^{\\circ}$.`, por: ['¿Qué es un ángulo coterminal?', 'Uno que termina en el mismo lugar. Difiere en vueltas completas.'] },
+              { t: `$${DG(th)} ${k > 0 ? '-' : '+'} ${ak === 1 ? '' : ak + ' \\cdot '}360^{\\circ} = ${DG(th)} ${k > 0 ? '-' : '+'} ${DG(360 * ak)} = ${DG(b)}$.`, por: ['¿Cuántas vueltas?', `Las necesarias para caer entre $0^{\\circ}$ y $360^{\\circ}$. Aquí ${ak === 1 ? 'es una' : 'son ' + ak}.`] }
+            ],
+            comp: `$${DG(b)}$ está entre $0^{\\circ}$ y $360^{\\circ}$. Y $${b} ${k > 0 ? '+' : '-'} ${360 * ak} = ${th}$, el ángulo dado.`,
+            si: {
+              resta: { t: 'Restaste el ángulo de $360^{\\circ}$. Eso da lo que falta para la vuelta, que termina en otro lugar.', paso: 2 },
+              signo: { t: 'Quitaste el signo negativo. Un ángulo negativo gira en el otro sentido: hay que sumarle vueltas.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `g7${th}`, sy: { e: `Mod(${th},360)` } });
       } }
     ]

@@ -40,7 +40,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.8 Círculo: arcos, longitud y área | 6 | 6 (mt58-1, mt58-2, mt58-3, mt58-4, mt58-5, mt58-6) | 100 % |
 | 5.9 Sólidos: volumen | 6 | 6 (mt59-1, mt59-2, mt59-3, mt59-4, mt59-5, mt59-6) | 100 % |
 | 5.10 Transformaciones geométricas y sentido espacial | 6 | 6 (mt510-1, mt510-2, mt510-3, mt510-4, mt510-5, mt510-6) | 100 % |
-| 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 7 | 0 | 0 % |
+| 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 7 | 7 (mt61-1, mt61-2, mt61-3, mt61-4, mt61-5, mt61-6, mt61-7) | 100 % |
 | 6.2 Razones trigonométricas y triángulos rectángulos | 7 | 0 | 0 % |
 | 6.3 Identidades trigonométricas fundamentales | 7 | 0 | 0 % |
 | 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 8 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **204** | **68 %** |
+| **Total** | **299** | **211** | **71 %** |

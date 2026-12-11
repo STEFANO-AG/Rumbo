@@ -12451,6 +12451,75 @@
       no: '<p>No confundas la diferencia (en unidades) con el porcentaje de cambio. El porcentaje se calcula sobre el valor ORIGINAL, no sobre el nuevo. En una tabla de doble entrada, fíjate si piden la fracción de una fila, de una columna o del total.</p>',
       porque: '<p>Un porcentaje compara con una base: «aumentó 25 %» significa que el aumento es la cuarta parte de lo que había ANTES. Un sector circular de $25\\,\\%$ ocupa la cuarta parte de la vuelta: $90^\\circ$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Leer gráficos de barras, líneas y tablas',
+        para: 'La PAA trae gráficos y pregunta diferencias, totales o porcentajes. El error común es leer mal la escala.',
+        palabras: [['Eje vertical', 'la escala de valores. Mira cuánto vale cada línea de la cuadrícula.'], ['Categoría', 'cada barra o cada grupo que se compara.']],
+        concreto: {
+          t: 'Un gráfico muestra los libros leídos por mes: enero $20$, febrero $35$, marzo $25$.',
+          fig: L.fig({ kind: 'barras2', title: 'Libros leídos por mes', cats: ['Ene', 'Feb', 'Mar'], vals: [20, 35, 25], step: 5, ymax: 40 }),
+          pasos: [
+            { t: 'Febrero tiene la barra más alta: $35$ libros.', por: ['¿Cómo se lee el valor?', 'Sigue el borde de arriba de la barra hasta el eje vertical.'] },
+            { t: 'Diferencia entre febrero y enero: $35 - 20 = 15$ libros.', por: ['¿Por qué restar?', '«Cuántos más» pide una diferencia.'] }
+          ],
+          cierre: 'En febrero se leyeron $15$ libros más que en enero.'
+        },
+        metodo: {
+          t: 'Lee la escala, toma los valores que piden y haz la operación que dice la pregunta: diferencia, total o porcentaje.',
+          pasos: [
+            { t: 'Total del trimestre: $20 + 35 + 25 = 80$.', por: ['¿Por qué sumar todo?', '«En total» junta todas las categorías.'] },
+            { t: 'Porcentaje de febrero: $\\dfrac{35}{80} \\cdot 100 = 43{,}75$ %.', por: ['¿Por qué dividir para $80$?', 'El porcentaje compara una parte con el total.'] }
+          ],
+          conecta: 'Son los mismos valores del caso, con otra pregunta.'
+        },
+        ejemplo2: {
+          cambia: 'se pide el cambio porcentual',
+          t: '¿En qué porcentaje bajaron los libros de febrero a marzo?',
+          pasos: [
+            { t: 'Bajaron $35 - 25 = 10$ libros.', por: ['¿Por qué empezar por la diferencia?', 'El cambio porcentual compara lo que cambió con el valor de partida.'] },
+            { t: '$\\dfrac{10}{35} \\cdot 100 \\approx 28{,}6$ %.', por: ['¿Por qué dividir para $35$ y no para $25$?', 'El valor de partida es el de febrero, el anterior.'] }
+          ],
+          cierre: 'Bajaron cerca de $28{,}6$ %.'
+        },
+        error: 'Usar el valor final como base del cambio. La base es siempre el valor de antes.',
+        fichas: ['leer-graficos', 'porcentaje-cambio', 'tabla-doble-entrada'],
+        ahora: { q: 'Con el mismo gráfico, ¿qué fracción del total se leyó en enero?', sol: ['Enero: $20$. Total: $80$.', '$\\dfrac{20}{80} = \\dfrac{1}{4}$.'] }
+      },
+      {
+        t: 'Gráficos circulares',
+        para: 'La PAA usa gráficos de pastel con porcentajes. Hay que pasar de porcentaje a cantidad y a grados.',
+        palabras: [['Gráfico circular', 'un círculo partido en sectores. Cada sector es una parte del total.'], ['Sector', 'cada pedazo del círculo. Todo el círculo es el $100$ %, o $360^\\circ$.']],
+        concreto: {
+          t: 'En una encuesta a $200$ estudiantes, el $25$ % prefiere fútbol.',
+          fig: L.fig({ kind: 'circular', title: 'Deporte preferido', parts: [{ l: 'Fútbol', v: 25 }, { l: 'Básquet', v: 40 }, { l: 'Vóley', v: 35 }] }),
+          pasos: [
+            { t: '$25$ % de $200$ es la cuarta parte: $200 \\div 4 = 50$.', por: ['¿Por qué la cuarta parte?', '$25$ % es $25$ de cada $100$, o sea $\\dfrac{1}{4}$.'] }
+          ],
+          cierre: '$50$ estudiantes prefieren fútbol.'
+        },
+        metodo: {
+          t: 'Cantidad: porcentaje por total. Grados del sector: porcentaje por $360^\\circ$.',
+          pasos: [
+            { t: 'Básquet, $40$ %: $0{,}40 \\cdot 200 = 80$ estudiantes.', por: ['¿Cómo se hace de cabeza?', '$10$ % de $200$ es $20$, y $40$ % es cuatro veces eso: $80$.'] },
+            { t: 'Sector de básquet: $0{,}40 \\cdot 360^\\circ = 144^\\circ$.', por: ['¿Por qué $360^\\circ$?', 'El círculo completo, el $100$ %, mide $360^\\circ$.'] }
+          ],
+          conecta: 'Es la misma cuenta del caso, aplicada a otra parte.'
+        },
+        ejemplo2: {
+          cambia: 'se dan los grados y se pide la cantidad',
+          t: 'Un sector mide $90^\\circ$ en una encuesta de $200$ personas. ¿Cuántas son?',
+          pasos: [
+            { t: '$\\dfrac{90}{360} = \\dfrac{1}{4}$ del círculo.', por: ['¿Por qué dividir para $360$?', 'Da la fracción del círculo que ocupa el sector.'] },
+            { t: '$\\dfrac{1}{4} \\cdot 200 = 50$ personas.', por: ['¿Coincide con el caso?', 'Sí: $90^\\circ$ es el $25$ %.'] }
+          ],
+          cierre: 'Son $50$ personas.'
+        },
+        error: 'Usar el porcentaje como si fuera la cantidad. $40$ % de $200$ son $80$ personas, no $40$.',
+        fichas: ['grafico-circular'],
+        ahora: { q: 'Vóley tiene el $35$ % de $200$ estudiantes. ¿Cuántos son?', sol: ['$10$ % de $200$ es $20$, y $5$ % es $10$.', '$35$ % es $3 \\cdot 20 + 10 = 70$.'] }
+      }
+    ],
     ej: [[0, 1], [2, 2], [5, 3]],
     errores: ['Contar cuadritos en lugar de leer la escala.', 'Calcular el porcentaje de cambio sobre el valor nuevo.', 'Usar el total general cuando piden la fracción de una fila.', 'Responder la diferencia cuando piden el porcentaje.'],
     preguntas: [
@@ -12741,6 +12810,73 @@
       no: '<p>No busques la mediana sin ordenar. No promedies dos promedios de grupos de distinto tamaño. En una tabla de frecuencias, la moda es el VALOR con mayor frecuencia, no la frecuencia.</p>',
       porque: '<p>Si todos los datos fueran iguales a la media, la suma sería la misma: por eso suma $=$ media $\\cdot n$. Un dato muy grande arrastra la media, pero casi no mueve la mediana: la mediana solo mira la posición.</p>'
     }),
+    leccion: [
+      {
+        t: 'Media, mediana, moda y rango',
+        para: 'La PAA pregunta por el promedio, el valor del medio o el más repetido de una lista. Cada uno resume los datos de otra forma.',
+        palabras: [['Media', 'el promedio: suma de los datos dividida para cuántos son.'], ['Mediana', 'el valor del medio, con los datos ordenados.'], ['Moda', 'el valor que más se repite.'], ['Rango', 'el mayor menos el menor.']],
+        concreto: {
+          t: 'Notas de cinco pruebas: $7, 9, 6, 9, 9$.',
+          pasos: [
+            { t: 'Media: $\\dfrac{7 + 9 + 6 + 9 + 9}{5} = \\dfrac{40}{5} = 8$.', por: ['¿Qué significa la media?', 'Si todas las notas fueran iguales, con la misma suma, cada una sería $8$.'] },
+            { t: 'Ordenadas: $6, 7, 9, 9, 9$. Mediana: $9$. Moda: $9$.', por: ['¿Por qué ordenar?', 'La mediana es el del medio en orden. Sin ordenar, el del medio no dice nada.'] },
+            { t: 'Rango: $9 - 6 = 3$.', por: ['¿Qué mide el rango?', 'Qué tan separados están el dato más alto y el más bajo.'] }
+          ],
+          cierre: 'Media $8$, mediana $9$, moda $9$, rango $3$.'
+        },
+        metodo: {
+          t: 'Media: suma entre cantidad. Mediana: ordena y toma el del medio; si son pares, el promedio de los dos del medio.',
+          pasos: [
+            { t: 'Datos $3, 8, 5, 10$: ordenados $3, 5, 8, 10$. Mediana: $\\dfrac{5 + 8}{2} = 6{,}5$.', por: ['¿Por qué promediar dos?', 'Con cuatro datos no hay uno solo en el medio: hay dos.'] }
+          ],
+          conecta: 'En el caso eran cinco datos, impares, y el del medio era uno solo.'
+        },
+        ejemplo2: {
+          cambia: 'aparece un dato muy alto',
+          t: 'A las notas $6, 7, 9, 9, 9$ se agrega un $20$ por error.',
+          pasos: [
+            { t: 'Media: $\\dfrac{40 + 20}{6} = 10$.', por: ['¿Por qué subió tanto?', 'La media usa el valor de cada dato, y el $20$ es muy alto.'] },
+            { t: 'Mediana: $\\dfrac{9 + 9}{2} = 9$.', por: ['¿Por qué casi no cambia?', 'La mediana solo mira el orden, no cuánto vale el dato extremo.'] }
+          ],
+          cierre: 'Un dato extremo mueve la media, pero casi no la mediana.'
+        },
+        error: 'Tomar el valor del medio sin ordenar. En $7, 9, 6, 9, 9$, el del medio es $6$, pero la mediana es $9$.',
+        fichas: ['media', 'mediana', 'moda-rango'],
+        ahora: { q: 'Halla la media y la mediana de $4, 10, 7, 3$.', sol: ['Media: $\\dfrac{24}{4} = 6$.', 'Ordenados $3, 4, 7, 10$: mediana $\\dfrac{4 + 7}{2} = 5{,}5$.'] }
+      },
+      {
+        t: 'Suma, media y media ponderada',
+        para: 'La PAA pregunta qué nota falta para llegar a un promedio, o el promedio de dos grupos juntos. Se usa suma $=$ media por cantidad.',
+        palabras: [['Media ponderada', 'un promedio donde cada valor pesa según cuántas veces cuenta.']],
+        concreto: {
+          t: 'Tu promedio en $4$ pruebas es $7$. ¿Cuántos puntos sumaste?',
+          pasos: [
+            { t: 'Suma $= 7 \\cdot 4 = 28$.', por: ['¿Por qué multiplicar?', 'La media es la suma dividida para $4$. Deshacer la división es multiplicar.'] }
+          ],
+          cierre: 'Sumaste $28$ puntos.'
+        },
+        metodo: {
+          t: 'Para una nota que falta: suma necesaria menos suma que tienes.',
+          pasos: [
+            { t: 'Quieres promedio $8$ en $5$ pruebas: necesitas $8 \\cdot 5 = 40$ puntos.', por: ['¿Por qué $5$?', 'Las $4$ que hiciste más la que falta.'] },
+            { t: 'Te faltan $40 - 28 = 12$ puntos.', por: ['¿Qué dice ese $12$?', 'Necesitarías un $12$ en la última. Si la nota máxima es $10$, no alcanzas.'] }
+          ],
+          conecta: 'El $28$ sale del caso: suma $=$ media por cantidad.'
+        },
+        ejemplo2: {
+          cambia: 'se juntan dos grupos',
+          t: 'Un curso de $20$ tiene media $6$ y otro de $30$ tiene media $8$. ¿Media de los $50$?',
+          pasos: [
+            { t: 'Sumas: $20 \\cdot 6 = 120$ y $30 \\cdot 8 = 240$.', por: ['¿Por qué no promediar $6$ y $8$?', 'Los grupos tienen distinto tamaño. El grupo grande pesa más.'] },
+            { t: 'Media total: $\\dfrac{120 + 240}{50} = \\dfrac{360}{50} = 7{,}2$.', por: ['¿Tiene sentido?', 'Está más cerca de $8$, la media del grupo grande.'] }
+          ],
+          cierre: 'La media de los dos cursos es $7{,}2$.'
+        },
+        error: 'Promediar las medias de grupos de distinto tamaño. $\\dfrac{6 + 8}{2} = 7$ no es la media del total.',
+        fichas: ['media', 'media-ponderada'],
+        ahora: { q: 'La media de $3$ números es $10$. Se agrega un $14$. ¿Cuál es la nueva media?', sol: ['Suma antes: $3 \\cdot 10 = 30$. Ahora: $30 + 14 = 44$.', 'Nueva media: $\\dfrac{44}{4} = 11$.'] }
+      }
+    ],
     ej: [[0, 1], [3, 2], [4, 3]],
     errores: ['Buscar la mediana en la lista sin ordenar.', 'Dividir para $n - 1$ en lugar de $n$.', 'Promediar los promedios de dos grupos de distinto tamaño.', 'Dar la frecuencia en lugar del valor como moda.'],
     preguntas: [
@@ -13058,6 +13194,71 @@
       no: '<p>El denominador son TODOS los casos, no los «otros». Con dos dados, $(2;\\ 3)$ y $(3;\\ 2)$ son resultados distintos. Lo que ya salió no cambia una moneda ni un dado.</p>',
       porque: '<p>Si repites un experimento muchas veces, el evento ocurre aproximadamente en la fracción $P(A)$ de las veces. Por eso la probabilidad se calcula como una fracción del total.</p>'
     }),
+    leccion: [
+      {
+        t: 'Probabilidad de un evento',
+        para: 'La PAA pregunta la probabilidad de sacar cierta bola, carta o número. Es una fracción: casos favorables entre posibles.',
+        palabras: [['Experimento', 'algo que se hace al azar, como lanzar un dado.'], ['Casos favorables', 'los resultados que cumplen lo que piden.'], ['Complemento', 'que no ocurra el evento. Su probabilidad es $1$ menos la del evento.']],
+        concreto: {
+          t: 'Una funda tiene $3$ bolas rojas y $5$ azules. Sacas una sin mirar.',
+          pasos: [
+            { t: 'Casos posibles: $3 + 5 = 8$ bolas.', por: ['¿Por qué todas?', 'Cualquiera de las $8$ puede salir, y todas tienen la misma oportunidad.'] },
+            { t: 'Roja: $\\dfrac{3}{8}$.', por: ['¿Por qué $3$ arriba?', 'Hay $3$ bolas que cumplen «ser roja».'] }
+          ],
+          cierre: 'La probabilidad de roja es $\\dfrac{3}{8}$.'
+        },
+        metodo: {
+          t: '$P = \\dfrac{\\text{favorables}}{\\text{posibles}}$. Para «que no ocurra», usa $1 - P$.',
+          pasos: [
+            { t: 'No roja: $1 - \\dfrac{3}{8} = \\dfrac{5}{8}$.', por: ['¿Por qué restar de $1$?', 'Roja o no roja cubren todos los casos. Sus probabilidades suman $1$.'] }
+          ],
+          conecta: 'Sale lo mismo que contar las $5$ azules sobre $8$.'
+        },
+        ejemplo2: {
+          cambia: 'se cuenta con una condición numérica',
+          t: 'Lanzas un dado. ¿Probabilidad de un número primo?',
+          pasos: [
+            { t: 'Primos del $1$ al $6$: $2, 3, 5$. Son $3$.', por: ['¿Por qué el $1$ no es primo?', 'Un primo tiene exactamente dos divisores; el $1$ tiene uno solo.'] },
+            { t: '$\\dfrac{3}{6} = \\dfrac{1}{2}$.', por: ['¿Por qué $6$ abajo?', 'El dado tiene $6$ caras posibles.'] }
+          ],
+          cierre: 'La probabilidad es $\\dfrac{1}{2}$.'
+        },
+        error: 'Poner abajo solo los casos no favorables. Abajo van todos los casos posibles.',
+        fichas: ['probabilidad', 'probabilidad-complemento'],
+        ahora: { q: 'Una caja tiene $4$ verdes, $6$ blancas y $2$ negras. ¿Probabilidad de que no sea blanca?', sol: ['Total: $12$. No blancas: $4 + 2 = 6$.', '$\\dfrac{6}{12} = \\dfrac{1}{2}$.'] }
+      },
+      {
+        t: 'Dos dados y frecuencia esperada',
+        para: 'La PAA usa dos dados o dos monedas, y pregunta cuántas veces se espera un resultado. Una tabla evita olvidar casos.',
+        palabras: [['Frecuencia esperada', 'cuántas veces se espera un resultado: probabilidad por número de intentos.']],
+        concreto: {
+          t: 'Lanzas dos dados. ¿Cuántos resultados hay?',
+          pasos: [
+            { t: '$6$ del primero por $6$ del segundo: $36$.', por: ['¿Por qué multiplicar?', 'Es el principio multiplicativo: cada cara del primero va con cada cara del segundo.'] }
+          ],
+          cierre: 'Hay $36$ resultados, todos con la misma probabilidad.'
+        },
+        metodo: {
+          t: 'Cuenta en la tabla de $6$ por $6$ los pares que cumplen. Divide para $36$.',
+          pasos: [
+            { t: 'Suma $7$: $(1;6), (2;5), (3;4), (4;3), (5;2), (6;1)$. Son $6$.', por: ['¿Por qué $(1;6)$ y $(6;1)$ son distintos?', 'Son dos dados distintos: en uno sale $1$ en el primero; en el otro, en el segundo.'] },
+            { t: '$P = \\dfrac{6}{36} = \\dfrac{1}{6}$.', por: ['¿Por qué $7$ es la suma más probable?', 'Es la que tiene más pares en la tabla.'] }
+          ],
+          conecta: 'Los $36$ del caso van abajo.'
+        },
+        ejemplo2: {
+          cambia: 'se pide cuántas veces se espera',
+          t: 'Si lanzas los dos dados $180$ veces, ¿cuántas veces esperas suma $7$?',
+          pasos: [
+            { t: '$\\dfrac{1}{6} \\cdot 180 = 30$ veces.', por: ['¿Por qué multiplicar?', 'Una de cada $6$ veces, en promedio, sale suma $7$.'] }
+          ],
+          cierre: 'Esperas unas $30$ veces. Es lo esperado, no lo seguro.'
+        },
+        error: 'Contar $(1;6)$ y $(6;1)$ como un solo caso. Con dos dados son resultados distintos.',
+        fichas: ['dos-dados', 'frecuencia-esperada', 'principio-multiplicativo'],
+        ahora: { q: 'Con dos dados, ¿probabilidad de que los dos muestren el mismo número?', sol: ['Pares iguales: $(1;1)$ hasta $(6;6)$. Son $6$.', '$\\dfrac{6}{36} = \\dfrac{1}{6}$.'] }
+      }
+    ],
     ej: [[0, 1], [1, 2], [3, 3]],
     errores: ['Dividir para los casos desfavorables en lugar de los posibles.', 'Contar una sola vez $(2;\\ 3)$ y $(3;\\ 2)$ con dos dados.', 'Sumar $P(A) + P(B)$ sin restar los que cumplen ambos.', 'Creer que después de varias caras seguidas «toca» sello.'],
     preguntas: [
@@ -13364,6 +13565,43 @@
       no: '<p>No empieces a operar sin saber qué piden. No mezcles unidades. No te quedes con una solución negativa si representa una longitud, una edad o una cantidad de objetos.</p>',
       porque: '<p>Un problema combinado es una cadena: cada eslabón es un tema que ya dominas. Si se rompe uno, el resultado sale mal; por eso conviene comprobar al final con los datos originales.</p>'
     }),
+    leccion: [
+      {
+        t: 'Resolver problemas combinados',
+        para: 'Los exámenes de la EPN y la PAA mezclan temas en un solo problema. La clave es partirlo en pasos conocidos.',
+        palabras: [['Problema combinado', 'un problema que usa dos o más temas, como porcentajes y áreas.'], ['Solución sin sentido', 'un resultado que cumple la ecuación pero no el enunciado, como una longitud negativa.']],
+        concreto: {
+          t: 'Un terreno cuadrado tiene $10$ m de lado. Cada lado se alarga $20$ %. ¿En qué porcentaje crece el área?',
+          pasos: [
+            { t: 'Lado nuevo: $10 \\cdot 1{,}2 = 12$ m.', por: ['¿Por qué por $1{,}2$?', 'Subir $20$ % es quedarte con el $120$ %, que es $1{,}2$.'] },
+            { t: 'Áreas: antes $100$ m², ahora $12 \\cdot 12 = 144$ m².', por: ['¿Por qué calcular las dos?', 'El porcentaje compara el área nueva con la de antes.'] },
+            { t: 'Creció $144 - 100 = 44$ m², que es el $44$ % de $100$.', por: ['¿Por qué no $20$ %?', 'El área usa dos lados, y los dos crecieron. Es $1{,}2 \\cdot 1{,}2 = 1{,}44$.'] }
+          ],
+          cierre: 'El área creció $44$ %.'
+        },
+        metodo: {
+          t: 'Nombra la incógnita, escribe cada dato como ecuación, resuelve y descarta lo que no tenga sentido.',
+          pasos: [
+            { t: 'Rectángulo de perímetro $30$ y área $56$: largo $+$ ancho $= 15$ y largo $\\cdot$ ancho $= 56$.', por: ['¿Por qué $15$?', 'El perímetro es dos largos y dos anchos: la mitad, $15$, es un largo más un ancho.'] },
+            { t: 'Con ancho $x$: $x(15 - x) = 56$, o sea $x^2 - 15x + 56 = 0$.', por: ['¿Cómo se llega a esa ecuación?', 'Desarrolla $15x - x^2 = 56$ y pasa todo a un lado.'] },
+            { t: '$(x - 7)(x - 8) = 0$: los lados miden $7$ y $8$.', por: ['¿Cómo se comprueba en el enunciado?', '$2 \\cdot (7 + 8) = 30$ y $7 \\cdot 8 = 56$.'] }
+          ],
+          conecta: 'Como en el caso, cada dato del enunciado se vuelve una cuenta o una ecuación.'
+        },
+        ejemplo2: {
+          cambia: 'una solución no tiene sentido',
+          t: 'Los catetos de un triángulo rectángulo son $x$ y $x + 7$. La hipotenusa mide $13$. Halla los catetos.',
+          pasos: [
+            { t: 'Pitágoras: $x^2 + (x + 7)^2 = 169$, o sea $x^2 + 7x - 60 = 0$.', por: ['¿Cómo se simplifica?', 'Desarrolla: $2x^2 + 14x + 49 = 169$. Resta $169$ y divide para $2$.'] },
+            { t: '$(x + 12)(x - 5) = 0$: $x = 5$ o $x = -12$.', por: ['¿Por qué se descarta $-12$?', 'Es una longitud. No puede ser negativa.'] }
+          ],
+          cierre: 'Catetos $5$ y $12$. Comprueba: $25 + 144 = 169$.'
+        },
+        error: 'Responder la primera solución de la ecuación sin revisar el enunciado. Una longitud, edad o cantidad negativa se descarta.',
+        fichas: ['problema-combinado', 'plantear-ecuacion', 'pitagoras'],
+        ahora: { q: 'El largo de un rectángulo es el doble del ancho y el área es $50$. Halla el perímetro.', sol: ['$x \\cdot 2x = 50$, así que $x^2 = 25$ y $x = 5$ (se descarta $-5$).', 'Lados $5$ y $10$: perímetro $2 \\cdot (5 + 10) = 30$.'] }
+      }
+    ],
     ej: [[0, 1], [2, 2], [3, 3]],
     errores: ['Responder un valor intermedio (el ancho) cuando piden otro (la diagonal).', 'Aceptar una solución negativa para una longitud.', 'Aplicar descuento e IVA como si se sumaran los porcentajes.', 'Usar mal el ángulo de elevación al pasar de un punto de observación al otro.'],
     preguntas: [

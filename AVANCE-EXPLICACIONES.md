@@ -98,9 +98,9 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 2 |
 | 6.5 Rectas en el plano | 2 |
 | 6.6 Circunferencia: ecuación ordinaria y general | 2 |
-| 7.1 Lectura de tablas y gráficos | — |
-| 7.2 Media, mediana y moda | — |
-| 7.3 Probabilidad de un evento simple | — |
-| N2 Problemas combinados tipo examen | — |
+| 7.1 Lectura de tablas y gráficos | 2 |
+| 7.2 Media, mediana y moda | 2 |
+| 7.3 Probabilidad de un evento simple | 2 |
+| N2 Problemas combinados tipo examen | 1 |
 
-Subtemas con lección nueva: 42 de 46.
+Subtemas con lección nueva: 46 de 46.

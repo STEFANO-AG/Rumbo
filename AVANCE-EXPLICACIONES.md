@@ -68,11 +68,11 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 1.5 Razones, proporciones, porcentajes y variación | 3 |
 | 1.6 Conjuntos y diagramas de Venn | 2 |
 | 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 3 |
-| 2.1 Lenguaje algebraico y operaciones definidas | — |
-| 2.2 Polinomios: operaciones, productos notables, división y Ruffini | — |
-| 2.3 Factorización | — |
-| 2.4 Fracciones algebraicas | — |
-| 2.5 Patrones y sucesiones simples | — |
+| 2.1 Lenguaje algebraico y operaciones definidas | 3 |
+| 2.2 Polinomios: operaciones, productos notables, división y Ruffini | 3 |
+| 2.3 Factorización | 3 |
+| 2.4 Fracciones algebraicas | 3 |
+| 2.5 Patrones y sucesiones simples | 3 |
 | 3.1 Ecuaciones de primer grado y problemas de planteamiento | — |
 | 3.2 Sistemas de ecuaciones lineales 2×2 y 3×3 | — |
 | 3.3 Ecuaciones de segundo grado | — |
@@ -103,4 +103,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 12 de 46.
+Subtemas con lección nueva: 17 de 46.

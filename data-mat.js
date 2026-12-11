@@ -3373,6 +3373,106 @@
       no: '<p>No sumes términos que no son semejantes: $3x + 2y$ no se junta. En una operación definida no cambies el orden: $a \\star b$ no tiene por qué ser igual a $b \\star a$.</p>',
       porque: '<p>Reducir términos semejantes es la propiedad distributiva al revés: $5x^2 - 2x^2 = (5 - 2)x^2$. Una operación definida es una función de dos entradas: cada lugar tiene su papel.</p>'
     }),
+    leccion: [
+      {
+        t: 'Traducir frases a álgebra',
+        para: 'Los problemas de la PAA y la EPN vienen en palabras. El primer paso es escribirlos con letras sin cambiar su sentido.',
+        palabras: [['Expresión', 'una cuenta con números y letras, como $2x - 5$.'], ['«Disminuido en» y «menos»', 'restar: «$x$ disminuido en $5$» es $x - 5$.'], ['«La diferencia entre $a$ y $b$»', 'en ese orden: $a - b$.']],
+        concreto: {
+          t: 'Pedro tiene $x$ dólares. Ana tiene el doble que Pedro, menos $3$.',
+          pasos: [
+            { t: 'El doble de Pedro: $2x$.', por: ['¿Por qué $2x$?', 'El doble es dos veces lo que tiene Pedro: $2 \\cdot x$.'] },
+            { t: 'Menos $3$: $2x - 3$.', por: ['¿Por qué el $3$ va al final?', 'Primero se calcula el doble y después se quitan $3$ a ese doble.'] }
+          ],
+          cierre: 'Ana tiene $2x - 3$ dólares. Si Pedro tiene $10$, Ana tiene $2 \\cdot 10 - 3 = 17$.'
+        },
+        metodo: {
+          t: 'Lee la frase en orden y fíjate a qué parte toca cada operación. Si una operación toca a un grupo, usa paréntesis.',
+          pasos: [
+            { t: '«Al doble de un número réstale $3$»: $2x - 3$.', por: ['¿A qué se le resta el $3$?', 'Al doble, que se calcula primero. El $3$ no toca a la $x$ sola.'] },
+            { t: '«El doble de la suma de un número y $3$»: $2(x + 3)$.', por: ['¿Por qué ahora hay paréntesis?', 'Lo que se duplica es «la suma», todo el grupo $x + 3$.'] }
+          ],
+          conecta: 'En el caso de Ana, primero era el doble y luego la resta. Por eso no hubo paréntesis.'
+        },
+        ejemplo2: {
+          cambia: 'aparece una diferencia y un cociente',
+          t: 'Escribe: «la mitad de la diferencia entre un número y $8$».',
+          pasos: [
+            { t: 'La diferencia entre el número y $8$: $x - 8$.', por: ['¿Por qué no $8 - x$?', 'La frase nombra primero al número. La diferencia se escribe en el orden en que se nombran.'] },
+            { t: 'La mitad de todo eso: $\\dfrac{x - 8}{2}$.', por: ['¿Por qué la raya cubre toda la resta?', 'Se divide «la diferencia», que es el grupo completo $x - 8$.'] }
+          ],
+          cierre: 'Queda $\\dfrac{x - 8}{2}$. La raya de fracción hace el trabajo del paréntesis.'
+        },
+        error: 'Invertir una resta: «$5$ menos que un número» es $x - 5$, no $5 - x$. Se quitan $5$ al número.',
+        fichas: ['lenguaje-algebraico'],
+        ahora: { q: 'Escribe: «el triple de la suma de un número y $4$».', sol: ['La suma del número y $4$: $x + 4$.', 'El triple de esa suma: $3(x + 4)$.'] }
+      },
+      {
+        t: 'Términos semejantes y paréntesis',
+        para: 'Antes de resolver una ecuación hay que ordenarla. Eso es juntar términos semejantes y quitar paréntesis.',
+        palabras: [['Término', 'cada parte de una expresión separada por $+$ o $-$. En $3x + 5$, los términos son $3x$ y $5$.'], ['Coeficiente', 'el número que multiplica a la letra: en $3x$ es $3$.'], ['Términos semejantes', 'tienen la misma letra con el mismo exponente, como $3x$ y $5x$.']],
+        concreto: {
+          t: 'Tienes $3$ cajas de lápices y luego compras $5$ cajas más. Además tienes $2$ lápices sueltos.',
+          pasos: [
+            { t: 'Cajas: $3 + 5 = 8$ cajas.', por: ['¿Por qué se suman?', 'Son cosas del mismo tipo: cajas con cajas.'] },
+            { t: 'Los $2$ sueltos quedan aparte.', por: ['¿Por qué no se suman a las cajas?', 'No son cajas. Sumarlos daría «$10$ cajas», y eso es falso.'] }
+          ],
+          cierre: 'Con $x$ lápices por caja: $3x + 5x + 2 = 8x + 2$.'
+        },
+        metodo: {
+          t: 'Suma los coeficientes de los términos semejantes. Para quitar un paréntesis, multiplica lo de afuera por cada término de adentro.',
+          pasos: [
+            { t: '$4(x - 2) = 4x - 8$.', por: ['¿Por qué se multiplica también el $2$?', 'Son $4$ grupos de $(x - 2)$. Cada grupo trae una $x$ y quita un $2$.'] },
+            { t: '$4x - 8 + 3x + 1 = 7x - 7$.', por: ['¿Cómo se juntan?', 'Las $x$: $4 + 3 = 7$. Los números sueltos: $-8 + 1 = -7$.'] }
+          ],
+          conecta: 'Igual que con las cajas: $x$ con $x$ y números con números.'
+        },
+        ejemplo2: {
+          cambia: 'hay un menos delante del paréntesis',
+          t: 'Simplifica $5x - (2x - 3)$.',
+          pasos: [
+            { t: 'Quita el paréntesis: $5x - 2x + 3$.', por: ['¿Por qué el $-3$ pasa a $+3$?', 'El menos de afuera es multiplicar por $-1$. Cambia el signo de cada término de adentro.'] },
+            { t: 'Junta las $x$: $3x + 3$.', por: ['¿Por qué no se suma el $3$ con $3x$?', 'No son semejantes: uno tiene $x$ y el otro no.'] }
+          ],
+          cierre: 'Queda $3x + 3$. El menos de afuera cambia todos los signos de adentro, no solo el primero.'
+        },
+        error: 'Cambiar solo el primer signo: $5x - (2x - 3)$ no es $5x - 2x - 3$. El menos toca a los dos términos.',
+        fichas: ['terminos-semejantes', 'propiedades'],
+        ahora: { q: 'Simplifica $2(3x + 1) - (x - 4)$.', sol: ['Quita paréntesis: $6x + 2 - x + 4$.', 'Junta: $5x + 6$.'] }
+      },
+      {
+        t: 'Operaciones definidas',
+        para: 'La PAA inventa símbolos como $a \\star b$ con una regla nueva. Solo hay que seguir la regla al pie de la letra.',
+        palabras: [['Operación definida', 'una regla nueva que dice qué hacer con dos números, por ejemplo $a \\star b = 2a - b$.']],
+        concreto: {
+          t: 'Si $a \\star b = 2a - b$, calcula $5 \\star 3$.',
+          pasos: [
+            { t: 'Aquí $a = 5$ y $b = 3$.', por: ['¿Cómo se sabe cuál es cuál?', 'Por la posición: el de la izquierda del símbolo es $a$; el de la derecha, $b$.'] },
+            { t: 'Reemplaza: $2 \\cdot 5 - 3 = 10 - 3 = 7$.', por: ['¿Por qué se multiplica solo el $5$?', 'La regla dice $2a$: el doble de $a$. A $b$ solo se le resta.'] }
+          ],
+          cierre: '$5 \\star 3 = 7$.'
+        },
+        metodo: {
+          t: 'Identifica quién ocupa cada letra por su posición. Reemplaza en la regla, con paréntesis si hay negativos.',
+          pasos: [
+            { t: '$3 \\star 5 = 2 \\cdot 3 - 5 = 6 - 5 = 1$.', por: ['¿Por qué no da igual que $5 \\star 3$?', 'En esta regla el orden importa: el primer número se duplica y el segundo no.'] }
+          ],
+          conecta: 'Son los mismos números del caso, en otro orden. El resultado cambió de $7$ a $1$.'
+        },
+        ejemplo2: {
+          cambia: 'la operación se usa dos veces',
+          t: 'Con la misma regla, calcula $(1 \\star 4) \\star 2$.',
+          pasos: [
+            { t: 'Primero el paréntesis: $1 \\star 4 = 2 \\cdot 1 - 4 = -2$.', por: ['¿Por qué empezar por adentro?', 'El paréntesis manda: su resultado es el primer número de la siguiente operación.'] },
+            { t: 'Luego $(-2) \\star 2 = 2(-2) - 2 = -4 - 2 = -6$.', por: ['¿Por qué el paréntesis en $2(-2)$?', 'El menos es parte del número. Sin paréntesis parecería una resta.'] }
+          ],
+          cierre: 'Da $-6$. Cada uso de la regla es un reemplazo nuevo.'
+        },
+        error: 'Cambiar el orden de los números. En $a \\star b = 2a - b$, el que se duplica es siempre el de la izquierda.',
+        fichas: ['operacion-definida', 'valor-numerico'],
+        ahora: { q: 'Si $a \\star b = a^2 - b$, calcula $4 \\star 6$.', sol: ['$a = 4$ y $b = 6$.', '$4^2 - 6 = 16 - 6 = 10$.'] }
+      }
+    ],
     ej: [[0, 3], [4, 7], [5, 2]],
     errores: ['Cambiar el orden en una operación definida.', '$-2(x - 4) = -2x - 8$ ✗ (es $-2x + 8$).', 'Juntar $3x + 2x^2$ como $5x^3$.', '«$a$ excede a $b$ en 5» es $a = b + 5$, no $b = a + 5$.'],
     preguntas: [
@@ -3532,6 +3632,109 @@
       no: '<p>$(a + b)^2 \\ne a^2 + b^2$: falta $2ab$. En Ruffini, para $(x + 2)$ se usa $-2$, y no olvides los ceros de los grados que faltan.</p>',
       porque: '<p>$P(x) = (x - a)\\,Q(x) + r$; al reemplazar $x = a$ el primer término se anula y queda $P(a) = r$. Por eso Ruffini y el teorema del residuo dan el mismo residuo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Multiplicar polinomios',
+        para: 'La EPN pide desarrollar productos de polinomios. Es la base de los productos notables y de la factorización.',
+        palabras: [['Polinomio', 'una suma de términos con letras y números, como $x^2 + 5x + 6$.'], ['Binomio', 'un polinomio de dos términos, como $x + 3$.'], ['Propiedad distributiva', 'multiplicar un número por una suma es multiplicarlo por cada sumando.']],
+        concreto: {
+          t: 'Un rectángulo mide $x + 3$ de largo y $x + 2$ de ancho. Pártelo en cuatro pedazos.',
+          pasos: [
+            { t: 'Los pedazos miden $x \\cdot x$, $x \\cdot 2$, $3 \\cdot x$ y $3 \\cdot 2$.', por: ['¿De dónde salen cuatro pedazos?', 'El largo se parte en $x$ y $3$; el ancho, en $x$ y $2$. Cada parte del largo se cruza con cada parte del ancho.'] },
+            { t: 'Juntos: $x^2 + 2x + 3x + 6 = x^2 + 5x + 6$.', por: ['¿Por qué se juntan $2x$ y $3x$?', 'Son términos semejantes: los dos llevan $x$.'] }
+          ],
+          cierre: 'El área es $x^2 + 5x + 6$. Con $x = 1$: $4 \\cdot 3 = 12$ y $1 + 5 + 6 = 12$.'
+        },
+        metodo: {
+          t: 'Multiplica cada término del primero por cada término del segundo. Luego junta los semejantes.',
+          pasos: [
+            { t: '$(2x - 1)(x + 4) = 2x^2 + 8x - x - 4$.', por: ['¿Por qué son cuatro productos?', 'Dos términos por dos términos: $2x \\cdot x$, $2x \\cdot 4$, $-1 \\cdot x$ y $-1 \\cdot 4$.'] },
+            { t: 'Junta: $2x^2 + 7x - 4$.', por: ['¿Cómo se comprueba?', 'Prueba con $x = 1$: $(1)(5) = 5$ y $2 + 7 - 4 = 5$.'] }
+          ],
+          conecta: 'Los cuatro productos son los cuatro pedazos del rectángulo.'
+        },
+        ejemplo2: {
+          cambia: 'el segundo factor tiene tres términos',
+          t: 'Desarrolla $(x + 1)(x^2 - x + 1)$.',
+          pasos: [
+            { t: '$x$ por cada término: $x^3 - x^2 + x$.', por: ['¿Por qué $x \\cdot x^2 = x^3$?', 'Se suman los exponentes: $1 + 2 = 3$.'] },
+            { t: '$1$ por cada término: $x^2 - x + 1$.', por: ['¿Por qué no cambia?', 'Multiplicar por $1$ deja todo igual.'] },
+            { t: 'Suma: $x^3 - x^2 + x + x^2 - x + 1 = x^3 + 1$.', por: ['¿Dónde se fueron los demás?', '$-x^2$ y $x^2$ se anulan, y también $x$ y $-x$.'] }
+          ],
+          cierre: 'Son $2 \\cdot 3 = 6$ productos en vez de $4$, pero la regla es la misma.'
+        },
+        error: 'Multiplicar solo primero con primero y último con último: $(x + 3)(x + 2)$ no es $x^2 + 6$. Faltan los productos cruzados.',
+        fichas: ['propiedades', 'productos-notables'],
+        ahora: { q: 'Desarrolla $(x - 3)(x + 5)$.', sol: ['Cuatro productos: $x^2 + 5x - 3x - 15$.', 'Junta: $x^2 + 2x - 15$.'] }
+      },
+      {
+        t: 'Productos notables',
+        para: 'Algunos productos aparecen tanto en la EPN que conviene reconocerlos y escribir el resultado directo.',
+        palabras: [['Cuadrado de un binomio', '$(a + b)^2$: un binomio multiplicado por sí mismo.'], ['Suma por diferencia', '$(a + b)(a - b)$: los mismos términos, con signos distintos.']],
+        concreto: {
+          t: 'Un cuadrado mide $x + 3$ de lado. Pártelo en pedazos.',
+          pasos: [
+            { t: 'Hay un cuadrado de $x^2$, dos rectángulos de $3x$ y un cuadrado de $9$.', por: ['¿Por qué hay dos rectángulos iguales?', 'El lado $x$ se cruza con el $3$ dos veces: una por el largo y otra por el ancho.'] },
+            { t: 'Juntos: $x^2 + 6x + 9$.', por: ['¿Cómo se comprueba?', 'Con $x = 2$: $5^2 = 25$ y $4 + 12 + 9 = 25$.'] }
+          ],
+          cierre: '$(x + 3)^2 = x^2 + 6x + 9$. El término del medio es el doble producto.'
+        },
+        metodo: {
+          t: '$(a + b)^2 = a^2 + 2ab + b^2$, $(a - b)^2 = a^2 - 2ab + b^2$ y $(a + b)(a - b) = a^2 - b^2$.',
+          pasos: [
+            { t: '$(2x - 5)^2 = 4x^2 - 20x + 25$.', por: ['¿De dónde sale $20x$?', 'Es $2ab$ con $a = 2x$ y $b = 5$: $2 \\cdot 2x \\cdot 5 = 20x$. Lleva menos porque es una resta.'] },
+            { t: '$(2x)^2 = 4x^2$, no $2x^2$.', por: ['¿Por qué se eleva también el $2$?', 'Es $(2x)(2x)$: se multiplican los doses y las $x$.'] }
+          ],
+          conecta: 'La fórmula del cuadrado es el dibujo: $a^2$, dos rectángulos $ab$ y $b^2$.'
+        },
+        ejemplo2: {
+          cambia: 'los signos son distintos',
+          t: 'Desarrolla $(x + 7)(x - 7)$.',
+          pasos: [
+            { t: 'Es suma por diferencia: $x^2 - 49$.', por: ['¿Por qué no hay término del medio?', 'Los productos cruzados son $-7x$ y $+7x$, y se anulan.'] },
+            { t: 'Sirve para calcular de cabeza: $21 \\cdot 19 = (20 + 1)(20 - 1) = 400 - 1 = 399$.', por: ['¿Por qué $20 + 1$ y $20 - 1$?', '$21$ y $19$ están a la misma distancia de $20$. Así se usa la fórmula.'] }
+          ],
+          cierre: 'Con signos distintos, el resultado es una resta de cuadrados.'
+        },
+        error: 'Escribir $(x + 3)^2 = x^2 + 9$. Falta el doble producto $6x$: con $x = 2$, $25$ no es $13$.',
+        fichas: ['productos-notables'],
+        ahora: { q: 'Desarrolla $(3x + 2)^2$.', sol: ['$a = 3x$ y $b = 2$: $a^2 = 9x^2$, $2ab = 12x$, $b^2 = 4$.', 'Queda $9x^2 + 12x + 4$.'] }
+      },
+      {
+        t: 'División de polinomios y Ruffini',
+        para: 'La EPN pide dividir polinomios y hallar residuos. Ruffini lo hace rápido cuando se divide para $x - r$.',
+        palabras: [['Cociente y residuo', 'como con números: $17 = 5 \\cdot 3 + 2$, el cociente es $3$ y el residuo, $2$.'], ['Ruffini', 'un método corto para dividir un polinomio para $x - r$ usando solo sus coeficientes.']],
+        concreto: {
+          t: 'Divide $x^2 + 5x + 6$ para $x + 2$.',
+          pasos: [
+            { t: 'Ya sabes que $(x + 2)(x + 3) = x^2 + 5x + 6$.', por: ['¿De dónde sale?', 'Es el rectángulo de la primera lección, con los lados escritos al revés.'] },
+            { t: 'Entonces el cociente es $x + 3$ y el residuo, $0$.', por: ['¿Por qué el residuo es $0$?', 'La división es exacta: $x + 2$ cabe justo $x + 3$ veces.'] }
+          ],
+          cierre: 'Dividir es buscar qué falta multiplicar.'
+        },
+        metodo: {
+          t: 'Ruffini para $(x^3 - 2x^2 - 5x + 6) \\div (x - 1)$: trabaja solo con los coeficientes $1, -2, -5, 6$.',
+          pasos: [
+            { t: 'A la izquierda va $1$, el número que hace cero a $x - 1$.', por: ['¿Por qué $1$ y no $-1$?', '$x - 1 = 0$ cuando $x = 1$. Ruffini usa ese número.'] },
+            { t: 'Baja el $1$. Multiplica por $1$ y suma al siguiente: $-2 + 1 = -1$.', por: ['¿Qué hace esa suma?', 'Es la resta de la división larga, escrita más corta.'] },
+            { t: 'Repite: $-5 + (-1) = -6$, y luego $6 + (-6) = 0$.', por: ['¿Qué es el último número?', 'Es el residuo. Los demás son los coeficientes del cociente.'] },
+            { t: 'Cociente: $x^2 - x - 6$. Residuo: $0$.', por: ['¿Por qué el cociente empieza en $x^2$?', 'Dividir para $x$ baja el grado en uno: de $x^3$ a $x^2$.'] }
+          ],
+          conecta: 'Como en el caso, el residuo $0$ dice que la división es exacta.'
+        },
+        ejemplo2: {
+          cambia: 'solo piden el residuo',
+          t: '¿Cuál es el residuo de $x^3 - 2x^2 - 5x + 6$ entre $x - 2$?',
+          pasos: [
+            { t: 'Reemplaza $x = 2$: $8 - 8 - 10 + 6 = -4$.', por: ['¿Por qué basta reemplazar?', 'Es el teorema del residuo. Al poner $x = 2$, el divisor $x - 2$ vale $0$ y solo queda el residuo.'] }
+          ],
+          cierre: 'El residuo es $-4$. No hace falta hacer toda la división.'
+        },
+        error: 'Copiar en Ruffini el número del divisor con su signo. Para $x - 1$ no va $-1$, va $1$. Para $x + 2$ va $-2$.',
+        fichas: ['ruffini', 'teorema-residuo'],
+        ahora: { q: '¿Cuál es el residuo de $x^2 + 3x - 1$ entre $x + 2$?', sol: ['$x + 2 = 0$ cuando $x = -2$.', 'Reemplaza: $(-2)^2 + 3(-2) - 1 = 4 - 6 - 1 = -3$.'] }
+      }
+    ],
     ej: [[0, 4], [2, 3], [3, 8]],
     errores: ['$(x + 3)^2 = x^2 + 9$ ✗.', 'En Ruffini usar $+2$ para dividir para $(x + 2)$.', 'Olvidar el 0 de un grado que falta: $x^3 - 5x + 2$ tiene coeficientes $1, 0, -5, 2$.', 'Restar polinomios sin cambiar el signo de todos los términos del segundo.'],
     preguntas: [
@@ -3706,6 +3909,108 @@
       no: '<p>$a^2 + b^2$ no se factoriza con números reales. No te detengas en el primer paso: revisa si cada factor se puede factorizar otra vez.</p>',
       porque: '<p>Cada método es un producto notable leído al revés. Comprobar es fácil: multiplica los factores y debe salir la expresión original.</p>'
     }),
+    leccion: [
+      {
+        t: 'Factor común',
+        para: 'Factorizar es el paso clave para resolver ecuaciones y simplificar fracciones en la EPN y la PAA. Se empieza siempre por el factor común.',
+        palabras: [['Factorizar', 'escribir una suma como una multiplicación. Es desarrollar al revés.'], ['Factor común', 'lo que se repite en todos los términos y se puede sacar.']],
+        concreto: {
+          t: 'Calcula $7 \\cdot 13 + 7 \\cdot 7$ de cabeza.',
+          pasos: [
+            { t: 'Los dos productos tienen un $7$: saca el $7$. Queda $7(13 + 7)$.', por: ['¿Por qué se puede sacar?', 'Son $13$ sietes más $7$ sietes. En total, $13 + 7$ sietes.'] },
+            { t: '$7 \\cdot 20 = 140$.', por: ['¿Por qué es más fácil así?', 'Se suma primero y queda una sola multiplicación con un número redondo.'] }
+          ],
+          cierre: '$7 \\cdot 13 + 7 \\cdot 7 = 7(13 + 7) = 140$.'
+        },
+        metodo: {
+          t: 'Busca el mayor número y la menor potencia de cada letra que estén en todos los términos. Sácalos y divide cada término para ellos.',
+          pasos: [
+            { t: 'En $6x^3 + 9x^2$, el factor común es $3x^2$.', por: ['¿Por qué $3$ y $x^2$?', '$3$ es el MCD de $6$ y $9$. $x^2$ es la menor potencia de $x$ que aparece.'] },
+            { t: 'Divide: $6x^3 \\div 3x^2 = 2x$ y $9x^2 \\div 3x^2 = 3$. Queda $3x^2(2x + 3)$.', por: ['¿Cómo se comprueba?', 'Multiplica de vuelta: $3x^2 \\cdot 2x = 6x^3$ y $3x^2 \\cdot 3 = 9x^2$.'] }
+          ],
+          conecta: 'Es lo mismo que sacar el $7$: lo repetido sale y adentro queda lo que sobra.'
+        },
+        ejemplo2: {
+          cambia: 'el factor común es un paréntesis',
+          t: 'Factoriza $x(a + 2) - 5(a + 2)$.',
+          pasos: [
+            { t: 'Los dos términos tienen $(a + 2)$: sácalo. Queda $(a + 2)(x - 5)$.', por: ['¿Por qué se puede sacar un paréntesis?', 'Es un factor como cualquier otro. Se repite en los dos términos.'] }
+          ],
+          cierre: 'El factor común puede ser un número, una letra o un grupo entero.'
+        },
+        error: 'Olvidar el $1$ al sacar el factor: $4x + 4 = 4(x + 1)$, no $4x$. El término que era igual al factor deja un $1$.',
+        fichas: ['factor-comun'],
+        ahora: { q: 'Factoriza $10a^2b - 15ab^2$.', sol: ['Factor común: $5ab$ (MCD de $10$ y $15$, y la menor potencia de cada letra).', 'Divide: queda $5ab(2a - 3b)$.'] }
+      },
+      {
+        t: 'Diferencia de cuadrados',
+        para: 'En la EPN aparecen restas como $x^2 - 9$. Se factorizan en un solo paso si se reconoce la forma.',
+        palabras: [['Diferencia de cuadrados', 'una resta de dos cuadrados: $a^2 - b^2$.']],
+        concreto: {
+          t: 'Calcula $10^2 - 8^2$ de dos formas.',
+          pasos: [
+            { t: 'Directo: $100 - 64 = 36$.', por: ['¿Para qué otra forma?', 'Para ver un patrón que sirve con letras.'] },
+            { t: 'Con suma por resta: $(10 + 8)(10 - 8) = 18 \\cdot 2 = 36$.', por: ['¿Por qué da lo mismo?', 'Es el producto notable al revés: $(a + b)(a - b) = a^2 - b^2$.'] }
+          ],
+          cierre: '$10^2 - 8^2 = (10 + 8)(10 - 8)$.'
+        },
+        metodo: {
+          t: '$a^2 - b^2 = (a + b)(a - b)$. Halla $a$ y $b$ sacando la raíz de cada cuadrado.',
+          pasos: [
+            { t: '$4x^2 - 25$: $a = 2x$ y $b = 5$.', por: ['¿Por qué $2x$?', 'Porque $(2x)^2 = 4x^2$. Y $5^2 = 25$.'] },
+            { t: 'Queda $(2x + 5)(2x - 5)$.', por: ['¿Cómo se comprueba?', 'Los productos cruzados $+10x$ y $-10x$ se anulan. Queda $4x^2 - 25$.'] }
+          ],
+          conecta: 'Es el patrón del $10$ y el $8$, con letras.'
+        },
+        ejemplo2: {
+          cambia: 'hay un factor común escondido',
+          t: 'Factoriza $3x^2 - 12$.',
+          pasos: [
+            { t: 'Saca el factor común: $3(x^2 - 4)$.', por: ['¿Por qué no se ve el patrón al inicio?', '$3$ y $12$ no son cuadrados. Después de sacar el $3$, sí lo son: $x^2$ y $4$.'] },
+            { t: 'Factoriza lo de adentro: $3(x + 2)(x - 2)$.', por: ['¿Se puede seguir?', 'No. Ningún factor se puede partir más.'] }
+          ],
+          cierre: 'Primero el factor común; después, el patrón.'
+        },
+        error: 'Factorizar una suma de cuadrados: $x^2 + 9$ no es $(x + 3)(x - 3)$. Ese producto da $x^2 - 9$.',
+        fichas: ['diferencia-cuadrados', 'factor-comun'],
+        ahora: { q: 'Factoriza $x^4 - 16$.', sol: ['$x^4 - 16 = (x^2 + 4)(x^2 - 4)$.', '$x^2 - 4$ sigue: $(x^2 + 4)(x + 2)(x - 2)$. La suma $x^2 + 4$ no se parte.'] }
+      },
+      {
+        t: 'Factorizar trinomios',
+        para: 'Las ecuaciones de segundo grado de la EPN y la PAA se resuelven a menudo factorizando un trinomio.',
+        palabras: [['Trinomio', 'un polinomio de tres términos, como $x^2 + 5x + 6$.']],
+        concreto: {
+          t: 'Ya sabes que $(x + 2)(x + 3) = x^2 + 5x + 6$. Mira de dónde salen $5$ y $6$.',
+          pasos: [
+            { t: '$2 + 3 = 5$, el número que acompaña a $x$.', por: ['¿Por qué se suman?', 'Los productos cruzados son $2x$ y $3x$, y juntos dan $5x$.'] },
+            { t: '$2 \\cdot 3 = 6$, el número suelto.', por: ['¿Por qué se multiplican?', 'El último término es el producto de los dos números sueltos.'] }
+          ],
+          cierre: 'Para factorizar se busca al revés: dos números que sumen $5$ y multipliquen $6$.'
+        },
+        metodo: {
+          t: 'Para $x^2 + bx + c$, busca dos números que multiplicados den $c$ y sumados den $b$.',
+          pasos: [
+            { t: '$x^2 - x - 12$: busca dos números con producto $-12$ y suma $-1$.', por: ['¿Por dónde empezar?', 'Por los pares que multiplican $12$: $1 \\cdot 12$, $2 \\cdot 6$, $3 \\cdot 4$.'] },
+            { t: 'Son $-4$ y $3$: $(-4) \\cdot 3 = -12$ y $-4 + 3 = -1$.', por: ['¿Cómo se eligen los signos?', 'El producto es negativo: un número es negativo. La suma es negativa: el negativo es el que está más lejos del cero.'] },
+            { t: 'Queda $(x - 4)(x + 3)$.', por: ['¿Cómo se comprueba?', 'Con $x = 0$: $(-4)(3) = -12$, igual que el término suelto.'] }
+          ],
+          conecta: 'Es el caso de $2$ y $3$, ahora con signos.'
+        },
+        ejemplo2: {
+          cambia: '$x^2$ tiene un coeficiente distinto de $1$',
+          t: 'Factoriza $2x^2 + 7x + 3$.',
+          pasos: [
+            { t: 'Multiplica $2 \\cdot 3 = 6$. Busca números con producto $6$ y suma $7$: $6$ y $1$.', por: ['¿Por qué se multiplica $2 \\cdot 3$?', 'Con coeficiente $a$, el producto que se busca es $a \\cdot c$.'] },
+            { t: 'Parte el medio: $2x^2 + 6x + x + 3 = 2x(x + 3) + 1(x + 3)$.', por: ['¿Por qué partir $7x$?', 'Así cada par tiene un factor común, y aparece el mismo paréntesis.'] },
+            { t: 'Saca $(x + 3)$: queda $(x + 3)(2x + 1)$.', por: ['¿Cómo se comprueba?', 'Con $x = 1$: $4 \\cdot 3 = 12$ y $2 + 7 + 3 = 12$.'] }
+          ],
+          cierre: 'Se buscan los dos números igual; solo cambia que el producto es $a \\cdot c$.'
+        },
+        error: 'Elegir números con la suma correcta y el producto equivocado. Revisa los dos: suma $b$ y producto $c$.',
+        fichas: ['factorizar-trinomio', 'factor-comun'],
+        ahora: { q: 'Factoriza $x^2 + 2x - 15$.', sol: ['Producto $-15$ y suma $2$: son $5$ y $-3$.', 'Queda $(x + 5)(x - 3)$.'] }
+      }
+    ],
     ej: [[2, 3], [3, 6], [4, 5]],
     errores: ['Factorizar $x^2 + 9$ como $(x + 3)(x - 3)$.', 'Dejar $2x(x^2 - 9)$ sin terminar.', 'Equivocar los signos de $p$ y $q$ en el trinomio.', 'Olvidar el factor común numérico.'],
     preguntas: [
@@ -3858,6 +4163,107 @@
       no: '<p>No canceles términos que están sumando: $\\dfrac{x + 3}{x} \\ne 3$. Las restricciones se miran en la expresión ORIGINAL (antes de cancelar).</p>',
       porque: '<p>Cancelar es dividir numerador y denominador para el mismo factor distinto de 0, como $\\dfrac{6}{9} = \\dfrac{2\\cdot 3}{3 \\cdot 3}$. Un término sumado no es un factor de todo el numerador.</p>'
     }),
+    leccion: [
+      {
+        t: 'Simplificar fracciones algebraicas',
+        para: 'La EPN pide simplificar fracciones con letras y decir dónde no existen. Se hace igual que con números, pero factorizando.',
+        palabras: [['Fracción algebraica', 'una fracción con polinomios arriba y abajo, como $\\dfrac{x^2 - 4}{x + 2}$.'], ['Valor no permitido', 'un valor de $x$ que hace cero el denominador. Ahí la fracción no existe.']],
+        concreto: {
+          t: 'Simplifica $\\dfrac{12}{18}$.',
+          pasos: [
+            { t: 'Escribe los dos como productos: $\\dfrac{6 \\cdot 2}{6 \\cdot 3}$.', por: ['¿Por qué como productos?', 'Solo se cancelan factores, es decir, cosas que multiplican.'] },
+            { t: 'Cancela el $6$: $\\dfrac{2}{3}$.', por: ['¿Por qué se puede cancelar?', '$\\dfrac{6}{6} = 1$, y multiplicar por $1$ no cambia nada.'] }
+          ],
+          cierre: '$\\dfrac{12}{18} = \\dfrac{2}{3}$.'
+        },
+        metodo: {
+          t: 'Factoriza arriba y abajo, anota los valores no permitidos y cancela los factores iguales.',
+          pasos: [
+            { t: '$\\dfrac{x^2 - 4}{x + 2} = \\dfrac{(x + 2)(x - 2)}{x + 2}$.', por: ['¿Qué factorización se usó?', 'Diferencia de cuadrados: $x^2 - 4 = (x + 2)(x - 2)$.'] },
+            { t: 'No permitido: $x = -2$, porque hace cero a $x + 2$.', por: ['¿Por qué se anota antes de cancelar?', 'Al cancelar, $x + 2$ desaparece. Pero en la fracción original, $x = -2$ sigue sin estar permitido.'] },
+            { t: 'Cancela $(x + 2)$: queda $x - 2$, con $x \\neq -2$.', por: ['¿Cómo se comprueba?', 'Con $x = 3$: $\\dfrac{9 - 4}{5} = 1$ y $3 - 2 = 1$.'] }
+          ],
+          conecta: 'Es el mismo paso del $\\dfrac{12}{18}$: el factor repetido hace las veces del $6$.'
+        },
+        ejemplo2: {
+          cambia: 'los factores tienen signos opuestos',
+          t: 'Simplifica $\\dfrac{3 - x}{x - 3}$.',
+          pasos: [
+            { t: 'Saca un menos arriba: $3 - x = -(x - 3)$.', por: ['¿Por qué se puede?', '$-(x - 3) = -x + 3$, que es lo mismo que $3 - x$.'] },
+            { t: 'Queda $\\dfrac{-(x - 3)}{x - 3} = -1$, con $x \\neq 3$.', por: ['¿Por qué da $-1$?', 'Arriba y abajo son iguales salvo el signo.'] }
+          ],
+          cierre: 'Restas al revés se cancelan dejando un $-1$.'
+        },
+        error: 'Cancelar términos que se suman: en $\\dfrac{x + 2}{2}$ no se puede tachar el $2$. Solo se cancela lo que multiplica a todo.',
+        fichas: ['fraccion-algebraica', 'diferencia-cuadrados'],
+        ahora: { q: 'Simplifica $\\dfrac{x^2 + 5x}{x^2 - 25}$.', sol: ['Factoriza: $\\dfrac{x(x + 5)}{(x + 5)(x - 5)}$. No permitidos: $x = -5$ y $x = 5$.', 'Cancela $(x + 5)$: queda $\\dfrac{x}{x - 5}$.'] }
+      },
+      {
+        t: 'Multiplicar y dividir fracciones algebraicas',
+        para: 'En la EPN los productos de fracciones con letras se simplifican mucho si se factoriza antes de multiplicar.',
+        palabras: [['Inversa de una fracción', 'la fracción dada vuelta: la inversa de $\\dfrac{a}{b}$ es $\\dfrac{b}{a}$.']],
+        concreto: {
+          t: 'Calcula $\\dfrac{4}{9} \\cdot \\dfrac{3}{8}$ sin hacer cuentas grandes.',
+          pasos: [
+            { t: 'Escribe en factores: $\\dfrac{4 \\cdot 3}{9 \\cdot 8} = \\dfrac{4 \\cdot 3}{3 \\cdot 3 \\cdot 4 \\cdot 2}$.', por: ['¿Por qué no multiplicar primero?', 'Saldrían $\\dfrac{12}{72}$ y habría que simplificar números grandes.'] },
+            { t: 'Cancela $4$ y $3$: $\\dfrac{1}{3 \\cdot 2} = \\dfrac{1}{6}$.', por: ['¿Por qué se puede cancelar en cruz?', 'En un producto, todo lo de arriba multiplica junto y todo lo de abajo también.'] }
+          ],
+          cierre: 'El resultado es $\\dfrac{1}{6}$.'
+        },
+        metodo: {
+          t: 'Factoriza todo, cancela factores iguales de arriba y abajo, y multiplica lo que queda.',
+          pasos: [
+            { t: '$\\dfrac{x^2 - 9}{2x} \\cdot \\dfrac{4x}{x + 3} = \\dfrac{(x + 3)(x - 3)}{2x} \\cdot \\dfrac{4x}{x + 3}$.', por: ['¿Por qué factorizar primero?', 'Así se ven los factores repetidos, como el $4$ y el $3$ del caso.'] },
+            { t: 'Cancela $(x + 3)$ y $x$; $\\dfrac{4}{2} = 2$. Queda $2(x - 3)$.', por: ['¿Qué valores no se permiten?', 'Los que anulan un denominador: $x = 0$ y $x = -3$.'] }
+          ],
+          conecta: 'Igual que con $\\dfrac{4}{9} \\cdot \\dfrac{3}{8}$: factores y cancelar antes de multiplicar.'
+        },
+        ejemplo2: {
+          cambia: 'es una división',
+          t: 'Calcula $\\dfrac{x + 1}{x} \\div \\dfrac{x^2 - 1}{x^2}$.',
+          pasos: [
+            { t: 'Multiplica por la inversa: $\\dfrac{x + 1}{x} \\cdot \\dfrac{x^2}{(x + 1)(x - 1)}$.', por: ['¿Por qué la inversa?', 'Dividir para una fracción es multiplicar por ella dada vuelta.'] },
+            { t: 'Cancela $(x + 1)$ y una $x$: queda $\\dfrac{x}{x - 1}$.', por: ['¿Por qué queda una $x$ arriba?', '$x^2 = x \\cdot x$. Una $x$ se cancela con la de abajo y la otra se queda.'] }
+          ],
+          cierre: 'Después de voltear, la división es una multiplicación como la anterior.'
+        },
+        error: 'Voltear la primera fracción en vez de la segunda. Se invierte solo la que divide, la de la derecha.',
+        fichas: ['operar-fracciones-algebraicas', 'fraccion-algebraica'],
+        ahora: { q: 'Simplifica $\\dfrac{x^2 + 2x}{3} \\cdot \\dfrac{6}{x + 2}$.', sol: ['Factoriza: $\\dfrac{x(x + 2)}{3} \\cdot \\dfrac{6}{x + 2}$.', 'Cancela $(x + 2)$ y $\\dfrac{6}{3} = 2$: queda $2x$.'] }
+      },
+      {
+        t: 'Sumar y restar fracciones algebraicas',
+        para: 'Para resolver ecuaciones con fracciones en la EPN hay que saber juntar fracciones con distinto denominador.',
+        palabras: [['Mínimo común denominador', 'la expresión más simple que contiene a todos los denominadores como factores.']],
+        concreto: {
+          t: 'Calcula $\\dfrac{1}{2} + \\dfrac{1}{3}$.',
+          pasos: [
+            { t: 'Denominador común: $6$. $\\dfrac{3}{6} + \\dfrac{2}{6} = \\dfrac{5}{6}$.', por: ['¿Por qué $6$?', 'Tiene al $2$ y al $3$ como factores: $6 = 2 \\cdot 3$.'] }
+          ],
+          cierre: '$\\dfrac{1}{2} + \\dfrac{1}{3} = \\dfrac{5}{6}$.'
+        },
+        metodo: {
+          t: 'Factoriza los denominadores. El común lleva cada factor una vez. Completa cada fracción y suma los numeradores.',
+          pasos: [
+            { t: '$\\dfrac{1}{x} + \\dfrac{1}{x + 1}$: el común es $x(x + 1)$.', por: ['¿Por qué el producto?', '$x$ y $x + 1$ no comparten factores, igual que $2$ y $3$.'] },
+            { t: '$\\dfrac{x + 1}{x(x + 1)} + \\dfrac{x}{x(x + 1)} = \\dfrac{2x + 1}{x(x + 1)}$.', por: ['¿Por qué arriba queda $x + 1$ en la primera?', 'Abajo se multiplicó por $x + 1$. Para no cambiar el valor, arriba también.'] }
+          ],
+          conecta: 'Con $x = 2$ es el caso del inicio: $\\dfrac{1}{2} + \\dfrac{1}{3} = \\dfrac{5}{6}$, y la fórmula da $\\dfrac{5}{6}$.'
+        },
+        ejemplo2: {
+          cambia: 'es una resta y los denominadores comparten un factor',
+          t: 'Calcula $\\dfrac{3}{x - 2} - \\dfrac{6}{x^2 - 4}$.',
+          pasos: [
+            { t: '$x^2 - 4 = (x + 2)(x - 2)$: el común es $(x + 2)(x - 2)$.', por: ['¿Por qué no multiplicar los dos denominadores?', '$(x - 2)$ ya está dentro de $x^2 - 4$. Repetirlo complicaría el resultado.'] },
+            { t: '$\\dfrac{3(x + 2) - 6}{(x + 2)(x - 2)} = \\dfrac{3x}{(x + 2)(x - 2)}$.', por: ['¿Cómo queda $3x$?', '$3x + 6 - 6 = 3x$. El paréntesis asegura que el $3$ multiplique a todo.'] }
+          ],
+          cierre: 'Al factorizar se ve el factor compartido y el común queda más simple.'
+        },
+        error: 'Sumar numeradores y denominadores: $\\dfrac{1}{x} + \\dfrac{1}{x + 1}$ no es $\\dfrac{2}{2x + 1}$. Primero hace falta el denominador común.',
+        fichas: ['operar-fracciones-algebraicas'],
+        ahora: { q: 'Calcula $\\dfrac{2}{x} - \\dfrac{1}{x + 3}$.', sol: ['Común: $x(x + 3)$. Queda $\\dfrac{2(x + 3) - x}{x(x + 3)}$.', 'Arriba: $2x + 6 - x = x + 6$. Resultado: $\\dfrac{x + 6}{x(x + 3)}$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 5], [3, 4]],
     errores: ['Cancelar términos: $\\dfrac{x + 5}{x + 2} = \\dfrac{5}{2}$ ✗.', 'Olvidar que $x$ no puede anular el denominador original.', 'Sumar numeradores y denominadores.', 'Al restar, no cambiar el signo de todo el segundo numerador.'],
     preguntas: [
@@ -3998,6 +4404,105 @@
       no: '<p>No uses $a_1 + n\\,d$: del primer al enésimo término hay $n - 1$ saltos. No confundas sumar la diferencia con multiplicar por la razón.</p>',
       porque: '<p>Para llegar al término $n$ desde el primero hay $n - 1$ pasos iguales; cada paso suma $d$ (o multiplica por $r$).</p>'
     }),
+    leccion: [
+      {
+        t: 'Sucesiones aritméticas',
+        para: 'La PAA pide el término $20$ o $50$ de una lista que crece igual cada vez. Escribirlos todos toma demasiado tiempo.',
+        palabras: [['Sucesión', 'una lista de números en orden: primer término, segundo, tercero…'], ['Diferencia ($d$)', 'lo que se suma para pasar de un término al siguiente.'], ['$a_n$', 'el término que está en el lugar $n$. Se lee «a sub ene».']],
+        concreto: {
+          t: 'En la semana $1$ tienes $5$ dólares ahorrados. Cada semana agregas $3$.',
+          pasos: [
+            { t: 'Semanas $1$ a $4$: $5, 8, 11, 14$.', por: ['¿Cómo se obtiene cada uno?', 'Se suma $3$ al anterior: $5 + 3 = 8$, $8 + 3 = 11$, $11 + 3 = 14$.'] },
+            { t: 'En la semana $4$ hay $5 + 3 \\cdot 3 = 14$.', por: ['¿Por qué $3 \\cdot 3$ y no $4 \\cdot 3$?', 'En la semana $1$ aún no agregaste nada. Hasta la $4$ hubo solo $3$ aumentos.'] }
+          ],
+          cierre: 'En la semana $4$ tienes $14$ dólares.'
+        },
+        metodo: {
+          t: '$a_n = a_1 + (n - 1) \\cdot d$: el primer término más $n - 1$ aumentos.',
+          pasos: [
+            { t: 'Semana $10$: $a_{10} = 5 + 9 \\cdot 3 = 5 + 27 = 32$.', por: ['¿Por qué $9$?', 'De la semana $1$ a la $10$ hay $10 - 1 = 9$ aumentos.'] }
+          ],
+          conecta: 'Es la cuenta de la semana $4$, con $9$ aumentos en vez de $3$.'
+        },
+        ejemplo2: {
+          cambia: 'la sucesión baja',
+          t: 'Halla el término $12$ de $50, 46, 42, \\ldots$',
+          pasos: [
+            { t: 'La diferencia es $46 - 50 = -4$.', por: ['¿Por qué negativa?', 'Cada término es menor que el anterior: se resta $4$.'] },
+            { t: '$a_{12} = 50 + 11 \\cdot (-4) = 50 - 44 = 6$.', por: ['¿Por qué $11$?', 'Del término $1$ al $12$ hay $11$ pasos.'] }
+          ],
+          cierre: 'El término $12$ es $6$. La fórmula es la misma con $d$ negativa.'
+        },
+        error: 'Multiplicar por $n$ en vez de $n - 1$. Con $a_{10} = 5 + 10 \\cdot 3$ te sobra un aumento.',
+        fichas: ['sucesion-aritmetica'],
+        ahora: { q: 'Halla el término $15$ de $2, 9, 16, \\ldots$', sol: ['$d = 9 - 2 = 7$.', '$a_{15} = 2 + 14 \\cdot 7 = 2 + 98 = 100$.'] }
+      },
+      {
+        t: 'Sucesiones geométricas',
+        para: 'La PAA pregunta por cosas que se duplican o se reducen a la mitad. Ahí se multiplica, no se suma.',
+        palabras: [['Razón ($r$)', 'el número por el que se multiplica para pasar al siguiente término.']],
+        concreto: {
+          t: 'En la hora $1$ hay $3$ bacterias. Cada hora se duplican.',
+          pasos: [
+            { t: 'Horas $1$ a $4$: $3, 6, 12, 24$.', por: ['¿Cómo se obtiene cada uno?', 'Duplicar es multiplicar por $2$: $3 \\cdot 2 = 6$, $6 \\cdot 2 = 12$, $12 \\cdot 2 = 24$.'] },
+            { t: 'En la hora $4$: $3 \\cdot 2^3 = 24$.', por: ['¿Por qué $2^3$?', 'Hasta la hora $4$ hubo $3$ duplicaciones: $2 \\cdot 2 \\cdot 2$.'] }
+          ],
+          cierre: 'En la hora $4$ hay $24$ bacterias.'
+        },
+        metodo: {
+          t: '$a_n = a_1 \\cdot r^{n - 1}$: el primer término multiplicado $n - 1$ veces por la razón.',
+          pasos: [
+            { t: 'Hora $6$: $a_6 = 3 \\cdot 2^5 = 3 \\cdot 32 = 96$.', por: ['¿Por qué $2^5$?', 'De la hora $1$ a la $6$ hay $5$ duplicaciones.'] }
+          ],
+          conecta: 'Es la cuenta de la hora $4$, con $5$ duplicaciones en vez de $3$.'
+        },
+        ejemplo2: {
+          cambia: 'la razón es una fracción',
+          t: 'Halla el término $5$ de $80, 40, 20, \\ldots$',
+          pasos: [
+            { t: 'La razón es $40 \\div 80 = \\dfrac{1}{2}$.', por: ['¿Cómo se halla la razón?', 'Se divide un término para el anterior.'] },
+            { t: '$a_5 = 80 \\cdot \\left(\\dfrac{1}{2}\\right)^4 = \\dfrac{80}{16} = 5$.', por: ['¿Por qué $16$?', '$2^4 = 16$. Multiplicar por $\\dfrac{1}{2}$ cuatro veces es dividir para $16$.'] }
+          ],
+          cierre: 'El término $5$ es $5$. Con razón menor que $1$, la sucesión baja.'
+        },
+        error: 'Confundir el tipo de sucesión. En $3, 6, 12, 24$ no se suma $3$ cada vez: $6 - 3 = 3$ pero $12 - 6 = 6$. Revisa si se suma o se multiplica.',
+        fichas: ['sucesion-geometrica', 'leyes-exponentes'],
+        ahora: { q: 'Halla el término $5$ de $2, 6, 18, \\ldots$', sol: ['$r = 6 \\div 2 = 3$.', '$a_5 = 2 \\cdot 3^4 = 2 \\cdot 81 = 162$.'] }
+      },
+      {
+        t: 'Patrones que se repiten',
+        para: 'La PAA pregunta qué figura o qué día toca en el lugar $100$ de un patrón que se repite.',
+        palabras: [['Ciclo', 'el grupo que se repite. Su largo es cuántos elementos tiene.'], ['Residuo', 'lo que sobra en una división. Dice el lugar dentro del ciclo.']],
+        concreto: {
+          t: 'Unas luces se encienden en orden: roja, azul, verde, roja, azul, verde… ¿De qué color es la luz $50$?',
+          pasos: [
+            { t: 'El ciclo tiene $3$ colores. Caben $16$ ciclos enteros: $3 \\cdot 16 = 48$ luces.', por: ['¿Por qué ciclos enteros?', 'Al final de cada ciclo se vuelve a empezar en roja.'] },
+            { t: 'Sobran $50 - 48 = 2$ luces: roja y azul.', por: ['¿Qué dice el $2$?', 'La luz $50$ es la segunda del ciclo siguiente.'] }
+          ],
+          cierre: 'La luz $50$ es azul.'
+        },
+        metodo: {
+          t: 'Divide el lugar pedido para el largo del ciclo. El residuo dice la posición dentro del ciclo.',
+          pasos: [
+            { t: 'Hoy es lunes. En $100$ días: $7 \\cdot 14 = 98$, sobran $2$.', por: ['¿Por qué $7$?', 'Los días de la semana son un ciclo de $7$.'] },
+            { t: 'Avanza $2$ días desde el lunes: miércoles.', por: ['¿Por qué se cuentan solo $2$?', 'Las $14$ semanas completas vuelven al lunes.'] }
+          ],
+          conecta: 'Las luces eran un ciclo de $3$ y los días, uno de $7$. El método es el mismo.'
+        },
+        ejemplo2: {
+          cambia: 'el ciclo está escondido en una potencia',
+          t: '¿Cuál es la última cifra de $3^{23}$?',
+          pasos: [
+            { t: 'Últimas cifras: $3, 9, 27, 81, 243$. Terminan en $3, 9, 7, 1, 3$.', por: ['¿Por qué solo importa la última cifra?', 'La última cifra de un producto depende solo de las últimas cifras de los factores.'] },
+            { t: 'El ciclo es de $4$: $4 \\cdot 5 = 20$ y sobran $3$. La tercera cifra del ciclo es $7$.', por: ['¿Cómo se sabe que es de $4$?', 'Después de $3^4$ vuelve el $3$: el patrón empieza de nuevo.'] }
+          ],
+          cierre: '$3^{23}$ termina en $7$. Primero hay que encontrar el ciclo.'
+        },
+        error: 'Si el residuo es $0$, tomar el primer elemento. Residuo $0$ significa que el lugar es el último del ciclo.',
+        fichas: ['patron-ciclico'],
+        ahora: { q: 'El patrón A, B, C, D se repite. ¿Qué letra está en el lugar $30$?', sol: ['El ciclo es de $4$: $4 \\cdot 7 = 28$ y sobran $2$.', 'La segunda letra del ciclo es B.'] }
+      }
+    ],
     ej: [[0, 3], [3, 6], [5, 2]],
     errores: ['Usar $a_1 + n\\,d$ en lugar de $a_1 + (n - 1)d$.', 'Creer que una sucesión es aritmética cuando se multiplica.', 'En un patrón cíclico, olvidar el caso de residuo 0.', 'Contar mal los saltos entre dos términos.'],
     preguntas: [

@@ -50,6 +50,7 @@
 - **Lecciones · L1** (estructura + 1.5): cada subtema puede tener una o varias lecciones de 8 partes (`leccion` en data-mat.js); reemplazan la Clase de pizarra y la verificación revisa sus cuentas, enlaces y frases. 1.5 con 3 lecciones: regla de tres, porcentajes sucesivos (la muestra aprobada) y variación inversa.
 - Lecciones v3, L2 (unidad 0): 13 lecciones de 8 partes en mt01–mt05 (multiplicación, división, jerarquía, fracciones, letras, ecuaciones, plano, ángulos, perímetro y área). Las lecciones aceptan figura.
 - Lecciones v3, L3 (unidad 1): 16 lecciones en mt11–mt14, mt16 y mt17 (enteros, divisores y MCD/mcm, mixtos, fracciones compuestas, periódicos, exponentes, raíces, notación científica, conjuntos, conteo).
+- Lecciones v3, L4 (unidad 2): 15 lecciones en mt21–mt25 (traducir, términos semejantes, operaciones definidas, productos, notables, Ruffini, factorización, fracciones algebraicas, sucesiones, patrones).
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

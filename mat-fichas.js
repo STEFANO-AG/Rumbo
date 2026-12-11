@@ -1892,6 +1892,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$f(x) = \\sqrt{x - 2}$: pide $x - 2 \\ge 0$, o sea $x \\ge 2$. Dominio: $[2;\\ +\\infty)$.',
     error: 'Confundir dominio (entradas, eje horizontal) con recorrido (salidas, eje vertical).',
     rel: ['funcion', 'intervalos', 'inecuacion-lineal']
+  },
+  'transformaciones-funciones': {
+    t: 'Trasladar y reflejar gráficas', tema: 'mt42', exam: 'AMBOS',
+    que: 'Cambios en la fórmula que mueven o voltean la gráfica de una función sin cambiar su forma.',
+    cuando: 'Piden la nueva ecuación tras mover una gráfica, o qué le pasa a la gráfica con un cambio.',
+    como: [
+      '$f(x) + k$ sube $k$; $f(x) - k$ baja $k$.',
+      '$f(x - h)$ mueve $h$ a la DERECHA; $f(x + h)$, $h$ a la IZQUIERDA.',
+      '$-f(x)$ refleja en el eje $x$; $f(-x)$ refleja en el eje $y$.',
+      'Lo de afuera cambia las alturas; lo de dentro, las posiciones.'
+    ],
+    porque: 'En $g(x) = f(x - 3)$, la gráfica de $g$ hace en $x = 5$ lo que $f$ hacía en $x = 2$. Todo ocurre $3$ más tarde, o sea, más a la derecha.',
+    ejemplo: '$y = x^2$ movida $2$ a la derecha y $1$ arriba: $y = (x - 2)^2 + 1$. El punto $(0;\\ 0)$ pasa a $(2;\\ 1)$.',
+    error: 'Mover hacia el lado del signo: $(x - 3)^2$ va a la derecha, no a la izquierda.',
+    rel: ['forma-vertice', 'funcion']
+  },
+  'forma-vertice': {
+    t: 'Parábola en forma de vértice', tema: 'mt42', exam: 'AMBOS',
+    que: 'La parábola $y = a(x - h)^2 + k$ tiene su vértice, el punto donde da la vuelta, en $(h;\\ k)$.',
+    cuando: 'Piden el vértice de una parábola, o su ecuación a partir de una gráfica.',
+    como: [
+      'El vértice es $(h;\\ k)$: $h$ es el número que anula el paréntesis y $k$ el de afuera.',
+      'Si $a > 0$ abre hacia arriba; si $a < 0$, hacia abajo.',
+      'Para hallar $a$, usa otro punto: un paso a la derecha del vértice, la parábola sube o baja $a$.'
+    ],
+    porque: 'El cuadrado $(x - h)^2$ vale $0$ solo en $x = h$, y en otro lado es positivo. Por eso en $x = h$ la parábola llega a su punto más bajo o más alto.',
+    ejemplo: '$y = 2(x + 1)^2 - 3$: vértice $(-1;\\ -3)$; abre hacia arriba porque $2 > 0$.',
+    error: 'Leer el vértice de $(x + 2)^2 - 1$ como $(2;\\ -1)$. Es $(-2;\\ -1)$.',
+    rel: ['transformaciones-funciones', 'dominio-recorrido']
   }
 };
 

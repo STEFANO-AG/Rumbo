@@ -4672,9 +4672,23 @@
     preguntas: [
       { d: 1, kind: 'concepto', tipo: 'Vértice de una parábola', gen: R => {
         const a = R.pick([1, -1, 2, -2, 3]), h = nz(R, -6, 6), k = nz(R, -6, 6); if (h === k) return null;
-        return X(NP([h, k], [{ v: [-h, k], mis: 'traslacion' }, { v: [k, h], mis: 'orden' }, { v: [h, -k], mis: 'signo' }], ['x', 'y']), {
+        return X(NP([h, k], [{ v: [-h, k], mis: 'traslacion', e: 'signoH' }, { v: [k, h], mis: 'orden', e: 'orden' }, { v: [h, -k], mis: 'signo', e: 'signoK' }], ['x', 'y']), {
           q: `¿Cuál es el vértice de la parábola $y = ${a === 1 ? '' : a === -1 ? '-' : a}(${lf(1, -h)})^2 ${pm(k)}$?`, kind: 'concepto',
-          sol: { piden: 'Las coordenadas del vértice.', estrategia: 'En $y = a(x - h)^2 + k$ el vértice es $(h;\\ k)$: ojo con el signo de $h$.', pasos: [[tx`${lf(1, -h)} = x - ${P_(h)} \;\Rightarrow\; h = ${h}`, 'el número que anula el paréntesis'], [tx`k = ${k}`, '']], res: PT(F(h), F(k)) },
+          sol: {
+            v: 2, piden: 'Las coordenadas $(x;\\ y)$ del vértice: el punto donde la parábola da la vuelta.',
+            metodo: { f: 'forma-vertice', t: 'En $y = a(x - h)^2 + k$, el vértice es $(h;\\ k)$.' },
+            pasos: [
+              { t: 'Compara con la forma $y = a(x - h)^2 + k$: el vértice es $(h;\\ k)$.', por: ['¿Por qué ese punto es el vértice?', `El cuadrado vale $0$ en $x = h$ y en ningún otro lado. Ahí la parábola llega a su punto más ${a > 0 ? 'bajo' : 'alto'}: $y = k$.`] },
+              { t: `Halla $h$: $${lf(1, -h)}$ vale $0$ cuando $x = ${h}$. Entonces $h = ${h}$.`, por: ['¿Por qué el signo cambia?', h < 0 ? `$x + ${-h}$ es lo mismo que $x - (${h})$. Lo que se resta es $${h}$.` : `Ya es una resta: $x - ${h}$. Lo que se resta es $${h}$.`] },
+              { t: `Halla $k$: el número de afuera, con su signo. Entonces $k = ${k}$.`, por: ['¿Por qué $k$ conserva el signo?', 'En la forma, $k$ se suma afuera. Se lee tal como aparece.'] }
+            ],
+            comp: `Reemplaza $x = ${h}$: el paréntesis vale $0$ y queda $y = ${k}$.`,
+            si: {
+              signoH: { t: `Copiaste el signo del paréntesis. El paréntesis vale $0$ en $x = ${h}$.`, paso: 2 },
+              orden: { t: 'Intercambiaste las coordenadas. La primera sale del paréntesis; la segunda, del número de afuera.', paso: 1 },
+              signoK: { t: 'Cambiaste el signo del número de afuera. Ese número se lee con su signo.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `g1${a},${h},${k}`, sy: { e: `Tuple(solve(diff(${a}*(x-(${h}))**2+(${k}),x),x)[0], (${a}*(x-(${h}))**2+(${k})).subs(x, solve(diff(${a}*(x-(${h}))**2+(${k}),x),x)[0]))` }
         });
       } },
@@ -4682,9 +4696,22 @@
         const h = R.int(1, 6), k = R.int(1, 6), lr = R.sign(), ud = R.sign(), base = R.pick([['x^2', '(X)^2'], ['|x|', '|X|'], ['\\sqrt{x}', '\\sqrt{X}']]);
         if (h === k) return null;
         const ins = s => base[1].replace('X', s), ok = `$y = ${ins(lr > 0 ? `x - ${h}` : `x + ${h}`)} ${ud > 0 ? '+' : '-'} ${k}$`;
-        return X(CON(R, ok, [{ t: `$y = ${ins(lr > 0 ? `x + ${h}` : `x - ${h}`)} ${ud > 0 ? '+' : '-'} ${k}$`, mis: 'traslacion' }, { t: `$y = ${ins(lr > 0 ? `x - ${k}` : `x + ${k}`)} ${ud > 0 ? '+' : '-'} ${h}$`, mis: 'orden' }, `$y = ${ins(lr > 0 ? `x - ${h}` : `x + ${h}`)} ${ud > 0 ? '-' : '+'} ${k}$`, `$y = ${ins('x')} ${lr * h + ud * k < 0 ? '-' : '+'} ${Math.abs(lr * h + ud * k) || 1}$`]), {
+        return X(CON(R, ok, [{ t: `$y = ${ins(lr > 0 ? `x + ${h}` : `x - ${h}`)} ${ud > 0 ? '+' : '-'} ${k}$`, mis: 'traslacion', e: 'lado' }, { t: `$y = ${ins(lr > 0 ? `x - ${k}` : `x + ${k}`)} ${ud > 0 ? '+' : '-'} ${h}$`, mis: 'orden', e: 'orden' }, { t: `$y = ${ins(lr > 0 ? `x - ${h}` : `x + ${h}`)} ${ud > 0 ? '-' : '+'} ${k}$`, e: 'vertical' }, `$y = ${ins('x')} ${lr * h + ud * k < 0 ? '-' : '+'} ${Math.abs(lr * h + ud * k) || 1}$`]), {
           q: `La gráfica de $y = ${base[0]}$ se traslada ${h} ${h === 1 ? 'unidad' : 'unidades'} hacia la ${lr > 0 ? 'derecha' : 'izquierda'} y ${k} ${k === 1 ? 'unidad' : 'unidades'} hacia ${ud > 0 ? 'arriba' : 'abajo'}. ¿Cuál es la ecuación de la nueva gráfica?`, kind: 'concepto',
-          sol: { piden: 'La ecuación trasladada.', txt: `Horizontal: hacia la ${lr > 0 ? 'derecha se RESTA' : 'izquierda se SUMA'} dentro: $x ${lr > 0 ? '-' : '+'} ${h}$. Vertical: hacia ${ud > 0 ? 'arriba se suma' : 'abajo se resta'} afuera: $${ud > 0 ? '+' : '-'}\\,${k}$.`, res: ok.replace(/\$/g, '') },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La ecuación de la gráfica después de moverla.',
+            metodo: { f: 'transformaciones-funciones', t: 'Lo horizontal va dentro, con el signo al revés. Lo vertical va afuera, con su signo.' },
+            pasos: [
+              { t: `Horizontal: hacia la ${lr > 0 ? 'derecha se RESTA' : 'izquierda se SUMA'} dentro. Queda $x ${lr > 0 ? '-' : '+'} ${h}$.`, por: ['¿Por qué el signo va al revés?', lr > 0 ? `En $x = ${h}$, $x - ${h}$ vale $0$. La nueva gráfica hace ahí lo que la original hacía en $0$: todo pasa ${h} más a la derecha.` : `En $x = -${h}$, $x + ${h}$ vale $0$. La nueva gráfica hace ahí lo que la original hacía en $0$: todo pasa ${h} más a la izquierda.`] },
+              { t: `Vertical: hacia ${ud > 0 ? 'arriba se suma' : 'abajo se resta'} afuera. Queda $${ud > 0 ? '+' : '-'}\\,${k}$.`, por: ['¿Por qué afuera?', 'Lo de afuera cambia cada salida $y$. Así todos los puntos suben o bajan lo mismo.'] }
+            ],
+            comp: `El punto $(0;\\ 0)$ de $y = ${base[0]}$ pasa a $${ptT(lr * h, ud * k)}$. Reemplaza $x = ${lr * h}$ en tu respuesta: debe salir $y = ${ud * k}$.`,
+            si: {
+              lado: { t: `Moviste hacia el lado contrario. Hacia la ${lr > 0 ? 'derecha se resta' : 'izquierda se suma'} dentro.`, paso: 1 },
+              orden: { t: 'Intercambiaste los números. El movimiento horizontal va dentro y el vertical, afuera.', paso: 1 },
+              vertical: { t: 'El signo de afuera quedó al revés. Hacia arriba se suma; hacia abajo se resta.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `g2${base[0]},${h},${k},${lr},${ud}`
         });
       } },
@@ -4692,17 +4719,47 @@
         const a = R.pick([1, -1, 2, -2]), h = R.int(-3, 3), k = R.int(-3, 3); if (!h && !k) return null;
         const E = (A, H, K) => `$y = ${A === 1 ? '' : A === -1 ? '-' : A}${H ? `(${lf(1, -H)})^2` : 'x^2'}${K ? ' ' + pm(K) : ''}$`;
         const fig = { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, curves: [{ f: 'par', a, h, k }], pts: [{ p: [h, k], l: 'V' }, { p: [h + 1, k + a] }], alt: `Parábola que abre hacia ${a > 0 ? 'arriba' : 'abajo'} con vértice V en (${h}, ${k}) y que pasa por (${h + 1}, ${k + a})` };
-        return X(CON(R, E(a, h, k), [{ t: E(a, -h, k), mis: 'traslacion' }, { t: E(-a, h, k), mis: 'lectura' }, { t: E(a, k, h), mis: 'orden' }, E(a, h, -k), E(2 * a, h, k)]), {
+        const W = [Object.assign({ t: E(a, -h, k), mis: 'traslacion' }, h ? { e: 'signoH' } : {}), { t: E(-a, h, k), mis: 'lectura', e: 'abre' }, Object.assign({ t: E(a, k, h), mis: 'orden' }, h !== k ? { e: 'orden' } : {}), k ? { t: E(a, h, -k), e: 'signoK' } : E(a, h, -k), E(2 * a, h, k)];
+        const inner = h ? `(${lf(1, -h)})^2` : 'x^2', kT = k ? ' ' + pm(k) : '';
+        return X(CON(R, E(a, h, k), W), {
           q: 'La figura muestra una parábola con su vértice $V$ y otro punto marcado. ¿Cuál es su ecuación?', fig, kind: 'problema',
-          sol: { piden: 'La ecuación $y = a(x - h)^2 + k$.', estrategia: 'Lee el vértice $(h;\\ k)$; con el otro punto calcula $a$.', pasos: [[tx`V = (${h};\ ${k})`, 'vértice'], [tx`${k + a} = a(${h + 1} - ${P_(h)})^2 ${pm(k)} \;\Rightarrow\; a = ${a}`, 'reemplazar el otro punto']], res: E(a, h, k).replace(/\$/g, '') },
+          sol: {
+            v: 2, piden: 'La ecuación de la parábola de la figura.',
+            metodo: { f: 'forma-vertice', t: 'En $y = a(x - h)^2 + k$, el vértice da $h$ y $k$, y otro punto da $a$.' },
+            pasos: [
+              { t: `Lee el vértice: $V = ${ptT(h, k)}$.`, por: ['¿Cómo se lee?', 'Es el punto donde la parábola da la vuelta. Cuenta los cuadros desde los ejes.'] },
+              { t: `Escribe la forma con ese vértice: $y = a${inner}${kT}$.`, por: ['¿Por qué esa forma?', 'En la forma de vértice, $h$ va dentro con el signo cambiado y $k$ va afuera con su signo.'] },
+              { t: tx`Usa el otro punto, $${ptT(h + 1, k + a)}$: $${k + a} = a\cdot 1^2${kT}$, así que $a = ${a}$.`, por: ['¿Por qué ese punto da $a$?', 'Está un paso a la derecha del vértice, así que el paréntesis vale $1$. Lo que sube o baja ahí es justo $a$.'] }
+            ],
+            comp: `La parábola abre hacia ${a > 0 ? 'arriba' : 'abajo'}, así que $a$ debe ser ${a > 0 ? 'positivo' : 'negativo'}.`,
+            si: {
+              signoH: { t: 'El número dentro del paréntesis quedó con el signo del vértice. Dentro va con el signo cambiado.', paso: 2 },
+              abre: { t: `El signo de $a$ quedó al revés. La parábola abre hacia ${a > 0 ? 'arriba' : 'abajo'}, así que $a$ es ${a > 0 ? 'positivo' : 'negativo'}.`, paso: 3 },
+              orden: { t: 'Intercambiaste las coordenadas del vértice. La primera es la $x$, la posición horizontal.', paso: 1 },
+              signoK: { t: 'El número de afuera quedó con el signo cambiado. Va con el mismo signo que la altura del vértice.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `g3${a},${h},${k}`
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Seguir un punto en una traslación', gen: R => {
         const a = R.int(-4, 4), b = R.int(-4, 6), h = nz(R, -5, 5), k = nz(R, -5, 5); if (h === k) return null;
-        return X(NP([a + h, b + k], [{ v: [a - h, b + k], mis: 'traslacion' }, { v: [a + k, b + h], mis: 'orden' }, { v: [a - h, b - k], mis: 'signo' }], ['x', 'y']), {
+        return X(NP([a + h, b + k], [{ v: [a - h, b + k], mis: 'traslacion', e: 'lado' }, { v: [a + k, b + h], mis: 'orden', e: 'orden' }, { v: [a - h, b - k], mis: 'signo', e: 'signos' }], ['x', 'y']), {
           q: `El punto $(${a};\\ ${b})$ está en la gráfica de $y = f(x)$. ¿Qué punto está seguro en la gráfica de $y = f(${lf(1, -h)}) ${pm(k)}$?`, kind: 'problema',
-          sol: { piden: 'El punto trasladado.', estrategia: `$f(x ${h > 0 ? '-' : '+'} ${Math.abs(h)})$ mueve ${Math.abs(h)} a la ${h > 0 ? 'derecha' : 'izquierda'}; $${pm(k)}$ mueve ${Math.abs(k)} hacia ${k > 0 ? 'arriba' : 'abajo'}.`, pasos: [[tx`x = ${a} ${pm(h)} = ${a + h}`, `así $x - ${P_(h)} = ${a}$`], [tx`y = f(${a}) ${pm(k)} = ${b} ${pm(k)} = ${b + k}`, '']], res: PT(F(a + h), F(b + k)) },
+          sol: {
+            v: 2, piden: 'El punto al que se mueve $(' + a + ';\\ ' + b + ')$.',
+            metodo: { f: 'transformaciones-funciones', t: 'Lo de dentro mueve a los lados, con el signo al revés. Lo de afuera mueve arriba o abajo.' },
+            pasos: [
+              { t: `Horizontal: $f(${lf(1, -h)})$ mueve ${Math.abs(h)} a la ${h > 0 ? 'derecha' : 'izquierda'}. $x = ${a} ${pm(h)} = ${a + h}$.`, por: ['¿Por qué hacia ese lado?', `La nueva gráfica usa $f(${a})$ cuando $${lf(1, -h)} = ${a}$, o sea cuando $x = ${a + h}$.`] },
+              { t: `Vertical: $${pm(k)}$ mueve ${Math.abs(k)} hacia ${k > 0 ? 'arriba' : 'abajo'}. $y = ${b} ${pm(k)} = ${b + k}$.`, por: ['¿Por qué la $y$ cambia así?', 'Lo que se suma afuera se suma a cada salida.'] }
+            ],
+            comp: tx`Revisa: con $x = ${a + h}$, $f(${a + h} ${pm(-h)}) ${pm(k)} = f(${a}) ${pm(k)} = ${b} ${pm(k)} = ${b + k}$.`,
+            si: {
+              lado: { t: 'Moviste hacia el lado contrario. Lo de dentro va al revés del signo.', paso: 1 },
+              orden: { t: 'Intercambiaste los movimientos. El de dentro mueve la $x$; el de afuera, la $y$.', paso: 1 },
+              signos: { t: 'Copiaste los signos de la fórmula. Dentro va al revés; afuera, con su signo.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `g4${a},${b},${h},${k}`, sy: { e: `Tuple(${a}+(${h}),${b}+(${k}))` }
         });
       } },
@@ -4710,9 +4767,20 @@
         const w = R.int(0, 3), f = R.pick([['x^2 - 3x', 'x^2'], ['\\sqrt{x}', '\\sqrt{x}'], ['2^x', '2^x'], ['x^3 + 1', 'x^3']])[0];
         const opt = ['Se refleja en el eje $x$', 'Se refleja en el eje $y$', 'Se traslada 1 unidad hacia abajo', 'Se traslada 1 unidad hacia la izquierda'];
         const q = [`y = -f(x)`, `y = f(-x)`, `y = f(x) - 1`, `y = f(x + 1)`][w];
-        return X(CON(R, opt[w], opt.filter((_, i) => i !== w).map((t, i) => ({ t, mis: (w < 2 && t === opt[1 - w]) || (w > 1 && t === opt[5 - w]) ? 'lectura' : null })).concat(['No cambia']), true), {
+        const conf = t => (w < 2 && t === opt[1 - w]) || (w > 1 && t === opt[5 - w]);
+        return X(CON(R, opt[w], opt.filter((_, i) => i !== w).map((t, i) => Object.assign({ t, mis: conf(t) ? 'lectura' : null }, conf(t) ? { e: 'confusion' } : {})).concat(['No cambia']), true), {
           q: `Si $f(x) = ${f}$, ¿qué le pasa a la gráfica de $f$ al dibujar $${q}$?`, kind: 'concepto',
-          sol: { piden: 'El efecto de la transformación.', txt: ['Cambiar el signo de TODA la salida voltea la gráfica de arriba abajo: reflejo en el eje $x$.', 'Cambiar el signo de la ENTRADA voltea la gráfica de izquierda a derecha: reflejo en el eje $y$.', 'Restar 1 afuera baja todos los puntos 1 unidad.', 'Sumar 1 dentro mueve la gráfica 1 unidad a la izquierda.'][w], res: tx`\text{${opt[w].replace(/\$/g, '')}}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Cómo cambia la gráfica con esa transformación.',
+            metodo: { f: 'transformaciones-funciones', t: 'Lo de afuera cambia las alturas $y$. Lo de dentro cambia las posiciones $x$.' },
+            pasos: [
+              { t: `Mira dónde está el cambio: ${w % 2 === 0 ? 'afuera, en la salida' : 'dentro, en la entrada'}.`, por: ['¿Por qué importa dónde está?', 'Lo de afuera cambia las alturas $y$. Lo de dentro cambia las posiciones $x$.'] },
+              { t: ['Cambiar el signo de toda la salida voltea la gráfica de arriba abajo: reflejo en el eje $x$.', 'Cambiar el signo de la entrada voltea la gráfica de izquierda a derecha: reflejo en el eje $y$.', 'Restar $1$ afuera baja todos los puntos $1$ unidad.', 'Sumar $1$ dentro mueve la gráfica $1$ unidad a la izquierda.'][w],
+                por: ['¿Qué le pasa a un punto?', ['El punto $(2;\\ 5)$ pasa a $(2;\\ -5)$: misma $x$, altura opuesta.', 'El punto $(2;\\ 5)$ pasa a $(-2;\\ 5)$: misma altura, $x$ opuesta.', 'El punto $(2;\\ 5)$ pasa a $(2;\\ 4)$.', 'El punto $(2;\\ 5)$ pasa a $(1;\\ 5)$: la nueva gráfica usa en $x = 1$ lo que $f$ daba en $2$.'][w]] }
+            ],
+            si: { confusion: { t: ['Confundiste los ejes. $-f(x)$ cambia las alturas: voltea de arriba abajo.', 'Confundiste los ejes. $f(-x)$ cambia las entradas: voltea de izquierda a derecha.', 'El $-1$ está afuera: cambia la altura, no la posición horizontal.', 'El $+1$ está dentro: mueve a los lados, no arriba ni abajo.'][w], paso: 1 } },
+            siSinError: 2
+          },
           key: `g5${w},${f}`
         });
       } },
@@ -4721,9 +4789,24 @@
         if (Math.abs(y2) > 5 || x2 > 5) return null;
         const m = F(dy, dx), b = sub(F(y1), mul(m, x1)), ans = add(mul(m, k), b);
         if (ans.d > 4) return null;
-        return X(NX(ans, [{ v: add(mul(F(dx, dy), k), sub(F(y1), mul(F(dx, dy), x1))), mis: 'pendiente-inv' }, { v: add(mul(neg(m), k), add(F(y1), mul(m, x1))), mis: 'signo' }, { v: mul(m, k), mis: 'lectura' }]), {
+        const bT = b.n ? `${b.n < 0 ? '-' : '+'} ${fr(abs(b))}` : '';
+        return X(NX(ans, [{ v: add(mul(F(dx, dy), k), sub(F(y1), mul(F(dx, dy), x1))), mis: 'pendiente-inv', e: 'invertida' }, { v: add(mul(neg(m), k), add(F(y1), mul(m, x1))), mis: 'signo' }, Object.assign({ v: mul(m, k), mis: 'lectura' }, b.n ? { e: 'sinB' } : {})]), {
           q: `La recta de la figura es la gráfica de una función lineal $f$. ¿Cuánto vale $f(${k})$?`, fig: { kind: 'cart', x: [-6, 6], y: [-6, 6], grid: true, lines: [{ p1: [x1, y1], p2: [x2, y2] }], pts: [{ p: [x1, y1] }, { p: [x2, y2] }], slope: { p1: [x1, y1], p2: [x2, y2] }, alt: `Recta que pasa por los puntos (${x1}, ${y1}) y (${x2}, ${y2})` },
-          sol: { piden: `El valor de la función en $x = ${k}$, fuera de la figura.`, estrategia: 'Halla la pendiente con dos puntos de la recta, luego la ecuación, y reemplaza.', pasos: [[tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}`, 'pendiente'], [tx`f(x) = ${fr(m)}\,x ${b.n < 0 ? '-' : '+'} ${fr(abs(b))}`, `pasa por $(${x1};\\ ${y1})$`], [tx`f(${k}) = ${fr(ans)}`, '']], res: tx`f(${k}) = ${fr(ans)}` },
+          sol: {
+            v: 2, piden: `El valor de la función en $x = ${k}$, que queda fuera de la figura.`,
+            metodo: { f: 'pendiente', t: 'Con dos puntos de la recta sale la pendiente y luego la ecuación. La ecuación sirve para cualquier $x$.' },
+            pasos: [
+              { t: `Lee dos puntos marcados: $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$.`, por: ['¿Por qué esos puntos?', 'Caen justo en cruces de la cuadrícula, así que sus coordenadas son exactas.'] },
+              { t: tx`Halla la pendiente: $m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}$.`, por: ['¿Por qué subida entre avance?', 'La pendiente dice cuánto sube $y$ por cada unidad que avanza $x$. Ver [[pendiente]].'] },
+              { t: tx`Escribe la ecuación: $f(x) = ${fr(m)}\,x ${bT}$.`, por: ['¿De dónde sale el número final?', `Reemplaza el punto $${ptT(x1, y1)}$ en $y = mx + b$ y despeja $b$: $${y1} = ${fr(m)}\\cdot ${P_(x1)} + b$.`] },
+              { t: tx`Reemplaza $x = ${k}$: $f(${k}) = ${fr(m)}\cdot ${k} ${bT} = ${fr(mul(m, k))} ${bT} = ${fr(ans)}$.`, por: ['¿Por qué no se lee en la figura?', `$x = ${k}$ queda fuera de la cuadrícula. La ecuación da el valor sin dibujarlo. Para sumar fracciones, usa el mismo denominador.`] }
+            ],
+            comp: tx`Otro camino: desde $${ptT(x1, y1)}$, cada paso a la derecha cambia $y$ en $${fr(m)}$. Hay $${k - x1}$ pasos: $${y1} + ${P_(fr(m))}\cdot ${k - x1} = ${fr(ans)}$.`,
+            si: {
+              invertida: { t: 'Pusiste el avance arriba. La pendiente es subida entre avance.', paso: 2 },
+              sinB: { t: 'Multiplicaste la pendiente por $' + k + '$ pero olvidaste el número $b$. La recta no pasa por el origen.', paso: 3 }
+            }, siSinError: 4
+          },
           key: `g6${x1},${y1},${dx},${dy},${k}`, sy: { e: `Rational(${dy},${dx})*(${k}-(${x1}))+(${y1})` }
         });
       } }

@@ -28,7 +28,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 3.5 Inecuaciones lineales, cuadráticas y racionales | 7 | 7 (mt35-1, mt35-2, mt35-3, mt35-4, mt35-5, mt35-6, mt35-7) | 100 % |
 | 3.6 Valor absoluto: ecuaciones e inecuaciones | 7 | 7 (mt36-1, mt36-2, mt36-3, mt36-4, mt36-5, mt36-6, mt36-7) | 100 % |
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 6 | 6 (mt41-1, mt41-2, mt41-3, mt41-4, mt41-5, mt41-6) | 100 % |
-| 4.2 Gráficas y transformaciones | 6 | 0 | 0 % |
+| 4.2 Gráficas y transformaciones | 6 | 6 (mt42-1, mt42-2, mt42-3, mt42-4, mt42-5, mt42-6) | 100 % |
 | 4.3 Funciones lineal y cuadrática como modelos | 6 | 0 | 0 % |
 | 5.1 Punto, recta y distancia: postulado de la regla | 6 | 6 (mt51-1, mt51-2, mt51-3, mt51-4, mt51-5, mt51-6) | 100 % |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 6 (mt52-1, mt52-2, mt52-3, mt52-4, mt52-5, mt52-6) | 100 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **255** | **85 %** |
+| **Total** | **299** | **261** | **87 %** |

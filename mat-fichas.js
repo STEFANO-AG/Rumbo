@@ -1281,6 +1281,47 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Un cuadrado de lado $2$ tiene área $4$. Con lado $6$ ($k = 3$), el área es $4 \\cdot 9 = 36$.',
     error: 'Multiplicar el área solo por $k$.',
     rel: ['semejanza', 'area-perimetro']
+  },
+  'desigualdad-triangular': {
+    t: 'Desigualdad triangular', tema: 'mt56', exam: 'AMBOS',
+    que: 'En todo triángulo, cada lado es menor que la suma de los otros dos y mayor que su resta.',
+    cuando: 'Preguntan si tres medidas forman un triángulo, o qué valores puede tener un lado.',
+    como: [
+      'Para saber si se forma: suma los dos lados menores; debe dar más que el mayor.',
+      'Para el tercer lado $c$ con lados $a$ y $b$: $a - b < c < a + b$.',
+      'Los extremos no sirven: con ellos la figura queda aplastada.'
+    ],
+    porque: 'Ir en línea recta es el camino más corto. Pasar por el tercer vértice siempre es más largo.',
+    ejemplo: 'Lados $7$ y $3$: $4 < c < 10$. Los enteros posibles son del $5$ al $9$: $5$ valores.',
+    error: 'Incluir los extremos: con $c = 10$, los lados $7$ y $3$ quedan en línea recta.',
+    rel: ['lado-mayor-angulo-mayor', 'pitagoras']
+  },
+  'triangulos-especiales': {
+    t: 'Triángulos de 45°-45°-90° y 30°-60°-90°', tema: 'mt56', exam: 'AMBOS',
+    que: 'Son triángulos rectángulos cuyos lados siempre guardan la misma razón.',
+    cuando: 'Aparecen ángulos de $45^{\\circ}$, $30^{\\circ}$ o $60^{\\circ}$, la diagonal de un cuadrado o la altura de un equilátero.',
+    como: [
+      '45°-45°-90°: catetos iguales; hipotenusa = cateto por $\\sqrt{2}$.',
+      '30°-60°-90°: lados en razón $1 : \\sqrt{3} : 2$.',
+      'El cateto menor está frente a $30^{\\circ}$; la hipotenusa es su doble.'
+    ],
+    porque: 'El de 45° es la mitad de un cuadrado. El de 30°-60° es la mitad de un equilátero. Pitágoras da las raíces.',
+    ejemplo: 'Cuadrado de lado $5$: diagonal $5\\sqrt{2}$. Equilátero de lado $8$: altura $4\\sqrt{3}$.',
+    error: 'Cambiar $\\sqrt{2}$ por $\\sqrt{3}$. El $\\sqrt{2}$ va con 45°; el $\\sqrt{3}$, con 30° y 60°.',
+    rel: ['pitagoras', 'radicales']
+  },
+  'lado-mayor-angulo-mayor': {
+    t: 'Lado mayor frente a ángulo mayor', tema: 'mt56', exam: 'AMBOS',
+    que: 'En todo triángulo, el ángulo mayor está frente al lado mayor, y el menor frente al menor.',
+    cuando: 'Dan los tres lados y preguntan qué ángulo es el mayor o el menor, o al revés.',
+    como: [
+      'Encuentra el lado mayor (o menor).',
+      'El ángulo de enfrente es el del vértice que no toca ese lado.'
+    ],
+    porque: 'Si un ángulo se abre más, sus dos lados se separan y el lado de enfrente se alarga.',
+    ejemplo: '$AB = 5$, $BC = 9$, $CA = 7$. El lado mayor es $\\overline{BC}$; el vértice que no lo toca es $A$. El ángulo mayor es $\\angle A$.',
+    error: 'Elegir un ángulo que toca el lado mayor. El correcto está enfrente.',
+    rel: ['desigualdad-triangular', 'suma-angulos-triangulo']
   }
 };
 

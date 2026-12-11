@@ -5785,9 +5785,29 @@
     preguntas: [
       { d: 2, kind: 'problema', tipo: 'Valores posibles del tercer lado', micro: 'ineq', gen: R => {
         const b = R.int(2, 9), a = b + R.int(1, 9), w = R.int(0, 2), ans = [2 * b - 1, a + b - 1, a - b + 1][w];
-        return X(NX(ans, w === 0 ? [{ v: 2 * b + 1, mis: 'corchete' }, { v: 2 * b, mis: 'corchete' }, { v: a + b - 1, mis: 'lectura' }] : w === 1 ? [{ v: a + b, mis: 'desig-triang' }, { v: a + b + 1, mis: 'desig-triang' }, { v: a - b + 1, mis: 'lectura' }] : [{ v: a - b, mis: 'desig-triang' }, { v: a - b - 1 || 1, mis: 'desig-triang' }, { v: a + b - 1, mis: 'lectura' }], { pos: true }), {
+        const lo = a - b + 1, hi = a + b - 1;
+        const c1 = `Con $c = ${lo}$: $${b} + ${lo} = ${a + 1}$, más que $${a}$.`, c2 = `Con $c = ${hi}$: $${a} + ${b} = ${a + b}$, más que $${hi}$.`;
+        return X(NX(ans, w === 0 ? [{ v: 2 * b + 1, mis: 'corchete', e: 'conExtremos' }, { v: 2 * b, mis: 'corchete', e: 'unExtremo' }, { v: a + b - 1, mis: 'lectura', e: 'mayor' }] : w === 1 ? [{ v: a + b, mis: 'desig-triang', e: 'suma' }, { v: a + b + 1, mis: 'desig-triang' }, { v: a - b + 1, mis: 'lectura', e: 'menor' }] : [{ v: a - b, mis: 'desig-triang', e: 'resta' }, { v: a - b - 1 || 1, mis: 'desig-triang' }, { v: a + b - 1, mis: 'lectura', e: 'mayor2' }], { pos: true }), {
           q: `Dos lados de un triángulo miden ${a} y ${b}. Si el tercer lado mide un número entero, ${['¿cuántos valores distintos puede tener?', '¿cuál es el MAYOR valor que puede tener?', '¿cuál es el MENOR valor que puede tener?'][w]}`,
-          sol: { piden: ['La cantidad de enteros posibles.', 'El mayor entero posible.', 'El menor entero posible.'][w], estrategia: 'Desigualdad triangular: el tercer lado está ESTRICTAMENTE entre la diferencia y la suma.', pasos: [[tx`${a} - ${b} < c < ${a} + ${b}`, ''], [tx`${a - b} < c < ${a + b}`, 'los extremos no sirven'], [w === 0 ? tx`c \in \{${a - b + 1},\ \ldots,\ ${a + b - 1}\}:\ ${2 * b - 1}\ \text{valores}` : tx`c = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: ['Cuántos valores enteros puede tener el tercer lado.', 'El mayor valor entero que puede tener el tercer lado.', 'El menor valor entero que puede tener el tercer lado.'][w],
+            metodo: { f: 'desigualdad-triangular', t: 'Desigualdad triangular: el tercer lado es mayor que la resta de los otros dos y menor que su suma.' },
+            pasos: [
+              { t: `Escribe los límites del tercer lado $c$: $${a} - ${b} < c < ${a} + ${b}$.`, por: ['¿Por qué menor que la suma?', 'Los dos lados juntos tienen que rodear al tercero. Si apenas igualan su largo, quedan aplastados en una línea.'] },
+              { t: `Calcula: $${a - b} < c < ${a + b}$. Los extremos no sirven.`, por: ['¿Por qué no sirven los extremos?', `Con $c = ${a + b}$ o con $c = ${a - b}$, la figura queda aplastada en una línea. Por eso es $<$ y no $\\le$.`] },
+              [
+                { t: `Los enteros posibles van de $${lo}$ a $${hi}$: son $${hi} - ${lo} + 1 = ${2 * b - 1}$ valores.`, por: ['¿Por qué se suma 1?', 'Al restar los extremos cuentas los saltos. Los números son uno más que los saltos: de $1$ a $3$ hay $3$ números.'] },
+                { t: `El mayor entero menor que $${a + b}$ es $${hi}$.`, por: [`¿Por qué no $${a + b}$?`, 'El lado tiene que ser menor que la suma, no igual.'] },
+                { t: `El menor entero mayor que $${a - b}$ es $${lo}$.`, por: [`¿Por qué no $${a - b}$?`, 'El lado tiene que ser mayor que la resta, no igual.'] }
+              ][w]
+            ],
+            comp: [`${c1} ${c2} Los dos extremos cierran el triángulo.`, `${c2} Sí cierra el triángulo.`, `${c1} Sí cierra el triángulo.`][w],
+            si: [
+              { conExtremos: { t: `Contaste también $${a - b}$ y $${a + b}$. Con esos valores la figura queda aplastada.`, paso: 2 }, unExtremo: { t: `Contaste uno de los extremos. Ni $${a - b}$ ni $${a + b}$ sirven: la desigualdad es estricta.`, paso: 2 }, mayor: { t: `$${hi}$ es el mayor valor posible, no la cantidad de valores.`, paso: 3 } },
+              { suma: { t: `Con $c = ${a + b}$, los otros dos lados quedan en línea recta: no hay triángulo.`, paso: 2 }, menor: { t: `$${lo}$ es el menor valor posible. Piden el mayor.`, paso: 3 } },
+              { resta: { t: `Con $c = ${a - b}$, la figura queda aplastada. El lado debe ser mayor que $${a - b}$.`, paso: 2 }, mayor2: { t: `$${hi}$ es el mayor valor posible. Piden el menor.`, paso: 3 } }
+            ][w], siSinError: 3
+          },
           key: `t1${a},${b},${w}`, sy: { e: `len([c for c in range(1,100) if ${a}-${b} < c < ${a}+${b}])` + (w === 1 ? '*0+max([c for c in range(1,100) if ' + (a - b) + ' < c < ' + (a + b) + '])' : w === 2 ? `*0+min([c for c in range(1,100) if ${a - b} < c < ${a + b}])` : '') }
         });
       } },
@@ -5795,46 +5815,137 @@
         const a = R.int(2, 9), b = R.int(2, 9), eqc = R.int(0, 1) === 1, bad = [a, b, eqc ? a + b : a + b + R.int(1, 4)];
         const good = () => { const x = R.int(2, 12), y = R.int(2, 12), z = R.int(Math.abs(x - y) + 1, x + y - 1); return [x, y, z]; };
         const S = t => `${t[0]}, ${t[1]} y ${t[2]}`;
-        return X(CON(R, S(bad), [good(), good(), good(), good(), good()].map(t => S(t))), {
+        const G = [good(), good(), good(), good(), good()], si = {};
+        G.forEach((t, i) => { const s2 = [...t].sort((p, q) => p - q); si['g' + i] = { t: `Con ${S(t)} sí se forma: $${s2[0]} + ${s2[1]} = ${s2[0] + s2[1]}$, más que $${s2[2]}$.`, paso: 1 }; });
+        return X(CON(R, S(bad), G.map((t, i) => ({ t: S(t), e: 'g' + i }))), {
           q: '¿Con cuál de estas medidas NO se puede construir un triángulo?', kind: 'concepto',
-          sol: { piden: 'La terna que no cumple la desigualdad triangular.', txt: `Con ${S(bad)}: $${a} + ${b} = ${a + b}$, ${eqc ? 'que es IGUAL al tercer lado' : 'que es menor que el tercer lado'}; los dos lados cortos no alcanzan a cerrar el triángulo.`, res: tx`${a} + ${b} ${eqc ? '=' : '<'} ${bad[2]}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Las tres medidas con las que NO se cierra un triángulo.',
+            metodo: { f: 'desigualdad-triangular', t: 'Los dos lados menores, juntos, tienen que ser más largos que el lado mayor.' },
+            pasos: [
+              { t: 'Para cada terna, suma los dos lados menores y compara con el mayor.', por: ['¿Por qué solo se revisan los dos menores?', 'Si los dos lados cortos superan al largo, las otras comparaciones también se cumplen.'] },
+              { t: `Con ${S(bad)}: $${a} + ${b} = ${a + b}$, ${eqc ? 'igual al' : 'menos que el'} tercer lado. No se forma.`, por: ['¿Por qué no se forma?', eqc ? 'Los dos lados cortos quedan estirados sobre el largo, en una sola línea. No encierran nada.' : 'Los dos lados cortos no alcanzan a unir los extremos del lado largo.'] }
+            ],
+            si, siSinError: 2
+          },
           key: `t2${bad.join(',')}`
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Triángulo de 45°-45°-90°', gen: R => {
         const w = R.int(0, 1), l = R.int(2, 12);
-        if (w === 0) return X(NX({ c: l, r: 2 }, [{ v: 2 * l, mis: 'especiales' }, { v: { c: l, r: 3 }, mis: 'especiales' }, { v: l * l * 2, mis: 'calculo' }]), { q: `Un cuadrado tiene lados de ${l} cm. ¿Cuánto mide su diagonal, en cm?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [3, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: l + ' cm' }], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: 'd' }]], alt: `Cuadrado de lado ${l} centímetros con una diagonal d` }, sol: { piden: 'La diagonal.', estrategia: 'La diagonal forma un triángulo de 45-45-90 con dos lados del cuadrado: hipotenusa $= \\ell\\sqrt{2}$.', pasos: [[tx`d^2 = ${l}^2 + ${l}^2 = ${2 * l * l}`, 'Pitágoras'], [tx`d = \sqrt{${2 * l * l}} = ${TX({ c: l, r: 2 })}`, '']], res: tx`${TX({ c: l, r: 2 })}\ \mathrm{cm}` }, key: `t3a${l}`, sy: { e: `sqrt(2*${l}**2)` } });
+        const met = { f: 'triangulos-especiales', t: 'En el triángulo de 45°-45°-90°, los catetos son iguales y la hipotenusa es el cateto por $\\sqrt{2}$.' };
+        if (w === 0) return X(NX({ c: l, r: 2 }, [{ v: 2 * l, mis: 'especiales', e: 'doble' }, { v: { c: l, r: 3 }, mis: 'especiales', e: 'raiz3' }, { v: l * l * 2, mis: 'calculo', e: 'sinRaiz' }]), { q: `Un cuadrado tiene lados de ${l} cm. ¿Cuánto mide su diagonal, en cm?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [3, 3], D: [0, 3] }, lab: false, seg: [['A', 'B', { l: l + ' cm' }], ['B', 'C'], ['C', 'D'], ['D', 'A'], ['A', 'C', { d: true, l: 'd' }]], alt: `Cuadrado de lado ${l} centímetros con una diagonal d` },
+          sol: {
+            v: 2, piden: 'El largo $d$ de la diagonal, en cm.', metodo: met,
+            pasos: [
+              { t: `La diagonal parte el cuadrado en dos triángulos rectángulos, con catetos de $${l}$ cm.`, por: ['¿Por qué son rectángulos?', 'Las esquinas del cuadrado miden $90^{\\circ}$. La diagonal queda frente a esa esquina: es la hipotenusa.'] },
+              { t: `Pitágoras: $d^2 = ${l}^2 + ${l}^2 = ${l * l} + ${l * l} = ${2 * l * l}$.`, por: ['¿Por qué los dos catetos miden lo mismo?', 'Son dos lados del cuadrado, y en un cuadrado todos los lados son iguales.'] },
+              { t: `Saca la raíz y simplifica: $d = \\sqrt{${2 * l * l}} = \\sqrt{${l * l} \\cdot 2} = ${l}\\sqrt{2}$.`, por: ['¿Cómo se simplifica la raíz?', `$${l * l}$ es un cuadrado perfecto: $${l} \\cdot ${l} = ${l * l}$. Sale de la raíz como $${l}$.`] }
+            ],
+            comp: `Atajo del triángulo de 45°-45°-90°: la hipotenusa es el cateto por $\\sqrt{2}$. Con cateto $${l}$ da $${l}\\sqrt{2}$, lo mismo.`,
+            si: {
+              doble: { t: 'Sumaste dos lados. La diagonal es más corta que ir por dos lados: Pitágoras suma los cuadrados.', paso: 2 },
+              raiz3: { t: '$\\sqrt{3}$ sale en el triángulo de 30°-60°-90°. Aquí los catetos son iguales y sale $\\sqrt{2}$.', paso: 3 },
+              sinRaiz: { t: `$${2 * l * l}$ es $d^2$, no $d$. Falta sacar la raíz.`, paso: 3 }
+            }, siSinError: 3
+          }, key: `t3a${l}`, sy: { e: `sqrt(2*${l}**2)` } });
         const H = { c: l, r: 2 }, leg = l;
-        return X(NX(leg, [{ v: F(l, 2), mis: 'especiales' }, { v: { c: l, r: 2 }, mis: 'lectura' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales' }]), { q: `La hipotenusa de un triángulo rectángulo isósceles mide $${TX(H)}$. ¿Cuánto mide cada cateto?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [0, 3] }, lab: false, seg: [['A', 'B', { l: 'x' }], ['A', 'C', { l: 'x' }], ['B', 'C', { l: TX(H).replace(/\\sqrt\{(\d+)\}/, '√$1') }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }, { v: 'B', a: 'C', b: 'A', l: '45°' }], alt: `Triángulo rectángulo isósceles con hipotenusa ${l} raíz de 2 y catetos x` }, sol: { piden: 'El cateto $x$.', estrategia: 'En 45-45-90 la hipotenusa es el cateto por $\\sqrt{2}$.', pasos: [[tx`x\sqrt{2} = ${TX(H)}`, ''], [tx`x = ${leg}`, 'dividir para $\\sqrt{2}$']], res: tx`x = ${leg}` }, key: `t3b${l}`, sy: { e: `${l}*sqrt(2)/sqrt(2)` } });
+        return X(NX(leg, [{ v: F(l, 2), mis: 'especiales', e: 'mitad' }, { v: { c: l, r: 2 }, mis: 'lectura', e: 'dato' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales', e: 'mitadRaiz' }]), { q: `La hipotenusa de un triángulo rectángulo isósceles mide $${TX(H)}$. ¿Cuánto mide cada cateto?`, fig: { kind: 'geo', pts: { A: [0, 0], B: [3, 0], C: [0, 3] }, lab: false, seg: [['A', 'B', { l: 'x' }], ['A', 'C', { l: 'x' }], ['B', 'C', { l: TX(H).replace(/\\sqrt\{(\d+)\}/, '√$1') }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }, { v: 'B', a: 'C', b: 'A', l: '45°' }], alt: `Triángulo rectángulo isósceles con hipotenusa ${l} raíz de 2 y catetos x` },
+          sol: {
+            v: 2, piden: 'El largo $x$ de cada cateto.', metodo: met,
+            pasos: [
+              { t: 'En un triángulo rectángulo isósceles, los dos catetos miden lo mismo: llámalos $x$.', por: ['¿Por qué miden lo mismo?', 'Isósceles quiere decir con dos lados iguales. En el rectángulo isósceles, esos lados son los catetos.'] },
+              { t: `Pitágoras: $x^2 + x^2 = (${l}\\sqrt{2})^2$, o sea $2x^2 = ${l * l} \\cdot 2 = ${2 * l * l}$.`, por: [`¿Cómo se eleva $${l}\\sqrt{2}$ al cuadrado?`, `Se eleva cada parte: $${l}^2 = ${l * l}$ y $(\\sqrt{2})^2 = 2$. Luego se multiplican.`] },
+              { t: `Despeja: $x^2 = ${2 * l * l} \\div 2 = ${l * l}$, y $x = ${l}$.`, por: [`¿Por qué $x = ${l}$?`, `Porque $${l} \\cdot ${l} = ${l * l}$. Es una longitud, así que se toma la raíz positiva.`] }
+            ],
+            comp: `Atajo del triángulo de 45°-45°-90°: hipotenusa = cateto por $\\sqrt{2}$. Con $x = ${l}$ da $${l}\\sqrt{2}$, el dato.`,
+            si: {
+              mitad: { t: 'Dividiste para 2. Se divide para $\\sqrt{2}$, porque la hipotenusa es el cateto por $\\sqrt{2}$.', paso: 3 },
+              dato: { t: 'Esa es la hipotenusa, el dato. Piden un cateto, que es más corto.', paso: 1 },
+              mitadRaiz: { t: `Dividiste la hipotenusa para 2. Se divide para $\\sqrt{2}$, y queda $x = ${l}$.`, paso: 3 }
+            }, siSinError: 3
+          }, key: `t3b${l}`, sy: { e: `${l}*sqrt(2)/sqrt(2)` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Triángulo de 30°-60°-90°', gen: R => {
         const s = R.int(2, 12), w = R.int(0, 2);
         const giv = [`el cateto menor (opuesto a $30^\\circ$) mide ${s}`, `la hipotenusa mide ${2 * s}`, `el cateto menor mide ${s}`][w], ask = ['la hipotenusa', 'el cateto menor', 'el cateto mayor (opuesto a $60^\\circ$)'][w];
         const ans = [2 * s, s, { c: s, r: 3 }][w];
-        const dis = [[{ v: { c: s, r: 3 }, mis: 'especiales' }, { v: { c: s, r: 2 }, mis: 'especiales' }, { v: s + 1, mis: 'calculo' }], [{ v: { c: s, r: 3 }, mis: 'especiales' }, { v: 4 * s, mis: 'especiales' }, { v: { c: 2 * s, r: 3 }, mis: 'calculo' }], [{ v: 2 * s, mis: 'especiales' }, { v: { c: s, r: 2 }, mis: 'especiales' }, { v: { c: 2 * s, r: 3 }, mis: 'especiales' }]][w];
+        const dis = [[{ v: { c: s, r: 3 }, mis: 'especiales', e: 'mayor' }, { v: { c: s, r: 2 }, mis: 'especiales', e: 'raiz2' }, { v: s + 1, mis: 'calculo' }], [{ v: { c: s, r: 3 }, mis: 'especiales', e: 'mayor' }, { v: 4 * s, mis: 'especiales', e: 'doble' }, { v: { c: 2 * s, r: 3 }, mis: 'calculo' }], [{ v: 2 * s, mis: 'especiales', e: 'hip' }, { v: { c: s, r: 2 }, mis: 'especiales', e: 'raiz2' }, { v: { c: 2 * s, r: 3 }, mis: 'especiales' }]][w];
+        const doblePor = ['¿Por qué el doble?', 'El triángulo de 30°-60°-90° es la mitad de un equilátero. La hipotenusa es un lado entero; el cateto menor, la mitad de un lado.'];
         return X(NX(ans, dis), {
           q: `En un triángulo rectángulo con ángulos de $30^\\circ$ y $60^\\circ$, ${giv}. ¿Cuánto mide ${ask}?`,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [3.46, 0], C: [0, 2] }, lab: false, seg: [['A', 'B'], ['A', 'C'], ['B', 'C']], ang: [{ v: 'A', a: 'B', b: 'C', right: true }, { v: 'B', a: 'C', b: 'A', l: '30°' }, { v: 'C', a: 'A', b: 'B', l: '60°' }], alt: 'Triángulo rectángulo con ángulos de 30 y 60 grados' },
-          sol: { piden: ask[0].toUpperCase() + ask.slice(1) + '.', estrategia: 'Lados en la razón $1 : \\sqrt{3} : 2$ (cateto menor : cateto mayor : hipotenusa).', pasos: [[tx`\text{menor} = ${s},\quad \text{mayor} = ${s}\sqrt{3},\quad \text{hipotenusa} = ${2 * s}`, 'razón 1 : √3 : 2']], res: TX(ans) },
+          sol: {
+            v: 2, piden: ['La hipotenusa.', 'El cateto menor, el que está frente a $30^{\\circ}$.', 'El cateto mayor, el que está frente a $60^{\\circ}$.'][w],
+            metodo: { f: 'triangulos-especiales', t: 'En el triángulo de 30°-60°-90°, los lados están en la razón $1 : \\sqrt{3} : 2$.' },
+            pasos: [
+              { t: 'Los lados van en la razón $1 : \\sqrt{3} : 2$: cateto menor, cateto mayor, hipotenusa.', por: ['¿Qué significa esa razón?', 'Si el cateto menor mide $1$, el mayor mide $\\sqrt{3}$ y la hipotenusa $2$. En otro tamaño, todo se multiplica por el mismo número.'] },
+              { t: 'Ubica cada lado: el cateto menor está frente a $30^{\\circ}$, y la hipotenusa, frente al ángulo recto.', por: ['¿Por qué el menor está frente a $30^{\\circ}$?', 'En todo triángulo, el lado más corto está frente al ángulo más pequeño.'] },
+              [
+                { t: `La hipotenusa es el doble del cateto menor: $2 \\cdot ${s} = ${2 * s}$.`, por: doblePor },
+                { t: `El cateto menor es la mitad de la hipotenusa: $${2 * s} \\div 2 = ${s}$.`, por: doblePor },
+                { t: `El cateto mayor es el menor por $\\sqrt{3}$: mide $${s}\\sqrt{3}$.`, por: ['¿Por qué por $\\sqrt{3}$?', `Con Pitágoras: $${2 * s}^2 - ${s}^2 = ${4 * s * s} - ${s * s} = ${3 * s * s}$, y $\\sqrt{${3 * s * s}} = ${s}\\sqrt{3}$.`] }
+              ][w]
+            ],
+            comp: `Pitágoras con los tres lados: $${s}^2 + ${3 * s * s} = ${s * s} + ${3 * s * s} = ${4 * s * s}$, que es $${2 * s}^2$. Aquí $${3 * s * s}$ es el cateto mayor al cuadrado.`,
+            si: {
+              ...(w < 2 ? { mayor: { t: `$${s}\\sqrt{3}$ es el cateto mayor, frente a $60^{\\circ}$. Piden ${ask}.`, paso: 3 } } : {}),
+              raiz2: { t: '$\\sqrt{2}$ sale en el triángulo de 45°-45°-90°. En el de 30°-60°-90° aparece $\\sqrt{3}$.', paso: 1 },
+              ...(w === 1 ? { doble: { t: 'Multiplicaste por 2. Pero vas de la hipotenusa al cateto menor, que es más corto: se divide.', paso: 3 } } : {}),
+              ...(w === 2 ? { hip: { t: `$${2 * s}$ es la hipotenusa. Piden el cateto mayor, frente a $60^{\\circ}$.`, paso: 3 } } : {})
+            }, siSinError: 3
+          },
           key: `t4${s},${w}`, sy: { e: [`2*${s}`, `${2 * s}/2`, `${s}*sqrt(3)`][w] }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Triángulo equilátero', gen: R => {
         const l = 2 * R.int(1, 8), w = R.int(0, 1), ans = w ? { c: F(l, 2), r: 3 } : { c: F(l * l, 4), r: 3 };
-        return X(NX(ans, w ? [{ v: { c: l, r: 3 }, mis: 'especiales' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales' }, { v: F(l, 2), mis: 'calculo' }] : [{ v: F(l * l, 2), mis: 'calculo' }, { v: { c: F(l * l, 2), r: 3 }, mis: 'calculo' }, { v: 3 * l, mis: 'perim-area' }]), {
+        const m = l / 2, hT = TX({ c: F(l, 2), r: 3 }), rz = RAIZ(3 * m * m);
+        return X(NX(ans, w ? [{ v: { c: l, r: 3 }, mis: 'especiales', e: 'ladoRaiz' }, { v: { c: F(l, 2), r: 2 }, mis: 'especiales', e: 'raiz2' }, { v: F(l, 2), mis: 'calculo', e: 'mitad' }] : [{ v: F(l * l, 2), mis: 'calculo', e: 'ladoAltura' }, { v: { c: F(l * l, 2), r: 3 }, mis: 'calculo', e: 'sinMitad' }, { v: 3 * l, mis: 'perim-area', e: 'perimetro' }]), {
           q: `Un triángulo equilátero tiene lados de ${l} cm. ¿Cuánto mide su ${w ? 'altura, en cm' : 'área, en cm²'}?`,
           fig: { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [2, 3.46], _h: [2, 0] }, seg: [['A', 'B', { l: l + ' cm', ld: 16 }], ['B', 'C'], ['C', 'A'], ['C', '_h', { d: true, l: 'h', ls: true }]], ang: [{ v: '_h', a: 'B', b: 'C', right: true }], alt: `Triángulo equilátero de lado ${l} centímetros con su altura h` },
-          sol: { piden: w ? 'La altura $h$.' : 'El área.', estrategia: 'La altura divide al equilátero en dos triángulos de 30-60-90 con hipotenusa $\\ell$ y cateto menor $\\dfrac{\\ell}{2}$.', pasos: [[tx`h^2 + ${l / 2}^2 = ${l}^2 \;\Rightarrow\; h = ${TX({ c: F(l, 2), r: 3 })}`, 'Pitágoras'], w ? null : [tx`A = \dfrac{${l}\cdot ${TX({ c: F(l, 2), r: 3 })}}{2} = ${TX(ans)}`, 'base por altura sobre 2']].filter(Boolean), res: TX(ans) },
+          sol: {
+            v: 2, piden: w ? 'La altura $h$ del triángulo, en cm.' : 'El área del triángulo, en cm².',
+            metodo: { f: 'triangulos-especiales', t: 'La altura parte al equilátero en dos triángulos rectángulos. Con Pitágoras sale la altura.' },
+            pasos: [
+              { t: `Traza la altura: parte el equilátero en dos triángulos rectángulos, con base $${l} \\div 2 = ${m}$.`, por: ['¿Por qué la altura cae en la mitad?', 'En un equilátero todo es simétrico: la altura parte la base en dos partes iguales.'] },
+              { t: `Pitágoras: $h^2 = ${l}^2 - ${m}^2 = ${l * l} - ${m * m} = ${3 * m * m}$.`, por: ['¿Por qué se resta?', `El lado de $${l}$ es la hipotenusa. Un cateto mide $${m}$; para hallar el otro se resta.`] },
+              rz.paso('h'),
+              ...(w ? [] : [{ t: `Área: base por altura entre 2: $${l} \\cdot ${hT} \\div 2 = ${TX(ans)}$.`, por: ['¿Por qué entre 2?', 'Un triángulo es la mitad de un rectángulo con la misma base y la misma altura.'] }])
+            ],
+            comp: w ? `Atajo: la altura del equilátero es el lado por $\\dfrac{\\sqrt{3}}{2}$. Con lado $${l}$ da $${hT}$, lo mismo.` : `Atajo: el área del equilátero es el lado al cuadrado por $\\dfrac{\\sqrt{3}}{4}$. Aquí $${l * l} \\div 4 = ${l * l / 4}$, y da $${TX(ans)}$.`,
+            si: w ? {
+              ladoRaiz: { t: `Multiplicaste el lado por $\\sqrt{3}$. Eso es el doble de la altura: el cateto corto mide $${m}$, no $${l}$.`, paso: 1 },
+              raiz2: { t: '$\\sqrt{2}$ sale en el triángulo de 45°-45°-90°. La altura del equilátero lleva $\\sqrt{3}$.', paso: 3 },
+              mitad: { t: `$${m}$ es la mitad de la base. La altura es el otro cateto.`, paso: 1 }
+            } : {
+              ladoAltura: { t: `Usaste el lado como altura. La altura es más corta: $${hT}$.`, paso: 3 },
+              sinMitad: { t: 'Faltó dividir para 2. El área del triángulo es base por altura entre 2.', paso: 4 },
+              perimetro: { t: `$${3 * l}$ es el perímetro. Piden el área.`, paso: 4 }
+            }, siSinError: w ? 3 : 4
+          },
           key: `t5${l},${w}`, sy: { e: w ? `sqrt(${l}**2-Rational(${l},2)**2)` : `${l}*sqrt(${l}**2-Rational(${l},2)**2)/2` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Lado mayor y ángulo mayor', gen: R => {
         const s = pickN(R, [4, 5, 6, 7, 8, 9, 10, 11], 3), [ab, bc, ca] = s; if (ab + bc <= ca || bc + ca <= ab || ab + ca <= bc) return null;
         const big = Math.max(...s), ok = big === bc ? 'A' : big === ca ? 'B' : 'C', w = R.int(0, 1), small = Math.min(...s), okS = small === bc ? 'A' : small === ca ? 'B' : 'C';
-        const ans = w ? okS : ok;
-        return X(CON(R, `$\\angle ${ans}$`, ['A', 'B', 'C'].filter(z => z !== ans).map(z => ({ t: `$\\angle ${z}$`, mis: 'lectura' })).concat(['Los tres son iguales', 'No se puede saber sin medir']), true), {
+        const ans = w ? okS : ok, op = { A: 'BC', B: 'CA', C: 'AB' }[ans], pal = w ? 'menor' : 'mayor';
+        return X(CON(R, `$\\angle ${ans}$`, ['A', 'B', 'C'].filter(z => z !== ans).map(z => ({ t: `$\\angle ${z}$`, mis: 'lectura', e: 'toca' })).concat([{ t: 'Los tres son iguales', e: 'iguales' }, { t: 'No se puede saber sin medir', e: 'medir' }]), true), {
           q: `En $\\triangle ABC$: $AB = ${ab}$, $BC = ${bc}$ y $CA = ${ca}$. ¿Cuál es el ángulo ${w ? 'MENOR' : 'MAYOR'}?`, kind: 'concepto',
-          sol: { piden: `El ángulo ${w ? 'menor' : 'mayor'}.`, txt: `El ángulo ${w ? 'menor' : 'mayor'} está frente al lado ${w ? 'menor' : 'mayor'}. El lado ${w ? 'menor' : 'mayor'} mide ${w ? small : big} y su opuesto es el vértice $${ans}$ (el que no toca ese lado).`, res: tx`\angle ${ans}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `El ángulo ${pal} del triángulo.`,
+            metodo: { f: 'lado-mayor-angulo-mayor', t: `En todo triángulo, el ángulo ${pal} está frente al lado ${pal}.` },
+            pasos: [
+              { t: `Compara los lados: el ${pal} es $\\overline{${op}}$, que mide $${w ? small : big}$.`, por: ['¿Por qué empezar por los lados?', 'Los lados tienen números y se pueden comparar. Los ángulos siguen el mismo orden que sus lados de enfrente.'] },
+              { t: `El ángulo frente a $\\overline{${op}}$ es el del vértice que no lo toca: $\\angle ${ans}$.`, por: [`¿Por qué el ${pal} está frente al lado ${pal}?`, 'Un ángulo más abierto separa más sus lados. Por eso el lado de enfrente queda más largo.'] }
+            ],
+            si: {
+              toca: { t: `Ese ángulo toca el lado $\\overline{${op}}$. El ángulo ${pal} está frente a ese lado, en el vértice que no lo toca.`, paso: 2 },
+              iguales: { t: 'Los tres lados miden distinto, así que los ángulos también son distintos.', paso: 1 },
+              medir: { t: `Sí se puede saber: el ángulo ${pal} siempre está frente al lado ${pal}.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `t6${s.join(',')},${w}`
         });
       } }

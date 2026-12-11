@@ -6086,7 +6086,7 @@
               { t: `Usa la altura, no el lado inclinado: la altura mide $${h}$ cm.`, por: ['¿Por qué no el lado inclinado?', 'La altura es la distancia recta entre las bases, formando $90^{\\circ}$. El lado inclinado es más largo.'] },
               { t: `Área: base por altura: $${b} \\cdot ${h} = ${ans}$. Son $${ans}$ cm².`, por: ['¿Por qué base por altura?', `Si cortas un triángulo de un lado y lo pegas en el otro, queda un rectángulo de $${b}$ por $${h}$.`] }
             ],
-            comp: `El lado inclinado, la altura y un pedazo de base de $${T[0]}$ cm forman un triángulo rectángulo: $${T[0]}^2 + ${h}^2 = ${T[0] * T[0]} + ${h * h} = ${sl * sl}$, que es $${sl}^2$. Los datos cuadran.`,
+            comp: `Hay un triángulo rectángulo: lado inclinado, altura y un pedazo de base de $${T[0]}$ cm. Revisa: $${T[0]}^2 + ${h}^2 = ${T[0] * T[0]} + ${h * h} = ${sl * sl}$, que es $${sl}^2$. Los datos cuadran.`,
             si: {
               inclinado: { t: `Multiplicaste por el lado inclinado, $${sl}$. El área usa la altura, $${h}$, que forma $90^{\\circ}$ con la base.`, paso: 1 },
               mitad: { t: 'Dividiste entre 2. Eso es para triángulos; el paralelogramo es base por altura.', paso: 2 },
@@ -8013,19 +8013,50 @@
       { d: 1, kind: 'problema', tipo: 'Pendiente entre dos puntos', micro: 'pend', gen: R => {
         const x1 = R.int(-7, 7), y1 = R.int(-7, 7), x2 = R.int(-7, 7), y2 = R.int(-7, 7); if (x1 === x2 || y1 === y2) return null;
         const dy = y2 - y1, dx = x2 - x1, m = F(dy, dx), w = R.int(0, 1);
-        return X(NX(m, [{ v: F(dx, dy), mis: 'pendiente-inv' }, { v: neg(m), mis: 'signo-sust' }, { v: x1 + x2 ? F(y1 + y2, x1 + x2) : null, mis: 'calculo' }, { v: F(-dx, dy), mis: 'pendiente-inv' }]), {
+        return X(NX(m, [{ v: F(dx, dy), mis: 'pendiente-inv', e: 'invertida' }, { v: neg(m), mis: 'signo-sust', e: 'orden' }, { v: x1 + x2 ? F(y1 + y2, x1 + x2) : null, mis: 'calculo', e: 'suma' }, { v: F(-dx, dy), mis: 'pendiente-inv' }]), {
           q: w ? 'Los puntos $P$ y $Q$ de la figura están sobre una recta. ¿Cuál es su pendiente?' : `¿Cuál es la pendiente de la recta que pasa por $P${ptT(x1, y1)}$ y $Q${ptT(x2, y2)}$?`,
           fig: w ? { kind: 'cart', x: [-8, 8], y: [-8, 8], grid: true, labStep: 2, pts: [{ p: [x1, y1], l: 'P' }, { p: [x2, y2], l: 'Q' }], lines: [{ p1: [x1, y1], p2: [x2, y2] }], slope: { p1: [x1, y1], p2: [x2, y2] }, alt: `Recta que pasa por P en (${x1}; ${y1}) y por Q en (${x2}; ${y2}), con el triángulo de avance y subida` } : undefined,
-          sol: { piden: 'La pendiente $m$.', estrategia: 'Subida entre avance: $\\dfrac{\\Delta y}{\\Delta x}$, en el mismo orden arriba y abajo.', pasos: [[tx`m = \dfrac{y_2 - y_1}{x_2 - x_1} = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = \dfrac{${dy}}{${dx}}`, w ? 'se leen las coordenadas en la cuadrícula' : ''], [tx`m = ${fr(m)}`, '']], res: fr(m), comp: `${m.n > 0 ? 'Positiva: la recta sube hacia la derecha.' : 'Negativa: la recta baja hacia la derecha.'}` },
+          sol: {
+            v: 2, piden: 'La pendiente $m$ de la recta.',
+            metodo: { f: 'pendiente', t: 'La pendiente es la subida dividida entre el avance: cuánto cambia $y$ por cada unidad que avanza $x$.' },
+            pasos: [
+              { t: `${w ? 'Lee en la cuadrícula' : 'Toma los puntos en orden'}: $P${ptT(x1, y1)}$ y $Q${ptT(x2, y2)}$.`, por: ['¿Importa cuál punto va primero?', 'No. Pero el orden elegido debe ser el mismo arriba y abajo de la fracción.'] },
+              { t: tx`Calcula la subida: $\Delta y = ${y2} - ${P_(y1)} = ${dy}$.`, por: ['¿Qué significa $\\Delta y$?', '$\\Delta$ (delta) significa «cambio». $\\Delta y$ es cuánto cambia $y$ al ir de $P$ a $Q$. Restar un negativo es sumar.'] },
+              { t: tx`Calcula el avance: $\Delta x = ${x2} - ${P_(x1)} = ${dx}$.`, por: ['¿Por qué en el mismo orden?', 'Arriba restaste $P$ a $Q$. Abajo haz lo mismo; si no, el signo sale cambiado.'] },
+              { t: tx`Divide: $m = \dfrac{\Delta y}{\Delta x} = \dfrac{${dy}}{${dx}} = ${fr(m)}$.`, por: ['¿Por qué la subida va arriba?', 'La pendiente mide cuánto sube $y$ por cada unidad que avanza $x$. Por eso es subida entre avance.'] }
+            ],
+            comp: `Mira de izquierda a derecha: la recta ${m.n > 0 ? 'sube' : 'baja'}${w ? '' : ` (el punto de la derecha está más ${(dx > 0) === (dy > 0) ? 'arriba' : 'abajo'})`}. Por eso la pendiente es ${m.n > 0 ? 'positiva' : 'negativa'}.`,
+            si: {
+              invertida: { t: 'Pusiste el avance arriba. La pendiente es subida entre avance: $\\Delta y$ arriba.', paso: 4 },
+              orden: { t: 'Restaste en un orden arriba y en otro abajo. Por eso el signo salió cambiado.', paso: 3 },
+              suma: { t: 'Sumaste las coordenadas. La pendiente usa cambios, y un cambio es una resta.', paso: 2 }
+            }, siSinError: 4
+          },
           key: `p1${x1},${y1},${x2},${y2},${w}`, sy: { e: `Rational(${y2}-(${y1}),${x2}-(${x1}))` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Ecuación de la recta', micro: 'pend', gen: R => {
         const q = R.pick([1, 1, 2, 3]), p = nz(R, -6, 6); if (gcd(Math.abs(p), q) !== 1) return null;
         const m = F(p, q), x1 = R.int(-6, 6), y1 = R.int(-6, 6), t = R.pick([1, 2, -1]), x2 = x1 + q * t, y2 = y1 + p * t, b = sub(F(y1), mul(m, x1)), w = R.int(0, 1);
-        const W = [lineOpt(m, add(F(y1), mul(m, x1)), 'signo-sust'), lineOpt(div(F(1), m), sub(F(y1), div(F(x1), m)), 'pendiente-inv'), lineOpt(neg(m), add(F(y1), mul(m, x1)), 'signo-sust'), lineOpt(m, F(y1), 'lectura'), lineOpt(neg(m), b, 'signo-sust'), lineOpt(m, neg(b), 'signo-sust')];
+        const W = [Object.assign(lineOpt(m, add(F(y1), mul(m, x1)), 'signo-sust'), x1 ? { e: 'signoPunto' } : {}), Object.assign(lineOpt(div(F(1), m), sub(F(y1), div(F(x1), m)), 'pendiente-inv'), w ? { e: 'invertida' } : {}), lineOpt(neg(m), add(F(y1), mul(m, x1)), 'signo-sust'), Object.assign(lineOpt(m, F(y1), 'lectura'), x1 ? { e: 'ordenada' } : {}), lineOpt(neg(m), b, 'signo-sust'), lineOpt(m, neg(b), 'signo-sust')];
+        const o = w ? 1 : 0, yL = y1 ? tx`y ${pm(-y1)}` : 'y', xP = x1 ? tx`\left(x ${pm(-x1)}\right)` : 'x';
+        const pre = w ? [{ t: tx`Halla la pendiente: $m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}$.`, por: ['¿Por qué primero la pendiente?', 'La forma punto-pendiente necesita la pendiente y un punto. Con dos puntos, la pendiente es subida entre avance.'] }] : [];
         const r = X(CON(R, '$' + LINE(m, b) + '$', W), {
           q: w ? `¿Cuál es la ecuación de la recta que pasa por $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$?` : `¿Cuál es la ecuación de la recta con pendiente $${fr(m)}$ que pasa por $${ptT(x1, y1)}$?`,
-          sol: { piden: 'La ecuación en la forma $y = mx + b$.', estrategia: w ? 'Pendiente con los dos puntos y luego punto-pendiente.' : 'Punto-pendiente y se despeja $y$.', pasos: (w ? [[tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}`, 'pendiente']] : []).concat([[tx`y - ${P_(y1)} = ${fr(m)}\left(x - ${P_(x1)}\right)`, 'punto-pendiente'], [tx`${LINE(m, b)}`, 'se despeja $y$']]), res: LINE(m, b), comp: `Con $x = ${x1}$: $y = ${fr(add(mul(m, x1), b))}$ ✓.` },
+          sol: {
+            v: 2, piden: 'La ecuación de la recta en la forma $y = mx + b$.',
+            metodo: { f: 'ecuacion-recta', t: 'Con un punto y la pendiente se escribe la forma punto-pendiente. Luego se despeja $y$.' },
+            pasos: pre.concat([
+              { t: tx`Usa el punto $${ptT(x1, y1)}$ en $y - y_1 = m(x - x_1)$: $${yL} = ${fr(m)}${xP}$.`, por: ['¿Por qué cambian los signos?', 'La forma resta las coordenadas del punto. Restar un número negativo es sumar: $y - (-3) = y + 3$.'] },
+              { t: tx`Multiplica la pendiente por cada término del paréntesis: $${yL} = ${M.lin([[m, 'x'], [neg(mul(m, x1)), '']])}$.`, por: ['¿Por qué se multiplica cada término?', 'Es la propiedad distributiva: $m(x - x_1) = mx - m\\,x_1$.'] },
+              { t: `Despeja $y$: $${LINE(m, b)}$.`, por: ['¿Cómo se deja sola la $y$?', y1 > 0 ? `Suma $${y1}$ en los dos lados; la igualdad se mantiene. Luego junta los números.` : y1 < 0 ? `Resta $${-y1}$ en los dos lados; la igualdad se mantiene. Luego junta los números.` : 'La $y$ ya está sola: no hay número que mover.'] }
+            ]),
+            comp: `Reemplaza en tu respuesta: con $x = ${x1}$ sale $y = ${fr(add(mul(m, x1), b))}$, que es el punto dado${w ? `; con $x = ${x2}$ sale $y = ${fr(add(mul(m, x2), b))}$` : ''}.`,
+            si: {
+              signoPunto: { t: 'El signo de $x_1$ quedó cambiado. En $m(x - x_1)$ se RESTA la coordenada del punto.', paso: 1 + o },
+              invertida: { t: 'Invertiste la pendiente. Es subida entre avance: $\\Delta y$ arriba.', paso: 1 },
+              ordenada: { t: `Tomaste $${y1}$ como el número $b$. Pero $b$ es la $y$ cuando $x = 0$, y el punto tiene $x = ${x1}$.`, paso: 3 + o }
+            }, siSinError: 3 + o
+          },
           key: `p2${p},${q},${x1},${y1},${w}`, sy: { e: `expand(${y1} + Rational(${y2 - y1},${x2 - x1})*(x - (${x1})))`, a: `${PY(m)}*x + ${PY(b)}` } });
         if (r) r.o[0].rhs = RHS(m, b);
         return withRhs(r);
@@ -8034,10 +8065,28 @@
         const A = nz(R, -6, 6), B = nz(R, -6, 6), Cc = R.int(-9, 9); if (gcd(Math.abs(A), Math.abs(B)) !== 1) return null;
         const x0 = R.int(-6, 6), y0 = R.int(-6, 6), per = R.int(0, 1) === 1, m0 = F(-A, B), m = per ? div(F(-1), m0) : m0, b = sub(F(y0), mul(m, x0));
         const bOf = mm => sub(F(y0), mul(mm, x0)), other = per ? m0 : div(F(-1), m0);
-        const W = [lineOpt(other, bOf(other), 'perp-paral'), lineOpt(neg(m), bOf(neg(m)), 'signo-sust'), lineOpt(per ? div(F(1), m0) : neg(m0), bOf(per ? div(F(1), m0) : neg(m0)), per ? 'signo-sust' : 'perp-paral'), lineOpt(m, add(F(y0), mul(m, x0)), 'signo-sust'), lineOpt(m, F(Cc), 'lectura')];
+        const W = [Object.assign(lineOpt(other, bOf(other), 'perp-paral'), { e: 'cruzado' }), Object.assign(lineOpt(neg(m), bOf(neg(m)), 'signo-sust'), { e: per ? 'soloInv' : 'signoM' }), lineOpt(per ? div(F(1), m0) : neg(m0), bOf(per ? div(F(1), m0) : neg(m0)), per ? 'signo-sust' : 'perp-paral'), Object.assign(lineOpt(m, add(F(y0), mul(m, x0)), 'signo-sust'), x0 ? { e: 'signoPunto' } : {}), lineOpt(m, F(Cc), 'lectura')];
+        const yL = y0 ? tx`y ${pm(-y0)}` : 'y', xP = x0 ? tx`\left(x ${pm(-x0)}\right)` : 'x';
         const r = X(CON(R, '$' + LINE(m, b) + '$', W), {
           q: `¿Cuál es la ecuación de la recta que pasa por $${ptT(x0, y0)}$ y es ${per ? 'PERPENDICULAR' : 'PARALELA'} a la recta $${GEN(A, B, Cc)}$?`,
-          sol: { piden: 'La recta pedida en la forma $y = mx + b$.', estrategia: per ? 'Pendiente de la dada: $-\\dfrac{A}{B}$; la perpendicular tiene la inversa con signo contrario.' : 'Paralela: la misma pendiente que la dada, $-\\dfrac{A}{B}$.', pasos: [[tx`m_1 = -\dfrac{${A}}{${B}} = ${fr(m0)}`, 'pendiente de la recta dada'], [per ? tx`m = -\dfrac{1}{m_1} = ${fr(m)}` : tx`m = m_1 = ${fr(m)}`, per ? '$m_1 m = -1$' : 'paralelas'], [tx`y - ${P_(y0)} = ${fr(m)}\left(x - ${P_(x0)}\right)\ \Rightarrow\ ${LINE(m, b)}`, 'punto-pendiente']], res: LINE(m, b) },
+          sol: {
+            v: 2, piden: 'La recta pedida, en la forma $y = mx + b$.',
+            metodo: { f: 'paralelas-perpendiculares', t: per ? 'La perpendicular tiene la pendiente invertida y con el signo cambiado. Con ella y el punto sale la recta.' : 'La paralela tiene la misma pendiente. Con ella y el punto sale la recta.' },
+            pasos: [
+              { t: tx`Halla la pendiente de la recta dada: $m_1 = -\dfrac{A}{B} = -\dfrac{${A}}{${B}} = ${fr(m0)}$.`, por: ['¿Por qué $-\\dfrac{A}{B}$?', 'En $Ax + By + C = 0$, despeja $y$: queda $y = -\\dfrac{A}{B}x - \\dfrac{C}{B}$. El número que multiplica a $x$ es la pendiente.'] },
+              per ? { t: tx`Invierte y cambia el signo: $m = -\dfrac{1}{m_1} = ${fr(m)}$.`, por: ['¿Por qué invertir y cambiar el signo?', 'Dos rectas perpendiculares cumplen $m_1 \\cdot m = -1$. Al despejar, $m = -\\dfrac{1}{m_1}$.'] }
+                : { t: `Usa la misma pendiente: $m = ${fr(m)}$.`, por: ['¿Por qué la misma?', 'Las paralelas tienen la misma inclinación. Por eso nunca se cortan.'] },
+              { t: tx`Usa el punto $${ptT(x0, y0)}$: $${yL} = ${fr(m)}${xP}$.`, por: ['¿Por qué cambian los signos?', 'La forma $y - y_1 = m(x - x_1)$ resta las coordenadas del punto. Restar un negativo es sumar.'] },
+              { t: `Despeja $y$: $${LINE(m, b)}$.`, por: ['¿Cómo se deja sola la $y$?', 'Multiplica la pendiente por cada término del paréntesis. Luego mueve el número haciendo lo mismo en los dos lados.'] }
+            ],
+            comp: per ? tx`Revisa la condición: $${P_(fr(m0))}\cdot ${P_(fr(m))} = -1$. Y con $x = ${x0}$ sale $y = ${fr(add(mul(m, x0), b))}$.` : `Revisa el punto: con $x = ${x0}$ sale $y = ${fr(add(mul(m, x0), b))}$.`,
+            si: {
+              cruzado: { t: per ? 'Usaste la regla de las paralelas. Una perpendicular invierte la pendiente y le cambia el signo.' : 'Usaste la regla de las perpendiculares. Una paralela conserva la misma pendiente.', paso: 2 },
+              soloInv: { t: 'Invertiste la pendiente pero no cambiaste el signo. El producto de las pendientes debe dar $-1$.', paso: 2 },
+              signoM: { t: 'Cambiaste el signo de la pendiente. Las paralelas tienen exactamente la misma.', paso: 2 },
+              signoPunto: { t: 'El signo de $x_1$ quedó cambiado. En $m(x - x_1)$ se RESTA la coordenada del punto.', paso: 3 }
+            }, siSinError: 4
+          },
           key: `p3${A},${B},${Cc},${x0},${y0},${per}`, sy: { e: per ? `expand(${y0} + (-1/Rational(${-A},${B}))*(x - (${x0})))` : `expand(${y0} + Rational(${-A},${B})*(x - (${x0})))`, a: `${PY(m)}*x + ${PY(b)}` } });
         if (r) r.o[0].rhs = RHS(m, b);
         return withRhs(r);
@@ -8051,58 +8100,164 @@
         else if (rel === 2) { const s = R.pick([1, -1, 2]); A2 = s * B1; B2 = -s * A1; C2 = R.int(-8, 8); }
         else { A2 = nz(R, -5, 5); B2 = nz(R, -5, 5); C2 = R.int(-8, 8); if (A1 * B2 === A2 * B1 || A1 * A2 + B1 * B2 === 0) return null; }
         const m1 = F(-A1, B1), m2 = F(-A2, B2), ok = OP[rel];
-        const why = rel === 0 ? `Misma pendiente ($${fr(m1)}$) y distinta ordenada: nunca se cortan.` : rel === 1 ? `La segunda ecuación es la primera multiplicada por $${k}$: es la misma recta.` : rel === 2 ? `$m_1 = ${fr(m1)}$ y $m_2 = ${fr(m2)}$: su producto es $-1$.` : `$m_1 = ${fr(m1)}$ y $m_2 = ${fr(m2)}$: son distintas (se cortan) y su producto no es $-1$.`;
-        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => ({ t: o, mis: (rel === 1 && o === OP[0]) || (rel === 0 && o === OP[1]) ? 'lectura' : (rel === 3 && o === OP[2]) || (rel === 2 && o === OP[0]) ? 'perp-paral' : null }))), {
+        const eOf = o => (o === OP[4] ? 'graficar' : rel === 1 && o === OP[0] ? 'paralelas' : rel === 0 && o === OP[1] ? 'misma' : rel === 3 && o === OP[2] ? 'perp' : rel === 2 && o === OP[0] ? 'paralPerp' : null);
+        const p2 = rel === 0 ? { t: `Las pendientes son iguales, pero la segunda ecuación no es la primera multiplicada por $${k}$: son paralelas.`, por: ['¿Por qué no son la misma recta?', `Si multiplicas la primera por $${k}$, el número suelto da $${k * C1}$, no $${C2}$. Las rectas no comparten puntos.`] }
+          : rel === 1 ? { t: `La segunda ecuación es la primera multiplicada por $${k}$: es la misma recta.`, por: ['¿Por qué es la misma recta?', 'Multiplicar toda una ecuación por un número no cambia sus soluciones. Los mismos puntos la cumplen.'] }
+          : rel === 2 ? { t: tx`Multiplica las pendientes: $${P_(fr(m1))}\cdot ${P_(fr(m2))} = -1$. Son perpendiculares.`, por: ['¿Por qué el producto $-1$ indica perpendiculares?', 'Una pendiente es la otra invertida y con el signo cambiado. Eso pasa justo cuando forman ángulo recto.'] }
+          : { t: tx`Son distintas, y su producto es $${P_(fr(m1))}\cdot ${P_(fr(m2))} = ${fr(mul(m1, m2))}$, no $-1$. Se cortan sin ángulo recto.`, por: ['¿Cómo se sabe que se cortan?', 'Pendientes distintas son inclinaciones distintas. Tarde o temprano las rectas se cruzan.'] };
+        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => Object.assign({ t: o, mis: (rel === 1 && o === OP[0]) || (rel === 0 && o === OP[1]) ? 'lectura' : (rel === 3 && o === OP[2]) || (rel === 2 && o === OP[0]) ? 'perp-paral' : null }, eOf(o) ? { e: eOf(o) } : {}))), {
           q: `¿Cómo son las rectas $${GEN(A1, B1, C1)}$ y $${GEN(A2, B2, C2)}$?`, kind: 'concepto',
-          sol: { piden: 'La posición relativa de las dos rectas.', txt: `Pendientes: $m = -\\dfrac{A}{B}$. ${why}`, res: tx`\text{${ok}}` }, key: `p4${A1},${B1},${C1},${A2},${B2},${C2}` });
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Cómo están ubicadas las dos rectas, una respecto de la otra.',
+            metodo: { f: 'paralelas-perpendiculares', t: 'Compara las pendientes: iguales, paralelas o la misma recta; producto $-1$, perpendiculares; distintas, se cortan.' },
+            pasos: [
+              { t: `Halla las pendientes con $m = -\\dfrac{A}{B}$: $m_1 = ${fr(m1)}$ y $m_2 = ${fr(m2)}$.`, por: ['¿Por qué $m = -\\dfrac{A}{B}$?', 'Al despejar $y$ en $Ax + By + C = 0$ queda $y = -\\dfrac{A}{B}x - \\dfrac{C}{B}$.'] },
+              p2
+            ],
+            si: {
+              paralelas: { t: `Las pendientes son iguales, pero además la ecuación entera es la primera por $${k}$. Es la misma recta.`, paso: 2 },
+              misma: { t: 'Las pendientes son iguales, pero el número suelto no sigue la misma proporción. No es la misma recta.', paso: 2 },
+              perp: { t: 'Se cortan, pero el producto de las pendientes no es $-1$: no forman ángulo recto.', paso: 2 },
+              paralPerp: { t: 'Las paralelas tienen la misma pendiente. Aquí el producto de las pendientes es $-1$: son perpendiculares.', paso: 2 },
+              graficar: { t: 'No hace falta graficar. Las pendientes deciden cómo están ubicadas las rectas.', paso: 1 }
+            }, siSinError: 2
+          }, key: `p4${A1},${B1},${C1},${A2},${B2},${C2}` });
       } },
       { d: 2, kind: 'problema', tipo: 'Distancia entre puntos y punto medio', gen: R => {
         const x1 = R.int(-8, 8), y1 = R.int(-8, 8), x2 = R.int(-8, 8), y2 = R.int(-8, 8), w = R.int(0, 2), dx = x2 - x1, dy = y2 - y1; if (!dx || !dy) return null;
         if (w === 0) {
-          const d2 = dx * dx + dy * dy, ans = { c: 1, r: d2 };
-          return X(NX(ans, [{ v: Math.abs(dx) + Math.abs(dy), mis: 'pitagoras' }, { v: d2, mis: 'calculo' }, { v: dx * dx !== dy * dy ? { c: 1, r: Math.abs(dx * dx - dy * dy) } : null, mis: 'signo-sust' }, { v: { c: 1, r: (x1 + x2) ** 2 + (y1 + y2) ** 2 || 2 }, mis: 'signo-sust' }], { pos: true }), {
+          const d2 = dx * dx + dy * dy, ans = { c: 1, r: d2 }, ax = Math.abs(dx), ay = Math.abs(dy);
+          let sq = 1; for (let i = 2; i * i <= d2; i++) if (d2 % (i * i) === 0) sq = i;
+          return X(NX(ans, [{ v: ax + ay, mis: 'pitagoras', e: 'sumaCatetos' }, { v: d2, mis: 'calculo', e: 'sinRaiz' }, { v: dx * dx !== dy * dy ? { c: 1, r: Math.abs(dx * dx - dy * dy) } : null, mis: 'signo-sust', e: 'resta' }, Object.assign({ v: { c: 1, r: (x1 + x2) ** 2 + (y1 + y2) ** 2 || 2 }, mis: 'signo-sust' }, (x1 + x2) ** 2 + (y1 + y2) ** 2 ? { e: 'sumaCoord' } : {})], { pos: true }), {
             q: `¿Cuál es la distancia entre los puntos $A${ptT(x1, y1)}$ y $B${ptT(x2, y2)}$?`,
-            sol: { piden: 'La distancia $AB$.', estrategia: 'Pitágoras con los catetos $\\Delta x$ y $\\Delta y$.', pasos: [[tx`\Delta x = ${x2} - ${P_(x1)} = ${dx},\quad \Delta y = ${y2} - ${P_(y1)} = ${dy}`, ''], [tx`d = \sqrt{${P_(dx)}^2 + ${P_(dy)}^2} = \sqrt{${d2}} = ${TX(ans)}`, 'Pitágoras']], res: TX(ans) },
+            sol: {
+              v: 2, piden: 'La distancia $AB$: el largo del segmento que une los dos puntos.',
+              metodo: { f: 'distancia-puntos', t: 'El avance y la subida entre los puntos son los catetos de un triángulo rectángulo. La distancia es su hipotenusa.' },
+              pasos: [
+                { t: tx`Calcula el avance: $\Delta x = ${x2} - ${P_(x1)} = ${dx}$.`, por: ['¿Qué mide $\\Delta x$?', 'Lo que se mueve en horizontal de $A$ a $B$. Es un cateto del triángulo rectángulo.'] },
+                { t: tx`Calcula la subida: $\Delta y = ${y2} - ${P_(y1)} = ${dy}$.`, por: ['¿Importa si sale negativo?', 'No. Se eleva al cuadrado, y el cuadrado de un negativo es positivo.'] },
+                { t: tx`Usa Pitágoras: $d = \sqrt{${P_(dx)}^2 + ${P_(dy)}^2} = \sqrt{${dx * dx} + ${dy * dy}} = \sqrt{${d2}}$.`, por: ['¿Por qué Pitágoras?', 'El avance y la subida forman un ángulo recto. La distancia $AB$ es la hipotenusa. Ver [[pitagoras]].'] },
+                { t: sq > 1 ? tx`Simplifica: $\sqrt{${d2}} = \sqrt{${sq * sq}\cdot ${d2 / (sq * sq)}} = ${TX(ans)}$.` : `Revisa si se simplifica: $d = ${TX(ans)}$.`, por: ['¿Cómo se simplifica la raíz?', 'Busca el mayor cuadrado perfecto que divida al número. Su raíz sale fuera. Ver [[radicales]].'] }
+              ],
+              comp: `La hipotenusa es mayor que cada cateto y menor que su suma. Así, $d$ queda entre $${Math.max(ax, ay)}$ y $${ax + ay}$. En cuadrados: $${Math.max(ax, ay) ** 2} < ${d2} < ${(ax + ay) ** 2}$.`,
+              si: {
+                sumaCatetos: { t: `Sumaste los catetos: $${ax} + ${ay}$. La distancia en línea recta es la hipotenusa, que es más corta.`, paso: 3 },
+                sinRaiz: { t: `Te quedaste con $d^2 = ${d2}$. Falta sacar la raíz.`, paso: 4 },
+                resta: { t: 'Restaste los cuadrados. Pitágoras los SUMA: $d^2 = (\\Delta x)^2 + (\\Delta y)^2$.', paso: 3 },
+                sumaCoord: { t: 'Sumaste las coordenadas. El avance y la subida son restas: final menos inicial.', paso: 1 }
+              }, siSinError: 4
+            },
             key: `p5a${x1},${y1},${x2},${y2}`, sy: { e: `Point(${x1},${y1}).distance(Point(${x2},${y2}))` } });
         }
         if (w === 1) {
           const Mx = F(x1 + x2, 2), My = F(y1 + y2, 2);
-          return X(NP([Mx, My], [{ v: [F(dx, 2), F(dy, 2)], mis: 'signo-sust' }, { v: [F(x1 + x2), F(y1 + y2)], mis: 'calculo' }]), {
+          return X(NP([Mx, My], [{ v: [F(dx, 2), F(dy, 2)], mis: 'signo-sust', e: 'resta' }, { v: [F(x1 + x2), F(y1 + y2)], mis: 'calculo', e: 'sinDividir' }]), {
             q: `¿Cuál es el punto medio del segmento con extremos $A${ptT(x1, y1)}$ y $B${ptT(x2, y2)}$?`,
-            sol: { piden: 'El punto medio $M$.', estrategia: 'Promedio de las $x$ y promedio de las $y$.', pasos: [[tx`M = \left(\dfrac{${x1} ${pm(x2)}}{2};\ \dfrac{${y1} ${pm(y2)}}{2}\right) = ${ptT(Mx, My)}`, 'promedios']], res: ptT(Mx, My) },
+            sol: {
+              v: 2, piden: 'El punto medio $M$ del segmento $AB$.',
+              metodo: { f: 'punto-medio-plano', t: 'La $x$ del punto medio es el promedio de las $x$; la $y$, el promedio de las $y$.' },
+              pasos: [
+                { t: tx`Promedia las $x$: $\dfrac{${x1} ${pm(x2)}}{2} = \dfrac{${x1 + x2}}{2} = ${fr(Mx)}$.`, por: ['¿Por qué el promedio?', 'El promedio de dos números queda justo a la mitad entre ellos. Así, $M$ está a igual distancia de $A$ y de $B$.'] },
+                { t: tx`Promedia las $y$: $\dfrac{${y1} ${pm(y2)}}{2} = \dfrac{${y1 + y2}}{2} = ${fr(My)}$.`, por: ['¿Y si no sale entero?', 'Se deja como fracción. Es una coordenada válida.'] },
+                { t: `Escribe el punto: $M = ${ptT(Mx, My)}$.`, por: ['¿En qué orden van?', 'Primero la $x$ y luego la $y$, separadas por punto y coma.'] }
+              ],
+              comp: tx`De $A$ a $M$ hay el mismo avance que de $M$ a $B$: $${fr(Mx)} - ${P_(x1)} = ${x2} - ${P_(fr(Mx))} = ${fr(F(dx, 2))}$.`,
+              si: {
+                resta: { t: 'Restaste las coordenadas. El punto medio usa el promedio: se SUMAN y se divide entre $2$.', paso: 1 },
+                sinDividir: { t: 'Sumaste las coordenadas pero no dividiste entre $2$. Sin dividir no es un promedio.', paso: 1 }
+              }, siSinError: 3
+            },
             key: `p5b${x1},${y1},${x2},${y2}`, sy: { e: `Tuple(*Segment(Point(${x1},${y1}),Point(${x2},${y2})).midpoint)` } });
         }
         const mx = x1, my = y1, ax = x2, ay = y2, bx = 2 * mx - ax, by = 2 * my - ay;
-        return X(NP([F(bx), F(by)], [{ v: [F(mx + ax, 2), F(my + ay, 2)], mis: 'lectura' }, { v: [F(mx - ax), F(my - ay)], mis: 'calculo' }, { v: [F(2 * ax - mx), F(2 * ay - my)], mis: 'lectura' }]), {
+        const pDes = ['¿Cómo se despeja?', 'Multiplica los dos lados por $2$. Luego resta, en los dos lados, la coordenada conocida de $A$.'];
+        return X(NP([F(bx), F(by)], [{ v: [F(mx + ax, 2), F(my + ay, 2)], mis: 'lectura', e: 'promedio' }, { v: [F(mx - ax), F(my - ay)], mis: 'calculo', e: 'resta' }, { v: [F(2 * ax - mx), F(2 * ay - my)], mis: 'lectura', e: 'alReves' }]), {
           q: `El punto medio del segmento $AB$ es $M${ptT(mx, my)}$ y uno de sus extremos es $A${ptT(ax, ay)}$. ¿Cuál es el otro extremo $B$?`,
-          sol: { piden: 'El extremo $B$.', estrategia: 'Desde $A$ hasta $M$ hay el mismo avance que desde $M$ hasta $B$: $B = 2M - A$.', pasos: [[tx`\dfrac{${ax} + x}{2} = ${mx} \Rightarrow x = ${bx}`, ''], [tx`\dfrac{${ay} + y}{2} = ${my} \Rightarrow y = ${by}`, '']], res: ptT(bx, by) },
+          sol: {
+            v: 2, piden: 'El otro extremo, $B$.',
+            metodo: { f: 'punto-medio-plano', t: 'Plantea el promedio de cada coordenada con la de $B$ como incógnita, y despeja.' },
+            pasos: [
+              { t: tx`Plantea el promedio de las $x$: $\dfrac{${ax} + x}{2} = ${mx}$.`, por: ['¿Por qué ese planteo?', 'La $x$ de $M$ es el promedio de las $x$ de $A$ y $B$. La de $B$ es la incógnita.'] },
+              { t: tx`Despeja: $${ax} + x = ${2 * mx}$, así que $x = ${2 * mx} ${pm(-ax)} = ${bx}$.`, por: pDes },
+              { t: tx`Igual con las $y$: $\dfrac{${ay} + y}{2} = ${my}$, así que $y = ${2 * my} ${pm(-ay)} = ${by}$.`, por: pDes }
+            ],
+            comp: tx`Revisa con el enunciado: $\dfrac{${ax} ${pm(bx)}}{2} = ${mx}$ y $\dfrac{${ay} ${pm(by)}}{2} = ${my}$. Da $M$.`,
+            si: {
+              promedio: { t: 'Calculaste el punto medio entre $A$ y $M$. Pero $M$ es el punto medio, y $B$ está más allá.', paso: 1 },
+              resta: { t: 'Restaste las coordenadas de $M$ y $A$. Eso da el salto de $A$ a $M$, no el punto $B$.', paso: 2 },
+              alReves: { t: 'Cambiaste los papeles de $A$ y $M$. El punto conocido del medio es $M$, no $A$.', paso: 1 }
+            }, siSinError: 3
+          },
           key: `p5c${mx},${my},${ax},${ay}`, sy: { e: `(lambda S: Tuple(S[x], S[y]))(solve([Eq((${ax}+x)/2, ${mx}), Eq((${ay}+y)/2, ${my})], [x, y]))` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Distancia de un punto a una recta', gen: R => {
         const A = nz(R, -8, 8), B = nz(R, -8, 8), Cc = R.int(-12, 12), x0 = R.int(-6, 6), y0 = R.int(-6, 6); if (gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(Cc) || 1) !== 1) return null;
         const v = A * x0 + B * y0 + Cc, s = A * A + B * B; if (!v) return null;
         const ans = QZ({ c: F(Math.abs(v), s), r: s }), v0 = Math.abs(A * x0 + B * y0);
-        return X(NX(QV(ans), [{ v: F(Math.abs(v), s), mis: 'calculo' }, { v: v0 ? QV(QZ({ c: F(v0, s), r: s })) : null, mis: 'lectura' }, { v: F(Math.abs(v), Math.abs(A) + Math.abs(B)), mis: 'pitagoras' }, { v: Math.abs(v), mis: 'calculo' }], { pos: true }), {
+        return X(NX(QV(ans), [{ v: F(Math.abs(v), s), mis: 'calculo', e: 'sinRaiz' }, Object.assign({ v: v0 ? QV(QZ({ c: F(v0, s), r: s })) : null, mis: 'lectura' }, Cc ? { e: 'sinC' } : {}), { v: F(Math.abs(v), Math.abs(A) + Math.abs(B)), mis: 'pitagoras', e: 'sumaAB' }, { v: Math.abs(v), mis: 'calculo', e: 'sinDividir' }], { pos: true }), {
           q: `¿Cuál es la distancia del punto $P${ptT(x0, y0)}$ a la recta $${GEN(A, B, Cc)}$?`,
-          sol: { piden: 'La distancia (perpendicular) de $P$ a la recta.', estrategia: 'Fórmula de la distancia con la recta en forma general.', pasos: [[tx`d = \dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}`, 'fórmula'], [tx`d = \dfrac{|${A}\cdot ${P_(x0)} ${pm(B)}\cdot ${P_(y0)} ${pm(Cc)}|}{\sqrt{${P_(A)}^2 + ${P_(B)}^2}} = \dfrac{${Math.abs(v)}}{\sqrt{${s}}}`, 'se reemplaza'], [tx`d = ${TX(QV(ans))}`, 'se simplifica y se racionaliza']], res: TX(QV(ans)) },
+          sol: {
+            v: 2, piden: 'La distancia más corta del punto $P$ a la recta.',
+            metodo: { f: 'distancia-punto-recta', t: 'Con la recta en la forma $Ax + By + C = 0$, una fórmula da la distancia directamente.' },
+            pasos: [
+              { t: tx`Lee los números de la recta: $A = ${A}$, $B = ${B}$ y $C = ${Cc}$. Usa $d = \dfrac{|Ax_0 + By_0 + C|}{\sqrt{A^2 + B^2}}$.`, por: ['¿Qué mide esta fórmula?', 'La distancia más corta, que se mide en perpendicular a la recta. $(x_0;\\ y_0)$ es el punto $P$.'] },
+              { t: tx`Calcula arriba: $|${A}\cdot ${P_(x0)} ${pm(B)}\cdot ${P_(y0)} ${pm(Cc)}| = |${v}| = ${Math.abs(v)}$.`, por: ['¿Por qué las barras $|\\ |$?', 'Son el [[valor-absoluto|valor absoluto]]: quitan el signo. Una distancia nunca es negativa.'] },
+              { t: tx`Calcula abajo: $\sqrt{${P_(A)}^2 + ${P_(B)}^2} = \sqrt{${s}}$.`, por: ['¿Para qué sirve esa raíz?', 'Sin ella, el resultado cambiaría al multiplicar la ecuación por un número. La raíz corrige eso.'] },
+              { t: tx`Divide y simplifica: $d = \dfrac{${Math.abs(v)}}{\sqrt{${s}}} = ${TX(QV(ans))}$.`, por: ['¿Cómo se quita la raíz de abajo?', 'Se [[racionalizar|racionaliza]]: multiplica arriba y abajo por esa misma raíz.'] }
+            ],
+            comp: `Si $P$ estuviera sobre la recta, el número de arriba daría $0$. Aquí da $${Math.abs(v)}$: $P$ está fuera de la recta.`,
+            si: {
+              sinRaiz: { t: `Dividiste entre $${s}$, sin la raíz. Abajo va $\\sqrt{A^2 + B^2}$.`, paso: 3 },
+              sinC: { t: `Olvidaste sumar $C = ${Cc}$ arriba. Va $Ax_0 + By_0 + C$ completo.`, paso: 2 },
+              sumaAB: { t: 'Dividiste entre $|A| + |B|$. Abajo va la raíz de la suma de los cuadrados.', paso: 3 },
+              sinDividir: { t: 'Te quedaste con el número de arriba. Falta dividir entre $\\sqrt{A^2 + B^2}$.', paso: 4 }
+            }, siSinError: 4
+          },
           key: `p6${A},${B},${Cc},${x0},${y0}`, sy: { e: `Line(Point(0, Rational(${-Cc},${B})), Point(1, Rational(${-Cc - A},${B}))).distance(Point(${x0},${y0}))` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Triángulo que forma una recta con los ejes', gen: R => {
         const xi = nz(R, -8, 8), yi = nz(R, -8, 8), L = lcm(Math.abs(xi), Math.abs(yi));
         let A = L / xi, B = L / yi, Cc = L; const g = gcd(gcd(Math.abs(A), Math.abs(B)), Cc); A /= g; B /= g; Cc /= g;
-        const ans = F(Math.abs(xi * yi), 2);
-        return X(NX(ans, [{ v: Math.abs(xi * yi), mis: 'tri-mitad' }, { v: Math.abs(xi) + Math.abs(yi), mis: 'perim-area' }, { v: F(Math.abs(xi * yi), 4), mis: 'calculo' }, { v: { c: 1, r: xi * xi + yi * yi }, mis: 'perim-area' }], { pos: true }), {
+        const ans = F(Math.abs(xi * yi), 2), ax = Math.abs(xi), ay = Math.abs(yi);
+        return X(NX(ans, [{ v: Math.abs(xi * yi), mis: 'tri-mitad', e: 'sinMitad' }, { v: ax + ay, mis: 'perim-area', e: 'suma' }, { v: F(Math.abs(xi * yi), 4), mis: 'calculo' }, { v: { c: 1, r: xi * xi + yi * yi }, mis: 'perim-area', e: 'hipotenusa' }], { pos: true }), {
           q: `La recta $${M.lin([[A, 'x'], [B, 'y']])} = ${Cc}$ forma con los ejes coordenados un triángulo. ¿Cuál es su área?`,
           fig: { kind: 'cart', x: [Math.min(0, xi) - 2, Math.max(0, xi) + 2], y: [Math.min(0, yi) - 2, Math.max(0, yi) + 2], grid: true, labStep: 2, lines: [{ p1: [xi, 0], p2: [0, yi] }], polys: [{ pts: [[0, 0], [xi, 0], [0, yi]], fill: true }], alt: `Recta que corta a los ejes y forma con ellos un triángulo sombreado` },
-          sol: { piden: 'El área del triángulo rectángulo formado con los ejes.', estrategia: 'Los catetos son los cortes con los ejes ($x = 0$ y $y = 0$).', pasos: [[tx`y = 0:\ ${A}x = ${Cc} \Rightarrow x = ${xi}`, 'corte con el eje $x$'], [tx`x = 0:\ ${B}y = ${Cc} \Rightarrow y = ${yi}`, 'corte con el eje $y$'], [tx`A = \dfrac{${Math.abs(xi)}\cdot ${Math.abs(yi)}}{2} = ${fr(ans)}`, 'catetos en valor absoluto']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El área del triángulo que forman la recta y los dos ejes.',
+            metodo: { f: 'area-perimetro', t: 'Los cortes con los ejes dan los catetos de un triángulo rectángulo. Su área es cateto por cateto entre $2$.' },
+            pasos: [
+              { t: tx`Corte con el eje $x$: pon $y = 0$. Queda $${M.lin([[A, 'x']])} = ${Cc}$, así que $x = ${xi}$.`, por: ['¿Por qué $y = 0$?', 'Todo punto del eje $x$ tiene $y = 0$. Luego divide los dos lados entre el número que acompaña a $x$.'] },
+              { t: tx`Corte con el eje $y$: pon $x = 0$. Queda $${M.lin([[B, 'y']])} = ${Cc}$, así que $y = ${yi}$.`, por: ['¿Por qué $x = 0$?', 'Todo punto del eje $y$ tiene $x = 0$.'] },
+              { t: tx`Calcula el área: $\dfrac{${ax}\cdot ${ay}}{2} = ${fr(ans)}$.`, por: ['¿Por qué se usan sin signo?', 'Los catetos van del origen a cada corte. Son longitudes, así que no tienen signo.'] }
+            ],
+            comp: `En la figura, el triángulo es la mitad de un rectángulo de $${ax}$ por $${ay}$. Ese rectángulo mide $${ax * ay}$, y la mitad es $${fr(ans)}$.`,
+            si: {
+              sinMitad: { t: `Multiplicaste los catetos sin dividir entre $2$. El triángulo es la mitad del rectángulo de $${ax}$ por $${ay}$.`, paso: 3 },
+              suma: { t: 'Sumaste los catetos. El área se obtiene multiplicándolos y dividiendo entre $2$.', paso: 3 },
+              hipotenusa: { t: 'Calculaste la hipotenusa, que es un lado. Piden el área.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `p7${xi},${yi}`, sy: { e: `Abs(Rational(${Cc},${A})*Rational(${Cc},${B}))/2` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Valor de k para paralelas o perpendiculares', micro: 'pend', gen: R => {
         const B1 = nz(R, -6, 6), A2 = nz(R, -6, 6), B2 = nz(R, -6, 6), C1 = R.int(-9, 9), C2 = R.int(-9, 9), per = R.int(0, 1) === 1;
         const kPer = F(-B1 * B2, A2), kPar = F(A2 * B1, B2), ans = per ? kPer : kPar, oth = per ? kPar : kPer; if (!ans.n || eq(kPer, kPar)) return null;
-        return X(NX(ans, [{ v: oth, mis: 'perp-paral' }, { v: neg(ans), mis: 'signo-sust' }, { v: div(F(1), ans), mis: 'pendiente-inv' }]), {
+        const m2 = F(-A2, B2), m1 = neg(div(ans, F(B1)));
+        return X(NX(ans, [{ v: oth, mis: 'perp-paral', e: 'cruzado' }, { v: neg(ans), mis: 'signo-sust' }, { v: div(F(1), ans), mis: 'pendiente-inv' }]), {
           q: `¿Para qué valor de $k$ las rectas $${M.lin([[1, 'kx'], [B1, 'y'], [C1, '']])} = 0$ y $${GEN(A2, B2, C2)}$ son ${per ? 'PERPENDICULARES' : 'PARALELAS'}?`,
-          sol: { piden: 'El valor de $k$.', estrategia: per ? 'Producto de pendientes igual a $-1$.' : 'Pendientes iguales.', pasos: [[tx`m_1 = -\dfrac{k}{${B1}},\quad m_2 = -\dfrac{${A2}}{${B2}} = ${fr(F(-A2, B2))}`, '$m = -\\dfrac{A}{B}$'], [per ? tx`\left(-\dfrac{k}{${B1}}\right)\cdot\left(${fr(F(-A2, B2))}\right) = -1` : tx`-\dfrac{k}{${B1}} = ${fr(F(-A2, B2))}`, per ? 'perpendiculares' : 'paralelas'], [tx`k = ${fr(ans)}`, 'se despeja']], res: tx`k = ${fr(ans)}` },
+          sol: {
+            v: 2, piden: 'El valor de $k$ que cumple la condición.',
+            metodo: { f: 'paralelas-perpendiculares', t: per ? 'Escribe las dos pendientes e iguala su producto a $-1$.' : 'Escribe las dos pendientes e iguálalas.' },
+            pasos: [
+              { t: tx`Halla las pendientes con $m = -\dfrac{A}{B}$: $m_1 = -\dfrac{k}{${B1}}$ y $m_2 = -\dfrac{${A2}}{${B2}} = ${fr(m2)}$.`, por: ['¿Por qué $m = -\\dfrac{A}{B}$?', 'Al despejar $y$ en $Ax + By + C = 0$ queda $y = -\\dfrac{A}{B}x - \\dfrac{C}{B}$. En la primera recta, $A = k$.'] },
+              { t: per ? tx`Producto igual a $-1$: $\left(-\dfrac{k}{${B1}}\right)\cdot ${P_(fr(m2))} = -1$.` : tx`Pendientes iguales: $-\dfrac{k}{${B1}} = ${fr(m2)}$.`, por: per ? ['¿Por qué igual a $-1$?', 'Dos rectas son perpendiculares cuando el producto de sus pendientes es $-1$.'] : ['¿Por qué iguales?', 'Las paralelas tienen la misma inclinación, o sea, la misma pendiente.'] },
+              { t: per ? tx`Despeja: $k = \dfrac{${B1}}{${P_(fr(m2))}} = ${fr(ans)}$.` : tx`Despeja: $k = -${P_(B1)}\cdot ${P_(fr(m2))} = ${fr(ans)}$.`, por: ['¿Cómo se despeja $k$?', per ? `Los dos signos menos se cancelan: $\\dfrac{k}{${B1}}\\cdot m_2 = 1$. Multiplica por $${B1}$ y divide entre $m_2$.` : `Multiplica los dos lados por $-${P_(B1)}$; la igualdad se mantiene.`] }
+            ],
+            comp: per ? tx`Con $k = ${fr(ans)}$: $m_1 = ${fr(m1)}$ y $${P_(fr(m1))}\cdot ${P_(fr(m2))} = -1$.` : tx`Con $k = ${fr(ans)}$: $m_1 = ${fr(m1)}$, igual a $m_2$.`,
+            si: {
+              cruzado: { t: per ? 'Usaste la condición de paralelas (pendientes iguales). Para perpendiculares, el producto debe ser $-1$.' : 'Usaste la condición de perpendiculares. Para paralelas, las pendientes son iguales.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `p8${B1},${A2},${B2},${per}`, sy: { e: per ? `solve(Eq((-x/(${B1}))*Rational(${-A2},${B2}), -1), x)[0]` : `solve(Eq(-x/(${B1}), Rational(${-A2},${B2})), x)[0]` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (ecuación de la recta)', gen: R => {
@@ -8113,7 +8268,22 @@
         if (bad === 2 && eq(bFinal, bU)) bad = null;
         const steps = [bad === 0 ? tx`m = \dfrac{${x2} - ${P_(x1)}}{${y2} - ${P_(y1)}} = ${fr(mU)}` : tx`m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(mU)}`, tx`y ${pm(-ys)} = ${fr(mU)}\left(x ${pm(-xs)}\right)`, tx`${LINE(mU, bad === 2 ? bFinal : bU)}`];
         const why = bad == null ? 'Todo está bien: pendiente $\\dfrac{\\Delta y}{\\Delta x}$, punto-pendiente con los signos cambiados y despeje correcto.' : [`El paso 1 invierte la pendiente: $m = \\dfrac{\\Delta y}{\\Delta x} = ${fr(m)}$.`, `El paso 2 no cambia los signos: con el punto $${ptT(x1, y1)}$ se escribe $y ${pm(-y1)} = m\\left(x ${pm(-x1)}\\right)$.`, 'El paso 3 despeja mal: al pasar el número al otro lado cambia de signo.'][bad];
-        return STEPERR(R, { intro: `Un estudiante buscó la recta que pasa por $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$.`, steps, bad, mis: [null, 'pendiente-inv', 'signo-sust', 'transponer'][bad == null ? 0 : bad + 1], why });
+        const bT = sub(F(y1), mul(m, x1));
+        const fix = bad == null ? '' : [tx`$m = \dfrac{${y2} - ${P_(y1)}}{${x2} - ${P_(x1)}} = ${fr(m)}$`, tx`$y ${pm(-y1)} = ${fr(m)}\left(x ${pm(-x1)}\right)$`, tx`$${LINE(m, bT)}$`][bad];
+        const pFin = ['¿Cuál es la recta correcta?', `Es $${LINE(m, bT)}$. Comprueba: con $x = ${x1}$ sale $y = ${fr(add(mul(m, x1), bT))}$.`];
+        const pasos = bad == null ? [
+          { t: 'Revisa cada paso: la pendiente, los signos del punto y el despeje.', por: ['¿Qué se revisa en cada paso?', 'La pendiente es subida entre avance. En la forma punto-pendiente se restan las coordenadas. Al despejar se hace lo mismo en los dos lados.'] },
+          { t: 'No hay error.', por: pFin }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', why] },
+          { t: `Lo correcto: ${fix}.`, por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante buscó la recta que pasa por $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$.`, steps, bad, mis: [null, 'pendiente-inv', 'signo-sust', 'transponer'][bad == null ? 0 : bad + 1], why }), {
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'ecuacion-recta', t: 'Revisa cada paso con su regla: subida entre avance, punto-pendiente y despeje.' },
+            pasos, si: {}, siSinError: bad == null ? 2 : 1
+          } });
       } }
     ]
   };

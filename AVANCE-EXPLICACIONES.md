@@ -44,10 +44,10 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 6.2 Razones trigonométricas y triángulos rectángulos | 7 | 7 (mt62-1, mt62-2, mt62-3, mt62-4, mt62-5, mt62-6, mt62-7) | 100 % |
 | 6.3 Identidades trigonométricas fundamentales | 7 | 7 (mt63-1, mt63-2, mt63-3, mt63-4, mt63-5, mt63-6, mt63-7) | 100 % |
 | 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 8 | 8 (mt64-1, mt64-2, mt64-3, mt64-4, mt64-5, mt64-6, mt64-7, mt64-8) | 100 % |
-| 6.5 Rectas en el plano | 9 | 0 | 0 % |
+| 6.5 Rectas en el plano | 9 | 9 (mt65-1, mt65-2, mt65-3, mt65-4, mt65-5, mt65-6, mt65-7, mt65-8, mt65-9) | 100 % |
 | 6.6 Circunferencia: ecuación ordinaria y general | 7 | 0 | 0 % |
 | 7.1 Lectura de tablas y gráficos | 7 | 0 | 0 % |
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **233** | **78 %** |
+| **Total** | **299** | **242** | **81 %** |

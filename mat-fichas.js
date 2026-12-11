@@ -1720,6 +1720,90 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$a = 6$, $b = 4$ y $C = 30^{\\circ}$: $\\dfrac{1}{2} \\cdot 6 \\cdot 4 \\cdot \\dfrac{1}{2} = 6$.',
     error: 'Olvidar el $\\tfrac{1}{2}$, o usar un ángulo que no está entre los dos lados.',
     rel: ['area-perimetro', 'valores-notables', 'ley-senos']
+  },
+  'pendiente': {
+    t: 'Pendiente de una recta', tema: 'mt65', exam: 'AMBOS',
+    que: 'La pendiente $m$ mide la inclinación de una recta: cuánto sube $y$ por cada unidad que avanza $x$.',
+    cuando: 'Dan dos puntos de una recta, o una gráfica, y preguntan por su inclinación.',
+    como: [
+      'Toma dos puntos $(x_1;\\ y_1)$ y $(x_2;\\ y_2)$.',
+      'Subida: $\\Delta y = y_2 - y_1$. Avance: $\\Delta x = x_2 - x_1$. Usa el mismo orden en las dos.',
+      '$m = \\dfrac{\\Delta y}{\\Delta x}$. Positiva, la recta sube hacia la derecha; negativa, baja.'
+    ],
+    porque: 'Entre dos puntos cualesquiera de la recta, el triángulo de avance y subida siempre es semejante. Por eso la división da lo mismo, sin importar qué puntos elijas.',
+    ejemplo: 'De $(1;\\ 2)$ a $(4;\\ 8)$: sube $8 - 2 = 6$ y avanza $4 - 1 = 3$. Entonces $m = \\dfrac{6}{3} = 2$.',
+    error: 'Poner el avance arriba, o restar en un orden arriba y en otro abajo. Eso invierte la pendiente o le cambia el signo.',
+    rel: ['ecuacion-recta', 'plano-cartesiano', 'paralelas-perpendiculares']
+  },
+  'ecuacion-recta': {
+    t: 'Ecuación de la recta', tema: 'mt65', exam: 'AMBOS',
+    que: 'Una igualdad que cumplen todos los puntos de la recta y ningún otro.',
+    cuando: 'Dan un punto y la pendiente, o dos puntos, y piden la ecuación.',
+    como: [
+      'Punto-pendiente: $y - y_1 = m(x - x_1)$, con el punto $(x_1;\\ y_1)$.',
+      'Pendiente-ordenada: $y = mx + b$. El número $b$ es donde la recta corta el eje $y$.',
+      'General: $Ax + By + C = 0$. Su pendiente es $m = -\\dfrac{A}{B}$.',
+      'Para pasar de una a otra, despeja $y$ haciendo lo mismo en los dos lados.'
+    ],
+    porque: 'Si $(x;\\ y)$ es otro punto de la recta, la pendiente entre él y $(x_1;\\ y_1)$ es $m$: $\\dfrac{y - y_1}{x - x_1} = m$. Multiplicando por $x - x_1$ sale la forma punto-pendiente.',
+    ejemplo: 'Pendiente $2$ y punto $(1;\\ 3)$: $y - 3 = 2(x - 1)$, o sea $y - 3 = 2x - 2$. Sumando $3$: $y = 2x + 1$.',
+    error: 'Olvidar que se restan las coordenadas: con el punto $(-2;\\ 5)$ se escribe $y - 5 = m(x + 2)$.',
+    rel: ['pendiente', 'despejar', 'paralelas-perpendiculares']
+  },
+  'paralelas-perpendiculares': {
+    t: 'Rectas paralelas y perpendiculares', tema: 'mt65', exam: 'AMBOS',
+    que: 'Las pendientes dicen cómo están dos rectas: paralelas, perpendiculares o que se cortan en otro ángulo.',
+    cuando: 'Piden una recta paralela o perpendicular a otra, o cómo son dos rectas dadas.',
+    como: [
+      'Paralelas: la misma pendiente, $m_1 = m_2$.',
+      'Perpendiculares: el producto de las pendientes es $-1$. O sea, $m_2 = -\\dfrac{1}{m_1}$: se invierte y se cambia el signo.',
+      'Si una ecuación es la otra multiplicada por un número, es la misma recta.'
+    ],
+    porque: 'Girar una recta $90^{\\circ}$ cambia el avance por la subida y le da la vuelta a una dirección. Por eso la pendiente se invierte y cambia de signo.',
+    ejemplo: 'Perpendicular a $m = \\dfrac{2}{3}$: se invierte, $\\dfrac{3}{2}$, y se cambia el signo: $-\\dfrac{3}{2}$. Comprueba: $\\dfrac{2}{3} \\cdot \\left(-\\dfrac{3}{2}\\right) = -1$.',
+    error: 'Para una perpendicular, cambiar solo el signo o solo invertir. Hay que hacer las dos cosas.',
+    rel: ['pendiente', 'ecuacion-recta']
+  },
+  'distancia-puntos': {
+    t: 'Distancia entre dos puntos', tema: 'mt65', exam: 'AMBOS',
+    que: 'El largo del segmento que une dos puntos del plano.',
+    cuando: 'Dan las coordenadas de dos puntos y piden la distancia, un lado o un perímetro.',
+    como: [
+      'Avance: $\\Delta x = x_2 - x_1$. Subida: $\\Delta y = y_2 - y_1$.',
+      '$d = \\sqrt{(\\Delta x)^2 + (\\Delta y)^2}$.',
+      'Simplifica la raíz si se puede.'
+    ],
+    porque: 'El avance y la subida son los catetos de un triángulo rectángulo, y el segmento es su hipotenusa. Es Pitágoras.',
+    ejemplo: 'De $(1;\\ 1)$ a $(4;\\ 5)$: avance $3$ y subida $4$. $d = \\sqrt{9 + 16} = \\sqrt{25} = 5$.',
+    error: 'Sumar el avance y la subida. Eso da el camino por la cuadrícula, que es más largo que la recta.',
+    rel: ['pitagoras', 'plano-cartesiano', 'punto-medio-plano']
+  },
+  'punto-medio-plano': {
+    t: 'Punto medio en el plano', tema: 'mt65', exam: 'AMBOS',
+    que: 'El punto que está justo a la mitad entre dos puntos del plano.',
+    cuando: 'Piden el punto medio de un segmento, o un extremo cuando se conoce el medio.',
+    como: [
+      '$M = \\left(\\dfrac{x_1 + x_2}{2};\\ \\dfrac{y_1 + y_2}{2}\\right)$: promedio de las $x$ y promedio de las $y$.',
+      'Si falta un extremo, plantea el promedio con la incógnita y despeja.'
+    ],
+    porque: 'El promedio de dos números está a igual distancia de los dos. Al promediar cada coordenada, el punto queda a la mitad en las dos direcciones.',
+    ejemplo: 'Entre $(2;\\ 7)$ y $(6;\\ -1)$: $\\left(\\dfrac{8}{2};\\ \\dfrac{6}{2}\\right) = (4;\\ 3)$.',
+    error: 'Restar las coordenadas en lugar de sumarlas, o no dividir entre $2$.',
+    rel: ['punto-medio', 'distancia-puntos']
+  },
+  'distancia-punto-recta': {
+    t: 'Distancia de un punto a una recta', tema: 'mt65', exam: 'EPN',
+    que: 'La distancia más corta de un punto a una recta. Se mide en perpendicular a la recta.',
+    cuando: 'Dan un punto y una recta, y piden qué tan lejos está el punto.',
+    como: [
+      'Escribe la recta en la forma $Ax + By + C = 0$.',
+      '$d = \\dfrac{|Ax_0 + By_0 + C|}{\\sqrt{A^2 + B^2}}$, donde $(x_0;\\ y_0)$ es el punto.',
+      'Si queda una raíz abajo, racionaliza.'
+    ],
+    porque: 'Arriba, $Ax_0 + By_0 + C$ vale $0$ si el punto está sobre la recta, y crece al alejarse. La raíz de abajo hace que el resultado no cambie al multiplicar la ecuación por un número.',
+    ejemplo: 'Punto $(1;\\ 2)$ y recta $3x + 4y - 1 = 0$: arriba $|3 + 8 - 1| = 10$; abajo $\\sqrt{9 + 16} = 5$. Distancia $2$.',
+    error: 'Olvidar el término $C$, o dividir entre $A^2 + B^2$ sin sacar la raíz.',
+    rel: ['ecuacion-recta', 'valor-absoluto', 'racionalizar']
   }
 };
 

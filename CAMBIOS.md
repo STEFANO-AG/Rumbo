@@ -40,6 +40,7 @@
 - **Lote 37 · 6.4 Ley de senos y cosenos** (8 plantillas): hallar lados y ángulos, caso ambiguo (cuántos triángulos y qué ángulos), ¿senos o cosenos?, área con dos lados y el ángulo, paso incorrecto. La comparación con la altura usa cuadrados para evitar raíces. Fichas nuevas: ley-senos, ley-cosenos, caso-ambiguo, area-dos-lados.
 - **Lote 38 · 6.5 Rectas en el plano** (9 plantillas): pendiente, ecuación de la recta, paralela o perpendicular por un punto, posición relativa, distancia y punto medio, distancia de un punto a una recta, triángulo con los ejes, valor de k, paso incorrecto. La simplificación de raíces se muestra con el cuadrado perfecto. Fichas nuevas: pendiente, ecuacion-recta, paralelas-perpendiculares, distancia-puntos, punto-medio-plano, distancia-punto-recta.
 - **Lote 39 · 6.6 Circunferencia** (7 plantillas): centro y radio, de la forma general a la ordinaria, ecuación de la circunferencia, circunferencia, punto o nada, posición de un punto, recta tangente, tangentes horizontales y verticales, paso incorrecto. Fichas nuevas: ecuacion-circunferencia, forma-general-circunferencia, tangente-circunferencia.
+- **Lote 40 · 4.1 Concepto de función** (6 plantillas): evaluar, composición, dominio, ¿es función?, leer una gráfica, recorrido. Fichas nuevas: funcion, composicion-funciones, dominio-recorrido. Clave dudosa: en «¿para qué x se cumple f(x) = k?» la gráfica alcanza esa altura en otra x en la mitad de los casos.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

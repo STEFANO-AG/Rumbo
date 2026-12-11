@@ -1849,6 +1849,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Centro $(0;\\ 0)$ y punto $(3;\\ 4)$: el radio tiene pendiente $\\dfrac{4}{3}$. La tangente tiene pendiente $-\\dfrac{3}{4}$.',
     error: 'Usar la pendiente del radio como pendiente de la tangente.',
     rel: ['paralelas-perpendiculares', 'ecuacion-circunferencia']
+  },
+  'funcion': {
+    t: 'Función y notación f(x)', tema: 'mt41', exam: 'AMBOS',
+    que: 'Una función es una regla que a cada entrada $x$ le asigna UNA sola salida, que se escribe $f(x)$.',
+    cuando: 'Aparece $f(x)$, una tabla o una gráfica que relaciona dos cantidades.',
+    como: [
+      'Para evaluar $f(3)$, reemplaza cada $x$ por $3$, entre paréntesis, y calcula.',
+      'En una gráfica, cada punto es $(x;\\ f(x))$: la salida es la altura.',
+      'Una relación no es función si una misma $x$ tiene dos salidas distintas.'
+    ],
+    porque: 'Si una entrada tuviera dos salidas, $f(x)$ no tendría un valor definido. Por eso cada entrada tiene una sola salida.',
+    ejemplo: 'Si $f(x) = x^2 - 3x$: $f(-2) = (-2)^2 - 3\\cdot(-2) = 4 + 6 = 10$.',
+    error: 'Reemplazar un negativo sin paréntesis: $-2^2 = -4$, pero $(-2)^2 = 4$.',
+    rel: ['composicion-funciones', 'dominio-recorrido', 'jerarquia']
+  },
+  'composicion-funciones': {
+    t: 'Composición de funciones', tema: 'mt41', exam: 'AMBOS',
+    que: 'Aplicar una función al resultado de otra. $f(g(x))$ se lee «$f$ de $g$ de $x$».',
+    cuando: 'Aparece una función dentro de otra, como $f(g(2))$.',
+    como: [
+      'Trabaja de adentro hacia afuera.',
+      'Primero calcula $g(2)$.',
+      'Luego usa ese resultado como entrada de $f$.'
+    ],
+    porque: 'La salida de $g$ es la entrada de $f$, como dos máquinas en fila. Por eso el orden importa.',
+    ejemplo: '$f(x) = x + 1$ y $g(x) = x^2$. $g(3) = 9$ y $f(9) = 10$. En cambio, $g(f(3)) = g(4) = 16$.',
+    error: 'Aplicar primero la función de afuera, o multiplicar $f(x)$ por $g(x)$.',
+    rel: ['funcion']
+  },
+  'dominio-recorrido': {
+    t: 'Dominio y recorrido', tema: 'mt41', exam: 'AMBOS',
+    que: 'El dominio son las entradas $x$ permitidas. El recorrido son las salidas $f(x)$ que se obtienen.',
+    cuando: 'Piden para qué valores está definida una función, o qué valores puede tomar.',
+    como: [
+      'Dominio: quita los $x$ que dejan un denominador en $0$.',
+      'Quita también los $x$ que dejan un número negativo dentro de una raíz cuadrada.',
+      'Recorrido de $(x - h)^2 + k$: como el cuadrado es mayor o igual a $0$, las salidas son $k$ o más.',
+      'Escribe el resultado como intervalo.'
+    ],
+    porque: 'No se puede dividir entre $0$. Y ningún número real al cuadrado da negativo, así que la raíz de un negativo no es real.',
+    ejemplo: '$f(x) = \\sqrt{x - 2}$: pide $x - 2 \\ge 0$, o sea $x \\ge 2$. Dominio: $[2;\\ +\\infty)$.',
+    error: 'Confundir dominio (entradas, eje horizontal) con recorrido (salidas, eje vertical).',
+    rel: ['funcion', 'intervalos', 'inecuacion-lineal']
   }
 };
 

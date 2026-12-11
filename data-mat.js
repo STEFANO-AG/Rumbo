@@ -4485,9 +4485,27 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Evaluar una función', micro: 'signos', gen: R => {
         const a = nz(R, -3, 4), b = R.int(-6, 6), c = R.int(-9, 9), k = nz(R, -5, 5), ans = a * k * k + b * k + c;
-        return X(NX(ans, [{ v: k < 0 ? -a * k * k + b * k + c : null, mis: 'menos-cuadrado' }, { v: a * 2 * k + b * k + c, mis: 'calculo' }, { v: a * k * k - b * k + c, mis: 'signo' }, { v: (a * k) * (a * k) + b * k + c, mis: 'calculo' }]), {
+        const aT = a === 1 ? '' : a === -1 ? '-' : a + '\\cdot ', bT = b ? `${pm(b)}\\cdot ${P_(k)}` : '', cT = c ? pm(c) : '';
+        const sum = tx`${a * k * k} ${b ? pm(b * k) : ''} ${cT}`;
+        return X(NX(ans, [{ v: k < 0 ? -a * k * k + b * k + c : null, mis: 'menos-cuadrado', e: 'sinParentesis' }, { v: a * 2 * k + b * k + c, mis: 'calculo', e: 'doble' }, Object.assign({ v: a * k * k - b * k + c, mis: 'signo' }, b ? { e: 'signoProducto' } : {}), Object.assign({ v: (a * k) * (a * k) + b * k + c, mis: 'calculo' }, a !== 1 ? { e: 'cuadradoTodo' } : {})]), {
           q: `Si $f(x) = ${poly([a, b, c])}$, ¿cuánto vale $f(${k})$?`,
-          sol: { piden: `El valor de la función cuando $x = ${k}$.`, estrategia: 'Reemplaza cada $x$ por el número, ENTRE PARÉNTESIS.', pasos: [[tx`f(${k}) = ${a === 1 ? '' : a === -1 ? '-' : a + '\\cdot '}${P_(k)}^2 ${b ? pm(b) + '\\cdot ' + P_(k) : ''} ${c ? pm(c) : ''}`, 'reemplazar'], [tx`= ${a * k * k} ${b ? pm(b * k) : ''} ${c ? pm(c) : ''}`, ''], [tx`= ${ans}`, '']], res: tx`f(${k}) = ${ans}` },
+          sol: {
+            v: 2, piden: `El valor de la función cuando $x = ${k}$.`,
+            metodo: { f: 'funcion', t: 'Evaluar es reemplazar cada $x$ por el número, entre paréntesis, y calcular.' },
+            pasos: [
+              { t: tx`Reemplaza cada $x$ por $${P_(k)}$: $f(${k}) = ${aT}${P_(k)}^2 ${bT} ${cT}$.`, por: ['¿Por qué entre paréntesis?', 'El número reemplaza a $x$ completo, con su signo. Sin paréntesis, $-2^2$ daría $-4$ en lugar de $4$.'] },
+              { t: tx`Calcula la potencia: $${P_(k)}^2 = ${k * k}$.`, por: ['¿Por qué primero la potencia?', `Por la [[jerarquia|jerarquía de operaciones]]: potencias antes que multiplicaciones y sumas.${k < 0 ? ' Un negativo al cuadrado da positivo.' : ''}`] },
+              { t: tx`Multiplica: $${a === 1 ? '' : a + '\\cdot '}${k * k} = ${a * k * k}$${b ? tx` y $${b}\cdot ${P_(k)} = ${b * k}$` : ''}.`, por: ['¿Cómo se multiplican los signos?', 'Signos iguales dan positivo; signos distintos dan negativo.'] },
+              { t: tx`Suma: $${sum} = ${ans}$.`, por: ['¿Cómo se suman con signos?', 'Junta los positivos por un lado y los negativos por otro. Luego resta y deja el signo del mayor.'] }
+            ],
+            comp: b ? tx`Otro camino: $ax^2 + bx = (ax + b)x$. Así, $(${a}\cdot ${P_(k)} ${pm(b)})\cdot ${P_(k)} ${cT} = ${a * k + b}\cdot ${P_(k)} ${cT} = ${ans}$.` : `Revisa el signo: $${P_(k)}^2$ es positivo, así que $${aT === '' ? '' : a + ' \\cdot '}${k * k}$ tiene el signo de $${a}$.`,
+            si: {
+              sinParentesis: { t: `Escribiste $-${-k}^2$ sin paréntesis. Así solo se eleva el $${-k}$, y da negativo. Con paréntesis, $(${k})^2 = ${k * k}$.`, paso: 1 },
+              doble: { t: `Calculaste $${P_(k)}^2$ como $2\\cdot ${P_(k)}$. Elevar al cuadrado es multiplicar el número por sí mismo.`, paso: 2 },
+              signoProducto: { t: `El signo de $${b}\\cdot ${P_(k)}$ quedó cambiado. Signos iguales dan positivo; distintos, negativo.`, paso: 3 },
+              cuadradoTodo: { t: `Elevaste también el $${a}$ al cuadrado. La potencia afecta solo a $x$, no al número que la multiplica.`, paso: 2 }
+            }, siSinError: 4
+          },
           key: `f1${a},${b},${c},${k}`, sy: { e: `Lambda(x, ${PYp([a, b, c])})(${k})` }
         });
       } },
@@ -4497,23 +4515,61 @@
         const g = p * k * k + q, ans = m * g + n, fk = m * k + n, wrong = p * fk * fk + q;
         if (ans === wrong) return null;
         const G = poly([p, 0, q]), Fx = lf(m, n);
-        return X(NX(ans, [{ v: wrong, mis: 'composicion' }, { v: fk * g, mis: 'lectura' }, { v: fk + g, mis: 'lectura' }, { v: m * k + n + q, mis: 'calculo' }]), {
+        return X(NX(ans, [{ v: wrong, mis: 'composicion', e: 'orden' }, { v: fk * g, mis: 'lectura', e: 'producto' }, { v: fk + g, mis: 'lectura', e: 'suma' }, { v: m * k + n + q, mis: 'calculo' }]), {
           q: `Si $f(x) = ${Fx}$ y $g(x) = ${G}$, ¿cuánto vale $f(g(${k}))$?`,
-          sol: { piden: `$f(g(${k}))$: primero $g$, luego $f$.`, estrategia: 'Trabaja de adentro hacia afuera.', pasos: [[tx`g(${k}) = ${p === 1 ? '' : p === -1 ? '-' : p + '\\cdot '}${P_(k)}^2 ${q ? pm(q) : ''} = ${g}`, 'primero g'], [tx`f(${g}) = ${m === 1 ? '' : m === -1 ? '-' : m + '\\cdot '}${P_(g)} ${n ? pm(n) : ''} = ${ans}`, 'luego f']], res: tx`f(g(${k})) = ${ans}` },
+          sol: {
+            v: 2, piden: `El valor de $f(g(${k}))$: $f$ aplicada al resultado de $g(${k})$.`,
+            metodo: { f: 'composicion-funciones', t: 'Se trabaja de adentro hacia afuera: lo que sale de $g$ entra en $f$.' },
+            pasos: [
+              { t: tx`Empieza por adentro: $g(${k}) = ${p === 1 ? '' : p === -1 ? '-' : p + '\\cdot '}${P_(k)}^2 ${q ? pm(q) : ''} = ${g}$.`, por: ['¿Por qué primero $g$?', `En $f(g(${k}))$, la entrada de $f$ es $g(${k})$. Hay que conocerla antes de usar $f$.`] },
+              { t: tx`Usa ese resultado como entrada de $f$: $f(${g}) = ${m === 1 ? '' : m === -1 ? '-' : m + '\\cdot '}${P_(g)} ${n ? pm(n) : ''} = ${ans}$.`, por: [`¿Por qué se reemplaza $x$ por $${g}$?`, 'La entrada de $f$ es lo que salió de $g$. Va entre paréntesis por si es negativo.'] }
+            ],
+            comp: `El orden importa. Si hicieras primero $f$, saldría $g(f(${k})) = ${wrong}$, que es otro número.`,
+            si: {
+              orden: { t: `Aplicaste primero $f$ y luego $g$. En $f(g(${k}))$ se aplica primero $g$, la de adentro.`, paso: 1 },
+              producto: { t: `Multiplicaste $f(${k})$ por $g(${k})$. Componer no es multiplicar: el resultado de $g$ entra en $f$.`, paso: 2 },
+              suma: { t: `Sumaste $f(${k})$ y $g(${k})$. Componer no es sumar: el resultado de $g$ entra en $f$.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `f2${m},${n},${p},${q},${k}`, sy: { e: `Lambda(x, ${m}*x+(${n}))(Lambda(x, ${p}*x**2+(${q}))(${k}))` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Dominio', micro: 'frac', gen: R => {
         const a = nz(R, -7, 7), w = R.int(0, 3);
         const ex = [[tx`\sqrt{${lf(1, -a)}}`, `sqrt(x-(${a}))`, [{ a: F(a), b: null, ca: true }]], [tx`\sqrt{${lf(-1, a)}}`, `sqrt(${a}-x)`, [{ a: null, b: F(a), cb: true }]], [tx`\dfrac{${R.int(1, 9)}}{${lf(1, -a)}}`, `1/(x-(${a}))`, [{ a: null, b: F(a) }, { a: F(a), b: null }]], [tx`\dfrac{1}{\sqrt{${lf(1, -a)}}}`, `1/sqrt(x-(${a}))`, [{ a: F(a), b: null }]]][w];
-        const I = ex[2], dis = [{ v: [{ a: F(-a), b: null, ca: w !== 3 }], mis: 'signo' }, { v: [{ a: null, b: null }], mis: 'dominio-frac' }];
-        if (w === 0) dis.push({ v: [{ a: F(a), b: null }], mis: 'corchete' }, { v: [{ a: null, b: F(a), cb: true }], mis: 'lectura' });
-        if (w === 1) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'ineq-signo' }, { v: [{ a: null, b: F(a) }], mis: 'corchete' });
-        if (w === 2) dis.push({ v: [{ a: null, b: F(-a) }, { a: F(-a), b: null }], mis: 'signo' }, { v: [{ a: F(a), b: null }], mis: 'lectura' });
-        if (w === 3) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'dominio-frac' }, { v: [{ a: null, b: F(a) }, { a: F(a), b: null }], mis: 'lectura' });
+        const I = ex[2], dis = [{ v: [{ a: F(-a), b: null, ca: w !== 3 }], mis: 'signo', e: 'signo' }, { v: [{ a: null, b: null }], mis: 'dominio-frac', e: 'todos' }];
+        if (w === 0) dis.push({ v: [{ a: F(a), b: null }], mis: 'corchete', e: 'abierto' }, { v: [{ a: null, b: F(a), cb: true }], mis: 'lectura', e: 'alReves' });
+        if (w === 1) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'ineq-signo', e: 'alReves' }, { v: [{ a: null, b: F(a) }], mis: 'corchete', e: 'abierto' });
+        if (w === 2) dis.push({ v: [{ a: null, b: F(-a) }, { a: F(-a), b: null }], mis: 'signo', e: 'signo' }, { v: [{ a: F(a), b: null }], mis: 'lectura' });
+        if (w === 3) dis.push({ v: [{ a: F(a), b: null, ca: true }], mis: 'dominio-frac', e: 'cerrado' }, { v: [{ a: null, b: F(a) }, { a: F(a), b: null }], mis: 'lectura', e: 'soloDen' });
+        const rad = lf(1, -a), mv = a > 0 ? `Suma $${a}$ en los dos lados` : `Resta $${-a}$ en los dos lados`;
+        const pRaiz = ['¿Por qué no puede ser negativo?', 'Ningún número real multiplicado por sí mismo da negativo. Por eso $\\sqrt{-4}$ no es un número real.'];
+        const pasos = [
+          w === 0 ? { t: `La raíz cuadrada pide lo de adentro mayor o igual a $0$: $${rad} \\ge 0$.`, por: pRaiz }
+          : w === 1 ? { t: `La raíz cuadrada pide lo de adentro mayor o igual a $0$: $${lf(-1, a)} \\ge 0$.`, por: pRaiz }
+          : w === 2 ? { t: `El denominador no puede valer $0$: $${rad} \\ne 0$.`, por: ['¿Por qué no puede valer $0$?', 'No se puede dividir entre $0$: ningún número multiplicado por $0$ da el numerador.'] }
+          : { t: `La raíz pide $${rad} \\ge 0$. Además está abajo y no puede valer $0$: $${rad} > 0$.`, por: ['¿Por qué estrictamente mayor?', 'Si lo de adentro vale $0$, abajo queda $\\sqrt{0} = 0$. Y no se divide entre $0$.'] },
+          w === 1 ? { t: `Despeja: $${a} \\ge x$, o sea $x \\le ${a}$.`, por: ['¿Cómo se despeja sin líos de signo?', 'Suma $x$ en los dos lados: queda $' + a + ' \\ge x$. Leído de derecha a izquierda, $x \\le ' + a + '$.'] }
+            : { t: `Despeja: $x ${w === 0 ? '\\ge' : w === 2 ? '\\ne' : '>'} ${a}$.`, por: ['¿Cómo se despeja?', `${mv}; la desigualdad se mantiene.`] },
+          { t: tx`Escribe el dominio: $${IV(I)}$.`, por: w === 2 ? ['¿Por qué dos intervalos?', `Se quita un solo punto, $${a}$, y la recta queda partida en dos pedazos. Ver [[intervalos]].`] : w === 3 ? ['¿Por qué paréntesis en $' + a + '$?', 'El paréntesis indica que el número no se incluye. Ver [[intervalos]].'] : ['¿Por qué corchete en $' + a + '$?', 'Con ese valor, lo de adentro vale $0$ y $\\sqrt{0} = 0$ existe. El corchete indica que se incluye.'] }
+        ];
+        const tin = w === 1 ? a - 1 : a + 1, tout = w === 0 ? a - 1 : w === 1 ? a + 1 : a;
+        const comp = w === 2 ? `Prueba: con $x = ${a}$ abajo queda $0$ y no se puede dividir. Con $x = ${a + 1}$ abajo queda $1$, sin problema.` : `Prueba: con $x = ${tin}$ lo de adentro de la raíz vale $1$ y se puede calcular. Con $x = ${tout}$ vale $${w === 3 ? 0 : -1}$ y no se puede.`;
         return X(NI(I, dis), {
           q: `¿Cuál es el dominio de $f(x) = ${ex[0]}$?`,
-          sol: { piden: 'Todos los $x$ para los que $f(x)$ es un número real.', estrategia: 'Excluye lo que anula un denominador y lo que deja negativo el radicando.', txt: w === 0 ? `Radicando $\\ge 0$: $x - ${P_(a)} \\ge 0$, o sea $x \\ge ${a}$.` : w === 1 ? `Radicando $\\ge 0$: $${a} - x \\ge 0$, o sea $x \\le ${a}$.` : w === 2 ? `El denominador no puede ser 0: $x \\ne ${a}$.` : `La raíz está en el denominador: el radicando debe ser POSITIVO (ni negativo ni 0): $x > ${a}$.`, res: tx`\text{Dom } f = ${IV(I)}`, fig: nlFig(I, ivAlt(I)) },
+          sol: {
+            v: 2, piden: 'Todos los valores de $x$ para los que $f(x)$ es un número real.',
+            metodo: { f: 'dominio-recorrido', t: 'Quita los $x$ que dejan un denominador en $0$ o un número negativo dentro de una raíz cuadrada.' },
+            pasos, fig: nlFig(I, ivAlt(I)), comp,
+            si: {
+              signo: { t: `El número quedó con el signo cambiado. Lo prohibido sale de igualar $${rad}$ a $0$: eso da $x = ${a}$.`, paso: 2 },
+              todos: { t: 'Dijiste todos los reales. Pero hay valores prohibidos: revisa la raíz o el denominador.', paso: 1 },
+              abierto: { t: `Dejaste afuera $${a}$. Ahí lo de adentro vale $0$, y $\\sqrt{0} = 0$ sí existe.`, paso: 3 },
+              alReves: { t: 'La desigualdad quedó al revés. Revisa el despeje: cuál lado debe ser mayor o igual a $0$.', paso: 2 },
+              cerrado: { t: `Incluiste $${a}$. Ahí abajo queda $\\sqrt{0} = 0$, y no se divide entre $0$.`, paso: 1 },
+              soloDen: { t: `Solo quitaste $${a}$. Pero la raíz además pide que lo de adentro no sea negativo.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `f3${w},${a}`, sy: { e: `continuous_domain(${ex[1]}, x, S.Reals)` }
         });
       } },
@@ -4522,9 +4578,18 @@
         const fn = () => { const ys = xs.map(Y); return `$\\{${PTS(xs, ys)}\\}$`; };
         const rep = xs[R.int(0, 2)], ysb = xs.map(Y), bad = `$\\{${PTS(xs.concat([rep]), ysb.concat([ysb[xs.indexOf(rep)] + R.int(1, 3)]))}\\}$`;
         const same = R.int(-3, 5), yf = `$\\{${PTS(xs, xs.map(() => same))}\\}$`;
-        return X(CON(R, bad, [{ t: yf, mis: 'funcion-def' }, fn(), fn(), fn(), fn()]), {
+        return X(CON(R, bad, [{ t: yf, mis: 'funcion-def', e: 'mismaY' }, fn(), fn(), fn(), fn()]), {
           q: '¿Cuál de estas relaciones NO es una función?', kind: 'concepto',
-          sol: { piden: 'La relación en la que una misma entrada tiene dos salidas.', txt: `En ${bad} la entrada $x = ${rep}$ aparece con dos valores distintos de $y$. Que varias entradas tengan la misma salida (como en ${yf}) sí está permitido.`, res: tx`x = ${rep}\ \text{tiene dos salidas}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La relación en la que una misma entrada tiene dos salidas.',
+            metodo: { f: 'funcion', t: 'Una función da UNA sola salida $y$ por cada entrada $x$.' },
+            pasos: [
+              { t: `Busca una $x$ repetida. En ${bad}, $x = ${rep}$ aparece dos veces.`, por: ['¿Por qué buscar $x$ repetidas?', 'Una $x$ que aparece dos veces podría tener dos salidas. Eso es lo que una función no permite.'] },
+              { t: `Sus dos salidas son distintas: esa relación no es función.`, por: ['¿Y si varias $x$ tienen la misma $y$?', `Eso sí está permitido, como en ${yf}. Lo prohibido es una entrada con dos salidas.`] }
+            ],
+            si: { mismaY: { t: 'Que varias entradas tengan la misma salida está permitido. Lo prohibido es una entrada con dos salidas.', paso: 2 } },
+            siSinError: 2
+          },
           key: `f4${bad}`
         });
       } },
@@ -4532,18 +4597,35 @@
         const xs = [-4, -2, 0, 2, 4], ys = xs.map(() => R.int(-4, 4)), i = R.int(0, 4), w = R.int(0, 1);
         if (new Set(ys).size < 4) return null;
         const fig = { kind: 'cart', x: [-5, 5], y: [-5, 5], grid: true, curves: [{ pts: xs.map((x, j) => [x, ys[j]]) }], pts: xs.map((x, j) => ({ p: [x, ys[j]] })), alt: `Gráfica de f formada por segmentos que unen los puntos ${xs.map((x, j) => `(${x}, ${ys[j]})`).join(', ')}` };
+        const met = { f: 'funcion', t: 'Cada punto de la gráfica es $(x;\\ f(x))$: la $x$ se lee abajo y la salida, en la altura.' };
         if (w === 0 || ys.filter(y => y === ys[i]).length > 1) {
           const ans = ys[i];
-          return X(NX(ans, [{ v: xs[i], mis: 'lectura' }, { v: ys[Math.min(4, i + 1)], mis: 'lectura' }, { v: -ans, mis: 'signo' }]), {
+          return X(NX(ans, [{ v: xs[i], mis: 'lectura', e: 'xEnVez' }, { v: ys[Math.min(4, i + 1)], mis: 'lectura' }, { v: -ans, mis: 'signo' }]), {
             q: `En la figura está la gráfica de $f$. ¿Cuánto vale $f(${xs[i]})$?`, fig,
-            sol: { piden: `La altura de la gráfica cuando $x = ${xs[i]}$.`, estrategia: `Ubica $x = ${xs[i]}$ en el eje horizontal, sube (o baja) hasta la gráfica y lee el valor de $y$.`, pasos: [[tx`x = ${xs[i]} \;\to\; \text{punto } (${xs[i]};\ ${ys[i]})`, ''], [tx`f(${xs[i]}) = ${ans}`, '']], res: tx`f(${xs[i]}) = ${ans}` },
+            sol: {
+              v: 2, piden: `La altura de la gráfica cuando $x = ${xs[i]}$.`, metodo: met,
+              pasos: [
+                { t: `Ubica $x = ${xs[i]}$ en el eje horizontal.`, por: ['¿Por qué en el eje horizontal?', 'Las entradas $x$ se leen en el eje horizontal. Las salidas, en el vertical.'] },
+                { t: `Sube o baja hasta la gráfica: llegas al punto $${ptT(xs[i], ys[i])}$. Entonces $f(${xs[i]}) = ${ans}$.`, por: ['¿Por qué la altura es la respuesta?', `$f(${xs[i]})$ es la salida cuando la entrada es $${xs[i]}$. En la gráfica, la salida es la altura del punto.`] }
+              ],
+              comp: `Cuenta en la cuadrícula: el punto está ${ans === 0 ? 'sobre el eje horizontal' : `${Math.abs(ans)} ${Math.abs(ans) === 1 ? 'cuadro' : 'cuadros'} ${ans > 0 ? 'arriba' : 'abajo'} del eje horizontal`}.`,
+              si: { xEnVez: { t: 'Respondiste la entrada $x$. Piden la salida: la altura del punto.', paso: 2 } }, siSinError: 2
+            },
             key: `f5a${ys.join(',')},${i}`, sy: { e: `Integer(${ys[i]})` }
           });
         }
         const ans = xs[i];
-        return X(NX(ans, [{ v: ys[i], mis: 'lectura' }, { v: -ans, mis: 'signo' }, { v: xs[(i + 1) % 5], mis: 'lectura' }]), {
+        return X(NX(ans, [{ v: ys[i], mis: 'lectura', e: 'yEnVez' }, { v: -ans, mis: 'signo' }, { v: xs[(i + 1) % 5], mis: 'lectura' }]), {
           q: `En la figura está la gráfica de $f$. ¿Para qué valor de $x$ se cumple $f(x) = ${ys[i]}$?`, fig,
-          sol: { piden: `La entrada $x$ cuya salida es ${ys[i]}.`, estrategia: `Busca en la gráfica el punto de altura $y = ${ys[i]}$ y lee su $x$.`, pasos: [[tx`y = ${ys[i]} \;\to\; \text{punto } (${xs[i]};\ ${ys[i]})`, 'solo hay uno'], [tx`x = ${ans}`, '']], res: tx`x = ${ans}` },
+          sol: {
+            v: 2, piden: `La entrada $x$ cuya salida es $${ys[i]}$.`, metodo: met,
+            pasos: [
+              { t: `Ubica la altura $y = ${ys[i]}$ en el eje vertical y avanza en horizontal hasta la gráfica.`, por: ['¿Por qué en horizontal?', `Todos los puntos con salida $${ys[i]}$ están a esa misma altura.`] },
+              { t: `Llegas al punto marcado $${ptT(xs[i], ys[i])}$. Baja o sube al eje horizontal: $x = ${ans}$.`, por: ['¿Cómo se lee la $x$?', 'Desde el punto, ve en vertical hasta el eje horizontal y lee el número.'] }
+            ],
+            comp: `Revisa al revés: en $x = ${ans}$, la gráfica tiene altura $${ys[i]}$.`,
+            si: { yEnVez: { t: 'Respondiste la altura. Piden la entrada $x$ que da esa altura.', paso: 2 } }, siSinError: 2
+          },
           key: `f5b${ys.join(',')},${i}`, sy: { e: `Integer(${xs[i]})` }
         });
       } },
@@ -4551,9 +4633,24 @@
         const h = R.int(-5, 5), k = R.int(-6, 6), up = R.int(0, 1) === 1;
         const f = up ? tx`(${lf(1, -h)})^2 ${k ? pm(k) : ''}` : tx`${k} - (${lf(1, -h)})^2`;
         const I = up ? [{ a: F(k), b: null, ca: true }] : [{ a: null, b: F(k), cb: true }];
-        return X(NI(I, [{ v: up ? [{ a: F(h), b: null, ca: true }] : [{ a: null, b: F(h), cb: true }], mis: 'lectura' }, { v: up ? [{ a: F(k), b: null }] : [{ a: null, b: F(k) }], mis: 'corchete' }, { v: up ? [{ a: null, b: F(k), cb: true }] : [{ a: F(k), b: null, ca: true }], mis: 'signo' }]), {
+        return X(NI(I, [Object.assign({ v: up ? [{ a: F(h), b: null, ca: true }] : [{ a: null, b: F(h), cb: true }], mis: 'lectura' }, h !== k ? { e: 'conH' } : {}), { v: up ? [{ a: F(k), b: null }] : [{ a: null, b: F(k) }], mis: 'corchete', e: 'abierto' }, { v: up ? [{ a: null, b: F(k), cb: true }] : [{ a: F(k), b: null, ca: true }], mis: 'signo', e: 'alReves' }]), {
           q: `¿Cuál es el recorrido de $f(x) = ${f}$?`, kind: 'concepto',
-          sol: { piden: 'Todos los valores que puede tomar $f(x)$.', estrategia: 'Un cuadrado nunca es negativo: $(x - h)^2 \\ge 0$, y vale 0 en $x = h$.', txt: up ? `Como $(${lf(1, -h)})^2 \\ge 0$, entonces $f(x) \\ge ${k}$, y el valor $${k}$ sí se alcanza (en $x = ${h}$).` : `Como $(${lf(1, -h)})^2 \\ge 0$, a $${k}$ se le resta algo no negativo: $f(x) \\le ${k}$, y $${k}$ se alcanza en $x = ${h}$.`, res: tx`\text{Rec } f = ${IV(I)}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'Todos los valores que puede tomar $f(x)$: sus salidas.',
+            metodo: { f: 'dominio-recorrido', t: 'Un cuadrado nunca es negativo. Eso dice cuál es la salida más pequeña, o la más grande.' },
+            pasos: [
+              { t: `Un cuadrado nunca es negativo: $(${lf(1, -h)})^2 \\ge 0$, y vale $0$ en $x = ${h}$.`, por: ['¿Por qué nunca es negativo?', 'Un número multiplicado por sí mismo da positivo, o $0$ si el número es $0$.'] },
+              up ? { t: `Se le ${k >= 0 ? 'suma' : 'resta'} ${k >= 0 ? `$${k}$` : `$${-k}$`}: $f(x) \\ge ${k}$, y $f(${h}) = ${k}$.`, por: [`¿Por qué se incluye $${k}$?`, `En $x = ${h}$ el cuadrado vale $0$, así que la salida es exactamente $${k}$.`] }
+                : { t: `A $${k}$ se le resta algo que no es negativo: $f(x) \\le ${k}$, y $f(${h}) = ${k}$.`, por: [`¿Por qué se incluye $${k}$?`, `En $x = ${h}$ se resta $0$, así que la salida es exactamente $${k}$.`] },
+              { t: tx`Escribe el recorrido: $${IV(I)}$.`, por: ['¿En qué eje se lee el recorrido?', 'En el vertical: son las salidas. El dominio, en cambio, son las entradas.'] }
+            ],
+            comp: `Prueba: $f(${h}) = ${k}$ y $f(${h + 1}) = ${up ? k + 1 : k - 1}$. Las salidas ${up ? 'suben' : 'bajan'} desde $${k}$.`,
+            si: {
+              conH: { t: `Usaste $${h}$, la $x$ donde el cuadrado vale $0$. El recorrido son las salidas: empieza en $f(${h}) = ${k}$.`, paso: 2 },
+              abierto: { t: `Dejaste afuera $${k}$. Pero $f(${h}) = ${k}$: ese valor sí se alcanza.`, paso: 2 },
+              alReves: { t: up ? `El cuadrado se suma, así que $f(x)$ nunca baja de $${k}$.` : `El cuadrado se resta, así que $f(x)$ nunca pasa de $${k}$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `f6${h},${k},${up}`, sy: { e: `function_range(${up ? `(x-(${h}))**2+(${k})` : `${k}-(x-(${h}))**2`}, x, S.Reals)` }
         });
       } }

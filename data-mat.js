@@ -1507,6 +1507,106 @@
       no: '<p>La ley de los signos es para multiplicar y dividir; en la suma, signos distintos se RESTAN y queda el signo del de mayor valor absoluto: $-7 + 3 = -4$.</p>',
       porque: '<p>Multiplicar por $-1$ refleja el número al otro lado del 0; hacerlo dos veces lo devuelve a su lugar. Por eso $(-)(-) = +$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Sumar y restar enteros',
+        para: 'Casi todas las cuentas de la EPN y la PAA mezclan números positivos y negativos. Un signo mal puesto cambia la respuesta.',
+        palabras: [['Enteros', 'los números sin coma, positivos, negativos y el cero: $\\ldots, -2, -1, 0, 1, 2, \\ldots$'], ['Recta numérica', 'una recta con el cero en el medio. Los positivos van a la derecha y los negativos, a la izquierda.']],
+        concreto: {
+          t: 'En la mañana el termómetro marca $-3$ grados. Al mediodía sube $5$ grados.',
+          pasos: [
+            { t: 'Sube $3$ grados y llega al cero: $-3 + 3 = 0$.', por: ['¿Por qué primero hasta el cero?', 'Desde $-3$ faltan $3$ grados para llegar al cero. Es más fácil contar por partes.'] },
+            { t: 'Le quedan $5 - 3 = 2$ grados por subir: llega a $2$.', por: ['¿De dónde sale el $5 - 3$?', 'Debía subir $5$ en total y ya subió $3$.'] }
+          ],
+          cierre: 'Al mediodía marca $2$ grados: $-3 + 5 = 2$.'
+        },
+        metodo: {
+          t: 'En la recta numérica, sumar un positivo avanza a la derecha y restarlo retrocede a la izquierda.',
+          pasos: [
+            { t: 'Calcula $4 - 9$: desde $4$ retrocede $9$ lugares y llegas a $-5$.', por: ['¿Cómo se cuenta sin perderse?', 'Retrocede $4$ hasta el cero y luego los $5$ que faltan.'] },
+            { t: 'Restar un negativo es sumar: $2 - (-6) = 2 + 6 = 8$.', por: ['¿Por qué restar un negativo suma?', 'Quitar una deuda de $6$ es como recibir $6$. El resultado sube.'] }
+          ],
+          conecta: 'El termómetro es una recta numérica de pie. Subir es avanzar y bajar es retroceder.'
+        },
+        ejemplo2: {
+          cambia: 'los dos números son negativos',
+          t: 'En la noche marca $-3$ grados y baja $4$ grados más.',
+          pasos: [
+            { t: 'Bajar es restar: $-3 - 4$.', por: ['¿Por qué se resta?', 'La temperatura se aleja hacia abajo, a la izquierda de la recta.'] },
+            { t: 'Desde $-3$ retrocede $4$ lugares: $-3 - 4 = -7$.', por: ['¿Por qué no da $-1$?', 'Ya estaba bajo cero y sigue bajando. Se aleja más del cero, no se acerca.'] }
+          ],
+          cierre: 'Marca $-7$ grados. Cuando los dos van hacia abajo, se juntan las distancias y se deja el menos.'
+        },
+        error: 'Restar los números sin mirar hacia dónde se mueve. En $-3 - 4$, el resultado no es $-1$: los dos pasos van hacia la izquierda.',
+        fichas: ['enteros-signos'],
+        ahora: { q: 'Calcula $-8 + 5$ y $-2 - 6$.', sol: ['$-8 + 5$: desde $-8$ avanza $5$ a la derecha y llegas a $-3$.', '$-2 - 6$: desde $-2$ retrocede $6$ y llegas a $-8$.'] }
+      },
+      {
+        t: 'Multiplicar y dividir enteros',
+        para: 'En la EPN hay potencias, productos y fracciones con negativos. La ley de los signos dice el signo del resultado.',
+        palabras: [['Ley de los signos', 'la regla que dice el signo de un producto o de una división.'], ['Producto', 'el resultado de una multiplicación.']],
+        concreto: {
+          t: 'Pierdes $3$ dólares cada día durante $4$ días.',
+          pasos: [
+            { t: 'Una pérdida de $3$ es $-3$. Cuatro veces: $4 \\cdot (-3) = -12$.', por: ['¿Por qué el resultado es negativo?', 'Juntas cuatro pérdidas. Todo junto sigue siendo una pérdida.'] }
+          ],
+          cierre: 'Perdiste $12$ dólares: $4 \\cdot (-3) = -12$.'
+        },
+        metodo: {
+          t: 'Multiplica o divide los números sin signo. Luego pon el signo con la ley de los signos.',
+          pasos: [
+            { t: 'Signos iguales dan positivo: $(-6) \\cdot (-2) = 12$.', por: ['¿Por qué menos por menos da más?', 'Multiplicar por $-1$ da la vuelta al número en la recta. Dar dos vueltas lo deja como estaba.'] },
+            { t: 'Signos distintos dan negativo: $(-20) \\div 5 = -4$.', por: ['¿Vale la misma regla al dividir?', 'Sí. Dividir es la operación contraria de multiplicar: $5 \\cdot (-4) = -20$.'] }
+          ],
+          conecta: 'En el caso, $4$ es positivo y $-3$ es negativo. Signos distintos: por eso salió negativo.'
+        },
+        ejemplo2: {
+          cambia: 'hay tres factores',
+          t: 'Calcula $(-2) \\cdot (-3) \\cdot (-5)$.',
+          pasos: [
+            { t: 'Los dos primeros: $(-2) \\cdot (-3) = 6$.', por: ['¿Por qué da positivo?', 'Son dos negativos: signos iguales dan positivo.'] },
+            { t: 'Luego $6 \\cdot (-5) = -30$.', por: ['¿Hay un atajo para el signo?', 'Cuenta los negativos. Si son pares, el resultado es positivo; si son impares, negativo. Aquí hay tres.'] }
+          ],
+          cierre: 'El resultado es $-30$. Se hace igual que con dos factores, de dos en dos.'
+        },
+        error: 'Usar la ley de los signos en una suma. En $-3 - 4$ no hay producto: el resultado es $-7$, no $12$ ni $7$.',
+        fichas: ['enteros-signos', 'jerarquia'],
+        ahora: { q: 'Calcula $(-36) \\div (-4)$ y $(-1) \\cdot 7 \\cdot (-2)$.', sol: ['$36 \\div 4 = 9$ y los signos son iguales: $(-36) \\div (-4) = 9$.', 'Hay dos negativos, un número par: el resultado es positivo. $1 \\cdot 7 \\cdot 2 = 14$.'] }
+      },
+      {
+        t: 'Valor absoluto y comparar enteros',
+        para: 'La PAA pregunta qué número es mayor o qué tan lejos está del cero. La EPN usa el valor absoluto en ecuaciones.',
+        palabras: [['Valor absoluto', 'la distancia de un número al cero. Se escribe entre barras: $|-5| = 5$.'], ['Mayor que ($>$) y menor que ($<$)', 'en la recta, el número de la derecha es el mayor.']],
+        concreto: {
+          t: 'Ana vive $5$ cuadras al oeste de la plaza y Beto, $3$ cuadras al este.',
+          pasos: [
+            { t: 'Con la plaza en el cero, Ana está en $-5$ y Beto en $3$.', por: ['¿Por qué Ana es negativa?', 'El oeste queda a la izquierda, del lado de los negativos.'] },
+            { t: 'Ana camina $5$ cuadras para llegar a la plaza, y Beto $3$.', por: ['¿Por qué Ana camina $5$ y no $-5$?', 'Una distancia nunca es negativa. El signo dice el lado; la distancia, cuánto caminas.'] }
+          ],
+          cierre: 'Ana está más lejos de la plaza: $|-5| = 5$ y $|3| = 3$.'
+        },
+        metodo: {
+          t: 'El valor absoluto quita el signo. Para comparar, mira qué número queda más a la derecha.',
+          pasos: [
+            { t: 'Valor absoluto: $|-8| = 8$ y $|8| = 8$.', por: ['¿Por qué dan lo mismo?', 'Los dos están a $8$ lugares del cero, uno a cada lado.'] },
+            { t: 'Comparar: $-2 > -7$.', por: ['¿Por qué $-2$ es mayor si $7$ es más grande?', 'En la recta, $-2$ está a la derecha de $-7$. Debe menos: $2$ dólares es menos que $7$.'] }
+          ],
+          conecta: 'Ana en $-5$ está más lejos del cero que Beto. Pero $-5 < 3$: estar lejos no es ser mayor.'
+        },
+        ejemplo2: {
+          cambia: 'los dos números son negativos',
+          t: 'Compara $-5$ y $-3$, y compara sus valores absolutos.',
+          pasos: [
+            { t: 'En la recta, $-3$ está a la derecha: $-3 > -5$.', por: ['¿Cómo se ve rápido?', 'Entre dos negativos, es mayor el que está más cerca del cero.'] },
+            { t: 'Pero $|-5| = 5$ y $|-3| = 3$: el valor absoluto de $-5$ es mayor.', por: ['¿Por qué se invierte?', 'El valor absoluto mide distancia al cero, y $-5$ está más lejos.'] }
+          ],
+          cierre: 'Con negativos, el número mayor tiene el valor absoluto menor.'
+        },
+        error: 'Creer que $-7$ es mayor que $-2$ porque $7$ es mayor que $2$. Con negativos se mira la posición en la recta.',
+        fichas: ['valor-absoluto', 'comparar-enteros'],
+        ahora: { q: 'Ordena de menor a mayor: $-4$, $1$, $-9$, $0$.', sol: ['El más a la izquierda es $-9$, luego $-4$, luego $0$ y al final $1$.', 'Orden: $-9 < -4 < 0 < 1$.'] }
+      }
+    ],
     ej: [[0, 3], [1, 5], [4, 2]],
     errores: ['Creer que $-8 > -3$.', 'Confundir $-(-5) = 5$ con $-5$.', 'Aplicar la ley de los signos a la suma: $-3 + (-4) = 7$ ✗.', 'Olvidar que $|a - b| = |b - a|$.'],
     preguntas: [
@@ -1667,6 +1767,109 @@
       no: '<p>No confundas: si la respuesta debe ser MAYOR que los datos (coincidir), es el mcm; si debe ser MENOR (cortar en trozos), es el MCD. Un impar no es necesariamente primo.</p>',
       porque: '<p>Un divisor común solo puede usar primos que están en ambos números, y como mucho tantas veces como en el que menos los tiene. Un múltiplo común necesita todos los primos de ambos.</p>'
     }),
+    leccion: [
+      {
+        t: 'Múltiplos, divisores y números primos',
+        para: 'La PAA pregunta por divisores, múltiplos y primos. Son la base para simplificar fracciones en la EPN.',
+        palabras: [['Divisor', 'un número que divide a otro sin dejar residuo: $3$ es divisor de $12$.'], ['Múltiplo', 'el resultado de multiplicar un número por $1, 2, 3, \\ldots$: $12$ es múltiplo de $3$.'], ['Número primo', 'un número mayor que $1$ con solo dos divisores: el $1$ y él mismo.']],
+        concreto: {
+          t: 'Tienes $12$ galletas y quieres repartirlas en bolsas iguales, sin que sobre ninguna.',
+          pasos: [
+            { t: 'Se puede en bolsas de $1, 2, 3, 4, 6$ o $12$ galletas.', por: ['¿Cómo se sabe cuáles sirven?', 'Sirve un tamaño si $12$ se divide para él sin residuo. Por ejemplo, $12 \\div 4 = 3$ bolsas.'] },
+            { t: 'Con bolsas de $5$ no se puede: caben $2$ bolsas y sobran galletas.', por: ['¿Cuántas sobran?', 'Dos bolsas de $5$ usan $10$ galletas, y $12 - 10 = 2$. Sobran $2$.'] }
+          ],
+          cierre: 'Los divisores de $12$ son $1, 2, 3, 4, 6$ y $12$.'
+        },
+        metodo: {
+          t: 'Para hallar los divisores, prueba en pares: cada divisor tiene un compañero que multiplicado da el número.',
+          pasos: [
+            { t: 'Para $18$: $1 \\cdot 18$, $2 \\cdot 9$, $3 \\cdot 6$.', por: ['¿Cuándo se deja de probar?', 'Cuando llegas a un compañero que ya salió. El $4$ y el $5$ no sirven, y el $6$ ya apareció con el $3$.'] },
+            { t: 'Los divisores de $18$ son $1, 2, 3, 6, 9$ y $18$.', por: ['¿Y los múltiplos de $18$?', 'Son $18, 36, 54, \\ldots$: se multiplican por $1, 2, 3, \\ldots$ y nunca se acaban.'] }
+          ],
+          conecta: 'Con las galletas, cada tamaño de bolsa tenía su número de bolsas. Ese es el compañero.'
+        },
+        ejemplo2: {
+          cambia: 'el número solo tiene un par',
+          t: '¿Cuáles son los divisores de $13$?',
+          pasos: [
+            { t: 'Prueba $2$ y $3$: $13 \\div 2$ y $13 \\div 3$ dejan residuo.', por: ['¿Por qué basta llegar a $3$?', 'El compañero de $4$ sería menor que $4$, y los menores ya no funcionaron. Basta probar hasta que $n \\cdot n$ pase de $13$.'] },
+            { t: 'Solo queda el par $1 \\cdot 13$.', por: ['¿Qué significa eso?', 'Que $13$ tiene solo dos divisores, el $1$ y él mismo. Es primo.'] }
+          ],
+          cierre: '$13$ es primo. Con $13$ galletas solo hay bolsas de $1$ o una bolsa de $13$.'
+        },
+        error: 'Pensar que todo número impar es primo. $9$ es impar, pero $9 = 3 \\cdot 3$. Tampoco el $1$ es primo: tiene un solo divisor.',
+        fichas: ['numeros-primos'],
+        ahora: { q: 'Escribe los divisores de $20$. ¿Es primo?', sol: ['Pares: $1 \\cdot 20$, $2 \\cdot 10$, $4 \\cdot 5$. El $3$ no sirve.', 'Divisores: $1, 2, 4, 5, 10, 20$. Tiene más de dos, así que no es primo.'] }
+      },
+      {
+        t: 'Descomponer en factores primos',
+        para: 'Para el MCD, el mcm y simplificar raíces hay que escribir un número como producto de primos.',
+        palabras: [['Factor', 'cada número que se multiplica en un producto.'], ['Descomposición en primos', 'escribir un número como multiplicación de solo primos: $12 = 2 \\cdot 2 \\cdot 3$.'], ['Potencia', 'un factor repetido se escribe con exponente: $2 \\cdot 2 = 2^2$.']],
+        concreto: {
+          t: 'Parte el $12$ en factores hasta que no se pueda más.',
+          pasos: [
+            { t: '$12 = 2 \\cdot 6$.', por: ['¿Por qué empezar con $2$?', 'Es el primo más pequeño, y $12$ es par.'] },
+            { t: 'El $6$ todavía se parte: $6 = 2 \\cdot 3$. Así $12 = 2 \\cdot 2 \\cdot 3$.', por: ['¿Cuándo se para?', 'Cuando todos los factores son primos. $2$ y $3$ ya no se parten.'] }
+          ],
+          cierre: '$12 = 2^2 \\cdot 3$.'
+        },
+        metodo: {
+          t: 'Divide para el primo más pequeño que se pueda, una y otra vez, hasta llegar a $1$.',
+          pasos: [
+            { t: 'Para $60$: $60 \\div 2 = 30$, $30 \\div 2 = 15$.', por: ['¿Por qué se repite el $2$?', 'Mientras el número sea par, se sigue dividiendo para $2$.'] },
+            { t: '$15 \\div 3 = 5$ y $5 \\div 5 = 1$.', por: ['¿Por qué ahora $3$?', '$15$ es impar, así que $2$ ya no sirve. El siguiente primo es $3$.'] },
+            { t: 'Junta los divisores usados: $60 = 2^2 \\cdot 3 \\cdot 5$.', por: ['¿Cómo se comprueba?', 'Multiplica de vuelta: $4 \\cdot 3 \\cdot 5 = 60$.'] }
+          ],
+          conecta: 'Es lo mismo que partir el $12$, pero en una lista ordenada. Así no se pierde ningún factor.'
+        },
+        ejemplo2: {
+          cambia: 'el número no es par',
+          t: 'Descompón $45$.',
+          pasos: [
+            { t: '$45$ es impar: empieza con $3$. $45 \\div 3 = 15$ y $15 \\div 3 = 5$.', por: ['¿Cómo se sabe que $3$ divide a $45$?', 'Suma sus cifras: $4 + 5 = 9$. Si la suma es múltiplo de $3$, el número también.'] },
+            { t: '$5 \\div 5 = 1$. Entonces $45 = 3^2 \\cdot 5$.', por: ['¿Por qué termina en $1$?', 'Cuando queda $1$, ya no hay nada más que partir.'] }
+          ],
+          cierre: 'El método es igual: solo se empieza por el primer primo que sirve.'
+        },
+        error: 'Dejar un factor que no es primo, como $60 = 4 \\cdot 15$. El $4$ y el $15$ todavía se parten.',
+        fichas: ['factores-primos', 'numeros-primos'],
+        ahora: { q: 'Descompón $84$ en factores primos.', sol: ['$84 \\div 2 = 42$, $42 \\div 2 = 21$, $21 \\div 3 = 7$, $7 \\div 7 = 1$.', '$84 = 2^2 \\cdot 3 \\cdot 7$. Comprueba: $4 \\cdot 3 \\cdot 7 = 84$.'] }
+      },
+      {
+        t: 'MCD y mcm',
+        para: 'La PAA plantea problemas de repartir en grupos iguales o de cosas que coinciden. Unos piden el MCD y otros, el mcm.',
+        palabras: [['MCD', 'máximo común divisor: el número más grande que divide a los dos.'], ['mcm', 'mínimo común múltiplo: el número más pequeño que es múltiplo de los dos.']],
+        concreto: {
+          t: 'Un bus pasa cada $4$ minutos y otro cada $6$. Pasaron juntos a las $8{:}00$. ¿Cuándo vuelven a coincidir?',
+          pasos: [
+            { t: 'El primero pasa a los $4, 8, 12, 16, \\ldots$ minutos. El segundo, a los $6, 12, 18, \\ldots$', por: ['¿Por qué se hacen listas de múltiplos?', 'Cada bus pasa cuando se cumple su intervalo una, dos, tres veces.'] },
+            { t: 'El primer número que aparece en las dos listas es $12$.', por: ['¿Por qué el primero?', 'Preguntan cuándo vuelven a coincidir: la primera vez, no cualquiera.'] }
+          ],
+          cierre: 'Coinciden a las $8{:}12$. El $12$ es el mcm de $4$ y $6$.'
+        },
+        metodo: {
+          t: 'Descompón en primos. El MCD toma los primos comunes con el menor exponente; el mcm, todos con el mayor.',
+          pasos: [
+            { t: '$4 = 2^2$ y $6 = 2 \\cdot 3$.', por: ['¿Por qué descomponer?', 'Con listas largas uno se equivoca a menudo. Los primos muestran qué comparten los números.'] },
+            { t: 'MCD: el único primo común es $2$, con el menor exponente: $2$.', por: ['¿Por qué el menor exponente?', 'El divisor debe caber en los dos. $6$ tiene un solo $2$, así que $2^2$ no cabe en $6$.'] },
+            { t: 'mcm: todos los primos con el mayor exponente: $2^2 \\cdot 3 = 12$.', por: ['¿Por qué el mayor exponente?', 'El múltiplo debe contener a los dos números enteros. Necesita los dos $2$ del $4$ y el $3$ del $6$.'] }
+          ],
+          conecta: 'Sale el mismo $12$ de las listas de los buses, sin escribir las listas.'
+        },
+        ejemplo2: {
+          cambia: 'se reparte en grupos: piden el MCD',
+          t: 'Hay $18$ manzanas y $24$ naranjas. Se arman fundas iguales, lo más grandes posible, sin que sobre nada. ¿Cuántas fundas?',
+          pasos: [
+            { t: '$18 = 2 \\cdot 3^2$ y $24 = 2^3 \\cdot 3$.', por: ['¿Por qué se usa el MCD?', 'El número de fundas debe dividir a $18$ y a $24$. Y se quiere el más grande posible.'] },
+            { t: 'Comunes con el menor exponente: $2 \\cdot 3 = 6$ fundas.', por: ['¿Qué lleva cada funda?', '$18 \\div 6 = 3$ manzanas y $24 \\div 6 = 4$ naranjas.'] }
+          ],
+          cierre: 'Son $6$ fundas. «Repartir en grupos iguales» pide el MCD; «volver a coincidir» pide el mcm.'
+        },
+        error: 'Usar el mcm cuando se reparte. El mcm de $18$ y $24$ es $72$: no se pueden armar $72$ fundas con $18$ manzanas.',
+        fichas: ['mcd-mcm', 'factores-primos'],
+        ahora: { q: 'Calcula el MCD y el mcm de $12$ y $30$.', sol: ['$12 = 2^2 \\cdot 3$ y $30 = 2 \\cdot 3 \\cdot 5$.', 'MCD: $2 \\cdot 3 = 6$. mcm: $2^2 \\cdot 3 \\cdot 5 = 60$.'] }
+      }
+    ],
     ej: [[0, 4], [2, 6], [5, 3]],
     errores: ['Usar el mcm donde va el MCD (o al revés).', 'Creer que 1 es primo, o que 51 y 91 son primos.', 'En el MCD tomar el mayor exponente.', 'Olvidar factores primos que aparecen en un solo número al calcular el mcm.'],
     preguntas: [
@@ -1815,6 +2018,106 @@
       no: '<p>No separes una fracción por su denominador: $\\dfrac{1}{a + b} \\ne \\dfrac1a + \\dfrac1b$. En una fracción compuesta, mira bien cuál es la raya principal (la más larga).</p>',
       porque: '<p>Si $x = 0{,}\\overline{3}$, entonces $10x = 3{,}\\overline{3}$; al restar, $9x = 3$ y $x = \\dfrac13$. Ese truco funciona con cualquier período.</p>'
     }),
+    leccion: [
+      {
+        t: 'Números mixtos',
+        para: 'En la PAA aparecen medidas como $2\\tfrac{1}{2}$ tazas. Para operar con ellas hay que pasarlas a fracción.',
+        palabras: [['Número mixto', 'un entero junto a una fracción: $2\\tfrac{1}{2}$ se lee «dos y un medio».'], ['Fracción impropia', 'una fracción con el numerador mayor que el denominador, como $\\dfrac{5}{2}$.']],
+        concreto: {
+          t: 'Tienes $2$ pizzas enteras y media pizza más. ¿Cuántas mitades tienes?',
+          pasos: [
+            { t: 'Cada pizza entera tiene $2$ mitades: $2 \\cdot 2 = 4$ mitades.', por: ['¿Por qué se multiplica?', 'Son $2$ pizzas y cada una se parte en $2$ mitades.'] },
+            { t: 'Suma la media pizza suelta: $4 + 1 = 5$ mitades.', por: ['¿Por qué se suma $1$?', 'La media pizza es una mitad más.'] }
+          ],
+          cierre: 'Tienes $5$ mitades. Así, $2\\tfrac{1}{2}$ es $2 + \\dfrac{1}{2} = \\dfrac{5}{2}$.'
+        },
+        metodo: {
+          t: 'Para pasar a fracción: entero por denominador, más el numerador, sobre el mismo denominador.',
+          pasos: [
+            { t: '$3\\tfrac{2}{5}$: $3 \\cdot 5 + 2 = 17$. Queda $\\dfrac{17}{5}$.', por: ['¿Por qué se multiplica por el denominador?', 'Cada entero tiene $5$ quintos. Tres enteros son $15$ quintos, y se suman los $2$ sueltos.'] },
+            { t: 'Al revés: en $\\dfrac{17}{5}$, el $5$ cabe $3$ veces en $17$ y sobran $2$. Es $3\\tfrac{2}{5}$.', por: ['¿Para qué sirve volver?', 'Algunas opciones vienen como número mixto. La respuesta debe tener la misma forma.'] }
+          ],
+          conecta: 'Con las pizzas: $2$ enteros por $2$ mitades, más $1$ mitad, dio $5$ mitades.'
+        },
+        ejemplo2: {
+          cambia: 'hay que multiplicar números mixtos',
+          t: 'Calcula $1\\tfrac{1}{2} \\cdot 2\\tfrac{2}{3}$.',
+          pasos: [
+            { t: 'Pasa a fracción: $1 + \\dfrac{1}{2} = \\dfrac{3}{2}$ y $2 + \\dfrac{2}{3} = \\dfrac{8}{3}$.', por: ['¿Por qué no multiplicar enteros por enteros?', 'Así se pierden los productos cruzados entre enteros y fracciones. Daría $2\\tfrac{2}{6}$, que es menos.'] },
+            { t: 'Multiplica: $\\dfrac{3}{2} \\cdot \\dfrac{8}{3} = \\dfrac{24}{6} = 4$.', por: ['¿Cómo se multiplican fracciones?', 'Numerador por numerador y denominador por denominador. Luego se simplifica.'] }
+          ],
+          cierre: 'El resultado es $4$. Al multiplicar, pasar a fracción no es opcional.'
+        },
+        error: 'Multiplicar por separado los enteros y las fracciones. $1\\tfrac{1}{2} \\cdot 2\\tfrac{2}{3}$ no es $2\\tfrac{2}{6}$, es $4$.',
+        fichas: ['numero-mixto', 'multiplicar-fracciones'],
+        ahora: { q: 'Pasa $4\\tfrac{3}{4}$ a fracción.', sol: ['$4 \\cdot 4 + 3 = 19$.', 'Queda $\\dfrac{19}{4}$.'] }
+      },
+      {
+        t: 'Fracciones compuestas',
+        para: 'La EPN pone fracciones dentro de otras fracciones. Hay que saber leer cuál es la raya principal.',
+        palabras: [['Fracción compuesta', 'una fracción cuyo numerador o denominador tiene otra fracción.'], ['Raya principal', 'la raya más larga. Separa todo lo de arriba de todo lo de abajo.']],
+        concreto: {
+          t: '¿Cuántas medias tazas caben en $3$ tazas? Se escribe $\\dfrac{3}{\\;\\tfrac{1}{2}\\;}$.',
+          pasos: [
+            { t: 'En cada taza caben $2$ medias tazas.', por: ['¿Por qué $2$?', 'Dos mitades forman un entero.'] },
+            { t: 'En $3$ tazas caben $3 \\cdot 2 = 6$ medias tazas.', por: ['¿Por qué se multiplica?', 'Son $3$ tazas y en cada una caben $2$.'] }
+          ],
+          cierre: '$\\dfrac{3}{\\;\\tfrac{1}{2}\\;} = 6$. Dividir para $\\dfrac{1}{2}$ es multiplicar por $2$.'
+        },
+        metodo: {
+          t: 'Resuelve arriba y abajo por separado. Luego divide: multiplica por la inversa de la fracción de abajo.',
+          pasos: [
+            { t: 'Calcula $\\dfrac{1 + \\tfrac{1}{2}}{\\tfrac{3}{4}}$. Arriba: $1 + \\dfrac{1}{2} = \\dfrac{3}{2}$.', por: ['¿Por qué se resuelve arriba primero?', 'La raya principal agrupa todo lo de arriba, como un paréntesis.'] },
+            { t: 'Divide: $\\dfrac{3}{2} \\div \\dfrac{3}{4} = \\dfrac{3}{2} \\cdot \\dfrac{4}{3} = \\dfrac{12}{6} = 2$.', por: ['¿Qué es la inversa?', 'La fracción dada vuelta: la inversa de $\\dfrac{3}{4}$ es $\\dfrac{4}{3}$.'] }
+          ],
+          conecta: 'Con las tazas, dividir para $\\dfrac{1}{2}$ fue multiplicar por $\\dfrac{2}{1}$, su inversa.'
+        },
+        ejemplo2: {
+          cambia: 'la fracción pequeña está arriba',
+          t: 'Calcula $\\dfrac{\\tfrac{2}{3}}{4}$.',
+          pasos: [
+            { t: 'Es $\\dfrac{2}{3} \\div 4$, y $4 = \\dfrac{4}{1}$.', por: ['¿Por qué escribir $4$ como fracción?', 'Así se ve su inversa: $\\dfrac{1}{4}$.'] },
+            { t: '$\\dfrac{2}{3} \\cdot \\dfrac{1}{4} = \\dfrac{2}{12} = \\dfrac{1}{6}$.', por: ['¿Tiene sentido que dé tan poco?', 'Repartir $\\dfrac{2}{3}$ entre $4$ da un pedazo más pequeño que $\\dfrac{2}{3}$.'] }
+          ],
+          cierre: 'Da $\\dfrac{1}{6}$. El método es el mismo; solo cambia dónde está la fracción.'
+        },
+        error: 'Leer mal la raya principal. $\\dfrac{\\tfrac{2}{3}}{4}$ es $\\dfrac{1}{6}$, pero $\\dfrac{2}{\\tfrac{3}{4}}$ es $\\dfrac{8}{3}$.',
+        fichas: ['fraccion-compuesta', 'multiplicar-fracciones'],
+        ahora: { q: 'Calcula $\\dfrac{\\tfrac{1}{2} + \\tfrac{1}{4}}{\\tfrac{1}{8}}$.', sol: ['Arriba: $\\dfrac{2}{4} + \\dfrac{1}{4} = \\dfrac{3}{4}$.', 'Divide: $\\dfrac{3}{4} \\cdot \\dfrac{8}{1} = \\dfrac{24}{4} = 6$.'] }
+      },
+      {
+        t: 'Decimales periódicos a fracción',
+        para: 'La EPN pide pasar decimales como $0{,}333\\ldots$ a fracción. Así se puede operar sin redondear.',
+        palabras: [['Decimal periódico', 'un decimal donde un grupo de cifras se repite sin fin, como $0{,}333\\ldots$'], ['Período', 'el grupo de cifras que se repite. Se marca con una raya encima: $0{,}\\overline{3}$.']],
+        concreto: {
+          t: '¿Qué fracción es $0{,}\\overline{3}$?',
+          pasos: [
+            { t: 'Divide $1 \\div 3$: da $0{,}333\\ldots$ y el $3$ se repite siempre.', por: ['¿Por qué se repite?', 'En la división siempre sobra $1$. Se baja un cero, $10 \\div 3$ da $3$ y vuelve a sobrar $1$.'] }
+          ],
+          cierre: 'Entonces $0{,}\\overline{3} = \\dfrac{1}{3}$.'
+        },
+        metodo: {
+          t: 'Período puro: el período va arriba. Abajo va un $9$ por cada cifra del período.',
+          pasos: [
+            { t: '$0{,}\\overline{3} = \\dfrac{3}{9} = \\dfrac{1}{3}$.', por: ['¿Por qué $9$?', 'Si $x = 0{,}333\\ldots$, entonces $10x = 3{,}333\\ldots$. Al restar, $9x = 3$: el $9$ sale de esa resta.'] },
+            { t: '$0{,}\\overline{27} = \\dfrac{27}{99} = \\dfrac{3}{11}$.', por: ['¿Por qué ahora $99$?', 'El período tiene dos cifras. Se multiplica por $100$, y $100x - x = 99x$.'] }
+          ],
+          conecta: 'Con la regla, $0{,}\\overline{3}$ da $\\dfrac{3}{9}$, que se simplifica a la misma $\\dfrac{1}{3}$ de la división.'
+        },
+        ejemplo2: {
+          cambia: 'hay una cifra antes del período',
+          t: 'Pasa $0{,}1\\overline{6}$ a fracción.',
+          pasos: [
+            { t: 'Arriba: todas las cifras menos las que no se repiten: $16 - 1 = 15$.', por: ['¿Por qué se resta $1$?', 'El $1$ no se repite. Restarlo quita la parte que no es del período.'] },
+            { t: 'Abajo: un $9$ por la cifra del período y un $0$ por la que no: $90$. Queda $\\dfrac{15}{90} = \\dfrac{1}{6}$.', por: ['¿Por qué va un $0$?', 'La cifra que no se repite corre todo un lugar. Eso es dividir para $10$.'] }
+          ],
+          cierre: 'Da $\\dfrac{1}{6}$. Comprueba: $1 \\div 6 = 0{,}1666\\ldots$'
+        },
+        error: 'Poner $10$ o $100$ abajo, como en un decimal exacto. $0{,}\\overline{3}$ no es $\\dfrac{3}{10}$: eso es $0{,}3$, sin repetir.',
+        fichas: ['periodico-a-fraccion'],
+        ahora: { q: 'Pasa $0{,}\\overline{45}$ a fracción.', sol: ['El período tiene dos cifras: $\\dfrac{45}{99}$.', 'Simplifica dividiendo para $9$: $\\dfrac{5}{11}$.'] }
+      }
+    ],
     ej: [[1, 2], [2, 5], [3, 7]],
     errores: ['Sumar «en línea» numeradores y denominadores.', 'En una fracción compuesta, dividir para la raya equivocada.', '$0{,}\\overline{3} = \\dfrac{3}{10}$ ✗ (es $\\dfrac39 = \\dfrac13$).', 'Separar $\\dfrac{1}{a + b}$ en $\\dfrac1a + \\dfrac1b$.'],
     preguntas: [
@@ -1978,6 +2281,108 @@
       no: '<p>La raíz no se reparte en sumas: $\\sqrt{a + b} \\ne \\sqrt a + \\sqrt b$. Solo se suman radicales semejantes: $2\\sqrt3 + 5\\sqrt3 = 7\\sqrt3$, pero $\\sqrt2 + \\sqrt3$ no se junta.</p>',
       porque: '<p>$a^m a^n$ son $m$ factores más $n$ factores: $m + n$ factores. Racionalizar multiplica por 1 escrito como $\\dfrac{\\sqrt a}{\\sqrt a}$, y el conjugado usa $(x - y)(x + y) = x^2 - y^2$ para que desaparezcan las raíces abajo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Leyes de los exponentes',
+        para: 'La EPN pide simplificar potencias con exponentes negativos y fraccionarios. Todas salen de unas pocas leyes.',
+        palabras: [['Base y exponente', 'en $2^5$, la base es $2$ y el exponente $5$ dice cuántas veces se multiplica la base.'], ['Exponente negativo', '$a^{-n}$ significa $\\dfrac{1}{a^n}$: la potencia pasa al denominador.']],
+        concreto: {
+          t: 'Calcula $2^3 \\cdot 2^2$ escribiendo cada factor.',
+          pasos: [
+            { t: '$2^3 = 2 \\cdot 2 \\cdot 2$ y $2^2 = 2 \\cdot 2$.', por: ['¿Qué dice el exponente?', 'Cuántas veces se escribe la base como factor.'] },
+            { t: 'Juntos hay $3 + 2 = 5$ doses: $2^5 = 32$.', por: ['¿Por qué se suman los exponentes?', 'Se cuentan todos los doses que se multiplican: tres del primero y dos del segundo.'] }
+          ],
+          cierre: '$2^3 \\cdot 2^2 = 2^5 = 32$.'
+        },
+        metodo: {
+          t: 'Misma base: al multiplicar se suman los exponentes y al dividir se restan. Potencia de potencia: se multiplican.',
+          pasos: [
+            { t: '$\\dfrac{3^5}{3^2} = 3^{5-2} = 3^3 = 27$.', por: ['¿Por qué se restan?', 'Arriba hay cinco treses y abajo dos. Dos de arriba se cancelan con los de abajo.'] },
+            { t: '$(5^2)^3 = 5^{2 \\cdot 3} = 5^6$.', por: ['¿Por qué se multiplican?', 'Es $5^2$ escrito tres veces: $2 + 2 + 2 = 6$ cincos.'] },
+            { t: '$\\dfrac{2^2}{2^5} = 2^{-3} = \\dfrac{1}{8}$.', por: ['¿De dónde sale el negativo?', 'Restar da $2 - 5 = -3$. Sobran tres doses abajo: $\\dfrac{1}{2^3}$.'] }
+          ],
+          conecta: 'Todas las leyes son contar factores, como en el caso de $2^3 \\cdot 2^2$.'
+        },
+        ejemplo2: {
+          cambia: 'el exponente es una fracción',
+          t: 'Calcula $8^{2/3}$.',
+          pasos: [
+            { t: 'El denominador $3$ es una raíz cúbica: $\\sqrt[3]{8} = 2$.', por: ['¿Por qué una raíz?', 'Por la potencia de potencia, $(8^{1/3})^3 = 8^1 = 8$. Entonces $8^{1/3}$ es el número que al cubo da $8$.'] },
+            { t: 'El numerador $2$ es un cuadrado: $2^2 = 4$.', por: ['¿Por qué se puede hacer en dos partes?', '$\\dfrac{2}{3} = \\dfrac{1}{3} \\cdot 2$. Es una potencia de potencia.'] }
+          ],
+          cierre: '$8^{2/3} = 4$. Las mismas leyes sirven con fracciones.'
+        },
+        error: 'Multiplicar las bases: $2^3 \\cdot 2^2$ no es $4^5$. La base se queda igual y solo se suman los exponentes.',
+        fichas: ['leyes-exponentes'],
+        ahora: { q: 'Simplifica $\\dfrac{a^7 \\cdot a^2}{a^4}$.', sol: ['Arriba: $a^{7+2} = a^9$.', 'Divide: $a^{9-4} = a^5$.'] }
+      },
+      {
+        t: 'Raíces y racionalización',
+        para: 'En la EPN las respuestas suelen venir con raíces simplificadas, como $3\\sqrt{2}$. Hay que llevar el resultado a esa forma.',
+        palabras: [['Raíz cuadrada', '$\\sqrt{a}$ es el número positivo que al cuadrado da $a$: $\\sqrt{9} = 3$.'], ['Cuadrado perfecto', 'un número que es otro al cuadrado: $4, 9, 16, 25, \\ldots$'], ['Racionalizar', 'quitar la raíz del denominador.']],
+        concreto: {
+          t: 'Simplifica $\\sqrt{18}$.',
+          pasos: [
+            { t: 'Busca un cuadrado perfecto que divida a $18$: $18 = 9 \\cdot 2$.', por: ['¿Por qué un cuadrado perfecto?', 'Su raíz es exacta y puede salir de la raíz.'] },
+            { t: '$\\sqrt{9 \\cdot 2} = \\sqrt{9} \\cdot \\sqrt{2} = 3\\sqrt{2}$.', por: ['¿Se puede separar la raíz de un producto?', 'Sí. La raíz de un producto es el producto de las raíces.'] }
+          ],
+          cierre: '$\\sqrt{18} = 3\\sqrt{2}$.'
+        },
+        metodo: {
+          t: 'Saca de la raíz el mayor cuadrado perfecto. Solo se suman raíces con el mismo número adentro.',
+          pasos: [
+            { t: '$\\sqrt{12} + \\sqrt{27} = 2\\sqrt{3} + 3\\sqrt{3}$.', por: ['¿De dónde salen $2$ y $3$?', '$12 = 4 \\cdot 3$ y $27 = 9 \\cdot 3$. Las raíces de $4$ y $9$ son $2$ y $3$.'] },
+            { t: 'Suma como términos semejantes: $5\\sqrt{3}$.', por: ['¿Por qué se pueden sumar?', 'Son $2$ y $3$ veces la misma cosa, $\\sqrt{3}$. Igual que $2$ manzanas más $3$ manzanas.'] }
+          ],
+          conecta: 'Es el mismo truco de $\\sqrt{18}$: separar un cuadrado perfecto.'
+        },
+        ejemplo2: {
+          cambia: 'la raíz está en el denominador',
+          t: 'Racionaliza $\\dfrac{6}{\\sqrt{3}}$.',
+          pasos: [
+            { t: 'Multiplica arriba y abajo por $\\sqrt{3}$: $\\dfrac{6\\sqrt{3}}{3}$.', por: ['¿Por qué no cambia el valor?', 'Multiplicar arriba y abajo por lo mismo es multiplicar por $1$. Y $\\sqrt{3} \\cdot \\sqrt{3} = 3$.'] },
+            { t: 'Simplifica: $\\dfrac{6\\sqrt{3}}{3} = 2\\sqrt{3}$.', por: ['¿Por qué se puede dividir $6$ para $3$?', 'El $3$ de abajo divide a todo lo de arriba, que es $6$ veces $\\sqrt{3}$.'] }
+          ],
+          cierre: 'Queda $2\\sqrt{3}$, sin raíz abajo.'
+        },
+        error: 'Sumar lo de adentro: $\\sqrt{9} + \\sqrt{16}$ no es $\\sqrt{25} = 5$. Es $3 + 4 = 7$.',
+        fichas: ['radicales', 'racionalizar'],
+        ahora: { q: 'Simplifica $\\sqrt{50} - \\sqrt{8}$.', sol: ['$\\sqrt{50} = \\sqrt{25 \\cdot 2} = 5\\sqrt{2}$ y $\\sqrt{8} = \\sqrt{4 \\cdot 2} = 2\\sqrt{2}$.', '$5\\sqrt{2} - 2\\sqrt{2} = 3\\sqrt{2}$.'] }
+      },
+      {
+        t: 'Notación científica',
+        para: 'La EPN y la PAA usan números muy grandes o muy pequeños. Se escriben con potencias de $10$ y se operan sin calculadora.',
+        palabras: [['Notación científica', 'escribir un número como $a \\cdot 10^n$, con $a$ desde $1$ hasta menos de $10$.']],
+        concreto: {
+          t: 'La Tierra está a unos $150\\,000\\,000$ km del Sol. Escríbelo corto.',
+          pasos: [
+            { t: 'Pon la coma después de la primera cifra: $1{,}5$.', por: ['¿Por qué después de la primera?', 'Así el número queda entre $1$ y $10$, como pide la notación.'] },
+            { t: 'Cuenta cuántos lugares corriste la coma: $8$. Queda $1{,}5 \\cdot 10^8$ km.', por: ['¿Por qué $10^8$?', 'Cada lugar a la izquierda es dividir para $10$. Multiplicar por $10^8$ deshace esos $8$ lugares.'] }
+          ],
+          cierre: '$150\\,000\\,000 = 1{,}5 \\cdot 10^8$.'
+        },
+        metodo: {
+          t: 'Para multiplicar, multiplica los números y suma los exponentes. Luego ajusta para que el número quede entre $1$ y $10$.',
+          pasos: [
+            { t: '$(3 \\cdot 10^4)(5 \\cdot 10^2) = 15 \\cdot 10^6$.', por: ['¿Por qué se suman los exponentes?', 'Es la ley de los exponentes: $10^4 \\cdot 10^2 = 10^{4+2}$.'] },
+            { t: 'Ajusta: $15 = 1{,}5 \\cdot 10$, entonces queda $1{,}5 \\cdot 10^7$.', por: ['¿Por qué cambia el exponente?', '$15$ pasa de $10$. Al correr la coma un lugar, ese $10$ se suma al exponente.'] }
+          ],
+          conecta: 'Correr la coma en el caso del Sol es lo mismo que el ajuste: cada lugar suma uno al exponente.'
+        },
+        ejemplo2: {
+          cambia: 'el número es muy pequeño',
+          t: 'Escribe $0{,}0004$ en notación científica.',
+          pasos: [
+            { t: 'Corre la coma $4$ lugares a la derecha: $4$.', por: ['¿Por qué a la derecha?', 'El número es menor que $1$. Para llegar a $4$ hay que agrandarlo.'] },
+            { t: 'Queda $4 \\cdot 10^{-4}$.', por: ['¿Por qué el exponente es negativo?', 'Al correr a la derecha multiplicaste por $10^4$. Para volver se divide, y eso es $10^{-4}$.'] }
+          ],
+          cierre: '$0{,}0004 = 4 \\cdot 10^{-4}$. Números pequeños llevan exponente negativo.'
+        },
+        error: 'Dejar el número fuera del rango: $15 \\cdot 10^6$ no está en notación científica, porque $15$ es mayor que $10$.',
+        fichas: ['notacion-cientifica', 'leyes-exponentes'],
+        ahora: { q: 'Calcula $\\dfrac{8 \\cdot 10^9}{2 \\cdot 10^3}$.', sol: ['Divide los números: $8 \\div 2 = 4$.', 'Resta los exponentes: $10^{9-3} = 10^6$. Queda $4 \\cdot 10^6$.'] }
+      }
+    ],
     ej: [[0, 3], [1, 5], [2, 8]],
     errores: ['$2^3 \\cdot 2^4 = 2^{12}$ ✗ (es $2^7$).', '$5^0 = 0$ ✗ (es 1).', '$2^{-3} = -8$ ✗ (es $\\dfrac18$).', '$\\sqrt{9 + 16} = 3 + 4$ ✗ (es 5).'],
     preguntas: [
@@ -2479,6 +2884,76 @@
       no: '<p>No sumes $n(A) + n(B)$ sin restar la intersección: los de ambos quedarían contados dos veces. «Solo $A$» no es lo mismo que «$A$».</p>',
       porque: '<p>Al sumar $n(A) + n(B)$, cada elemento de $A \\cap B$ aparece en los dos conjuntos; restarlo una vez deja cada elemento contado exactamente una vez.</p>'
     }),
+    leccion: [
+      {
+        t: 'Operaciones con conjuntos',
+        para: 'La PAA usa conjuntos para agrupar personas o números. Hay que saber qué elementos entran en cada operación.',
+        palabras: [['Conjunto', 'una colección de elementos, escrita entre llaves: $A = \\{1, 2, 3\\}$.'], ['Unión ($A \\cup B$)', 'los elementos que están en $A$, en $B$ o en los dos.'], ['Intersección ($A \\cap B$)', 'los elementos que están en los dos a la vez.'], ['Diferencia ($A - B$)', 'los elementos de $A$ que no están en $B$.'], ['Complemento ($A\'$)', 'todo lo que no está en $A$, dentro del conjunto total $U$.']],
+        concreto: {
+          t: 'En un curso, $A$ son los que juegan fútbol: Ana, Beto y Caro. $B$ son los que nadan: Caro y Dani.',
+          pasos: [
+            { t: 'Quienes hacen algún deporte: Ana, Beto, Caro y Dani.', por: ['¿Por qué Caro aparece una sola vez?', 'Caro está en los dos grupos, pero es una sola persona. Se cuenta una vez.'] },
+            { t: 'Quienes hacen los dos deportes: solo Caro.', por: ['¿Por qué no Dani?', 'Dani nada, pero no juega fútbol. Tiene que estar en los dos grupos.'] }
+          ],
+          cierre: 'El primer grupo es la unión $A \\cup B$. El segundo es la intersección $A \\cap B$.'
+        },
+        metodo: {
+          t: 'Con $A = \\{1, 2, 3, 4\\}$ y $B = \\{3, 4, 5, 6\\}$, revisa cada elemento y pregunta dónde está.',
+          pasos: [
+            { t: '$A \\cup B = \\{1, 2, 3, 4, 5, 6\\}$.', por: ['¿Por qué $3$ y $4$ no se repiten?', 'Un conjunto no repite elementos. Basta que estén en uno de los dos.'] },
+            { t: '$A \\cap B = \\{3, 4\\}$.', por: ['¿Cómo se ve rápido?', 'Busca en $B$ los elementos que también estén en $A$.'] },
+            { t: '$A - B = \\{1, 2\\}$.', por: ['¿Por qué se quitan $3$ y $4$?', 'Están en $B$. La diferencia deja solo lo de $A$ que no comparte con $B$.'] }
+          ],
+          conecta: 'Es lo mismo que con los deportes: unión es «en alguno», intersección es «en los dos».'
+        },
+        ejemplo2: {
+          cambia: 'se pide el complemento',
+          t: 'Si $U = \\{1, 2, 3, 4, 5, 6, 7, 8\\}$, ¿cuál es el complemento de $A \\cup B$?',
+          pasos: [
+            { t: 'Ya sabes que $A \\cup B = \\{1, 2, 3, 4, 5, 6\\}$.', por: ['¿Qué es $U$?', 'El conjunto total, todo lo que se está considerando.'] },
+            { t: 'Lo que falta para llegar a $U$ es $\\{7, 8\\}$.', por: ['¿Por qué solo $7$ y $8$?', 'Son los elementos de $U$ que no están ni en $A$ ni en $B$.'] }
+          ],
+          cierre: 'El complemento depende de $U$: es lo que queda fuera, dentro del total.'
+        },
+        error: 'Confundir unión con intersección. «Y» en «fútbol y natación» suele pedir la intersección: estar en los dos.',
+        fichas: ['conjuntos-venn'],
+        ahora: { q: 'Con $A = \\{2, 4, 6, 8\\}$ y $B = \\{1, 2, 3, 4\\}$, halla $A \\cap B$ y $B - A$.', sol: ['$A \\cap B = \\{2, 4\\}$: están en los dos.', '$B - A = \\{1, 3\\}$: están en $B$ y no en $A$.'] }
+      },
+      {
+        t: 'Diagramas de Venn y encuestas',
+        para: 'La PAA plantea encuestas donde algunas personas están en dos grupos. El diagrama de Venn evita contarlas dos veces.',
+        palabras: [['Diagrama de Venn', 'círculos dentro de un rectángulo. Cada círculo es un conjunto y el rectángulo es el total.'], ['Región', 'cada zona del diagrama: solo $A$, los dos, solo $B$ y fuera de los círculos.']],
+        concreto: {
+          t: 'En un curso de $30$, $18$ juegan fútbol, $12$ básquet y $5$ juegan los dos.',
+          fig: L.fig({ kind: 'venn', sets: ['F', 'B'], n: { A: 13, AB: 5, B: 7, U: 5 }, U: 'U', sh: [], alt: 'Diagrama de Venn: solo fútbol 13, los dos 5, solo básquet 7, ninguno 5' }),
+          pasos: [
+            { t: 'Pon $5$ en la parte común.', por: ['¿Por qué empezar por el centro?', 'Los $5$ están dentro de los $18$ y también de los $12$. Hay que saberlo antes de repartir.'] },
+            { t: 'Solo fútbol: $18 - 5 = 13$. Solo básquet: $12 - 5 = 7$.', por: ['¿Por qué se resta $5$?', 'Los $18$ de fútbol incluyen a los $5$ que juegan los dos. Ya están en el centro.'] },
+            { t: 'Ninguno: $30 - (13 + 5 + 7) = 30 - 25 = 5$.', por: ['¿Por qué se suman tres regiones?', 'Son todos los que juegan algo, cada uno contado una vez.'] }
+          ],
+          cierre: 'Hay $5$ que no juegan ninguno de los dos.'
+        },
+        metodo: {
+          t: 'Llena el diagrama desde el centro hacia afuera. En números: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$.',
+          pasos: [
+            { t: 'Con los datos: $18 + 12 - 5 = 25$.', por: ['¿Por qué se resta la intersección?', 'Al sumar $18 + 12$, los $5$ de los dos deportes se contaron dos veces. Se quita una.'] }
+          ],
+          conecta: 'Sale el mismo $25$ que sumando las tres regiones del diagrama.'
+        },
+        ejemplo2: {
+          cambia: 'se conoce cuántos no están en ninguno y se pide la parte común',
+          t: 'De $40$ personas, $25$ leen, $20$ van al cine y $8$ no hacen ninguna. ¿Cuántas hacen las dos?',
+          pasos: [
+            { t: 'Hacen alguna: $40 - 8 = 32$.', por: ['¿Por qué se restan los $8$?', 'Quedan fuera de los círculos. El resto está en la unión.'] },
+            { t: 'Las dos: $25 + 20 - 32 = 13$.', por: ['¿De dónde sale esta resta?', 'Es la fórmula al revés: $25 + 20 = 45$ cuenta dos veces a los de la parte común. Lo que pasa de $32$ es esa parte.'] }
+          ],
+          cierre: 'Son $13$ personas. Se usa la misma fórmula, pero se despeja la intersección.'
+        },
+        error: 'Sumar $18 + 12$ y olvidar que $5$ están en los dos. Así se cuentan $30$ en vez de $25$ y parece que nadie queda fuera.',
+        fichas: ['conjuntos-venn'],
+        ahora: { q: 'De $50$ personas, $30$ toman té, $28$ café y $10$ las dos. ¿Cuántas no toman ninguna?', sol: ['Toman alguna: $30 + 28 - 10 = 48$.', 'Ninguna: $50 - 48 = 2$.'] }
+      }
+    ],
     ej: [[0, 3], [3, 5]],
     errores: ['Contar dos veces la intersección.', 'Confundir «solo $A$» con «$A$».', 'Olvidar a los que no están en ningún conjunto.', 'Confundir $A - B$ con $B - A$.'],
     preguntas: [
@@ -2624,6 +3099,102 @@
       no: '<p>No sumes etapas que van juntas («camisa Y pantalón»: se multiplica). Si no se puede repetir, la segunda etapa tiene una opción menos. En este curso no se usan fórmulas de combinatoria: se razona por etapas o con listas.</p>',
       porque: '<p>Por cada una de las $m$ primeras opciones hay $n$ continuaciones: son $m$ grupos de $n$, es decir $m \\cdot n$. El árbol lo muestra: $m$ ramas, cada una con $n$ ramitas.</p>'
     }),
+    leccion: [
+      {
+        t: 'Principio multiplicativo',
+        para: 'La PAA pregunta de cuántas maneras se puede elegir o armar algo. Contar uno por uno toma demasiado tiempo.',
+        palabras: [['Principio multiplicativo', 'si una elección tiene $m$ opciones y la siguiente tiene $n$, juntas tienen $m \\cdot n$.'], ['Diagrama de árbol', 'un dibujo que abre una rama por cada opción, paso a paso.']],
+        concreto: {
+          t: 'Tienes $3$ camisetas (roja, azul, verde) y $2$ pantalones (negro, gris). ¿Cuántas combinaciones hay?',
+          pasos: [
+            { t: 'Con la roja: roja-negro y roja-gris. Son $2$.', por: ['¿Por qué $2$?', 'Cada camiseta se puede poner con cualquiera de los $2$ pantalones.'] },
+            { t: 'Pasa lo mismo con la azul y con la verde: $2 + 2 + 2 = 6$.', por: ['¿Por qué se repite el $2$?', 'Cambiar de camiseta no cambia cuántos pantalones hay.'] }
+          ],
+          cierre: 'Hay $6$ combinaciones.'
+        },
+        metodo: {
+          t: 'Multiplica las opciones de cada paso. Sirve cuando cada elección se hace sin importar las otras.',
+          pasos: [
+            { t: 'Un menú tiene $4$ entradas, $3$ platos fuertes y $2$ postres: $4 \\cdot 3 \\cdot 2 = 24$ menús.', por: ['¿Por qué se multiplica y no se suma?', 'Se elige una entrada Y un plato Y un postre. Cada entrada abre $3$ ramas, y cada una abre $2$.'] }
+          ],
+          conecta: 'Con la ropa, $2 + 2 + 2$ es lo mismo que $3 \\cdot 2 = 6$. Multiplicar es la suma repetida del árbol.'
+        },
+        ejemplo2: {
+          cambia: 'no se pueden repetir las cifras',
+          t: '¿Cuántas claves de $3$ cifras distintas se arman con $1, 2, 3, 4, 5$?',
+          pasos: [
+            { t: 'Primera cifra: $5$ opciones. Segunda: $4$. Tercera: $3$.', por: ['¿Por qué bajan las opciones?', 'Cada cifra usada ya no se puede repetir. Queda una menos en cada paso.'] },
+            { t: '$5 \\cdot 4 \\cdot 3 = 60$ claves.', por: ['¿Sigue valiendo multiplicar?', 'Sí. Las opciones de cada paso cambian, pero su número es el mismo en cada rama del árbol.'] }
+          ],
+          cierre: 'Son $60$. Se multiplica igual; solo se cuenta cuántas opciones quedan en cada paso.'
+        },
+        error: 'Sumar las opciones: $3 + 2 = 5$ no cuenta las combinaciones de ropa. Cuando se elige una cosa Y otra, se multiplica.',
+        fichas: ['principio-multiplicativo'],
+        ahora: { q: 'Una placa tiene $2$ letras y una cifra del $0$ al $9$. Las letras son A, B o C y se pueden repetir. ¿Cuántas placas hay?', sol: ['Letras: $3$ opciones cada una. Cifra: $10$ opciones.', '$3 \\cdot 3 \\cdot 10 = 90$ placas.'] }
+      },
+      {
+        t: 'Contar pares: saludos y partidos',
+        para: 'La PAA pregunta cuántos saludos o partidos hay entre un grupo. Aquí el orden no importa, y eso cambia la cuenta.',
+        palabras: [['Par', 'un grupo de dos. Ana con Beto es el mismo par que Beto con Ana.']],
+        concreto: {
+          t: '$4$ amigos se saludan una vez cada uno con cada otro. ¿Cuántos saludos hay?',
+          pasos: [
+            { t: 'Ana saluda a $3$. Beto ya saludó a Ana, así que saluda a $2$ más. Caro, a $1$.', por: ['¿Por qué cada uno saluda a menos?', 'Los saludos con los anteriores ya se contaron.'] },
+            { t: 'Total: $3 + 2 + 1 = 6$ saludos.', por: ['¿Y Dani?', 'Dani ya saludó a todos cuando ellos lo saludaron.'] }
+          ],
+          cierre: 'Hay $6$ saludos.'
+        },
+        metodo: {
+          t: 'Con $n$ personas, cada una saluda a $n - 1$. Como cada saludo se contó dos veces, divide para $2$: $\\dfrac{n(n-1)}{2}$.',
+          pasos: [
+            { t: 'Para $4$ amigos: $\\dfrac{4 \\cdot 3}{2} = \\dfrac{12}{2} = 6$.', por: ['¿Por qué se divide para $2$?', 'Ana-Beto y Beto-Ana se contaron como dos, pero son un solo saludo.'] }
+          ],
+          conecta: 'Sale el mismo $6$ que sumando $3 + 2 + 1$.'
+        },
+        ejemplo2: {
+          cambia: 'el orden sí importa',
+          t: 'De $4$ amigos se elige un presidente y un secretario. ¿De cuántas formas?',
+          pasos: [
+            { t: 'Presidente: $4$ opciones. Secretario: $3$. Son $4 \\cdot 3 = 12$.', por: ['¿Por qué ahora no se divide para $2$?', 'Ana presidente con Beto secretario no es lo mismo que al revés. Los dos casos cuentan.'] }
+          ],
+          cierre: 'Son $12$, el doble de los saludos. Si el orden importa, no se divide.'
+        },
+        error: 'Olvidar dividir para $2$ cuando el orden no importa. Con $4$ amigos saldrían $12$ saludos, pero solo hay $6$.',
+        fichas: ['contar-pares', 'principio-multiplicativo'],
+        ahora: { q: 'En un torneo de $6$ equipos, cada uno juega una vez contra cada otro. ¿Cuántos partidos hay?', sol: ['Cada equipo juega $5$ partidos, pero cada partido tiene dos equipos.', '$\\dfrac{6 \\cdot 5}{2} = \\dfrac{30}{2} = 15$ partidos.'] }
+      },
+      {
+        t: '¿Sumar o multiplicar?',
+        para: 'Muchos errores de conteo en la PAA vienen de sumar cuando había que multiplicar, o al revés.',
+        palabras: [['Principio aditivo', 'si se elige una cosa U otra, y no se mezclan, las opciones se suman.']],
+        concreto: {
+          t: 'Para ir al colegio puedes tomar uno de $3$ buses o una de $2$ rutas en bicicleta.',
+          pasos: [
+            { t: 'Eliges bus O bicicleta: $3 + 2 = 5$ formas.', por: ['¿Por qué se suma?', 'Usas un solo medio. Cada forma es un bus o una ruta, nunca los dos.'] }
+          ],
+          cierre: 'Hay $5$ formas de ir.'
+        },
+        metodo: {
+          t: '«Y» (una elección tras otra) multiplica. «O» (casos que no se mezclan) suma.',
+          pasos: [
+            { t: 'Ir en bus Y volver en bicicleta: $3 \\cdot 2 = 6$ formas.', por: ['¿Por qué ahora se multiplica?', 'Haces las dos cosas. Cada bus de ida se combina con cada ruta de vuelta.'] }
+          ],
+          conecta: 'Los números son los mismos del caso. Solo cambió «o» por «y», y la cuenta pasó de $5$ a $6$.'
+        },
+        ejemplo2: {
+          cambia: 'hay dos casos y cada uno se multiplica',
+          t: '¿Cuántos números de $2$ cifras distintas, con cifras de $1$ a $4$, empiezan con $1$ o con $2$?',
+          pasos: [
+            { t: 'Empiezan con $1$: quedan $3$ cifras para la segunda. Son $1 \\cdot 3 = 3$.', por: ['¿Por qué $3$?', 'La segunda cifra no puede ser $1$, que ya se usó.'] },
+            { t: 'Empiezan con $2$: también $3$. Total: $3 + 3 = 6$.', por: ['¿Por qué se suman los casos?', 'Un número empieza con $1$ o con $2$, no con los dos.'] }
+          ],
+          cierre: 'Son $6$. Dentro de cada caso se multiplica; entre casos se suma.'
+        },
+        error: 'Multiplicar casos que se excluyen. Bus o bicicleta da $5$ formas, no $6$: no se usan los dos a la vez.',
+        fichas: ['principio-aditivo', 'principio-multiplicativo'],
+        ahora: { q: 'Un helado se pide en vaso o en cono. Hay $4$ sabores para vaso y $3$ para cono. ¿Cuántos pedidos hay?', sol: ['Es vaso O cono: los casos no se mezclan.', 'Total: $4 + 3 = 7$ pedidos.'] }
+      }
+    ],
     ej: [[0, 2], [1, 4], [3, 6]],
     errores: ['Sumar cuando hay que multiplicar.', 'Olvidar que una cifra no puede repetirse cuando así lo dice el problema.', 'Permitir el 0 como primera cifra de un número.', 'Contar dos veces el mismo par en un apretón de manos.'],
     preguntas: [

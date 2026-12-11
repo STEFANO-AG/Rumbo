@@ -61,13 +61,13 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 0.3 Fracciones y decimales desde cero | 3 |
 | 0.4 Prealgebra: lenguaje algebraico, valor numérico y ecuaciones de un paso | 2 |
 | 0.5 Plano cartesiano, ángulos, perímetro y área básicos | 3 |
-| 1.1 Números enteros: operaciones, recta numérica y valor absoluto | — |
-| 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | — |
-| 1.3 Números racionales: fracciones, fracciones compuestas y decimales | — |
-| 1.4 Números reales: exponentes, radicales, racionalización y notación científica | — |
+| 1.1 Números enteros: operaciones, recta numérica y valor absoluto | 3 |
+| 1.2 Teoría de números: factores, múltiplos, primos, MCD y mcm | 3 |
+| 1.3 Números racionales: fracciones, fracciones compuestas y decimales | 3 |
+| 1.4 Números reales: exponentes, radicales, racionalización y notación científica | 3 |
 | 1.5 Razones, proporciones, porcentajes y variación | 3 |
-| 1.6 Conjuntos y diagramas de Venn | — |
-| 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | — |
+| 1.6 Conjuntos y diagramas de Venn | 2 |
+| 1.7 Conteo: principio multiplicativo, listas y diagramas de árbol | 3 |
 | 2.1 Lenguaje algebraico y operaciones definidas | — |
 | 2.2 Polinomios: operaciones, productos notables, división y Ruffini | — |
 | 2.3 Factorización | — |
@@ -103,4 +103,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 6 de 46.
+Subtemas con lección nueva: 12 de 46.

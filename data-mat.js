@@ -4675,6 +4675,107 @@
       no: '<p>«Pasar restando» no es magia: es restar en AMBOS lados. Si multiplicas por el mcm, multiplica también los términos sin denominador. Si la $x$ queda al cuadrado, ya no es de primer grado (subtema 3.3).</p>',
       porque: '<p>Si $a = b$, entonces $a + c = b + c$ y $a \\cdot c = b \\cdot c$ (y se puede dividir para $c \\ne 0$). Cada paso da una ecuación equivalente: con las mismas soluciones.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ecuaciones con paréntesis y fracciones',
+        para: 'Las ecuaciones de la EPN suelen traer paréntesis y fracciones. Primero se limpian; después se despeja como siempre.',
+        palabras: [['Ecuación de primer grado', 'una ecuación donde la $x$ no tiene exponente, como $3(x - 2) = x + 4$.'], ['Mínimo común múltiplo', 'el menor número que se divide para todos los denominadores.']],
+        concreto: {
+          t: 'Resuelve $3(x - 2) = x + 4$.',
+          pasos: [
+            { t: 'Quita el paréntesis: $3x - 6 = x + 4$.', por: ['¿Por qué $-6$?', 'El $3$ multiplica a los dos términos: $3 \\cdot x$ y $3 \\cdot 2$.'] },
+            { t: 'Resta $x$ en los dos lados: $2x - 6 = 4$.', por: ['¿Por qué juntar las $x$ en un lado?', 'Para despejar, la $x$ debe quedar en un solo lado. Es la balanza: lo mismo en los dos lados.'] },
+            { t: 'Suma $6$: $2x = 10$. Divide para $2$: $x = 5$.', por: ['¿Cómo se comprueba?', 'Con $x = 5$: $3(5 - 2) = 9$ y $5 + 4 = 9$.'] }
+          ],
+          cierre: 'La solución es $x = 5$.'
+        },
+        metodo: {
+          t: 'Si hay fracciones, multiplica todo por el mcm de los denominadores. Desaparecen y sigues como en el caso.',
+          pasos: [
+            { t: '$\\dfrac{x}{2} + \\dfrac{x}{3} = 10$: multiplica todo por $6$.', por: ['¿Por qué $6$?', 'Es el mcm de $2$ y $3$. Así cada fracción da un número entero.'] },
+            { t: '$3x + 2x = 60$, entonces $5x = 60$ y $x = 12$.', por: ['¿Por qué el $10$ también se multiplica?', 'Es la balanza: si un lado se multiplica por $6$, el otro también.'] }
+          ],
+          conecta: 'Después de quitar las fracciones, es una ecuación como la del caso.'
+        },
+        ejemplo2: {
+          cambia: 'el numerador tiene una resta',
+          t: 'Resuelve $\\dfrac{x - 1}{4} = \\dfrac{x + 2}{6}$.',
+          pasos: [
+            { t: 'Multiplica por $12$: $3(x - 1) = 2(x + 2)$.', por: ['¿Por qué aparecen paréntesis?', 'El $3$ multiplica a todo el numerador $x - 1$, no solo a la $x$.'] },
+            { t: '$3x - 3 = 2x + 4$, así que $x = 7$.', por: ['¿Cómo se comprueba?', 'Con $x = 7$: $\\dfrac{6}{4} = 1{,}5$ y $\\dfrac{9}{6} = 1{,}5$.'] }
+          ],
+          cierre: 'La solución es $x = 7$. El paréntesis protege a todo el numerador.'
+        },
+        error: 'Multiplicar solo una parte del numerador: $3(x - 1)$ no es $3x - 1$. El factor toca a todos los términos.',
+        fichas: ['ecuacion-fracciones', 'despejar'],
+        ahora: { q: 'Resuelve $\\dfrac{x}{4} - 1 = \\dfrac{x}{6}$.', sol: ['Multiplica por $12$: $3x - 12 = 2x$.', 'Resta $2x$ y suma $12$: $x = 12$. Comprueba: $3 - 1 = 2$ y $12 \\div 6 = 2$.'] }
+      },
+      {
+        t: 'Despejar una letra en una fórmula',
+        para: 'La EPN pide despejar una letra en fórmulas de física y geometría. Se usa la misma balanza que con números.',
+        palabras: [['Fórmula', 'una igualdad con varias letras, como $d = v \\cdot t$.'], ['Despejar $t$', 'dejar la $t$ sola en un lado de la igualdad.']],
+        concreto: {
+          t: 'Un auto recorre $120$ km a $60$ km/h. ¿Cuánto tarda? Usa $d = v \\cdot t$.',
+          pasos: [
+            { t: 'Reemplaza: $120 = 60 \\cdot t$.', por: ['¿Qué es cada letra?', '$d$ es la distancia, $v$ la velocidad y $t$ el tiempo.'] },
+            { t: 'Divide para $60$: $t = 2$ horas.', por: ['¿Por qué dividir?', 'El $60$ multiplica a la $t$. Lo contrario de multiplicar es dividir.'] }
+          ],
+          cierre: 'Tarda $2$ horas.'
+        },
+        metodo: {
+          t: 'Haz las mismas operaciones que con números, pero con letras. La letra que buscas es la única «incógnita».',
+          pasos: [
+            { t: 'Despeja $t$ en $d = v \\cdot t$: divide para $v$. Queda $t = \\dfrac{d}{v}$.', por: ['¿Por qué se divide para $v$?', 'Igual que el $60$ del caso: $v$ multiplica a $t$.'] }
+          ],
+          conecta: 'Con $d = 120$ y $v = 60$: $t = \\dfrac{120}{60} = 2$, como en el caso.'
+        },
+        ejemplo2: {
+          cambia: 'hay una suma antes de despejar',
+          t: 'Despeja $b$ en $P = 2a + 2b$.',
+          pasos: [
+            { t: 'Resta $2a$ en los dos lados: $P - 2a = 2b$.', por: ['¿Por qué primero restar?', 'El $2a$ está sumado aparte. Se quita antes que el $2$ que multiplica a $b$.'] },
+            { t: 'Divide para $2$: $b = \\dfrac{P - 2a}{2}$.', por: ['¿Por qué la raya cubre todo?', 'Se divide todo el lado izquierdo, no solo la $P$.'] }
+          ],
+          cierre: 'El orden es el de siempre: primero lo sumado, luego lo que multiplica.'
+        },
+        error: 'Dividir solo una parte: $b = P - \\dfrac{2a}{2}$ está mal. Todo el lado $P - 2a$ se divide para $2$.',
+        fichas: ['despejar-formula', 'despejar'],
+        ahora: { q: 'Despeja $h$ en $A = \\dfrac{b \\cdot h}{2}$.', sol: ['Multiplica por $2$: $2A = b \\cdot h$.', 'Divide para $b$: $h = \\dfrac{2A}{b}$.'] }
+      },
+      {
+        t: 'Plantear problemas con una ecuación',
+        para: 'Muchas preguntas de la EPN y la PAA son problemas con texto. Hay que convertirlos en una ecuación y responder lo que piden.',
+        palabras: [['Plantear', 'escribir la ecuación que dice el enunciado.']],
+        concreto: {
+          t: 'Ana tiene $5$ años más que Luis. Juntos suman $27$ años. ¿Cuántos años tiene Ana?',
+          pasos: [
+            { t: 'Edad de Luis: $x$. Edad de Ana: $x + 5$.', por: ['¿Por qué la $x$ es Luis?', 'Así Ana se escribe fácil a partir de Luis. Elegir bien la $x$ ahorra fracciones.'] },
+            { t: 'Juntos: $x + x + 5 = 27$, entonces $2x = 22$ y $x = 11$.', por: ['¿De dónde sale la ecuación?', '«Juntos suman $27$» es la suma de las dos edades igualada a $27$.'] },
+            { t: 'Responde lo que piden: Ana tiene $11 + 5 = 16$ años.', por: ['¿Por qué no responder $11$?', '$11$ es la edad de Luis. La pregunta es por Ana.'] }
+          ],
+          cierre: 'Comprueba en el enunciado: $16 - 11 = 5$ y $16 + 11 = 27$.'
+        },
+        metodo: {
+          t: 'Nombra la incógnita, escribe todo con ella, plantea la ecuación, resuelve y responde lo que piden.',
+          pasos: [
+            { t: 'Comprueba en el enunciado, no en tu ecuación.', por: ['¿Por qué en el enunciado?', 'Si la ecuación estaba mal planteada, reemplazar en ella no detecta el error.'] }
+          ],
+          conecta: 'En el caso, el último paso cambió $11$ por $16$: esa es la respuesta pedida.'
+        },
+        ejemplo2: {
+          cambia: 'hay dos precios distintos',
+          t: 'Entradas de adulto a $5$ dólares y de niño a $3$. Se vendieron $40$ entradas por $160$ dólares. ¿Cuántas de niño?',
+          pasos: [
+            { t: 'Niños: $x$. Adultos: $40 - x$.', por: ['¿Por qué $40 - x$?', 'En total son $40$. Si $x$ son de niño, el resto son de adulto.'] },
+            { t: 'Dinero: $3x + 5(40 - x) = 160$. Queda $200 - 2x = 160$, y $x = 20$.', por: ['¿Por qué $200 - 2x$?', '$5 \\cdot 40 = 200$ y $3x - 5x = -2x$.'] }
+          ],
+          cierre: 'Son $20$ de niño. Comprueba: $20 \\cdot 3 + 20 \\cdot 5 = 60 + 100 = 160$.'
+        },
+        error: 'Responder la incógnita cuando piden otra cosa. Si piden a Ana y la $x$ era Luis, falta el último paso.',
+        fichas: ['plantear-ecuacion'],
+        ahora: { q: 'La suma de tres números seguidos es $48$. ¿Cuál es el mayor?', sol: ['Números: $x$, $x + 1$, $x + 2$. Suma: $3x + 3 = 48$, así que $x = 15$.', 'Piden el mayor: $15 + 2 = 17$. Comprueba: $15 + 16 + 17 = 48$.'] }
+      }
+    ],
     ej: [[0, 3], [2, 5], [3, 8]],
     errores: ['Pasar un término al otro lado sin cambiarle el signo.', 'Multiplicar por el mcm solo los términos con denominador.', '$-3(x - 2) = -3x - 6$ ✗ (es $-3x + 6$).', 'En $5x = 20$, restar 5 en lugar de dividir para 5.'],
     preguntas: [
@@ -4982,6 +5083,105 @@
       no: '<p>Al restar ecuaciones, resta TODO el segundo miembro: $3y - (-y) = 4y$. Si una ecuación es múltiplo de la otra, no hay un punto único: son la misma recta (infinitas soluciones) o rectas paralelas (ninguna).</p>',
       porque: '<p>Si dos igualdades son ciertas, su suma y su diferencia también lo son. Eliminar una incógnita deja una ecuación de primer grado que ya sabes resolver.</p>'
     }),
+    leccion: [
+      {
+        t: 'Sistemas 2×2: eliminación y sustitución',
+        para: 'La EPN y la PAA plantean problemas con dos cantidades desconocidas. Se necesitan dos ecuaciones y un método para juntarlas.',
+        palabras: [['Sistema de ecuaciones', 'dos o más ecuaciones que deben cumplirse a la vez.'], ['Solución del sistema', 'los valores de $x$ y de $y$ que cumplen todas las ecuaciones.']],
+        concreto: {
+          t: '$2$ cuadernos y $1$ lápiz cuestan $7$ dólares. $1$ cuaderno y $1$ lápiz cuestan $4$ dólares.',
+          pasos: [
+            { t: 'Compara las compras: la primera tiene un cuaderno más y cuesta $7 - 4 = 3$ dólares más.', por: ['¿Por qué restar las compras?', 'El lápiz está en las dos. Al restar se cancela y queda solo un cuaderno.'] },
+            { t: 'Un cuaderno cuesta $3$. El lápiz: $4 - 3 = 1$ dólar.', por: ['¿De dónde sale $4 - 3$?', 'Cuaderno y lápiz juntos cuestan $4$. Si el cuaderno cuesta $3$, el lápiz es lo que falta.'] }
+          ],
+          cierre: 'Cuaderno: $3$ dólares. Lápiz: $1$ dólar.'
+        },
+        metodo: {
+          t: 'Eliminación: suma o resta las ecuaciones para que una letra desaparezca. Luego reemplaza para hallar la otra.',
+          pasos: [
+            { t: '$x + y = 10$ y $x - y = 4$. Suma: $2x = 14$, así que $x = 7$.', por: ['¿Por qué sumar?', '$+y$ y $-y$ se anulan. Queda una ecuación con una sola letra.'] },
+            { t: 'Reemplaza en $x + y = 10$: $7 + y = 10$, así que $y = 3$.', por: ['¿Cómo se comprueba?', 'En la otra ecuación: $7 - 3 = 4$. Las dos se cumplen.'] }
+          ],
+          conecta: 'Restar las compras fue eliminar el lápiz. Es el mismo método.'
+        },
+        ejemplo2: {
+          cambia: 'una ecuación ya tiene una letra despejada',
+          t: 'Resuelve $y = 2x$ y $x + y = 12$.',
+          pasos: [
+            { t: 'Sustitución: cambia $y$ por $2x$ en la segunda. $x + 2x = 12$, así que $3x = 12$ y $x = 4$.', por: ['¿Por qué se puede reemplazar?', 'La primera ecuación dice que $y$ y $2x$ son lo mismo.'] },
+            { t: '$y = 2 \\cdot 4 = 8$.', por: ['¿Cómo se comprueba?', '$4 + 8 = 12$ y $8$ es el doble de $4$.'] }
+          ],
+          cierre: 'Cuando una letra ya está sola, sustituir es más rápido que eliminar.'
+        },
+        error: 'Hallar $x$ y olvidar $y$. Si piden las dos, o piden $y$, falta el último reemplazo.',
+        fichas: ['sistemas-2x2', 'plantear-ecuacion'],
+        ahora: { q: 'Resuelve $3x + 2y = 16$ y $x - 2y = 0$.', sol: ['Suma: $4x = 16$, así que $x = 4$.', 'Reemplaza: $4 - 2y = 0$, así que $y = 2$.'] }
+      },
+      {
+        t: 'Cuántas soluciones tiene un sistema',
+        para: 'La EPN pregunta si un sistema tiene una, ninguna o infinitas soluciones. Se ve comparando las ecuaciones.',
+        palabras: [['Sistema incompatible', 'no tiene solución.'], ['Sistema con infinitas soluciones', 'las dos ecuaciones dicen lo mismo.']],
+        concreto: {
+          t: '¿Hay dos números que sumen $3$ y también sumen $5$?',
+          pasos: [
+            { t: 'Se pide $x + y = 3$ y $x + y = 5$.', por: ['¿Por qué no puede ser?', 'La misma suma no puede valer $3$ y $5$ a la vez.'] }
+          ],
+          cierre: 'No hay solución. Al restar, a la izquierda queda $0$ y a la derecha $2$: algo imposible.'
+        },
+        metodo: {
+          t: 'Al eliminar las dos letras, mira lo que queda. Si es imposible, como $0$ igual a $2$, no hay solución. Si queda $0 = 0$, hay infinitas.',
+          pasos: [
+            { t: 'En una gráfica, cada ecuación es una recta. La solución es el punto donde se cruzan.', por: ['¿Qué pasa si no se cruzan?', 'Son paralelas: no hay punto común, no hay solución.'] }
+          ],
+          conecta: '$x + y = 3$ y $x + y = 5$ son rectas paralelas. Por eso no hubo solución.'
+        },
+        ejemplo2: {
+          cambia: 'una ecuación es la otra multiplicada',
+          t: '¿Cuántas soluciones tiene $x + y = 3$ con $2x + 2y = 6$?',
+          pasos: [
+            { t: 'Divide la segunda para $2$: queda $x + y = 3$, igual a la primera.', por: ['¿Qué significa?', 'Las dos son la misma recta. Todos sus puntos son solución.'] }
+          ],
+          cierre: 'Tiene infinitas soluciones, como $(1;\\ 2)$ o $(0;\\ 3)$.'
+        },
+        error: 'Decir «no tiene solución» cuando queda $0 = 0$. Eso es verdadero siempre: hay infinitas soluciones.',
+        fichas: ['tipos-de-sistema', 'sistemas-2x2'],
+        ahora: { q: '¿Cuántas soluciones tiene $2x - y = 1$ con $4x - 2y = 5$?', sol: ['Multiplica la primera por $2$: $4x - 2y = 2$.', 'La misma expresión no puede valer $2$ y $5$: no tiene solución.'] }
+      },
+      {
+        t: 'Sistemas 3×3',
+        para: 'La EPN incluye sistemas de tres ecuaciones con tres letras. Se reducen a un 2×2 eliminando una letra.',
+        palabras: [['Sistema 3×3', 'tres ecuaciones con tres incógnitas, como $x$, $y$ y $z$.']],
+        concreto: {
+          t: 'Resuelve: $x + y + z = 6$, $y + z = 5$, $z = 3$.',
+          pasos: [
+            { t: 'La última ya da $z = 3$. En la segunda: $y + 3 = 5$, así que $y = 2$.', por: ['¿Por qué empezar por abajo?', 'Cada ecuación de abajo tiene menos letras. Se resuelve de una en una.'] },
+            { t: 'En la primera: $x + 2 + 3 = 6$, así que $x = 1$.', por: ['¿Cómo se comprueba?', 'Reemplaza los tres valores en las tres ecuaciones.'] }
+          ],
+          cierre: 'La solución es $x = 1$, $y = 2$, $z = 3$.'
+        },
+        metodo: {
+          t: 'Elimina la misma letra con dos pares de ecuaciones. Queda un sistema 2×2.',
+          pasos: [
+            { t: 'Sistema: $x + y + z = 6$, $x - y + z = 2$, $x + y - z = 0$.', por: ['¿Qué letra conviene eliminar?', 'La $y$: tiene signos opuestos entre la primera y la segunda, y entre la segunda y la tercera.'] },
+            { t: 'Primera más segunda: $2x + 2z = 8$. Segunda más tercera: $2x = 2$.', por: ['¿Por qué la segunda suma da solo $2x$?', 'La $y$ y la $z$ tienen signos opuestos en esas dos ecuaciones. Se anulan juntas.'] },
+            { t: '$x = 1$; luego $2 + 2z = 8$ da $z = 3$; y en la primera, $y = 2$.', por: ['¿Cómo se comprueba?', 'En la segunda: $1 - 2 + 3 = 2$. En la tercera: $1 + 2 - 3 = 0$.'] }
+          ],
+          conecta: 'Al eliminar, el sistema quedó escalonado como el del caso, y se resolvió de abajo hacia arriba.'
+        },
+        ejemplo2: {
+          cambia: 'una ecuación ya da una letra',
+          t: 'Resuelve: $x + y + z = 9$, $y = 3$, $x - z = 2$.',
+          pasos: [
+            { t: 'Con $y = 3$: $x + z = 6$.', por: ['¿Por qué empezar así?', 'Una letra ya está resuelta. Al reemplazarla, queda un 2×2.'] },
+            { t: 'Suma con $x - z = 2$: $2x = 8$, así que $x = 4$ y $z = 2$.', por: ['¿De dónde sale $z = 2$?', '$4 - z = 2$, así que $z = 2$.'] }
+          ],
+          cierre: 'La solución es $x = 4$, $y = 3$, $z = 2$.'
+        },
+        error: 'Eliminar letras distintas en cada par. Si un par pierde la $y$ y el otro la $z$, no queda un 2×2 útil.',
+        fichas: ['sistemas-3x3', 'sistemas-2x2'],
+        ahora: { q: 'Resuelve: $x + y + z = 7$, $x - y = 1$, $z = 2$.', sol: ['Con $z = 2$: $x + y = 5$.', 'Suma con $x - y = 1$: $2x = 6$, $x = 3$ e $y = 2$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 4], [4, 3]],
     errores: ['Restar mal las ecuaciones: $3y - (-y) = 2y$ ✗.', 'Dar $(y;\\ x)$ en lugar de $(x;\\ y)$.', 'Creer que todo sistema tiene exactamente una solución.', 'No comprobar en la SEGUNDA ecuación.'],
     preguntas: [
@@ -5242,6 +5442,108 @@
       no: '<p>No dividas para $x$: pierdes la solución $x = 0$. En $x^2 = 9$ no olvides $x = -3$. La regla del producto cero solo vale si el otro lado es 0: $(x - 1)(x - 2) = 6$ NO da $x - 1 = 6$.</p>',
       porque: '<p>Si $p \\cdot q = 0$, entonces $p = 0$ o $q = 0$ (no hay dos números distintos de 0 cuyo producto sea 0). La fórmula general sale de completar el cuadrado en $ax^2 + bx + c = 0$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Resolver factorizando',
+        para: 'Las ecuaciones de segundo grado aparecen en la EPN y la PAA. La forma más rápida, cuando se puede, es factorizar.',
+        palabras: [['Ecuación de segundo grado', 'una ecuación con $x^2$, como $x^2 - 7x + 10 = 0$.'], ['Raíces', 'las soluciones de la ecuación. Suele haber dos.'], ['Producto cero', 'si $a \\cdot b = 0$, entonces $a = 0$ o $b = 0$.']],
+        concreto: {
+          t: 'Resuelve $(x - 2)(x - 5) = 0$.',
+          pasos: [
+            { t: 'Un producto da $0$ solo si algún factor es $0$.', por: ['¿Por qué no puede ser otra cosa?', 'Si los dos factores fueran distintos de cero, su producto tampoco sería cero.'] },
+            { t: '$x - 2 = 0$ da $x = 2$. $x - 5 = 0$ da $x = 5$.', por: ['¿Por qué dos soluciones?', 'Basta que uno de los dos factores sea cero. Cada uno da una solución.'] }
+          ],
+          cierre: 'Las raíces son $2$ y $5$.'
+        },
+        metodo: {
+          t: 'Iguala a cero, factoriza y aplica el producto cero.',
+          pasos: [
+            { t: '$x^2 - 7x + 10 = 0$: números con producto $10$ y suma $-7$: $-2$ y $-5$.', por: ['¿Por qué ese par?', '$(-2)(-5) = 10$ y $-2 - 5 = -7$.'] },
+            { t: 'Queda $(x - 2)(x - 5) = 0$: $x = 2$ o $x = 5$.', por: ['¿Cómo se comprueba?', 'Con $x = 2$: $4 - 14 + 10 = 0$.'] }
+          ],
+          conecta: 'Al factorizar se llega al caso del inicio.'
+        },
+        ejemplo2: {
+          cambia: 'falta el término suelto',
+          t: 'Resuelve $x^2 - 3x = 0$.',
+          pasos: [
+            { t: 'Saca factor común: $x(x - 3) = 0$.', por: ['¿Por qué no dividir para $x$?', 'Dividir para $x$ pierde la solución $x = 0$. Factorizar la conserva.'] },
+            { t: '$x = 0$ o $x = 3$.', por: ['¿Es válido $x = 0$?', 'Sí: $0 - 0 = 0$.'] }
+          ],
+          cierre: 'Las raíces son $0$ y $3$.'
+        },
+        error: 'Factorizar sin igualar a cero. En $x^2 - 7x = -10$ primero se pasa todo a un lado.',
+        fichas: ['producto-cero', 'factorizar-trinomio', 'cuadratica-incompleta'],
+        ahora: { q: 'Resuelve $x^2 + x - 12 = 0$.', sol: ['Producto $-12$ y suma $1$: $4$ y $-3$. Queda $(x + 4)(x - 3) = 0$.', 'Raíces: $x = -4$ o $x = 3$.'] }
+      },
+      {
+        t: 'Fórmula general y discriminante',
+        para: 'Cuando no se ve cómo factorizar, la fórmula general resuelve cualquier ecuación de segundo grado de la EPN.',
+        palabras: [['Coeficientes $a$, $b$, $c$', 'los números de $ax^2 + bx + c = 0$.'], ['Discriminante ($\\Delta$)', '$b^2 - 4ac$, lo que va dentro de la raíz. Dice cuántas soluciones hay.']],
+        concreto: {
+          t: 'Resuelve $x^2 + 6x = 7$ completando un cuadrado.',
+          pasos: [
+            { t: 'Suma $9$ en los dos lados: $x^2 + 6x + 9 = 16$.', por: ['¿Por qué $9$?', 'Así la izquierda es $(x + 3)^2$: la mitad de $6$ es $3$, y $3^2 = 9$.'] },
+            { t: '$(x + 3)^2 = 16$, así que $x + 3 = 4$ o $x + 3 = -4$.', por: ['¿Por qué también $-4$?', '$(-4)^2$ también da $16$.'] },
+            { t: '$x = 1$ o $x = -7$.', por: ['¿Cómo se comprueba?', 'Con $x = 1$: $1 + 6 = 7$.'] }
+          ],
+          cierre: 'Las raíces son $1$ y $-7$.'
+        },
+        metodo: {
+          t: '$x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$. Es completar el cuadrado hecho una vez con letras.',
+          pasos: [
+            { t: '$2x^2 + 3x - 2 = 0$: $a = 2$, $b = 3$, $c = -2$.', por: ['¿Por qué $c$ es negativo?', 'Lleva el signo que tiene en la ecuación.'] },
+            { t: '$\\Delta = 9 - 4 \\cdot 2 \\cdot (-2) = 9 + 16 = 25$, y $\\sqrt{25} = 5$.', por: ['¿Por qué $+16$?', 'Menos por menos da más: $-4 \\cdot 2 \\cdot (-2) = 16$.'] },
+            { t: '$x = \\dfrac{-3 + 5}{4} = \\dfrac{1}{2}$ o $x = \\dfrac{-3 - 5}{4} = -2$.', por: ['¿De dónde sale el $4$?', 'Es $2a = 2 \\cdot 2$.'] }
+          ],
+          conecta: 'El $\\pm$ de la fórmula es el «$4$ o $-4$» del caso.'
+        },
+        ejemplo2: {
+          cambia: 'el discriminante es cero o negativo',
+          t: '¿Cuántas soluciones tienen $x^2 - 4x + 4 = 0$ y $x^2 + x + 1 = 0$?',
+          pasos: [
+            { t: 'Primera: $\\Delta = 16 - 16 = 0$. Una sola solución, $x = 2$.', por: ['¿Por qué una?', 'Sumar o restar $\\sqrt{0}$ da lo mismo.'] },
+            { t: 'Segunda: $\\Delta = 1 - 4 = -3$. No tiene soluciones reales.', por: ['¿Por qué ninguna?', 'Ningún número real al cuadrado da negativo.'] }
+          ],
+          cierre: 'Si $\\Delta > 0$, hay dos; si $\\Delta = 0$, una; si $\\Delta < 0$, ninguna real.'
+        },
+        error: 'Olvidar que $-b$ cambia el signo. Si $b = -6$, arriba va $+6$.',
+        fichas: ['formula-general', 'discriminante'],
+        ahora: { q: 'Resuelve $x^2 - 2x - 2 = 0$.', sol: ['$\\Delta = 4 + 8 = 12$ y $\\sqrt{12} = 2\\sqrt{3}$.', '$x = \\dfrac{2 \\pm 2\\sqrt{3}}{2} = 1 \\pm \\sqrt{3}$.'] }
+      },
+      {
+        t: 'Suma y producto de las raíces',
+        para: 'La EPN pregunta por la suma o el producto de las raíces sin pedirlas. Hay un atajo que evita resolver.',
+        palabras: [['$x_1$ y $x_2$', 'las dos raíces de la ecuación.']],
+        concreto: {
+          t: 'En $x^2 - 7x + 10 = 0$, las raíces son $2$ y $5$.',
+          pasos: [
+            { t: 'Suma: $2 + 5 = 7$. Es el $-7$ con el signo cambiado.', por: ['¿Por qué aparece el $7$?', 'Al desarrollar $(x - 2)(x - 5)$, el término del medio es $-(2 + 5)x$.'] },
+            { t: 'Producto: $2 \\cdot 5 = 10$. Es el término suelto.', por: ['¿Por qué el producto es el término suelto?', 'Al desarrollar, el término suelto es $(-2)(-5)$.'] }
+          ],
+          cierre: 'Suma $7$ y producto $10$, leídos directo de la ecuación.'
+        },
+        metodo: {
+          t: 'En $ax^2 + bx + c = 0$: $x_1 + x_2 = -\\dfrac{b}{a}$ y $x_1 \\cdot x_2 = \\dfrac{c}{a}$.',
+          pasos: [
+            { t: '$2x^2 - 8x + 3 = 0$: suma $= \\dfrac{8}{2} = 4$, producto $= \\dfrac{3}{2}$.', por: ['¿Por qué se divide para $a$?', 'Al dividir todo para $a$, el $x^2$ queda solo, como en el caso.'] }
+          ],
+          conecta: 'Con $a = 1$ es el caso del inicio: suma $-b$ y producto $c$.'
+        },
+        ejemplo2: {
+          cambia: 'se dan las raíces y se pide la ecuación',
+          t: 'Escribe una ecuación con raíces $3$ y $-1$.',
+          pasos: [
+            { t: 'Suma $3 - 1 = 2$ y producto $3 \\cdot (-1) = -3$.', por: ['¿Para qué?', 'Con $a = 1$, la ecuación es $x^2 - (\\text{suma})x + \\text{producto} = 0$.'] },
+            { t: 'Queda $x^2 - 2x - 3 = 0$.', por: ['¿Cómo se comprueba?', 'Factoriza: $(x - 3)(x + 1) = 0$, con raíces $3$ y $-1$.'] }
+          ],
+          cierre: 'El atajo sirve en los dos sentidos.'
+        },
+        error: 'Olvidar el signo de la suma: en $x^2 - 7x + 10 = 0$ la suma es $7$, no $-7$.',
+        fichas: ['suma-producto-raices'],
+        ahora: { q: 'Halla la suma y el producto de las raíces de $3x^2 + 6x - 9 = 0$.', sol: ['Suma: $-\\dfrac{6}{3} = -2$.', 'Producto: $\\dfrac{-9}{3} = -3$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 5], [5, 3]],
     errores: ['Dividir para $x$ y perder $x = 0$.', 'Olvidar la solución negativa de $x^2 = k$.', 'En la fórmula general, dividir para $2a$ solo la raíz.', 'Usar la regla del producto cero cuando el otro lado no es 0.'],
     preguntas: [
@@ -5503,6 +5805,107 @@
       no: '<p>No des por buena una solución sin comprobarla. Al elevar al cuadrado, el lado derecho se eleva COMPLETO: $(x - 3)^2 = x^2 - 6x + 9$.</p>',
       porque: '<p>Elevar al cuadrado no es reversible: $2 \\ne -2$, pero $2^2 = (-2)^2$. Multiplicar por $(x - a)$ cuando $x = a$ es multiplicar por 0, y eso vuelve «cierta» cualquier igualdad.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ecuaciones con la incógnita abajo',
+        para: 'La PAA trae ecuaciones con la $x$ en el denominador. Se quitan los denominadores, pero hay que vigilar los valores prohibidos.',
+        palabras: [['Ecuación racional', 'una ecuación con la incógnita en un denominador, como $\\dfrac{12}{x} = 3$.'], ['Raíz extraña', 'un valor que sale al resolver pero no cumple la ecuación original.']],
+        concreto: {
+          t: 'Resuelve $\\dfrac{12}{x} = 3$.',
+          pasos: [
+            { t: 'Pregunta: ¿para qué número se divide $12$ y da $3$? Para $4$.', por: ['¿Cómo se sabe?', '$3 \\cdot 4 = 12$, así que $12 \\div 4 = 3$.'] },
+            { t: 'Con la balanza: multiplica por $x$. $12 = 3x$, y $x = 4$.', por: ['¿Por qué multiplicar por $x$?', 'Así la $x$ sale del denominador. Lo contrario de dividir es multiplicar.'] }
+          ],
+          cierre: 'La solución es $x = 4$.'
+        },
+        metodo: {
+          t: 'Anota los valores prohibidos. Multiplica todo por el común denominador. Resuelve y descarta lo prohibido.',
+          pasos: [
+            { t: '$\\dfrac{2}{x} + \\dfrac{1}{3} = 1$: prohibido $x = 0$. Multiplica por $3x$: $6 + x = 3x$.', por: ['¿Por qué $3x$?', 'Contiene los dos denominadores: $x$ y $3$.'] },
+            { t: '$6 = 2x$, así que $x = 3$.', por: ['¿Cómo se comprueba?', '$\\dfrac{2}{3} + \\dfrac{1}{3} = 1$.'] }
+          ],
+          conecta: 'Multiplicar por $3x$ es lo mismo que multiplicar por $x$ en el caso.'
+        },
+        ejemplo2: {
+          cambia: 'la solución que sale está prohibida',
+          t: 'Resuelve $\\dfrac{x}{x - 1} = \\dfrac{1}{x - 1} + 2$.',
+          pasos: [
+            { t: 'Prohibido: $x = 1$. Multiplica por $(x - 1)$: $x = 1 + 2(x - 1)$.', por: ['¿Por qué $x = 1$ es prohibido?', 'Hace cero a $x - 1$, y no se puede dividir para cero.'] },
+            { t: '$x = 2x - 1$, así que $x = 1$. Pero está prohibido.', por: ['¿Qué significa?', 'Es una raíz extraña. La ecuación no tiene solución.'] }
+          ],
+          cierre: 'No hay solución. Por eso se anotan los prohibidos al inicio.'
+        },
+        error: 'No comprobar la solución. Un valor que anula un denominador nunca es solución, aunque salga al despejar.',
+        fichas: ['ecuacion-racional'],
+        ahora: { q: 'Resuelve $\\dfrac{6}{x} - 1 = 1$.', sol: ['Suma $1$: $\\dfrac{6}{x} = 2$. Prohibido $x = 0$.', 'Multiplica por $x$: $6 = 2x$, así que $x = 3$.'] }
+      },
+      {
+        t: 'Ecuaciones con raíces',
+        para: 'La PAA incluye ecuaciones con una raíz cuadrada. Se elevan al cuadrado, y luego hay que comprobar.',
+        palabras: [['Ecuación con radical', 'una ecuación con la incógnita dentro de una raíz, como $\\sqrt{x + 3} = 4$.']],
+        concreto: {
+          t: 'Resuelve $\\sqrt{x} = 5$.',
+          pasos: [
+            { t: '¿Qué número tiene raíz $5$? El $25$, porque $5^2 = 25$.', por: ['¿Por qué elevar al cuadrado?', 'Elevar al cuadrado deshace la raíz.'] }
+          ],
+          cierre: 'La solución es $x = 25$.'
+        },
+        metodo: {
+          t: 'Deja la raíz sola en un lado. Eleva los dos lados al cuadrado. Resuelve y comprueba en la original.',
+          pasos: [
+            { t: '$\\sqrt{x + 3} = 4$: eleva al cuadrado. $x + 3 = 16$.', por: ['¿Por qué se eleva el $4$ también?', 'Es la balanza: lo que haces a un lado lo haces al otro.'] },
+            { t: '$x = 13$. Comprueba: $\\sqrt{16} = 4$.', por: ['¿Por qué comprobar?', 'Elevar al cuadrado puede crear soluciones falsas.'] }
+          ],
+          conecta: 'Igual que en el caso, el cuadrado deshace la raíz.'
+        },
+        ejemplo2: {
+          cambia: 'sale una solución falsa',
+          t: 'Resuelve $\\sqrt{x + 2} = x$.',
+          pasos: [
+            { t: 'Eleva: $x + 2 = x^2$, así que $x^2 - x - 2 = 0$ y $(x - 2)(x + 1) = 0$.', por: ['¿Por qué queda de segundo grado?', 'Al elevar, el lado derecho pasa a ser $x^2$.'] },
+            { t: '$x = 2$: $\\sqrt{4} = 2$, sí cumple. $x = -1$: $\\sqrt{1} = 1$, y no es $-1$.', por: ['¿Por qué $-1$ falla?', 'La raíz cuadrada nunca da negativo. Al elevar se perdió el signo.'] }
+          ],
+          cierre: 'La única solución es $x = 2$.'
+        },
+        error: 'Elevar sin dejar la raíz sola. En $\\sqrt{x} + 1 = 3$, primero se resta $1$; elevar todo junto no quita la raíz.',
+        fichas: ['ecuacion-radical'],
+        ahora: { q: 'Resuelve $\\sqrt{2x - 1} = 3$.', sol: ['Eleva: $2x - 1 = 9$, así que $x = 5$.', 'Comprueba: $\\sqrt{10 - 1} = \\sqrt{9} = 3$.'] }
+      },
+      {
+        t: 'Trabajo en conjunto',
+        para: 'La PAA pregunta cuánto tardan dos personas o dos grifos trabajando juntos. Se suma lo que hace cada uno en una hora.',
+        palabras: [['Rapidez de trabajo', 'qué parte del trabajo se hace en una hora. Si tardas $3$ h, haces $\\dfrac{1}{3}$ por hora.']],
+        concreto: {
+          t: 'Ana pinta una pared en $3$ h. Beto, en $6$ h. ¿Cuánto tardan juntos?',
+          pasos: [
+            { t: 'En una hora, Ana pinta $\\dfrac{1}{3}$ y Beto $\\dfrac{1}{6}$.', por: ['¿Por qué $\\dfrac{1}{3}$?', 'Si tarda $3$ horas en toda la pared, cada hora hace un tercio.'] },
+            { t: 'Juntos: $\\dfrac{1}{3} + \\dfrac{1}{6} = \\dfrac{2}{6} + \\dfrac{1}{6} = \\dfrac{1}{2}$ por hora.', por: ['¿Por qué se suman?', 'Trabajan a la vez. En una hora, la pared avanza lo de los dos.'] },
+            { t: 'Media pared por hora: tardan $2$ h.', por: ['¿Por qué $2$?', 'Dos mitades forman la pared entera.'] }
+          ],
+          cierre: 'Juntos tardan $2$ horas.'
+        },
+        metodo: {
+          t: '$\\dfrac{1}{a} + \\dfrac{1}{b} = \\dfrac{1}{t}$, donde $a$ y $b$ son los tiempos de cada uno y $t$ el tiempo juntos.',
+          pasos: [
+            { t: 'Grifos de $4$ h y $12$ h: $\\dfrac{1}{4} + \\dfrac{1}{12} = \\dfrac{3}{12} + \\dfrac{1}{12} = \\dfrac{4}{12} = \\dfrac{1}{3}$.', por: ['¿Qué dice el $\\dfrac{1}{3}$?', 'Juntos llenan un tercio del tanque por hora.'] },
+            { t: 'Tardan $3$ h.', por: ['¿Tiene sentido?', 'Es menos que $4$ h, lo del más rápido. Con ayuda se tarda menos.'] }
+          ],
+          conecta: 'Es la cuenta de Ana y Beto, escrita como fórmula.'
+        },
+        ejemplo2: {
+          cambia: 'uno llena y otro vacía',
+          t: 'Un grifo llena un tanque en $3$ h y un desagüe lo vacía en $6$ h. Con los dos abiertos, ¿cuánto tarda en llenarse?',
+          pasos: [
+            { t: 'Por hora: $\\dfrac{1}{3} - \\dfrac{1}{6} = \\dfrac{2}{6} - \\dfrac{1}{6} = \\dfrac{1}{6}$.', por: ['¿Por qué se resta?', 'El desagüe trabaja en contra: quita lo que el grifo pone.'] },
+            { t: 'Un sexto por hora: tarda $6$ h.', por: ['¿Tiene sentido?', 'Tarda más que el grifo solo, porque el desagüe le quita agua.'] }
+          ],
+          cierre: 'Tarda $6$ horas. Se usa la misma idea con una resta.'
+        },
+        error: 'Sumar los tiempos o promediarlos. Juntos no tardan $3 + 6$ ni $4{,}5$ h: tardan menos que el más rápido.',
+        fichas: ['trabajo-conjunto', 'sumar-fracciones'],
+        ahora: { q: 'Una máquina hace un trabajo en $10$ h y otra en $15$ h. ¿Cuánto tardan juntas?', sol: ['Por hora: $\\dfrac{1}{10} + \\dfrac{1}{15} = \\dfrac{3}{30} + \\dfrac{2}{30} = \\dfrac{5}{30} = \\dfrac{1}{6}$.', 'Tardan $6$ h.'] }
+      }
+    ],
     ej: [[0, 2], [1, 4], [3, 6]],
     errores: ['No comprobar y aceptar una raíz extraña.', 'Aceptar un valor que anula el denominador.', 'Elevar al cuadrado término a término: $(x - 3)^2 = x^2 - 9$ ✗.', 'En trabajo conjunto, sumar los tiempos en lugar de las rapideces.'],
     preguntas: [
@@ -5705,6 +6108,107 @@
       no: '<p>No multipliques por una expresión con $x$ (no sabes su signo). En una racional, el valor que anula el denominador NUNCA se incluye, aunque haya $\\le$.</p>',
       porque: '<p>Multiplicar por un negativo da la vuelta a la recta: $2 < 5$ pero $-2 > -5$. Un polinomio solo cambia de signo en sus raíces, así que en cada zona entre raíces tiene un solo signo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Inecuaciones lineales',
+        para: 'La EPN y la PAA preguntan para qué valores algo es mayor o menor. La respuesta es un grupo de números, no uno solo.',
+        palabras: [['Inecuación', 'una comparación con $<$, $>$, $\\le$ o $\\ge$ que tiene una incógnita.'], ['$\\le$ y $\\ge$', '«menor o igual» y «mayor o igual».']],
+        concreto: {
+          t: 'Un plan de celular cuesta $10$ dólares más $2$ por cada GB. Tienes $30$ dólares. ¿Cuántos GB puedes comprar?',
+          pasos: [
+            { t: 'El costo debe ser menor o igual a $30$: $10 + 2x \\le 30$.', por: ['¿Por qué $\\le$?', 'Puedes gastar todo lo que tienes o menos, pero no más.'] },
+            { t: 'Resta $10$: $2x \\le 20$. Divide para $2$: $x \\le 10$.', por: ['¿Se despeja como una ecuación?', 'Sí, mientras sumes, restes o dividas para un positivo.'] }
+          ],
+          cierre: 'Puedes comprar hasta $10$ GB.'
+        },
+        metodo: {
+          t: 'Despeja como en una ecuación. Si multiplicas o divides para un negativo, da vuelta el signo.',
+          pasos: [
+            { t: '$5 - 3x > 11$: resta $5$. $-3x > 6$.', por: ['¿Por qué no cambia el signo aquí?', 'Restar no cambia el orden de dos números.'] },
+            { t: 'Divide para $-3$ y da vuelta: $x < -2$.', por: ['¿Por qué se da vuelta?', 'Multiplicar por negativo invierte el orden: $2 < 3$, pero $-2 > -3$.'] }
+          ],
+          conecta: 'En el caso se dividió para $2$, positivo, y el signo se quedó igual.'
+        },
+        ejemplo2: {
+          cambia: 'es una inecuación doble',
+          t: 'Resuelve $-1 < 2x + 3 \\le 9$.',
+          pasos: [
+            { t: 'Resta $3$ en las tres partes: $-4 < 2x \\le 6$.', por: ['¿Por qué en las tres?', 'Son dos desigualdades a la vez. Lo que haces en una parte se hace en todas.'] },
+            { t: 'Divide para $2$: $-2 < x \\le 3$.', por: ['¿Cambia algún signo?', 'No, $2$ es positivo.'] }
+          ],
+          cierre: 'La solución son los números mayores que $-2$ y hasta $3$.'
+        },
+        error: 'Dividir para un negativo sin dar vuelta el signo. En $-3x > 6$, la solución es $x < -2$, no $x > -2$.',
+        fichas: ['inecuacion-lineal'],
+        ahora: { q: 'Resuelve $4 - 2x \\ge 10$.', sol: ['Resta $4$: $-2x \\ge 6$.', 'Divide para $-2$ y da vuelta: $x \\le -3$.'] }
+      },
+      {
+        t: 'Intervalos y la recta numérica',
+        para: 'La EPN da las opciones como intervalos. Hay que pasar de la desigualdad a la notación con corchetes y paréntesis.',
+        palabras: [['Intervalo', 'todos los números entre dos extremos. $[2;\\ 5)$ va de $2$ a $5$.'], ['Corchete $[\\ ]$', 'el extremo sí está incluido.'], ['Paréntesis $(\\ )$', 'el extremo no está incluido.'], ['$\\infty$', 'infinito: el intervalo no termina. Siempre va con paréntesis.']],
+        concreto: {
+          t: 'Escribe como intervalo los números $x$ con $-2 < x \\le 3$.',
+          pasos: [
+            { t: '$-2$ no se incluye: paréntesis. $3$ sí: corchete.', por: ['¿Cómo se sabe?', '$<$ no incluye el extremo; $\\le$ sí lo incluye.'] },
+            { t: 'Queda $(-2;\\ 3]$.', por: ['¿Cómo se dibuja?', 'Punto vacío en $-2$, punto lleno en $3$ y la línea entre los dos.'] }
+          ],
+          cierre: 'La solución es $(-2;\\ 3]$.'
+        },
+        metodo: {
+          t: 'Lee cada extremo: $<$ o $>$ van con paréntesis; $\\le$ o $\\ge$, con corchete; sin límite, $\\infty$.',
+          pasos: [
+            { t: '$x \\le -3$ se escribe $(-\\infty;\\ -3]$.', por: ['¿Por qué empieza en $-\\infty$?', 'Valen todos los números menores que $-3$. Hacia la izquierda no hay fin.'] }
+          ],
+          conecta: 'Es lo mismo del caso, pero con un extremo sin fin.'
+        },
+        ejemplo2: {
+          cambia: 'son dos pedazos separados',
+          t: 'Escribe $x < 1$ o $x \\ge 4$.',
+          pasos: [
+            { t: 'Primer pedazo: $(-\\infty;\\ 1)$. Segundo: $[4;\\ \\infty)$.', por: ['¿Por qué dos?', 'Los números entre $1$ y $4$ no sirven. La solución se corta.'] },
+            { t: 'Se juntan con unión: $(-\\infty;\\ 1) \\cup [4;\\ \\infty)$.', por: ['¿Qué significa $\\cup$?', 'Unión: sirve un número de cualquiera de los dos pedazos.'] }
+          ],
+          cierre: 'Una solución en dos pedazos se escribe con $\\cup$.'
+        },
+        error: 'Poner corchete junto a $\\infty$. El infinito no es un número y no se alcanza.',
+        fichas: ['intervalos'],
+        ahora: { q: 'Escribe como intervalo $x > 5$.', sol: ['$5$ no se incluye: paréntesis. Hacia la derecha no hay fin.', 'Queda $(5;\\ \\infty)$.'] }
+      },
+      {
+        t: 'Inecuaciones cuadráticas y racionales',
+        para: 'La EPN pide resolver $x^2 - x - 6 < 0$ o fracciones con $x$. Se usa una tabla de signos.',
+        palabras: [['Punto crítico', 'un valor donde un factor vale cero. Ahí el signo puede cambiar.'], ['Tabla de signos', 'una tabla que muestra si cada factor es positivo o negativo en cada tramo.']],
+        concreto: {
+          t: '¿Cuándo es $(x - 3)(x + 2)$ negativo?',
+          pasos: [
+            { t: 'Un producto es negativo si los factores tienen signos distintos.', por: ['¿Por qué deben tener signos distintos?', 'Por la ley de los signos: signos distintos dan negativo.'] },
+            { t: 'Prueba $x = 0$: $(-3)(2) = -6$, negativo. Prueba $x = 5$: $(2)(7) = 14$, positivo.', por: ['¿Por qué probar números?', 'Para ver en qué tramos cumple. Entre $-2$ y $3$ los signos son distintos.'] }
+          ],
+          cierre: 'Es negativo cuando $-2 < x < 3$.'
+        },
+        metodo: {
+          t: 'Iguala a cero un lado y factoriza. Marca los puntos críticos y mira el signo en cada tramo.',
+          pasos: [
+            { t: '$x^2 - x - 6 < 0$ es $(x - 3)(x + 2) < 0$. Puntos críticos: $-2$ y $3$.', por: ['¿Por qué esos?', 'Ahí un factor vale cero. Solo ahí puede cambiar el signo del producto.'] },
+            { t: 'Tramos: antes de $-2$, positivo; entre $-2$ y $3$, negativo; después de $3$, positivo.', por: ['¿Cómo se sabe cada signo?', 'Prueba un número de cada tramo, como en el caso.'] },
+            { t: 'Se pide negativo: $(-2;\\ 3)$.', por: ['¿Por qué paréntesis?', 'Es $<$, sin igual: en $-2$ y $3$ el producto vale $0$, que no es negativo.'] }
+          ],
+          conecta: 'Es el caso del inicio, ordenado en una tabla.'
+        },
+        ejemplo2: {
+          cambia: 'es una fracción',
+          t: 'Resuelve $\\dfrac{x - 1}{x + 4} \\ge 0$.',
+          pasos: [
+            { t: 'Puntos críticos: $1$ y $-4$. Signos: antes de $-4$, positivo; entre $-4$ y $1$, negativo; después de $1$, positivo.', por: ['¿Por qué una fracción se trata igual?', 'Dividir sigue la misma ley de los signos que multiplicar.'] },
+            { t: 'Solución: $(-\\infty;\\ -4) \\cup [1;\\ \\infty)$.', por: ['¿Por qué $-4$ va con paréntesis y $1$ con corchete?', 'En $-4$ el denominador es cero: prohibido. En $1$ la fracción vale $0$, y $\\ge$ lo acepta.'] }
+          ],
+          cierre: 'El denominador nunca se incluye, aunque el signo sea $\\ge$.'
+        },
+        error: 'Resolver $x^2 < 9$ como $x < 3$. También hay que mirar los negativos: la solución es $(-3;\\ 3)$.',
+        fichas: ['tabla-de-signos', 'intervalos'],
+        ahora: { q: 'Resuelve $x^2 - 4 > 0$.', sol: ['$(x - 2)(x + 2) > 0$. Puntos críticos: $-2$ y $2$.', 'Positivo fuera de ellos: $(-\\infty;\\ -2) \\cup (2;\\ \\infty)$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 5], [3, 3]],
     errores: ['No invertir el sentido al dividir para un negativo.', 'Usar el corchete equivocado en los extremos.', 'Tomar la zona de adentro cuando era la de afuera (o al revés).', 'Incluir el valor que anula el denominador.'],
     preguntas: [
@@ -5925,6 +6429,71 @@
       no: '<p>No resuelvas solo el caso positivo. Si a la derecha hay una expresión con $x$, comprueba: el lado derecho debe ser $\\ge 0$.</p>',
       porque: '<p>En la recta hay exactamente dos puntos a distancia $c$ del 0: $c$ y $-c$. Los puntos a distancia menor que $c$ están entre ellos; los de distancia mayor, afuera.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ecuaciones con valor absoluto',
+        para: 'La EPN y la PAA tienen ecuaciones como $|x - 3| = 5$. Casi siempre hay dos soluciones, y muchos pierden una.',
+        palabras: [['Valor absoluto', '$|a|$ es la distancia de $a$ al cero. Nunca es negativa.'], ['$|x - 3|$', 'la distancia entre $x$ y $3$ en la recta.']],
+        concreto: {
+          t: '¿Qué números están a $5$ unidades del $3$?',
+          pasos: [
+            { t: 'A la derecha: $3 + 5 = 8$.', por: ['¿Por qué sumar?', 'Avanzar $5$ a la derecha es sumar $5$.'] },
+            { t: 'A la izquierda: $3 - 5 = -2$.', por: ['¿Por qué hay dos?', 'Una distancia se mide hacia los dos lados.'] }
+          ],
+          cierre: 'Son $8$ y $-2$. Es la ecuación $|x - 3| = 5$.'
+        },
+        metodo: {
+          t: 'Si $|A| = c$ con $c \\ge 0$, entonces $A = c$ o $A = -c$. Resuelve los dos casos.',
+          pasos: [
+            { t: '$|2x + 1| = 7$: caso $2x + 1 = 7$, da $x = 3$.', por: ['¿Por qué este caso?', 'Lo de adentro puede ser $7$.'] },
+            { t: 'Caso $2x + 1 = -7$, da $x = -4$.', por: ['¿Por qué $-7$?', 'Lo de adentro también puede ser $-7$: su distancia al cero es $7$.'] }
+          ],
+          conecta: 'Los dos casos son los dos lados de la recta del ejemplo.'
+        },
+        ejemplo2: {
+          cambia: 'el número de la derecha es negativo',
+          t: 'Resuelve $|x + 2| = -4$.',
+          pasos: [
+            { t: 'Un valor absoluto nunca es negativo.', por: ['¿Por qué no se resuelven los dos casos?', 'Ninguna distancia vale $-4$. No hay nada que buscar.'] }
+          ],
+          cierre: 'No tiene solución. Antes de abrir casos, mira el signo de la derecha.'
+        },
+        error: 'Resolver solo el caso positivo. En $|x - 3| = 5$, olvidar el caso $-5$ pierde la solución $x = -2$.',
+        fichas: ['ecuacion-valor-absoluto', 'valor-absoluto'],
+        ahora: { q: 'Resuelve $|x - 4| = 6$.', sol: ['Caso $x - 4 = 6$: $x = 10$.', 'Caso $x - 4 = -6$: $x = -2$.'] }
+      },
+      {
+        t: 'Inecuaciones con valor absoluto',
+        para: 'La EPN pide resolver $|x - 1| < 4$ o $|x| \\ge 3$. Se piensan como distancias: cerca o lejos.',
+        palabras: [['$|A| < c$', 'lo de adentro está a menos de $c$ del cero: un solo tramo.'], ['$|A| > c$', 'lo de adentro está a más de $c$ del cero: dos tramos.']],
+        concreto: {
+          t: '¿Qué números están a menos de $4$ unidades del $1$?',
+          pasos: [
+            { t: 'Hacia la derecha llegan hasta $1 + 4 = 5$, y hacia la izquierda hasta $1 - 4 = -3$.', por: ['¿Por qué un tramo?', 'Estar cerca del $1$ es estar entre esos dos bordes.'] }
+          ],
+          cierre: 'Son los números con $-3 < x < 5$. Es $|x - 1| < 4$.'
+        },
+        metodo: {
+          t: '$|A| < c$ es $-c < A < c$. $|A| > c$ es $A < -c$ o $A > c$.',
+          pasos: [
+            { t: '$|2x - 1| \\le 5$: $-5 \\le 2x - 1 \\le 5$.', por: ['¿Por qué una doble?', 'Lo de adentro debe quedar entre $-5$ y $5$.'] },
+            { t: 'Suma $1$ y divide para $2$: $-2 \\le x \\le 3$.', por: ['¿Por qué en las tres partes?', 'Es una inecuación doble: todo se hace en las tres partes.'] }
+          ],
+          conecta: 'Es el «cerca de» del caso, escrito como inecuación doble.'
+        },
+        ejemplo2: {
+          cambia: 'se pide estar lejos',
+          t: 'Resuelve $|x| \\ge 3$.',
+          pasos: [
+            { t: 'Lejos del cero hacia la derecha: $x \\ge 3$. Hacia la izquierda: $x \\le -3$.', por: ['¿Por qué dos pedazos?', 'Los números cercanos al cero no sirven. Quedan dos zonas separadas.'] }
+          ],
+          cierre: 'Solución: $(-\\infty;\\ -3] \\cup [3;\\ \\infty)$.'
+        },
+        error: 'Escribir $|x| \\ge 3$ como $-3 \\le x \\le 3$. Eso es «cerca»; aquí se pide «lejos».',
+        fichas: ['inecuacion-valor-absoluto', 'intervalos'],
+        ahora: { q: 'Resuelve $|x + 2| < 3$.', sol: ['$-3 < x + 2 < 3$.', 'Resta $2$: $-5 < x < 1$.'] }
+      }
+    ],
     ej: [[0, 3], [1, 2], [4, 5]],
     errores: ['Resolver solo $A = c$ y olvidar $A = -c$.', 'Creer que $|x| = -3$ tiene solución.', 'Escribir $|A| > c$ como $-c < A < c$.', 'No comprobar cuando el otro lado tiene $x$.'],
     preguntas: [

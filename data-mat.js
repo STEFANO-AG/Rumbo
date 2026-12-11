@@ -9123,6 +9123,14 @@
   const median = L => { const s = L.slice().sort((a, b) => a - b), n = s.length; return n % 2 ? F(s[(n - 1) / 2]) : F(s[n / 2 - 1] + s[n / 2], 2); };
   const PYmed = L => `(lambda L: (L[(len(L)-1)//2] + L[len(L)//2])*Rational(1,2))(sorted([${L.join(',')}]))`;
   const listT = L => L.join(';\\ ');
+  // Paso «divide la suma para la cantidad»: si no es exacta, se simplifica aparte.
+  const divMed = (S, N, res, quien) => S % N === 0
+    ? [{ t: tx`Divide para $${N}$: $\dfrac{${S}}{${N}} = ${fr(res)}$.`, por: [`¿Por qué para $${N}$?`, `La media reparte la suma entre ${quien}, y son $${N}$. Comprueba al revés: $${S / N}\\cdot ${N} = ${S}$.`] }]
+    : [{ t: tx`Divide para $${N}$: $\dfrac{${S}}{${N}}$.`, por: [`¿Por qué para $${N}$?`, `La media reparte la suma entre ${quien}, y son $${N}$. La división no es exacta: queda como fracción.`] }].concat(gcd(S, N) > 1 ? [simpPaso(S, N, res)] : []);
+  const metMedia = { f: 'media', t: 'La media reparte el total por igual: suma todos los datos y divide para cuántos son.' };
+  const metMediana = { f: 'mediana', t: 'La mediana es el dato del medio cuando la lista está ordenada de menor a mayor.' };
+  // «a·b» de cabeza cuando b está entre 11 y 19.
+  const dcab = (a, b) => b > 10 && b < 20 && b % 10 ? ` De cabeza: $${a}\\cdot ${b} = ${a}\\cdot 10 + ${a}\\cdot ${b - 10} = ${10 * a} + ${a * (b - 10)}$.` : '';
   C.mt72 = {
     objetivo: ['Calcular media, mediana, moda y rango', 'Usar la relación suma = media × cantidad', 'Elegir la medida adecuada y prever cómo cambia'],
     teoria: BOARD({
@@ -9138,76 +9146,265 @@
       { d: 1, kind: 'problema', tipo: 'Media de una lista', micro: 'centro', gen: R => {
         const n = R.int(5, 8), L = [], m = R.int(6, 14); for (let i = 0; i < n - 1; i++) L.push(R.int(Math.max(1, m - 6), m + 6)); const last = m * n - L.reduce((a, b) => a + b, 0); if (last < 1 || last > 25) return null; L.push(last);
         const Ls = shuf(R, L), sum = m * n, md = median(Ls);
-        return X(NX(m, [{ v: eq(md, m) ? null : md, mis: 'media-mediana' }, { v: F(sum, n - 1), mis: 'calculo' }, { v: sum, mis: 'lectura' }, { v: F(Math.max(...L) + Math.min(...L), 2), mis: 'calculo' }], { pos: true }), {
+        return X(NX(m, [{ v: eq(md, m) ? null : md, mis: 'media-mediana', e: 'mediana' }, { v: F(sum, n - 1), mis: 'calculo', e: 'nMenos1' }, { v: sum, mis: 'lectura', e: 'soloSuma' }, { v: F(Math.max(...L) + Math.min(...L), 2), mis: 'calculo', e: 'extremos' }], { pos: true }), {
           q: `¿Cuál es la media (promedio) de estos datos? $$${listT(Ls)}$$`,
-          sol: { piden: 'La media.', estrategia: 'Sumar todo y dividir para la cantidad de datos.', pasos: [[tx`\text{suma} = ${Ls.join(' + ')} = ${sum}`, ''], [tx`\bar{x} = \dfrac{${sum}}{${n}} = ${m}`, `son ${n} datos`]], res: String(m) },
+          sol: {
+            v: 2, piden: 'La media: lo que valdría cada dato si todos fueran iguales.',
+            metodo: metMedia,
+            pasos: [
+              { t: tx`Suma los $${n}$ datos: $${Ls.join(' + ')} = ${sum}$.`, por: ['¿Por qué sumar todos?', 'La media reparte el total por igual. Primero hace falta ese total. De cabeza, junta los que forman decenas.'] }
+            ].concat(divMed(sum, n, F(m), 'los datos')),
+            comp: `Revisa al revés: si los $${n}$ datos valieran $${m}$, la suma sería $${m}\\cdot ${n} = ${sum}$. Coincide.`,
+            si: {
+              mediana: { t: `Diste la mediana, el dato del centro. Piden la media: suma entre cantidad.`, paso: 1 },
+              nMenos1: { t: `Dividiste para $${n - 1}$. Cuenta los datos de la lista: son $${n}$.`, paso: 2 },
+              soloSuma: { t: `Diste la suma, $${sum}$. Falta dividirla para los $${n}$ datos.`, paso: 2 },
+              extremos: { t: 'Promediaste solo el mayor y el menor. La media usa todos los datos.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `e1${Ls.join(',')}`, sy: { e: `Rational(${Ls.join('+')},${n})` } });
       } },
       { d: 1, kind: 'problema', tipo: 'Mediana (con datos desordenados)', micro: 'centro', gen: R => {
         const n = R.int(5, 8), L = []; for (let i = 0; i < n; i++) L.push(R.int(1, 30)); const s = L.slice().sort((a, b) => a - b), md = median(L);
         const raw = n % 2 ? F(L[(n - 1) / 2]) : F(L[n / 2 - 1] + L[n / 2], 2), mean = F(L.reduce((a, b) => a + b, 0), n);
         if (eq(raw, md)) return null;
-        return X(NX(md, [{ v: raw, mis: 'orden-datos' }, { v: mean, mis: 'media-mediana' }, { v: F(s[0] + s[n - 1], 2), mis: 'calculo' }, { v: n % 2 ? F(s[(n - 1) / 2 + 1]) : F(s[n / 2]), mis: 'orden-datos' }], { pos: true }), {
+        const im = n % 2, c = (n + 1) / 2;
+        return X(NX(md, [{ v: raw, mis: 'orden-datos', e: 'sinOrdenar' }, { v: mean, mis: 'media-mediana', e: 'media' }, { v: F(s[0] + s[n - 1], 2), mis: 'calculo', e: 'extremos' }, { v: n % 2 ? F(s[(n - 1) / 2 + 1]) : F(s[n / 2]), mis: 'orden-datos', e: 'posicion' }], { pos: true }), {
           q: `¿Cuál es la mediana de estos datos? $$${listT(L)}$$`,
-          sol: { piden: 'La mediana.', estrategia: 'Ordenar de menor a mayor y tomar el centro.', pasos: [[tx`${listT(s)}`, 'datos ordenados'], [n % 2 ? tx`\text{central (posición ${(n + 1) / 2})} = ${fr(md)}` : tx`\dfrac{${s[n / 2 - 1]} + ${s[n / 2]}}{2} = ${fr(md)}`, n % 2 ? `$n = ${n}$ es impar` : `$n = ${n}$ es par: promedio de los dos centrales`]], res: fr(md) },
+          sol: {
+            v: 2, piden: 'La mediana: el dato del medio.',
+            metodo: metMediana,
+            pasos: [
+              { t: tx`Ordena de menor a mayor: $${listT(s)}$.`, por: ['¿Por qué ordenar primero?', 'La mediana es el dato del medio por tamaño. En la lista desordenada, el del medio puede ser cualquiera.'] },
+              im
+                ? { t: `Hay $${n}$ datos: el central es el de la posición $${c}$.`, por: ['¿Cómo se halla la posición central?', `Se calcula $(${n} + 1) \\div 2 = ${c}$. Así quedan $${(n - 1) / 2}$ datos a cada lado.`] }
+                : { t: `Hay $${n}$ datos: los centrales son los de las posiciones $${n / 2}$ y $${n / 2 + 1}$.`, por: ['¿Por qué hay dos centrales?', `Con una cantidad par no hay un solo dato en el medio. Quedan $${n / 2 - 1}$ datos a cada lado de esos dos.`] },
+              im
+                ? { t: `Cuenta hasta la posición $${c}$: la mediana es $${fr(md)}$.`, por: ['¿Por qué ese dato?', 'Es el que deja la misma cantidad de datos antes y después.'] }
+                : { t: tx`Promedia los dos centrales: $\dfrac{${s[n / 2 - 1]} + ${s[n / 2]}}{2} = ${fr(md)}$.`, por: ['¿Por qué promediarlos?', 'La mediana queda justo entre los dos centrales. El punto medio de dos números es su promedio.'] }
+            ],
+            comp: im
+              ? `Revisa: en la lista ordenada hay $${(n - 1) / 2}$ datos antes y $${(n - 1) / 2}$ después de la mediana.`
+              : `Revisa: $${n / 2}$ datos son menores o iguales que $${fr(md)}$, y $${n / 2}$ son mayores o iguales.`,
+            si: {
+              sinOrdenar: { t: 'Tomaste el centro de la lista sin ordenarla. La mediana se busca en la lista ORDENADA.', paso: 1 },
+              media: { t: 'Calculaste la media: suma entre cantidad. La mediana es otra medida: el dato del centro.', paso: 1 },
+              extremos: { t: 'Promediaste el menor y el mayor. La mediana es el dato del centro, no el punto medio de los extremos.', paso: 2 },
+              posicion: im
+                ? { t: `Tomaste el dato que sigue al central. El central es el de la posición $${c}$.`, paso: 2 }
+                : { t: 'Tomaste solo el segundo de los dos centrales. Con cantidad par se promedian los dos.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `e2${L.join(',')}`, sy: { e: PYmed(L) } });
       } },
       { d: 1, kind: 'problema', tipo: 'Moda y rango', micro: 'centro', gen: R => {
         const n = R.int(7, 10), L = []; for (let i = 0; i < n; i++) L.push(R.int(1, 15)); const mo = R.pick(L); L.push(mo, mo);
         const cnt = v => L.filter(z => z === v).length, mx = Math.max(...L.map(cnt)); if (L.filter(v => cnt(v) === mx && v !== mo).length) return null;
-        const Ls = shuf(R, L), w = R.int(0, 1), rg = Math.max(...L) - Math.min(...L);
-        if (w === 0) return X(NX(mo, [{ v: mx, mis: 'lectura' }, { v: Math.max(...L) === mo ? null : Math.max(...L), mis: 'lectura' }, { v: median(L), mis: 'media-mediana' }, { v: Ls[Math.floor(Ls.length / 2)], mis: 'orden-datos' }], { pos: true }), {
+        const Ls = shuf(R, L), w = R.int(0, 1), rg = Math.max(...L) - Math.min(...L), hi = Math.max(...L), lo = Math.min(...L);
+        if (w === 0) return X(NX(mo, [{ v: mx, mis: 'lectura', e: 'frecuencia' }, { v: Math.max(...L) === mo ? null : Math.max(...L), mis: 'lectura', e: 'mayor' }, { v: median(L), mis: 'media-mediana', e: 'mediana' }, { v: Ls[Math.floor(Ls.length / 2)], mis: 'orden-datos', e: 'medioLista' }], { pos: true }), {
           q: `¿Cuál es la moda de estos datos? $$${listT(Ls)}$$`,
-          sol: { piden: 'El dato que más se repite.', estrategia: 'Contar cuántas veces aparece cada valor.', pasos: [[tx`${mo}\ \text{aparece ${mx} veces (más que cualquier otro)}`, '']], res: String(mo) },
+          sol: {
+            v: 2, piden: 'La moda: el valor que más se repite.',
+            metodo: { f: 'moda-rango', t: 'La moda es el valor que aparece más veces en la lista.' },
+            pasos: [
+              { t: 'Cuenta cuántas veces aparece cada valor.', por: ['¿Cómo no perder ninguno?', 'Recorre la lista una vez y pon una marca por cada aparición. Ordenarla también ayuda: los iguales quedan juntos.'] },
+              { t: `$${mo}$ aparece $${mx}$ veces; ningún otro valor aparece tanto.`, por: [`¿Por qué la moda es $${mo}$ y no $${mx}$?`, `La moda es el VALOR que se repite. $${mx}$ es cuántas veces se repite.`] }
+            ],
+            comp: `Revisa: ningún otro valor de la lista aparece $${mx}$ veces o más.`,
+            si: {
+              frecuencia: { t: `Diste cuántas veces se repite, $${mx}$. Piden el valor que se repite: $${mo}$.`, paso: 2 },
+              mayor: { t: 'Elegiste el valor más grande. La moda es el que más se repite, no el mayor.', paso: 1 },
+              mediana: { t: 'Diste la mediana, el dato del centro. La moda es el valor que más se repite.', paso: 1 },
+              medioLista: { t: 'Tomaste el dato del medio de la lista. La moda no depende de la posición: es el que más se repite.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `e3a${Ls.join(',')}`, sy: { e: `max(set([${Ls.join(',')}]), key=[${Ls.join(',')}].count)` } });
-        return X(NX(rg, [{ v: Math.max(...L), mis: 'lectura' }, { v: Math.max(...L) + Math.min(...L), mis: 'calculo' }, { v: Math.abs(Ls[Ls.length - 1] - Ls[0]) === rg ? null : Math.abs(Ls[Ls.length - 1] - Ls[0]), mis: 'orden-datos' }, { v: rg + 1, mis: 'calculo' }], { pos: true }), {
+        return X(NX(rg, [{ v: Math.max(...L), mis: 'lectura', e: 'soloMayor' }, { v: Math.max(...L) + Math.min(...L), mis: 'calculo', e: 'suma' }, { v: Math.abs(Ls[Ls.length - 1] - Ls[0]) === rg ? null : Math.abs(Ls[Ls.length - 1] - Ls[0]), mis: 'orden-datos', e: 'primeroUltimo' }, { v: rg + 1, mis: 'calculo' }], { pos: true }), {
           q: `¿Cuál es el rango de estos datos? $$${listT(Ls)}$$`,
-          sol: { piden: 'El rango: mayor menos menor.', estrategia: 'Buscar el mayor y el menor de TODA la lista.', pasos: [[tx`${Math.max(...L)} - ${Math.min(...L)} = ${rg}`, 'mayor $-$ menor']], res: String(rg) },
+          sol: {
+            v: 2, piden: 'El rango: cuánto se separan el dato mayor y el menor.',
+            metodo: { f: 'moda-rango', t: 'El rango es el dato mayor menos el dato menor. Mide qué tan esparcidos están los datos.' },
+            pasos: [
+              { t: `Busca el mayor y el menor de toda la lista: $${hi}$ y $${lo}$.`, por: ['¿Por qué revisar toda la lista?', 'La lista no está ordenada. El primero y el último no son por fuerza el menor y el mayor.'] },
+              { t: `Resta: $${hi} - ${lo} = ${rg}$.`, por: ['¿Por qué restar?', 'El rango mide la distancia entre el mayor y el menor. Una distancia entre dos números se halla restando.'] }
+            ],
+            comp: `Revisa al revés: $${lo} + ${rg} = ${hi}$, el mayor.`,
+            si: {
+              soloMayor: { t: `Diste solo el mayor. Falta restarle el menor, $${lo}$.`, paso: 2 },
+              suma: { t: 'Sumaste el mayor y el menor. El rango es su diferencia: se restan.', paso: 2 },
+              primeroUltimo: { t: 'Restaste el último y el primero de la lista. Sin ordenar, esos no son el mayor y el menor.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `e3b${Ls.join(',')}`, sy: { e: `max([${Ls.join(',')}])-min([${Ls.join(',')}])` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'El dato que falta para un promedio', micro: 'centro', gen: R => {
         const n = R.int(4, 7), m = R.int(6, 18), others = []; for (let i = 0; i < n - 1; i++) others.push(R.int(Math.max(1, m - 6), m + 6));
         const x0 = n * m - others.reduce((a, b) => a + b, 0); if (x0 < 0 || x0 > 30) return null;
         const ctx = R.pick([[`El promedio de ${n} notas de un estudiante es ${m}. Las primeras ${n - 1} son`, '¿cuál es la última nota?'], [`Un equipo jugó ${n} partidos y anotó en promedio ${m} puntos por partido. En los primeros ${n - 1} anotó`, '¿cuántos puntos anotó en el último?'], [`En ${n} días se vendieron en promedio ${m} helados por día. Los primeros ${n - 1} días se vendieron`, '¿cuántos se vendieron el último día?']]);
-        const sO = others.reduce((a, b) => a + b, 0);
-        return X(NX(x0, [{ v: m, mis: 'lectura' }, { v: n * m, mis: 'lectura' }, { v: (n - 1) * m - sO >= 0 ? (n - 1) * m - sO : null, mis: 'calculo' }, { v: x0 + n, mis: 'calculo' }, { v: Math.round(sO / (n - 1)), mis: 'media-mediana' }]), {
+        const sO = others.reduce((a, b) => a + b, 0), pr = Math.round(sO / (n - 1));
+        return X(NX(x0, [{ v: m, mis: 'lectura', e: 'media' }, { v: n * m, mis: 'lectura', e: 'sumaTotal' }, { v: (n - 1) * m - sO >= 0 ? (n - 1) * m - sO : null, mis: 'calculo' }, { v: x0 + n, mis: 'calculo' }, { v: Math.round(sO / (n - 1)), mis: 'media-mediana', e: 'promConocidos' }]), {
           q: `${ctx[0]} $${listT(others)}$. ${ctx[1][0].toUpperCase() + ctx[1].slice(1)}`,
-          sol: { piden: 'El dato que falta.', estrategia: 'La media por la cantidad da la suma total; se resta lo que ya se conoce.', pasos: [[tx`\text{suma total} = ${m}\cdot ${n} = ${n * m}`, 'suma $=$ media $\\cdot n$'], [tx`\text{suma conocida} = ${others.join(' + ')} = ${sO}`, ''], [tx`x = ${n * m} - ${sO} = ${x0}`, '']], res: String(x0), comp: `Con ${x0}: $\\dfrac{${sO} + ${x0}}{${n}} = ${m}$ ✓.` },
+          sol: {
+            v: 2, piden: `El dato que falta para que el promedio sea $${m}$.`,
+            metodo: { f: 'media', t: 'Si conoces la media y cuántos datos son, conoces la suma total. El dato que falta la completa.' },
+            pasos: [
+              { t: `Halla la suma total: $${m}\\cdot ${n} = ${n * m}$.`, por: ['¿Por qué media por cantidad da la suma?', `La media es la suma dividida para $${n}$. Al revés, la suma es la media por $${n}$.${dcab(n, m)}`] },
+              { t: `Suma lo conocido: $${others.join(' + ')} = ${sO}$.`, por: ['¿Para qué sumar lo conocido?', 'Lo que le falta a esa suma para llegar al total es justo el dato que buscas.'] },
+              { t: `Resta: $${n * m} - ${sO} = ${x0}$.`, por: ['¿Por qué restar?', 'Suma total = lo conocido + el dato que falta. Si quitas lo conocido, queda solo el dato.'] }
+            ],
+            comp: tx`Revisa en el enunciado: $\dfrac{${sO} + ${x0}}{${n}} = \dfrac{${n * m}}{${n}} = ${m}$, el promedio dado.`,
+            si: {
+              media: { t: `Respondiste el promedio, $${m}$. Piden el dato que falta para llegar a ese promedio.`, paso: 3 },
+              sumaTotal: { t: `Diste la suma total, $${n * m}$. Falta restarle lo conocido, $${sO}$.`, paso: 3 },
+              promConocidos: { t: `Promediaste los datos conocidos (unos $${pr}$). El dato que falta debe completar la suma total, $${n * m}$.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `e4${n},${m},${others.join(',')}`, sy: { e: `solve(Eq((${others.join('+')}+x)/${n}, ${m}), x)[0]` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Media de dos grupos', micro: 'centro', gen: R => {
         const nA = R.int(5, 30), nB = R.int(5, 30), mA = R.int(5, 18), mB = R.int(5, 18); if (nA === nB || mA === mB) return null;
         const ans = F(nA * mA + nB * mB, nA + nB), g = R.pick([['En un paralelo de', 'estudiantes el promedio de la prueba fue', 'y en otro paralelo de', 'estudiantes fue', '¿cuál es el promedio de todos los estudiantes juntos?'], ['Un grupo de', 'personas tiene una edad promedio de', 'años y otro grupo de', 'personas, de', 'años. ¿Cuál es la edad promedio de todas las personas juntas?']]);
-        return X(NX(ans, [{ v: F(mA + mB, 2), mis: 'media-ponderada' }, { v: F(nA * mB + nB * mA, nA + nB), mis: 'calculo' }, { v: nA * mA + nB * mB, mis: 'lectura' }]), {
+        const u = g[1].split(' ')[0], la = u === 'estudiantes' ? 'los' : 'las', SA = nA * mA, SB = nB * mB, S = SA + SB, N = nA + nB;
+        return X(NX(ans, [{ v: F(mA + mB, 2), mis: 'media-ponderada', e: 'promedioSimple' }, { v: F(nA * mB + nB * mA, nA + nB), mis: 'calculo', e: 'cruzado' }, { v: nA * mA + nB * mB, mis: 'lectura', e: 'sinDividir' }]), {
           q: `${g[0]} ${nA} ${g[1]} ${mA} ${g[2]} ${nB} ${g[3]} ${mB}${g === undefined ? '' : g[4].startsWith('¿') ? ', ' : ' '}${g[4]}`,
-          sol: { piden: 'La media de todos juntos.', estrategia: 'Sumar los totales de cada grupo y dividir para el número total de personas.', pasos: [[tx`${nA}\cdot ${mA} + ${nB}\cdot ${mB} = ${nA * mA} + ${nB * mB} = ${nA * mA + nB * mB}`, 'suma de todos'], [tx`\dfrac{${nA * mA + nB * mB}}{${nA + nB}} = ${fr(ans)}`, `${nA + nB} personas`]], res: fr(ans), comp: `Queda más cerca de ${nA > nB ? mA : mB}, el promedio del grupo más grande.` },
+          sol: {
+            v: 2, piden: `La media de ${la} $${N}$ ${u} ${la === 'los' ? 'juntos' : 'juntas'}.`,
+            metodo: { f: 'media-ponderada', t: 'Junta las sumas de los dos grupos y divide para el total. Así el grupo más grande pesa más.' },
+            pasos: [
+              { t: `Suma del primer grupo: $${nA}\\cdot ${mA} = ${SA}$.`, por: ['¿Por qué multiplicar?', `Suma = media por cantidad: ${nA} ${u} con media ${mA}.${dcab(nA, mA)}`] },
+              { t: `Suma del segundo grupo: $${nB}\\cdot ${mB} = ${SB}$.`, por: ['¿Por qué igual que el primero?', `Es la misma idea: ${nB} ${u} con media ${mB}.${dcab(nB, mB)}`] },
+              { t: `Junta las sumas: $${SA} + ${SB} = ${S}$. Junta ${la} ${u}: $${nA} + ${nB} = ${N}$.`, por: ['¿Por qué no promediar los dos promedios?', 'Los grupos tienen distinto tamaño. El promedio de los promedios daría el mismo peso a los dos.'] }
+            ].concat(divMed(S, N, ans, `${la} ${u}`)),
+            comp: (ans.d === 1 ? 'Revisa: la media' : `Estima: $${ans.d}\\cdot ${Math.floor(ans.n / ans.d)} = ${ans.d * Math.floor(ans.n / ans.d)}$, así que $${fr(ans)}$ es un poco más de $${Math.floor(ans.n / ans.d)}$. Esa media`) + ` queda entre $${mA}$ y $${mB}$, más cerca de $${nA > nB ? mA : mB}$, el promedio del grupo más grande.`,
+            si: {
+              promedioSimple: { t: tx`Promediaste los promedios: $\dfrac{${mA} + ${mB}}{2}$. Eso trata igual a un grupo de $${nA}$ y a uno de $${nB}$.`, paso: 3 },
+              cruzado: { t: 'Multiplicaste cada promedio por el tamaño del OTRO grupo. Cada media va con su propia cantidad.', paso: 1 },
+              sinDividir: { t: `Diste la suma total, $${S}$. Falta dividirla para ${la} $${N}$ ${u}.`, paso: 4 }
+            }, siSinError: 4
+          },
           key: `e5${nA},${mA},${nB},${mB}`, sy: { e: `Rational(${nA}*${mA}+${nB}*${mB},${nA}+${nB})` } });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Qué pasa con la media y la mediana?', gen: CV([
-        R => { const k = R.int(2, 9), n = R.int(5, 12); return { q: `A cada uno de ${n} datos se le SUMA ${k}. ¿Qué pasa con la media?`, ok: `Aumenta en ${k}`, wr: ['No cambia', { t: `Aumenta en ${k * n}`, mis: 'calculo' }, { t: `Se multiplica por ${k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: { piden: 'El efecto de sumar una constante.', txt: `La suma aumenta en $${k}\\cdot ${n}$, y al dividir para $${n}$ la media aumenta exactamente en ${k}. Lo mismo pasa con la mediana y la moda.`, res: tx`\text{Aumenta en ${k}}` }, k: `e6a${k},${n}` }; },
-        R => { const k = R.int(2, 6); return { q: `Cada dato de una lista se MULTIPLICA por ${k}. ¿Qué pasa con la media?`, ok: `Se multiplica por ${k}`, wr: [{ t: `Aumenta en ${k}`, mis: 'proporcion-aditiva' }, 'No cambia', { t: `Se multiplica por ${k * k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: { piden: 'El efecto de multiplicar por una constante.', txt: `La suma se multiplica por ${k} y la cantidad de datos no cambia: la media se multiplica por ${k}.`, res: tx`\text{Se multiplica por ${k}}` }, k: `e6b${k}` }; },
-        R => { const n = R.int(6, 15); return { q: `A una lista de ${n} sueldos parecidos se agrega el sueldo del gerente, que es muchísimo mayor. ¿Qué medida cambia MÁS?`, ok: 'La media', wr: [{ t: 'La mediana', mis: 'media-mediana' }, { t: 'La moda', mis: 'media-mediana' }, 'Ninguna cambia', 'Las tres cambian lo mismo'], s: { piden: 'La medida más sensible a un valor extremo.', txt: 'La media usa el VALOR de todos los datos: un dato enorme la arrastra hacia arriba. La mediana solo se corre medio lugar y la moda puede ni moverse.', res: tx`\text{La media}` }, k: `e6c${n}` }; },
+        R => { const k = R.int(2, 9), n = R.int(5, 12); return { q: `A cada uno de ${n} datos se le SUMA ${k}. ¿Qué pasa con la media?`, ok: `Aumenta en ${k}`, wr: ['No cambia', { t: `Aumenta en ${k * n}`, mis: 'calculo', e: 'sumaTotal' }, { t: `Se multiplica por ${k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: {
+          v: 2, tipo: 'concepto', piden: `Cuánto cambia la media si cada dato sube $${k}$.`,
+          metodo: { f: 'media', t: 'La media es la suma entre la cantidad de datos. Mira qué le pasa a cada parte.' },
+          pasos: [
+            { t: `La suma de los datos sube $${k}\\cdot ${n} = ${k * n}$.`, por: ['¿Por qué la suma sube tanto?', `Cada uno de los $${n}$ datos sube $${k}$. Son $${n}$ subidas de $${k}$.`] },
+            { t: tx`La cantidad sigue siendo $${n}$: la media sube $\dfrac{${k * n}}{${n}} = ${k}$.`, por: [`¿Por qué se divide para $${n}$?`, `La media reparte la suma entre los datos. Siguen siendo $${n}$ datos.`] }
+          ],
+          comp: `Prueba con $1$ y $3$: la media es $2$. Al sumar $${k}$ quedan $${1 + k}$ y $${3 + k}$, con media $${2 + k}$.`,
+          si: { sumaTotal: { t: `$${k * n}$ es lo que sube la SUMA. La media reparte esa subida entre los $${n}$ datos.`, paso: 2 } }, siSinError: 2
+        }, k: `e6a${k},${n}` }; },
+        R => { const k = R.int(2, 6); return { q: `Cada dato de una lista se MULTIPLICA por ${k}. ¿Qué pasa con la media?`, ok: `Se multiplica por ${k}`, wr: [{ t: `Aumenta en ${k}`, mis: 'proporcion-aditiva', e: 'sumar' }, 'No cambia', { t: `Se multiplica por ${k * k}`, mis: 'calculo' }, 'Depende de cuáles sean los datos'], s: {
+          v: 2, tipo: 'concepto', piden: `Qué le pasa a la media si cada dato se multiplica por $${k}$.`,
+          metodo: { f: 'media', t: 'La media es la suma entre la cantidad de datos. Mira qué le pasa a cada parte.' },
+          pasos: [
+            { t: `La suma se multiplica por $${k}$.`, por: ['¿Por qué la suma también?', `Cada dato es $${k}$ veces más grande. Al juntarlos, el total también es $${k}$ veces más grande.`] },
+            { t: `La cantidad de datos no cambia: la media se multiplica por $${k}$.`, por: ['¿Por qué importa la cantidad?', 'La media es suma entre cantidad. Solo cambió la suma.'] }
+          ],
+          comp: `Prueba con $2$ y $4$: la media es $3$. Por $${k}$ quedan $${2 * k}$ y $${4 * k}$, con media $${3 * k} = ${k}\\cdot 3$.`,
+          si: { sumar: { t: `Multiplicar no es sumar. Si cada dato es $${k}$ veces mayor, la media también es $${k}$ veces mayor.`, paso: 1 } }, siSinError: 2
+        }, k: `e6b${k}` }; },
+        R => { const n = R.int(6, 15); return { q: `A una lista de ${n} sueldos parecidos se agrega el sueldo del gerente, que es muchísimo mayor. ¿Qué medida cambia MÁS?`, ok: 'La media', wr: [{ t: 'La mediana', mis: 'media-mediana', e: 'mediana' }, { t: 'La moda', mis: 'media-mediana', e: 'moda' }, 'Ninguna cambia', 'Las tres cambian lo mismo'], s: {
+          v: 2, tipo: 'concepto', piden: 'Qué medida se mueve más con un dato muchísimo mayor que los demás.',
+          metodo: { f: 'mediana', t: 'La media usa el valor de cada dato; la mediana y la moda no.' },
+          pasos: [
+            { t: 'La media usa el valor de cada dato.', por: ['¿Por qué un dato enorme la mueve tanto?', 'El sueldo enorme entra en la suma. Al repartir esa suma, la media sube mucho.'] },
+            { t: 'La mediana solo mira la posición.', por: ['¿Por qué la mediana casi no cambia?', 'Con un dato más, el centro se corre medio lugar. Ese centro sigue siendo un sueldo parecido a los demás.'] },
+            { t: 'La moda solo mira qué valor se repite.', por: ['¿Y la moda?', 'El sueldo nuevo aparece una sola vez. No cambia cuál valor se repite más.'] }
+          ],
+          comp: tx`Ejemplo: $5;\ 6;\ 7$ tiene media $6$ y mediana $6$. Con $100$: media $\dfrac{118}{4} = 29{,}5$ y mediana $\dfrac{6 + 7}{2} = 6{,}5$.`,
+          si: {
+            mediana: { t: 'La mediana solo mira la posición. Con un dato más, el centro se corre medio lugar y sigue en un sueldo parecido.', paso: 2 },
+            moda: { t: 'La moda solo mira qué valor se repite. Un sueldo que aparece una vez no la cambia.', paso: 3 }
+          }, siSinError: 3
+        }, k: `e6c${n}` }; },
         R => { const L = []; for (let i = 0; i < 5; i++) L.push(R.int(1, 12)); L.push(R.int(30, 60)); const me = F(L.reduce((a, b) => a + b, 0), 6), md = median(L), OP = ['La media es mayor que la mediana', 'La mediana es mayor que la media', 'Son iguales', 'No se puede saber sin ordenar', 'Depende del orden de los datos'];
           const ok = M.cmp(me, md) > 0 ? OP[0] : M.cmp(me, md) < 0 ? OP[1] : OP[2];
-          return { q: `Sin calcular con detalle, compara la media y la mediana de: $$${listT(shuf(R, L))}$$`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: 'media-mediana' })), s: { piden: 'Cuál es mayor.', txt: `La mediana es $${fr(md)}$ y la media es $${fr(me)}$: el dato grande (${L[5]}) arrastra la media hacia arriba.`, res: tx`\text{${ok}}` }, k: `e6d${L.join(',')}` }; }
+          const s = L.slice().sort((a, b) => a - b), sm = L.reduce((a, b) => a + b, 0);
+          return { q: `Sin calcular con detalle, compara la media y la mediana de: $$${listT(shuf(R, L))}$$`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: 'media-mediana' })), s: {
+            v: 2, tipo: 'concepto', piden: 'Cuál es mayor: la media o la mediana.',
+            metodo: { f: 'mediana', t: 'Halla las dos y compáralas. Un dato muy grande jala la media hacia él.' },
+            pasos: [
+              { t: tx`Ordena: $${listT(s)}$.`, por: ['¿Para qué ordenar?', 'La mediana es el centro de la lista ordenada.'] },
+              { t: tx`Mediana: $\dfrac{${s[2]} + ${s[3]}}{2} = ${fr(md)}$.`, por: ['¿Por qué se promedian dos datos?', 'Son $6$ datos, cantidad par. Los centrales son el tercero y el cuarto.'] },
+              { t: tx`Media: $\dfrac{${sm}}{6} = ${fr(me)}$.`, por: ['¿De dónde sale la suma?', `Es la suma de los seis datos: $${s.join(' + ')} = ${sm}$.`] },
+              { t: `Compara: ${ok.toLowerCase()}.`, por: ['¿Qué hace el dato grande?', `El $${L[5]}$ entra en la suma y jala la media hacia arriba. La mediana solo mira el centro.`] }
+            ],
+            comp: `Revisa: la media y la mediana quedan entre el menor, $${s[0]}$, y el mayor, $${s[5]}$.`,
+            si: {}, siSinError: 4
+          }, k: `e6d${L.join(',')}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Tabla de frecuencias', micro: 'centro', gen: R => {
         const ctx = R.pick([['Número de hermanos', 'Estudiantes', 0], ['Nota (sobre 10)', 'Estudiantes', 5], ['Goles por partido', 'Partidos', 0]]), vals = [0, 1, 2, 3, 4].map(z => z + ctx[2]), fq = vals.map(() => R.int(1, 9)), N = fq.reduce((a, b) => a + b, 0), w = R.int(0, 2);
         const tbl = TBL([ctx[0], ...vals.map(String)], [[ctx[1], ...fq]]), L = [].concat(...vals.map((v, k) => Array(fq[k]).fill(v))), mx = Math.max(...fq);
+        const fila = ctx[1].toLowerCase(), pN = { t: `Cuenta los datos: $${fq.join(' + ')} = ${N}$.`, por: ['¿Por qué sumar las frecuencias y no contar columnas?', `Cada frecuencia dice cuántos ${fila} tienen ese valor. Las columnas son solo los valores distintos.`] };
         if (w === 0) { const S = vals.reduce((a, v, k) => a + v * fq[k], 0), ans = F(S, N);
-          return X(NX(ans, [{ v: F(vals.reduce((a, b) => a + b, 0), 5), mis: 'media-ponderada' }, { v: F(N, 5), mis: 'lectura' }, { v: F(S, 5), mis: 'media-ponderada' }, { v: median(L), mis: 'media-mediana' }], { pos: true }), {
+          return X(NX(ans, [{ v: F(vals.reduce((a, b) => a + b, 0), 5), mis: 'media-ponderada', e: 'sinFrecuencias' }, { v: F(N, 5), mis: 'lectura', e: 'promFrecuencias' }, { v: F(S, 5), mis: 'media-ponderada', e: 'entre5' }, { v: median(L), mis: 'media-mediana', e: 'mediana' }], { pos: true }), {
             q: `La tabla resume unos datos.${tbl}¿Cuál es la media?`,
-            sol: { piden: 'La media de todos los datos.', estrategia: 'Cada valor se multiplica por su frecuencia; se divide para el total de datos.', pasos: [[tx`\text{suma} = ${vals.map((v, k) => `${v}\\cdot ${fq[k]}`).join(' + ')} = ${S}`, ''], [tx`n = ${fq.join(' + ')} = ${N}`, ''], [tx`\bar{x} = \dfrac{${S}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+            sol: {
+              v: 2, piden: 'La media de todos los datos de la tabla.',
+              metodo: { f: 'media-ponderada', t: 'Cada valor cuenta tantas veces como dice su frecuencia. Luego se divide para el total de datos.' },
+              pasos: [
+                { t: tx`Multiplica cada valor por su frecuencia y suma: $${vals.map((v, k) => `${v}\\cdot ${fq[k]}`).join(' + ')} = ${S}$.`, por: ['¿Por qué multiplicar por la frecuencia?', `La frecuencia dice cuántas veces aparece el valor. Si $${vals[1]}$ aparece $${fq[1]}$ veces, aporta $${vals[1]}\\cdot ${fq[1]} = ${vals[1] * fq[1]}$ a la suma.`] },
+                pN
+              ].concat(divMed(S, N, ans, `los datos`)),
+              comp: `Revisa: la media debe quedar entre el menor valor, $${vals[0]}$, y el mayor, $${vals[4]}$.`,
+              si: {
+                sinFrecuencias: { t: 'Promediaste los cinco valores sin sus frecuencias. Cada valor pesa según cuántas veces aparece.', paso: 1 },
+                promFrecuencias: { t: 'Promediaste las frecuencias. La media es de los VALORES; las frecuencias dicen cuántas veces cuenta cada uno.', paso: 1 },
+                entre5: { t: `Dividiste para $5$, el número de columnas. Hay $${N}$ datos en total.`, paso: 2 },
+                mediana: { t: 'Diste la mediana, el dato del centro. Piden la media: suma entre cantidad.', paso: 1 }
+              }, siSinError: 2 + divMed(S, N, ans, '').length
+            },
             key: `e7a${ctx[0]}${fq.join(',')}`, sy: { e: `Rational(${vals.map((v, k) => `${v}*${fq[k]}`).join('+')},${N})` } }); }
         if (w === 1) { if (fq.filter(f => f === mx).length > 1) return null; const mo = vals[fq.indexOf(mx)];
-          return X(NX(mo, [{ v: mx, mis: 'lectura' }, { v: vals[4] === mo ? vals[3] : vals[4], mis: 'lectura' }, { v: median(L), mis: 'media-mediana' }, { v: vals[2] === mo ? vals[1] : vals[2], mis: 'orden-datos' }]), {
+          return X(NX(mo, [{ v: mx, mis: 'lectura', e: 'frecuencia' }, Object.assign({ v: vals[4] === mo ? vals[3] : vals[4], mis: 'lectura' }, vals[4] === mo ? {} : { e: 'mayor' }), { v: median(L), mis: 'media-mediana', e: 'mediana' }, Object.assign({ v: vals[2] === mo ? vals[1] : vals[2], mis: 'orden-datos' }, vals[2] === mo ? {} : { e: 'columnaCentral' })]), {
             q: `La tabla resume unos datos.${tbl}¿Cuál es la moda?`,
-            sol: { piden: 'El VALOR más frecuente.', estrategia: 'Buscar la mayor frecuencia y responder el valor que le corresponde.', pasos: [[tx`\text{mayor frecuencia} = ${mx}\ \Rightarrow\ \text{moda} = ${mo}`, 'la moda es el valor, no la frecuencia']], res: String(mo) },
+            sol: {
+              v: 2, piden: 'La moda: el VALOR que más se repite.',
+              metodo: { f: 'moda-rango', t: 'La moda es el valor con la mayor frecuencia.' },
+              pasos: [
+                { t: `Busca la mayor frecuencia en la fila de ${fila}: $${mx}$.`, por: ['¿Por qué mirar las frecuencias?', 'La moda es el valor que más se repite. La frecuencia dice cuántas veces se repite cada valor.'] },
+                { t: `Responde el valor de esa columna: $${mo}$.`, por: [`¿Por qué $${mo}$ y no $${mx}$?`, `$${mx}$ es cuántas veces se repite. Piden el valor que se repite: $${mo}$.`] }
+              ],
+              comp: `Revisa: ninguna otra columna tiene una frecuencia de $${mx}$ o más.`,
+              si: {
+                frecuencia: { t: `Diste la frecuencia, $${mx}$. La moda es el valor que tiene esa frecuencia: $${mo}$.`, paso: 2 },
+                mayor: { t: 'Elegiste el valor más grande. La moda es el que más se repite, no el mayor.', paso: 1 },
+                mediana: { t: 'Diste la mediana, el dato del centro. La moda es el valor que más se repite.', paso: 1 },
+                columnaCentral: { t: 'Tomaste la columna del centro de la tabla. La moda no depende de la posición: es el valor más repetido.', paso: 1 }
+              }, siSinError: 2
+            },
             key: `e7b${ctx[0]}${fq.join(',')}`, sy: { e: `${JSON.stringify(vals)}[${JSON.stringify(fq)}.index(max(${JSON.stringify(fq)}))]` } }); }
         const md = median(L);
-        return X(NX(md, [{ v: vals[2], mis: 'orden-datos' }, { v: F(L.reduce((a, b) => a + b, 0), N), mis: 'media-mediana' }, { v: F(N + 1, 2), mis: 'lectura' }, { v: vals[fq.indexOf(mx)], mis: 'media-mediana' }], { pos: true }), {
+        const acc = fq.map((_, k) => fq.slice(0, k + 1).reduce((a, b) => a + b, 0)), vAt = p => vals[acc.findIndex(a => a >= p)];
+        const imp = N % 2, c = (N + 1) / 2, a1 = imp ? vAt(c) : vAt(N / 2), a2 = imp ? a1 : vAt(N / 2 + 1); const kc = acc.findIndex(z => z >= (imp ? c : N / 2 + 1));
+        return X(NX(md, [Object.assign({ v: vals[2], mis: 'orden-datos' }, { e: 'columnaCentral' }), { v: F(L.reduce((a, b) => a + b, 0), N), mis: 'media-mediana', e: 'media' }, { v: F(N + 1, 2), mis: 'lectura', e: 'posicion' }, { v: vals[fq.indexOf(mx)], mis: 'media-mediana', e: 'moda' }], { pos: true }), {
           q: `La tabla resume unos datos.${tbl}¿Cuál es la mediana?`,
-          sol: { piden: 'El dato del centro.', estrategia: 'Hay que ubicar la posición central acumulando las frecuencias.', pasos: [[tx`n = ${N}\ \Rightarrow\ \text{posición${N % 2 ? '' : 'es'} central${N % 2 ? '' : 'es'}: } ${N % 2 ? (N + 1) / 2 : N / 2 + tx`\ \text{y}\ ` + (N / 2 + 1)}`, ''], [tx`\text{acumuladas: } ${fq.map((_, k) => fq.slice(0, k + 1).reduce((a, b) => a + b, 0)).join(',\\ ')}`, ''], [tx`\text{mediana} = ${fr(md)}`, '']], res: fr(md) },
+          sol: {
+            v: 2, piden: 'La mediana: el dato del centro de todos los datos ordenados.',
+            metodo: metMediana,
+            pasos: [
+              pN,
+              imp
+                ? { t: `Con $${N}$ datos, el central es el dato número $${c}$.`, por: ['¿Cómo se halla el central?', `Se calcula $(${N} + 1) \\div 2 = ${c}$. Así quedan $${(N - 1) / 2}$ datos a cada lado.`] }
+                : { t: `Con $${N}$ datos, los centrales son los datos número $${N / 2}$ y $${N / 2 + 1}$.`, por: ['¿Por qué hay dos centrales?', `Con una cantidad par no hay un solo dato en el medio. Quedan $${N / 2 - 1}$ datos a cada lado.`] },
+              { t: tx`Acumula las frecuencias: $${acc.join(',\\ ')}$.`, por: ['¿Qué dice cada número acumulado?', `Cuántos datos hay hasta ese valor. Por ejemplo, hasta el $${vals[1]}$ hay $${fq[0]} + ${fq[1]} = ${acc[1]}$ datos.`] },
+              imp || a1 === a2
+                ? { t: `${imp ? `El dato número $${c}$` : `Los datos número $${N / 2}$ y $${N / 2 + 1}$`} ${imp ? 'vale' : 'valen'} $${a1}$: la mediana es $${fr(md)}$.`, por: ['¿Cómo se ubica en los acumulados?', `Busca el primer acumulado que llega a $${imp ? c : N / 2 + 1}$. Ese dato está en la columna del $${a1}$.`] }
+                : { t: tx`El dato $${N / 2}$ vale $${a1}$ y el $${N / 2 + 1}$ vale $${a2}$: $\dfrac{${a1} + ${a2}}{2} = ${fr(md)}$.`, por: ['¿Cómo se ubican en los acumulados?', `Hasta el $${a1}$ hay justo $${N / 2}$ datos. El siguiente dato ya está en la columna del $${a2}$.`] }
+            ],
+            comp: imp || a1 === a2
+              ? `Revisa: ${kc > 0 ? `hasta el $${vals[kc - 1]}$ hay $${acc[kc - 1]}$ datos, menos de $${imp ? c : N / 2}$; ` : ''}hasta el $${vals[kc]}$ hay $${acc[kc]}$, que ya llega a $${imp ? c : N / 2 + 1}$.`
+              : `Revisa: la mediana, $${fr(md)}$, queda entre $${a1}$ y $${a2}$, los dos centrales.`,
+            si: {
+              columnaCentral: { t: 'Tomaste la columna del centro de la tabla. La mediana es el dato del centro: depende de las frecuencias.', paso: 3 },
+              media: { t: 'Calculaste la media. La mediana es otra medida: el dato del centro.', paso: 2 },
+              posicion: { t: `Diste la posición del centro, $${fr(F(N + 1, 2))}$. Piden el VALOR del dato que está ahí.`, paso: 4 },
+              moda: { t: 'Diste la moda, el valor más repetido. La mediana es el dato del centro.', paso: 2 }
+            }, siSinError: 4
+          },
           key: `e7c${ctx[0]}${fq.join(',')}`, sy: { e: PYmed(L) } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (mediana y media)', gen: R => {
@@ -9217,10 +9414,28 @@
         if (R.int(0, 1)) {
           const steps = bad === 0 ? [tx`${listT(L)}`, tx`\text{mediana} = ${raw}`] : [tx`${listT(s)}`, bad === 1 ? tx`\text{mediana} = ${s[(n - 1) / 2 + 1]}` : tx`\text{mediana} = ${md}`];
           if (bad === 1 && s[(n - 1) / 2 + 1] === md) bad = null;
-          return STEPERR(R, { intro: `Un estudiante buscó la mediana de $${listT(L)}$.`, steps: bad === null ? [tx`${listT(s)}`, tx`\text{mediana} = ${md}`] : steps, bad, mis: bad === 0 ? 'orden-datos' : bad === 1 ? 'lectura' : null, why: bad == null ? 'Todo está bien: primero se ordena y luego se toma el central.' : bad === 0 ? 'El paso 1 no ordena los datos: la mediana se busca en la lista ORDENADA.' : `El paso 2 toma un dato que no está en el centro: con ${n} datos, el central es el de la posición ${(n + 1) / 2}.` });
+          const pFin = ['¿Cuál es la mediana?', `Es $${md}$: el dato de la posición $${(n + 1) / 2}$ en la lista ordenada.`];
+          const pasos = bad == null ? [
+            { t: 'Revisa: la lista debe estar ordenada y se toma el dato central.', por: ['¿Qué se revisa?', `La mediana se busca en la lista ordenada. Con $${n}$ datos, el central es el de la posición $${(n + 1) / 2}$.`] },
+            { t: 'No hay error.', por: pFin }
+          ] : [
+            { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', bad === 0 ? 'El paso 1 no ordena los datos. La mediana se busca en la lista ORDENADA.' : `El paso 2 toma un dato que no está en el centro. Con $${n}$ datos, el central es el de la posición $${(n + 1) / 2}$.`] },
+            { t: bad === 0 ? tx`Lo correcto: ordenar primero, $${listT(s)}$.` : `Lo correcto: la mediana es $${md}$.`, por: pFin }
+          ];
+          return X(STEPERR(R, { intro: `Un estudiante buscó la mediana de $${listT(L)}$.`, steps: bad === null ? [tx`${listT(s)}`, tx`\text{mediana} = ${md}`] : steps, bad, mis: bad === 0 ? 'orden-datos' : bad === 1 ? 'lectura' : null, why: bad == null ? 'Todo está bien: primero se ordena y luego se toma el central.' : bad === 0 ? 'El paso 1 no ordena los datos: la mediana se busca en la lista ORDENADA.' : `El paso 2 toma un dato que no está en el centro: con ${n} datos, el central es el de la posición ${(n + 1) / 2}.` }), {
+            sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: metMediana, pasos, si: {}, siSinError: bad == null ? 2 : 1 } });
         }
         const dv = bad === 1 ? n - 1 : n, steps = [tx`\text{suma} = ${L.join(' + ')} = ${sum}`, tx`\bar{x} = \dfrac{${sum}}{${dv}} = ${fr(F(sum, dv))}`];
-        return STEPERR(R, { intro: `Un estudiante calculó la media de $${listT(L)}$.`, steps, bad: bad === 1 ? 1 : null, mis: bad === 1 ? 'calculo' : null, why: bad === 1 ? `El paso 2 divide para ${n - 1}; son ${n} datos.` : 'Todo está bien: suma de los datos entre la cantidad de datos.' });
+        const b1 = bad === 1, pFin = ['¿Cuál es la media?', tx`Es $\dfrac{${sum}}{${n}} = ${fr(F(sum, n))}$: la suma entre los $${n}$ datos.`];
+        const pasos = b1 ? [
+          { t: 'El paso 2 no es válido.', por: ['¿Qué está mal?', `Divide para $${n - 1}$, pero la lista tiene $${n}$ datos.`] },
+          { t: tx`Lo correcto: $\bar{x} = \dfrac{${sum}}{${n}} = ${fr(F(sum, n))}$.`, por: pFin }
+        ] : [
+          { t: 'Revisa la suma y que se divida para la cantidad de datos.', por: ['¿Qué se revisa?', `La media es la suma dividida para cuántos datos hay. Aquí son $${n}$ datos.`] },
+          { t: 'No hay error.', por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante calculó la media de $${listT(L)}$.`, steps, bad: bad === 1 ? 1 : null, mis: bad === 1 ? 'calculo' : null, why: bad === 1 ? `El paso 2 divide para ${n - 1}; son ${n} datos.` : 'Todo está bien: suma de los datos entre la cantidad de datos.' }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: metMedia, pasos, si: {}, siSinError: b1 ? 1 : 2 } });
       } }
     ]
   };

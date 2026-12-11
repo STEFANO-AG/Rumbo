@@ -2006,6 +2006,62 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'De $40$ a $50$: cambio $10$. $\\dfrac{10}{40} \\cdot 100\\,\\% = 25\\,\\%$.',
     error: 'Dividir para el valor nuevo, o responder la diferencia cuando piden el porcentaje.',
     rel: ['porcentaje', 'pct-sucesivos', 'leer-graficos']
+  },
+  'media': {
+    t: 'Media (promedio)', tema: 'mt72', exam: 'PAA',
+    que: 'Lo que valdría cada dato si el total se repartiera por igual entre todos.',
+    cuando: 'Piden el promedio, o dan un promedio y preguntan por un dato o por la suma.',
+    como: [
+      'Suma todos los datos.',
+      'Divide la suma para cuántos datos hay.',
+      'Si conoces la media, la suma es media por cantidad.'
+    ],
+    porque: 'Si todos los datos valieran lo mismo que la media, la suma no cambiaría. Por eso suma = media por cantidad.',
+    ejemplo: 'Datos $4;\\ 7;\\ 10$: la suma es $21$ y son $3$ datos. Media: $21 \\div 3 = 7$.',
+    error: 'Dividir para un dato menos, o dar la suma sin dividir.',
+    rel: ['mediana', 'moda-rango', 'media-ponderada']
+  },
+  'mediana': {
+    t: 'Mediana', tema: 'mt72', exam: 'PAA',
+    que: 'El dato del medio cuando la lista está ordenada de menor a mayor.',
+    cuando: 'Piden el dato central, o comparan la media y la mediana.',
+    como: [
+      'Ordena la lista de menor a mayor.',
+      'Si la cantidad es impar, el central está en la posición (cantidad $+ 1) \\div 2$.',
+      'Si es par, promedia los dos datos centrales.'
+    ],
+    porque: 'La mediana deja la misma cantidad de datos a cada lado. Un dato enorme no la mueve, porque solo cuenta la posición.',
+    ejemplo: 'Datos $9;\\ 2;\\ 5;\\ 7$. Ordenados: $2;\\ 5;\\ 7;\\ 9$. Mediana: $\\dfrac{5 + 7}{2} = 6$.',
+    error: 'Tomar el dato del medio sin ordenar la lista.',
+    rel: ['media', 'moda-rango']
+  },
+  'moda-rango': {
+    t: 'Moda y rango', tema: 'mt72', exam: 'PAA',
+    que: 'La moda es el valor que más se repite. El rango es el dato mayor menos el menor.',
+    cuando: 'Piden el valor más frecuente, o cuánto se separan los datos.',
+    como: [
+      'Moda: cuenta cuántas veces aparece cada valor y elige el que más aparece.',
+      'En una tabla, la moda es el valor con la mayor frecuencia.',
+      'Rango: busca el mayor y el menor de toda la lista y réstalos.'
+    ],
+    porque: 'La moda mira solo las repeticiones. El rango mide la distancia entre los extremos.',
+    ejemplo: 'Datos $3;\\ 8;\\ 3;\\ 5;\\ 3$. Moda: $3$, que aparece $3$ veces. Rango: $8 - 3 = 5$.',
+    error: 'Responder la frecuencia en lugar del valor como moda.',
+    rel: ['media', 'mediana']
+  },
+  'media-ponderada': {
+    t: 'Media de grupos y de tablas', tema: 'mt72', exam: 'PAA',
+    que: 'La media cuando unos valores pesan más que otros: grupos de distinto tamaño o valores que se repiten.',
+    cuando: 'Dan dos grupos con su tamaño y su promedio, o una tabla de frecuencias.',
+    como: [
+      'Halla la suma de cada grupo: media por cantidad, o valor por frecuencia.',
+      'Junta todas las sumas.',
+      'Divide para el total de datos, no para el número de grupos.'
+    ],
+    porque: 'La media de todos es suma total entre cantidad total. Un grupo más grande aporta más a la suma.',
+    ejemplo: '$2$ personas con media $10$ y $8$ con media $5$: $\\dfrac{20 + 40}{10} = 6$, no $7{,}5$.',
+    error: 'Promediar los promedios de grupos de distinto tamaño.',
+    rel: ['media', 'mediana']
   }
 };
 

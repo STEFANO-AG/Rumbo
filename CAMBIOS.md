@@ -43,6 +43,7 @@
 - **Lote 40 · 4.1 Concepto de función** (6 plantillas): evaluar, composición, dominio, ¿es función?, leer una gráfica, recorrido. Fichas nuevas: funcion, composicion-funciones, dominio-recorrido. Clave dudosa: en «¿para qué x se cumple f(x) = k?» la gráfica alcanza esa altura en otra x en la mitad de los casos.
 - **Lote 41 · 4.2 Gráficas y transformaciones** (6 plantillas): vértice de una parábola, nueva ecuación tras trasladar, parábola de la figura, seguir un punto, reflexiones, recta de la figura. Fichas nuevas: transformaciones-funciones, forma-vertice.
 - **Lote 42 · 4.3 Modelos lineal y cuadrático** (6 plantillas): cargo fijo, modelo desde una tabla, máximo de un modelo cuadrático, interpretar un modelo, modelo con dos datos, mínimo de una cuadrática. Fichas nuevas: modelo-lineal, maximo-minimo-cuadratica.
+- **Lote 43 · 7.1 Tablas y gráficos** (7 plantillas): barras (diferencia, total, fracción), líneas (porcentaje de cambio y mayor aumento), circular (personas, ángulo, diferencia), tabla de doble entrada, afirmaciones, proyectar el mismo porcentaje y buscar el paso con error. Fichas: leer-graficos, grafico-circular, tabla-doble-entrada, porcentaje-cambio. Gráficos de barras y líneas: un valor que no cae en una línea ni a mitad de dos ahora lleva su número escrito encima (antes no se podía leer, p. ej. 88 en una escala de 20 en 20). Solo cambia cómo se muestra.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

@@ -8856,69 +8856,188 @@
       { d: 1, kind: 'problema', tipo: 'Gráfico de barras: diferencia, total y fracción', micro: 'datos', gen: R => {
         const cx = R.pick(CTX71), st = R.pick([2, 5, 10, 20, 50]), v = barVals(R, st), i = R.int(0, 4), j = R.pick([0, 1, 2, 3, 4].filter(z => z !== i)), w = R.int(0, 2), tot = v.reduce((a, b) => a + b, 0);
         const L = `[${v.join(',')}]`;
+        const met = { f: 'leer-graficos', t: 'Primero la escala: cuánto vale cada línea. Luego lee las barras y responde justo lo que piden.' };
+        const pEsc = ['¿Por qué mirar la escala primero?', `Las líneas no siempre valen $1$. Aquí cada línea vale $${st}$: una barra que llega a la tercera línea vale $${3 * st}$.`];
+        const pLee = ['¿Cómo se lee una barra?', 'Sigue el borde de arriba en horizontal hasta el eje vertical y lee el número.'];
         if (w === 0) { const d = Math.abs(v[i] - v[j]), hi = v[i] > v[j] ? i : j, lo = hi === i ? j : i;
-          return X(NX(d, [{ v: v[i] + v[j], mis: 'calculo' }, { v: d / st, mis: 'escala' }, { v: v[hi], mis: 'lectura' }, { v: d + st, mis: 'escala' }], { pos: true }), {
+          return X(NX(d, [{ v: v[i] + v[j], mis: 'calculo', e: 'suma' }, { v: d / st, mis: 'escala', e: 'cuadros' }, { v: v[hi], mis: 'lectura', e: 'unaBarra' }, { v: d + st, mis: 'escala' }], { pos: true }), {
             q: `Según el gráfico, ¿cuántos ${cx.u} más hubo ${cx.de} ${cx.cats[hi]} que ${cx.de} ${cx.cats[lo]}?`, fig: barFig(cx, v, st),
-            sol: { piden: 'La diferencia entre dos barras.', estrategia: 'Leer cada barra en la escala y restar.', pasos: [[tx`\text{${cx.cats[hi]}} = ${v[hi]},\quad \text{${cx.cats[lo]}} = ${v[lo]}`, `la escala va de ${st} en ${st}`], [tx`${v[hi]} - ${v[lo]} = ${d}`, '']], res: String(d) },
+            sol: {
+              v: 2, piden: `Cuántos ${cx.u} más tiene ${cx.cats[hi]} que ${cx.cats[lo]}: una diferencia.`, metodo: met,
+              pasos: [
+                { t: `Mira la escala: cada línea vale $${st}$.`, por: pEsc },
+                { t: `Lee las dos barras: ${cx.cats[hi]} $= ${v[hi]}$ y ${cx.cats[lo]} $= ${v[lo]}$.`, por: pLee },
+                { t: `Resta: $${v[hi]} - ${v[lo]} = ${d}$.`, por: ['¿Por qué restar?', '«Cuántos más» pregunta por la diferencia entre las dos cantidades.'] }
+              ],
+              comp: `Suma para revisar: $${v[lo]} + ${d} = ${v[hi]}$.`,
+              si: {
+                suma: { t: 'Sumaste las barras. «Cuántos más» pide la diferencia: se restan.', paso: 3 },
+                cuadros: { t: `Contaste líneas en lugar de leer la escala. Cada línea vale $${st}$.`, paso: 1 },
+                unaBarra: { t: `Diste el valor de ${cx.cats[hi]}. Piden cuánto más que ${cx.cats[lo]}: hay que restar.`, paso: 3 }
+              }, siSinError: 3
+            },
             key: `d1a${v.join(',')},${hi},${lo}`, sy: { e: `abs(${L}[${i}]-${L}[${j}])` } }); }
-        if (w === 1) return X(NX(tot, [{ v: tot - v[i], mis: 'lectura' }, { v: tot / st, mis: 'escala' }, { v: Math.max(...v) * 5, mis: 'calculo' }, { v: tot + st, mis: 'calculo' }], { pos: true }), {
+        if (w === 1) return X(NX(tot, [{ v: tot - v[i], mis: 'lectura', e: 'falta' }, { v: tot / st, mis: 'escala', e: 'cuadros' }, { v: Math.max(...v) * 5, mis: 'calculo' }, { v: tot + st, mis: 'calculo' }], { pos: true }), {
           q: `Según el gráfico, ¿cuántos ${cx.u} hubo en total?`, fig: barFig(cx, v, st),
-          sol: { piden: 'La suma de todas las barras.', estrategia: 'Leer las cinco barras y sumar.', pasos: [[tx`${v.join(' + ')} = ${tot}`, `escala de ${st} en ${st}`]], res: String(tot) },
+          sol: {
+            v: 2, piden: `El total de ${cx.u}: la suma de todas las barras.`, metodo: met,
+            pasos: [
+              { t: `Mira la escala: cada línea vale $${st}$.`, por: pEsc },
+              { t: `Lee las cinco barras: $${v.join('$, $')}$.`, por: pLee },
+              { t: `Suma: $${v.join(' + ')} = ${tot}$.`, por: ['¿Cómo se suma sin errores?', 'Suma de dos en dos, o agrupa primero los que dan números redondos.'] }
+            ],
+            comp: `Estima: la barra más alta mide $${Math.max(...v)}$ y la más baja $${Math.min(...v)}$. El total debe quedar entre $${5 * Math.min(...v)}$ y $${5 * Math.max(...v)}$.`,
+            si: {
+              falta: { t: 'Te faltó sumar una barra. El total incluye las cinco.', paso: 2 },
+              cuadros: { t: `Contaste líneas en lugar de leer la escala. Cada línea vale $${st}$.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `d1b${v.join(',')}`, sy: { e: `sum(${L})` } });
         const ans = F(v[i], tot);
-        return X(NX(ans, [{ v: F(v[i], tot - v[i]), mis: 'prob-casos' }, { v: F(v[i], Math.max(...v)), mis: 'lectura' }, { v: F(1, 5), mis: 'lectura' }, { v: F(tot - v[i], tot), mis: 'prob-complemento' }], { pos: true, max: 1 }), {
+        return X(NX(ans, [{ v: F(v[i], tot - v[i]), mis: 'prob-casos', e: 'resto' }, { v: F(v[i], Math.max(...v)), mis: 'lectura', e: 'mayor' }, { v: F(1, 5), mis: 'lectura', e: 'quinto' }, { v: F(tot - v[i], tot), mis: 'prob-complemento', e: 'complemento' }], { pos: true, max: 1 }), {
           q: `Según el gráfico, ¿qué fracción del total corresponde a ${cx.de} ${cx.cats[i]}?`, fig: barFig(cx, v, st, { hl: i }),
-          sol: { piden: 'Parte entre total.', estrategia: 'Total de todas las barras; luego la barra pedida sobre ese total.', pasos: [[tx`\text{total} = ${v.join(' + ')} = ${tot}`, ''], [tx`\dfrac{${v[i]}}{${tot}} = ${fr(ans)}`, 'se simplifica']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `Qué parte del total es ${cx.cats[i]}, como fracción.`, metodo: met,
+            pasos: [
+              { t: `Lee la barra pedida con la escala (de $${st}$ en $${st}$): ${cx.cats[i]} $= ${v[i]}$.`, por: pEsc },
+              { t: `Halla el total: $${v.join(' + ')} = ${tot}$.`, por: ['¿Por qué hace falta el total?', 'Una fracción del total es parte entre total. El total es la suma de todas las barras.'] },
+              { t: tx`Divide y simplifica: $\dfrac{${v[i]}}{${tot}} = ${fr(ans)}$.`, por: ['¿Cómo se simplifica?', 'Divide arriba y abajo entre el mismo número hasta que no se pueda más.'] }
+            ],
+            comp: tx`Revisa al revés: $${fr(ans)}\cdot ${tot} = ${v[i]}$, el valor de la barra.`,
+            si: {
+              resto: { t: 'Dividiste entre las demás barras. El denominador es el total, que incluye también la barra pedida.', paso: 2 },
+              mayor: { t: 'Dividiste entre la barra más alta. El denominador es la suma de todas.', paso: 2 },
+              quinto: { t: 'Supusiste que las cinco barras valen lo mismo. Hay que usar los valores leídos.', paso: 1 },
+              complemento: { t: 'Calculaste la fracción de las demás barras. Piden la de la barra marcada.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `d1c${v.join(',')},${i}`, sy: { e: `Rational(${L}[${i}], sum(${L}))` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Gráfico de líneas: cambio y porcentaje de cambio', micro: 'datos', gen: R => {
         const xs = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'], A = R.pick([20, 40, 50, 80, 100, 200]), p = R.pick([10, 20, 25, 50, 75, -10, -20, -25, -50]), B = A * (100 + p) / 100;
         if (!Number.isInteger(B)) return null;
         const ys = [A]; for (let i = 1; i < 5; i++) ys.push(R.int(1, 10) * (A >= 100 ? 20 : 10)); ys.push(B);
-        const w = R.int(0, 1), ttl = R.pick(['Ventas de una tienda (unidades)', 'Visitantes de un museo (cientos)', 'Mensajes enviados por un grupo']);
+        const w = R.int(0, 1), ttl = R.pick(['Ventas de una tienda (unidades)', 'Visitantes de un museo (cientos)', 'Mensajes enviados por un grupo']), stp = A >= 100 ? 40 : 20;
+        const fig = { kind: 'lineas', title: ttl, xs, ys, step: stp, ymax: Math.ceil(Math.max(...ys) / stp) * stp };
         if (w === 0) {
           const d = Math.abs(B - A), ans = Math.abs(p);
-          return X(NX(ans, [{ v: d, mis: 'lectura' }, { v: F(100 * d, B), mis: 'pct-base' }, { v: ans + 10, mis: 'calculo' }, { v: F(B, A) * 1 === 0 ? null : F(100 * B, A), mis: 'pct-base' }], { pos: true, u: '\\%' }), {
-            q: `Según el gráfico, ¿en qué porcentaje ${p > 0 ? 'aumentó' : 'disminuyó'} el valor de enero a junio?`, fig: { kind: 'lineas', title: ttl, xs, ys, step: A >= 100 ? 40 : 20, ymax: Math.ceil(Math.max(...ys) / (A >= 100 ? 40 : 20)) * (A >= 100 ? 40 : 20) },
-            sol: { piden: 'El cambio porcentual de enero a junio.', estrategia: 'Cambio dividido para el valor ORIGINAL (enero), por 100.', pasos: [[tx`\text{cambio} = ${B} - ${A} = ${B - A}`, ''], [tx`\dfrac{${B - A}}{${A}}\cdot 100\,\% = ${p}\,\%`, 'sobre el valor de enero']], res: tx`${ans}\,\%` },
+          return X(NX(ans, [{ v: d, mis: 'lectura', e: 'diferencia' }, { v: F(100 * d, B), mis: 'pct-base', e: 'baseNueva' }, { v: ans + 10, mis: 'calculo' }, Object.assign({ v: F(B, A) * 1 === 0 ? null : F(100 * B, A), mis: 'pct-base' }, { e: 'final' })], { pos: true, u: '\\%' }), {
+            q: `Según el gráfico, ¿en qué porcentaje ${p > 0 ? 'aumentó' : 'disminuyó'} el valor de enero a junio?`, fig,
+            sol: {
+              v: 2, piden: `En qué porcentaje ${p > 0 ? 'aumentó' : 'disminuyó'} el valor, comparado con enero.`,
+              metodo: { f: 'porcentaje-cambio', t: 'Porcentaje de cambio = cambio dividido para el valor ORIGINAL, por $100$.' },
+              pasos: [
+                { t: `Lee enero y junio: $${A}$ y $${B}$.`, por: ['¿Cómo se leen?', `Sigue cada punto en horizontal hasta el eje vertical. La escala va de $${stp}$ en $${stp}$. Si un punto no cae en una línea, su valor está escrito encima.`] },
+                { t: `Calcula el cambio: $${B} - ${A} = ${B - A}$.`, por: ['¿Por qué junio menos enero?', 'El cambio es el valor final menos el inicial. Si sale negativo, el valor bajó.'] },
+                { t: tx`Divide para el valor de enero y multiplica por $100$: $\dfrac{${B - A}}{${A}}\cdot 100\,\% = ${p}\,\%$.`, por: ['¿Por qué dividir para enero?', 'El porcentaje compara el cambio con lo que había antes. Enero es el valor de partida.'] }
+              ],
+              comp: `Revisa al revés: el $${ans}\\,\\%$ de $${A}$ es $${d}$, y $${A} ${p > 0 ? '+' : '-'} ${d} = ${B}$.`,
+              si: {
+                diferencia: { t: `Diste el cambio en unidades, $${d}$. Piden el porcentaje: falta dividir para $${A}$ y multiplicar por $100$.`, paso: 3 },
+                baseNueva: { t: `Dividiste para el valor de junio, $${B}$. El porcentaje de cambio se calcula sobre el original, $${A}$.`, paso: 3 },
+                final: { t: `Calculaste qué porcentaje de enero es junio. Piden cuánto cambió: hay que restar el $100\\,\\%$.`, paso: 2 }
+              }, siSinError: 3
+            },
             key: `d2a${ys.join(',')}`, sy: { e: `abs(Rational(${B}-${A},${A})*100)` } });
         }
         const inc = ys.slice(1).map((y, i) => y - ys[i]), mx = Math.max(...inc), k = inc.indexOf(mx); if (mx <= 0 || inc.filter(z => z === mx).length > 1) return null;
         const lab = i => `De ${xs[i]} a ${xs[i + 1]}`, ok = lab(k), imax = ys.indexOf(Math.max(...ys));
-        const wr = [0, 1, 2, 3, 4].filter(i => i !== k).map(i => ({ t: lab(i), mis: i === imax - 1 || i === imax ? 'lectura' : 'calculo' }));
+        const wr = [0, 1, 2, 3, 4].filter(i => i !== k).map(i => Object.assign({ t: lab(i), mis: i === imax - 1 || i === imax ? 'lectura' : 'calculo' }, i === imax - 1 ? { e: 'mesMaximo' } : {}));
         return X(CON(R, ok, wr), {
-          q: 'Según el gráfico, ¿entre qué meses consecutivos hubo el MAYOR aumento?', kind: 'problema', fig: { kind: 'lineas', title: ttl, xs, ys, step: A >= 100 ? 40 : 20, ymax: Math.ceil(Math.max(...ys) / (A >= 100 ? 40 : 20)) * (A >= 100 ? 40 : 20) },
-          sol: { piden: 'El tramo con la subida más grande.', txt: `Cambios mes a mes: ${inc.map((z, i) => `$${xs[i]}\\to ${xs[i + 1]}$: $${z > 0 ? '+' : ''}${z}$`).join(', ')}. El mayor aumento es $+${mx}$, ${lab(k).toLowerCase()}. No es lo mismo que el mes con el valor más alto.`, res: tx`\text{${ok}}` }, key: `d2b${ys.join(',')}` });
+          q: 'Según el gráfico, ¿entre qué meses consecutivos hubo el MAYOR aumento?', kind: 'problema', fig,
+          sol: {
+            v: 2, piden: 'El tramo entre dos meses seguidos con la subida más grande.',
+            metodo: { f: 'leer-graficos', t: 'El aumento de un tramo es el valor final menos el inicial. Se comparan todos los tramos.' },
+            pasos: [
+              { t: `Calcula cada cambio mes a mes. ${inc.map((z, i) => `De ${xs[i]} a ${xs[i + 1]}: $${z > 0 ? '+' : ''}${z}$`).join('. ')}.`, por: ['¿Cómo se calcula cada cambio?', `Lee los dos puntos del tramo y resta: final menos inicial. La escala va de $${stp}$ en $${stp}$. Si un punto no cae en una línea, su valor está escrito encima.`] },
+              { t: `El mayor es $+${mx}$: ${lab(k).toLowerCase()}.`, por: ['¿Por qué no el mes con el valor más alto?', 'Ese mes puede venir de una subida pequeña. Importa cuánto sube, no dónde termina.'] }
+            ],
+            comp: 'En el gráfico, el mayor aumento es el tramo que sube más empinado.',
+            si: { mesMaximo: { t: 'Elegiste el tramo que llega al valor más alto. Pero importa cuánto sube el tramo, no dónde termina.', paso: 2 } },
+            siSinError: 2
+          }, key: `d2b${ys.join(',')}` });
       } },
       { d: 1, kind: 'problema', tipo: 'Gráfico circular: cantidades y ángulos', micro: 'datos', gen: R => {
         const OPTS = [['Fútbol', 'Básquet', 'Vóley', 'Natación'], ['Bus', 'Caminando', 'Auto', 'Bicicleta'], ['Ciencias', 'Arte', 'Deportes', 'Música']];
         const names = R.pick(OPTS), a = 5 * R.int(2, 8), b = 5 * R.int(2, 8), c = 5 * R.int(1, 6), d = 100 - a - b - c; if (d < 5) return null;
         const P = [a, b, c, d], N = 20 * R.int(2, 15), i = R.int(0, 3), j = R.pick([0, 1, 2, 3].filter(z => z !== i)), w = R.int(0, 2);
         const fig = { kind: 'circular', title: `Preferencias de ${N} estudiantes`, parts: names.map((l, k) => ({ l, v: P[k] })) };
+        const met = { f: 'grafico-circular', t: 'Cada sector es un porcentaje del total. El círculo entero es el $100\\,\\%$ y mide $360^{\\circ}$.' };
+        const pMental = pp => ['¿Cómo se calcula de cabeza?', `El $10\\,\\%$ de $${N}$ es $${N / 10}$ (corres la coma). El $5\\,\\%$ es la mitad, $${N / 20}$. Con ellos se arma el $${pp}\\,\\%$.`];
         if (w === 0) { const ans = P[i] * N / 100;
-          return X(NX(ans, [{ v: P[i], mis: 'lectura' }, { v: F(N, P[i]), mis: 'calculo' }, { v: N - ans, mis: 'prob-complemento' }, { v: P[i] * N / 10, mis: 'calculo' }], { pos: true }), {
+          return X(NX(ans, [{ v: P[i], mis: 'lectura', e: 'porcentaje' }, { v: F(N, P[i]), mis: 'calculo', e: 'division' }, { v: N - ans, mis: 'prob-complemento', e: 'complemento' }, { v: P[i] * N / 10, mis: 'calculo', e: 'coma' }], { pos: true }), {
             q: `En la encuesta del gráfico participaron ${N} estudiantes. ¿Cuántos eligieron ${names[i]}?`, fig,
-            sol: { piden: 'Cuántas personas son ese porcentaje.', estrategia: `El ${P[i]} % de ${N}.`, pasos: [[tx`\dfrac{${P[i]}}{100}\cdot ${N} = ${fr(F(ans))}`, '']], res: String(ans) },
+            sol: {
+              v: 2, piden: `Cuántos estudiantes eligieron ${names[i]}: un número de personas.`, metodo: met,
+              pasos: [
+                { t: `Lee el porcentaje de ${names[i]}: $${P[i]}\\,\\%$.`, por: ['¿Qué dice ese porcentaje?', `Qué parte de los ${N} estudiantes eligió ${names[i]}.`] },
+                { t: tx`Calcula el $${P[i]}\,\%$ de $${N}$: $\dfrac{${P[i]}}{100}\cdot ${N} = ${ans}$.`, por: pMental(P[i]) }
+              ],
+              comp: tx`Revisa: $\dfrac{${ans}}{${N}} = ${fr(F(P[i], 100))}$, que es el $${P[i]}\,\%$.`,
+              si: {
+                porcentaje: { t: `Diste el porcentaje, $${P[i]}$. Piden personas: el $${P[i]}\\,\\%$ de $${N}$.`, paso: 2 },
+                division: { t: `Dividiste $${N}$ entre $${P[i]}$. El porcentaje de un número se calcula multiplicando y dividiendo entre $100$.`, paso: 2 },
+                complemento: { t: `Calculaste los que NO eligieron ${names[i]}: $${N} - ${ans} = ${N - ans}$. Piden los que sí.`, paso: 2 },
+                coma: { t: 'Dividiste entre $10$ en lugar de $100$. Un porcentaje es una parte de $100$.', paso: 2 }
+              }, siSinError: 2
+            },
             key: `d3a${P.join(',')},${N},${i}`, sy: { e: `Rational(${P[i]},100)*${N}` } }); }
         if (w === 1) { const ans = P[i] * 18 / 5;
-          return X(NX(ans, [{ v: P[i], mis: 'lectura' }, { v: P[i] * 2, mis: 'calculo' }, { v: 360 - ans, mis: 'prob-complemento' }, { v: P[i] * 18 / 10, mis: 'calculo' }], { deg: true, pos: true }), {
+          return X(NX(ans, [{ v: P[i], mis: 'lectura', e: 'porcentaje' }, { v: P[i] * 2, mis: 'calculo' }, { v: 360 - ans, mis: 'prob-complemento', e: 'complemento' }, { v: P[i] * 18 / 10, mis: 'calculo' }], { deg: true, pos: true }), {
             q: `¿Cuánto mide el ángulo central del sector de ${names[i]} en el gráfico?`, fig,
-            sol: { piden: 'El ángulo del sector.', estrategia: 'El círculo completo, $360^\\circ$, es el $100\\,\\%$.', pasos: [[tx`\dfrac{${P[i]}}{100}\cdot 360^{\circ} = ${DG(ans)}`, '']], res: DG(ans) },
+            sol: {
+              v: 2, piden: `El ángulo, en grados, del sector de ${names[i]}.`, metodo: met,
+              pasos: [
+                { t: 'El círculo completo, $360^{\\circ}$, representa el $100\\,\\%$.', por: ['¿Por qué $360^{\\circ}$?', 'Una vuelta completa mide $360^{\\circ}$, y el círculo entero representa a todos.'] },
+                { t: tx`El sector es el $${P[i]}\,\%$: $\dfrac{${P[i]}}{100}\cdot 360^{\circ} = ${P[i] / 5}\cdot 18^{\circ} = ${DG(ans)}$.`, por: ['¿De dónde sale el $18^{\\circ}$?', `El $5\\,\\%$ es la vigésima parte de la vuelta: $360^{\\circ} \\div 20 = 18^{\\circ}$. Y $${P[i]}\\,\\%$ son $${P[i] / 5}$ veces el $5\\,\\%$.`] }
+              ],
+              comp: tx`Revisa: $\dfrac{${ans}}{360} = ${fr(F(P[i], 100))}$, que es el $${P[i]}\,\%$.`,
+              si: {
+                porcentaje: { t: `Diste el porcentaje como si fueran grados. El $${P[i]}\\,\\%$ de la vuelta mide $${ans}^{\\circ}$.`, paso: 2 },
+                complemento: { t: `Calculaste el ángulo de los demás sectores. Piden el de ${names[i]}.`, paso: 2 }
+              }, siSinError: 2
+            },
             key: `d3b${P.join(',')},${i}`, sy: { e: `Rational(${P[i]},100)*360` } }); }
         const ans = (P[i] - P[j]) * N / 100; if (ans <= 0) return null;
-        return X(NX(ans, [{ v: P[i] - P[j], mis: 'lectura' }, { v: P[i] * N / 100, mis: 'lectura' }, { v: (P[i] + P[j]) * N / 100, mis: 'calculo' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: P[i] - P[j], mis: 'lectura', e: 'porcentaje' }, { v: P[i] * N / 100, mis: 'lectura', e: 'unSector' }, { v: (P[i] + P[j]) * N / 100, mis: 'calculo', e: 'suma' }, { v: ans * 2, mis: 'calculo' }], { pos: true }), {
           q: `En la encuesta del gráfico participaron ${N} estudiantes. ¿Cuántos estudiantes más eligieron ${names[i]} que ${names[j]}?`, fig,
-          sol: { piden: 'Una diferencia en personas (no en porcentaje).', estrategia: 'Diferencia de porcentajes y luego ese porcentaje del total.', pasos: [[tx`${P[i]}\,\% - ${P[j]}\,\% = ${P[i] - P[j]}\,\%`, ''], [tx`\dfrac{${P[i] - P[j]}}{100}\cdot ${N} = ${fr(F(ans))}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'Cuántas personas más: una diferencia en estudiantes, no en porcentaje.', metodo: met,
+            pasos: [
+              { t: `Resta los porcentajes: $${P[i]}\\,\\% - ${P[j]}\\,\\% = ${P[i] - P[j]}\\,\\%$.`, por: ['¿Se pueden restar los porcentajes?', `Sí: los dos son partes del mismo total, los ${N} estudiantes.`] },
+              { t: tx`Pasa a personas: $\dfrac{${P[i] - P[j]}}{100}\cdot ${N} = ${ans}$.`, por: pMental(P[i] - P[j]) }
+            ],
+            comp: `Por separado: $${P[i] * N / 100} - ${P[j] * N / 100} = ${ans}$ estudiantes.`,
+            si: {
+              porcentaje: { t: `Diste la diferencia en porcentaje. Piden estudiantes: el $${P[i] - P[j]}\\,\\%$ de $${N}$.`, paso: 2 },
+              unSector: { t: `Calculaste solo los de ${names[i]}. Piden cuántos más que ${names[j]}: hay que restar.`, paso: 1 },
+              suma: { t: 'Sumaste los porcentajes. «Cuántos más» pide la diferencia.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `d3c${P.join(',')},${N},${i},${j}`, sy: { e: `Rational(${P[i]}-${P[j]},100)*${N}` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Tabla de doble entrada', micro: 'datos', gen: R => {
         const rowsN = R.pick([['Primero', 'Segundo'], ['Mañana', 'Tarde'], ['Hombres', 'Mujeres']]), cols = R.pick([['Fútbol', 'Básquet', 'Ajedrez'], ['Pizza', 'Sushi', 'Ensalada'], ['Bus', 'Auto', 'A pie']]);
         const T_ = rowsN.map(() => cols.map(() => R.int(3, 25))), r = R.int(0, 1), c = R.int(0, 2), rowT = T_[r].reduce((a, b) => a + b, 0), colT = T_[0][c] + T_[1][c], tot = rowT + T_[1 - r].reduce((a, b) => a + b, 0), cell = T_[r][c], w = R.int(0, 1);
         const tbl = TBL(['', ...cols], rowsN.map((n, k) => [n, ...T_[k]]));
-        const ans = w ? F(cell, colT) : F(cell, rowT);
-        return X(NX(ans, [{ v: F(cell, tot), mis: 'pct-base' }, { v: w ? F(cell, rowT) : F(cell, colT), mis: 'lectura' }, { v: w ? F(colT, tot) : F(rowT, tot), mis: 'lectura' }, { v: F(cell, (w ? colT : rowT) - cell), mis: 'prob-casos' }], { pos: true, max: 1 }), {
+        const ans = w ? F(cell, colT) : F(cell, rowT), grp = w ? colT : rowT;
+        return X(NX(ans, [{ v: F(cell, tot), mis: 'pct-base', e: 'totalGeneral' }, { v: w ? F(cell, rowT) : F(cell, colT), mis: 'lectura', e: 'otraDireccion' }, { v: w ? F(colT, tot) : F(rowT, tot), mis: 'lectura' }, { v: F(cell, (w ? colT : rowT) - cell), mis: 'prob-casos', e: 'resto' }], { pos: true, max: 1 }), {
           q: `La tabla muestra la preferencia de un grupo de personas.${tbl}${w ? `De quienes eligieron ${cols[c]}, ¿qué fracción es del grupo «${rowsN[r]}»?` : `Del grupo «${rowsN[r]}», ¿qué fracción eligió ${cols[c]}?`}`,
-          sol: { piden: w ? `Fracción dentro de la columna «${cols[c]}».` : `Fracción dentro de la fila «${rowsN[r]}».`, estrategia: 'El denominador es el total del grupo del que se habla, no el total general.', pasos: [[w ? tx`\text{total de la columna} = ${T_[0][c]} + ${T_[1][c]} = ${colT}` : tx`\text{total de la fila} = ${T_[r].join(' + ')} = ${rowT}`, ''], [tx`\dfrac{${cell}}{${w ? colT : rowT}} = ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: w ? `Qué parte de quienes eligieron ${cols[c]} es del grupo «${rowsN[r]}».` : `Qué parte del grupo «${rowsN[r]}» eligió ${cols[c]}.`,
+            metodo: { f: 'tabla-doble-entrada', t: 'El denominador es el total del grupo del que habla la pregunta, no el total general.' },
+            pasos: [
+              { t: w ? `Ubica el grupo: la columna «${cols[c]}».` : `Ubica el grupo: la fila «${rowsN[r]}».`, por: ['¿Cómo se reconoce el grupo?', w ? `«De quienes eligieron ${cols[c]}» fija la columna. Esa columna es el grupo completo.` : `«Del grupo ${rowsN[r]}» fija la fila. Esa fila es el grupo completo.`] },
+              { t: w ? `Suma la columna: $${T_[0][c]} + ${T_[1][c]} = ${colT}$.` : `Suma la fila: $${T_[r].join(' + ')} = ${rowT}$.`, por: ['¿Por qué no el total general?', 'La pregunta habla solo de ese grupo. El denominador es su tamaño.'] },
+              { t: tx`Divide la celda entre ese total: $\dfrac{${cell}}{${grp}} = ${fr(ans)}$.`, por: ['¿Qué va arriba?', `La celda donde se cruzan «${rowsN[r]}» y «${cols[c]}»: los del grupo que cumplen lo pedido.`] }
+            ],
+            comp: tx`Revisa al revés: $${fr(ans)}\cdot ${grp} = ${cell}$, el número de la celda.`,
+            si: {
+              totalGeneral: { t: `Dividiste entre el total general, $${tot}$. La pregunta habla solo de un grupo.`, paso: 2 },
+              otraDireccion: { t: `Usaste el total de la ${w ? 'fila' : 'columna'}. El grupo del que se habla es la ${w ? 'columna' : 'fila'}.`, paso: 1 },
+              resto: { t: 'Dividiste entre los demás del grupo. El denominador es el grupo completo, incluida la celda.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `d4${T_.flat().join(',')},${r},${c},${w}`, sy: { e: `Rational(${cell},${w ? `${T_[0][c]}+${T_[1][c]}` : T_[r].join('+')})` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Qué afirmación se apoya en el gráfico?', gen: R => {
@@ -8931,19 +9050,47 @@
           [`${C_[lo]} tuvo menos que ${C_[hi]}.`, `${C_[lo]} tuvo más que ${C_[hi]}.`, 'lectura'],
           [`El total fue mayor que ${tot - 1}.`, `${C_[hi]} tuvo exactamente ${d / st} ${cx.u}.`, 'escala']
         ];
-        const k = R.int(0, 3), ok = S[k][0], wr = S.filter((_, z) => z !== k).map(s => ({ t: s[1], mis: s[2] })).concat([{ t: `${C_[lo]} tuvo ${v[lo] + st} ${cx.u}.`, mis: 'escala' }]);
+        const EM = { escala: 'escala', lectura: 'lectura', calculo: 'suma' };
+        const k = R.int(0, 3), ok = S[k][0], wr = S.filter((_, z) => z !== k).map(s => ({ t: s[1], mis: s[2], e: EM[s[2]] })).concat([{ t: `${C_[lo]} tuvo ${v[lo] + st} ${cx.u}.`, mis: 'escala', e: 'escala' }]);
         return X(CON(R, ok, wr), {
           q: 'Según el gráfico, ¿cuál de estas afirmaciones es VERDADERA?', kind: 'concepto', fig: barFig(cx, v, st),
-          sol: { piden: 'La única afirmación que coincide con los datos.', txt: `Valores leídos con la escala (de ${st} en ${st}): ${C_.map((c, z) => `${c}: ${v[z]}`).join('; ')}. Total: ${tot}. Por eso: «${ok}»`, res: tx`\text{${ok.replace(/\.$/, '')}}` }, key: `d5${v.join(',')},${k},${i},${j}` });
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La única afirmación que coincide con los datos del gráfico.',
+            metodo: { f: 'leer-graficos', t: 'Lee todos los valores con la escala y compara cada afirmación con esos números.' },
+            pasos: [
+              { t: `Lee las barras con la escala (de $${st}$ en $${st}$): ${C_.map((cc, z) => `${cc} $= ${v[z]}$`).join('; ')}.`, por: ['¿Por qué leer todo primero?', 'Así cada afirmación se revisa contra los mismos números.'] },
+              { t: `Suma el total: $${v.join(' + ')} = ${tot}$.`, por: ['¿Hace falta el total?', 'Varias afirmaciones hablan del total. Tenerlo listo evita errores.'] },
+              { t: `Compara: solo «${ok}» coincide con los datos.`, por: ['¿Cómo se descarta una afirmación?', 'Si un solo dato de la afirmación no coincide con lo leído, es falsa.'] }
+            ],
+            si: {
+              escala: { t: `Esa afirmación sale de leer mal la escala. Cada línea vale $${st}$.`, paso: 1 },
+              lectura: { t: 'Esa afirmación no coincide con las alturas de las barras. Compara las barras una por una.', paso: 1 },
+              suma: { t: `Ese total está mal sumado. El total correcto es $${tot}$.`, paso: 2 }
+            }, siSinError: 3
+          }, key: `d5${v.join(',')},${k},${i},${j}` });
       } },
       { d: 2, kind: 'pasos', tipo: 'Proyectar con el mismo porcentaje', micro: 'datos', gen: R => {
         const [p, base] = R.pick([[10, 100], [20, 25], [25, 16], [50, 4]]), A = base * R.int(1, 6), B = A * (100 + p) / 100, Cv = B * (100 + p) / 100;
         if (!Number.isInteger(Cv) || A > 600) return null;
         const cx = R.pick(CTX71), st = A >= 200 ? 50 : A >= 50 ? 20 : 5;
-        return X(NX(Cv, [{ v: 2 * B - A, mis: 'proporcion-aditiva' }, { v: A * (100 + 2 * p) / 100, mis: 'calculo' }, { v: B * p / 100, mis: 'lectura' }, { v: B, mis: 'lectura' }], { pos: true }), {
+        return X(NX(Cv, [{ v: 2 * B - A, mis: 'proporcion-aditiva', e: 'mismaCantidad' }, { v: A * (100 + 2 * p) / 100, mis: 'calculo', e: 'sobreInicial' }, { v: B * p / 100, mis: 'lectura', e: 'soloAumento' }, { v: B, mis: 'lectura' }], { pos: true }), {
           q: `El gráfico muestra ${cx.title.toLowerCase()} en ${cx.cats[0]} y ${cx.cats[1]}. Si de ${cx.cats[1]} a ${cx.cats[2]} hay el MISMO porcentaje de aumento que de ${cx.cats[0]} a ${cx.cats[1]}, ¿cuántos ${cx.u} habrá en ${cx.cats[2]}?`,
           fig: barFig(cx, [A, B], st),
-          sol: { piden: `El valor de ${cx.cats[2]}.`, estrategia: 'Hallar el porcentaje de aumento y aplicarlo al nuevo valor (no sumar la misma cantidad).', pasos: [[tx`\dfrac{${B} - ${A}}{${A}}\cdot 100\,\% = ${p}\,\%`, 'porcentaje de aumento'], [tx`${B}\cdot\left(1 + \dfrac{${p}}{100}\right) = ${B}\cdot ${fr(F(100 + p, 100))} = ${Cv}`, 'se aplica al nuevo valor']], res: String(Cv), comp: `Aumentar la misma CANTIDAD (${B - A}) daría ${2 * B - A}, que es un aumento menor en porcentaje.` },
+          sol: {
+            v: 2, piden: `Cuántos ${cx.u} habrá en ${cx.cats[2]}.`,
+            metodo: { f: 'porcentaje-cambio', t: 'Halla el porcentaje de aumento y aplícalo al valor nuevo. No se suma la misma cantidad.' },
+            pasos: [
+              { t: `Lee las barras: ${cx.cats[0]} $= ${A}$ y ${cx.cats[1]} $= ${B}$.`, por: ['¿Cómo se leen?', `Sigue el borde de cada barra hasta el eje. La escala va de $${st}$ en $${st}$. Si no cae en una línea, su valor está escrito encima.`] },
+              { t: tx`Halla el porcentaje de aumento: $\dfrac{${B} - ${A}}{${A}}\cdot 100\,\% = ${p}\,\%$.`, por: [`¿Por qué dividir para $${A}$?`, 'El porcentaje compara el aumento con el valor de partida.'] },
+              { t: tx`Aplícalo a $${B}$: el $${p}\,\%$ de $${B}$ es $${B * p / 100}$, y $${B} + ${B * p / 100} = ${Cv}$.`, por: [`¿Por qué sobre $${B}$?`, 'El nuevo aumento parte del valor nuevo. Por eso suma más que la primera vez.'] }
+            ],
+            comp: tx`Revisa: de $${B}$ a $${Cv}$ hay $${Cv - B}$, y $\dfrac{${Cv - B}}{${B}}\cdot 100\,\% = ${p}\,\%$.`,
+            si: {
+              mismaCantidad: { t: `Sumaste otra vez lo que subió de ${cx.cats[0]} a ${cx.cats[1]}: $${B} - ${A} = ${B - A}$. El mismo PORCENTAJE sobre un valor mayor da una cantidad mayor.`, paso: 3 },
+              sobreInicial: { t: `Aplicaste los dos aumentos al valor de ${cx.cats[0]}. El segundo se calcula sobre $${B}$.`, paso: 3 },
+              soloAumento: { t: `Diste solo el aumento, $${B * p / 100}$. Falta sumarlo a $${B}$.`, paso: 3 }
+            }, siSinError: 3
+          },
           key: `d6${A},${p}`, sy: { e: `${B}*(1+Rational(${B}-${A},${A}))` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (porcentaje de cambio)', gen: R => {
@@ -8953,7 +9100,21 @@
         const prv = bad === 1 ? pr : F(100 * d, A), shown = bad === 2 ? F(d) : prv;
         const steps = [tx`\text{cambio} = ${B} - ${A} = ${d}`, tx`\dfrac{${d}}{${bad === 1 ? B : A}}\cdot 100\,\% = ${fr(prv)}\,\%`, bad === 2 ? tx`\text{cambió}\ ${fr(shown)}\,\%` : tx`\text{${p > 0 ? 'aumentó' : 'disminuyó'}}\ ${fr(abs(prv))}\,\%`];
         const why = bad == null ? 'Todo está bien: el cambio se divide para el valor ORIGINAL.' : bad === 1 ? `El paso 2 divide para el valor nuevo (${B}); el porcentaje de cambio se calcula sobre el ORIGINAL (${A}).` : `El paso 3 confunde el cambio en unidades (${d}) con el porcentaje (${p} %).`;
-        return STEPERR(R, { intro: `Un valor pasó de ${A} a ${B}. Un estudiante calculó el porcentaje de cambio así.`, steps, bad, mis: bad === 1 ? 'pct-base' : bad === 2 ? 'lectura' : null, why });
+        const fix = bad == null ? '' : bad === 1 ? tx`$\dfrac{${d}}{${A}}\cdot 100\,\% = ${p}\,\%$` : `${p > 0 ? 'aumentó' : 'disminuyó'} el $${Math.abs(p)}\\,\\%$`;
+        const pFin = ['¿Cuál es el resultado correcto?', `${p > 0 ? 'Aumentó' : 'Disminuyó'} el $${Math.abs(p)}\\,\\%$: el cambio, $${d}$, dividido para el valor original, $${A}$.`];
+        const pasos = bad == null ? [
+          { t: 'Revisa cada paso: el cambio, la base de la división y la respuesta en porcentaje.', por: ['¿Qué se revisa?', 'El cambio es final menos inicial. Se divide para el valor original. Al final se responde en porcentaje.'] },
+          { t: 'No hay error.', por: pFin }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', why] },
+          { t: `Lo correcto: ${fix}.`, por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `Un valor pasó de ${A} a ${B}. Un estudiante calculó el porcentaje de cambio así.`, steps, bad, mis: bad === 1 ? 'pct-base' : bad === 2 ? 'lectura' : null, why }), {
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'porcentaje-cambio', t: 'Porcentaje de cambio = cambio dividido para el valor original, por $100$.' },
+            pasos, si: {}, siSinError: bad == null ? 2 : 1
+          } });
       } }
     ]
   };

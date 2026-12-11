@@ -409,13 +409,15 @@
 
   // ---------- Gráficos estadísticos ----------
   // barras: { title, cats, vals, yl, step, ymax }  ·  lineas: { title, xs, ys, xl, yl, step }  ·  circular: { title, parts:[{l, v}] }
+  // Un valor que no cae en una línea ni a mitad de dos no se puede leer: se rotula.
+  const offGrid = (v, st) => Math.abs(v / (st / 2) - Math.round(v / (st / 2))) > 1e-9;
   K.barras2 = s => {
     const W = 320, H = 220, ox = 44, oy = 180, ow = 260, oh = 140, n = s.cats.length;
     const ymax = s.ymax || Math.max(...s.vals), st = s.step || Math.max(1, Math.ceil(ymax / 5));
     let h = s.title ? txt(W / 2, 14, s.title, { small: true }) : '';
     for (let y = 0; y <= ymax + 1e-9; y += st) { const Y = oy - y / ymax * oh; h += `<line class="fgrid" x1="${ox}" y1="${f1(Y)}" x2="${ox + ow}" y2="${f1(Y)}"/>` + txt(ox - 5, Y + 4, M.n(y), { small: true, anchor: 'end' }); }
     const bw = ow / n * 0.6;
-    s.vals.forEach((v, i) => { const x = ox + ow / n * (i + 0.5), hh = v / ymax * oh; h += `<rect class="mg-bar${s.hl === i ? ' mg-bar2' : ''}" x="${f1(x - bw / 2)}" y="${f1(oy - hh)}" width="${f1(bw)}" height="${f1(hh)}"/>` + txt(x, oy + 14, s.cats[i], { small: true }); });
+    s.vals.forEach((v, i) => { const x = ox + ow / n * (i + 0.5), hh = v / ymax * oh; h += `<rect class="mg-bar${s.hl === i ? ' mg-bar2' : ''}" x="${f1(x - bw / 2)}" y="${f1(oy - hh)}" width="${f1(bw)}" height="${f1(hh)}"/>` + txt(x, oy + 14, s.cats[i], { small: true }); if (offGrid(v, st)) h += txt(x, oy - hh - 5, M.n(v), { small: true }); });
     h += `<line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox + ow}" y2="${oy}"/><line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - oh - 6}"/>`;
     if (s.yl) h += txt(ox - 36, oy - oh - 12, s.yl, { small: true, anchor: 'start' });
     if (s.xl) h += txt(ox + ow / 2, oy + 32, s.xl, { small: true });
@@ -428,7 +430,7 @@
     for (let y = 0; y <= ymax + 1e-9; y += st) { const Y = oy - y / ymax * oh; h += `<line class="fgrid" x1="${ox}" y1="${f1(Y)}" x2="${ox + ow}" y2="${f1(Y)}"/>` + txt(ox - 5, Y + 4, M.n(y), { small: true, anchor: 'end' }); }
     const X = i => ox + ow * (i + 0.5) / n, Y = v => oy - v / ymax * oh;
     h += `<polyline class="mg-curve" fill="none" points="${s.ys.map((v, i) => f1(X(i)) + ',' + f1(Y(v))).join(' ')}"/>`;
-    s.ys.forEach((v, i) => { h += `<circle class="mg-dot" cx="${f1(X(i))}" cy="${f1(Y(v))}" r="3"/>` + txt(X(i), oy + 14, s.xs[i], { small: true }); });
+    s.ys.forEach((v, i) => { h += `<circle class="mg-dot" cx="${f1(X(i))}" cy="${f1(Y(v))}" r="3"/>` + txt(X(i), oy + 14, s.xs[i], { small: true }); if (offGrid(v, st)) h += txt(X(i), Y(v) - 7, M.n(v), { small: true }); });
     h += `<line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox + ow}" y2="${oy}"/><line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - oh - 6}"/>`;
     if (s.yl) h += txt(ox - 36, oy - oh - 12, s.yl, { small: true, anchor: 'start' });
     if (s.xl) h += txt(ox + ow / 2, oy + 32, s.xl, { small: true });

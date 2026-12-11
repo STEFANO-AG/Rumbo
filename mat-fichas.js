@@ -1949,6 +1949,63 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$h = -5t^2 + 20t$: $t = -\\dfrac{20}{2 \\cdot (-5)} = 2$, y $h(2) = -20 + 40 = 20$.',
     error: 'Dar la $x$ del vértice cuando piden el valor máximo o mínimo.',
     rel: ['forma-vertice', 'formula-general']
+  },
+  'leer-graficos': {
+    t: 'Leer gráficos de barras y de líneas', tema: 'mt71', exam: 'PAA',
+    que: 'Un gráfico es una tabla dibujada: la altura de cada barra o punto es un valor.',
+    cuando: 'La pregunta trae un gráfico y pide un valor, una diferencia, un total o una fracción.',
+    como: [
+      'Lee el título y los ejes: qué se mide y en qué unidad.',
+      'Mira la escala: cuánto vale cada línea del eje vertical.',
+      'Lee cada valor siguiendo el borde en horizontal hasta el eje.',
+      'Responde justo lo que piden: diferencia, total o parte entre total.'
+    ],
+    porque: 'La mayoría de errores con gráficos no son de cuentas sino de lectura. Por eso se empieza por la escala.',
+    ejemplo: 'Escala de $5$ en $5$; una barra llega a la cuarta línea: vale $20$, no $4$.',
+    error: 'Contar líneas en lugar de leer la escala.',
+    rel: ['grafico-circular', 'porcentaje-cambio', 'tabla-doble-entrada']
+  },
+  'grafico-circular': {
+    t: 'Gráfico circular', tema: 'mt71', exam: 'PAA',
+    que: 'Un círculo dividido en sectores. Cada sector es un porcentaje del total, y el círculo entero es el $100\\,\\%$.',
+    cuando: 'Dan un gráfico de pastel y preguntan cuántas personas o qué ángulo corresponde a un sector.',
+    como: [
+      'Personas: el porcentaje del total, $\\dfrac{p}{100} \\cdot N$.',
+      'Ángulo: el porcentaje de $360^{\\circ}$. Cada $5\\,\\%$ vale $18^{\\circ}$.',
+      'Para comparar dos sectores, resta los porcentajes y luego pasa a personas.'
+    ],
+    porque: 'Todo el círculo representa a todos: $100\\,\\%$ y $360^{\\circ}$. Un sector del $25\\,\\%$ ocupa la cuarta parte de la vuelta: $90^{\\circ}$.',
+    ejemplo: '$40$ estudiantes y un sector del $15\\,\\%$: el $10\\,\\%$ es $4$ y el $5\\,\\%$ es $2$. Son $6$ estudiantes.',
+    error: 'Dar el porcentaje cuando piden personas, o al revés.',
+    rel: ['porcentaje', 'leer-graficos']
+  },
+  'tabla-doble-entrada': {
+    t: 'Tabla de doble entrada', tema: 'mt71', exam: 'PAA',
+    que: 'Una tabla que cruza dos características: filas para una y columnas para otra.',
+    cuando: 'Preguntan qué fracción de un grupo cumple algo, con una tabla de filas y columnas.',
+    como: [
+      'Lee qué grupo fija la pregunta: «del grupo X» o «de quienes eligieron Y».',
+      'Suma solo ese grupo, fila o columna: ese es el denominador.',
+      'El numerador es la celda donde se cruzan las dos condiciones.'
+    ],
+    porque: 'Una fracción compara la parte con el todo del que se habla. Si la pregunta habla de una fila, el todo es esa fila.',
+    ejemplo: 'Fila «Mañana»: $5$, $8$ y $7$. Del grupo «Mañana», la fracción que eligió la segunda columna es $\\dfrac{8}{20} = \\dfrac{2}{5}$.',
+    error: 'Dividir entre el total general cuando la pregunta habla de un solo grupo.',
+    rel: ['leer-graficos', 'sumar-fracciones']
+  },
+  'porcentaje-cambio': {
+    t: 'Porcentaje de cambio', tema: 'mt71', exam: 'PAA',
+    que: 'Cuánto cambió un valor, comparado con lo que había al inicio, expresado en porcentaje.',
+    cuando: 'Preguntan en qué porcentaje aumentó o disminuyó algo.',
+    como: [
+      'Cambio $=$ valor nuevo $-$ valor original.',
+      'Divide el cambio para el valor ORIGINAL y multiplica por $100$.',
+      'Si sale positivo, aumentó; si sale negativo, disminuyó.'
+    ],
+    porque: 'Un porcentaje siempre compara con una base. «Aumentó $25\\,\\%$» significa que el aumento es la cuarta parte de lo que había ANTES.',
+    ejemplo: 'De $40$ a $50$: cambio $10$. $\\dfrac{10}{40} \\cdot 100\\,\\% = 25\\,\\%$.',
+    error: 'Dividir para el valor nuevo, o responder la diferencia cuando piden el porcentaje.',
+    rel: ['porcentaje', 'pct-sucesivos', 'leer-graficos']
   }
 };
 

@@ -403,7 +403,7 @@
         const primera = !sesion.visto.has(c.id);
         sesion.visto.add(c.id);
         if (nota === 'mal' && primera) sesion.cola.push(c.id);     // una vez más al final, solo para fijarla
-        sesion.i++; sesion.mostrada = false; dibujar();
+        sesion.i++; sesion.mostrada = false; dibujar(); A.toQuestion();
       }
       function fin() {
         const r = resumenDe(cartas), n = sesion.notas, ses2 = armarSesion(cartas, F().cards, now(), { max: MAXS, nuevas: NUEVAS, intercalar: hoy });

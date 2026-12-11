@@ -595,7 +595,14 @@
     rootEl.querySelectorAll('.lsplit').forEach(sp => {
       if (sp.dataset.lb) return; sp.dataset.lb = '1';
       const id = sp.dataset.tx;
-      const set = t => { ST.tab[id] = t; sp.dataset.tab = t; sp.querySelectorAll('[data-ltab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ltab === t))); const tg = sp.querySelector('[data-ltoggle]'); if (tg) tg.textContent = t === 'texto' ? 'Ver la pregunta' : 'Ver el texto'; };
+      // En el celular se ve un panel a la vez: al cambiar de Texto a Pregunta (o al revés) desde abajo de un texto
+      // largo, la página sube al inicio del panel nuevo en vez de quedarse abajo. En la computadora no se mueve.
+      const subir = () => {
+        const tb = sp.querySelector('.ltabs'); if (!tb || !tb.offsetParent) return;   // pestañas ocultas: pantalla dividida
+        const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        if (sp.getBoundingClientRect().top < pad) sp.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      const set = t => { ST.tab[id] = t; sp.dataset.tab = t; sp.querySelectorAll('[data-ltab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.ltab === t))); const tg = sp.querySelector('[data-ltoggle]'); if (tg) tg.textContent = t === 'texto' ? 'Ver la pregunta' : 'Ver el texto'; subir(); };
       sp.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { if (!b.disabled) set(b.dataset.ltab); });
       const tg = sp.querySelector('[data-ltoggle]'); if (tg) tg.onclick = () => set(sp.dataset.tab === 'texto' ? 'pregunta' : 'texto');
       const g = sp.querySelector('[data-lgate]');

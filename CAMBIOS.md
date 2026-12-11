@@ -53,6 +53,7 @@
 - Lecciones v3, L4 (unidad 2): 15 lecciones en mt21–mt25 (traducir, términos semejantes, operaciones definidas, productos, notables, Ruffini, factorización, fracciones algebraicas, sucesiones, patrones).
 - Lecciones v3, L5 (unidad 3): 17 lecciones en mt31–mt36 (ecuaciones con fracciones, despejar fórmulas, plantear, sistemas 2×2 y 3×3, cuadráticas, racionales y radicales, trabajo conjunto, inecuaciones, intervalos, valor absoluto).
 - Lecciones v3, L6 (unidad 4): 8 lecciones en mt41–mt43 (función y f(x), composición, dominio y recorrido, traslaciones con figura, reflejos, pendiente, modelos lineales, máximos y mínimos).
+- Lecciones v3, L7 (unidad 5): 21 lecciones en mt51–mt510 (distancias y segmentos, pares de ángulos, bisectriz, paralelas, triángulos, congruencia y demostraciones, Pitágoras, semejanza, áreas semejantes, desigualdad triangular, especiales, polígonos, círculo, ángulo inscrito, volúmenes, transformaciones, cubos).
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

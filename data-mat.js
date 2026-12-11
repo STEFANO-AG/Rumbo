@@ -7532,6 +7532,71 @@
       no: '<p>Una distancia nunca es negativa: por eso lleva valor absoluto. «Estar entre» exige que los tres puntos estén en la misma recta.</p>',
       porque: '<p>Restar coordenadas mide cuántas unidades hay de un punto al otro; el valor absoluto quita el signo que depende del orden.</p>'
     }),
+    leccion: [
+      {
+        t: 'Distancia en una recta: el postulado de la regla',
+        para: 'La EPN pregunta distancias entre puntos de una recta con coordenadas. Es medir con una regla, aunque haya negativos.',
+        palabras: [['Postulado', 'una regla básica que se acepta sin demostrarla.'], ['Coordenada', 'el número que le toca a un punto en la recta.'], ['$AB$', 'sin barra, es la longitud del segmento: la distancia de $A$ a $B$.']],
+        concreto: {
+          t: 'En una regla, $A$ está en $2$ y $B$ en $9$. ¿Cuánto mide $AB$?',
+          pasos: [
+            { t: 'Cuenta de $2$ a $9$: $9 - 2 = 7$.', por: ['¿Por qué restar?', 'La distancia es cuántas unidades hay entre las dos marcas.'] }
+          ],
+          cierre: '$AB = 7$.'
+        },
+        metodo: {
+          t: 'Si $A$ tiene coordenada $a$ y $B$ tiene $b$, entonces $AB = |b - a|$.',
+          pasos: [
+            { t: '$A$ en $-3$ y $B$ en $5$: $AB = |5 - (-3)| = |8| = 8$.', por: ['¿Por qué valor absoluto?', 'Una distancia nunca es negativa. El orden de la resta no debe importar.'] },
+            { t: 'Al revés: $|-3 - 5| = |-8| = 8$.', por: ['¿Da lo mismo?', 'Sí. Por eso se usa el valor absoluto.'] }
+          ],
+          conecta: 'En el caso, $9 - 2$ ya era positivo y el valor absoluto no cambiaba nada.'
+        },
+        ejemplo2: {
+          cambia: 'los dos puntos son negativos',
+          t: '$P$ está en $-7$ y $Q$ en $-2$. ¿Cuánto mide $PQ$?',
+          pasos: [
+            { t: '$PQ = |-2 - (-7)| = |-2 + 7| = 5$.', por: ['¿Por qué no $9$?', '$-7$ y $-2$ están del mismo lado del cero. Su distancia es la diferencia, no la suma.'] }
+          ],
+          cierre: '$PQ = 5$. Cuenta en la recta: de $-7$ a $-2$ hay $5$ pasos.'
+        },
+        error: 'Sumar las coordenadas en vez de restarlas. De $-7$ a $-2$ no hay $9$ unidades: hay $5$.',
+        fichas: ['postulado-regla', 'valor-absoluto'],
+        ahora: { q: '$M$ está en $-4$ y $N$ en $6$. ¿Cuánto mide $MN$?', sol: ['$MN = |6 - (-4)| = |10|$.', '$MN = 10$.'] }
+      },
+      {
+        t: 'Estar entre, sumar segmentos y punto medio',
+        para: 'La EPN plantea ecuaciones con segmentos: si $B$ está entre $A$ y $C$, las partes suman el todo.',
+        palabras: [['$B$ está entre $A$ y $C$', 'los tres están en una recta y $B$ queda en medio.'], ['$\\overline{AB}$', 'con barra, es el segmento: el pedazo de recta de $A$ a $B$.'], ['Punto medio', 'el punto que parte un segmento en dos partes iguales.']],
+        concreto: {
+          t: 'En línea recta, caminas $3$ cuadras de tu casa ($A$) a la tienda ($B$). Luego caminas $5$ más hasta el parque ($C$).',
+          pasos: [
+            { t: 'De la casa al parque: $3 + 5 = 8$ cuadras.', por: ['¿Por qué se suman?', 'La tienda está en el camino, entre la casa y el parque.'] }
+          ],
+          cierre: '$AB + BC = AC$: $3 + 5 = 8$.'
+        },
+        metodo: {
+          t: 'Si $B$ está entre $A$ y $C$: $AB + BC = AC$. Con letras, plantea la ecuación y resuélvela.',
+          pasos: [
+            { t: '$AB = 2x$, $BC = x + 4$ y $AC = 19$: $2x + x + 4 = 19$.', por: ['¿De dónde sale la ecuación?', 'Las dos partes suman el segmento completo.'] },
+            { t: '$3x = 15$, $x = 5$. Así $AB = 10$ y $BC = 9$.', por: ['¿Cómo se comprueba?', '$10 + 9 = 19$, el total.'] }
+          ],
+          conecta: 'Es el camino de la casa al parque, con letras en vez de cuadras.'
+        },
+        ejemplo2: {
+          cambia: '$B$ es el punto medio',
+          t: '$M$ es el punto medio de $\\overline{PQ}$. $PM = 3x - 1$ y $MQ = x + 7$. Halla $PQ$.',
+          pasos: [
+            { t: 'Las dos mitades son iguales: $3x - 1 = x + 7$, así que $x = 4$.', por: ['¿Por qué se igualan?', 'El punto medio parte el segmento en dos partes iguales.'] },
+            { t: '$PM = 11$ y $MQ = 11$, así que $PQ = 22$.', por: ['¿Por qué no responder $x = 4$?', 'Piden $PQ$, todo el segmento.'] }
+          ],
+          cierre: '$PQ = 22$. Con punto medio se igualan las partes; luego se suman.'
+        },
+        error: 'Responder una mitad cuando piden el segmento entero, o al revés. Lee qué segmento piden.',
+        fichas: ['adicion-segmentos', 'punto-medio', 'postulados-basicos'],
+        ahora: { q: '$B$ está entre $A$ y $C$. $AB = x + 2$, $BC = 2x$ y $AC = 17$. Halla $BC$.', sol: ['$x + 2 + 2x = 17$, así que $3x = 15$ y $x = 5$.', '$BC = 2 \\cdot 5 = 10$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [4, 5]],
     errores: ['Restar coordenadas sin valor absoluto y obtener una distancia negativa.', 'Usar $AB = BC$ cuando solo se sabe que $B$ está entre $A$ y $C$.', 'Dar $x$ cuando piden una longitud.', 'Calcular el punto medio como $\\dfrac{b - a}{2}$.'],
     preguntas: [
@@ -7743,6 +7808,74 @@
       no: '<p>No confundas complemento ($90^\\circ$) con suplemento ($180^\\circ$). Que dos ángulos «se vean» iguales no prueba nada: la figura puede no estar a escala.</p>',
       porque: '<p>Si $\\angle 1$ y $\\angle 2$ forman par lineal y $\\angle 2$ y $\\angle 3$ también, entonces $m\\angle 1 = 180^\\circ - m\\angle 2 = m\\angle 3$: por eso los opuestos por el vértice son iguales.</p>'
     }),
+    leccion: [
+      {
+        t: 'Pares de ángulos',
+        para: 'La EPN y la PAA dan un ángulo y piden otro. Casi siempre se usa un par lineal, opuestos por el vértice o complementarios.',
+        palabras: [['$\\angle AOB$', 'el ángulo con vértice en $O$, la letra del medio.'], ['$m\\angle AOB$', 'la medida del ángulo en grados.'], ['Par lineal', 'dos ángulos vecinos cuyos lados de afuera forman una recta. Suman $180^\\circ$.'], ['Opuestos por el vértice', 'los ángulos de enfrente cuando dos rectas se cruzan. Miden lo mismo.'], ['Complementarios y suplementarios', 'suman $90^\\circ$; suman $180^\\circ$.']],
+        concreto: {
+          t: 'Dos rectas se cruzan en $O$. Uno de los ángulos mide $130^\\circ$.',
+          fig: L.fig({ kind: 'geo', pts: { A: [-3, 0], B: [3, 0], C: [-1.61, 1.92], D: [1.61, -1.92], O: [0, 0] }, seg: [['A', 'B'], ['C', 'D']], ang: [{ v: 'O', a: 'B', b: 'C', l: '130°' }, { v: 'O', a: 'C', b: 'A', l: '?' }], alt: 'Rectas AB y CD que se cruzan en O; el ángulo BOC mide 130 grados' }),
+          pasos: [
+            { t: '$\\angle BOC$ y $\\angle COA$ juntos forman la recta $AB$: $m\\angle COA = 180^\\circ - 130^\\circ = 50^\\circ$.', por: ['¿Por qué suman $180^\\circ$?', 'Una recta es media vuelta, y media vuelta mide $180^\\circ$.'] },
+            { t: '$\\angle AOD$ está enfrente de $\\angle BOC$: mide $130^\\circ$.', por: ['¿Por qué miden igual?', 'Los dos forman par lineal con $\\angle COA$. Les falta lo mismo para $180^\\circ$.'] }
+          ],
+          cierre: 'Los cuatro ángulos miden $130^\\circ$, $50^\\circ$, $130^\\circ$ y $50^\\circ$.'
+        },
+        metodo: {
+          t: 'Identifica el par: lineal suma $180^\\circ$, opuestos son iguales, complementarios suman $90^\\circ$.',
+          pasos: [
+            { t: 'El complemento de $35^\\circ$ es $90^\\circ - 35^\\circ = 55^\\circ$.', por: ['¿Cuándo aparece un complemento?', 'Cuando dos ángulos forman una esquina recta.'] },
+            { t: 'El suplemento de $35^\\circ$ es $180^\\circ - 35^\\circ = 145^\\circ$.', por: ['¿Cómo no confundirlos?', 'Complemento: lo que falta para $90^\\circ$. Suplemento: lo que falta para $180^\\circ$.'] }
+          ],
+          conecta: 'El $50^\\circ$ del caso era el suplemento de $130^\\circ$.'
+        },
+        ejemplo2: {
+          cambia: 'los ángulos vienen con letras',
+          t: 'Dos ángulos opuestos por el vértice miden $3x + 10$ y $5x - 30$ grados. Halla $x$.',
+          pasos: [
+            { t: 'Opuestos son iguales: $3x + 10 = 5x - 30$.', por: ['¿Por qué se igualan?', 'Los opuestos por el vértice miden lo mismo.'] },
+            { t: '$40 = 2x$, así que $x = 20$. Cada ángulo mide $70^\\circ$.', por: ['¿Cómo se comprueba?', '$3 \\cdot 20 + 10 = 70$ y $5 \\cdot 20 - 30 = 70$.'] }
+          ],
+          cierre: 'Igual: opuestos. Suman $180$: par lineal. Suman $90$: complementarios.'
+        },
+        error: 'Confundir complementario con suplementario. El complemento de $35^\\circ$ es $55^\\circ$, no $145^\\circ$.',
+        fichas: ['pares-de-angulos', 'complemento-suplemento'],
+        ahora: { q: 'Un ángulo y su suplemento: el suplemento mide el triple. ¿Cuánto mide el ángulo?', sol: ['$x + 3x = 180$, así que $4x = 180$.', '$x = 45$. El ángulo mide $45^\\circ$.'] }
+      },
+      {
+        t: 'Bisectriz de un ángulo',
+        para: 'La EPN usa la bisectriz para plantear ecuaciones con ángulos. Parte un ángulo en dos iguales.',
+        palabras: [['Bisectriz', 'el rayo que sale del vértice y parte el ángulo en dos ángulos iguales.']],
+        concreto: {
+          t: 'Doblas por la mitad una hoja que tiene marcado un ángulo de $80^\\circ$.',
+          pasos: [
+            { t: 'El doblez parte el ángulo en dos: $80^\\circ \\div 2 = 40^\\circ$ cada uno.', por: ['¿Por qué iguales?', 'Al doblar, una mitad queda justo encima de la otra.'] }
+          ],
+          cierre: 'El doblez es la bisectriz. Cada mitad mide $40^\\circ$.'
+        },
+        metodo: {
+          t: 'Si $\\overrightarrow{OM}$ es bisectriz de $\\angle AOB$, entonces $m\\angle AOM = m\\angle MOB$, y cada uno es la mitad de $m\\angle AOB$.',
+          pasos: [
+            { t: '$m\\angle AOM = 2x + 5$ y $m\\angle MOB = 3x - 10$: $2x + 5 = 3x - 10$, así que $x = 15$.', por: ['¿Por qué se igualan?', 'La bisectriz deja dos ángulos iguales.'] },
+            { t: 'Cada mitad mide $35^\\circ$; el ángulo completo, $70^\\circ$.', por: ['¿De dónde sale $35$?', '$2 \\cdot 15 + 5 = 35$.'] }
+          ],
+          conecta: 'Es el doblez de la hoja, con letras.'
+        },
+        ejemplo2: {
+          cambia: 'la bisectriz está en un par lineal',
+          t: 'Dos ángulos forman un par lineal. Se trazan las bisectrices de los dos. ¿Qué ángulo forman entre ellas?',
+          pasos: [
+            { t: 'Si los ángulos miden $a$ y $b$, entonces $a + b = 180^\\circ$.', por: ['¿Por qué suman $180^\\circ$?', 'Forman un par lineal: juntos son media vuelta.'] },
+            { t: 'Las bisectrices toman la mitad de cada uno: $\\dfrac{a + b}{2} = 90^\\circ$.', por: ['¿Por qué se suman las mitades?', 'El ángulo entre bisectrices junta media parte de cada ángulo.'] }
+          ],
+          cierre: 'Siempre forman $90^\\circ$, sin importar cuánto mida cada ángulo.'
+        },
+        error: 'Usar el ángulo completo como si fuera la mitad. Si la bisectriz deja $35^\\circ$, el ángulo completo mide $70^\\circ$.',
+        fichas: ['bisectriz', 'pares-de-angulos'],
+        ahora: { q: '$\\overrightarrow{OM}$ es bisectriz de $\\angle AOB$, y $m\\angle AOB = 126^\\circ$. ¿Cuánto mide $\\angle AOM$?', sol: ['La bisectriz parte el ángulo en dos iguales.', '$126^\\circ \\div 2 = 63^\\circ$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [3, 4]],
     errores: ['Confundir complementarios con suplementarios.', 'Dar el valor de $x$ cuando piden el ángulo.', 'Creer que dos ángulos adyacentes cualesquiera suman $180^\\circ$.', 'Suponer medidas por cómo se ve la figura.'],
     preguntas: [
@@ -7952,6 +8085,73 @@
       no: '<p>Si las rectas NO son paralelas, esas igualdades no valen. No midas con la vista: lee las marcas y los datos.</p>',
       porque: '<p>Por un vértice del triángulo se traza la paralela al lado opuesto: los tres ángulos del triángulo quedan juntos sobre esa recta (alternos internos), y una recta mide $180^\\circ$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Paralelas cortadas por una transversal',
+        para: 'La EPN y la PAA dibujan dos paralelas y una recta que las corta. Con un solo ángulo se hallan los otros siete.',
+        palabras: [['$r \\parallel s$', 'la recta $r$ es paralela a $s$: nunca se cortan.'], ['Transversal', 'una recta que corta a las dos paralelas.'], ['Correspondientes', 'ángulos en la misma posición en cada cruce. Miden lo mismo.'], ['Alternos internos', 'entre las paralelas y a lados opuestos de la transversal. Miden lo mismo.']],
+        concreto: {
+          t: 'Una calle cruza dos avenidas paralelas. En el primer cruce, un ángulo mide $60^\\circ$.',
+          pasos: [
+            { t: 'El segundo cruce es una copia del primero, solo que más abajo.', por: ['¿Por qué es una copia?', 'Las avenidas tienen la misma dirección. La calle las corta con la misma inclinación.'] },
+            { t: 'El ángulo en la misma posición también mide $60^\\circ$.', por: ['¿Cómo se llama ese par?', 'Correspondientes: misma posición, en cruces distintos.'] }
+          ],
+          cierre: 'En cada cruce hay dos medidas: $60^\\circ$ y $180^\\circ - 60^\\circ = 120^\\circ$.'
+        },
+        metodo: {
+          t: 'Con paralelas, todos los ángulos agudos son iguales y todos los obtusos son iguales. Un agudo y un obtuso suman $180^\\circ$.',
+          pasos: [
+            { t: 'Alternos internos y correspondientes: iguales.', por: ['¿Por qué los alternos internos son iguales?', 'Cada uno es opuesto por el vértice de un correspondiente del otro.'] },
+            { t: 'Conjugados internos (entre las paralelas, del mismo lado): suman $180^\\circ$.', por: ['¿Por qué suman $180^\\circ$?', 'Uno es agudo y el otro obtuso. Forman par lineal con copias del otro cruce.'] }
+          ],
+          conecta: 'En la calle, el $60^\\circ$ es el agudo y el $120^\\circ$ el obtuso. Todo ángulo del dibujo es uno de los dos.'
+        },
+        ejemplo2: {
+          cambia: 'los ángulos vienen con letras',
+          t: 'Dos conjugados internos miden $2x + 20$ y $3x + 10$ grados. Halla $x$.',
+          pasos: [
+            { t: 'Suman $180$: $5x + 30 = 180$, así que $x = 30$.', por: ['¿Por qué no se igualan?', 'Los conjugados internos no son iguales: suman $180^\\circ$.'] },
+            { t: 'Miden $80^\\circ$ y $100^\\circ$.', por: ['¿Cómo se comprueba?', '$80 + 100 = 180$. Uno agudo y uno obtuso.'] }
+          ],
+          cierre: 'Primero decide si el par es igual o suma $180^\\circ$. Después plantea.'
+        },
+        error: 'Igualar dos ángulos que suman $180^\\circ$. Si uno es agudo y el otro obtuso, no pueden ser iguales.',
+        fichas: ['paralelas-transversal', 'pares-de-angulos'],
+        ahora: { q: 'Con $r \\parallel s$, un ángulo agudo mide $72^\\circ$. ¿Cuánto mide un ángulo obtuso del dibujo?', sol: ['Agudo y obtuso suman $180^\\circ$.', '$180^\\circ - 72^\\circ = 108^\\circ$.'] }
+      },
+      {
+        t: 'Ángulos del triángulo',
+        para: 'Casi todo problema de triángulos usa que sus ángulos suman $180^\\circ$. También el ángulo exterior ahorra pasos.',
+        palabras: [['$\\triangle ABC$', 'el triángulo con vértices $A$, $B$ y $C$.'], ['Ángulo exterior', 'el que se forma al alargar un lado. Forma par lineal con un ángulo interior.']],
+        concreto: {
+          t: 'Recorta las tres esquinas de un triángulo de papel y júntalas.',
+          pasos: [
+            { t: 'Las tres esquinas juntas forman una línea recta.', por: ['¿Por qué forman una recta?', 'Al trazar una paralela a un lado por el vértice de enfrente, los ángulos son alternos internos.'] }
+          ],
+          cierre: 'Por eso $m\\angle A + m\\angle B + m\\angle C = 180^\\circ$.'
+        },
+        metodo: {
+          t: 'Si conoces dos ángulos, el tercero es lo que falta para $180^\\circ$. El exterior es la suma de los dos interiores lejanos.',
+          pasos: [
+            { t: '$m\\angle A = 50^\\circ$ y $m\\angle B = 70^\\circ$: $m\\angle C = 180^\\circ - 120^\\circ = 60^\\circ$.', por: ['¿De dónde sale $120^\\circ$?', '$50 + 70 = 120$.'] },
+            { t: 'El exterior en $C$ mide $50^\\circ + 70^\\circ = 120^\\circ$.', por: ['¿Por qué la suma de los otros dos?', 'El exterior y $\\angle C$ suman $180^\\circ$, igual que los tres interiores. Lo que queda es $A + B$.'] }
+          ],
+          conecta: 'Las esquinas del papel muestran por qué todo sale de $180^\\circ$.'
+        },
+        ejemplo2: {
+          cambia: 'el triángulo es isósceles',
+          t: 'En $\\triangle ABC$, $AB = AC$ y $m\\angle A = 40^\\circ$. Halla $m\\angle B$.',
+          pasos: [
+            { t: 'Lados iguales tienen ángulos iguales enfrente: $m\\angle B = m\\angle C$.', por: ['¿Por qué $B$ y $C$ miden lo mismo?', 'El triángulo es simétrico respecto de la bisectriz de $A$. Al doblarlo, $B$ cae sobre $C$.'] },
+            { t: '$2 \\cdot m\\angle B = 180^\\circ - 40^\\circ = 140^\\circ$, así que $m\\angle B = 70^\\circ$.', por: ['¿Cómo se comprueba?', '$40 + 70 + 70 = 180$.'] }
+          ],
+          cierre: 'Cuando hay lados iguales, primero busca los ángulos iguales.'
+        },
+        error: 'Sumar los tres ángulos a $360^\\circ$. Eso es en un cuadrilátero; en un triángulo suman $180^\\circ$.',
+        fichas: ['suma-angulos-triangulo', 'angulo-exterior', 'triangulo-isosceles'],
+        ahora: { q: 'Un ángulo exterior de un triángulo mide $130^\\circ$. Un interior lejano mide $55^\\circ$. ¿Cuánto mide el otro interior lejano?', sol: ['El exterior es la suma de los dos lejanos: $55 + x = 130$.', '$x = 75^\\circ$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [4, 4]],
     errores: ['Tomar como iguales dos ángulos conjugados internos (suman 180°).', 'Usar las reglas de paralelas sin que las rectas sean paralelas.', 'Sumar al exterior el ángulo adyacente.', 'Suponer un ángulo recto porque «se ve» recto.'],
     preguntas: [
@@ -8135,6 +8335,72 @@
       no: '<p>AAA da triángulos de la misma forma pero no necesariamente del mismo tamaño (semejantes). Un lado compartido es igual a sí mismo por la propiedad reflexiva: no lo olvides en la lista.</p>',
       porque: '<p>Con LAL, por ejemplo, el ángulo fija la abertura y los dos lados fijan dónde terminan: el tercer lado queda determinado y no hay otra forma de armar el triángulo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Criterios de congruencia',
+        para: 'La EPN pide decidir si dos triángulos son congruentes y con qué criterio. Basta comparar tres datos bien elegidos.',
+        palabras: [['$\\cong$', 'es congruente con: misma forma y mismo tamaño.'], ['LLL, LAL, ALA, LAA', 'L es un lado y A un ángulo. El orden dice cómo están ubicados.']],
+        concreto: {
+          t: 'Con tres palitos de $3$, $4$ y $5$ cm armas un triángulo. Tu amigo arma otro con palitos iguales.',
+          pasos: [
+            { t: 'Los dos triángulos salen iguales, aunque estén girados.', por: ['¿Por qué no hay otra forma?', 'Con tres lados fijos, el triángulo no se puede deformar. Por eso los techos usan triángulos.'] }
+          ],
+          cierre: 'Tres lados iguales bastan: es el criterio LLL.'
+        },
+        metodo: {
+          t: 'Bastan cuatro criterios: LLL, LAL, ALA y LAA. En LAL el ángulo va entre los lados; en ALA, el lado entre los ángulos.',
+          pasos: [
+            { t: 'En LAL, el ángulo debe estar entre los dos lados.', por: ['¿Por qué importa dónde está?', 'Si el ángulo no está entre los lados, el tercer lado puede quedar en dos lugares.'] },
+            { t: 'AAA no sirve.', por: ['¿Por qué tres ángulos no bastan?', 'Un triángulo grande y uno pequeño pueden tener los mismos ángulos.'] }
+          ],
+          conecta: 'Los palitos del caso fijaban los tres lados. Cada criterio fija el triángulo de otra manera.'
+        },
+        ejemplo2: {
+          cambia: 'comparten un lado',
+          t: 'En la figura, $AB = AD$ y $\\angle BAC \\cong \\angle DAC$. ¿Son congruentes $\\triangle ABC$ y $\\triangle ADC$?',
+          pasos: [
+            { t: 'Tienen $AB = AD$ y los ángulos en $A$ iguales.', por: ['¿Falta algún dato?', 'Falta otro lado.'] },
+            { t: '$AC$ es común a los dos: se cumple LAL.', por: ['¿Por qué cuenta $AC$?', 'Es el mismo segmento en los dos triángulos. Mide lo mismo en ambos.'] }
+          ],
+          cierre: 'Son congruentes por LAL. Un lado compartido es un dato gratis.'
+        },
+        error: 'Usar LLA (dos lados y un ángulo que no está entre ellos). No es un criterio: puede haber dos triángulos distintos.',
+        fichas: ['criterios-congruencia'],
+        ahora: { q: 'Dos triángulos tienen dos ángulos iguales y el lado entre ellos igual. ¿Qué criterio se usa?', sol: ['Ángulo, lado, ángulo, con el lado en medio.', 'Es ALA.'] }
+      },
+      {
+        t: 'Demostraciones en dos columnas',
+        para: 'La EPN pide completar demostraciones: elegir la razón de cada paso. Es justificar cada afirmación con una regla.',
+        palabras: [['Afirmación', 'lo que se dice en cada paso, en la columna izquierda.'], ['Razón', 'la regla que lo justifica, en la columna derecha.'], ['Partes correspondientes', 'si dos triángulos son congruentes, sus lados y ángulos que se corresponden son iguales.']],
+        concreto: {
+          t: '¿Cómo justificas que $\\angle BAC \\cong \\angle DAC$ si $\\overrightarrow{AC}$ es bisectriz de $\\angle BAD$?',
+          pasos: [
+            { t: 'Afirmación: $\\angle BAC \\cong \\angle DAC$. Razón: definición de bisectriz.', por: ['¿Por qué esa razón?', 'La bisectriz parte el ángulo en dos iguales. Eso es lo que se afirma.'] }
+          ],
+          cierre: 'Cada fila dice qué sabes y por qué lo sabes.'
+        },
+        metodo: {
+          t: 'Ordena: datos, lo que se deduce de ellos, el criterio de congruencia y, al final, las partes correspondientes.',
+          pasos: [
+            { t: '1. $AB = AD$ (dato). 2. $\\angle BAC \\cong \\angle DAC$ (bisectriz). 3. $AC = AC$ (propiedad reflexiva).', por: ['¿Por qué se escribe $AC = AC$?', 'La demostración necesita tres datos para el criterio. El lado común es uno.'] },
+            { t: '4. $\\triangle ABC \\cong \\triangle ADC$ (LAL). 5. $BC = DC$ (partes correspondientes).', por: ['¿Por qué el paso 5 va al final?', 'Las partes correspondientes solo se usan cuando ya se probó la congruencia.'] }
+          ],
+          conecta: 'La fila del caso es el paso 2 de esta demostración.'
+        },
+        ejemplo2: {
+          cambia: 'hay ángulos opuestos por el vértice',
+          t: '$\\overline{AD}$ y $\\overline{BC}$ se cortan en $M$, punto medio de los dos. ¿Por qué $\\triangle AMB \\cong \\triangle DMC$?',
+          pasos: [
+            { t: '$AM = MD$ y $BM = MC$: definición de punto medio.', por: ['¿Por qué dos pares de lados?', '$M$ es punto medio de los dos segmentos.'] },
+            { t: '$\\angle AMB \\cong \\angle DMC$: opuestos por el vértice. Por LAL, son congruentes.', por: ['¿Por qué el ángulo está entre los lados?', 'Los dos lados salen de $M$, y el ángulo está en $M$.'] }
+          ],
+          cierre: 'Los ángulos opuestos por el vértice son otro dato frecuente.'
+        },
+        error: 'Usar «partes correspondientes» antes de probar la congruencia. Primero el criterio, después las partes.',
+        fichas: ['demostracion-dos-columnas', 'partes-correspondientes', 'criterios-congruencia'],
+        ahora: { q: '¿Qué razón justifica $AC = AC$ en una demostración?', sol: ['Es el mismo segmento, compartido por dos triángulos.', 'Razón: propiedad reflexiva. Todo segmento es congruente consigo mismo.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [4, 4]],
     errores: ['Usar LLA o AAA como criterio de congruencia.', 'Escribir la congruencia con las letras en otro orden.', 'Olvidar la propiedad reflexiva para un lado común.', 'Llamar «dado» a algo que hay que demostrar.'],
     preguntas: [
@@ -8325,6 +8591,105 @@
       no: '<p>$c \\ne a + b$: la hipotenusa es menor que la suma de los catetos. En semejanza no se suma la misma cantidad a todos los lados: se multiplica.</p>',
       porque: '<p>Pitágoras: un cuadrado de lado $a + b$ se puede llenar con 4 triángulos iguales y un cuadrado de lado $c$, o con los mismos 4 triángulos, un cuadrado de lado $a$ y uno de lado $b$; las áreas que sobran son iguales: $c^2 = a^2 + b^2$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Teorema de Pitágoras',
+        para: 'La EPN y la PAA piden lados de triángulos rectángulos en muchos problemas. Pitágoras los relaciona.',
+        palabras: [['Triángulo rectángulo', 'un triángulo con un ángulo de $90^\\circ$.'], ['Catetos', 'los dos lados que forman el ángulo recto.'], ['Hipotenusa', 'el lado de enfrente del ángulo recto. Es el más largo.']],
+        concreto: {
+          t: 'Un triángulo rectángulo tiene catetos de $3$ y $4$. Imagina un cuadrado construido sobre cada lado.',
+          fig: L.fig({ kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [0, 3] }, seg: [['A', 'B', { l: '4' }], ['A', 'C', { l: '3' }], ['B', 'C', { l: '?' }]], ang: [{ v: 'A', a: 'B', b: 'C', right: true }], alt: 'Triángulo rectángulo de catetos 3 y 4' }),
+          pasos: [
+            { t: 'Los cuadrados de los catetos tienen $3^2 = 9$ y $4^2 = 16$ cuadraditos.', por: ['¿Por qué cuadrados?', 'El teorema compara áreas de cuadrados construidos sobre los lados.'] },
+            { t: 'Juntos son $9 + 16 = 25$: el cuadrado de la hipotenusa. Su lado es $\\sqrt{25} = 5$.', por: ['¿Por qué la raíz?', 'El lado de un cuadrado de área $25$ es el número que al cuadrado da $25$.'] }
+          ],
+          cierre: 'La hipotenusa mide $5$.'
+        },
+        metodo: {
+          t: '$a^2 + b^2 = c^2$, con $c$ la hipotenusa y $a$, $b$ los catetos.',
+          pasos: [
+            { t: 'Cateto que falta: hipotenusa $13$ y cateto $5$. $b^2 = 13^2 - 5^2 = 169 - 25 = 144$.', por: ['¿Por qué se resta?', 'Despeja $b^2$ de $a^2 + b^2 = c^2$: pasa $a^2$ restando.'] },
+            { t: '$b = \\sqrt{144} = 12$.', por: ['¿Por qué no hay $-12$?', 'Es una longitud. No puede ser negativa.'] }
+          ],
+          conecta: 'Es el caso de los cuadraditos, despejando otro lado.'
+        },
+        ejemplo2: {
+          cambia: 'se pregunta si es rectángulo',
+          t: '¿Un triángulo de lados $6$, $8$ y $11$ es rectángulo?',
+          pasos: [
+            { t: '$6^2 + 8^2 = 36 + 64 = 100$, y $11^2 = 121$.', por: ['¿Por qué se usa el lado mayor como $c$?', 'Si fuera rectángulo, la hipotenusa sería el lado más largo.'] },
+            { t: '$100$ no es $121$: no es rectángulo.', por: ['¿Qué dice que $121$ sea mayor?', 'El ángulo frente a $11$ es mayor que $90^\\circ$: es obtusángulo.'] }
+          ],
+          cierre: 'El recíproco de Pitágoras dice si hay ángulo recto.'
+        },
+        error: 'Sumar los lados sin elevarlos: $3 + 4$ no es $5$. Se suman los cuadrados.',
+        fichas: ['pitagoras'],
+        ahora: { q: 'Una escalera de $10$ m se apoya a $6$ m de la pared. ¿A qué altura llega?', sol: ['$h^2 = 10^2 - 6^2 = 100 - 36 = 64$.', '$h = \\sqrt{64} = 8$ m.'] }
+      },
+      {
+        t: 'Semejanza y teorema de Tales',
+        para: 'La PAA y la EPN usan sombras, mapas y triángulos dentro de triángulos. Todo se resuelve con proporciones.',
+        palabras: [['$\\sim$', 'es semejante a: misma forma, tamaño que puede cambiar.'], ['Razón de semejanza ($k$)', 'cuántas veces más grande es una figura que la otra.']],
+        concreto: {
+          t: 'Un palo de $2$ m da una sombra de $3$ m. A la misma hora, un árbol da una sombra de $12$ m.',
+          pasos: [
+            { t: 'La sombra del árbol es $12 \\div 3 = 4$ veces la del palo.', por: ['¿Por qué se comparan las sombras?', 'El sol llega con la misma inclinación: los triángulos son semejantes.'] },
+            { t: 'El árbol mide $4$ veces el palo: $2 \\cdot 4 = 8$ m.', por: ['¿Por qué la altura crece igual?', 'En figuras semejantes, todos los lados crecen por el mismo factor.'] }
+          ],
+          cierre: 'El árbol mide $8$ m.'
+        },
+        metodo: {
+          t: 'En triángulos semejantes, los lados correspondientes son proporcionales: $\\dfrac{a}{a\'} = \\dfrac{b}{b\'}$.',
+          pasos: [
+            { t: 'Con el caso: $\\dfrac{h}{2} = \\dfrac{12}{3}$, así que $h = 2 \\cdot 4 = 8$.', por: ['¿Cómo se eligen los lados?', 'Altura con altura, sombra con sombra: los que ocupan el mismo lugar.'] }
+          ],
+          conecta: 'El factor $4$ del caso es la razón de semejanza.'
+        },
+        ejemplo2: {
+          cambia: 'una paralela corta un triángulo (Tales)',
+          t: 'En $\\triangle ABC$, una paralela a $\\overline{BC}$ corta $\\overline{AB}$ en $D$ y $\\overline{AC}$ en $E$. $AD = 4$, $DB = 6$ y $AE = 6$. Halla $EC$.',
+          pasos: [
+            { t: 'Tales: $\\dfrac{AD}{DB} = \\dfrac{AE}{EC}$, así que $\\dfrac{4}{6} = \\dfrac{6}{EC}$.', por: ['¿Qué permite plantear esa igualdad?', 'La paralela corta los dos lados en partes proporcionales.'] },
+            { t: '$4 \\cdot EC = 36$, así que $EC = 9$.', por: ['¿De dónde sale $36$?', 'Multiplicando en cruz: $6 \\cdot 6 = 36$.'] }
+          ],
+          cierre: '$EC = 9$. Comprueba: $\\dfrac{4}{6}$ y $\\dfrac{6}{9}$ valen $\\dfrac{2}{3}$.'
+        },
+        error: 'Emparejar mal los lados. Compara siempre lados que ocupan el mismo lugar en los dos triángulos.',
+        fichas: ['semejanza', 'teorema-tales'],
+        ahora: { q: 'Un mapa usa escala: $2$ cm son $5$ km. Dos pueblos están a $7$ cm en el mapa. ¿Cuántos km hay?', sol: ['$\\dfrac{2}{5} = \\dfrac{7}{x}$, así que $2x = 35$.', '$x = 17{,}5$ km.'] }
+      },
+      {
+        t: 'Áreas de figuras semejantes',
+        para: 'La PAA pregunta cuánto cambia el área si los lados se duplican. No se duplica: crece más.',
+        palabras: [['$k^2$', 'si los lados se multiplican por $k$, el área se multiplica por $k \\cdot k$.']],
+        concreto: {
+          t: 'Un cuadrado de lado $1$ y otro de lado $2$.',
+          pasos: [
+            { t: 'Áreas: $1$ y $4$.', por: ['¿Por qué $4$?', 'En el cuadrado de lado $2$ caben $2$ filas de $2$ cuadraditos.'] }
+          ],
+          cierre: 'El lado se duplicó y el área se multiplicó por $4 = 2^2$.'
+        },
+        metodo: {
+          t: 'Si la razón de semejanza es $k$, las áreas están en razón $k^2$.',
+          pasos: [
+            { t: 'Un triángulo de área $10$ se amplía con lados $3$ veces mayores: área $10 \\cdot 3^2 = 90$.', por: ['¿Por qué al cuadrado?', 'El área usa dos medidas, base y altura, y las dos se multiplican por $3$.'] }
+          ],
+          conecta: 'En el caso, $k = 2$ y el área creció $2^2 = 4$ veces.'
+        },
+        ejemplo2: {
+          cambia: 'se conocen las áreas y se pide el lado',
+          t: 'Dos figuras semejantes tienen áreas $9$ y $25$. El lado de la pequeña es $6$. ¿Cuánto mide el de la grande?',
+          pasos: [
+            { t: 'Razón de áreas: $\\dfrac{25}{9}$. Razón de lados: $\\sqrt{\\dfrac{25}{9}} = \\dfrac{5}{3}$.', por: ['¿Por qué la raíz?', 'Las áreas van con $k^2$. Para volver a $k$ se saca raíz.'] },
+            { t: 'Lado: $6 \\cdot \\dfrac{5}{3} = 10$.', por: ['¿Cómo se comprueba?', '$\\left(\\dfrac{10}{6}\\right)^2 = \\dfrac{25}{9}$.'] }
+          ],
+          cierre: 'El lado grande mide $10$.'
+        },
+        error: 'Multiplicar el área por $k$ en vez de $k^2$. Si los lados se duplican, el área se cuadruplica.',
+        fichas: ['area-semejantes', 'semejanza'],
+        ahora: { q: 'Los lados de un rectángulo se reducen a la mitad. ¿Qué parte del área queda?', sol: ['$k = \\dfrac{1}{2}$, así que el área se multiplica por $\\left(\\dfrac{1}{2}\\right)^2$.', 'Queda $\\dfrac{1}{4}$ del área.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [7, 4]],
     errores: ['Sumar los catetos para obtener la hipotenusa.', 'Restar cuadrados cuando hay que sumarlos (o al revés).', 'Sumar la diferencia en lugar de multiplicar por la razón.', 'Multiplicar el área por $k$ en lugar de $k^2$.'],
     preguntas: [
@@ -8546,6 +8911,72 @@
       no: '<p>Con $a + b = c$ NO hay triángulo. En el de $30^\\circ$-$60^\\circ$-$90^\\circ$, el lado con $\\sqrt{3}$ es el opuesto a $60^\\circ$, no la hipotenusa.</p>',
       porque: '<p>El camino recto es el más corto: ir de $A$ a $C$ pasando por $B$ es más largo que ir directo. La diagonal de un cuadrado de lado 1 mide $\\sqrt{1 + 1} = \\sqrt{2}$; medio triángulo equilátero de lado 2 da los lados $1$, $\\sqrt{3}$ y $2$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Desigualdad triangular y lado mayor',
+        para: 'La PAA pregunta si tres medidas forman un triángulo, o qué valores puede tomar un lado. También qué ángulo es el mayor.',
+        palabras: [['Desigualdad triangular', 'cada lado es menor que la suma de los otros dos.']],
+        concreto: {
+          t: 'Tienes palitos de $3$, $4$ y $9$ cm. ¿Se puede armar un triángulo?',
+          pasos: [
+            { t: 'Junta los de $3$ y $4$: llegan a $3 + 4 = 7$ cm.', por: ['¿Por qué juntar los dos cortos?', 'Son los que deben cerrar el triángulo con el largo.'] },
+            { t: '$7$ es menor que $9$: los cortos no alcanzan a cerrar.', por: ['¿Qué pasa si suman justo $9$?', 'Quedarían acostados sobre el largo, sin formar un triángulo.'] }
+          ],
+          cierre: 'No se puede. Los dos cortos deben sumar más que el largo.'
+        },
+        metodo: {
+          t: 'Basta revisar que los dos lados menores sumen más que el mayor. Para un lado desconocido: diferencia $<$ lado $<$ suma.',
+          pasos: [
+            { t: 'Lados $5$ y $8$: el tercero cumple $8 - 5 < x < 8 + 5$, o sea $3 < x < 13$.', por: ['¿De dónde sale el límite de abajo?', 'Si $x$ fuera $3$ o menos, $x + 5$ no alcanzaría a $8$.'] }
+          ],
+          conecta: 'Es el palito de $9$ del caso: debía ser menor que $3 + 4$.'
+        },
+        ejemplo2: {
+          cambia: 'se pregunta por los ángulos',
+          t: 'En $\\triangle ABC$, $AB = 7$, $BC = 5$ y $AC = 9$. ¿Cuál es el ángulo mayor?',
+          pasos: [
+            { t: 'El lado mayor es $AC = 9$.', por: ['¿Por qué buscar el lado mayor?', 'Frente al lado mayor está el ángulo mayor.'] },
+            { t: 'El vértice que no toca $\\overline{AC}$ es $B$: el ángulo mayor es $\\angle B$.', por: ['¿Cómo se halla el ángulo de enfrente?', 'Es el vértice que no está en ese lado.'] }
+          ],
+          cierre: 'Lado mayor, ángulo mayor: siempre están enfrentados.'
+        },
+        error: 'Revisar solo una suma con los lados equivocados. La prueba que importa es: los dos menores contra el mayor.',
+        fichas: ['desigualdad-triangular', 'lado-mayor-angulo-mayor'],
+        ahora: { q: 'Dos lados de un triángulo miden $4$ y $10$. ¿Puede el tercero medir $6$?', sol: ['Debe cumplir $10 - 4 < x < 10 + 4$, o sea $6 < x < 14$.', '$6$ no es mayor que $6$: no puede.'] }
+      },
+      {
+        t: 'Triángulos especiales',
+        para: 'La EPN y la PAA usan triángulos de $45^\\circ$-$45^\\circ$-$90^\\circ$ y $30^\\circ$-$60^\\circ$-$90^\\circ$. Sus lados siguen patrones fijos.',
+        palabras: [['$45^\\circ$-$45^\\circ$-$90^\\circ$', 'medio cuadrado cortado por la diagonal.'], ['$30^\\circ$-$60^\\circ$-$90^\\circ$', 'medio triángulo equilátero.']],
+        concreto: {
+          t: 'Un cuadrado de lado $1$ se corta por la diagonal.',
+          pasos: [
+            { t: 'Diagonal: $d^2 = 1^2 + 1^2 = 2$, así que $d = \\sqrt{2}$.', por: ['¿Por qué Pitágoras?', 'La diagonal es la hipotenusa de un triángulo rectángulo de catetos $1$ y $1$.'] }
+          ],
+          cierre: 'Lados $1$, $1$, $\\sqrt{2}$. Si el cateto es $a$: $a$, $a$, $a\\sqrt{2}$.'
+        },
+        metodo: {
+          t: 'En $30^\\circ$-$60^\\circ$-$90^\\circ$: si el cateto corto es $a$, la hipotenusa es $2a$ y el cateto largo, $a\\sqrt{3}$.',
+          pasos: [
+            { t: 'Parte un triángulo equilátero de lado $2$ por la mitad: queda un cateto de $1$ y una hipotenusa de $2$.', por: ['¿Por qué el cateto corto es la mitad?', 'La altura parte la base, de $2$, en dos mitades iguales.'] },
+            { t: 'Altura: $h^2 = 2^2 - 1^2 = 3$, así que $h = \\sqrt{3}$.', por: ['¿Frente a qué ángulo está cada lado?', 'El corto frente a $30^\\circ$; el largo frente a $60^\\circ$.'] }
+          ],
+          conecta: 'Igual que con el cuadrado, el patrón sale de Pitágoras una sola vez.'
+        },
+        ejemplo2: {
+          cambia: 'se da la hipotenusa',
+          t: 'En un $30^\\circ$-$60^\\circ$-$90^\\circ$, la hipotenusa mide $10$. Halla los catetos.',
+          pasos: [
+            { t: 'Cateto corto: la mitad, $5$.', por: ['¿Por qué la mitad?', 'La hipotenusa es el doble del cateto corto.'] },
+            { t: 'Cateto largo: $5\\sqrt{3}$.', por: ['¿Cómo se comprueba?', '$5^2 + (5\\sqrt{3})^2 = 25 + 75 = 100 = 10^2$.'] }
+          ],
+          cierre: 'Catetos $5$ y $5\\sqrt{3}$.'
+        },
+        error: 'Poner $\\sqrt{3}$ en el cateto corto. El corto está frente a $30^\\circ$ y es la mitad de la hipotenusa.',
+        fichas: ['triangulos-especiales', 'pitagoras'],
+        ahora: { q: 'Un cuadrado tiene diagonal $6\\sqrt{2}$. ¿Cuánto mide su lado?', sol: ['En el $45^\\circ$-$45^\\circ$-$90^\\circ$, la hipotenusa es $a\\sqrt{2}$.', '$a\\sqrt{2} = 6\\sqrt{2}$, así que $a = 6$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [3, 4]],
     errores: ['Aceptar un triángulo con $a + b = c$.', 'Contar los extremos al buscar los valores enteros del tercer lado.', 'Poner $\\sqrt{3}$ en la hipotenusa del triángulo de 30-60-90.', 'Creer que el ángulo mayor está frente al lado menor.'],
     preguntas: [
@@ -8728,6 +9159,73 @@
       no: '<p>No confundas perímetro (contorno, en cm) con área (superficie, en cm²). En el paralelogramo la altura es perpendicular a la base, no el lado inclinado.</p>',
       porque: '<p>Desde un vértice salen $n - 3$ diagonales que forman $n - 2$ triángulos; cada uno aporta $180^\\circ$. Los exteriores suman una vuelta completa, $360^\\circ$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ángulos de un polígono',
+        para: 'La PAA pregunta cuánto mide cada ángulo de un hexágono u octágono regular. Sale de partir el polígono en triángulos.',
+        palabras: [['Polígono', 'una figura cerrada de lados rectos. Con $n$ lados tiene $n$ ángulos.'], ['Polígono regular', 'todos sus lados y todos sus ángulos son iguales.'], ['Diagonal', 'un segmento entre dos vértices que no son vecinos.']],
+        concreto: {
+          t: 'Desde un vértice de un pentágono, traza todas las diagonales.',
+          pasos: [
+            { t: 'Salen $2$ diagonales y forman $3$ triángulos.', por: ['¿Por qué $3$?', 'Un pentágono tiene $5$ lados. Los triángulos son $5 - 2 = 3$.'] },
+            { t: 'Suma de ángulos: $3 \\cdot 180^\\circ = 540^\\circ$.', por: ['¿Por qué se multiplica por $180^\\circ$?', 'Cada triángulo aporta $180^\\circ$, y juntos llenan los ángulos del pentágono.'] }
+          ],
+          cierre: 'Los ángulos de un pentágono suman $540^\\circ$.'
+        },
+        metodo: {
+          t: 'Suma de ángulos interiores: $(n - 2) \\cdot 180^\\circ$. En un regular, cada ángulo es esa suma dividida para $n$.',
+          pasos: [
+            { t: 'Hexágono: $(6 - 2) \\cdot 180^\\circ = 720^\\circ$.', por: ['¿Por qué $n - 2$?', 'Desde un vértice salen triángulos hacia todos los lados menos los dos vecinos.'] },
+            { t: 'Regular: $720^\\circ \\div 6 = 120^\\circ$ cada ángulo.', por: ['¿Por qué dividir?', 'Los $6$ ángulos son iguales y se reparten la suma.'] }
+          ],
+          conecta: 'Con $n = 5$ sale el $540^\\circ$ del pentágono.'
+        },
+        ejemplo2: {
+          cambia: 'se dan los ángulos exteriores',
+          t: 'Cada ángulo exterior de un polígono regular mide $45^\\circ$. ¿Cuántos lados tiene?',
+          pasos: [
+            { t: 'Los exteriores de cualquier polígono suman $360^\\circ$.', por: ['¿Por qué $360^\\circ$?', 'Al recorrer el borde, giras una vuelta completa.'] },
+            { t: '$360 \\div 45 = 8$ lados.', por: ['¿Por qué se divide?', 'Todos los exteriores son iguales: cada lado aporta $45^\\circ$.'] }
+          ],
+          cierre: 'Es un octágono.'
+        },
+        error: 'Usar $n \\cdot 180^\\circ$. Un cuadrado daría $720^\\circ$, pero sus ángulos suman $360^\\circ$: es $(n - 2) \\cdot 180^\\circ$.',
+        fichas: ['angulos-poligono', 'diagonales-poligono'],
+        ahora: { q: '¿Cuánto mide cada ángulo interior de un octágono regular?', sol: ['Suma: $(8 - 2) \\cdot 180^\\circ = 1080^\\circ$.', 'Cada uno: $1080^\\circ \\div 8 = 135^\\circ$.'] }
+      },
+      {
+        t: 'Áreas de cuadriláteros y áreas sombreadas',
+        para: 'La PAA muestra figuras con zonas sombreadas. Casi siempre es una figura grande menos una pequeña.',
+        palabras: [['Paralelogramo', 'cuadrilátero con lados opuestos paralelos. Área: base por altura.'], ['Trapecio', 'cuadrilátero con un par de lados paralelos, las bases. Área: $\\dfrac{(B + b) \\cdot h}{2}$.']],
+        concreto: {
+          t: 'Un paralelogramo tiene base $8$ y altura $5$. Corta un triángulo de un lado y pégalo al otro.',
+          pasos: [
+            { t: 'Queda un rectángulo de $8$ por $5$.', por: ['¿Por qué no cambia el área?', 'Solo moviste un pedazo; no quitaste ni agregaste nada.'] },
+            { t: 'Área: $8 \\cdot 5 = 40$.', por: ['¿Por qué se usa la altura y no el lado inclinado?', 'El rectángulo que queda tiene de alto la altura, no el lado inclinado.'] }
+          ],
+          cierre: 'El área del paralelogramo es $40$.'
+        },
+        metodo: {
+          t: 'Para un área sombreada, identifica la figura grande y lo que le falta. Resta las áreas.',
+          pasos: [
+            { t: 'Un cuadrado de lado $10$ tiene un rectángulo blanco de $4$ por $3$ adentro.', por: ['¿Qué está sombreado?', 'Todo el cuadrado menos el rectángulo blanco.'] },
+            { t: 'Sombreado: $10 \\cdot 10 - 4 \\cdot 3 = 100 - 12 = 88$.', por: ['¿Por qué restar?', 'El rectángulo blanco no es parte de la zona sombreada.'] }
+          ],
+          conecta: 'Como en el caso, se mueve o se quita un pedazo para tener figuras conocidas.'
+        },
+        ejemplo2: {
+          cambia: 'es un trapecio',
+          t: 'Un trapecio tiene bases $10$ y $6$ y altura $4$. Halla su área.',
+          pasos: [
+            { t: '$\\dfrac{(10 + 6) \\cdot 4}{2} = \\dfrac{64}{2} = 32$.', por: ['¿Por qué se suman las bases y se divide para $2$?', 'Dos trapecios iguales, uno de cabeza, forman un paralelogramo de base $16$. El trapecio es la mitad.'] }
+          ],
+          cierre: 'El área es $32$.'
+        },
+        error: 'Multiplicar por el lado inclinado en vez de la altura. La altura siempre forma ángulo recto con la base.',
+        fichas: ['area-cuadrilateros', 'area-compuesta'],
+        ahora: { q: 'Un rectángulo de $12$ por $8$ tiene un cuadrado blanco de lado $3$ en una esquina. ¿Cuánto mide el área sombreada?', sol: ['Grande: $12 \\cdot 8 = 96$. Blanco: $3 \\cdot 3 = 9$.', 'Sombreada: $96 - 9 = 87$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [5, 4]],
     errores: ['Usar $n \\cdot 180^\\circ$ en lugar de $(n - 2)\\cdot 180^\\circ$.', 'Confundir perímetro con área.', 'Usar el lado inclinado como altura.', 'Olvidar dividir para 2 en triángulos y trapecios.'],
     preguntas: [
@@ -8945,6 +9443,73 @@
       no: '<p>No uses el diámetro en $\\pi r^2$. No confundas la longitud (cm) con el área (cm²).</p>',
       porque: '<p>$\\pi$ es, por definición, cuántas veces cabe el diámetro en la circunferencia: $C = \\pi d$. El área se obtiene cortando el círculo en tajadas finas y armando casi un rectángulo de base $\\pi r$ y altura $r$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Circunferencia, círculo y sectores',
+        para: 'La PAA pide perímetros y áreas con círculos, y pedazos de círculo. Las respuestas suelen dejar $\\pi$ sin convertir.',
+        palabras: [['Radio ($r$)', 'la distancia del centro al borde.'], ['Diámetro', 'dos radios en línea: $d = 2r$.'], ['$\\pi$', 'pi: cuántas veces cabe el diámetro en el contorno. Vale cerca de $3{,}14$.'], ['Sector', 'un pedazo de círculo, como una porción de pizza.']],
+        concreto: {
+          t: 'Una pizza tiene radio $10$ cm. Se corta en $4$ porciones iguales.',
+          pasos: [
+            { t: 'Área de la pizza: $\\pi \\cdot 10^2 = 100\\pi$ cm².', por: ['¿Por qué $\\pi r^2$?', 'Es la fórmula del área del círculo. El radio va al cuadrado porque es un área.'] },
+            { t: 'Cada porción: $100\\pi \\div 4 = 25\\pi$ cm².', por: ['¿Por qué dividir para $4$?', 'Las $4$ porciones son iguales y forman la pizza entera.'] }
+          ],
+          cierre: 'Cada porción tiene $25\\pi$ cm².'
+        },
+        metodo: {
+          t: 'Contorno: $2\\pi r$. Área: $\\pi r^2$. Un sector de ángulo $\\theta$ es la fracción $\\dfrac{\\theta}{360^\\circ}$ del círculo.',
+          pasos: [
+            { t: 'Con el caso, cada porción tiene $90^\\circ$: $\\dfrac{90}{360} = \\dfrac{1}{4}$ del círculo.', por: ['¿Por qué $90^\\circ$?', 'Una vuelta, $360^\\circ$, repartida en $4$.'] },
+            { t: 'Arco de la porción: $\\dfrac{1}{4} \\cdot 2\\pi \\cdot 10 = 5\\pi$ cm.', por: ['¿Qué es el arco?', 'El pedazo del borde que le toca a la porción.'] }
+          ],
+          conecta: 'Dividir para $4$ en el caso es lo mismo que multiplicar por $\\dfrac{90}{360}$.'
+        },
+        ejemplo2: {
+          cambia: 'el ángulo no divide fácil la vuelta',
+          t: 'Un sector de $60^\\circ$ en un círculo de radio $6$. Halla su área.',
+          pasos: [
+            { t: 'Fracción: $\\dfrac{60}{360} = \\dfrac{1}{6}$.', por: ['¿Cómo se simplifica?', '$60$ cabe $6$ veces en $360$.'] },
+            { t: 'Área: $\\dfrac{1}{6} \\cdot \\pi \\cdot 36 = 6\\pi$.', por: ['¿De dónde sale $36$?', '$r^2 = 6^2 = 36$.'] }
+          ],
+          cierre: 'El área del sector es $6\\pi$.'
+        },
+        error: 'Usar el diámetro donde va el radio. Si el diámetro es $10$, el radio es $5$ y el área es $25\\pi$, no $100\\pi$.',
+        fichas: ['circulo', 'arco-sector'],
+        ahora: { q: 'Un círculo tiene diámetro $8$. Halla su contorno y su área.', sol: ['Radio: $8 \\div 2 = 4$.', 'Contorno: $2\\pi \\cdot 4 = 8\\pi$. Área: $\\pi \\cdot 4^2 = 16\\pi$.'] }
+      },
+      {
+        t: 'Ángulo central y ángulo inscrito',
+        para: 'La PAA y la EPN dibujan ángulos dentro de una circunferencia. Si miran el mismo arco, uno es el doble del otro.',
+        palabras: [['Ángulo central', 'su vértice está en el centro.'], ['Ángulo inscrito', 'su vértice está en la circunferencia y sus lados la cortan.']],
+        concreto: {
+          t: 'Un diámetro $\\overline{AB}$ y un punto $C$ en la circunferencia. ¿Cuánto mide $\\angle ACB$?',
+          pasos: [
+            { t: 'Une $C$ con el centro $O$. $OA$, $OB$ y $OC$ son radios: miden lo mismo.', por: ['¿Para qué unir $C$ con $O$?', 'Así salen dos triángulos isósceles, $\\triangle AOC$ y $\\triangle BOC$.'] },
+            { t: 'En $\\triangle AOC$, los ángulos en $A$ y en $C$ son iguales: llámalos $a$. En $\\triangle BOC$, llámalos $b$.', por: ['¿Por qué son iguales?', 'En un triángulo isósceles, frente a lados iguales hay ángulos iguales.'] },
+            { t: 'En $\\triangle ACB$: $a + b + (a + b) = 180^\\circ$, así que $a + b = 90^\\circ$.', por: ['¿Por qué aparece $a + b$ dos veces?', 'El ángulo en $C$ es $a + b$. Los ángulos en $A$ y $B$ son $a$ y $b$.'] }
+          ],
+          cierre: 'Todo ángulo inscrito en un diámetro es recto.'
+        },
+        metodo: {
+          t: 'Un ángulo inscrito mide la mitad del central que abarca el mismo arco.',
+          pasos: [
+            { t: 'Central de $100^\\circ$: el inscrito que mira ese arco mide $50^\\circ$.', por: ['¿Por qué la mitad?', 'Es el mismo argumento del caso: al unir con el centro salen triángulos isósceles.'] }
+          ],
+          conecta: 'En el caso, el central $\\angle AOB$ era llano, $180^\\circ$, y el inscrito dio $90^\\circ$.'
+        },
+        ejemplo2: {
+          cambia: 'se da el inscrito',
+          t: 'Un ángulo inscrito mide $35^\\circ$. ¿Cuánto mide el arco que abarca?',
+          pasos: [
+            { t: 'El central mide el doble: $70^\\circ$. El arco mide lo mismo que el central: $70^\\circ$.', por: ['¿Por qué el arco mide como el central?', 'El arco se mide en grados por el ángulo central que lo abarca.'] }
+          ],
+          cierre: 'El arco mide $70^\\circ$.'
+        },
+        error: 'Dar al inscrito la medida del central. El inscrito es la mitad, porque su vértice está más lejos del arco.',
+        fichas: ['angulo-inscrito', 'circulo'],
+        ahora: { q: 'Dos ángulos inscritos miran el mismo arco. Uno mide $42^\\circ$. ¿Cuánto mide el otro?', sol: ['Los dos son la mitad del mismo central.', 'Mide también $42^\\circ$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [3, 4]],
     errores: ['Usar el diámetro como radio.', 'Confundir $2\\pi r$ con $\\pi r^2$.', 'Olvidar la fracción $\\dfrac{\\theta}{360^\\circ}$ en arcos y sectores.', 'Creer que el ángulo inscrito es igual al central.'],
     preguntas: [
@@ -9143,6 +9708,72 @@
       no: '<p>No olvides el $\\dfrac{1}{3}$ del cono y de la pirámide. Las unidades del volumen van al cubo (cm³).</p>',
       porque: '<p>Un prisma se llena con capas iguales a la base, una por cada unidad de altura. Tres pirámides iguales llenan exactamente un prisma con la misma base y altura.</p>'
     }),
+    leccion: [
+      {
+        t: 'Volumen de prismas y cilindros',
+        para: 'La PAA pide volúmenes de cajas, tanques y vasos. Todos siguen la misma idea: área de la base por altura.',
+        palabras: [['Volumen', 'cuánto espacio ocupa un sólido. Se mide en unidades cúbicas, como cm³.'], ['Prisma', 'un sólido con dos bases iguales y paralelas, como una caja.'], ['Cilindro', 'como un prisma, pero con bases circulares.']],
+        concreto: {
+          t: 'Una caja mide $4$ cm de largo, $3$ cm de ancho y $2$ cm de alto. Llénala con cubitos de $1$ cm.',
+          pasos: [
+            { t: 'En el piso caben $4 \\cdot 3 = 12$ cubitos.', por: ['¿Por qué se multiplica?', 'Son $3$ filas de $4$ cubitos.'] },
+            { t: 'Hay $2$ pisos: $12 \\cdot 2 = 24$ cubitos.', por: ['¿Por qué por la altura?', 'Cada piso de $1$ cm de alto repite los $12$ cubitos.'] }
+          ],
+          cierre: 'El volumen es $24$ cm³.'
+        },
+        metodo: {
+          t: 'Volumen de prisma o cilindro: área de la base por altura. Cilindro: $V = \\pi r^2 h$.',
+          pasos: [
+            { t: 'Cilindro de radio $3$ y altura $5$: base $\\pi \\cdot 9 = 9\\pi$; volumen $9\\pi \\cdot 5 = 45\\pi$.', por: ['¿Por qué la base es $\\pi r^2$?', 'La base es un círculo, y su área es $\\pi r^2$.'] }
+          ],
+          conecta: 'En la caja, el piso de $12$ cubitos era el área de la base.'
+        },
+        ejemplo2: {
+          cambia: 'se pide la capacidad',
+          t: 'Un tanque mide $2$ m por $1$ m por $1{,}5$ m. ¿Cuántos litros caben? ($1$ m³ son $1000$ L.)',
+          pasos: [
+            { t: 'Volumen: $2 \\cdot 1 \\cdot 1{,}5 = 3$ m³.', por: ['¿Cómo se multiplica por $1{,}5$ de cabeza?', '$2 \\cdot 1{,}5$ es el doble de una vez y media: $3$.'] },
+            { t: 'Litros: $3 \\cdot 1000 = 3000$ L.', por: ['¿Por qué por $1000$?', 'Cada metro cúbico tiene $1000$ litros.'] }
+          ],
+          cierre: 'Caben $3000$ litros.'
+        },
+        error: 'Usar el diámetro como radio. Con diámetro $6$, el radio es $3$ y la base es $9\\pi$, no $36\\pi$.',
+        fichas: ['volumen-prisma'],
+        ahora: { q: 'Un vaso cilíndrico tiene radio $4$ cm y altura $10$ cm. Halla su volumen.', sol: ['Base: $\\pi \\cdot 4^2 = 16\\pi$.', 'Volumen: $16\\pi \\cdot 10 = 160\\pi$ cm³.'] }
+      },
+      {
+        t: 'Conos, pirámides, esferas y escala',
+        para: 'La PAA compara un cono con un cilindro o pregunta qué pasa con el volumen al agrandar un sólido.',
+        palabras: [['Cono y pirámide', 'sólidos que terminan en punta. Su volumen es un tercio del prisma o cilindro de igual base y altura.'], ['Esfera', 'una pelota. Volumen: $\\dfrac{4}{3}\\pi r^3$.']],
+        concreto: {
+          t: 'Un cono y un cilindro tienen la misma base y la misma altura. Llenas el cono de agua y lo vacías en el cilindro.',
+          pasos: [
+            { t: 'Hace falta vaciar el cono $3$ veces para llenar el cilindro.', por: ['¿Por qué $3$ veces?', 'Se demuestra con matemática más avanzada. Aquí se usa como regla: el cono ocupa un tercio.'] }
+          ],
+          cierre: 'Volumen del cono: $\\dfrac{1}{3}\\pi r^2 h$.'
+        },
+        metodo: {
+          t: 'Cono y pirámide: $\\dfrac{1}{3}$ de base por altura. Si un sólido se agranda con factor $k$, el volumen se multiplica por $k^3$.',
+          pasos: [
+            { t: 'Cono de radio $3$ y altura $4$: $\\dfrac{1}{3} \\cdot 9\\pi \\cdot 4 = 12\\pi$.', por: ['¿Por qué empezar con $9\\pi$?', 'Es el área de la base: $\\pi \\cdot 3^2$.'] },
+            { t: 'Con medidas al doble: $12\\pi \\cdot 2^3 = 96\\pi$.', por: ['¿Por qué al cubo?', 'El volumen usa tres medidas, y las tres se duplican.'] }
+          ],
+          conecta: 'El cono es un tercio del cilindro del caso.'
+        },
+        ejemplo2: {
+          cambia: 'es una esfera',
+          t: 'Una esfera tiene radio $3$. Halla su volumen.',
+          pasos: [
+            { t: '$\\dfrac{4}{3}\\pi \\cdot 3^3 = \\dfrac{4}{3}\\pi \\cdot 27$.', por: ['¿Por qué al cubo?', 'Es un volumen: tres medidas.'] },
+            { t: '$\\dfrac{4 \\cdot 27}{3} = 36$: volumen $36\\pi$.', por: ['¿Cómo se hace de cabeza?', '$27 \\div 3 = 9$ y $4 \\cdot 9 = 36$.'] }
+          ],
+          cierre: 'El volumen es $36\\pi$.'
+        },
+        error: 'Olvidar el $\\dfrac{1}{3}$ del cono o de la pirámide. Sin él, el resultado es el del cilindro o prisma.',
+        fichas: ['volumen-cono-piramide', 'volumen-esfera', 'escala-volumen'],
+        ahora: { q: 'Una pirámide tiene base cuadrada de lado $6$ y altura $5$. Halla su volumen.', sol: ['Base: $6 \\cdot 6 = 36$.', 'Volumen: $\\dfrac{1}{3} \\cdot 36 \\cdot 5 = 60$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [5, 4]],
     errores: ['Olvidar el $\\dfrac{1}{3}$ en conos y pirámides.', 'Usar el diámetro en lugar del radio.', 'Multiplicar el volumen por $k$ en lugar de $k^3$.', 'Confundir área de la base con perímetro de la base.'],
     preguntas: [
@@ -9326,6 +9957,74 @@
       no: '<p>Reflejar en el eje $x$ cambia la $y$ (no la $x$). En las rotaciones fíjate en el sentido: antihorario es el contrario a las agujas del reloj.</p>',
       porque: '<p>Reflejar en el eje $x$ es mirar el punto en un espejo horizontal: queda a la misma distancia del eje pero del otro lado, con la misma $x$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Mover puntos: traslación, reflexión y rotación',
+        para: 'La PAA pide dónde queda un punto o una figura después de moverla. Cada movimiento tiene una regla para las coordenadas.',
+        palabras: [['Traslación', 'deslizar sin girar: se suma lo mismo a cada $x$ y a cada $y$.'], ['Reflexión', 'el reflejo en un espejo, que es un eje.'], ['Rotación', 'girar alrededor de un punto, aquí el origen.'], ['Imagen', 'dónde queda el punto después del movimiento.']],
+        concreto: {
+          t: 'El punto $P(2;\\ 3)$ se mueve de tres formas.',
+          pasos: [
+            { t: 'Traslación $3$ a la derecha y $1$ abajo: $(2 + 3;\\ 3 - 1) = (5;\\ 2)$.', por: ['¿Por qué se suma a $x$ y se resta a $y$?', 'Derecha aumenta $x$; abajo disminuye $y$.'] },
+            { t: 'Reflexión en el eje $x$: $(2;\\ -3)$.', por: ['¿Por qué cambia solo la $y$?', 'El espejo es horizontal: el punto pasa al otro lado, a la misma distancia.'] },
+            { t: 'Rotación de $180^\\circ$: $(-2;\\ -3)$.', por: ['¿Por qué cambian los dos signos?', 'Media vuelta lleva el punto al lado opuesto del origen.'] }
+          ],
+          cierre: 'Cada movimiento cambia las coordenadas de una forma fija.'
+        },
+        metodo: {
+          t: 'Reflexión en eje $x$: $(x;\\ y) \\to (x;\\ -y)$. En eje $y$: $(-x;\\ y)$. Rotación de $90^\\circ$ antihoraria: $(-y;\\ x)$.',
+          pasos: [
+            { t: 'Rota $90^\\circ$ antihorario el punto $(2;\\ 3)$: queda $(-3;\\ 2)$.', por: ['¿Por qué se intercambian y cambia un signo?', 'Al girar un cuarto de vuelta, lo horizontal pasa a vertical y lo vertical a horizontal.'] }
+          ],
+          conecta: 'Son las reglas que se usaron con $P$ en el caso.'
+        },
+        ejemplo2: {
+          cambia: 'el giro es horario',
+          t: 'Rota $90^\\circ$ en sentido horario el punto $(4;\\ 1)$.',
+          pasos: [
+            { t: 'Regla horaria: $(x;\\ y) \\to (y;\\ -x)$. Queda $(1;\\ -4)$.', por: ['¿Cómo se comprueba?', '$(4;\\ 1)$ está a la derecha y arriba. Girando como el reloj, baja hacia la derecha y abajo.'] }
+          ],
+          cierre: 'Horario y antihorario cambian de signo la coordenada contraria.'
+        },
+        error: 'Confundir el eje del reflejo. En el eje $x$ cambia la $y$; en el eje $y$ cambia la $x$.',
+        fichas: ['traslaciones', 'reflexiones', 'rotaciones'],
+        ahora: { q: 'Refleja $(-5;\\ 2)$ en el eje $y$.', sol: ['En el eje $y$ cambia el signo de la $x$.', 'Queda $(5;\\ 2)$.'] }
+      },
+      {
+        t: 'Simetría y cubos',
+        para: 'La PAA pregunta por ejes de simetría y por cubos pintados y cortados. Se resuelve contando con orden.',
+        palabras: [['Eje de simetría', 'una línea que parte la figura en dos mitades que son reflejo una de la otra.'], ['Caras, aristas y vértices', 'un cubo tiene $6$ caras, $12$ aristas y $8$ vértices.']],
+        concreto: {
+          t: 'Un cubo de $3$ cm se pinta por fuera y se corta en cubitos de $1$ cm.',
+          pasos: [
+            { t: 'Hay $3 \\cdot 3 \\cdot 3 = 27$ cubitos.', por: ['¿Por qué $27$?', 'Son $3$ capas de $3$ por $3$.'] },
+            { t: 'Las $8$ esquinas tienen $3$ caras pintadas.', por: ['¿Por qué $3$?', 'En cada esquina se juntan tres caras del cubo.'] },
+            { t: 'El cubito del centro no tiene pintura.', por: ['¿Por qué solo uno?', 'Quitando la capa de afuera queda $1 \\cdot 1 \\cdot 1$.'] }
+          ],
+          cierre: 'Esquinas: $8$ con tres caras. Centro: $1$ sin pintura.'
+        },
+        metodo: {
+          t: 'Con arista $n$: $3$ caras, $8$; $2$ caras, $12(n - 2)$; $1$ cara, $6(n - 2)^2$; ninguna, $(n - 2)^3$.',
+          pasos: [
+            { t: 'Con $n = 3$: $2$ caras: $12 \\cdot 1 = 12$. $1$ cara: $6 \\cdot 1 = 6$.', por: ['¿Por qué $n - 2$?', 'En cada arista o cara se quitan los dos cubitos de los bordes.'] },
+            { t: 'Total: $8 + 12 + 6 + 1 = 27$.', por: ['¿Para qué sumar?', 'Comprueba que no falte ni sobre ningún cubito.'] }
+          ],
+          conecta: 'El caso dio las esquinas y el centro; la fórmula da también los de las aristas y las caras.'
+        },
+        ejemplo2: {
+          cambia: 'se pregunta por la simetría',
+          t: '¿Cuántos ejes de simetría tiene un cuadrado?',
+          pasos: [
+            { t: 'Dos ejes por los puntos medios de lados opuestos.', por: ['¿Por qué son ejes?', 'Al doblar por ellos, las mitades coinciden.'] },
+            { t: 'Dos ejes por las diagonales. Total: $4$.', por: ['¿El rectángulo también tiene ejes en las diagonales?', 'No. Al doblar un rectángulo por la diagonal, las mitades no coinciden.'] }
+          ],
+          cierre: 'Un polígono regular de $n$ lados tiene $n$ ejes.'
+        },
+        error: 'Contar dos veces los cubitos de las esquinas como si fueran de aristas. Una esquina tiene $3$ caras, no $2$.',
+        fichas: ['cubo-pintado', 'poliedros', 'ejes-simetria'],
+        ahora: { q: 'Un cubo de arista $4$ se pinta y se corta en cubitos de $1$. ¿Cuántos no tienen pintura?', sol: ['Sin pintura: $(n - 2)^3$.', '$(4 - 2)^3 = 2^3 = 8$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [4, 4]],
     errores: ['Cambiar el signo de la coordenada equivocada al reflejar.', 'Girar en el sentido contrario.', 'Olvidar que en un cubo pintado las esquinas tienen 3 caras pintadas.', 'Contar mal las aristas de un prisma.'],
     preguntas: [

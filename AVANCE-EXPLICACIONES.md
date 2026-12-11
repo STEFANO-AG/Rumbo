@@ -82,16 +82,16 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 3 |
 | 4.2 Gráficas y transformaciones | 3 |
 | 4.3 Funciones lineal y cuadrática como modelos | 2 |
-| 5.1 Punto, recta y distancia: postulado de la regla | — |
-| 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | — |
-| 5.3 Paralelismo y suma de ángulos del triángulo | — |
-| 5.4 Congruencia de triángulos y demostraciones en dos columnas | — |
-| 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | — |
-| 5.6 Desigualdad triangular y triángulos especiales | — |
-| 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | — |
-| 5.8 Círculo: arcos, longitud y área | — |
-| 5.9 Sólidos: volumen | — |
-| 5.10 Transformaciones geométricas y sentido espacial | — |
+| 5.1 Punto, recta y distancia: postulado de la regla | 2 |
+| 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 2 |
+| 5.3 Paralelismo y suma de ángulos del triángulo | 2 |
+| 5.4 Congruencia de triángulos y demostraciones en dos columnas | 2 |
+| 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | 3 |
+| 5.6 Desigualdad triangular y triángulos especiales | 2 |
+| 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 2 |
+| 5.8 Círculo: arcos, longitud y área | 2 |
+| 5.9 Sólidos: volumen | 2 |
+| 5.10 Transformaciones geométricas y sentido espacial | 2 |
 | 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | — |
 | 6.2 Razones trigonométricas y triángulos rectángulos | — |
 | 6.3 Identidades trigonométricas fundamentales | — |
@@ -103,4 +103,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 26 de 46.
+Subtemas con lección nueva: 36 de 46.

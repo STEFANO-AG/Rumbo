@@ -92,15 +92,15 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.8 Círculo: arcos, longitud y área | 2 |
 | 5.9 Sólidos: volumen | 2 |
 | 5.10 Transformaciones geométricas y sentido espacial | 2 |
-| 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | — |
-| 6.2 Razones trigonométricas y triángulos rectángulos | — |
-| 6.3 Identidades trigonométricas fundamentales | — |
-| 6.4 Ley de senos (caso ambiguo) y ley de cosenos | — |
-| 6.5 Rectas en el plano | — |
-| 6.6 Circunferencia: ecuación ordinaria y general | — |
+| 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 2 |
+| 6.2 Razones trigonométricas y triángulos rectángulos | 2 |
+| 6.3 Identidades trigonométricas fundamentales | 2 |
+| 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 2 |
+| 6.5 Rectas en el plano | 2 |
+| 6.6 Circunferencia: ecuación ordinaria y general | 2 |
 | 7.1 Lectura de tablas y gráficos | — |
 | 7.2 Media, mediana y moda | — |
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 36 de 46.
+Subtemas con lección nueva: 42 de 46.

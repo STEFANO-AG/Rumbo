@@ -10293,6 +10293,73 @@
       no: '<p>No midas el ángulo de referencia desde el eje $y$. No olvides el signo: $\\operatorname{sen}210^\\circ$ es NEGATIVO aunque $\\operatorname{sen}30^\\circ$ sea positivo.</p>',
       porque: '<p>Medio triángulo equilátero de lado 2 tiene lados $1$, $\\sqrt{3}$ y $2$: de ahí salen los valores de $30^\\circ$ y $60^\\circ$. Medio cuadrado de lado 1 tiene diagonal $\\sqrt{2}$: de ahí $45^\\circ$. En el círculo unitario, un ángulo y su ángulo de referencia dan puntos simétricos: mismas coordenadas salvo el signo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Grados y radianes',
+        para: 'La EPN da ángulos en radianes, como $\\dfrac{\\pi}{3}$. Hay que pasarlos a grados y al revés, sin calculadora.',
+        palabras: [['Radián', 'el ángulo que abarca un arco igual al radio.'], ['$\\pi$ rad', 'media vuelta: $\\pi$ radianes son $180^\\circ$.']],
+        concreto: {
+          t: 'Media vuelta mide $180^\\circ$ y también $\\pi$ radianes. ¿Cuánto es un cuarto de vuelta?',
+          pasos: [
+            { t: 'Un cuarto de vuelta es la mitad de media vuelta: $180^\\circ \\div 2 = 90^\\circ$.', por: ['¿Por qué partir media vuelta?', 'Dos cuartos de vuelta forman media vuelta.'] },
+            { t: 'En radianes, la mitad de $\\pi$: $\\dfrac{\\pi}{2}$.', por: ['¿Por qué se parte igual?', 'Es el mismo ángulo medido con otra unidad.'] }
+          ],
+          cierre: '$90^\\circ$ son $\\dfrac{\\pi}{2}$ radianes.'
+        },
+        metodo: {
+          t: 'Grados a radianes: multiplica por $\\dfrac{\\pi}{180}$. Radianes a grados: cambia $\\pi$ por $180^\\circ$.',
+          pasos: [
+            { t: '$60^\\circ \\cdot \\dfrac{\\pi}{180} = \\dfrac{\\pi}{3}$.', por: ['¿Cómo se simplifica?', '$60$ cabe $3$ veces en $180$.'] },
+            { t: '$\\dfrac{3\\pi}{4}$: cambia $\\pi$ por $180^\\circ$. $\\dfrac{3 \\cdot 180^\\circ}{4} = 135^\\circ$.', por: ['¿Cómo se hace de cabeza?', '$180 \\div 4 = 45$ y $3 \\cdot 45 = 135$.'] }
+          ],
+          conecta: 'Todo sale de la equivalencia del caso: $\\pi$ es $180^\\circ$.'
+        },
+        ejemplo2: {
+          cambia: 'el ángulo pasa de una vuelta',
+          t: '¿A qué ángulo entre $0^\\circ$ y $360^\\circ$ equivale $420^\\circ$?',
+          pasos: [
+            { t: '$420^\\circ - 360^\\circ = 60^\\circ$.', por: ['¿Por qué restar $360^\\circ$?', 'Una vuelta completa deja el lado en el mismo lugar. Los ángulos que difieren en vueltas se llaman coterminales.'] }
+          ],
+          cierre: '$420^\\circ$ y $60^\\circ$ son coterminales: tienen el mismo seno, coseno y tangente.'
+        },
+        error: 'Multiplicar por $\\dfrac{180}{\\pi}$ al pasar de grados a radianes. Revisa: $180^\\circ$ debe dar $\\pi$.',
+        fichas: ['grados-radianes', 'coterminales'],
+        ahora: { q: 'Pasa $\\dfrac{5\\pi}{6}$ a grados.', sol: ['$180^\\circ \\div 6 = 30^\\circ$.', '$5 \\cdot 30^\\circ = 150^\\circ$.'] }
+      },
+      {
+        t: 'Valores notables y círculo unitario',
+        para: 'La EPN pide $\\operatorname{sen}$, $\\cos$ y $\\tan$ de $30^\\circ$, $45^\\circ$, $60^\\circ$ y de ángulos mayores, sin calculadora.',
+        palabras: [['Círculo unitario', 'una circunferencia de radio $1$ con centro en el origen.'], ['$\\cos\\theta$ y $\\operatorname{sen}\\theta$', 'la $x$ y la $y$ del punto que marca el ángulo $\\theta$ en el círculo unitario.'], ['En un triángulo rectángulo', 'seno es cateto opuesto entre hipotenusa; coseno, cateto adyacente entre hipotenusa.'], ['Ángulo de referencia', 'el ángulo agudo entre el lado del ángulo y el eje $x$.']],
+        concreto: {
+          t: 'Parte un triángulo equilátero de lado $2$ por la mitad.',
+          pasos: [
+            { t: 'Queda un triángulo de $30^\\circ$-$60^\\circ$-$90^\\circ$ con lados $1$, $\\sqrt{3}$ y $2$.', por: ['¿De dónde sale $\\sqrt{3}$?', 'Por Pitágoras: $2^2 - 1^2 = 3$.'] },
+            { t: '$\\operatorname{sen} 30^\\circ = \\dfrac{1}{2}$ y $\\cos 30^\\circ = \\dfrac{\\sqrt{3}}{2}$.', por: ['¿Por qué esos cocientes?', 'Seno es opuesto entre hipotenusa; coseno es adyacente entre hipotenusa. Frente a $30^\\circ$ está el $1$.'] }
+          ],
+          cierre: 'Los valores notables salen de los triángulos especiales.'
+        },
+        metodo: {
+          t: 'Para un ángulo mayor de $90^\\circ$: halla su cuadrante, su ángulo de referencia y el signo de ese cuadrante.',
+          pasos: [
+            { t: '$150^\\circ$ está en el cuadrante II. Referencia: $180^\\circ - 150^\\circ = 30^\\circ$.', por: ['¿Por qué $180^\\circ$ menos el ángulo?', 'En el cuadrante II, el lado está a esa distancia del eje $x$ negativo.'] },
+            { t: 'En el II, $x$ es negativa e $y$ positiva: $\\cos 150^\\circ = -\\dfrac{\\sqrt{3}}{2}$.', por: ['¿Por qué negativo?', 'El coseno es la $x$ del punto, y en el cuadrante II la $x$ es negativa.'] }
+          ],
+          conecta: 'El número sale del triángulo del caso; el signo, del cuadrante.'
+        },
+        ejemplo2: {
+          cambia: 'el ángulo está en el cuadrante III',
+          t: 'Halla $\\operatorname{sen} 225^\\circ$.',
+          pasos: [
+            { t: 'Referencia: $225^\\circ - 180^\\circ = 45^\\circ$.', por: ['¿Por qué restar $180^\\circ$?', 'En el cuadrante III, el lado pasó media vuelta y $45^\\circ$ más.'] },
+            { t: 'En el III, $y$ es negativa: $\\operatorname{sen} 225^\\circ = -\\dfrac{\\sqrt{2}}{2}$.', por: ['¿De dónde sale $\\dfrac{\\sqrt{2}}{2}$?', 'Del triángulo $45^\\circ$-$45^\\circ$-$90^\\circ$: catetos $1$ e hipotenusa $\\sqrt{2}$.'] }
+          ],
+          cierre: 'Cambian el cuadrante y el signo; el método es el mismo.'
+        },
+        error: 'Olvidar el signo del cuadrante. $\\cos 150^\\circ$ no es $\\dfrac{\\sqrt{3}}{2}$: en el cuadrante II el coseno es negativo.',
+        fichas: ['valores-notables', 'circulo-unitario', 'triangulos-especiales'],
+        ahora: { q: 'Halla $\\cos 300^\\circ$.', sol: ['Cuadrante IV. Referencia: $360^\\circ - 300^\\circ = 60^\\circ$.', 'En el IV, $x$ es positiva: $\\cos 300^\\circ = \\cos 60^\\circ = \\dfrac{1}{2}$.'] }
+      }
+    ],
     ej: [[0, 1], [2, 3], [4, 2]],
     errores: ['Multiplicar por $\\dfrac{180^\\circ}{\\pi}$ cuando se pasa de grados a radianes.', 'Cruzar $\\operatorname{sen}30^\\circ$ con $\\cos 30^\\circ$.', 'Olvidar el signo del cuadrante: $\\cos 120^\\circ$ es negativo.', 'Medir el ángulo de referencia desde el eje $y$.'],
     preguntas: [
@@ -10631,6 +10698,76 @@
       no: '<p>«Opuesto» y «adyacente» cambian si cambias de ángulo: siempre di respecto a QUÉ ángulo. La hipotenusa nunca es cateto adyacente.</p>',
       porque: '<p>Todos los triángulos rectángulos con el mismo ángulo agudo son semejantes (AA), así que sus lados son proporcionales y los cocientes no cambian. Por eso una razón trigonométrica es un número que depende solo del ángulo.</p>'
     }),
+    leccion: [
+      {
+        t: 'Razones trigonométricas',
+        para: 'La EPN pide lados y ángulos de triángulos rectángulos con seno, coseno y tangente. Son cocientes entre lados.',
+        palabras: [['Cateto opuesto', 'el cateto de enfrente del ángulo.'], ['Cateto adyacente', 'el cateto que toca al ángulo.'], ['$\\operatorname{sen}$, $\\cos$, $\\tan$', 'opuesto entre hipotenusa; adyacente entre hipotenusa; opuesto entre adyacente.']],
+        concreto: {
+          t: 'Triángulo rectángulo con catetos $3$ y $4$ e hipotenusa $5$. El ángulo $\\theta$ está frente al lado $3$.',
+          fig: L.fig({ kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [4, 3] }, seg: [['A', 'B', { l: '4' }], ['B', 'C', { l: '3' }], ['A', 'C', { l: '5' }]], ang: [{ v: 'B', a: 'A', b: 'C', right: true }, { v: 'A', a: 'B', b: 'C', l: 'θ' }], alt: 'Triángulo rectángulo con ángulo theta en A, cateto opuesto 3, adyacente 4 e hipotenusa 5' }),
+          pasos: [
+            { t: 'Opuesto a $\\theta$: $3$. Adyacente: $4$. Hipotenusa: $5$.', por: ['¿Cómo se reconoce el opuesto?', 'Es el único lado que no toca a $\\theta$.'] },
+            { t: '$\\operatorname{sen}\\theta = \\dfrac{3}{5}$, $\\cos\\theta = \\dfrac{4}{5}$, $\\tan\\theta = \\dfrac{3}{4}$.', por: ['¿Por qué no dependen del tamaño?', 'Un triángulo semejante más grande tiene los lados proporcionales. Los cocientes no cambian.'] }
+          ],
+          cierre: 'Las razones dependen solo del ángulo.'
+        },
+        metodo: {
+          t: 'Elige la razón que junta el lado que conoces con el que buscas. Despeja.',
+          pasos: [
+            { t: 'Hipotenusa $10$ y ángulo $30^\\circ$. Buscas el opuesto: $\\operatorname{sen} 30^\\circ = \\dfrac{x}{10}$.', por: ['¿Por qué seno?', 'Seno relaciona el opuesto, que buscas, con la hipotenusa, que conoces.'] },
+            { t: '$x = 10 \\cdot \\dfrac{1}{2} = 5$.', por: ['¿De dónde sale $\\dfrac{1}{2}$?', 'Es el valor notable de $\\operatorname{sen} 30^\\circ$.'] }
+          ],
+          conecta: 'Es el cociente del caso, al revés: conoces la razón y buscas un lado.'
+        },
+        ejemplo2: {
+          cambia: 'se buscan las recíprocas',
+          t: 'Con el triángulo $3$-$4$-$5$ del caso, halla $\\csc\\theta$ y $\\sec\\theta$.',
+          pasos: [
+            { t: '$\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta} = \\dfrac{5}{3}$.', por: ['¿Qué es la cosecante?', 'La recíproca del seno: hipotenusa entre opuesto.'] },
+            { t: '$\\sec\\theta = \\dfrac{1}{\\cos\\theta} = \\dfrac{5}{4}$.', por: ['¿Qué es la secante?', 'La recíproca del coseno: hipotenusa entre adyacente.'] }
+          ],
+          cierre: 'Las recíprocas son las mismas fracciones dadas vuelta.'
+        },
+        error: 'Confundir opuesto y adyacente al cambiar de ángulo. Lo que es opuesto para un ángulo agudo es adyacente para el otro.',
+        fichas: ['razones-trigonometricas', 'valores-notables'],
+        ahora: { q: 'Un triángulo rectángulo tiene un ángulo de $60^\\circ$ y cateto adyacente $4$. Halla la hipotenusa.', sol: ['$\\cos 60^\\circ = \\dfrac{4}{h}$, y $\\cos 60^\\circ = \\dfrac{1}{2}$.', '$\\dfrac{1}{2} = \\dfrac{4}{h}$, así que $h = 8$.'] }
+      },
+      {
+        t: 'Ángulos de elevación y de depresión',
+        para: 'La EPN plantea torres, edificios y barcos vistos desde lejos. Se dibuja el triángulo y se usa una razón.',
+        palabras: [['Ángulo de elevación', 'el ángulo desde la horizontal hacia arriba, hasta lo que miras.'], ['Ángulo de depresión', 'el ángulo desde la horizontal hacia abajo.']],
+        concreto: {
+          t: 'Estás a $20$ m de un árbol. Miras su punta con un ángulo de elevación de $45^\\circ$.',
+          pasos: [
+            { t: 'El triángulo tiene un cateto horizontal de $20$ y la altura como el otro cateto.', por: ['¿Dónde está el ángulo recto?', 'Entre el suelo y el árbol, que está vertical.'] },
+            { t: '$\\tan 45^\\circ = \\dfrac{h}{20}$ y $\\tan 45^\\circ = 1$, así que $h = 20$ m.', por: ['¿Por qué tangente?', 'Junta el opuesto (la altura) con el adyacente (la distancia).'] }
+          ],
+          cierre: 'El árbol mide $20$ m.'
+        },
+        metodo: {
+          t: 'Dibuja la horizontal, la vertical y la línea de la mirada. Marca el ángulo desde la horizontal y elige la razón.',
+          pasos: [
+            { t: 'Un edificio de $30$ m. Desde su punta ves un carro con depresión de $30^\\circ$.', por: ['¿Dónde va el ángulo?', 'Desde la horizontal de la punta, hacia abajo hasta el carro.'] },
+            { t: 'El ángulo de depresión es igual al de elevación desde el carro: $\\tan 30^\\circ = \\dfrac{30}{d}$.', por: ['¿Por qué son iguales?', 'Las dos horizontales son paralelas: son ángulos alternos internos.'] },
+            { t: '$\\tan 30^\\circ = \\dfrac{\\sqrt{3}}{3}$, así que $d = \\dfrac{30 \\cdot 3}{\\sqrt{3}} = 30\\sqrt{3}$ m.', por: ['¿Cómo se simplifica $\\dfrac{90}{\\sqrt{3}}$?', 'Racionaliza: $\\dfrac{90\\sqrt{3}}{3} = 30\\sqrt{3}$.'] }
+          ],
+          conecta: 'Es el árbol del caso visto desde arriba.'
+        },
+        ejemplo2: {
+          cambia: 'se pide la distancia y se da la hipotenusa',
+          t: 'Una cometa tiene $50$ m de hilo y forma $30^\\circ$ con el suelo. ¿A qué altura está?',
+          pasos: [
+            { t: 'El hilo es la hipotenusa: $\\operatorname{sen} 30^\\circ = \\dfrac{h}{50}$.', por: ['¿Por qué seno?', 'Junta la altura (opuesto) con el hilo (hipotenusa).'] },
+            { t: '$h = 50 \\cdot \\dfrac{1}{2} = 25$ m.', por: ['¿Tiene sentido?', 'La altura es menor que el hilo, como debe ser un cateto.'] }
+          ],
+          cierre: 'Está a $25$ m.'
+        },
+        error: 'Medir el ángulo de depresión desde la vertical. Siempre se mide desde la horizontal.',
+        fichas: ['elevacion-depresion', 'razones-trigonometricas'],
+        ahora: { q: 'Desde $10$ m de una torre, su punta se ve con elevación de $60^\\circ$. ¿Cuánto mide la torre?', sol: ['$\\tan 60^\\circ = \\dfrac{h}{10}$ y $\\tan 60^\\circ = \\sqrt{3}$.', '$h = 10\\sqrt{3}$ m.'] }
+      }
+    ],
     ej: [[0, 1], [2, 4], [3, 2]],
     errores: ['Tomar como opuesto el lado opuesto al OTRO ángulo agudo.', 'Usar el coseno cuando la relación es opuesto/hipotenusa.', 'Despejar mal: si $\\cos\\theta = \\dfrac{5}{x}$, entonces $x = \\dfrac{5}{\\cos\\theta}$, no $5\\cos\\theta$.', 'Olvidar que la hipotenusa es el lado frente al ángulo recto.'],
     preguntas: [
@@ -10906,6 +11043,72 @@
       no: '<p>El seno no se reparte: $\\operatorname{sen}(\\alpha + \\beta) \\ne \\operatorname{sen}\\alpha + \\operatorname{sen}\\beta$. Tampoco $\\operatorname{sen}\\theta + \\cos\\theta = 1$: lo que vale 1 es la suma de los CUADRADOS. Al despejar con una raíz, el signo lo decide el cuadrante.</p>',
       porque: '<p>En el círculo unitario el punto $(\\cos\\theta;\\ \\operatorname{sen}\\theta)$ está a distancia 1 del origen: por Pitágoras, $\\cos^2\\theta + \\operatorname{sen}^2\\theta = 1$. Dividiendo esa igualdad para $\\cos^2\\theta$ sale $1 + \\tan^2\\theta = \\sec^2\\theta$; dividiéndola para $\\operatorname{sen}^2\\theta$ sale la tercera.</p>'
     }),
+    leccion: [
+      {
+        t: 'Identidades fundamentales',
+        para: 'La EPN pide simplificar expresiones con seno y coseno. Unas pocas igualdades, válidas para todo ángulo, hacen casi todo el trabajo.',
+        palabras: [['Identidad', 'una igualdad que se cumple para todos los valores del ángulo.'], ['$\\operatorname{sen}^2\\theta$', 'significa $(\\operatorname{sen}\\theta)^2$: el seno al cuadrado.']],
+        concreto: {
+          t: 'En el triángulo $3$-$4$-$5$, calcula $\\operatorname{sen}^2\\theta + \\cos^2\\theta$.',
+          pasos: [
+            { t: '$\\left(\\dfrac{3}{5}\\right)^2 + \\left(\\dfrac{4}{5}\\right)^2 = \\dfrac{9}{25} + \\dfrac{16}{25} = \\dfrac{25}{25} = 1$.', por: ['¿Por qué da $1$?', 'Arriba queda $3^2 + 4^2$, que por Pitágoras es $5^2$, igual que abajo.'] }
+          ],
+          cierre: 'Da $1$. Y pasa con cualquier triángulo rectángulo.'
+        },
+        metodo: {
+          t: '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$. Además, $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$, y las recíprocas son $1$ dividido para cada razón.',
+          pasos: [
+            { t: 'Simplifica $\\tan\\theta \\cdot \\cos\\theta$: cambia $\\tan\\theta$ por $\\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$.', por: ['¿Por qué empezar así?', 'Escribir todo con seno y coseno deja ver qué se cancela.'] },
+            { t: 'Se cancela $\\cos\\theta$: queda $\\operatorname{sen}\\theta$.', por: ['¿Se puede cancelar siempre?', 'Sí, mientras $\\cos\\theta$ no sea $0$.'] }
+          ],
+          conecta: 'La identidad pitagórica es el caso del $3$-$4$-$5$ escrito para cualquier ángulo.'
+        },
+        ejemplo2: {
+          cambia: 'aparece $1 - \\cos^2\\theta$',
+          t: 'Simplifica $\\dfrac{1 - \\cos^2\\theta}{\\operatorname{sen}\\theta}$.',
+          pasos: [
+            { t: 'De la identidad: $1 - \\cos^2\\theta = \\operatorname{sen}^2\\theta$.', por: ['¿Cómo se despeja?', 'Resta $\\cos^2\\theta$ en los dos lados de la identidad pitagórica.'] },
+            { t: '$\\dfrac{\\operatorname{sen}^2\\theta}{\\operatorname{sen}\\theta} = \\operatorname{sen}\\theta$.', por: ['¿Por qué queda un solo seno?', 'Arriba hay dos senos multiplicados y abajo uno.'] }
+          ],
+          cierre: 'Queda $\\operatorname{sen}\\theta$.'
+        },
+        error: 'Escribir $\\operatorname{sen}^2\\theta + \\cos^2\\theta = \\operatorname{sen}\\theta + \\cos\\theta$. Los cuadrados no se pueden quitar.',
+        fichas: ['identidades-fundamentales'],
+        ahora: { q: 'Simplifica $\\cos\\theta \\cdot \\sec\\theta$.', sol: ['$\\sec\\theta = \\dfrac{1}{\\cos\\theta}$.', '$\\cos\\theta \\cdot \\dfrac{1}{\\cos\\theta} = 1$.'] }
+      },
+      {
+        t: 'Todas las razones a partir de una',
+        para: 'La EPN da una razón y el cuadrante, y pide otra. Se usa la identidad pitagórica y el signo del cuadrante.',
+        palabras: [['Cuadrante', 'la zona del plano donde está el lado del ángulo: I, II, III o IV.']],
+        concreto: {
+          t: '$\\operatorname{sen}\\theta = \\dfrac{3}{5}$ y $\\theta$ está en el cuadrante I. Halla $\\cos\\theta$.',
+          pasos: [
+            { t: 'Dibuja un triángulo con opuesto $3$ e hipotenusa $5$: el adyacente es $4$.', por: ['¿De dónde sale $4$?', 'Por Pitágoras: $25 - 9 = 16$ y $\\sqrt{16} = 4$.'] },
+            { t: '$\\cos\\theta = \\dfrac{4}{5}$.', por: ['¿Por qué positivo?', 'En el cuadrante I, $x$ e $y$ son positivas.'] }
+          ],
+          cierre: '$\\cos\\theta = \\dfrac{4}{5}$.'
+        },
+        metodo: {
+          t: 'Usa $\\cos^2\\theta = 1 - \\operatorname{sen}^2\\theta$. El signo de la raíz lo da el cuadrante.',
+          pasos: [
+            { t: '$\\cos^2\\theta = 1 - \\dfrac{9}{25} = \\dfrac{16}{25}$, así que $\\cos\\theta = \\pm\\dfrac{4}{5}$.', por: ['¿Por qué $\\pm$?', 'Dos números tienen cuadrado $\\dfrac{16}{25}$: uno positivo y uno negativo.'] }
+          ],
+          conecta: 'El triángulo del caso es esta misma cuenta, dibujada.'
+        },
+        ejemplo2: {
+          cambia: 'el ángulo está en el cuadrante II',
+          t: '$\\operatorname{sen}\\theta = \\dfrac{3}{5}$ con $\\theta$ en el cuadrante II. Halla $\\tan\\theta$.',
+          pasos: [
+            { t: 'En el II, $x$ es negativa: $\\cos\\theta = -\\dfrac{4}{5}$.', por: ['¿Por qué cambia solo el coseno?', 'En el II la $y$ sigue positiva; solo la $x$ es negativa.'] },
+            { t: '$\\tan\\theta = \\dfrac{3/5}{-4/5} = -\\dfrac{3}{4}$.', por: ['¿Por qué se cancelan los quintos?', 'Arriba y abajo se divide para $5$.'] }
+          ],
+          cierre: 'El número es el mismo del caso; el cuadrante pone el signo.'
+        },
+        error: 'Quedarse con el signo positivo de la raíz sin mirar el cuadrante.',
+        fichas: ['identidades-fundamentales', 'circulo-unitario'],
+        ahora: { q: '$\\cos\\theta = \\dfrac{5}{13}$ con $\\theta$ en el cuadrante IV. Halla $\\operatorname{sen}\\theta$.', sol: ['$\\operatorname{sen}^2\\theta = 1 - \\dfrac{25}{169} = \\dfrac{144}{169}$.', 'En el IV, $y$ es negativa: $\\operatorname{sen}\\theta = -\\dfrac{12}{13}$.'] }
+      }
+    ],
     ej: [[0, 1], [1, 2], [4, 3]],
     errores: ['Escribir $\\operatorname{sen}\\theta + \\cos\\theta = 1$.', 'Elevar al cuadrado un binomio sin el doble producto.', 'Olvidar el signo del cuadrante al sacar la raíz.', 'Confundir $\\sec\\theta$ con $\\dfrac{1}{\\operatorname{sen}\\theta}$.'],
     preguntas: [
@@ -11192,6 +11395,73 @@
       no: '<p>Los lados NO son proporcionales a los ángulos, sino a sus senos. En la ley de cosenos, si el ángulo es obtuso el coseno es negativo y el último término termina sumando. Si $\\operatorname{sen}B = 0{,}5$, $B$ puede ser $30^\\circ$ o $150^\\circ$: revisa ambos.</p>',
       porque: '<p>La altura desde $C$ se puede escribir de dos formas: $b\\operatorname{sen}A = a\\operatorname{sen}B$, y de ahí sale la ley de senos. La ley de cosenos es Pitágoras corregido: si $C = 90^\\circ$, $\\cos C = 0$ y queda $c^2 = a^2 + b^2$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ley de senos',
+        para: 'La EPN pide lados de triángulos que no son rectángulos. Si conoces dos ángulos y un lado, la ley de senos los da.',
+        palabras: [['Lado $a$', 'el lado de enfrente del ángulo $A$. Igual con $b$ y $B$, $c$ y $C$.'], ['Ley de senos', '$\\dfrac{a}{\\operatorname{sen} A} = \\dfrac{b}{\\operatorname{sen} B} = \\dfrac{c}{\\operatorname{sen} C}$.']],
+        concreto: {
+          t: 'En $\\triangle ABC$: $b = 6$, $m\\angle A = 30^\\circ$ y $m\\angle B = 45^\\circ$. Traza la altura $h$ desde $C$.',
+          pasos: [
+            { t: 'En el triángulo rectángulo con $A$: $h = 6 \\cdot \\operatorname{sen} 30^\\circ = 6 \\cdot \\dfrac{1}{2} = 3$.', por: ['¿Por qué seno?', '$h$ es opuesto a $A$ y $b = 6$ es la hipotenusa de ese triángulo.'] },
+            { t: 'En el triángulo con $B$: $h = a \\cdot \\operatorname{sen} 45^\\circ$, así que $a = \\dfrac{3}{\\sqrt{2}/2} = 3\\sqrt{2}$.', por: ['¿Por qué aparece $a$?', 'En ese otro triángulo rectángulo, la hipotenusa es $a$.'] }
+          ],
+          cierre: 'La altura une los dos triángulos: $a \\operatorname{sen} B = b \\operatorname{sen} A$.'
+        },
+        metodo: {
+          t: 'Iguala dos cocientes lado entre seno de su ángulo opuesto, y despeja.',
+          pasos: [
+            { t: '$\\dfrac{a}{\\operatorname{sen} 30^\\circ} = \\dfrac{6}{\\operatorname{sen} 45^\\circ}$.', por: ['¿Por qué emparejar así?', 'Cada lado va con el ángulo de enfrente.'] },
+            { t: '$a = \\dfrac{6 \\cdot \\tfrac{1}{2}}{\\tfrac{\\sqrt{2}}{2}} = \\dfrac{6}{\\sqrt{2}} = 3\\sqrt{2}$.', por: ['¿Cómo se simplifica $\\dfrac{6}{\\sqrt{2}}$?', 'Racionaliza: $\\dfrac{6\\sqrt{2}}{2} = 3\\sqrt{2}$.'] }
+          ],
+          conecta: 'Sale el mismo $3\\sqrt{2}$ que con la altura.'
+        },
+        ejemplo2: {
+          cambia: 'se dan dos lados y un ángulo que no está entre ellos',
+          t: '$m\\angle A = 30^\\circ$, $a = 5$ y $b = 8$. ¿Cuántos triángulos hay?',
+          pasos: [
+            { t: '$\\operatorname{sen} B = \\dfrac{8 \\cdot \\tfrac{1}{2}}{5} = \\dfrac{4}{5}$.', por: ['¿De dónde sale?', 'De $\\dfrac{a}{\\operatorname{sen} A} = \\dfrac{b}{\\operatorname{sen} B}$, despejando $\\operatorname{sen} B$.'] },
+            { t: 'Hay un $B$ agudo y otro obtuso con ese seno. Los dos suman menos de $180^\\circ$ con $30^\\circ$.', por: ['¿Por qué sirve el obtuso?', 'Su seno es el mismo. Como $\\operatorname{sen} 150^\\circ = \\tfrac{1}{2}$ es menor que $\\tfrac{4}{5}$, ese obtuso es menor que $150^\\circ$. Así queda espacio para $C$.'] }
+          ],
+          cierre: 'Hay dos triángulos: es el caso ambiguo.'
+        },
+        error: 'Emparejar un lado con un ángulo que no es el de enfrente. Cada cociente usa lado y ángulo opuestos.',
+        fichas: ['ley-senos', 'caso-ambiguo', 'valores-notables'],
+        ahora: { q: '$m\\angle A = 45^\\circ$, $m\\angle B = 30^\\circ$ y $a = 4\\sqrt{2}$. Halla $b$.', sol: ['$\\dfrac{4\\sqrt{2}}{\\sqrt{2}/2} = \\dfrac{b}{1/2}$, y el lado izquierdo vale $8$.', '$b = 8 \\cdot \\dfrac{1}{2} = 4$.'] }
+      },
+      {
+        t: 'Ley de cosenos y área con dos lados',
+        para: 'Si conoces dos lados y el ángulo entre ellos, la ley de cosenos da el tercer lado. La EPN también pide el área.',
+        palabras: [['Ley de cosenos', '$c^2 = a^2 + b^2 - 2ab\\cos C$.']],
+        concreto: {
+          t: 'Si $m\\angle C = 90^\\circ$, ¿qué dice la ley de cosenos?',
+          pasos: [
+            { t: '$\\cos 90^\\circ = 0$: el último término se anula.', por: ['¿Por qué $\\cos 90^\\circ = 0$?', 'En el círculo unitario, $90^\\circ$ marca el punto $(0;\\ 1)$. Su $x$ es $0$.'] }
+          ],
+          cierre: 'Queda $c^2 = a^2 + b^2$: es Pitágoras. La ley de cosenos lo corrige para otros ángulos.'
+        },
+        metodo: {
+          t: 'Reemplaza los dos lados y el ángulo entre ellos. Luego saca la raíz.',
+          pasos: [
+            { t: '$a = 5$, $b = 8$, $m\\angle C = 60^\\circ$: $c^2 = 25 + 64 - 2 \\cdot 5 \\cdot 8 \\cdot \\dfrac{1}{2}$.', por: ['¿De dónde sale $\\dfrac{1}{2}$?', 'Es $\\cos 60^\\circ$, un valor notable.'] },
+            { t: '$c^2 = 89 - 40 = 49$, así que $c = 7$.', por: ['¿Tiene sentido?', '$7$ está entre $5$ y $8$, y el ángulo de enfrente, $60^\\circ$, es intermedio.'] }
+          ],
+          conecta: 'Con $90^\\circ$ era Pitágoras; con $60^\\circ$ se resta un poco.'
+        },
+        ejemplo2: {
+          cambia: 'se pide el área',
+          t: 'Con el mismo triángulo, $a = 5$, $b = 8$ y $m\\angle C = 60^\\circ$, halla el área.',
+          pasos: [
+            { t: 'Área $= \\dfrac{1}{2}ab\\operatorname{sen} C = \\dfrac{1}{2} \\cdot 5 \\cdot 8 \\cdot \\dfrac{\\sqrt{3}}{2}$.', por: ['¿Por qué esa fórmula?', 'La altura sobre $a$ mide $b \\operatorname{sen} C$. Es base por altura entre dos.'] },
+            { t: '$= 10\\sqrt{3}$.', por: ['¿Cómo se hace de cabeza?', '$\\dfrac{1}{2} \\cdot 5 \\cdot 8 = 20$ y $20 \\cdot \\dfrac{\\sqrt{3}}{2} = 10\\sqrt{3}$.'] }
+          ],
+          cierre: 'El área es $10\\sqrt{3}$.'
+        },
+        error: 'Olvidar el $-2ab\\cos C$ o su signo. Con un ángulo obtuso, $\\cos C$ es negativo y $c$ crece.',
+        fichas: ['ley-cosenos', 'area-dos-lados'],
+        ahora: { q: '$a = 3$, $b = 5$ y $m\\angle C = 120^\\circ$. Halla $c$.', sol: ['$\\cos 120^\\circ = -\\dfrac{1}{2}$: $c^2 = 9 + 25 - 2 \\cdot 3 \\cdot 5 \\cdot \\left(-\\dfrac{1}{2}\\right)$.', '$c^2 = 34 + 15 = 49$, así que $c = 7$.'] }
+      }
+    ],
     ej: [[0, 1], [1, 2], [7, 3]],
     errores: ['Poner cada lado con el seno de un ángulo que no es el opuesto.', 'Olvidar que $\\cos 120^\\circ = -\\tfrac{1}{2}$ y restar en lugar de sumar.', 'Dar un solo triángulo en el caso ambiguo cuando hay dos.', 'Usar la ley de senos sin conocer ningún par lado-ángulo opuesto.'],
     preguntas: [
@@ -11472,6 +11742,74 @@
       no: '<p>La pendiente es $\\dfrac{\\Delta y}{\\Delta x}$, no al revés. Perpendicular NO es solo cambiar el signo: también se invierte ($2 \\to -\\tfrac{1}{2}$). En $y - y_1 = m(x - x_1)$ los signos de las coordenadas cambian.</p>',
       porque: '<p>Entre dos puntos de una recta, el triángulo «avance–subida» siempre es semejante: por eso la pendiente no depende de qué puntos elijas. Girar una recta $90^\\circ$ intercambia avance y subida y cambia un signo: de ahí $m_2 = -\\dfrac{1}{m_1}$.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ecuación de una recta',
+        para: 'La EPN pide la ecuación de la recta que pasa por dos puntos, o por un punto con cierta pendiente.',
+        palabras: [['Pendiente-ordenada', '$y = mx + b$: $m$ es la pendiente y $b$ el corte con el eje $y$.'], ['Punto-pendiente', '$y - y_1 = m(x - x_1)$: la recta de pendiente $m$ que pasa por $(x_1;\\ y_1)$.'], ['Forma general', '$Ax + By + C = 0$, todo en un lado.']],
+        concreto: {
+          t: 'Una recta corta el eje $y$ en $1$ y sube $2$ por cada unidad a la derecha.',
+          pasos: [
+            { t: 'En $x = 0$, $y = 1$. En $x = 1$, $y = 3$. En $x = 2$, $y = 5$.', por: ['¿Por qué suma $2$ cada vez?', 'Es la pendiente: lo que sube por cada paso a la derecha.'] },
+            { t: 'En general: $y = 2x + 1$.', por: ['¿Por qué $2x$?', 'Desde $x = 0$ se dan $x$ pasos, y cada uno sube $2$.'] }
+          ],
+          cierre: '$y = 2x + 1$: pendiente $2$ y corte $1$.'
+        },
+        metodo: {
+          t: 'Con dos puntos: halla la pendiente y usa punto-pendiente. Despeja $y$ si piden pendiente-ordenada.',
+          pasos: [
+            { t: 'Por $(1;\\ 3)$ y $(4;\\ 9)$: $m = \\dfrac{9 - 3}{4 - 1} = 2$.', por: ['¿Por qué ese cociente?', 'Es lo que sube dividido para lo que avanza.'] },
+            { t: '$y - 3 = 2(x - 1)$, así que $y = 2x + 1$.', por: ['¿Cómo se comprueba?', 'Con $x = 4$: $2 \\cdot 4 + 1 = 9$. Pasa por el otro punto.'] }
+          ],
+          conecta: 'Sale la misma recta del caso, sin hacer tabla.'
+        },
+        ejemplo2: {
+          cambia: 'se pide la forma general',
+          t: 'Escribe $y = \\dfrac{2}{3}x - 1$ en forma general.',
+          pasos: [
+            { t: 'Multiplica por $3$: $3y = 2x - 3$.', por: ['¿Por qué por $3$?', 'Para quitar la fracción.'] },
+            { t: 'Pasa todo a un lado: $2x - 3y - 3 = 0$.', por: ['¿Por qué dejar $2x$ positivo?', 'Es la costumbre: el coeficiente de $x$ positivo.'] }
+          ],
+          cierre: 'Las tres formas describen la misma recta.'
+        },
+        error: 'Cambiar el orden en la pendiente: arriba van las $y$ y abajo las $x$, en el mismo orden.',
+        fichas: ['ecuacion-recta', 'pendiente'],
+        ahora: { q: 'Halla la recta por $(0;\\ -2)$ y $(3;\\ 4)$.', sol: ['$m = \\dfrac{4 - (-2)}{3 - 0} = \\dfrac{6}{3} = 2$.', 'El corte es $-2$: $y = 2x - 2$.'] }
+      },
+      {
+        t: 'Paralelas, perpendiculares, distancia y punto medio',
+        para: 'La EPN combina rectas con distancias y puntos medios. Todo sale de la pendiente y de Pitágoras.',
+        palabras: [['$\\parallel$', 'paralelas: misma pendiente.'], ['$\\perp$', 'perpendiculares: se cortan a $90^\\circ$. Sus pendientes multiplicadas dan $-1$.']],
+        concreto: {
+          t: '¿Cuánto mide el segmento de $A(1;\\ 2)$ a $B(4;\\ 6)$?',
+          pasos: [
+            { t: 'Avanza $4 - 1 = 3$ y sube $6 - 2 = 4$.', por: ['¿Para qué esos dos números?', 'Son los catetos de un triángulo rectángulo con hipotenusa $AB$.'] },
+            { t: '$AB = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$.', por: ['¿Por qué Pitágoras?', 'Avance y subida forman un ángulo recto.'] }
+          ],
+          cierre: '$AB = 5$. Punto medio: $\\left(\\dfrac{1 + 4}{2};\\ \\dfrac{2 + 6}{2}\\right) = (2{,}5;\\ 4)$.'
+        },
+        metodo: {
+          t: 'Paralela: misma $m$. Perpendicular: $m$ dada vuelta y con signo cambiado.',
+          pasos: [
+            { t: 'Recta $y = 2x + 1$. Perpendicular: $m = -\\dfrac{1}{2}$.', por: ['¿Por qué $-\\dfrac{1}{2}$?', 'Al girar $90^\\circ$, subir $2$ y avanzar $1$ pasa a avanzar $2$ y bajar $1$.'] },
+            { t: 'Por $(2;\\ 3)$: $y - 3 = -\\dfrac{1}{2}(x - 2)$, así que $y = -\\dfrac{1}{2}x + 4$.', por: ['¿Cómo se comprueba?', '$2 \\cdot \\left(-\\dfrac{1}{2}\\right) = -1$, y con $x = 2$ da $y = 3$.'] }
+          ],
+          conecta: 'Como en el caso, se trabaja con avance y subida.'
+        },
+        ejemplo2: {
+          cambia: 'se pide la distancia de un punto a una recta',
+          t: 'Distancia de $(1;\\ 2)$ a la recta $3x + 4y - 1 = 0$.',
+          pasos: [
+            { t: '$d = \\dfrac{|3 \\cdot 1 + 4 \\cdot 2 - 1|}{\\sqrt{3^2 + 4^2}} = \\dfrac{|10|}{5}$.', por: ['¿De dónde sale la fórmula?', 'Es la ficha de distancia punto-recta: se reemplaza el punto en la forma general.'] },
+            { t: '$d = 2$.', por: ['¿Por qué valor absoluto?', 'Una distancia no es negativa, esté el punto a un lado u otro.'] }
+          ],
+          cierre: 'La distancia es $2$.'
+        },
+        error: 'Para la perpendicular, cambiar solo el signo: de $2$ a $-2$. También hay que dar vuelta: $-\\dfrac{1}{2}$.',
+        fichas: ['paralelas-perpendiculares', 'distancia-puntos', 'punto-medio-plano', 'distancia-punto-recta'],
+        ahora: { q: 'Halla la recta paralela a $y = 3x - 5$ que pasa por $(1;\\ 1)$.', sol: ['Misma pendiente: $m = 3$.', '$y - 1 = 3(x - 1)$, así que $y = 3x - 2$.'] }
+      }
+    ],
     ej: [[0, 1], [1, 2], [5, 3]],
     errores: ['Calcular $\\dfrac{\\Delta x}{\\Delta y}$ en lugar de $\\dfrac{\\Delta y}{\\Delta x}$.', 'Usar la misma pendiente para una perpendicular.', 'Equivocarse de signo al reemplazar en $y - y_1 = m(x - x_1)$.', 'Olvidar el valor absoluto o la raíz en la distancia de un punto a una recta.'],
     preguntas: [
@@ -11771,6 +12109,72 @@
       no: '<p>En $(x + 3)^2$ el centro tiene $h = -3$, no $3$. El número de la derecha es $r^2$, no $r$. Al completar cuadrados no olvides sumar también del otro lado.</p>',
       porque: '<p>Un punto $(x;\\ y)$ está en la circunferencia si su distancia al centro es $r$: $\\sqrt{(x - h)^2 + (y - k)^2} = r$. Elevando al cuadrado sale la ecuación ordinaria; desarrollando los cuadrados sale la general.</p>'
     }),
+    leccion: [
+      {
+        t: 'Ecuación ordinaria de la circunferencia',
+        para: 'La EPN pide la ecuación de una circunferencia con su centro y su radio, o al revés.',
+        palabras: [['Circunferencia', 'todos los puntos a la misma distancia, el radio, de un centro.'], ['Ecuación ordinaria', '$(x - h)^2 + (y - k)^2 = r^2$, con centro $(h;\\ k)$ y radio $r$.']],
+        concreto: {
+          t: 'Centro en el origen y radio $5$. ¿El punto $(3;\\ 4)$ está en la circunferencia?',
+          pasos: [
+            { t: 'Su distancia al origen: $\\sqrt{3^2 + 4^2} = \\sqrt{25} = 5$.', por: ['¿Por qué Pitágoras?', 'Avance $3$ y subida $4$ forman los catetos.'] }
+          ],
+          cierre: 'Sí está: su distancia es el radio. Todos los puntos cumplen $x^2 + y^2 = 25$.'
+        },
+        metodo: {
+          t: 'Con centro $(h;\\ k)$, la distancia se mide desde el centro: $(x - h)^2 + (y - k)^2 = r^2$.',
+          pasos: [
+            { t: 'Centro $(2;\\ -1)$ y radio $3$: $(x - 2)^2 + (y + 1)^2 = 9$.', por: ['¿Por qué $y + 1$?', 'Es $y - (-1)$: restar un negativo es sumar.'] }
+          ],
+          conecta: 'Con centro $(0;\\ 0)$ queda $x^2 + y^2 = r^2$, como en el caso.'
+        },
+        ejemplo2: {
+          cambia: 'se lee la ecuación para hallar centro y radio',
+          t: '¿Centro y radio de $(x + 3)^2 + (y - 4)^2 = 16$?',
+          pasos: [
+            { t: 'Centro: $(-3;\\ 4)$.', por: ['¿Por qué $-3$?', '$x + 3 = x - (-3)$: el centro lleva el signo contrario al que se ve.'] },
+            { t: 'Radio: $\\sqrt{16} = 4$.', por: ['¿Por qué la raíz?', 'La ecuación tiene $r^2$, no $r$.'] }
+          ],
+          cierre: 'Centro $(-3;\\ 4)$ y radio $4$.'
+        },
+        error: 'Dar como radio el número de la derecha. En $(x + 3)^2 + (y - 4)^2 = 16$, el radio es $4$, no $16$.',
+        fichas: ['ecuacion-circunferencia', 'distancia-puntos'],
+        ahora: { q: 'Escribe la circunferencia de centro $(-1;\\ 5)$ y radio $2$.', sol: ['$(x - (-1))^2 + (y - 5)^2 = 2^2$.', 'Queda $(x + 1)^2 + (y - 5)^2 = 4$.'] }
+      },
+      {
+        t: 'De la forma general a la ordinaria',
+        para: 'La EPN da la circunferencia desarrollada, como $x^2 + y^2 - 6x + 4y - 3 = 0$. Hay que completar cuadrados para ver centro y radio.',
+        palabras: [['Forma general', '$x^2 + y^2 + Dx + Ey + F = 0$.'], ['Completar el cuadrado', 'sumar lo que falta para tener $(x - h)^2$.']],
+        concreto: {
+          t: '¿Qué le falta a $x^2 - 6x$ para ser un cuadrado perfecto?',
+          pasos: [
+            { t: '$(x - 3)^2 = x^2 - 6x + 9$: le falta $9$.', por: ['¿De dónde sale el $3$?', 'Es la mitad de $6$. Y $3^2 = 9$.'] }
+          ],
+          cierre: '$x^2 - 6x + 9 = (x - 3)^2$.'
+        },
+        metodo: {
+          t: 'Agrupa las $x$ y las $y$. Completa cada cuadrado sumando lo mismo en los dos lados.',
+          pasos: [
+            { t: '$x^2 - 6x + y^2 + 4y = 3$.', por: ['¿Por qué pasar el $-3$?', 'Para dejar sitio a lo que se sumará.'] },
+            { t: 'Suma $9$ y $4$: $(x - 3)^2 + (y + 2)^2 = 3 + 9 + 4 = 16$.', por: ['¿Por qué $9$ y $4$, y en los dos lados?', 'Son lo que falta a cada grupo: $3^2$ y $2^2$. Lo sumado a la izquierda va también a la derecha.'] },
+            { t: 'Centro $(3;\\ -2)$ y radio $\\sqrt{16} = 4$.', por: ['¿Por qué el centro tiene $-2$?', '$y + 2 = y - (-2)$: el centro lleva el signo contrario.'] }
+          ],
+          conecta: 'Cada grupo se completa como en el caso del $x^2 - 6x$.'
+        },
+        ejemplo2: {
+          cambia: 'el lado derecho queda negativo',
+          t: '¿Qué es $x^2 + y^2 + 2x + 10 = 0$?',
+          pasos: [
+            { t: '$(x + 1)^2 + y^2 = -10 + 1 = -9$.', por: ['¿De dónde sale el $1$?', 'Mitad de $2$ es $1$, y $1^2 = 1$.'] },
+            { t: 'Una suma de cuadrados no puede ser negativa.', por: ['¿Qué significa?', 'No hay ningún punto que cumpla: no es una circunferencia.'] }
+          ],
+          cierre: 'Si a la derecha queda un negativo, no hay circunferencia.'
+        },
+        error: 'Sumar los números solo a la izquierda. Lo que agregas para completar cuadrados va también al otro lado.',
+        fichas: ['forma-general-circunferencia', 'ecuacion-circunferencia', 'productos-notables'],
+        ahora: { q: 'Halla centro y radio de $x^2 + y^2 + 8y = 9$.', sol: ['Completa: $x^2 + (y + 4)^2 = 9 + 16 = 25$.', 'Centro $(0;\\ -4)$ y radio $5$.'] }
+      }
+    ],
     ej: [[0, 1], [1, 2], [4, 3]],
     errores: ['Leer el centro de $(x + 2)^2 + (y - 5)^2 = 9$ como $(2;\\ -5)$.', 'Decir que el radio es 9 en lugar de 3.', 'Completar cuadrados sin sumar lo mismo al otro lado.', 'Usar la pendiente del radio como pendiente de la tangente.'],
     preguntas: [

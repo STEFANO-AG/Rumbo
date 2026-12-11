@@ -4723,6 +4723,7 @@
   // Dos paralelas r y s cortadas por una transversal; ángulos numerados del 1 al 8 (1–4 arriba, 5–8 abajo).
   const TR_CL = { 1: 0, 4: 0, 5: 0, 8: 0, 2: 1, 3: 1, 6: 1, 7: 1 };
   const TR_REL = [['Correspondientes', [[1, 5], [2, 6], [3, 7], [4, 8]]], ['Alternos internos', [[3, 6], [4, 5]]], ['Alternos externos', [[1, 8], [2, 7]]], ['Conjugados internos', [[3, 5], [4, 6]]], ['Opuestos por el vértice', [[1, 4], [2, 3], [5, 8], [6, 7]]], ['Par lineal', [[1, 2], [1, 3], [2, 4], [3, 4], [5, 6], [5, 7], [6, 8], [7, 8]]]];
+  const TR_DEF = { 'Correspondientes': 'Ocupan la misma posición en cada cruce. Por ejemplo, los dos de arriba a la izquierda.', 'Alternos internos': 'Están entre las paralelas y a distinto lado de la transversal.', 'Alternos externos': 'Están fuera de las paralelas y a distinto lado de la transversal.', 'Conjugados internos': 'Están entre las paralelas y del mismo lado de la transversal.', 'Opuestos por el vértice': 'Están en el mismo cruce, frente a frente. No comparten ningún lado.', 'Par lineal': 'Están en el mismo cruce, uno al lado del otro. Juntos forman una línea recta.' };
   const trRel = (i, j) => { const e = TR_REL.find(r => r[1].some(([p, q]) => (p === i && q === j) || (p === j && q === i))); return e ? e[0] : null; };
   const RAD = Math.PI / 180;
   const apex = (a, b, L) => { L = L || 5; const r = L * Math.sin(b * RAD) / Math.sin((180 - a - b) * RAD); return [r * Math.cos(a * RAD), r * Math.sin(a * RAD)]; };
@@ -5188,38 +5189,94 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Paralelas cortadas por una transversal', gen: R => {
         const k = R.int(1, 8), j = R.int(1, 8), v = R.int(40, 140); if (k === j || v === 90 || !trRel(k, j)) return null;
-        const th = TR_CL[k] ? v : 180 - v, ans = TR_CL[j] ? th : 180 - th, rel = trRel(k, j);
-        return X(NX(ans, [{ v: 180 - ans, mis: 'paralelas-ang' }, { v: 90 - ans > 0 ? 90 - ans : ans - 90, mis: 'compl-supl' }, { v: ans === v ? v + 10 : v, mis: 'lectura' }], { deg: true }), {
+        const th = TR_CL[k] ? v : 180 - v, ans = TR_CL[j] ? th : 180 - th, rel = trRel(k, j), eq = ans === v, pl = rel === 'Par lineal' || rel === 'Opuestos por el vértice';
+        return X(NX(ans, [{ v: 180 - ans, mis: 'paralelas-ang', e: 'suple' }, { v: 90 - ans > 0 ? 90 - ans : ans - 90, mis: 'compl-supl', e: 90 - ans > 0 ? 'compl' : null }, { v: ans === v ? v + 10 : v, mis: 'lectura' }], { deg: true }), {
           q: `En la figura, $r \\parallel s$. Si $m\\angle ${k} = ${DG(v)}$, ¿cuánto mide $\\angle ${j}$?` + ESC, fig: transFig({ [k]: v + '°', [j]: '?' }, `Rectas paralelas r y s cortadas por una transversal; están marcados el ángulo ${k}, de ${v} grados, y el ángulo ${j}`, th),
-          sol: { piden: `$m\\angle ${j}$.`, estrategia: 'Entre paralelas solo hay dos medidas: los ángulos agudos son iguales y los obtusos también; un agudo y un obtuso suman $180^\\circ$.', pasos: [[tx`\angle ${k}\ \text{y}\ \angle ${j}:\ \text{${rel.toLowerCase()}}`, ''], [ans === v ? tx`m\angle ${j} = m\angle ${k} = ${DG(v)}` : tx`m\angle ${j} = 180^{\circ} - ${DG(v)} = ${DG(ans)}`, ans === v ? 'son congruentes' : 'son suplementarios']], res: tx`m\angle ${j} = ${DG(ans)}` },
+          sol: {
+            v: 2, piden: `Cuántos grados mide el ángulo ${j}.`,
+            metodo: { f: 'paralelas-transversal', t: 'Cuando una recta corta a dos paralelas, los ocho ángulos tienen solo dos medidas. Un agudo y un obtuso suman $180^{\\circ}$.' },
+            pasos: [
+              { t: `Los ángulos ${k} y ${j} son ${rel.toLowerCase()}.`, por: [`¿Cómo se reconocen los ${rel.toLowerCase()}?`, TR_DEF[rel]] },
+              eq
+                ? { t: `${pl ? 'Por eso' : 'Como $r \\parallel s$,'} miden lo mismo: el ángulo ${j} mide $${v}^{\\circ}$.`, por: ['¿Por qué miden lo mismo?', pl ? 'Los opuestos por el vértice siempre son iguales: cada uno es $180^{\\circ}$ menos el mismo vecino.' : 'Entre paralelas solo hay dos medidas. Los ángulos agudos miden lo mismo, y los obtusos también.'] }
+                : { t: `${pl ? 'Por eso' : 'Como $r \\parallel s$,'} suman $180^{\\circ}$: el ángulo ${j} mide $180 - ${v} = ${ans}$, o sea $${ans}^{\\circ}$.`, por: ['¿Por qué suman $180^{\\circ}$?', pl ? 'Son vecinos y juntos forman una línea recta, que es media vuelta.' : 'Entre paralelas solo hay dos medidas, una aguda y una obtusa. Un agudo y un obtuso siempre suman $180^{\\circ}$.'] }
+            ],
+            comp: `Los ocho ángulos miden $${th}^{\\circ}$ o $${180 - th}^{\\circ}$, y $${th} + ${180 - th} = 180$. La respuesta, $${ans}^{\\circ}$, es una de esas dos medidas.`,
+            si: {
+              suple: { t: eq ? `Restaste de $180^{\\circ}$. Pero los ángulos ${k} y ${j} son ${rel.toLowerCase()}: miden lo mismo.` : `Tomaste los dos ángulos como iguales. Pero los ángulos ${k} y ${j} son ${rel.toLowerCase()}: suman $180^{\\circ}$.`, paso: 2 },
+              ...(90 - ans > 0 ? { compl: { t: 'Restaste de $90^{\\circ}$. Entre paralelas, los ángulos se relacionan con $180^{\\circ}$, no con $90^{\\circ}$.', paso: 2 } } : {})
+            }, siSinError: 2
+          },
           key: `p1${k},${j},${v}`, sy: { e: `${ans === v ? v : `180-${v}`}` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Suma de los ángulos de un triángulo', gen: R => {
         const x0 = R.int(8, 30), p = R.int(1, 3), r = R.int(1, 4), q = R.int(-10, 20), s = R.int(-10, 20), A = p * x0 + q, B = r * x0 + s, Cc = 180 - A - B;
         if (A < 15 || B < 15 || Cc < 15) return null;
-        const big = Math.max(A, B, Cc);
-        return X(NX(big, [{ v: x0, mis: 'lectura' }, { v: 180 - big, mis: 'lectura' }, { v: 360 - A - B > 180 ? 90 - A > 0 ? 90 - A : big + 5 : 360 - A - B, mis: 'calculo' }], { deg: true }), {
+        const big = Math.max(A, B, Cc), k = p + r, cs = q + s + Cc, U = 180 - cs;
+        const ex = (m, n) => `${m === 1 ? '' : m + ' \\cdot '}${x0}${n ? ' ' + pm(n) : ''}`;
+        return X(NX(big, [{ v: x0, mis: 'lectura', e: 'darX' }, { v: 180 - big, mis: 'lectura', e: 'otrosDos' }, { v: 360 - A - B > 180 ? 90 - A > 0 ? 90 - A : big + 5 : 360 - A - B, mis: 'calculo' }], { deg: true }), {
           q: `En $\\triangle ABC$: $m\\angle A = (${lf(p, q)})^{\\circ}$, $m\\angle B = (${lf(r, s)})^{\\circ}$ y $m\\angle C = ${DG(Cc)}$. ¿Cuánto mide el MAYOR ángulo del triángulo?` + ESC,
           fig: triFig(['A', 'B', 'C'], { A: `(${lf(p, q)})°`, B: `(${lf(r, s)})°`, C: Cc + '°' }, {}, `Triángulo ABC con los ángulos A = (${lf(p, q)}) grados, B = (${lf(r, s)}) grados y C = ${Cc} grados`, apex(60 + (A - 60) * 0.55, 60 + (B - 60) * 0.55)),
-          sol: { piden: 'El mayor de los tres ángulos.', estrategia: 'Los tres ángulos suman $180^\\circ$: plantea, halla $x$ y compara.', pasos: [[tx`(${lf(p, q)}) + (${lf(r, s)}) + ${Cc} = 180`, 'suma de ángulos'], [tx`x = ${x0}`, ''], [tx`m\angle A = ${DG(A)},\ m\angle B = ${DG(B)},\ m\angle C = ${DG(Cc)}`, '']], res: DG(big) },
+          sol: {
+            v: 2, piden: 'La medida del mayor de los tres ángulos.',
+            metodo: { f: 'suma-angulos-triangulo', t: 'Los tres ángulos de un triángulo suman $180^{\\circ}$. Eso da una ecuación para hallar $x$.' },
+            pasos: [
+              { t: `Los tres ángulos suman $180^{\\circ}$: $(${lf(p, q)}) + (${lf(r, s)}) + ${Cc} = 180$.`, por: ['¿Por qué suman $180^{\\circ}$?', 'Pasa en todo triángulo. Si recortas las tres esquinas y las juntas, forman una línea recta.'] },
+              { t: `Junta los términos semejantes: $${tm(k)}${cs ? ' ' + pm(cs) : ''} = 180$.`, por: ['¿Qué se junta con qué?', `Las $x$ con las $x$: $${p} + ${r} = ${k}$. Los números solos aparte: $${q} + ${P_(s)} + ${Cc} = ${cs}$.`] },
+              { t: cs ? `Despeja: $${tm(k)} = 180 ${pm(-cs)} = ${U}$, y $x = ${U} \\div ${k} = ${x0}$.` : `Despeja: $x = 180 \\div ${k} = ${x0}$.`, por: ['¿Por qué se puede pasar al otro lado?', 'Una ecuación es una balanza: si haces lo mismo en los dos lados, sigue en equilibrio. Primero se quita el número solo; después se divide.'] },
+              { t: `Calcula los ángulos: $m\\angle A = ${ex(p, q)} = ${A}$ y $m\\angle B = ${ex(r, s)} = ${B}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden un ángulo, no $x$. Reemplaza $x$ en cada expresión.'] },
+              { t: `Compara $${A}^{\\circ}$, $${B}^{\\circ}$ y $${Cc}^{\\circ}$: el mayor es $${big}^{\\circ}$.`, por: ['¿Por qué hay que comparar?', 'Piden el MAYOR de los tres ángulos. Hay que ver cuál es el número más grande.'] }
+            ],
+            comp: `Suma los tres ángulos: $${A} + ${B} + ${Cc} = 180$.`,
+            si: {
+              darX: { t: `$${x0}$ es el valor de $x$, no un ángulo. Reemplázalo en las expresiones.`, paso: 4 },
+              otrosDos: { t: `$${180 - big}^{\\circ}$ es lo que suman los otros dos ángulos. Piden el mayor, que es $${big}^{\\circ}$.`, paso: 5 }
+            }, siSinError: 5
+          },
           key: `p2${x0},${p},${q},${r},${s}`, sy: { e: `Max((lambda v: ${p}*v+(${q}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s})+${Cc},180),x)[0]),(lambda v: ${r}*v+(${s}))(solve(Eq(${p}*x+(${q})+${r}*x+(${s})+${Cc},180),x)[0]),${Cc})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Ángulo exterior', gen: R => {
         const a = R.int(25, 80), b = R.int(25, 80), ext = a + b; if (ext >= 170) return null;
-        return X(NX(ext, [{ v: 180 - ext, mis: 'lectura' }, { v: 180 - a, mis: 'lectura' }, { v: 360 - ext, mis: 'calculo' }], { deg: true }), {
+        return X(NX(ext, [{ v: 180 - ext, mis: 'lectura', e: 'interior' }, { v: 180 - a, mis: 'lectura' }, { v: 360 - ext, mis: 'calculo' }], { deg: true }), {
           q: `En la figura, $m\\angle A = ${DG(a)}$ y $m\\angle B = ${DG(b)}$. Se prolonga $\\overline{BC}$ hasta $D$. ¿Cuánto mide el ángulo exterior $\\angle ACD$?` + ESC,
           fig: { kind: 'geo', pts: { A: apex(b, 180 - a - b, 4), B: [0, 0], C: [4, 0], D: [6, 0] }, seg: [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D', { d: true }]], ang: [{ v: 'A', a: 'B', b: 'C', l: a + '°' }, { v: 'B', a: 'C', b: 'A', l: b + '°' }, { v: 'C', a: 'D', b: 'A', l: '?', r: 16 }], alt: `Triángulo ABC con el lado BC prolongado hasta D; el ángulo A mide ${a} grados, el B mide ${b} grados y se pregunta el ángulo exterior en C` },
-          sol: { piden: 'El ángulo exterior en $C$.', estrategia: 'Teorema del ángulo exterior: es igual a la suma de los dos interiores no adyacentes.', pasos: [[tx`m\angle ACD = m\angle A + m\angle B`, 'ángulo exterior'], [tx`= ${DG(a)} + ${DG(b)} = ${DG(ext)}`, '']], res: tx`m\angle ACD = ${DG(ext)}`, comp: `Interior en $C$: $180^{\\circ} - ${ext}^{\\circ} = ${180 - ext}^{\\circ}$; con el exterior forman par lineal ✓` },
+          sol: {
+            v: 2, piden: 'La medida del ángulo exterior $\\angle ACD$, el que queda afuera del triángulo en $C$.',
+            metodo: { f: 'angulo-exterior', t: 'El ángulo exterior forma par lineal con el interior de su vértice. Por eso es igual a la suma de los otros dos interiores.' },
+            pasos: [
+              { t: `Halla el ángulo interior en $C$: $180 - ${a} - ${b} = ${180 - ext}$. Mide $${180 - ext}^{\\circ}$.`, por: ['¿Por qué $180$ menos los otros dos?', 'Los tres ángulos de un triángulo suman $180^{\\circ}$. El de $C$ es lo que falta.'] },
+              { t: `El exterior forma par lineal con él: $m\\angle ACD = 180 - ${180 - ext} = ${ext}$. Mide $${ext}^{\\circ}$.`, por: ['¿Por qué forman par lineal?', '$B$, $C$ y $D$ están en una recta. Los dos ángulos en $C$ juntos forman esa recta: suman $180^{\\circ}$.'] }
+            ],
+            comp: `Atajo del ángulo exterior: es la suma de los dos interiores lejanos. $${a} + ${b} = ${ext}$, lo mismo.`,
+            si: {
+              interior: { t: `$${180 - ext}^{\\circ}$ es el ángulo interior en $C$. Piden el exterior, $\\angle ACD$, que forma par lineal con él.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `p3${a},${b}`, sy: { e: `180-(180-${a}-${b})` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Nombre de los pares de ángulos', gen: R => {
         const rel = R.pick(TR_REL.slice(0, 5)), pr = R.pick(rel[1]);
-        return X(CON(R, rel[0], TR_REL.filter(r => r !== rel).map(r => ({ t: r[0], mis: rel[0] === 'Conjugados internos' && r[0] === 'Alternos internos' ? 'paralelas-ang' : null })), false), {
+        const [u, w2] = pr, AI = 'Alternos internos', AE = 'Alternos externos', CI = 'Conjugados internos';
+        const ein = n => [3, 4, 5, 6].includes(n), pos = n => `en el cruce de ${n <= 4 ? 'arriba' : 'abajo'}, ${ein(n) ? 'entre las paralelas' : 'fuera de las paralelas'}, a la ${n % 2 ? 'izquierda' : 'derecha'}`;
+        const eOf = r => ([AI, CI].includes(rel[0]) && [AI, CI].includes(r[0]) ? 'lado' : [AI, AE].includes(rel[0]) && [AI, AE].includes(r[0]) ? 'dentro' : null);
+        return X(CON(R, rel[0], TR_REL.filter(r => r !== rel).map(r => ({ t: r[0], mis: rel[0] === 'Conjugados internos' && r[0] === 'Alternos internos' ? 'paralelas-ang' : null, e: eOf(r) })), false), {
           q: `En la figura, $r \\parallel s$. ¿Cómo se llaman los ángulos $${pr[0]}$ y $${pr[1]}$?`, fig: transFig({ 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8' }, 'Rectas paralelas r y s cortadas por una transversal; los ocho ángulos están numerados: 1 a 4 en el cruce de arriba y 5 a 8 en el de abajo, en el orden arriba-izquierda, arriba-derecha, abajo-izquierda, abajo-derecha'),
-          sol: { piden: 'El nombre de la pareja.', txt: 'Internos: entre las paralelas (3, 4, 5, 6). Externos: afuera (1, 2, 7, 8). Alternos: a distinto lado de la transversal. Correspondientes: misma posición en cada cruce. Conjugados: del mismo lado y entre las paralelas.', res: tx`\text{${rel[0]}}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `El nombre de la pareja formada por los ángulos ${u} y ${w2}.`,
+            metodo: { f: 'paralelas-transversal', t: 'El nombre depende del lugar: si están entre las paralelas o afuera, y de qué lado de la transversal.' },
+            pasos: [
+              { t: `El ángulo ${u} está ${pos(u)}. El ángulo ${w2} está ${pos(w2)}.`, por: ['¿Qué es la transversal?', 'Es la recta que corta a las dos paralelas. Los ángulos se nombran según su lugar respecto a ella.'] },
+              { t: `Por su ubicación, son ${rel[0].toLowerCase()}.`, por: [`¿Qué son ángulos ${rel[0].toLowerCase()}?`, TR_DEF[rel[0]]] }
+            ],
+            si: {
+              ...(rel[0] === AI ? { lado: { t: `Los ángulos ${u} y ${w2} están a lados distintos de la transversal. Los conjugados están del mismo lado.`, paso: 1 }, dentro: { t: `Los ángulos ${u} y ${w2} están entre las paralelas: son internos, no externos.`, paso: 1 } } : {}),
+              ...(rel[0] === CI ? { lado: { t: `Los ángulos ${u} y ${w2} están del mismo lado de la transversal. Los alternos están a lados distintos.`, paso: 1 } } : {}),
+              ...(rel[0] === AE ? { dentro: { t: `Los ángulos ${u} y ${w2} están fuera de las paralelas: son externos, no internos.`, paso: 1 } } : {})
+            }, siSinError: 2
+          },
           key: `p4${pr.join('')}`
         });
       } },
@@ -5277,10 +5334,23 @@
       } },
       { d: 2, kind: 'concepto', tipo: 'La figura no está a escala', gen: R => {
         const a = R.int(35, 60), b = R.int(32, 58), c = 180 - a - b; if (c === 90 || Math.abs(c - 90) > 12) return null;
-        return X(NX(c, [{ v: 90, mis: 'figura-escala' }, { v: 180 - c, mis: 'lectura' }, { v: a + b === c ? c + 5 : a + b, mis: 'calculo' }], { deg: true }), {
+        return X(NX(c, [{ v: 90, mis: 'figura-escala', e: 'aEscala' }, { v: 180 - c, mis: 'lectura', e: 'sumaPQ' }, { v: a + b === c ? c + 5 : a + b, mis: 'calculo', e: a + b === c ? null : 'sumaPQ' }], { deg: true }), {
           q: `En $\\triangle PQR$, $m\\angle P = ${DG(a)}$ y $m\\angle Q = ${DG(b)}$. ¿Cuánto mide $\\angle R$?` + ESC,
           fig: { kind: 'geo', pts: { P: [0, 0], Q: [4, 0], R: apex(a, b, 4) }, seg: [['P', 'Q'], ['Q', 'R'], ['R', 'P']], ang: [{ v: 'P', a: 'Q', b: 'R', l: a + '°' }, { v: 'Q', a: 'R', b: 'P', l: b + '°' }, { v: 'R', a: 'P', b: 'Q', l: '?' }], alt: `Triángulo PQR; el ángulo P mide ${a} grados y el Q mide ${b} grados. El dibujo no está a escala` },
-          sol: { piden: '$m\\angle R$ según los DATOS, no según el dibujo.', estrategia: 'La figura no está a escala: usa solo la suma de ángulos.', pasos: [[tx`m\angle R = 180^{\circ} - ${DG(a)} - ${DG(b)}`, ''], [tx`= ${DG(c)}`, c > 90 ? 'obtuso, aunque el dibujo parezca de otra forma' : 'no es recto, aunque lo parezca']], res: tx`m\angle R = ${DG(c)}` },
+          sol: {
+            v: 2, piden: 'La medida de $\\angle R$ según los datos, no según el dibujo.',
+            metodo: { f: 'suma-angulos-triangulo', t: 'Los tres ángulos de un triángulo suman $180^{\\circ}$. El que falta se halla restando los otros dos.' },
+            pasos: [
+              { t: 'La figura no está a escala: usa solo los datos.', por: ['¿Por qué no fiarse del dibujo?', 'El dibujo es solo una guía. Un ángulo puede parecer recto sin serlo: las medidas salen de los números.'] },
+              { t: `Resta los otros dos de $180^{\\circ}$: $m\\angle R = 180 - ${a} - ${b} = ${c}$. Mide $${c}^{\\circ}$.`, por: ['¿Cómo se resta de cabeza?', `Primero suma lo que quitas: $${a} + ${b} = ${a + b}$. Luego $180 - ${a + b} = ${c}$.`] },
+              { t: `No mide $90^{\\circ}$: es ${c > 90 ? 'obtuso' : 'agudo'}, aunque parezca recto.`, por: ['¿Cómo se marca un ángulo recto?', 'Con un cuadradito en la esquina. Aquí no hay cuadradito, así que no se puede suponer que mide $90^{\\circ}$.'] }
+            ],
+            comp: `Suma los tres ángulos: $${a} + ${b} + ${c} = 180$.`,
+            si: {
+              aEscala: { t: `Supusiste $90^{\\circ}$ porque se ve recto. La figura no está a escala: el cálculo da $${c}^{\\circ}$.`, paso: 1 },
+              sumaPQ: { t: `$${a + b}^{\\circ}$ es lo que suman $\\angle P$ y $\\angle Q$. $\\angle R$ es lo que les falta para $180^{\\circ}$.`, paso: 2 }
+            }, siSinError: 2
+          },
           key: `p6${a},${b}`, sy: { e: `180-${a}-${b}` }
         });
       } }

@@ -1141,6 +1141,47 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Si la bisectriz parte un ángulo de $80^{\\circ}$, cada mitad mide $80 \\div 2 = 40^{\\circ}$.',
     error: 'Responder con una sola mitad cuando piden el ángulo entero.',
     rel: ['pares-de-angulos', 'punto-medio']
+  },
+  'paralelas-transversal': {
+    t: 'Paralelas cortadas por una transversal', tema: 'mt53', exam: 'AMBOS',
+    que: 'Una transversal es una recta que corta a dos rectas. Si esas dos son paralelas, los ocho ángulos que se forman tienen solo dos medidas.',
+    cuando: 'La figura tiene dos rectas paralelas (marcadas con $\\parallel$ o con flechitas) y una recta que las corta.',
+    como: [
+      'Iguales: correspondientes (misma posición en cada cruce), alternos internos y alternos externos.',
+      'Suman $180^{\\circ}$: conjugados internos (entre las paralelas, del mismo lado).',
+      'Atajo: los agudos son iguales entre sí, los obtusos también, y un agudo más un obtuso dan $180^{\\circ}$.'
+    ],
+    porque: 'La transversal corta a las dos paralelas con la misma inclinación. Por eso los dos cruces son copias uno del otro.',
+    ejemplo: 'Si un ángulo agudo mide $65^{\\circ}$, todos los agudos miden $65^{\\circ}$ y todos los obtusos, $180 - 65 = 115^{\\circ}$.',
+    error: 'Usar estas igualdades cuando las rectas no son paralelas. Sin $\\parallel$, no valen.',
+    rel: ['pares-de-angulos', 'suma-angulos-triangulo']
+  },
+  'suma-angulos-triangulo': {
+    t: 'Suma de los ángulos de un triángulo', tema: 'mt53', exam: 'AMBOS',
+    que: 'En todo triángulo, los tres ángulos interiores suman $180^{\\circ}$.',
+    cuando: 'Conoces dos ángulos de un triángulo, o los tres están escritos con $x$.',
+    como: [
+      'Escribe: ángulo 1 + ángulo 2 + ángulo 3 $= 180$.',
+      'Si hay $x$, resuelve la ecuación.',
+      'Responde lo que piden: un ángulo, no $x$.'
+    ],
+    porque: 'Traza por un vértice la paralela al lado de enfrente. Los tres ángulos quedan juntos sobre esa recta, que mide $180^{\\circ}$.',
+    ejemplo: 'Dos ángulos miden $50^{\\circ}$ y $65^{\\circ}$: $50 + 65 = 115$ y $180 - 115 = 65$. El tercero mide $65^{\\circ}$.',
+    error: 'Suponer un ángulo recto porque «se ve» recto. Solo el cuadradito en la esquina indica $90^{\\circ}$.',
+    rel: ['angulo-exterior', 'triangulo-isosceles', 'paralelas-transversal']
+  },
+  'angulo-exterior': {
+    t: 'Ángulo exterior de un triángulo', tema: 'mt53', exam: 'AMBOS',
+    que: 'Es el ángulo que se forma afuera del triángulo al prolongar uno de sus lados.',
+    cuando: 'La figura prolonga un lado del triángulo y pregunta el ángulo de afuera.',
+    como: [
+      'Camino largo: halla el interior de ese vértice y réstalo de $180^{\\circ}$.',
+      'Atajo: el exterior es igual a la suma de los dos interiores lejanos.'
+    ],
+    porque: 'El exterior y el interior de su vértice suman $180^{\\circ}$. Los tres interiores también suman $180^{\\circ}$. Por eso el exterior ocupa el lugar de los otros dos.',
+    ejemplo: 'Interiores lejanos de $40^{\\circ}$ y $75^{\\circ}$: el exterior mide $40 + 75 = 115^{\\circ}$. Comprueba: el interior es $65^{\\circ}$, y $65 + 115 = 180$.',
+    error: 'Responder con el ángulo interior del vértice en lugar del exterior.',
+    rel: ['suma-angulos-triangulo', 'pares-de-angulos']
   }
 };
 

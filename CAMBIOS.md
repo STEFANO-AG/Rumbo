@@ -35,6 +35,7 @@
 - **Lote 32 · 5.9 Sólidos: volumen** (6 plantillas): prisma, cilindro, cono y pirámide, esfera, escala y volumen, nivel del agua y cubitos en una caja. Fichas nuevas: volumen del prisma y del cilindro, del cono y de la pirámide, de la esfera, y escala y volumen.
 - **Lote 33 · 5.10 Transformaciones y sentido espacial** (6 plantillas): reflexiones, rotaciones, dos transformaciones seguidas, ejes de simetría, cubo pintado, y caras, aristas y vértices. Fichas nuevas: reflexiones, rotaciones, traslaciones, ejes de simetría, cubo pintado y poliedros. En «ejes de simetría» no hay «Si elegiste…»: sus opciones incorrectas no salen de un error reconocible.
 - **Lote 34 · 6.1 Grados, radianes y círculo unitario** (7 plantillas): grados y radianes, valores notables, referencia y signo, cuadrantes y coterminales, radianes y arco, «¿qué paso está mal?» y coterminal entre 0° y 360°. Fichas nuevas: grados y radianes, valores notables, círculo unitario, coterminales.
+- **Lote 35 · 6.2 Razones trigonométricas en el triángulo rectángulo** (7 plantillas): razones a partir de los lados, dada una razón hallar otra, lado con ángulo notable, elevación y depresión, opuesto, adyacente y cofunciones, evaluar una expresión, y «¿qué paso está mal?». Fichas nuevas: razones trigonométricas, elevación y depresión.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

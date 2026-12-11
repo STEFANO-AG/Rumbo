@@ -7135,6 +7135,28 @@
     [tx`\csc\theta + \cot\theta`, (s, c) => div(add(F(1), c), s), '1/sin(TH)+cos(TH)/sin(TH)'],
     [tx`\dfrac{${SEN}\,\theta - \cos\theta}{\tan\theta}`, (s, c) => div(sub(s, c), div(s, c)), '(sin(TH)-cos(TH))/tan(TH)']
   ];
+  const NOM6 = { sen: 'el seno', cos: 'el coseno', tan: 'la tangente', csc: 'la cosecante', sec: 'la secante', cot: 'la cotangente' };
+  const DEF6 = { sen: 'Seno es opuesto entre hipotenusa.', cos: 'Coseno es adyacente entre hipotenusa.', tan: 'Tangente es opuesto entre adyacente.', csc: 'Cosecante es hipotenusa entre opuesto: el seno al revés.', sec: 'Secante es hipotenusa entre adyacente: el coseno al revés.', cot: 'Cotangente es adyacente entre opuesto: la tangente al revés.' };
+  const REC6 = { sen: 'csc', cos: 'sec', tan: 'cot', csc: 'sen', sec: 'cos', cot: 'tan' };
+  // Explicación (formato 2) de «lado desconocido con un ángulo notable».
+  function LADO62(th, kn, un, L, ans, u) {
+    const f = RELF(kn, un), nu = NUMDEN[f][0], v = TRIG(f, th), up = nu === un, U = u ? ' ' + u : '';
+    const pasos = [
+      { t: `Elige la razón que une ${SIDE_N[kn]} con ${SIDE_N[un]}: $${FNT[f]}\\,${DG(th)} = \\dfrac{${up ? 'x' : L}}{${up ? L : 'x'}}$.`, por: [`¿Por qué ${NOM6[f]}?`, `${DEF6[f]} Une el dato con el lado que buscas.`] },
+      up ? { t: `Despeja: $x = ${L} \\cdot ${FNT[f]}\\,${DG(th)}$.`, por: ['¿Por qué se multiplica?', `$x$ está dividido entre $${L}$. Multiplica los dos lados por $${L}$ y queda solo.`] }
+        : { t: `Despeja: $x = \\dfrac{${L}}{${FNT[f]}\\,${DG(th)}}$.`, por: ['¿Por qué se divide?', `Multiplica los dos lados por $x$: queda $x$ por la razón igual a $${L}$. Luego divide entre la razón.`] },
+      { t: up ? `Calcula: $${L} \\cdot ${TX(QV(v))} = ${TX(QV(ans))}$. Mide $${TX(QV(ans))}$${U}.` : `Calcula: $\\dfrac{${L}}{${TX(QV(v))}} = ${TX(QV(ans))}$. Mide $${TX(QV(ans))}$${U}.`,
+        por: up ? ['¿Cómo se calcula?', 'Multiplica el número por la fracción y simplifica.'] : ['¿Cómo se calcula?', 'Dividir entre una fracción es multiplicar por ella volteada. Si abajo queda una raíz, se racionaliza.'] }
+    ];
+    const comp = th === 45 ? 'Con $45^{\\circ}$ los dos catetos miden lo mismo, y la hipotenusa es $\\sqrt{2}$ veces un cateto. Revisa que tu resultado lo cumpla.'
+      : 'En el triángulo de $30^{\\circ}$ y $60^{\\circ}$, el cateto opuesto a $30^{\\circ}$ es la mitad de la hipotenusa. El otro cateto es $\\sqrt{3}$ veces el menor.';
+    const si = o => ({
+      cruzar: { t: `Usaste ${NOM6[SWF[f]]} en vez de ${NOM6[f]}. Revisa qué cateto es opuesto y cuál adyacente al ángulo.`, paso: 1 + o },
+      despeje: { t: up ? 'Dividiste entre la razón. Como $x$ está arriba, se multiplica.' : 'Multiplicaste por la razón. Como $x$ está abajo, se divide.', paso: 2 + o },
+      dato: { t: `$${L}$ es el dato. Piden ${SIDE_N[un]}.`, paso: 1 + o }
+    });
+    return { pasos, comp, si };
+  }
   C.mt62 = {
     objetivo: ['Definir seno, coseno y tangente en un triángulo rectángulo (y sus recíprocas)', 'Hallar lados desconocidos con un ángulo notable', 'Resolver problemas de ángulos de elevación y de depresión'],
     teoria: BOARD({
@@ -7151,12 +7173,28 @@
         const [p, q, h] = R.pick(TRIPLES), k = R.int(1, 3), sw = R.int(0, 1), a = (sw ? q : p) * k, b = (sw ? p : q) * k, c = h * k;
         const at = R.pick(['A', 'B']), fn = R.pick(['sen', 'cos', 'tan']), hide = R.int(0, 2);
         const op = at === 'A' ? a : b, ad = at === 'A' ? b : a, RT = RAT6(op, ad, c), ans = F(RT[fn][0], RT[fn][1]);
-        const dis = ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => f !== fn).map(f => ({ v: F(RT[f][0], RT[f][1]), mis: f === SWF[fn] || ['sen', 'cos', 'tan'].includes(f) ? 'sohcahtoa' : 'lectura' }));
-        const pre = hide === 1 ? [[tx`c = \sqrt{${a}^2 + ${b}^2} = \sqrt{${a * a + b * b}} = ${c}`, 'Pitágoras']] : hide === 2 ? [[tx`a = \sqrt{${c}^2 - ${b}^2} = \sqrt{${c * c - b * b}} = ${a}`, 'Pitágoras']] : [];
+        const eOf = f => (f === SWF[fn] ? 'cruzar' : f === REC6[fn] ? 'invertida' : null);
+        const dis = ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => f !== fn).map(f => Object.assign({ v: F(RT[f][0], RT[f][1]), mis: f === SWF[fn] || ['sen', 'cos', 'tan'].includes(f) ? 'sohcahtoa' : 'lectura' }, eOf(f) ? { e: eOf(f) } : {}));
+        const pit = ['¿Por qué Pitágoras?', 'En un triángulo rectángulo, la hipotenusa al cuadrado es la suma de los cuadrados de los catetos.'];
+        const pre = hide === 1 ? [{ t: `Halla la hipotenusa: $c = \\sqrt{${a}^2 + ${b}^2} = \\sqrt{${a * a + b * b}} = ${c}$.`, por: pit }]
+          : hide === 2 ? [{ t: `Halla el cateto: $a = \\sqrt{${c}^2 - ${b}^2} = \\sqrt{${c * c - b * b}} = ${a}$.`, por: ['¿Por qué se resta?', 'Despejando Pitágoras: un cateto al cuadrado es la hipotenusa al cuadrado menos el otro cateto al cuadrado.'] }] : [];
+        const o = pre.length;
         return X(NX(ans, dis, { pos: true }), {
           q: `En el triángulo $ABC$ de la figura (recto en $C$), ¿cuál es el valor de $${FNT[fn]}\\,${at}$?${hide ? ' (Primero calcula el lado que falta.)' : ''}`,
           fig: rtTri(a, b, { a: hide === 2 ? '' : String(a), b: String(b), c: hide === 1 ? '' : String(c) }, `Triángulo rectángulo ABC, recto en C, con BC = ${hide === 2 ? 'desconocido' : a}, CA = ${b} y AB = ${hide === 1 ? 'desconocida' : c}`),
-          sol: { piden: `$${FNT[fn]}\\,${at}$.`, estrategia: `Respecto al ángulo $${at}$: identificar opuesto, adyacente e hipotenusa.`, pasos: pre.concat([[tx`\text{op} = ${op},\quad \text{ady} = ${ad},\quad \text{hip} = ${c}`, `respecto a $${at}$`], [tx`${FNT[fn]}\,${at} = \dfrac{${RT[fn][0]}}{${RT[fn][1]}} = ${fr(ans)}`, '']]), res: fr(ans) },
+          sol: {
+            v: 2, piden: `El valor de $${FNT[fn]}\\,${at}$.`,
+            metodo: { f: 'razones-trigonometricas', t: 'Desde un ángulo agudo: seno es opuesto entre hipotenusa. Coseno es adyacente entre hipotenusa. Tangente es opuesto entre adyacente.' },
+            pasos: pre.concat([
+              { t: `Respecto a $${at}$: opuesto $${op}$, adyacente $${ad}$ e hipotenusa $${c}$.`, por: ['¿Cómo se reconoce cada lado?', `El opuesto está enfrente de $${at}$. El adyacente toca a $${at}$ y no es la hipotenusa. La hipotenusa está enfrente del ángulo recto.`] },
+              { t: `$${FNT[fn]}\\,${at} = \\dfrac{${RT[fn][0]}}{${RT[fn][1]}} = ${fr(ans)}$.`, por: [`¿Qué lados van en ${NOM6[fn]}?`, DEF6[fn]] }
+            ]),
+            comp: fn === 'tan' ? `Revisa: la tangente pasa de $1$ solo si el opuesto es mayor que el adyacente. Aquí $${op} ${op > ad ? '>' : '<'} ${ad}$.` : `El ${fn === 'sen' ? 'seno' : 'coseno'} de un ángulo agudo está entre $0$ y $1$, porque la hipotenusa es el lado mayor.`,
+            si: {
+              cruzar: { t: `Cruzaste opuesto y adyacente. Respecto a $${at}$, el opuesto es $${op}$ y el adyacente es $${ad}$.`, paso: 1 + o },
+              invertida: { t: `Pusiste la fracción al revés. ${DEF6[fn]}`, paso: 2 + o }
+            }, siSinError: 2 + o
+          },
           key: `r1${a},${b},${at},${fn},${hide}`, sy: { e: `${FPY[fn]}(atan(Rational(${op},${ad})))` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Dada una razón, hallar otra', micro: 'trig', gen: R => {
@@ -7166,65 +7204,137 @@
         const af = R.pick(['sen', 'cos', 'tan', 'sec', 'csc', 'cot'].filter(f => f !== gf)), S0 = sides(false), S1 = sides(true);
         const val = (S, f) => { const RT = RAT6(S.op, S.ad, S.hy); return QV(qdiv(RT[f][0], RT[f][1])); };
         const ans = val(S0, af), RT0 = RAT6(S0.op, S0.ad, S0.hy);
-        const nm = { op: 'op', ady: 'ady', hip: 'hip' }, gN = gf === 'cos' ? ['ady', 'hip'] : gf === 'sen' ? ['op', 'hip'] : ['op', 'ady'];
-        const missT = gf === 'tan' ? tx`\text{hip} = \sqrt{${p0}^2 + ${q0}^2}` : tx`\text{${S0.miss}} = \sqrt{${q0}^2 - ${p0}^2}`;
+        const LN = { op: 'el opuesto', ady: 'el adyacente', hip: 'la hipotenusa' }, gN = gf === 'cos' ? ['ady', 'hip'] : gf === 'sen' ? ['op', 'hip'] : ['op', 'ady'];
+        const missT = gf === 'tan' ? tx`\sqrt{${p0}^2 + ${q0}^2}` : tx`\sqrt{${q0}^2 - ${p0}^2}`;
         const sv = x => (x.r === 1 ? M.exVal(QV(x)) : Math.sqrt(x.r) * M.exVal(x.c)), opN = sv(S0.op), adN = sv(S0.ad);
         const lb = (k, Q) => (S0.miss === k ? 'x' : TX(QV(Q)));
-        return X(NX(ans, [{ v: val(S0, SWF[af]), mis: 'sohcahtoa' }, { v: QV(qdiv(RT0[af][1], RT0[af][0])), mis: 'lectura' }, { v: val(S1, af), mis: 'pitagoras' }, { v: QV(qneg(QZ(ans))), mis: null }]), {
+        const mVal = TX(QV(gf === 'tan' ? S0.hy : S0[S0.miss === 'ady' ? 'ad' : 'op']));
+        return X(NX(ans, [{ v: val(S0, SWF[af]), mis: 'sohcahtoa', e: 'cruzar' }, { v: QV(qdiv(RT0[af][1], RT0[af][0])), mis: 'lectura', e: 'invertida' }, { v: val(S1, af), mis: 'pitagoras', e: 'sinRaiz' }, { v: QV(qneg(QZ(ans))), mis: null }]), {
           q: `Si $\\theta$ es un ángulo agudo y $${FNT[gf]}\\,\\theta = ${fr(F(p0, q0))}$, ¿cuánto vale $${FNT[af]}\\,\\theta$?`,
           fig: rtTri(opN, adN, { a: lb('op', S0.op), b: lb('ady', S0.ad), c: lb('hip', S0.hy) }, `Triángulo rectángulo con el ángulo agudo θ en A; se conocen dos lados (${p0} y ${q0}) y falta el tercero`, 'θ'),
-          sol: { piden: `$${FNT[af]}\\,\\theta$.`, estrategia: 'Se dibuja un triángulo rectángulo con esos lados, se halla el tercero con Pitágoras y se lee la razón pedida.', pasos: [[tx`${FNT[gf]}\,\theta = \dfrac{${p0}}{${q0}} = \dfrac{\text{${nm[gN[0]]}}}{\text{${nm[gN[1]]}}}`, 'se toman esos lados'], [tx`${missT} = ${TX(QV(gf === 'tan' ? S0.hy : S0[S0.miss === 'ady' ? 'ad' : 'op']))}`, 'Pitágoras'], [tx`${FNT[af]}\,\theta = \dfrac{${TX(QV(RT0[af][0]))}}{${TX(QV(RT0[af][1]))}} = ${TX(ans)}`, 'se racionaliza si hace falta']], res: TX(ans) },
+          sol: {
+            v: 2, piden: `El valor de $${FNT[af]}\\,\\theta$.`,
+            metodo: { f: 'razones-trigonometricas', t: 'Una razón da dos lados de un triángulo rectángulo. Pitágoras da el tercero, y con los tres se lee cualquier razón.' },
+            pasos: [
+              { t: `$${FNT[gf]}\\,\\theta = \\dfrac{${p0}}{${q0}}$: toma ${LN[gN[0]]} $= ${p0}$ y ${LN[gN[1]]} $= ${q0}$.`, por: ['¿Por qué se pueden tomar esos lados?', 'La razón no depende del tamaño del triángulo. Todos los triángulos con ese ángulo son semejantes.'] },
+              { t: `Con Pitágoras, ${LN[S0.miss]} mide $${missT} = ${mVal}$.`, por: ['¿Por qué Pitágoras?', gf === 'tan' ? 'La hipotenusa al cuadrado es la suma de los cuadrados de los catetos.' : 'Un cateto al cuadrado es la hipotenusa al cuadrado menos el otro cateto al cuadrado.'] },
+              { t: `$${FNT[af]}\\,\\theta = \\dfrac{${TX(QV(RT0[af][0]))}}{${TX(QV(RT0[af][1]))}} = ${TX(ans)}$.`, por: [`¿Qué lados van en ${NOM6[af]}?`, `${DEF6[af]} Si abajo queda una raíz, se racionaliza.`] }
+            ],
+            comp: 'Como $\\theta$ es agudo, todas sus razones son positivas. Y la hipotenusa debe ser el lado mayor.',
+            si: {
+              cruzar: { t: 'Usaste la razón compañera: cruzaste opuesto y adyacente.', paso: 3 },
+              invertida: { t: `Pusiste la fracción al revés. ${DEF6[af]}`, paso: 3 },
+              sinRaiz: { t: `Olvidaste sacar la raíz en Pitágoras: el lado es $\\sqrt{${S0.m}}$, no $${S0.m}$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `r2${gf}${p0},${q0}${af}`, sy: { e: `${FPY[af]}(${{ sen: 'asin', cos: 'acos', tan: 'atan' }[gf]}(Rational(${p0},${q0})))` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Lado desconocido con un ángulo notable', micro: 'trig', gen: R => {
         const th = R.pick([30, 45, 60]), kn = R.pick(['hip', 'ady', 'op']), un = R.pick(['hip', 'ady', 'op'].filter(z => z !== kn)), L = R.int(2, 12) * (kn === 'hip' && th !== 45 ? 2 : 1);
-        const ans = solveRt(th, kn, un, L), Up = UPY6(th);
+        const ans = solveRt(th, kn, un, L), Up = UPY6(th), E = LADO62(th, kn, un, L, ans);
         const lab = { a: kn === 'op' ? String(L) : un === 'op' ? 'x' : '', b: kn === 'ady' ? String(L) : un === 'ady' ? 'x' : '', c: kn === 'hip' ? String(L) : un === 'hip' ? 'x' : '' };
-        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div' }, { v: L, mis: 'lectura' }, { v: QV(qk(L, qmul(UNIT6(th)[un], UNIT6(th)[kn]))), mis: 'calculo' }]), {
+        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa', e: 'cruzar' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div', e: 'despeje' }, { v: L, mis: 'lectura', e: 'dato' }, { v: QV(qk(L, qmul(UNIT6(th)[un], UNIT6(th)[kn]))), mis: 'calculo' }]), {
           q: `En el triángulo rectángulo de la figura, el ángulo en $A$ mide $${DG(th)}$ y ${SIDE_N[kn]} $A$ mide ${L}. ¿Cuánto mide $x$?`,
           fig: rtTri(Math.sin(th * RAD), Math.cos(th * RAD), lab, `Triángulo rectángulo con un ángulo de ${th} grados en A; ${SIDE_N[kn]} mide ${L} y el lado x es ${SIDE_N[un]}`, th + '°'),
-          sol: { piden: `El lado $x$ (${SIDE_N[un]}).`, estrategia: `Se elige la razón que relaciona ${SIDE_N[kn]} con ${SIDE_N[un]}.`, pasos: rtSteps(th, kn, un, L, ans), res: TX(QV(ans)) },
+          sol: {
+            v: 2, piden: `El lado $x$, que es ${SIDE_N[un]}.`,
+            metodo: { f: 'razones-trigonometricas', t: 'Elige la razón que une el lado conocido con el que buscas, y despeja.' },
+            pasos: E.pasos, comp: E.comp, si: E.si(0), siSinError: 3
+          },
           key: `r3${th}${kn}${un}${L}`, sy: { e: `${L}*(${Up[un]})/(${Up[kn]})` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Elevación, depresión, escaleras y rampas', micro: 'trig', gen: R => {
         const cx = R.pick(CTX62), th = R.pick([30, 45, 60]), L = R.int(2, 25) * (cx.kn === 'hip' && th !== 45 ? 2 : 1), { kn, un } = cx;
-        const ans = solveRt(th, kn, un, L), Up = UPY6(th);
+        const ans = solveRt(th, kn, un, L), Up = UPY6(th), E = LADO62(th, kn, un, L, ans, 'm'), o = cx.dep ? 1 : 0;
         const lab = { a: kn === 'op' ? L + ' m' : un === 'op' ? 'x' : '', b: kn === 'ady' ? L + ' m' : un === 'ady' ? 'x' : '', c: kn === 'hip' ? L + ' m' : un === 'hip' ? 'x' : '' };
-        const steps = rtSteps(th, kn, un, L, ans, 'm');
-        if (cx.dep) steps.unshift([tx`\text{ángulo en el bote} = ${DG(th)}`, 'depresión = elevación (alternos internos)']);
-        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div' }, { v: L, mis: 'lectura' }], { u: 'm' }), {
+        const pasos = (cx.dep ? [{ t: `El ángulo en el bote, en $A$, también mide $${DG(th)}$.`, por: ['¿Por qué es igual al de depresión?', 'La línea horizontal del faro y el mar son paralelas. Los dos ángulos son alternos internos.'] }] : []).concat(E.pasos);
+        return X(NX(QV(ans), [{ v: QV(solveRt(th, kn, un, L, true)), mis: 'sohcahtoa', e: 'cruzar' }, { v: QV(qk(L, qdiv(UNIT6(th)[kn], UNIT6(th)[un]))), mis: 'despeje-div', e: 'despeje' }, { v: L, mis: 'lectura', e: 'dato' }], { u: 'm' }), {
           q: cx.q(L, th),
           fig: rtTri(Math.sin(th * RAD), Math.cos(th * RAD), lab, `${cx.alt}: triángulo rectángulo con un ángulo de ${th} grados en A`, th + '°'),
-          sol: { piden: `La medida $x$ (${SIDE_N[un]}).`, estrategia: 'Se dibuja el triángulo rectángulo, se marca el ángulo y se elige la razón que une el dato con la incógnita.', pasos: steps, res: tx`${TX(QV(ans))}\ \mathrm{m}` },
+          sol: {
+            v: 2, piden: `La medida $x$, que es ${SIDE_N[un]}, en m.`,
+            metodo: { f: 'elevacion-depresion', t: 'Dibuja el triángulo rectángulo: lo vertical es un cateto y lo horizontal es el otro. Luego usa la razón que une el dato con lo que piden.' },
+            pasos, comp: E.comp, si: E.si(o), siSinError: 3 + o
+          },
           key: `r4${CTX62.indexOf(cx)},${th},${L}`, sy: { e: `${L}*(${Up[un]})/(${Up[kn]})` } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Opuesto, adyacente y cofunciones', gen: CV([
         R => {
           const at = R.pick(['A', 'B']), fn = R.pick(['sen', 'cos', 'tan']), op = at === 'A' ? 'a' : 'b', ad = at === 'A' ? 'b' : 'a';
           const RT = RAT6(op, ad, 'c'), T_ = f => tx`$\dfrac{${RT[f][0]}}{${RT[f][1]}}$`;
+          const eOf = f => (f === SWF[fn] ? 'cruzar' : f === REC6[fn] ? 'invertida' : null);
           return { q: `En el triángulo $ABC$ de la figura (recto en $C$), los lados opuestos a $A$, $B$ y $C$ miden $a$, $b$ y $c$. ¿Cuál es igual a $${FNT[fn]}\\,${at}$?`, fig: rtTri(3, 4, { a: 'a', b: 'b', c: 'c' }, 'Triángulo rectángulo ABC, recto en C; a es el lado BC, b es el lado CA y c es la hipotenusa AB'),
-            ok: T_(fn), wr: ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => T_(f) !== T_(fn)).map(f => ({ t: T_(f), mis: 'sohcahtoa' })),
-            s: { piden: `$${FNT[fn]}\\,${at}$ en letras.`, txt: `Respecto a $${at}$: el opuesto es $${op}$, el adyacente es $${ad}$ y la hipotenusa es $c$. Entonces $${FNT[fn]}\\,${at} = ${T_(fn).replace(/\$/g, '')}$.`, res: T_(fn).replace(/\$/g, '') }, k: `r5a${at}${fn}` };
+            ok: T_(fn), wr: ['sen', 'cos', 'tan', 'csc', 'sec', 'cot'].filter(f => T_(f) !== T_(fn)).map(f => Object.assign({ t: T_(f), mis: 'sohcahtoa' }, eOf(f) ? { e: eOf(f) } : {})),
+            s: { v: 2, tipo: 'concepto', piden: `$${FNT[fn]}\\,${at}$ escrito con las letras de los lados.`,
+              metodo: { f: 'razones-trigonometricas', t: 'Cada razón compara dos lados, vistos desde el ángulo.' },
+              pasos: [
+                { t: `Respecto a $${at}$: el opuesto es $${op}$, el adyacente es $${ad}$ y la hipotenusa es $c$.`, por: ['¿Cómo se reconoce cada lado?', `El opuesto está enfrente de $${at}$. El adyacente toca a $${at}$ y no es la hipotenusa.`] },
+                { t: `${DEF6[fn]} Entonces $${FNT[fn]}\\,${at} = ${T_(fn).replace(/\$/g, '')}$.`, por: ['¿Cómo recordarlo?', 'Con SOH-CAH-TOA: Seno, Opuesto, Hipotenusa; Coseno, Adyacente, Hipotenusa; Tangente, Opuesto, Adyacente.'] }
+              ],
+              si: {
+                cruzar: { t: `Cruzaste opuesto y adyacente. Respecto a $${at}$, el opuesto es $${op}$.`, paso: 1 },
+                invertida: { t: `Pusiste la fracción al revés. ${DEF6[fn]}`, paso: 2 }
+              }, siSinError: 2 }, k: `r5a${at}${fn}` };
         },
         R => {
           const TR = [tx`$${SEN}\,A = \cos B$`, tx`$\cos A = ${SEN}\,B$`, tx`$\tan A = \dfrac{1}{\tan B}$`, tx`$\tan A = \cot B$`], FA = [tx`$${SEN}\,A = ${SEN}\,B$`, tx`$\cos A = \cos B$`, tx`$\tan A = \tan B$`, tx`$${SEN}\,A + \cos B = 1$`, tx`$${SEN}\,A = \dfrac{1}{\cos B}$`, tx`$\tan A = -\tan B$`];
+          const EF = ['iguales', 'iguales', 'iguales', null, 'reciproca', null];
           const ok = R.pick(TR);
-          return { q: 'Si $A$ y $B$ son los ángulos agudos de un triángulo rectángulo, ¿cuál igualdad es SIEMPRE verdadera?', ok, wr: FA.map(t => ({ t, mis: 'sohcahtoa' })),
-            s: { piden: 'La relación entre las razones de los dos ángulos agudos.', txt: 'El cateto opuesto a $A$ es el adyacente a $B$ (y al revés), y la hipotenusa es la misma. Por eso $\\operatorname{sen}A = \\cos B$, $\\cos A = \\operatorname{sen}B$ y $\\tan A = \\dfrac{1}{\\tan B} = \\cot B$ (cofunciones: $A + B = 90^\\circ$).', res: ok.replace(/\$/g, '') }, k: `r5b${TR.indexOf(ok)}` };
+          return { q: 'Si $A$ y $B$ son los ángulos agudos de un triángulo rectángulo, ¿cuál igualdad es SIEMPRE verdadera?', ok, wr: FA.map((t, i) => (EF[i] ? { t, mis: 'sohcahtoa', e: EF[i] } : { t, mis: 'sohcahtoa' })),
+            s: { v: 2, tipo: 'concepto', piden: 'La relación entre las razones de los dos ángulos agudos.',
+              metodo: { f: 'razones-trigonometricas', t: 'El cateto opuesto a un ángulo agudo es el adyacente al otro.' },
+              pasos: [
+                { t: 'El cateto opuesto a $A$ es el adyacente a $B$, y al revés. La hipotenusa es la misma.', por: ['¿Por qué se intercambian?', 'Cada cateto está enfrente de un ángulo agudo y toca al otro.'] },
+                { t: `Por eso $${SEN}\\,A = \\cos B$, $\\cos A = ${SEN}\\,B$ y $\\tan A = \\cot B = \\dfrac{1}{\\tan B}$.`, por: ['¿Por qué se llaman cofunciones?', 'Porque $A + B = 90^{\\circ}$: son complementarios. El coseno es el seno del complemento.'] }
+              ],
+              si: {
+                iguales: { t: 'Pusiste iguales dos razones del mismo nombre. Eso pasaría solo si $A = B$.', paso: 1 },
+                reciproca: { t: 'El seno de $A$ es igual al coseno de $B$, no a su inverso.', paso: 2 }
+              }, siSinError: 2 }, k: `r5b${TR.indexOf(ok)}` };
         },
         R => {
           const f = R.pick(['sen', 'cos', 'tan']), up = f !== 'cos', Q = ['Aumenta', 'Disminuye', 'No cambia', 'Primero aumenta y luego disminuye', 'Depende del tamaño del triángulo'];
-          return { q: `En un triángulo rectángulo, si el ángulo agudo $\\theta$ crece (sin llegar a $90^\\circ$), ¿qué pasa con $${FNT[f]}\\,\\theta$?`, ok: up ? Q[0] : Q[1], wr: [up ? Q[1] : Q[0], Q[2], Q[3], { t: Q[4], mis: 'sohcahtoa' }],
-            s: { piden: 'Cómo cambia la razón con el ángulo.', txt: f === 'cos' ? 'Con la hipotenusa fija, al abrir el ángulo el cateto adyacente se acorta: el coseno disminuye ($\\cos 30^\\circ > \\cos 60^\\circ$).' : f === 'sen' ? 'Con la hipotenusa fija, al abrir el ángulo el cateto opuesto se alarga: el seno aumenta ($\\operatorname{sen}30^\\circ < \\operatorname{sen}60^\\circ$).' : 'Con el adyacente fijo, al abrir el ángulo el opuesto crece sin límite: la tangente aumenta ($\\tan 30^\\circ < \\tan 45^\\circ < \\tan 60^\\circ$). La razón NO depende del tamaño del triángulo.', res: tx`\text{${up ? Q[0] : Q[1]}}` }, k: `r5c${f}` };
+          const ps = {
+            sen: [{ t: 'Deja fija la hipotenusa y abre el ángulo: el cateto opuesto se alarga.', por: ['¿Por qué se alarga?', 'Al abrir el ángulo, la hipotenusa sube más. La altura que alcanza es el cateto opuesto.'] },
+              { t: `El seno, opuesto entre hipotenusa, aumenta: $${SEN}\\,30^{\\circ} = \\dfrac{1}{2}$ y $${SEN}\\,60^{\\circ} = \\dfrac{\\sqrt{3}}{2}$.`, por: ['¿Depende del tamaño del triángulo?', 'No. Los triángulos rectángulos con el mismo ángulo son semejantes: sus razones son iguales.'] }],
+            cos: [{ t: 'Deja fija la hipotenusa y abre el ángulo: el cateto adyacente se acorta.', por: ['¿Por qué se acorta?', 'Al abrir el ángulo, la hipotenusa se levanta. Su sombra en el suelo, que es el adyacente, se achica.'] },
+              { t: 'El coseno, adyacente entre hipotenusa, disminuye: $\\cos 30^{\\circ} = \\dfrac{\\sqrt{3}}{2}$ y $\\cos 60^{\\circ} = \\dfrac{1}{2}$.', por: ['¿Depende del tamaño del triángulo?', 'No. Los triángulos rectángulos con el mismo ángulo son semejantes: sus razones son iguales.'] }],
+            tan: [{ t: 'Deja fijo el cateto adyacente y abre el ángulo: el opuesto crece sin límite.', por: ['¿Por qué sin límite?', 'Cerca de $90^{\\circ}$, el lado inclinado sube casi vertical. El opuesto se hace tan grande como quieras.'] },
+              { t: 'La tangente, opuesto entre adyacente, aumenta: $\\tan 30^{\\circ} < \\tan 45^{\\circ} < \\tan 60^{\\circ}$.', por: ['¿Depende del tamaño del triángulo?', 'No. Los triángulos rectángulos con el mismo ángulo son semejantes: sus razones son iguales.'] }]
+          }[f];
+          return { q: `En un triángulo rectángulo, si el ángulo agudo $\\theta$ crece (sin llegar a $90^\\circ$), ¿qué pasa con $${FNT[f]}\\,\\theta$?`, ok: up ? Q[0] : Q[1], wr: [{ t: up ? Q[1] : Q[0], e: 'alReves' }, Q[2], Q[3], { t: Q[4], mis: 'sohcahtoa', e: 'tamano' }],
+            s: { v: 2, tipo: 'concepto', piden: 'Cómo cambia la razón cuando el ángulo crece.',
+              metodo: { f: 'razones-trigonometricas', t: 'Fija un lado, abre el ángulo y mira cuál de los otros lados crece o se achica.' },
+              pasos: ps,
+              si: {
+                alReves: { t: up ? 'Lo leíste al revés: al abrir el ángulo, el lado de arriba de la fracción crece.' : 'Lo leíste al revés: al abrir el ángulo, el adyacente se acorta.', paso: 1 },
+                tamano: { t: 'Las razones no dependen del tamaño: los triángulos con el mismo ángulo son semejantes.', paso: 2 }
+              }, siSinError: 2 }, k: `r5c${f}` };
         }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Dada una razón, evaluar una expresión', micro: 'trig', gen: R => {
         const [a, b, c] = R.pick(TRIPLES), sw = R.int(0, 1), op = sw ? b : a, ad = sw ? a : b, gf = R.pick(['tan', 'sen', 'cos']), E = R.pick(EXP62);
         const s = F(op, c), co = F(ad, c), giv = { tan: F(op, ad), sen: s, cos: co }[gf], ans = E[1](s, co);
         const TH = { tan: `atan(Rational(${op},${ad}))`, sen: `asin(Rational(${op},${c}))`, cos: `acos(Rational(${ad},${c}))` }[gf];
-        return X(NX(ans, [{ v: E[1](co, s), mis: 'sohcahtoa' }, { v: E[1](F(op, ad), co), mis: 'sohcahtoa' }, { v: E[1](s, F(ad, op)), mis: 'lectura' }]), {
+        const arma = { tan: `el opuesto mide $${op}$ y el adyacente $${ad}$`, sen: `el opuesto mide $${op}$ y la hipotenusa $${c}$`, cos: `el adyacente mide $${ad}$ y la hipotenusa $${c}$` }[gf];
+        const pit = { tan: `hipotenusa: $\\sqrt{${op}^2 + ${ad}^2} = \\sqrt{${op * op + ad * ad}} = ${c}$`, sen: `adyacente: $\\sqrt{${c}^2 - ${op}^2} = \\sqrt{${c * c - op * op}} = ${ad}$`, cos: `opuesto: $\\sqrt{${c}^2 - ${ad}^2} = \\sqrt{${c * c - ad * ad}} = ${op}$` }[gf];
+        return X(NX(ans, [{ v: E[1](co, s), mis: 'sohcahtoa', e: 'cruzar' }, gf === 'tan' ? { v: E[1](F(op, ad), co), mis: 'sohcahtoa', e: 'tanComoSeno' } : { v: E[1](F(op, ad), co), mis: 'sohcahtoa' }, { v: E[1](s, F(ad, op)), mis: 'lectura' }]), {
           q: `Si $\\theta$ es agudo y $${FNT[gf]}\\,\\theta = ${fr(giv)}$, calcula $$${E[0]}$$`,
-          sol: { piden: 'El valor de la expresión.', estrategia: 'Se dibuja el triángulo, se completa el lado que falta y se reemplazan seno y coseno.', pasos: [[tx`\text{op} = ${op},\quad \text{ady} = ${ad},\quad \text{hip} = \sqrt{${op}^2 + ${ad}^2} = ${c}`, 'Pitágoras'], [tx`${SEN}\,\theta = ${fr(s)},\quad \cos\theta = ${fr(co)}`, ''], [tx`${E[0]} = ${fr(ans)}`, 'se reemplaza y se simplifica']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El valor de la expresión.',
+            metodo: { f: 'razones-trigonometricas', t: 'La razón dada arma un triángulo rectángulo. Con sus tres lados se calculan seno y coseno, y se reemplazan.' },
+            pasos: [
+              { t: `Arma el triángulo: ${arma}.`, por: ['¿Por qué se pueden tomar esos lados?', `${DEF6[gf]} La razón no depende del tamaño del triángulo.`] },
+              { t: `Con Pitágoras, ${pit}.`, por: ['¿Por qué Pitágoras?', 'En un triángulo rectángulo, la hipotenusa al cuadrado es la suma de los cuadrados de los catetos.'] },
+              { t: `$${SEN}\\,\\theta = ${fr(s)}$ y $\\cos\\theta = ${fr(co)}$.`, por: ['¿Qué lados van en cada una?', 'Seno es opuesto entre hipotenusa. Coseno es adyacente entre hipotenusa.'] },
+              { t: `Reemplaza y simplifica: $${E[0]} = ${fr(ans)}$.`, por: ['¿Cómo se reemplaza?', 'Escribe todo con seno y coseno. La tangente es seno entre coseno. La secante es $1$ entre coseno, y la cosecante, $1$ entre seno.'] }
+            ],
+            comp: `Revisa Pitágoras: $${op}^2 + ${ad}^2 = ${op * op + ad * ad} = ${c}^2$.`,
+            si: {
+              cruzar: { t: 'Cruzaste seno y coseno: el seno usa el opuesto; el coseno, el adyacente.', paso: 3 },
+              ...(gf === 'tan' ? { tanComoSeno: { t: 'Usaste el valor de la tangente como si fuera el seno. La tangente es opuesto entre adyacente.', paso: 3 } } : {})
+            }, siSinError: 4
+          },
           key: `r6${op},${ad},${gf},${EXP62.indexOf(E)}`, sy: { e: E[2].replace(/TH/g, TH) } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (triángulo rectángulo)', gen: R => {
@@ -7235,7 +7345,24 @@
         const steps = [tx`${FNT[f1]}\,${DG(th)} = \dfrac{x}{${h}}`, dv ? tx`x = \dfrac{${h}}{${FNT[f1]}\,${DG(th)}}` : tx`x = ${h}\cdot ${FNT[f1]}\,${DG(th)}`, dv ? tx`x = \dfrac{${h}}{${TX(QV(v3))}}` : tx`x = ${h}\cdot ${TX(QV(v3))}`, tx`x = ${TX(QV(r4))}`];
         const ok = qk(h, TRIG('sen', th));
         const why = bad == null ? `Todo está bien: $x$ es el opuesto a $${DG(th)}$ y $${h}$ es la hipotenusa, así que se usa el seno: $x = ${TX(QV(ok))}$.` : [`El paso 1 usa el coseno, pero $x$ es el cateto OPUESTO al ángulo y ${h} la hipotenusa: opuesto/hipotenusa es el SENO.`, `El paso 2 despeja mal: si $\\dfrac{x}{${h}} = ${SEN}\\,${DG(th)}$, entonces $x = ${h}\\cdot ${SEN}\\,${DG(th)}$ (se multiplica, no se divide).`, `El paso 3 usa el valor de $\\cos ${DG(th)}$: $${SEN}\\,${DG(th)} = ${TX(QV(TRIG('sen', th)))}$.`, `El paso 4 opera mal: $${h}\\cdot ${TX(QV(TRIG('sen', th)))} = ${TX(QV(ok))}$.`][bad];
-        return STEPERR(R, { intro: `En un triángulo rectángulo, la hipotenusa mide ${h} y el cateto $x$ es opuesto al ángulo de $${DG(th)}$. Un estudiante calculó $x$ así.`, steps, bad, mis: [null, 'sohcahtoa', 'despeje-div', 'notables', 'calculo'][bad == null ? 0 : bad + 1], why });
+        const sv = TX(QV(TRIG('sen', th))), okT = TX(QV(ok));
+        const pSen = ['¿Por qué el seno?', `Seno es opuesto entre hipotenusa. Aquí $x$ es el opuesto y $${h}$ es la hipotenusa.`];
+        const correcto = { t: `Lo correcto: $x = ${h} \\cdot ${sv} = ${okT}$.`, por: pSen };
+        const pasos = bad == null ? [
+          { t: `El paso 1 usa el seno: $x$ es el opuesto y $${h}$ la hipotenusa.`, por: pSen },
+          { t: `El paso 2 despeja bien: multiplica los dos lados por $${h}$.`, por: ['¿Por qué se multiplica?', `$x$ está dividido entre $${h}$. Multiplicar por $${h}$ lo deja solo.`] },
+          { t: `El paso 3 usa el valor correcto: $${SEN}\\,${DG(th)} = ${sv}$.`, por: ['¿Cómo recordar el valor?', 'El seno crece de $0^{\\circ}$ a $90^{\\circ}$: $\\dfrac{1}{2}$ en $30^{\\circ}$, $\\dfrac{\\sqrt{2}}{2}$ en $45^{\\circ}$ y $\\dfrac{\\sqrt{3}}{2}$ en $60^{\\circ}$.'] },
+          { t: `El paso 4 opera bien: $${h} \\cdot ${sv} = ${okT}$. No hay error.`, por: ['¿Cómo se opera?', 'Multiplica el número por la fracción y simplifica.'] }
+        ] : [
+          [{ t: 'El paso 1 usa el coseno, pero $x$ es el cateto opuesto al ángulo.', por: pSen }, correcto],
+          [{ t: 'El paso 2 divide entre el seno.', por: ['¿Qué está mal?', `$x$ está dividido entre $${h}$. Para dejarlo solo se multiplica por $${h}$.`] }, correcto],
+          [{ t: `El paso 3 usa el valor de $\\cos ${DG(th)}$.`, por: ['¿Cómo no cruzarlos?', 'El seno crece de $0^{\\circ}$ a $90^{\\circ}$: $\\dfrac{1}{2}$ en $30^{\\circ}$ y $\\dfrac{\\sqrt{3}}{2}$ en $60^{\\circ}$. El coseno va al revés.'] }, correcto],
+          [{ t: 'El paso 4 multiplica mal.', por: ['¿Qué está mal?', 'El resultado no coincide con multiplicar el número por la fracción del paso 3.'] }, correcto]
+        ][bad];
+        return X(STEPERR(R, { intro: `En un triángulo rectángulo, la hipotenusa mide ${h} y el cateto $x$ es opuesto al ángulo de $${DG(th)}$. Un estudiante calculó $x$ así.`, steps, bad, mis: [null, 'sohcahtoa', 'despeje-div', 'notables', 'calculo'][bad == null ? 0 : bad + 1], why }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'razones-trigonometricas', t: 'Revisa cada paso: la razón elegida, el despeje, el valor notable y la operación.' },
+            pasos, si: {}, siSinError: bad == null ? 4 : 1 } });
       } }
     ]
   };

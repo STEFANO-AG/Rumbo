@@ -1603,6 +1603,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$-300^{\\circ} + 360^{\\circ} = 60^{\\circ}$. Y $780^{\\circ} - 2 \\cdot 360^{\\circ} = 60^{\\circ}$.',
     error: 'Quitar el signo negativo. $-300^{\\circ}$ no es $300^{\\circ}$: gira en el otro sentido.',
     rel: ['circulo-unitario', 'grados-radianes']
+  },
+  'razones-trigonometricas': {
+    t: 'Razones trigonométricas (SOH-CAH-TOA)', tema: 'mt62', exam: 'EPN',
+    que: 'En un triángulo rectángulo, las razones comparan dos lados vistos desde un ángulo agudo. No dependen del tamaño del triángulo.',
+    cuando: 'Hay un triángulo rectángulo con un ángulo agudo y piden un lado o una razón.',
+    como: [
+      'Desde el ángulo, nombra los lados: opuesto (enfrente), adyacente (lo toca) e hipotenusa (enfrente del recto).',
+      'Seno = opuesto ÷ hipotenusa; coseno = adyacente ÷ hipotenusa; tangente = opuesto ÷ adyacente.',
+      'Las recíprocas son esas fracciones al revés: cosecante, secante y cotangente.',
+      'Si falta un lado, halla el tercero con Pitágoras.'
+    ],
+    porque: 'Todos los triángulos rectángulos con el mismo ángulo agudo son semejantes. Por eso sus lados guardan las mismas proporciones, y cada proporción recibe un nombre.',
+    ejemplo: 'Catetos $3$ y $4$, hipotenusa $5$. Desde el ángulo opuesto al $3$: seno $\\dfrac{3}{5}$, coseno $\\dfrac{4}{5}$, tangente $\\dfrac{3}{4}$.',
+    error: 'Cruzar opuesto y adyacente, o poner la fracción al revés.',
+    rel: ['valores-notables', 'pitagoras', 'elevacion-depresion']
+  },
+  'elevacion-depresion': {
+    t: 'Ángulos de elevación y de depresión', tema: 'mt62', exam: 'EPN',
+    que: 'El ángulo de elevación se mide hacia arriba desde la horizontal. El de depresión, hacia abajo desde la horizontal.',
+    cuando: 'Edificios, faros, escaleras, rampas, cometas o cables: algo vertical, algo horizontal y una línea inclinada.',
+    como: [
+      'Dibuja el triángulo rectángulo: lo vertical y lo horizontal son los catetos.',
+      'Marca el ángulo. Si es de depresión, pásalo abajo: mide lo mismo.',
+      'Elige la razón que une el dato con lo que piden y despeja.'
+    ],
+    porque: 'La horizontal de arriba y el suelo son paralelas. Por eso el ángulo de depresión y el de elevación son alternos internos: miden lo mismo.',
+    ejemplo: 'A $10$ m de un edificio, se ve su punta con $45^{\\circ}$. Altura: $10 \\cdot \\tan 45^{\\circ} = 10 \\cdot 1 = 10$ m.',
+    error: 'Medir el ángulo de depresión desde la vertical en vez de la horizontal.',
+    rel: ['razones-trigonometricas', 'paralelas-transversal']
   }
 };
 

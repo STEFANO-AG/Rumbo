@@ -1407,6 +1407,62 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Central de $100^{\\circ}$: el inscrito mide $100 \\div 2 = 50$, o sea $50^{\\circ}$.',
     error: 'Creer que los dos son iguales, o tomar ángulos que abarcan arcos distintos.',
     rel: ['arco-sector', 'angulo-exterior']
+  },
+  'volumen-prisma': {
+    t: 'Volumen del prisma y del cilindro', tema: 'mt59', exam: 'PAA',
+    que: 'El volumen mide cuántos cubitos de $1$ unidad caben adentro. En prismas y cilindros es el área de la base por la altura.',
+    cuando: 'Cajas, tanques, piscinas, acuarios o latas. Preguntan cuánto cabe, en cm³ o m³.',
+    como: [
+      'Halla el área de la base: largo por ancho en una caja, $\\pi r^2$ en un cilindro.',
+      'Multiplícala por la altura.',
+      'Escribe la unidad al cubo: cm³ o m³.'
+    ],
+    porque: 'Sobre la base se pone una capa de cubitos de $1$ unidad de alto. Caben tantas capas iguales como unidades tiene la altura.',
+    ejemplo: 'Caja de $5$ por $4$ por $3$: base $5 \\cdot 4 = 20$, volumen $20 \\cdot 3 = 60$ cm³.',
+    error: 'Sumar las áreas de las caras. Eso da la superficie, no el volumen.',
+    rel: ['volumen-cono-piramide', 'circulo']
+  },
+  'volumen-cono-piramide': {
+    t: 'Volumen del cono y de la pirámide', tema: 'mt59', exam: 'PAA',
+    que: 'Un cono o una pirámide ocupa la tercera parte del cilindro o prisma con igual base y altura.',
+    cuando: 'El sólido termina en punta: helados, techos, embudos o pirámides.',
+    como: [
+      'Halla el área de la base.',
+      'Multiplícala por la altura: es el cilindro o el prisma.',
+      'Divide entre $3$.'
+    ],
+    porque: 'Llena un cono de agua y vacíalo en el cilindro de igual base y altura. Hacen falta exactamente tres conos.',
+    ejemplo: 'Pirámide de base cuadrada de lado $3$ y altura $4$: base $3 \\cdot 3 = 9$, prisma $9 \\cdot 4 = 36$, pirámide $36 \\div 3 = 12$.',
+    error: 'Olvidar dividir entre $3$.',
+    rel: ['volumen-prisma', 'volumen-esfera']
+  },
+  'volumen-esfera': {
+    t: 'Volumen de la esfera', tema: 'mt59', exam: 'PAA',
+    que: 'El volumen de una esfera de radio $r$ es $\\dfrac{4}{3}\\pi r^3$.',
+    cuando: 'Pelotas, burbujas, tanques esféricos. Dan el radio o el diámetro.',
+    como: [
+      'Halla el radio. Si dan el diámetro, divídelo entre $2$.',
+      'Eleva el radio al cubo: $r \\cdot r \\cdot r$.',
+      'Multiplica por $\\dfrac{4}{3}$ y deja $\\pi$ como letra.'
+    ],
+    porque: 'El cilindro que envuelve a la esfera mide $\\pi r^2 \\cdot 2r = 2\\pi r^3$. La esfera ocupa dos tercios de él: $\\dfrac{2}{3} \\cdot 2\\pi r^3 = \\dfrac{4}{3}\\pi r^3$.',
+    ejemplo: 'Radio $3$: $3 \\cdot 3 \\cdot 3 = 27$, y $\\dfrac{4 \\cdot 27}{3} = 36$. Volumen $36\\pi$ cm³.',
+    error: 'Usar $4\\pi r^2$, que es la superficie, o elevar el radio solo al cuadrado.',
+    rel: ['volumen-cono-piramide', 'circulo']
+  },
+  'escala-volumen': {
+    t: 'Escala y volumen', tema: 'mt59', exam: 'PAA',
+    que: 'Si todas las medidas de un sólido se multiplican por $k$, su volumen se multiplica por $k^3$.',
+    cuando: 'Maquetas, copias más grandes o más chicas, o «todas las medidas se duplican».',
+    como: [
+      'Halla el factor $k$ de las medidas.',
+      'Elévalo al cubo: $k \\cdot k \\cdot k$.',
+      'Multiplica el volumen conocido por ese resultado.'
+    ],
+    porque: 'El volumen usa tres medidas: largo, ancho y alto. Cada una se multiplica por $k$, así que el volumen se multiplica tres veces por $k$.',
+    ejemplo: 'Un cubo de lado $1$ tiene volumen $1$. Con lado $2$ ($k = 2$), el volumen es $2 \\cdot 2 \\cdot 2 = 8$.',
+    error: 'Multiplicar el volumen solo por $k$, o por $k^2$, que es el factor del área.',
+    rel: ['area-semejantes', 'volumen-prisma']
   }
 };
 

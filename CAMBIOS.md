@@ -32,6 +32,7 @@
 - **Lote 29 · 5.6 Desigualdad triangular y triángulos especiales** (6 plantillas): valores del tercer lado, «¿se forma un triángulo?», 45°-45°-90°, 30°-60°-90°, equilátero (altura y área) y lado mayor frente a ángulo mayor. Fichas nuevas: desigualdad-triangular, triangulos-especiales y lado-mayor-angulo-mayor. Sin claves dudosas.
 - **Lote 30 · 5.7 Polígonos y áreas sombreadas** (7 plantillas): suma de ángulos interiores, número de lados, área sombreada, trapecio y paralelogramo, escala y área, del perímetro al área y diagonales. Fichas nuevas: ángulos de un polígono, área del trapecio y del paralelogramo, diagonales de un polígono.
 - **Lote 31 · 5.8 Círculo** (6 plantillas): circunferencia y área, longitud de arco, área de un sector, áreas sombreadas con círculos, ángulo inscrito y central, y de la circunferencia al área (ruedas). Fichas nuevas: circunferencia y área del círculo, arco y sector, ángulo inscrito. Pendiente estético: con radio 1, una opción de mt58-4 se muestra «1π − 4» en vez de «π − 4» (no se tocó: es texto de opción).
+- **Lote 32 · 5.9 Sólidos: volumen** (6 plantillas): prisma, cilindro, cono y pirámide, esfera, escala y volumen, nivel del agua y cubitos en una caja. Fichas nuevas: volumen del prisma y del cilindro, del cono y de la pirámide, de la esfera, y escala y volumen.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

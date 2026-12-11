@@ -6382,43 +6382,169 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Volumen de un prisma', gen: R => {
         const a = R.int(2, 12), b = R.int(2, 10), h = R.int(2, 15), ans = a * b * h;
-        return X(NX(ans, [{ v: 2 * (a * b + a * h + b * h), mis: 'perim-area' }, { v: a + b + h, mis: 'calculo' }, { v: F(ans, 3), mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: 2 * (a * b + a * h + b * h), mis: 'perim-area', e: 'superficie' }, { v: a + b + h, mis: 'calculo', e: 'suma' }, { v: F(ans, 3), mis: 'calculo', e: 'tercio' }], { pos: true }), {
           q: `Una caja con forma de prisma rectangular mide ${a} cm de largo, ${b} cm de ancho y ${h} cm de alto. ¿Cuál es su volumen, en cm³?`, fig: { kind: 'solido', tipo: 'prisma', l: { a: a + ' cm', b: b + ' cm', h: h + ' cm' }, alt: `Prisma rectangular de ${a} por ${b} por ${h} centímetros` },
-          sol: { piden: 'El volumen.', estrategia: 'Prisma: área de la base por la altura.', pasos: [[tx`V = ${a}\cdot ${b}\cdot ${h} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^3}` },
+          sol: {
+            v: 2, piden: 'El volumen de la caja, en cm³.',
+            metodo: { f: 'volumen-prisma', t: 'El volumen de un prisma es el área de la base por la altura.' },
+            pasos: [
+              { t: `Área de la base: $${a} \\cdot ${b} = ${a * b}$.`, por: ['¿Qué es la base?', 'Es la cara de abajo de la caja: un rectángulo de largo por ancho.'] },
+              { t: `Volumen: $${a * b} \\cdot ${h} = ${ans}$. Son $${ans}$ cm³.`, por: ['¿Por qué base por altura?', `Sobre la base caben $${a * b}$ cubitos de $1$ cm. Se apilan ${h} capas iguales, una por cada centímetro de alto.`] }
+            ],
+            comp: `Otro orden da lo mismo: $${a} \\cdot ${h} = ${a * h}$, y $${a * h} \\cdot ${b} = ${ans}$.`,
+            si: {
+              superficie: { t: 'Sumaste las áreas de las 6 caras: eso es la superficie. El volumen es lo que cabe adentro.', paso: 2 },
+              suma: { t: 'Sumaste las tres medidas. El volumen se obtiene multiplicándolas.', paso: 2 },
+              tercio: { t: 'Dividiste entre 3, como en una pirámide. Una caja es un prisma: no lleva el tercio.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `v1${a},${b},${h}`, sy: { e: `${a}*${b}*${h}` }
         });
       } },
       { d: 1, kind: 'problema', tipo: 'Volumen de un cilindro', gen: R => {
         const r = R.int(1, 10), h = R.int(2, 15), dia = R.int(0, 1) === 1, ans = r * r * h;
-        return X(NX(PI(ans), [{ v: PI(4 * r * r * h), mis: 'radio-diam' }, { v: PI(2 * r * h), mis: 'perim-area' }, { v: PI(F(ans, 3)), mis: 'calculo' }]), {
+        const pk = k => TX(PI(k)), o = dia ? 1 : 0;
+        return X(NX(PI(ans), [{ v: PI(4 * r * r * h), mis: 'radio-diam', e: 'diametro' }, { v: PI(2 * r * h), mis: 'perim-area', e: 'lateral' }, { v: PI(F(ans, 3)), mis: 'calculo', e: 'tercio' }]), {
           q: `Un tanque cilíndrico tiene ${dia ? `diámetro de ${2 * r} m` : `radio de ${r} m`} y altura de ${h} m. ¿Cuál es su volumen, en m³?`, fig: { kind: 'solido', tipo: 'cilindro', l: dia ? { d: 2 * r + ' m', h: h + ' m' } : { r: r + ' m', h: h + ' m' }, alt: `Cilindro de ${dia ? 'diámetro ' + 2 * r : 'radio ' + r} metros y altura ${h} metros` },
-          sol: { piden: 'El volumen.', estrategia: `Cilindro: $\\pi r^2 h$${dia ? ' (el radio es la mitad del diámetro)' : ''}.`, pasos: [[tx`V = \pi\cdot ${r}^2\cdot ${h} = ${ans}\pi`, '']], res: tx`${ans}\pi\ \mathrm{m^3}` },
+          sol: {
+            v: 2, piden: 'El volumen del tanque, en m³.',
+            metodo: { f: 'volumen-prisma', t: 'Un cilindro se llena como un prisma: área de la base por la altura. Su base es un círculo.' },
+            pasos: [
+              ...(dia ? [{ t: `Radio: $${2 * r} \\div 2 = ${r}$.`, por: ['¿Por qué la mitad del diámetro?', 'El diámetro cruza el círculo pasando por el centro. Mide dos radios.'] }] : []),
+              { t: `Área de la base: $${r} \\cdot ${r} = ${r * r}$, o sea $${pk(r * r)}$ m².`, por: ['¿Por qué la base es $\\pi r^2$?', 'La base del cilindro es un círculo, y el área de un círculo es $\\pi r^2$.'] },
+              { t: `Volumen: $${r * r} \\cdot ${h} = ${ans}$. Son $${pk(ans)}$ m³.`, por: ['¿Por qué base por altura?', 'Como en una caja, se apilan capas iguales a la base, una por cada metro de alto.'] }
+            ],
+            comp: `Estima con $\\pi \\approx 3$: $3 \\cdot ${ans} = ${3 * ans}$. Es menor que la caja que lo rodea: $${2 * r} \\cdot ${2 * r} \\cdot ${h} = ${4 * r * r * h}$.`,
+            si: {
+              diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es $${r}$.`, paso: 1 },
+              lateral: { t: 'Usaste $2\\pi r$, que es la circunferencia. La base aporta su área, $\\pi r^2$.', paso: 1 + o },
+              tercio: { t: 'Dividiste entre 3, como en un cono. El cilindro no lleva el tercio.', paso: 2 + o }
+            }, siSinError: 2 + o
+          },
           key: `v2${r},${h},${dia}`, sy: { e: `pi*${r}**2*${h}` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Cono y pirámide', gen: R => {
-        if (R.int(0, 1) === 0) { const r = R.int(1, 9), h = 3 * R.int(1, 6), ans = F(r * r * h, 3); return X(NX(PI(ans), [{ v: PI(r * r * h), mis: 'calculo' }, { v: PI(F(4 * r * r * h, 3)), mis: 'radio-diam' }, { v: PI(F(r * h, 3)), mis: 'calculo' }]), { q: `Un cono tiene radio de ${r} cm y altura de ${h} cm. ¿Cuál es su volumen, en cm³?`, fig: { kind: 'solido', tipo: 'cono', l: { r: r + ' cm', h: h + ' cm' }, alt: `Cono de radio ${r} centímetros y altura ${h} centímetros` }, sol: { piden: 'El volumen del cono.', estrategia: 'Cono: la tercera parte del cilindro con igual base y altura.', pasos: [[tx`V = \dfrac{1}{3}\pi\cdot ${r}^2\cdot ${h} = ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^3}` }, key: `v3a${r},${h}`, sy: { e: `pi*${r}**2*${h}/3` } }); }
+        const met = { f: 'volumen-cono-piramide', t: 'Un cono o una pirámide ocupa la tercera parte del cilindro o prisma con igual base y altura.' };
+        const porTercio = ['¿Por qué la tercera parte?', 'Tres conos llenos de agua llenan exactamente el cilindro de igual base y altura. Con pirámides y prismas pasa lo mismo.'];
+        if (R.int(0, 1) === 0) { const r = R.int(1, 9), h = 3 * R.int(1, 6), ans = F(r * r * h, 3), pk = k => TX(PI(k)); return X(NX(PI(ans), [{ v: PI(r * r * h), mis: 'calculo', e: 'sinTercio' }, { v: PI(F(4 * r * r * h, 3)), mis: 'radio-diam', e: 'diametro' }, { v: PI(F(r * h, 3)), mis: 'calculo', e: 'sinCuadrado' }]), { q: `Un cono tiene radio de ${r} cm y altura de ${h} cm. ¿Cuál es su volumen, en cm³?`, fig: { kind: 'solido', tipo: 'cono', l: { r: r + ' cm', h: h + ' cm' }, alt: `Cono de radio ${r} centímetros y altura ${h} centímetros` },
+          sol: {
+            v: 2, piden: 'El volumen del cono, en cm³.', metodo: met,
+            pasos: [
+              { t: `Área de la base: $${r} \\cdot ${r} = ${r * r}$, o sea $${pk(r * r)}$.`, por: ['¿Por qué $\\pi r^2$?', 'La base del cono es un círculo, y su área es $\\pi r^2$.'] },
+              { t: `Cilindro de igual base y altura: $${r * r} \\cdot ${h} = ${r * r * h}$.`, por: ['¿Por qué calcular un cilindro?', 'El cono cabe tres veces en ese cilindro. Primero se calcula el cilindro.'] },
+              { t: `El cono es la tercera parte: $${r * r * h} \\div 3 = ${TX(ans)}$. Son $${pk(ans)}$ cm³.`, por: porTercio }
+            ],
+            comp: `Vuelve a juntar: $3 \\cdot ${TX(ans)} = ${r * r * h}$, que es el cilindro.`,
+            si: {
+              sinTercio: { t: 'Calculaste el cilindro. El cono es su tercera parte.', paso: 3 },
+              diametro: { t: `Usaste el doble del radio, $${2 * r}$. La base usa el radio, $${r}$.`, paso: 1 },
+              sinCuadrado: { t: 'No elevaste el radio al cuadrado. La base es $\\pi r^2$.', paso: 1 }
+            }, siSinError: 3
+          }, key: `v3a${r},${h}`, sy: { e: `pi*${r}**2*${h}/3` } }); }
         const a = R.int(2, 12), h = R.int(2, 15), ans = F(a * a * h, 3);
         if (ans.d > 1) return null;
-        return X(NX(ans, [{ v: a * a * h, mis: 'calculo' }, { v: F(4 * a * h, 3), mis: 'perim-area' }, { v: F(a * h, 3), mis: 'calculo' }], { pos: true }), { q: `Una pirámide de base cuadrada tiene lado de la base ${a} m y altura ${h} m. ¿Cuál es su volumen, en m³?`, sol: { piden: 'El volumen.', estrategia: 'Pirámide: un tercio del área de la base por la altura.', pasos: [[tx`V = \dfrac{1}{3}\cdot ${a}^2\cdot ${h} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{m^3}` }, key: `v3b${a},${h}`, sy: { e: `Rational(${a * a * h},3)` } });
+        return X(NX(ans, [{ v: a * a * h, mis: 'calculo', e: 'sinTercio' }, { v: F(4 * a * h, 3), mis: 'perim-area', e: 'perimetro' }, { v: F(a * h, 3), mis: 'calculo', e: 'sinCuadrado' }], { pos: true }), { q: `Una pirámide de base cuadrada tiene lado de la base ${a} m y altura ${h} m. ¿Cuál es su volumen, en m³?`,
+          sol: {
+            v: 2, piden: 'El volumen de la pirámide, en m³.', metodo: met,
+            pasos: [
+              { t: `Área de la base: $${a} \\cdot ${a} = ${a * a}$.`, por: ['¿Por qué lado por lado?', 'La base es un cuadrado. Su área es lado por lado.'] },
+              { t: `Prisma de igual base y altura: $${a * a} \\cdot ${h} = ${a * a * h}$.`, por: ['¿Por qué calcular un prisma?', 'La pirámide cabe tres veces en ese prisma. Primero se calcula el prisma.'] },
+              { t: `La pirámide es la tercera parte: $${a * a * h} \\div 3 = ${fr(ans)}$. Son $${fr(ans)}$ m³.`, por: porTercio }
+            ],
+            comp: `Vuelve a juntar: $3 \\cdot ${fr(ans)} = ${a * a * h}$, que es el prisma.`,
+            si: {
+              sinTercio: { t: 'Calculaste el prisma. La pirámide es su tercera parte.', paso: 3 },
+              perimetro: { t: `Usaste el perímetro de la base, $4 \\cdot ${a}$. La base aporta su área: $${a} \\cdot ${a}$.`, paso: 1 },
+              sinCuadrado: { t: 'Usaste el lado una sola vez. El área de la base es lado por lado.', paso: 1 }
+            }, siSinError: 3
+          }, key: `v3b${a},${h}`, sy: { e: `Rational(${a * a * h},3)` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Volumen de una esfera', gen: R => {
-        const r = R.pick([3, 6, 9, 1, 2, 4, 5]), ans = F(4 * r * r * r, 3);
-        return X(NX(PI(ans), [{ v: PI(4 * r * r), mis: 'perim-area' }, { v: PI(F(4 * r * r, 3)), mis: 'calculo' }, { v: PI(F(32 * r * r * r, 3)), mis: 'radio-diam' }]), {
+        const r = R.pick([3, 6, 9, 1, 2, 4, 5]), ans = F(4 * r * r * r, 3), r3 = r * r * r;
+        return X(NX(PI(ans), [{ v: PI(4 * r * r), mis: 'perim-area', e: 'superficie' }, { v: PI(F(4 * r * r, 3)), mis: 'calculo', e: 'cuadrado' }, { v: PI(F(32 * r * r * r, 3)), mis: 'radio-diam', e: 'diametro' }]), {
           q: `¿Cuál es el volumen, en cm³, de una esfera de radio ${r} cm?`, fig: { kind: 'solido', tipo: 'esfera', l: { r: r + ' cm' }, alt: `Esfera de radio ${r} centímetros` },
-          sol: { piden: 'El volumen de la esfera.', estrategia: 'Esfera: $\\dfrac{4}{3}\\pi r^3$.', pasos: [[tx`V = \dfrac{4}{3}\pi\cdot ${r}^3 = \dfrac{4\cdot ${r * r * r}}{3}\pi = ${TX({ pi: ans })}`, '']], res: tx`${TX({ pi: ans })}\ \mathrm{cm^3}` },
+          sol: {
+            v: 2, piden: 'El volumen de la esfera, en cm³.',
+            metodo: { f: 'volumen-esfera', t: 'El volumen de una esfera de radio $r$ es $\\dfrac{4}{3}\\pi r^3$.' },
+            pasos: [
+              { t: `Eleva el radio al cubo: $${r} \\cdot ${r} \\cdot ${r} = ${r3}$.`, por: ['¿Por qué al cubo?', 'El volumen tiene tres medidas: largo, ancho y alto. Por eso el radio aparece tres veces.'] },
+              { t: `Multiplica por $\\dfrac{4}{3}$: $\\dfrac{4 \\cdot ${r3}}{3} = ${TX(ans)}$. Son $${TX({ pi: ans })}$ cm³.`, por: ['¿De dónde sale $\\dfrac{4}{3}$?', 'Es parte de la fórmula. La esfera ocupa dos tercios del cilindro que la envuelve, que mide $2\\pi r^3$.'] }
+            ],
+            comp: `Estima con $\\pi \\approx 3$: $\\dfrac{4}{3} \\cdot 3 \\cdot ${r3} = ${4 * r3}$. La esfera cabe en un cubo de lado $${2 * r}$, de volumen $${8 * r3}$: cuadra.`,
+            si: {
+              superficie: { t: 'Usaste $4\\pi r^2$, que es la superficie de la esfera. El volumen usa $r^3$.', paso: 1 },
+              cuadrado: { t: 'Elevaste el radio al cuadrado. En el volumen va al cubo.', paso: 1 },
+              diametro: { t: `Usaste el diámetro, $${2 * r}$, como radio. El radio es $${r}$.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `v4${r}`, sy: { e: `Rational(4,3)*pi*${r}**3` }
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Escala y volumen', gen: R => {
         const k = R.pick([2, 3, F(1, 2)]), V = R.pick([5, 8, 10, 12, 20, 24, 40]), w = R.int(0, 1), kk = F(k), ans = mul(V, pow(kk, 3)), shape = R.pick(['un cubo', 'una esfera', 'un cilindro (radio y altura)']);
-        if (w === 0) return X(NX(pow(kk, 3), [{ v: kk, mis: 'vol-escala' }, { v: pow(kk, 2), mis: 'area-k' }, { v: mul(kk, 3), mis: 'calculo' }]), { q: `Si todas las medidas de ${shape} se multiplican por $${fr(kk)}$, ¿por cuánto se multiplica su volumen?`, kind: 'concepto', sol: { piden: 'El factor del volumen.', txt: `El volumen tiene tres dimensiones: cada una se multiplica por $${fr(kk)}$, así que el volumen se multiplica por $\\left(${fr(kk)}\\right)^3 = ${fr(pow(kk, 3))}$.`, res: fr(pow(kk, 3)) }, key: `v5a${fr(kk)},${shape}`, sy: { e: `Rational(${kk.n},${kk.d})**3` } });
-        return X(NX(ans, [{ v: mul(V, kk), mis: 'vol-escala' }, { v: mul(V, pow(kk, 2)), mis: 'area-k' }, { v: add(V, kk), mis: 'proporcion-aditiva' }], { pos: true }), { q: `Una maqueta tiene un volumen de ${V} cm³. Se construye otra igual pero con todas las medidas multiplicadas por $${fr(kk)}$. ¿Cuál es el volumen de la nueva, en cm³?`, kind: 'concepto', sol: { piden: 'El volumen nuevo.', txt: `Volumen nuevo $= ${V}\\cdot\\left(${fr(kk)}\\right)^3 = ${fr(ans)}$.`, res: fr(ans) }, key: `v5b${fr(kk)},${V}`, sy: { e: `${V}*Rational(${kk.n},${kk.d})**3` } });
+        const f = fr(kk), k3 = pow(kk, 3), f3 = fr(k3);
+        const met = { f: 'escala-volumen', t: 'Si todas las medidas se multiplican por un número, el volumen se multiplica por ese número al cubo.' };
+        const pFac = { t: `El volumen se multiplica por $${f} \\cdot ${f} \\cdot ${f} = ${f3}$.`, por: ['¿Por qué se multiplica tres veces?', `El volumen usa tres medidas: largo, ancho y alto. Cada una aporta su propio factor $${f}$.`] };
+        if (w === 0) return X(NX(k3, [{ v: kk, mis: 'vol-escala', e: 'lineal' }, { v: pow(kk, 2), mis: 'area-k', e: 'area' }, { v: mul(kk, 3), mis: 'calculo', e: 'por3' }]), { q: `Si todas las medidas de ${shape} se multiplican por $${f}$, ¿por cuánto se multiplica su volumen?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El número por el que se multiplica el volumen.', metodo: met,
+            pasos: [pFac],
+            comp: `Pruébalo con un cubo de lado $2$ y volumen $8$. El nuevo tiene lado $${fr(mul(kk, 2))}$ y volumen $${fr(mul(k3, 8))}$. Y $${fr(mul(k3, 8))} \\div 8 = ${f3}$.`,
+            si: {
+              lineal: { t: `Multiplicaste el volumen solo por $${f}$. Eso les pasa a las longitudes; el volumen tiene tres medidas.`, paso: 1 },
+              area: { t: `Usaste $${f}$ al cuadrado, que es el factor del área (dos medidas). El volumen tiene tres.`, paso: 1 },
+              por3: { t: `Multiplicaste $${f} \\cdot 3$. Hay que multiplicar $${f}$ por sí mismo tres veces.`, paso: 1 }
+            }, siSinError: 1
+          }, key: `v5a${fr(kk)},${shape}`, sy: { e: `Rational(${kk.n},${kk.d})**3` } });
+        return X(NX(ans, [{ v: mul(V, kk), mis: 'vol-escala', e: 'lineal' }, { v: mul(V, pow(kk, 2)), mis: 'area-k', e: 'area' }, { v: add(V, kk), mis: 'proporcion-aditiva', e: 'suma' }], { pos: true }), { q: `Una maqueta tiene un volumen de ${V} cm³. Se construye otra igual pero con todas las medidas multiplicadas por $${f}$. ¿Cuál es el volumen de la nueva, en cm³?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El volumen de la maqueta nueva, en cm³.', metodo: met,
+            pasos: [
+              pFac,
+              { t: `Volumen nuevo: $${V} \\cdot ${f3} = ${fr(ans)}$. Son $${fr(ans)}$ cm³.`, por: ['¿Por qué se multiplica el volumen viejo?', 'Todo el volumen cambia por el mismo factor. Se aplica al volumen completo de la maqueta.'] }
+            ],
+            comp: `Las medidas se ${eq(kk, F(1, 2)) ? 'achicaron, así que el volumen nuevo debe ser menor' : 'agrandaron, así que el volumen nuevo debe ser mayor'} que $${V}$. Cuadra.`,
+            si: {
+              lineal: { t: `Multiplicaste por $${f}$ una sola vez. El volumen tiene tres medidas: el factor es $${f3}$.`, paso: 1 },
+              area: { t: `Usaste $${f}$ al cuadrado, que es el factor del área. El volumen tiene tres medidas.`, paso: 1 },
+              suma: { t: `Sumaste $${f}$. Multiplicar las medidas multiplica el volumen; no le suma.`, paso: 2 }
+            }, siSinError: 2
+          }, key: `v5b${fr(kk)},${V}`, sy: { e: `${V}*Rational(${kk.n},${kk.d})**3` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Capacidad y nivel del agua', gen: R => {
-        if (R.int(0, 1) === 0) { const a = R.int(10, 40), b = R.int(10, 30), V = a * b * R.int(1, 6), ans = F(V, a * b); return X(NX(ans, [{ v: F(V, a + b), mis: 'calculo' }, { v: F(V, 2 * (a + b)), mis: 'perim-area' }, { v: V, mis: 'lectura' }], { pos: true, u: 'cm' }), { q: `Un acuario con base rectangular de ${a} cm por ${b} cm tiene agua. Se mete por completo una piedra de ${V} cm³. ¿Cuántos centímetros sube el nivel del agua?`, sol: { piden: 'La subida del nivel $s$.', estrategia: 'El agua desplazada ocupa un prisma con la misma base del acuario y altura $s$.', pasos: [[tx`${a}\cdot ${b}\cdot s = ${V}`, 'volumen desplazado'], [tx`s = \dfrac{${V}}{${a * b}} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm}` }, key: `v6a${a},${b},${V}`, sy: { e: `Rational(${V},${a * b})` } }); }
-        const c = R.pick([2, 3]), a = c * R.int(2, 6), b = c * R.int(2, 6), h = c * R.int(2, 6), ans = (a * b * h) / (c * c * c);
-        return X(NX(ans, [{ v: (a * b * h) / c, mis: 'vol-escala' }, { v: (a * b * h) / (c * c), mis: 'area-k' }, { v: a * b * h, mis: 'lectura' }], { pos: true }), { q: `¿Cuántos cubitos de ${c} cm de arista caben exactamente en una caja de ${a} cm × ${b} cm × ${h} cm?`, sol: { piden: 'El número de cubitos.', estrategia: 'Cuenta cuántos cubitos caben a lo largo, a lo ancho y a lo alto, y multiplica.', pasos: [[tx`\dfrac{${a}}{${c}}\cdot\dfrac{${b}}{${c}}\cdot\dfrac{${h}}{${c}} = ${a / c}\cdot ${b / c}\cdot ${h / c}`, ''], [tx`= ${ans}`, '']], res: String(ans) }, key: `v6b${c},${a},${b},${h}`, sy: { e: `${a * b * h}/${c}**3` } });
+        if (R.int(0, 1) === 0) { const a = R.int(10, 40), b = R.int(10, 30), V = a * b * R.int(1, 6), ans = F(V, a * b); return X(NX(ans, [{ v: F(V, a + b), mis: 'calculo', e: 'suma' }, { v: F(V, 2 * (a + b)), mis: 'perim-area', e: 'perimetro' }, { v: V, mis: 'lectura', e: 'dato' }], { pos: true, u: 'cm' }), { q: `Un acuario con base rectangular de ${a} cm por ${b} cm tiene agua. Se mete por completo una piedra de ${V} cm³. ¿Cuántos centímetros sube el nivel del agua?`,
+          sol: {
+            v: 2, piden: 'Cuántos centímetros sube el nivel del agua.',
+            metodo: { f: 'volumen-prisma', t: 'El agua que sube forma un prisma: la base del acuario por la subida.' },
+            pasos: [
+              { t: `El agua desplazada mide lo mismo que la piedra: $${V}$ cm³.`, por: ['¿Por qué sube el agua?', 'La piedra ocupa un espacio que antes tenía agua. Esa agua sube y ocupa el mismo volumen.'] },
+              { t: `Área de la base: $${a} \\cdot ${b} = ${a * b}$. Si sube $s$ cm, la capa cumple $${a * b} \\cdot s = ${V}$.`, por: ['¿Por qué una capa?', 'El agua que sube toma la forma del acuario: un prisma con su base y altura $s$, la subida.'] },
+              { t: `Despeja: $s = ${V} \\div ${a * b} = ${fr(ans)}$. Sube $${fr(ans)}$ cm.`, por: ['¿Por qué se divide?', `Si divides los dos lados entre $${a * b}$, la igualdad se mantiene y queda sola la $s$.`] }
+            ],
+            comp: `Vuelve al enunciado: una capa de $${a} \\cdot ${b} \\cdot ${fr(ans)} = ${V}$ cm³ es justo la piedra.`,
+            si: {
+              suma: { t: `Dividiste entre $${a} + ${b}$. La base es un área: $${a} \\cdot ${b}$.`, paso: 2 },
+              perimetro: { t: `Dividiste entre el perímetro de la base. Hay que dividir entre su área, $${a * b}$.`, paso: 2 },
+              dato: { t: `$${V}$ es el volumen de la piedra. Falta repartirlo sobre la base.`, paso: 3 }
+            }, siSinError: 3
+          }, key: `v6a${a},${b},${V}`, sy: { e: `Rational(${V},${a * b})` } }); }
+        const c = R.pick([2, 3]), a = c * R.int(2, 6), b = c * R.int(2, 6), h = c * R.int(2, 6), ans = (a * b * h) / (c * c * c), abh = a * b * h, c3 = c * c * c;
+        return X(NX(ans, [{ v: abh / c, mis: 'vol-escala', e: 'entreArista' }, { v: abh / (c * c), mis: 'area-k', e: 'entreCara' }, { v: abh, mis: 'lectura', e: 'dato' }], { pos: true }), { q: `¿Cuántos cubitos de ${c} cm de arista caben exactamente en una caja de ${a} cm × ${b} cm × ${h} cm?`,
+          sol: {
+            v: 2, piden: 'Cuántos cubitos caben en la caja.',
+            metodo: { f: 'volumen-prisma', t: 'Cuenta cuántos cubitos caben a lo largo, a lo ancho y a lo alto, y multiplica.' },
+            pasos: [
+              { t: `A lo largo: $${a} \\div ${c} = ${a / c}$. A lo ancho: $${b} \\div ${c} = ${b / c}$. A lo alto: $${h} \\div ${c} = ${h / c}$.`, por: ['¿Por qué dividir cada medida?', `Cada cubito ocupa ${c} cm en cada dirección. Así se cuenta cuántos caben en fila.`] },
+              { t: `Multiplica: $${a / c} \\cdot ${b / c} \\cdot ${h / c} = ${ans}$. Caben ${ans} cubitos.`, por: ['¿Por qué multiplicar?', 'Una capa tiene filas por columnas de cubitos. Luego se apilan tantas capas como caben a lo alto.'] }
+            ],
+            comp: `Con volúmenes: la caja mide $${a} \\cdot ${b} \\cdot ${h} = ${abh}$ cm³ y cada cubito $${c} \\cdot ${c} \\cdot ${c} = ${c3}$. Y $${abh} \\div ${c3} = ${ans}$.`,
+            si: {
+              entreArista: { t: `Dividiste el volumen entre ${c}. Cada cubito ocupa $${c} \\cdot ${c} \\cdot ${c} = ${c3}$ cm³.`, paso: 1 },
+              entreCara: { t: 'Dividiste entre el área de una cara del cubito. Falta la tercera medida: la altura.', paso: 1 },
+              dato: { t: `$${abh}$ es el volumen de la caja en cm³. Cada cubito ocupa más de 1 cm³.`, paso: 1 }
+            }, siSinError: 2
+          }, key: `v6b${c},${a},${b},${h}`, sy: { e: `${abh}/${c}**3` } });
       } }
     ]
   };

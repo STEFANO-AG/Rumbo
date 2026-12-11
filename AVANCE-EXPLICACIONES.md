@@ -46,8 +46,8 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 6.4 Ley de senos (caso ambiguo) y ley de cosenos | 8 | 8 (mt64-1, mt64-2, mt64-3, mt64-4, mt64-5, mt64-6, mt64-7, mt64-8) | 100 % |
 | 6.5 Rectas en el plano | 9 | 9 (mt65-1, mt65-2, mt65-3, mt65-4, mt65-5, mt65-6, mt65-7, mt65-8, mt65-9) | 100 % |
 | 6.6 Circunferencia: ecuación ordinaria y general | 7 | 7 (mt66-1, mt66-2, mt66-3, mt66-4, mt66-5, mt66-6, mt66-7) | 100 % |
-| 7.1 Lectura de tablas y gráficos | 7 | 0 | 0 % |
+| 7.1 Lectura de tablas y gráficos | 7 | 7 (mt71-1, mt71-2, mt71-3, mt71-4, mt71-5, mt71-6, mt71-7) | 100 % |
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **267** | **89 %** |
+| **Total** | **299** | **274** | **92 %** |

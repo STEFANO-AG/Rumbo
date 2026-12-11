@@ -6713,6 +6713,106 @@
       no: '<p>$f(x + 1)$ no es $f(x) + 1$. Una relación con la misma $x$ y dos $y$ distintas no es función (falla la prueba de la recta vertical).</p>',
       porque: '<p>Si una entrada tuviera dos salidas, $f(x)$ no tendría un valor definido. Un denominador 0 o una raíz de un número negativo no dan un número real.</p>'
     }),
+    leccion: [
+      {
+        t: 'Qué es una función y cómo se evalúa',
+        para: 'La PAA usa la notación $f(x)$ en muchas preguntas. Hay que saber leerla y calcular con ella.',
+        palabras: [['Función', 'una regla que a cada entrada le da una sola salida.'], ['$f(x)$', 'se lee «efe de equis»: la salida de $f$ cuando la entrada es $x$. No es $f$ por $x$.']],
+        concreto: {
+          t: 'Una máquina recibe un número, lo duplica y le suma $1$. ¿Qué sale si entra $4$?',
+          pasos: [
+            { t: 'Duplica: $2 \\cdot 4 = 8$. Suma $1$: $8 + 1 = 9$.', por: ['¿Por qué en ese orden?', 'La máquina dice primero duplicar y luego sumar.'] }
+          ],
+          cierre: 'Sale $9$. Con letras: $f(x) = 2x + 1$ y $f(4) = 9$.'
+        },
+        metodo: {
+          t: 'Para hallar $f(a)$, cambia cada $x$ de la regla por $a$, entre paréntesis, y calcula.',
+          pasos: [
+            { t: 'Si $f(x) = x^2 - 3x$, entonces $f(-2) = (-2)^2 - 3(-2) = 4 + 6 = 10$.', por: ['¿Por qué entre paréntesis?', 'El menos es parte del número. Sin paréntesis, $-2^2$ daría $-4$.'] },
+            { t: 'Una función da una sola salida por entrada.', por: ['¿Qué pasa si una entrada da dos salidas?', 'Entonces la regla no es función. Por ejemplo, una tabla con $x = 1$ dos veces y salidas distintas.'] }
+          ],
+          conecta: 'La regla $f(x)$ es la máquina; el número entre paréntesis es lo que entra.'
+        },
+        ejemplo2: {
+          cambia: 'lo que entra es una expresión',
+          t: 'Si $f(x) = 2x + 1$, halla $f(a + 3)$.',
+          pasos: [
+            { t: 'Cambia $x$ por $(a + 3)$: $2(a + 3) + 1$.', por: ['¿Por qué el paréntesis?', 'Se duplica todo lo que entra, no solo la $a$.'] },
+            { t: 'Desarrolla: $2a + 6 + 1 = 2a + 7$.', por: ['¿Cómo se comprueba?', 'Con $a = 1$ entra $4$. Debe salir $f(4) = 9$, y $2 + 7 = 9$.'] }
+          ],
+          cierre: '$f(a + 3) = 2a + 7$. Entre lo que entre, la regla es la misma.'
+        },
+        error: 'Leer $f(3)$ como «$f$ por $3$». Es la salida cuando entra $3$.',
+        fichas: ['funcion'],
+        ahora: { q: 'Si $g(x) = 5 - x^2$, halla $g(3)$ y $g(-1)$.', sol: ['$g(3) = 5 - 9 = -4$.', '$g(-1) = 5 - (-1)^2 = 5 - 1 = 4$.'] }
+      },
+      {
+        t: 'Composición de funciones',
+        para: 'La PAA y la EPN piden $f(g(2))$: una función aplicada sobre el resultado de otra.',
+        palabras: [['$f(g(x))$', 'primero se aplica $g$; lo que sale entra en $f$. También se escribe $(f \\circ g)(x)$.']],
+        concreto: {
+          t: 'Una máquina $g$ suma $3$. Otra máquina $f$ duplica. Pones $2$ en $g$ y lo que sale entra en $f$.',
+          pasos: [
+            { t: 'Primero $g$: $2 + 3 = 5$.', por: ['¿Por qué empezar por $g$?', 'El número entra primero en $g$. $f$ recibe lo que sale de $g$.'] },
+            { t: 'Luego $f$: $2 \\cdot 5 = 10$.', por: ['¿Por qué $f$ recibe $5$ y no $2$?', 'El $2$ ya pasó por $g$ y se convirtió en $5$.'] }
+          ],
+          cierre: 'Sale $10$: $f(g(2)) = 10$.'
+        },
+        metodo: {
+          t: 'Resuelve de adentro hacia afuera, como en un paréntesis.',
+          pasos: [
+            { t: '$f(x) = x^2$ y $g(x) = x - 1$. $g(4) = 3$.', por: ['¿Por qué $g$ primero?', 'Está adentro: es lo primero que se calcula.'] },
+            { t: '$f(g(4)) = f(3) = 9$.', por: ['¿Y $g(f(4))$?', 'Sería $g(16) = 15$. El orden cambia el resultado.'] }
+          ],
+          conecta: 'Es la fila de máquinas del caso: adentro primero.'
+        },
+        ejemplo2: {
+          cambia: 'se pide la regla compuesta con letras',
+          t: 'Con $f(x) = x^2$ y $g(x) = x - 1$, halla $f(g(x))$.',
+          pasos: [
+            { t: 'Lo que sale de $g$ es $x - 1$. Ponlo en $f$: $(x - 1)^2$.', por: ['¿Por qué $(x - 1)^2$?', '$f$ eleva al cuadrado todo lo que entra.'] },
+            { t: 'Desarrolla: $x^2 - 2x + 1$.', por: ['¿Cómo se comprueba?', 'Con $x = 4$: $16 - 8 + 1 = 9$, igual que antes.'] }
+          ],
+          cierre: '$f(g(x)) = x^2 - 2x + 1$.'
+        },
+        error: 'Multiplicar las funciones: $f(g(x))$ no es $f(x) \\cdot g(x)$. Una entra dentro de la otra.',
+        fichas: ['composicion-funciones', 'funcion'],
+        ahora: { q: 'Si $f(x) = 3x$ y $g(x) = x + 2$, halla $g(f(1))$.', sol: ['Adentro: $f(1) = 3$.', 'Afuera: $g(3) = 5$.'] }
+      },
+      {
+        t: 'Dominio y recorrido',
+        para: 'La EPN pregunta qué valores puede tomar $x$ y qué valores puede dar una función.',
+        palabras: [['Dominio', 'los valores de $x$ que se pueden poner en la función.'], ['Recorrido', 'los valores que puede dar la función.']],
+        concreto: {
+          t: '¿Qué números puedes poner en $f(x) = \\dfrac{1}{x - 2}$?',
+          pasos: [
+            { t: 'Con $x = 2$ queda $\\dfrac{1}{0}$, que no existe.', por: ['¿Por qué no se divide para $0$?', 'Ningún número multiplicado por $0$ da $1$. La división no tiene respuesta.'] },
+            { t: 'Cualquier otro número sí sirve.', por: ['¿Por qué los demás sí sirven?', 'Para cualquier otro $x$, el denominador no es cero.'] }
+          ],
+          cierre: 'El dominio son todos los reales menos el $2$.'
+        },
+        metodo: {
+          t: 'Busca qué valores rompen la regla: un denominador cero o una raíz cuadrada de un negativo.',
+          pasos: [
+            { t: '$g(x) = \\sqrt{x - 3}$: necesita $x - 3 \\ge 0$, o sea $x \\ge 3$.', por: ['¿Por qué no negativos dentro de la raíz?', 'Ningún número real al cuadrado da negativo.'] },
+            { t: 'Dominio: $[3;\\ \\infty)$.', por: ['¿Por qué corchete en $3$?', '$\\sqrt{0} = 0$ sí existe.'] }
+          ],
+          conecta: 'En el caso, lo que rompía la regla era el denominador; aquí, la raíz.'
+        },
+        ejemplo2: {
+          cambia: 'se pide el recorrido',
+          t: '¿Qué valores puede dar $h(x) = x^2 + 1$?',
+          pasos: [
+            { t: '$x^2$ nunca es negativo: lo menor es $0$, cuando $x = 0$.', por: ['¿Por qué nunca negativo?', 'Un número por sí mismo da positivo o cero.'] },
+            { t: 'Entonces $h(x) \\ge 0 + 1 = 1$. Recorrido: $[1;\\ \\infty)$.', por: ['¿Llega a valores muy grandes?', 'Sí. Al crecer $x$, $x^2$ crece sin límite.'] }
+          ],
+          cierre: 'El dominio mira las entradas; el recorrido, las salidas.'
+        },
+        error: 'Confundir dominio con recorrido. El dominio es de $x$, lo que entra; el recorrido es de $f(x)$, lo que sale.',
+        fichas: ['dominio-recorrido', 'intervalos'],
+        ahora: { q: '¿Cuál es el dominio de $f(x) = \\dfrac{5}{x + 4}$?', sol: ['El denominador es cero si $x = -4$.', 'Dominio: todos los reales menos $-4$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [4, 5]],
     errores: ['Olvidar los paréntesis al reemplazar un negativo: $-2^2 = -4$ ✗ en lugar de $(-2)^2 = 4$.', 'Componer en el orden equivocado.', 'Poner en el dominio un valor que anula el denominador.', 'Confundir dominio (las $x$) con recorrido (las $y$).'],
     preguntas: [
@@ -6900,6 +7000,103 @@
       no: '<p>El movimiento horizontal va al revés del signo: $(x - 3)^2$ tiene el vértice en $x = 3$, no en $x = -3$.</p>',
       porque: '<p>En $g(x) = f(x - 3)$, la gráfica de $g$ hace en $x = 5$ lo que $f$ hacía en $x = 2$: todo ocurre 3 unidades más tarde, es decir, más a la derecha.</p>'
     }),
+    leccion: [
+      {
+        t: 'Trasladar gráficas',
+        para: 'La PAA muestra una gráfica movida y pregunta su ecuación, o al revés. Cada cambio en la fórmula mueve la gráfica de una forma.',
+        palabras: [['Trasladar', 'mover la gráfica sin girarla ni deformarla: arriba, abajo, a la derecha o a la izquierda.'], ['Vértice', 'el punto más bajo o más alto de una parábola.']],
+        concreto: {
+          t: 'Compara $y = x^2$ con $y = (x - 2)^2 + 1$.',
+          fig: L.fig({ kind: 'cart', x: [-4, 5], y: [-1, 7], grid: true, curves: [{ f: 'par', a: 1, h: 0, k: 0, d: true }, { f: 'par', a: 1, h: 2, k: 1 }], pts: [{ p: [0, 0], l: '(0; 0)' }, { p: [2, 1], l: '(2; 1)' }], alt: 'Parábola y = x² punteada con vértice en el origen, y la misma parábola movida con vértice en (2; 1)' }),
+          pasos: [
+            { t: '$y = x^2$ tiene el vértice en $(0;\\ 0)$.', por: ['¿Por qué ahí?', '$x^2$ nunca es negativo. Lo menor que da es $0$, cuando $x = 0$.'] },
+            { t: '$(x - 2)^2 + 1$ es lo menor cuando $x = 2$, y entonces vale $1$. Vértice: $(2;\\ 1)$.', por: ['¿Por qué en $x = 2$?', 'Ahí el paréntesis vale $0$. Es el nuevo «cero» de la parábola.'] }
+          ],
+          cierre: 'La parábola se movió $2$ a la derecha y $1$ hacia arriba.'
+        },
+        metodo: {
+          t: '$y = f(x - h) + k$ mueve la gráfica de $f$: $h$ unidades a la derecha y $k$ hacia arriba.',
+          pasos: [
+            { t: '$+k$ afuera sube la gráfica $k$ unidades.', por: ['¿Por qué sube?', 'A cada salida se le suma $k$. Todos los puntos suben lo mismo.'] },
+            { t: '$x - h$ adentro mueve a la derecha, no a la izquierda.', por: ['¿Por qué el signo parece al revés?', 'Para que la entrada valga $0$ hay que poner $x = h$. Lo que pasaba en $0$ ahora pasa en $h$.'] }
+          ],
+          conecta: 'En el caso, $h = 2$ y $k = 1$: dos a la derecha y uno arriba.'
+        },
+        ejemplo2: {
+          cambia: 'los signos son contrarios',
+          t: '¿Cómo se mueve $y = x^2$ para dar $y = (x + 3)^2 - 4$?',
+          pasos: [
+            { t: '$x + 3 = x - (-3)$: $h = -3$, tres a la izquierda.', por: ['¿Por qué a la izquierda?', 'El paréntesis vale $0$ cuando $x = -3$.'] },
+            { t: '$-4$ afuera: baja cuatro. Vértice: $(-3;\\ -4)$.', por: ['¿Por qué baja?', 'A cada salida se le resta $4$.'] }
+          ],
+          cierre: 'Se movió $3$ a la izquierda y $4$ hacia abajo.'
+        },
+        error: 'Mover hacia el lado del signo: $(x - 2)^2$ no va a la izquierda. El vértice está donde el paréntesis vale cero, en $x = 2$.',
+        fichas: ['transformaciones-funciones', 'forma-vertice'],
+        ahora: { q: '¿Dónde está el vértice de $y = (x - 5)^2 + 2$?', sol: ['El paréntesis vale $0$ en $x = 5$; ahí $y = 2$.', 'Vértice: $(5;\\ 2)$.'] }
+      },
+      {
+        t: 'Reflejar gráficas',
+        para: 'La PAA pregunta qué pasa con una gráfica si se cambia el signo de $f(x)$ o de $x$. Son reflejos, como en un espejo.',
+        palabras: [['Reflejar', 'dar vuelta la gráfica sobre un eje, como en un espejo.']],
+        concreto: {
+          t: 'El punto $(3;\\ 2)$ está en la gráfica de $f$. ¿Dónde queda en $y = -f(x)$?',
+          pasos: [
+            { t: 'La entrada sigue siendo $3$, pero la salida cambia de signo: $-2$.', por: ['¿Por qué solo cambia la $y$?', 'El menos está afuera: toca a la salida, no a la entrada.'] }
+          ],
+          cierre: 'El punto pasa a $(3;\\ -2)$. La gráfica se da vuelta sobre el eje $x$.'
+        },
+        metodo: {
+          t: '$y = -f(x)$ refleja sobre el eje $x$: $(a;\\ b)$ pasa a $(a;\\ -b)$. $y = f(-x)$ refleja sobre el eje $y$: $(a;\\ b)$ pasa a $(-a;\\ b)$.',
+          pasos: [
+            { t: 'Con $f(-x)$, el punto $(3;\\ 2)$ pasa a $(-3;\\ 2)$.', por: ['¿Por qué cambia la $x$?', 'Para que entre $3$ en $f$, ahora hay que poner $x = -3$.'] }
+          ],
+          conecta: 'Es el caso del inicio, pero con el menos adentro.'
+        },
+        ejemplo2: {
+          cambia: 'se juntan un reflejo y una traslación',
+          t: '¿Dónde queda el vértice $(1;\\ 4)$ de $f$ en $y = -f(x) + 2$?',
+          pasos: [
+            { t: 'Reflejo: $(1;\\ -4)$.', por: ['¿Por qué primero el reflejo?', 'El menos toca a $f(x)$ antes de sumar $2$.'] },
+            { t: 'Sube $2$: $(1;\\ -2)$.', por: ['¿Por qué solo cambia la $y$?', 'Todo ocurre afuera de $f$: solo se mueven las salidas.'] }
+          ],
+          cierre: 'El vértice queda en $(1;\\ -2)$.'
+        },
+        error: 'Confundir los ejes: $-f(x)$ cambia la $y$; $f(-x)$ cambia la $x$.',
+        fichas: ['transformaciones-funciones'],
+        ahora: { q: 'El punto $(-2;\\ 5)$ está en $f$. ¿Dónde queda en $y = f(-x)$?', sol: ['El menos está adentro: cambia la $x$.', 'Queda en $(2;\\ 5)$.'] }
+      },
+      {
+        t: 'Pendiente de una recta',
+        para: 'La PAA y la EPN piden la inclinación de una recta a partir de dos puntos o de su gráfica.',
+        palabras: [['Pendiente ($m$)', 'cuánto sube la recta por cada unidad que avanza a la derecha.']],
+        concreto: {
+          t: 'Una rampa sube $3$ m mientras avanzas $6$ m.',
+          pasos: [
+            { t: 'Por cada metro que avanzas, sube $3 \\div 6 = 0{,}5$ m.', por: ['¿Por qué dividir?', 'Se reparte la subida entre los metros avanzados.'] }
+          ],
+          cierre: 'La pendiente es $0{,}5$.'
+        },
+        metodo: {
+          t: '$m = \\dfrac{y_2 - y_1}{x_2 - x_1}$: lo que sube dividido para lo que avanza.',
+          pasos: [
+            { t: 'Por $(1;\\ 2)$ y $(4;\\ 8)$: $m = \\dfrac{8 - 2}{4 - 1} = \\dfrac{6}{3} = 2$.', por: ['¿Importa cuál punto va primero?', 'No, si mantienes el mismo orden arriba y abajo.'] }
+          ],
+          conecta: 'Es la rampa: subida $6$ y avance $3$.'
+        },
+        ejemplo2: {
+          cambia: 'la recta baja',
+          t: 'Pendiente por $(0;\\ 5)$ y $(2;\\ 1)$.',
+          pasos: [
+            { t: '$m = \\dfrac{1 - 5}{2 - 0} = \\dfrac{-4}{2} = -2$.', por: ['¿Qué dice el signo menos?', 'La recta baja de izquierda a derecha.'] }
+          ],
+          cierre: 'Pendiente $-2$: baja $2$ por cada unidad a la derecha.'
+        },
+        error: 'Poner las $x$ arriba: la pendiente es la subida sobre el avance, no al revés.',
+        fichas: ['pendiente'],
+        ahora: { q: 'Halla la pendiente por $(-1;\\ 3)$ y $(3;\\ 5)$.', sol: ['$m = \\dfrac{5 - 3}{3 - (-1)} = \\dfrac{2}{4}$.', '$m = \\dfrac{1}{2}$.'] }
+      }
+    ],
     ej: [[0, 2], [2, 3], [5, 4]],
     errores: ['Mover hacia el lado contrario en las traslaciones horizontales.', 'Confundir $-f(x)$ (refleja en el eje $x$) con $f(-x)$ (refleja en el eje $y$).', 'Leer el vértice de $(x + 2)^2 - 1$ como $(2;\\ -1)$.', 'Cambiar el orden de las coordenadas del vértice.'],
     preguntas: [
@@ -7056,6 +7253,74 @@
       no: '<p>No confundas el cargo fijo con el costo por unidad. El máximo de una cuadrática no está donde $y = 0$, sino en el vértice (justo en medio de las raíces).</p>',
       porque: '<p>Una parábola es simétrica: el vértice está a la misma distancia de las dos raíces. Completando el cuadrado, $ax^2 + bx + c = a\\left(x + \\dfrac{b}{2a}\\right)^2 + \\ldots$, que es mínimo (o máximo) cuando el paréntesis vale 0.</p>'
     }),
+    leccion: [
+      {
+        t: 'Modelos lineales',
+        para: 'La PAA describe situaciones que crecen igual cada vez: tarifas, ahorros, llenado. Se escriben como $y = mx + b$.',
+        palabras: [['Modelo lineal', 'una regla $y = mx + b$ que describe una situación real.'], ['Valor inicial ($b$)', 'cuánto vale $y$ cuando $x = 0$.'], ['Tasa de cambio ($m$)', 'cuánto cambia $y$ cada vez que $x$ aumenta en $1$.']],
+        concreto: {
+          t: 'Un tanque tiene $20$ litros y recibe $5$ litros por minuto.',
+          pasos: [
+            { t: 'Minuto $0$: $20$ L. Minuto $1$: $25$ L. Minuto $2$: $30$ L.', por: ['¿Por qué suma $5$ cada vez?', 'Cada minuto entran $5$ litros más.'] },
+            { t: 'Después de $x$ minutos: $y = 20 + 5x$.', por: ['¿Por qué $5x$?', 'Son $x$ minutos y en cada uno entran $5$ litros.'] }
+          ],
+          cierre: 'El modelo es $y = 5x + 20$: $m = 5$ y $b = 20$.'
+        },
+        metodo: {
+          t: 'Con una tabla: $m$ es el cambio de $y$ dividido para el cambio de $x$. $b$ es el valor de $y$ cuando $x = 0$.',
+          pasos: [
+            { t: 'Tabla: $x = 2$, $y = 11$; $x = 5$, $y = 20$. $m = \\dfrac{20 - 11}{5 - 2} = \\dfrac{9}{3} = 3$.', por: ['¿Por qué dividir?', 'En $3$ pasos de $x$, $y$ cambió $9$. Por cada paso, $3$.'] },
+            { t: '$b$: desde $x = 2$ retrocede $2$ pasos. $11 - 2 \\cdot 3 = 5$. Modelo: $y = 3x + 5$.', por: ['¿Por qué retroceder?', '$b$ es el valor en $x = 0$. Cada paso atrás resta $m$.'] }
+          ],
+          conecta: 'En el tanque, $m = 5$ litros por minuto y $b = 20$ litros al inicio.'
+        },
+        ejemplo2: {
+          cambia: 'la cantidad baja',
+          t: 'Un celular tiene $80$ % de batería y pierde $4$ % por hora. ¿Cuándo llega a $0$?',
+          pasos: [
+            { t: 'Modelo: $y = 80 - 4x$.', por: ['¿Por qué $-4x$?', 'Pierde: la tasa de cambio es negativa.'] },
+            { t: '$80 - 4x = 0$, así que $4x = 80$ y $x = 20$ horas.', por: ['¿Cómo se comprueba?', '$20$ horas por $4$ % son $80$ %.'] }
+          ],
+          cierre: 'Llega a $0$ a las $20$ horas.'
+        },
+        error: 'Confundir $m$ con $b$. En $y = 5x + 20$, lo que se suma cada minuto es $5$, no $20$.',
+        fichas: ['modelo-lineal', 'pendiente'],
+        ahora: { q: 'Un taxi cobra $1{,}50$ dólares al subir y $0{,}50$ por km. ¿Cuánto cuesta un viaje de $8$ km?', sol: ['Modelo: $y = 0{,}50x + 1{,}50$.', '$0{,}50 \\cdot 8 + 1{,}50 = 4 + 1{,}50 = 5{,}50$ dólares.'] }
+      },
+      {
+        t: 'Máximo y mínimo de un modelo cuadrático',
+        para: 'La PAA y la EPN preguntan la altura máxima de un objeto lanzado o la ganancia máxima. Está en el vértice de la parábola.',
+        palabras: [['Modelo cuadrático', 'una regla $y = ax^2 + bx + c$.'], ['Máximo y mínimo', 'si $a < 0$, la parábola abre hacia abajo y tiene un máximo; si $a > 0$, un mínimo.']],
+        concreto: {
+          t: 'Un rectángulo tiene $20$ m de perímetro. ¿Qué medidas dan el área más grande?',
+          pasos: [
+            { t: 'Largo más ancho suman $10$. Prueba: $1 \\cdot 9 = 9$, $3 \\cdot 7 = 21$, $5 \\cdot 5 = 25$, $7 \\cdot 3 = 21$.', por: ['¿Por qué suman $10$?', 'El perímetro es dos largos y dos anchos: la mitad, $10$, es un largo más un ancho.'] },
+            { t: 'El área sube y luego baja. Lo máximo está en el medio: $5$ por $5$.', por: ['¿Por qué en el medio?', 'Los valores se repiten a los dos lados: $21$ con $3$ y con $7$.'] }
+          ],
+          cierre: 'El área máxima es $25$ m², con $5$ m por $5$ m.'
+        },
+        metodo: {
+          t: 'El vértice está en $x = -\\dfrac{b}{2a}$. Reemplaza ese $x$ para hallar el máximo o el mínimo.',
+          pasos: [
+            { t: 'Área: $A = x(10 - x) = -x^2 + 10x$. Aquí $a = -1$ y $b = 10$.', por: ['¿De dónde sale $10 - x$?', 'Si el largo es $x$, el ancho es lo que falta para $10$.'] },
+            { t: '$x = -\\dfrac{10}{2 \\cdot (-1)} = 5$. $A = 5 \\cdot 5 = 25$.', por: ['¿Por qué es máximo y no mínimo?', '$a = -1$ es negativo: la parábola abre hacia abajo.'] }
+          ],
+          conecta: 'La fórmula da el mismo $5$ de la tabla, sin probar valores.'
+        },
+        ejemplo2: {
+          cambia: 'es una altura en el tiempo',
+          t: 'Una pelota sigue $h = -5t^2 + 20t$. ¿Cuál es su altura máxima?',
+          pasos: [
+            { t: '$t = -\\dfrac{20}{2 \\cdot (-5)} = 2$ s.', por: ['¿Qué dice el $2$?', 'Es el momento en que la pelota llega arriba.'] },
+            { t: '$h = -5 \\cdot 4 + 20 \\cdot 2 = -20 + 40 = 20$ m.', por: ['¿Por qué se reemplaza?', 'Preguntan la altura, no el tiempo. Responde lo que piden.'] }
+          ],
+          cierre: 'La altura máxima es $20$ m, a los $2$ s.'
+        },
+        error: 'Responder el $x$ del vértice cuando piden el valor máximo. Si piden la altura, hay que reemplazar.',
+        fichas: ['maximo-minimo-cuadratica', 'forma-vertice'],
+        ahora: { q: '¿Cuál es el valor mínimo de $y = x^2 - 6x + 11$?', sol: ['$x = -\\dfrac{-6}{2 \\cdot 1} = 3$.', '$y = 9 - 18 + 11 = 2$. El mínimo es $2$.'] }
+      }
+    ],
     ej: [[0, 2], [1, 3], [2, 4]],
     errores: ['Confundir el cargo fijo con el costo por unidad.', 'Calcular la pendiente al revés: $\\dfrac{\\Delta x}{\\Delta y}$.', 'Dar el tiempo del máximo cuando piden la altura máxima.', 'Usar $x = \\dfrac{b}{2a}$ sin el signo menos.'],
     preguntas: [

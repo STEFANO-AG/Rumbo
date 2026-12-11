@@ -79,9 +79,9 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 3.4 Ecuaciones racionales y con radicales | 3 |
 | 3.5 Inecuaciones lineales, cuadráticas y racionales | 3 |
 | 3.6 Valor absoluto: ecuaciones e inecuaciones | 2 |
-| 4.1 Concepto de función, notación f(x), dominio y recorrido | — |
-| 4.2 Gráficas y transformaciones | — |
-| 4.3 Funciones lineal y cuadrática como modelos | — |
+| 4.1 Concepto de función, notación f(x), dominio y recorrido | 3 |
+| 4.2 Gráficas y transformaciones | 3 |
+| 4.3 Funciones lineal y cuadrática como modelos | 2 |
 | 5.1 Punto, recta y distancia: postulado de la regla | — |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | — |
 | 5.3 Paralelismo y suma de ángulos del triángulo | — |
@@ -103,4 +103,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.3 Probabilidad de un evento simple | — |
 | N2 Problemas combinados tipo examen | — |
 
-Subtemas con lección nueva: 23 de 46.
+Subtemas con lección nueva: 26 de 46.

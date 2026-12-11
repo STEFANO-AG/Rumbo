@@ -229,7 +229,7 @@
         cur = { it, q, order: it.order || A.orderFor(q), open: !!(cfg.open && OPEN.can(q)), why: w, wOrder: w ? (it.wOrder || shuffle(q.why.o.map((_, i) => i))) : null };
         st = { sel: null, wsel: null, conf: null, val: '', unit: '', ed: {}, checked: false, hintN: 0, help: false, res: null };
         (window.__rumboFis = window.__rumboFis || {}).cur = cur; window.__rumboFis.sid = SID; // para pruebas automáticas
-        shown = now(); draw();
+        shown = now(); draw(); A.toQuestion();
       }
       function ready() { return (cur.open ? OPEN.ready(st, cur.q) : st.sel != null) && (!cur.why || st.wsel != null) && (!cfg.conf || st.conf != null); }
       function draw() {

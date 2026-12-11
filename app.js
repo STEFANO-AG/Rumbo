@@ -599,6 +599,12 @@
     app().innerHTML = (storageOk ? '' : '<div class="notice">No se pudo guardar el progreso en este navegador. Exporta una copia en Ajustes.</div>') + html;
     if (key) { const el = app().querySelector(key); if (el && !el.disabled) el.focus({ preventScroll: true }); }
   }
+  // Al pasar a otra pregunta, la página vuelve arriba para que se vea el inicio de la nueva (tema y enunciado):
+  // si no, se quedaba abajo, a la altura del botón que se tocó. Solo se llama al cambiar de pregunta, no al
+  // redibujar la misma (elegir una opción, pedir una pista). Con «reducir movimiento», el salto es directo.
+  function toQuestion() {
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
 
   // ---------- Vistas ----------
   // ---------- Bienvenida ----------
@@ -957,7 +963,7 @@
       $('#resp').onclick = () => { if (sel != null) answer(sel); };
       $('#idk').onclick = () => answer(null);
     }
-    function answer(a) { TEST.answers[TEST.i] = a; TEST.i++; sel = null; draw(); }
+    function answer(a) { TEST.answers[TEST.i] = a; TEST.i++; sel = null; draw(); toQuestion(); }
     function finish() {
       finished = true;
       const T0 = TEST; TEST = null;
@@ -1076,6 +1082,7 @@
       i++;
       if (i < qids.length) { setup(); draw(); }
       else { finished = true; document.removeEventListener('keydown', key); opts.onDone(results); }
+      toQuestion();
     }
     draw();
     function key(e) {
@@ -1360,7 +1367,7 @@
     function answer(a) {
       const q = inst(cur.q, cur.seed);
       cur.a = a; cur.ok = a != null && a === q.c; cur.done = true; sel = null;
-      save(); draw();
+      save(); draw(); toQuestion();
     }
     function key(e) {
       if (finished || dg.intro || !cur || e.target.tagName === 'INPUT') return;
@@ -1487,10 +1494,10 @@
         const t = cols.join('').trim(); if (t) s.answers[qid] = t; else delete s.answers[qid];
         save(); draw();
       });
-      app().querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ex.idx = +b.dataset.i; save(); draw(); });
+      app().querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ex.idx = +b.dataset.i; save(); draw(); toQuestion(); });
       const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
-      on('prev', () => { ex.idx--; save(); draw(); });
-      on('nxt', () => { ex.idx++; save(); draw(); });
+      on('prev', () => { ex.idx--; save(); draw(); toQuestion(); });
+      on('nxt', () => { ex.idx++; save(); draw(); toQuestion(); });
       on('mark', () => { if (s.marked[qid]) delete s.marked[qid]; else s.marked[qid] = 1; save(); draw(); });
       on('clr', () => { delete s.answers[qid]; if (s.gridCols) delete s.gridCols[qid]; save(); draw(); });
       on('sub', () => {
@@ -1733,7 +1740,7 @@
     try {
       fn({
         EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
-        isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
+        isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, toQuestion, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
         shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, passageWrap, lecturaBox, ERROR_CATS, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
       });
     } catch (e) { console.error('Rumbo: una extensión no se pudo cargar', e); }

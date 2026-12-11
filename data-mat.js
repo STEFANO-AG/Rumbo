@@ -7408,6 +7408,30 @@
     const t2 = D === 1 ? (allNeg ? tx`-\left(${t}\right)` : t) : (allNeg ? '-' : '') + tx`\dfrac{${t}}{${D}}`;
     return { t: t2, py, key: t2 };
   }
+  const ID63 = 'Pitagórica: $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$. Cociente: $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$. Recíprocas: $\\sec\\theta = \\dfrac{1}{\\cos\\theta}$ y $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.';
+  // Para cada etiqueta de SIMP6: [verbo del paso, pregunta del «¿Por qué?», respuesta].
+  function POR63(lab) {
+    const L = lab.split(':')[0].trim();
+    const PIT = '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$. De ahí salen $1 - \\cos^2\\theta = \\operatorname{sen}^2\\theta$ y $1 + \\tan^2\\theta = \\sec^2\\theta$.';
+    const COC = '$\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.';
+    const REC = '$\\sec\\theta = \\dfrac{1}{\\cos\\theta}$, $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$ y $\\cot\\theta = \\dfrac{1}{\\tan\\theta}$.';
+    return {
+      'pitagórica': ['Usa la pitagórica', '¿Qué dice la pitagórica?', PIT],
+      'se simplifica': ['Simplifica', '¿Qué se cancela?', 'Un factor que está arriba y abajo se cancela, porque su cociente es $1$.'],
+      'de cociente': ['Usa la de cociente', '¿Qué dice la identidad de cociente?', COC],
+      'dividir es multiplicar por el recíproco': ['Voltea la fracción', '¿Por qué se voltea?', 'Dividir entre una fracción es multiplicar por ella volteada.'],
+      'recíproca': ['Usa la recíproca', '¿Qué dicen las recíprocas?', REC],
+      'recíprocas': ['Usa las recíprocas', '¿Qué dicen las recíprocas?', REC],
+      'distributiva': ['Distribuye', '¿Qué es distribuir?', 'Multiplicar el factor de afuera por cada término del paréntesis.'],
+      'recíproca y pitagórica': ['Usa la recíproca y la pitagórica', '¿Qué identidades se usan?', '$\\cos\\theta\\sec\\theta = 1$, porque la secante es $1$ entre coseno. Y $1 - \\cos^2\\theta = \\operatorname{sen}^2\\theta$.'],
+      'pitagórica y recíproca': ['Usa la pitagórica y la recíproca', '¿Qué identidades se usan?', '$1 - \\operatorname{sen}^2\\theta = \\cos^2\\theta$. Y la secante es $1$ entre coseno.'],
+      'cuadrado de un binomio': ['Desarrolla el cuadrado', '¿Cómo se desarrolla?', '$(a + b)^2 = a^2 + 2ab + b^2$.'],
+      'de cociente y recíproca': ['Pasa a seno y coseno', '¿Qué identidades se usan?', 'La tangente es seno entre coseno, y la secante es $1$ entre coseno.'],
+      'recíproca y de cociente': ['Pasa a seno y coseno', '¿Qué identidades se usan?', 'La secante y la cosecante son $1$ entre coseno y $1$ entre seno. La tangente es seno entre coseno.'],
+      'diferencia de cuadrados': ['Factoriza', '¿Cómo se factoriza?', '$a^2 - b^2 = (a - b)(a + b)$.'],
+      '': ['Cancela', '¿Qué se cancela?', 'Dos términos iguales con signos contrarios suman cero.']
+    }[L];
+  }
   C.mt63 = {
     objetivo: ['Usar las identidades pitagóricas, recíprocas y de cociente', 'Simplificar expresiones trigonométricas', 'Hallar todas las razones a partir de una, con el signo del cuadrante'].concat(ACT6 ? ['Usar las fórmulas de suma, resta y ángulo doble'] : []),
     teoria: BOARD({
@@ -7423,9 +7447,20 @@
       { d: 2, kind: 'problema', tipo: 'Simplificar con identidades', micro: 'ident', gen: R => {
         const i = R.int(0, SIMP6.length - 1), [e, py, rk, st] = SIMP6[i], k = R.pick([1, 1, 2, 3]), K = s => (k === 1 ? s : s === '1' ? String(k) : k + s);
         const others = Object.keys(RES6).filter(z => z !== rk);
-        return X(EX(R, K(RES6[rk][0]), others.map(z => ({ t: K(RES6[z][0]), mis: z === SWF[rk] || (rk === 'sen2' && z === 'cos2') || (rk === 'cos' && z === 'sen') ? 'identidad' : null }))), {
-          q: `Simplifica por completo: $$${k === 1 ? e : tx`${k}\left(${e}\right)`}$$`,
-          sol: { piden: 'La expresión más simple equivalente.', estrategia: 'Pasar a senos y cosenos y usar $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$.', pasos: [[k === 1 ? e : tx`${k}\left(${e}\right)`, '']].concat(st.map(([t, a]) => [k === 1 ? t : t.replace(/^= /, tx`= ${k}\cdot\left(`) + tx`\right)`, a])).concat(k === 1 ? [] : [[tx`= ${K(RES6[rk][0])}`, '']]), res: K(RES6[rk][0]) },
+        const E0 = k === 1 ? e : tx`${k}\left(${e}\right)`;
+        const ex = st.map(([t]) => (k === 1 ? t : t.replace(/^= /, tx`= ${k}\cdot\left(`) + tx`\right)`));
+        const pasos = st.map(([, lab], j) => { const P = POR63(lab); return { t: `${P[0]}: $${j === 0 ? E0 + ' ' + ex[j] : ex[j].replace(/^= /, '')}$.`, por: [P[1], P[2]] }; });
+        if (k !== 1) pasos.push({ t: `Multiplica por ${k}: $${K(RES6[rk][0])}$.`, por: [`¿Qué pasa con el ${k}?`, 'Multiplica a toda la expresión, así que queda delante del resultado.'] });
+        return X(EX(R, K(RES6[rk][0]), others.map(z => Object.assign({ t: K(RES6[z][0]), mis: z === SWF[rk] || (rk === 'sen2' && z === 'cos2') || (rk === 'cos' && z === 'sen') ? 'identidad' : null }, z === SWF[rk] ? { e: 'cruzar' } : {}))), {
+          q: `Simplifica por completo: $$${E0}$$`,
+          sol: {
+            v: 2, piden: 'La expresión más simple que es igual a la dada.',
+            metodo: { f: 'identidades-fundamentales', t: 'Pasa todo a seno y coseno, y usa $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$.' },
+            pasos,
+            comp: 'Prueba con un ángulo, por ejemplo $60^{\\circ}$: la expresión dada y tu resultado deben dar el mismo número.',
+            si: { cruzar: { t: 'Cruzaste seno y coseno en una identidad. Recuerda: $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$.', paso: 1 } },
+            siSinError: pasos.length
+          },
           key: `i1${i},${k}`, sy: { e: `${k}*(${py})`, a: `${k}*(${RES6[rk][1]})` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Todas las razones a partir de una (con cuadrante)', micro: 'ident', gen: R => {
@@ -7438,54 +7473,143 @@
         const nosq = gf === 'sen' ? { s, c: QZ({ c: mul(F(1, q0), m * cS), r: 1 }) } : { s: QZ({ c: mul(F(1, q0), m * sS), r: 1 }), c };
         const RN = { sen: nosq.s, cos: nosq.c, tan: qdiv(nosq.s, nosq.c), cot: qdiv(nosq.c, nosq.s), sec: qdiv(QZ(1), nosq.c), csc: qdiv(QZ(1), nosq.s) };
         const thPy = { sen: ['', 'asin(A)', 'pi - asin(A)', 'pi + asin(A)', '2*pi - asin(A)'], cos: ['', 'acos(A)', 'pi - acos(A)', 'pi + acos(A)', '2*pi - acos(A)'] }[gf][qd].replace(/A/g, `Rational(${p0},${q0})`);
-        const other = gf === 'sen' ? 'cos' : 'sen', ov = RT[other];
-        return X(NX(ans, [{ v: QV(qneg(RT[af])), mis: 'cuadrante-signo' }, { v: QV(RT[SWF[af]]), mis: 'identidad' }, { v: QV(RN[af]), mis: 'pitagoras' }, { v: QV(qdiv(QZ(1), RT[af])), mis: 'identidad' }]), {
+        const other = gf === 'sen' ? 'cos' : 'sen', ov = RT[other], oNeg = (other === 'sen' ? sS : cS) < 0;
+        const DID = { sen: 'Es el seno que acabas de hallar.', cos: 'Es el coseno que acabas de hallar.', tan: 'Tangente es seno entre coseno.', cot: 'Cotangente es coseno entre seno.', sec: 'Secante es $1$ entre coseno.', csc: 'Cosecante es $1$ entre seno.' };
+        return X(NX(ans, [{ v: QV(qneg(RT[af])), mis: 'cuadrante-signo', e: 'signo' }, { v: QV(RT[SWF[af]]), mis: 'identidad', e: 'cruzar' }, { v: QV(RN[af]), mis: 'pitagoras', e: 'sinRaiz' }, { v: QV(qdiv(QZ(1), RT[af])), mis: 'identidad', e: 'invertida' }]), {
           q: `Si $${FNT[gf]}\\,\\theta = ${TX(QV(giv))}$ y $\\theta$ está en el cuadrante ${QR[qd]}, ¿cuánto vale $${FNT[af]}\\,\\theta$?`,
-          sol: { piden: `$${FNT[af]}\\,\\theta$ con su signo.`, estrategia: 'Pitagórica para la otra razón (el signo lo da el cuadrante) y luego cociente o recíproca.', pasos: [[tx`${FNT[other]}^2\theta = 1 - \left(${TX(QV(giv))}\right)^2 = ${fr(F(m, q0 * q0))}`, '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$'], [tx`${FNT[other]}\,\theta = ${(other === 'sen' ? sS : cS) < 0 ? '-' : '+'}\sqrt{${fr(F(m, q0 * q0))}} = ${TX(QV(ov))}`, `en el cuadrante ${QR[qd]} ${other === 'sen' ? 'el seno' : 'el coseno'} es ${(other === 'sen' ? sS : cS) < 0 ? 'negativo' : 'positivo'}`], [tx`${FNT[af]}\,\theta = ${TX(ans)}`, af === 'tan' || af === 'cot' ? 'de cociente' : af === 'sen' || af === 'cos' ? '' : 'recíproca']], res: TX(ans) },
+          sol: {
+            v: 2, piden: `El valor de $${FNT[af]}\\,\\theta$, con su signo.`,
+            metodo: { f: 'identidades-fundamentales', t: 'Con la pitagórica se halla la otra razón; el cuadrante da su signo. Las demás salen de cocientes.' },
+            pasos: [
+              { t: `Pitagórica: $${FNT[other]}^2\\theta = 1 - \\left(${TX(QV(giv))}\\right)^2 = ${fr(F(m, q0 * q0))}$.`, por: ['¿Por qué la pitagórica?', '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$. Si conoces una, despejas el cuadrado de la otra.'] },
+              { t: `Saca la raíz con el signo del cuadrante: $${FNT[other]}\\,\\theta = ${oNeg ? '-' : ''}\\sqrt{${fr(F(m, q0 * q0))}} = ${TX(QV(ov))}$.`, por: ['¿Por qué ese signo?', `En el cuadrante ${QR[qd]}, ${other === 'sen' ? 'el seno' : 'el coseno'} es ${oNeg ? 'negativo' : 'positivo'}. La raíz admite dos signos y el cuadrante elige uno.`] },
+              { t: `$${FNT[af]}\\,\\theta = ${TX(ans)}$.`, por: [`¿Cómo sale ${NOM6[af]}?`, `${DID[af]} Si abajo queda una raíz, se racionaliza.`] }
+            ],
+            comp: `Revisa la pitagórica: $\\left(${TX(QV(s))}\\right)^2 + \\left(${TX(QV(c))}\\right)^2 = 1$.`,
+            si: {
+              signo: { t: 'Pusiste el signo contrario al del cuadrante.', paso: 2 },
+              cruzar: { t: 'Usaste la razón compañera: cruzaste seno y coseno.', paso: 3 },
+              sinRaiz: { t: `Olvidaste sacar la raíz: $${fr(F(m, q0 * q0))}$ es el cuadrado de ${other === 'sen' ? 'el seno' : 'el coseno'}.`, paso: 2 },
+              invertida: { t: 'Pusiste la fracción al revés.', paso: 3 }
+            }, siSinError: 3
+          },
           key: `i2${gf}${p0},${q0}${qd}${af}`, sy: { e: `${FPY[af]}(${thPy})` } });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Cuál es una identidad?', gen: CV([
-        R => { const ok = R.pick(IDV); return { q: '¿Cuál de estas igualdades es una identidad (se cumple para todo ángulo $\\theta$ donde ambos lados existen)?', ok, wr: pickN(R, IDF, 4).map(t => ({ t, mis: 'identidad' })), s: { piden: 'La igualdad que siempre se cumple.', txt: `${ok} es una de las identidades fundamentales. Las otras fallan: por ejemplo, con $\\theta = 45^\\circ$, $\\operatorname{sen}\\theta + \\cos\\theta = \\sqrt{2} \\ne 1$; y la secante es $\\dfrac{1}{\\cos\\theta}$, no $\\dfrac{1}{\\operatorname{sen}\\theta}$.`, res: ok.replace(/\$/g, '') }, k: `i3a${IDV.indexOf(ok)}` }; },
-        R => { const ok = R.pick(IDF); return { q: '¿Cuál de estas igualdades NO es una identidad?', ok, wr: pickN(R, IDV, 4).map(t => ({ t, mis: 'identidad' })), s: { piden: 'La igualdad que falla para algún ángulo.', txt: `${ok} es falsa: basta probar un ángulo concreto, por ejemplo $\\theta = 30^\\circ$ o $\\theta = 45^\\circ$, y los dos lados no coinciden. Las demás son identidades fundamentales.`, res: ok.replace(/\$/g, '') }, k: `i3b${IDF.indexOf(ok)}` }; }
+        R => { const ok = R.pick(IDV); return { q: '¿Cuál de estas igualdades es una identidad (se cumple para todo ángulo $\\theta$ donde ambos lados existen)?', ok, wr: pickN(R, IDF, 4).map(t => ({ t, mis: 'identidad' })),
+          s: { v: 2, tipo: 'concepto', piden: 'La igualdad que se cumple para todos los ángulos.',
+            metodo: { f: 'identidades-fundamentales', t: 'Una identidad se cumple para todo ángulo. Las fundamentales son la pitagórica, las de cociente y las recíprocas.' },
+            pasos: [
+              { t: `${ok} es una de las identidades fundamentales.`, por: ['¿Cuáles son las fundamentales?', ID63] },
+              { t: 'Las otras fallan con algún ángulo. Con $45^{\\circ}$, por ejemplo, $\\operatorname{sen}\\theta + \\cos\\theta = \\sqrt{2}$, no $1$.', por: ['¿Cómo se descarta una igualdad?', 'Un solo ángulo donde los dos lados no coinciden demuestra que no es identidad.'] }
+            ], si: {}, siSinError: 1 }, k: `i3a${IDV.indexOf(ok)}` }; },
+        R => { const ok = R.pick(IDF); return { q: '¿Cuál de estas igualdades NO es una identidad?', ok, wr: pickN(R, IDV, 4).map(t => ({ t, mis: 'identidad' })),
+          s: { v: 2, tipo: 'concepto', piden: 'La igualdad que falla para algún ángulo.',
+            metodo: { f: 'identidades-fundamentales', t: 'Una identidad se cumple para todo ángulo. Si falla con uno, no es identidad.' },
+            pasos: [
+              { t: 'Prueba cada igualdad con un ángulo concreto, como $30^{\\circ}$ o $45^{\\circ}$.', por: ['¿Por qué probar un ángulo?', 'Una identidad se cumple para todos los ángulos. Si falla con uno, no es identidad.'] },
+              { t: `${ok} falla. Las demás son identidades fundamentales.`, por: ['¿Cuáles son las fundamentales?', ID63] }
+            ], si: {}, siSinError: 2 }, k: `i3b${IDF.indexOf(ok)}` }; }
       ]) },
       { d: 1, kind: 'concepto', tipo: '¿Qué identidad se usó?', gen: R => {
         const [f, t, ok] = R.pick(PR6);
-        return PROP(R, { from: f, to: t, ok, wr: NAMES6.filter(n => n !== ok).map(n => ({ t: n, mis: /Identidad/.test(n) ? 'identidad' : null })), why: `Se usó la ${ok.toLowerCase()}: ${{ 'Identidad pitagórica': '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ o una de sus formas ($1 + \\tan^2\\theta = \\sec^2\\theta$, $1 + \\cot^2\\theta = \\csc^2\\theta$).', 'Identidad de cociente': '$\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.', 'Identidad recíproca': '$\\sec\\theta = \\dfrac{1}{\\cos\\theta}$, $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.', 'Cuadrado de un binomio': '$(a + b)^2 = a^2 + 2ab + b^2$.', 'Diferencia de cuadrados': '$a^2 - b^2 = (a - b)(a + b)$ con $a = \\cos^2\\theta$ y $b = \\operatorname{sen}^2\\theta$.', 'Propiedad distributiva': '$a(b - c) = ab - ac$.' }[ok]}` });
+        const RULE = { 'Identidad pitagórica': '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ o una de sus formas, como $1 + \\tan^2\\theta = \\sec^2\\theta$.', 'Identidad de cociente': '$\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.', 'Identidad recíproca': '$\\sec\\theta = \\dfrac{1}{\\cos\\theta}$ y $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.', 'Cuadrado de un binomio': '$(a + b)^2 = a^2 + 2ab + b^2$.', 'Diferencia de cuadrados': '$a^2 - b^2 = (a - b)(a + b)$.', 'Propiedad distributiva': '$a(b - c) = ab - ac$.' };
+        const HINT = { 'Identidad pitagórica': 'Aparecen cuadrados de razones y un $1$.', 'Identidad de cociente': 'Una fracción de seno y coseno se vuelve tangente o cotangente.', 'Identidad recíproca': 'Aparece $1$ entre una razón, o una razón por su inversa.', 'Cuadrado de un binomio': 'Un paréntesis al cuadrado se abre en tres términos.', 'Diferencia de cuadrados': 'Una resta de dos cuadrados se vuelve un producto.', 'Propiedad distributiva': 'Un factor multiplica a cada término del paréntesis.' };
+        return X(PROP(R, { from: f, to: t, ok, wr: NAMES6.filter(n => n !== ok).map(n => ({ t: n, mis: /Identidad/.test(n) ? 'identidad' : null })), why: `Se usó la ${ok.toLowerCase()}: ${RULE[ok]}` }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'La regla que permite pasar de la primera expresión a la segunda.',
+            metodo: { f: 'identidades-fundamentales', t: 'Compara las dos expresiones, mira qué cambió y busca la regla que permite ese cambio.' },
+            pasos: [
+              { t: `Compara: $${f}$ pasó a ser $${t}$.`, por: ['¿Qué hay que mirar?', HINT[ok]] },
+              { t: `Eso es la ${ok.toLowerCase()}: ${RULE[ok]}`, por: ['¿Por qué no es otra regla?', 'Cada regla cambia la expresión de una forma distinta. Solo esta produce exactamente ese cambio.'] }
+            ], si: {}, siSinError: 2 } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Si sen θ + cos θ = k, hallar sen θ · cos θ', micro: 'ident', gen: R => {
         const w = R.int(0, 3);
+        const met = { f: 'identidades-fundamentales', t: 'Elevar al cuadrado o sumar fracciones hace aparecer $\\operatorname{sen}^2\\theta + \\cos^2\\theta$, que vale $1$.' };
+        const pPit = ['¿Por qué aparece un $1$?', '$\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ para cualquier ángulo.'];
         if (w <= 1) {
           const q = R.int(2, 7), p = R.int(1, Math.floor(q * 1.41)); if (p === q || gcd(p, q) !== 1) return null;
           const k = F(p, q), k2 = mul(k, k), ans = w === 0 ? div(sub(k2, 1), 2) : div(sub(F(1), k2), 2), op = w === 0 ? '+' : '-';
-          return X(NX(ans, [{ v: w === 0 ? sub(k2, 1) : sub(F(1), k2), mis: 'calculo' }, { v: div(k2, 2), mis: 'binom2' }, { v: neg(ans), mis: 'menos-parentesis' }, { v: div(k, 2), mis: 'binom2' }]), {
+          return X(NX(ans, [{ v: w === 0 ? sub(k2, 1) : sub(F(1), k2), mis: 'calculo', e: 'sinMitad' }, { v: div(k2, 2), mis: 'binom2', e: 'sinUno' }, { v: neg(ans), mis: 'menos-parentesis', e: 'signo' }, { v: div(k, 2), mis: 'binom2', e: 'sinElevar' }]), {
             q: `Si $${SEN}\\,\\theta ${op} \\cos\\theta = ${fr(k)}$, ¿cuánto vale $${SEN}\\,\\theta\\cos\\theta$?`,
-            sol: { piden: 'El producto $\\operatorname{sen}\\theta\\cos\\theta$.', estrategia: 'Elevar al cuadrado: aparece $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$ y el doble producto.', pasos: [[tx`(${SEN}\,\theta ${op} \cos\theta)^2 = \left(${fr(k)}\right)^2`, 'se eleva al cuadrado'], [tx`${SEN}^2\theta ${op} 2${SEN}\,\theta\cos\theta + \cos^2\theta = ${fr(k2)}`, 'cuadrado de un binomio'], [tx`1 ${op} 2${SEN}\,\theta\cos\theta = ${fr(k2)}`, 'pitagórica'], [tx`${SEN}\,\theta\cos\theta = ${w === 0 ? tx`\dfrac{${fr(k2)} - 1}{2}` : tx`\dfrac{1 - ${fr(k2)}}{2}`} = ${fr(ans)}`, 'se despeja']], res: fr(ans) },
+            sol: {
+              v: 2, piden: 'El valor del producto $\\operatorname{sen}\\theta\\cos\\theta$.', metodo: met,
+              pasos: [
+                { t: `Eleva al cuadrado los dos lados: $\\left(${fr(k)}\\right)^2 = ${fr(k2)}$.`, por: ['¿Por qué elevar al cuadrado?', 'Al desarrollar aparece el producto que piden, y también $\\operatorname{sen}^2\\theta + \\cos^2\\theta$.'] },
+                { t: `Desarrolla: $${SEN}^2\\theta ${op} 2${SEN}\\,\\theta\\cos\\theta + \\cos^2\\theta = ${fr(k2)}$.`, por: ['¿Cómo se desarrolla?', `$(a ${op} b)^2 = a^2 ${op} 2ab + b^2$.`] },
+                { t: `Usa la pitagórica: $1 ${op} 2${SEN}\\,\\theta\\cos\\theta = ${fr(k2)}$.`, por: pPit },
+                { t: `Despeja: $${SEN}\\,\\theta\\cos\\theta = ${w === 0 ? tx`\dfrac{${fr(k2)} - 1}{2}` : tx`\dfrac{1 - ${fr(k2)}}{2}`} = ${fr(ans)}$.`, por: ['¿Cómo se despeja?', w === 0 ? 'Resta $1$ en los dos lados y luego divide entre $2$.' : 'Resta $1$ en los dos lados, cambia el signo y divide entre $2$.'] }
+              ],
+              comp: `Revisa: $1 ${op} 2 \\cdot ${P_(fr(ans))} = ${fr(k2)}$, que es $\\left(${fr(k)}\\right)^2$.`,
+              si: {
+                sinMitad: { t: 'Olvidaste dividir entre $2$: el $2$ multiplica al producto.', paso: 4 },
+                sinUno: { t: 'Olvidaste el $1$ que sale de $\\operatorname{sen}^2\\theta + \\cos^2\\theta$.', paso: 3 },
+                signo: { t: 'Te equivocaste de signo al despejar.', paso: 4 },
+                sinElevar: { t: `Dividiste $${fr(k)}$ entre $2$ sin elevar al cuadrado.`, paso: 1 }
+              }, siSinError: 4
+            },
             key: `i5${w}${p},${q}`, sy: { e: `(lambda S: simplify(S[0][0]*S[0][1]))(solve([Eq(x${op}y,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
         }
         if (w === 2) {
           const q = R.int(1, 5), p = R.int(2 * q, 9 * q); if (gcd(p, q) !== 1) return null;
           const k = F(p, q), ans = div(F(1), k);
-          return X(NX(ans, [{ v: k, mis: 'identidad' }, { v: div(F(1), mul(k, 2)), mis: 'calculo' }, { v: sub(k, 1), mis: 'identidad' }]), {
+          return X(NX(ans, [{ v: k, mis: 'identidad', e: 'sinInvertir' }, { v: div(F(1), mul(k, 2)), mis: 'calculo' }, { v: sub(k, 1), mis: 'identidad' }]), {
             q: `Si $\\tan\\theta + \\cot\\theta = ${fr(k)}$, ¿cuánto vale $${SEN}\\,\\theta\\cos\\theta$?`,
-            sol: { piden: 'El producto $\\operatorname{sen}\\theta\\cos\\theta$.', estrategia: 'Pasar a senos y cosenos y sumar las fracciones.', pasos: [[tx`\dfrac{${SEN}\,\theta}{\cos\theta} + \dfrac{\cos\theta}{${SEN}\,\theta} = ${fr(k)}`, 'de cociente'], [tx`\dfrac{${SEN}^2\theta + \cos^2\theta}{${SEN}\,\theta\cos\theta} = ${fr(k)}`, 'denominador común'], [tx`\dfrac{1}{${SEN}\,\theta\cos\theta} = ${fr(k)} \;\Rightarrow\; ${SEN}\,\theta\cos\theta = ${fr(ans)}`, 'pitagórica']], res: fr(ans) },
+            sol: {
+              v: 2, piden: 'El valor del producto $\\operatorname{sen}\\theta\\cos\\theta$.', metodo: met,
+              pasos: [
+                { t: `Escribe con seno y coseno: $\\dfrac{${SEN}\\,\\theta}{\\cos\\theta} + \\dfrac{\\cos\\theta}{${SEN}\\,\\theta} = ${fr(k)}$.`, por: ['¿Qué identidades se usan?', 'Las de cociente: $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.'] },
+                { t: `Suma con denominador común: $\\dfrac{${SEN}^2\\theta + \\cos^2\\theta}{${SEN}\\,\\theta\\cos\\theta} = ${fr(k)}$.`, por: ['¿Cuál es el denominador común?', 'El producto $\\operatorname{sen}\\theta\\cos\\theta$. Cada numerador se multiplica por lo que le falta.'] },
+                { t: `Usa la pitagórica: $\\dfrac{1}{${SEN}\\,\\theta\\cos\\theta} = ${fr(k)}$, así que el producto es $${fr(ans)}$.`, por: ['¿Por qué se invierte?', 'Si $1$ entre un número da $k$, ese número es $1$ entre $k$.'] }
+              ],
+              comp: `Revisa: $1 \\div ${fr(ans)} = ${fr(k)}$.`,
+              si: { sinInvertir: { t: `$${fr(k)}$ es $1$ entre el producto. Falta invertirlo.`, paso: 3 } }, siSinError: 3
+            },
             key: `i5c${p},${q}`, sy: { e: `(lambda S: simplify(S[0][0]*S[0][1]))(solve([Eq(x/y+y/x,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
         }
         const q = R.int(2, 9), p = nz(R, -Math.floor(q / 2), Math.floor(q / 2)); if (gcd(Math.abs(p), q) !== 1) return null;
         const m = F(p, q), ans = add(F(1), mul(m, 2));
-        return X(NX(ans, [{ v: F(1), mis: 'binom2' }, { v: add(F(1), m), mis: 'calculo' }, { v: sub(F(1), mul(m, 2)), mis: 'menos-parentesis' }, { v: mul(m, 2), mis: 'identidad' }]), {
+        return X(NX(ans, [{ v: F(1), mis: 'binom2', e: 'sinProducto' }, { v: add(F(1), m), mis: 'calculo', e: 'sinDos' }, { v: sub(F(1), mul(m, 2)), mis: 'menos-parentesis', e: 'signo' }, { v: mul(m, 2), mis: 'identidad', e: 'sinUno' }]), {
           q: `Si $${SEN}\\,\\theta\\cos\\theta = ${fr(m)}$, ¿cuánto vale $(${SEN}\\,\\theta + \\cos\\theta)^2$?`,
-          sol: { piden: 'El cuadrado de la suma.', estrategia: 'Desarrollar el cuadrado y usar la pitagórica.', pasos: [[tx`(${SEN}\,\theta + \cos\theta)^2 = ${SEN}^2\theta + 2${SEN}\,\theta\cos\theta + \cos^2\theta`, 'cuadrado de un binomio'], [tx`= 1 + 2\left(${fr(m)}\right) = ${fr(ans)}`, 'pitagórica']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El valor de $(\\operatorname{sen}\\theta + \\cos\\theta)^2$.', metodo: met,
+            pasos: [
+              { t: `Desarrolla: $(${SEN}\\,\\theta + \\cos\\theta)^2 = ${SEN}^2\\theta + 2${SEN}\\,\\theta\\cos\\theta + \\cos^2\\theta$.`, por: ['¿Cómo se desarrolla?', '$(a + b)^2 = a^2 + 2ab + b^2$.'] },
+              { t: `Usa la pitagórica y reemplaza: $1 + 2 \\cdot ${P_(fr(m))} = ${fr(ans)}$.`, por: pPit }
+            ],
+            comp: `Un cuadrado no puede ser negativo, y $${fr(ans)}$ no lo es. Cuadra.`,
+            si: {
+              sinProducto: { t: 'Olvidaste el doble producto: $(a + b)^2 = a^2 + 2ab + b^2$.', paso: 1 },
+              sinDos: { t: 'El término del medio es $2ab$: faltó el $2$.', paso: 1 },
+              signo: { t: 'El doble producto se suma, no se resta.', paso: 2 },
+              sinUno: { t: 'Olvidaste que $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `i5d${p},${q}`, sy: { e: `(lambda S: simplify((S[0][0]+S[0][1])**2))(solve([Eq(x*y,Rational(${p},${q})),Eq(x**2+y**2,1)],[x,y]))` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Dada la tangente, evaluar un cociente', micro: 'ident', gen: R => {
         const q = R.int(1, 4), p = nz(R, -6, 6); if (gcd(Math.abs(p), q) !== 1) return null;
         const k = F(p, q), a = nz(R, -5, 5), b = nz(R, -5, 5), c = nz(R, -5, 5), d = nz(R, -5, 5);
         const den = add(mul(k, c), d); if (!den.n || (a === c && b === d)) return null;
-        const ans = div(add(mul(k, a), b), den), cd = add(F(c), mul(k, d));
+        const ans = div(add(mul(k, a), b), den), cd = add(F(c), mul(k, d)), num_ = add(mul(k, a), b);
         const L_ = (u, v) => M.lin([[u, tx`${SEN}\,\theta`], [v, tx`\cos\theta`]]), Lt = (u, v) => M.lin([[u, tx`\tan\theta`], [v, '']]);
-        return X(NX(ans, [{ v: cd.n ? div(add(F(a), mul(k, b)), cd) : null, mis: 'identidad' }, { v: F(a + b, c + d || 1), mis: 'cancela-terminos' }, { v: F(a, c), mis: 'cancela-terminos' }]), {
+        return X(NX(ans, [cd.n ? { v: div(add(F(a), mul(k, b)), cd), mis: 'identidad', e: 'cruzar' } : { v: null, mis: 'identidad' }, { v: F(a + b, c + d || 1), mis: 'cancela-terminos', e: 'sinTan' }, { v: F(a, c), mis: 'cancela-terminos', e: 'cancelar' }]), {
           q: `Si $\\tan\\theta = ${fr(k)}$, calcula $$\\dfrac{${L_(a, b)}}{${L_(c, d)}}$$`,
-          sol: { piden: 'El valor del cociente.', estrategia: 'Dividir numerador y denominador para $\\cos\\theta$: aparece $\\tan\\theta$.', pasos: [[tx`\dfrac{${L_(a, b)}}{${L_(c, d)}} = \dfrac{${Lt(a, b)}}{${Lt(c, d)}}`, 'se divide todo para $\\cos\\theta$'], [tx`= \dfrac{${a}\cdot ${P_(fr(k))} ${pm(b)}}{${c}\cdot ${P_(fr(k))} ${pm(d)}} = \dfrac{${fr(add(mul(k, a), b))}}{${fr(den)}}`, 'se reemplaza'], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: 'El valor del cociente.',
+            metodo: { f: 'identidades-fundamentales', t: 'Si dan la tangente, divide arriba y abajo entre $\\cos\\theta$: todo queda con $\\tan\\theta$.' },
+            pasos: [
+              { t: `Divide arriba y abajo entre $\\cos\\theta$: $\\dfrac{${L_(a, b)}}{${L_(c, d)}} = \\dfrac{${Lt(a, b)}}{${Lt(c, d)}}$.`, por: ['¿Por qué se puede dividir?', 'Dividir arriba y abajo entre lo mismo no cambia la fracción. Y $\\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta} = \\tan\\theta$.'] },
+              { t: `Reemplaza $\\tan\\theta = ${fr(k)}$: arriba $${a} \\cdot ${P_(fr(k))} ${pm(b)} = ${fr(num_)}$ y abajo $${c} \\cdot ${P_(fr(k))} ${pm(d)} = ${fr(den)}$.`, por: ['¿Cómo se opera?', 'Arriba y abajo por separado: primero la multiplicación y luego la suma.'] },
+              { t: `Divide: $\\dfrac{${fr(num_)}}{${fr(den)}} = ${fr(ans)}$.`, por: ['¿Cómo se divide entre una fracción?', 'Se multiplica por ella volteada.'] }
+            ],
+            comp: `Revisa la división: $${P_(fr(ans))} \\cdot ${P_(fr(den))} = ${fr(num_)}$.`,
+            si: {
+              cruzar: { t: 'Pusiste la tangente en el término del coseno. Al dividir entre $\\cos\\theta$, el seno se vuelve tangente y el coseno se vuelve $1$.', paso: 1 },
+              sinTan: { t: 'Sumaste los números como si seno y coseno valieran lo mismo.', paso: 1 },
+              cancelar: { t: 'Cancelaste términos de una suma. Solo se cancelan factores.', paso: 1 }
+            }, siSinError: 3
+          },
           key: `i6${p},${q},${a},${b},${c},${d}`, sy: { e: `(lambda t: (${a}*sin(t)+(${b})*cos(t))/(${c}*sin(t)+(${d})*cos(t)))(atan(Rational(${p},${q})))` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (identidades)', gen: R => {
@@ -7498,7 +7622,18 @@
         const sc = R.pick(SC), useBad = R.int(0, 3) > 0 ? R.pick(sc.bad) : null;
         let steps = sc.ok.slice(), bad = null, mis = null, why = 'Todos los pasos son válidos: cada uno usa una identidad fundamental o una regla del álgebra.';
         if (useBad) { const [at, s1, s2, m_, w_] = useBad; steps = sc.ok.slice(0, at).concat([s1, s2]); bad = at; mis = m_; why = w_; }
-        return STEPERR(R, { intro: `Un estudiante simplificó $${sc.e}$ así.`, steps, bad, mis, why });
+        const pProb = ['¿Cómo se comprueba?', 'Prueba con un ángulo, por ejemplo $60^{\\circ}$: el inicio y el final deben dar el mismo número.'];
+        const pasos = bad == null ? [
+          { t: 'Cada paso usa una regla válida: una identidad fundamental o una regla del álgebra.', por: ['¿Cómo se revisa un paso?', 'Busca qué regla lo justifica. Si ninguna lo hace, ahí está el error.'] },
+          { t: 'No hay error.', por: pProb }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', why] },
+          { t: `Lo correcto: $${bad === 0 ? sc.e : sc.ok[bad - 1].replace(/^= /, '')} ${sc.ok[bad]}$.`, por: pProb }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante simplificó $${sc.e}$ así.`, steps, bad, mis, why }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'identidades-fundamentales', t: 'Revisa cada paso con la regla que lo justifica: una identidad o una regla del álgebra.' },
+            pasos, si: {}, siSinError: bad == null ? 2 : 1 } });
       } },
       { d: 3, kind: 'problema', act: 'identidadesSumaYAnguloDoble', tipo: 'Fórmulas de suma y resta', micro: 'ident', gen: R => {
         for (let t = 0; t < 50; t++) {
@@ -7507,10 +7642,26 @@
           const fn = R.pick(['sen', 'cos']), sA = TRIG('sen', A), cA = TRIG('cos', A), sB = TRIG('sen', B), cB = TRIG('cos', B), sg = op === '+' ? 1 : -1;
           const form = (f, s) => (f === 'sen' ? [qmul(sA, cB), qk(s, qmul(cA, sB))] : [qmul(cA, cB), qk(-s, qmul(sA, sB))]);
           const ans = radSum(form(fn, sg));
-          const W = [{ t: radSum([TRIG(fn, A), qk(sg, TRIG(fn, B))]).t, mis: 'sen-suma' }, { t: radSum(form(fn, -sg)).t, mis: 'identidad' }, { t: radSum(form(SWF[fn], sg)).t, mis: 'identidad' }, { t: radSum(form(fn, sg).map(qneg)).t, mis: 'cuadrante-signo' }, { t: radSum([qmul(sA, sB), qmul(cA, cB)]).t, mis: 'identidad' }];
+          const W = [{ t: radSum([TRIG(fn, A), qk(sg, TRIG(fn, B))]).t, mis: 'sen-suma', e: 'sumaDirecta' }, { t: radSum(form(fn, -sg)).t, mis: 'identidad', e: 'signoMedio' }, { t: radSum(form(SWF[fn], sg)).t, mis: 'identidad', e: 'cruzar' }, { t: radSum(form(fn, sg).map(qneg)).t, mis: 'cuadrante-signo', e: 'signo' }, { t: radSum([qmul(sA, sB), qmul(cA, cB)]).t, mis: 'identidad' }];
+          const S2 = tx`${radSum(form(fn, sg).slice(0, 1)).t} ${op === (fn === 'sen' ? '+' : '-') ? '+' : '-'} \left(${radSum([qk(1, fn === 'sen' ? qmul(cA, sB) : qmul(sA, sB))]).t}\right)`;
+          const [, ssT, csT, qT] = refOf(tg), pos = (fn === 'sen' ? ssT : csT) > 0;
           const r = X(EX(R, ans.t, W), {
             q: `Usa $${DG(tg)} = ${DG(A)} ${op} ${DG(B)}$ para calcular el valor exacto de $${FNT[fn]}\\,${DG(tg)}$.`,
-            sol: { piden: `$${FNT[fn]}\\,${DG(tg)}$ exacto.`, estrategia: fn === 'sen' ? 'Seno de una suma o resta: el signo del medio es el mismo de la operación.' : 'Coseno de una suma o resta: el signo del medio es el CONTRARIO.', pasos: [[fn === 'sen' ? tx`${SEN}(${DG(A)} ${op} ${DG(B)}) = ${SEN}\,${DG(A)}\cos ${DG(B)} ${op} \cos ${DG(A)}\,${SEN}\,${DG(B)}` : tx`\cos(${DG(A)} ${op} ${DG(B)}) = \cos ${DG(A)}\cos ${DG(B)} ${op === '+' ? '-' : '+'} ${SEN}\,${DG(A)}\,${SEN}\,${DG(B)}`, 'fórmula'], [tx`= ${radSum(form(fn, sg).slice(0, 1)).t} ${op === (fn === 'sen' ? '+' : '-') ? '+' : '-'} \left(${radSum([qk(fn === 'sen' ? 1 : 1, fn === 'sen' ? qmul(cA, sB) : qmul(sA, sB))]).t}\right)`, 'valores notables'], [tx`= ${ans.t}`, '']], res: ans.t },
+            sol: {
+              v: 2, piden: `El valor exacto de $${FNT[fn]}\\,${DG(tg)}$.`,
+              metodo: { f: 'suma-angulo-doble', t: fn === 'sen' ? 'Seno de una suma o resta: el signo del medio es el mismo de la operación.' : 'Coseno de una suma o resta: el signo del medio es el contrario de la operación.' },
+              pasos: [
+                { t: `Fórmula: $${fn === 'sen' ? tx`${SEN}(${DG(A)} ${op} ${DG(B)}) = ${SEN}\,${DG(A)}\cos ${DG(B)} ${op} \cos ${DG(A)}\,${SEN}\,${DG(B)}` : tx`\cos(${DG(A)} ${op} ${DG(B)}) = \cos ${DG(A)}\cos ${DG(B)} ${op === '+' ? '-' : '+'} ${SEN}\,${DG(A)}\,${SEN}\,${DG(B)}`}$.`, por: ['¿Qué signo va en el medio?', fn === 'sen' ? 'En el seno, el mismo de la operación.' : 'En el coseno, el contrario de la operación.'] },
+                { t: `Reemplaza los valores notables y opera: $${S2} = ${ans.t}$.`, por: ['¿Cómo se opera?', 'Multiplica las fracciones: raíz por raíz da la raíz del producto, como $\\sqrt{2} \\cdot \\sqrt{3} = \\sqrt{6}$. Luego junta con el mismo denominador.'] }
+              ],
+              comp: `Revisa el signo: $${DG(tg)}$ está en el cuadrante ${QR[qT]}, donde ${fn === 'sen' ? 'el seno' : 'el coseno'} es ${pos ? 'positivo' : 'negativo'}.`,
+              si: {
+                sumaDirecta: { t: `$${FNT[fn]}(A ${op} B)$ no es $${FNT[fn]}\\,A ${op} ${FNT[fn]}\\,B$. Hay que usar la fórmula.`, paso: 1 },
+                signoMedio: { t: 'Pusiste el signo del medio al revés.', paso: 1 },
+                cruzar: { t: 'Usaste la fórmula de la otra razón.', paso: 1 },
+                signo: { t: 'Cambiaste el signo de todo el resultado.', paso: 2 }
+              }, siSinError: 2
+            },
             key: `i8${A}${op}${B}${fn}`, sy: { e: TPY(fn, tg), a: ans.py } });
           if (r) return r;
         }
@@ -7521,9 +7672,25 @@
         const s = F(op, c), co = F(qd === 2 ? -ad : ad, c), s2 = mul(F(2), mul(s, co)), c2 = sub(mul(co, co), mul(s, s)), ans = af === 'sen' ? s2 : af === 'cos' ? c2 : (c2.n ? div(s2, c2) : null);
         if (!ans) return null;
         const giv = gf === 'sen' ? s : co, thPy = gf === 'sen' ? (qd === 1 ? `asin(Rational(${op},${c}))` : `pi - asin(Rational(${op},${c}))`) : `acos(Rational(${co.n},${co.d}))`;
-        return X(NX(ans, [{ v: af === 'sen' ? mul(F(2), s) : af === 'cos' ? mul(F(2), co) : div(mul(F(2), s), co), mis: 'angulo-doble' }, { v: neg(ans), mis: 'cuadrante-signo' }, { v: af === 'cos' ? sub(mul(s, s), mul(co, co)) : mul(s, co), mis: 'identidad' }]), {
+        const rhs = af === 'sen' ? tx`2\cdot ${P_(fr(s))}\cdot ${P_(fr(co))}` : af === 'cos' ? tx`${fr(mul(co, co))} - ${fr(mul(s, s))}` : tx`\dfrac{${fr(s2)}}{${fr(c2)}}`;
+        const fo = af === 'sen' ? tx`${SEN}\,2\theta = 2${SEN}\,\theta\cos\theta` : af === 'cos' ? tx`\cos 2\theta = \cos^2\theta - ${SEN}^2\theta` : tx`\tan 2\theta = \dfrac{${SEN}\,2\theta}{\cos 2\theta}`;
+        return X(NX(ans, [{ v: af === 'sen' ? mul(F(2), s) : af === 'cos' ? mul(F(2), co) : div(mul(F(2), s), co), mis: 'angulo-doble', e: 'dobleDirecto' }, { v: neg(ans), mis: 'cuadrante-signo', e: 'signo' }, { v: af === 'cos' ? sub(mul(s, s), mul(co, co)) : mul(s, co), mis: 'identidad', e: 'formula' }]), {
           q: `Si $${FNT[gf]}\\,\\theta = ${fr(giv)}$ y $\\theta$ está en el cuadrante ${QR[qd]}, ¿cuánto vale $${FNT[af]}\\,2\\theta$?`,
-          sol: { piden: `$${FNT[af]}\\,2\\theta$.`, estrategia: 'Hallar seno y coseno de $\\theta$ (con el signo del cuadrante) y usar la fórmula del ángulo doble.', pasos: [[tx`${SEN}\,\theta = ${fr(s)},\quad \cos\theta = ${fr(co)}`, `pitagórica; cuadrante ${QR[qd]}`], [af === 'sen' ? tx`${SEN}\,2\theta = 2${SEN}\,\theta\cos\theta = 2\cdot ${P_(fr(s))}\cdot ${P_(fr(co))}` : af === 'cos' ? tx`\cos 2\theta = \cos^2\theta - ${SEN}^2\theta = ${fr(mul(co, co))} - ${fr(mul(s, s))}` : tx`\tan 2\theta = \dfrac{${SEN}\,2\theta}{\cos 2\theta} = \dfrac{${fr(s2)}}{${fr(c2)}}`, 'ángulo doble'], [tx`= ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `El valor de $${FNT[af]}\\,2\\theta$.`,
+            metodo: { f: 'suma-angulo-doble', t: 'Halla seno y coseno de $\\theta$, con el signo del cuadrante, y usa la fórmula del ángulo doble.' },
+            pasos: [
+              { t: `Con Pitágoras y el cuadrante: $${SEN}\\,\\theta = ${fr(s)}$ y $\\cos\\theta = ${fr(co)}$.`, por: ['¿Por qué esos signos?', `En el cuadrante ${QR[qd]}, el seno es positivo y el coseno es ${qd === 2 ? 'negativo' : 'positivo'}.`] },
+              { t: `Fórmula: $${fo}$.`, por: ['¿Cuál es la fórmula?', 'Seno doble: $2\\operatorname{sen}\\theta\\cos\\theta$. Coseno doble: $\\cos^2\\theta - \\operatorname{sen}^2\\theta$. Tangente doble: seno doble entre coseno doble.'] },
+              { t: `Reemplaza y opera: $${rhs} = ${fr(ans)}$.`, por: ['¿Cómo se opera?', 'Multiplica o resta las fracciones con cuidado de los signos.'] }
+            ],
+            comp: `Revisa la pitagórica: $\\left(${fr(s)}\\right)^2 + \\left(${fr(co)}\\right)^2 = 1$.`,
+            si: {
+              dobleDirecto: { t: 'Multiplicaste la razón por $2$. El ángulo doble no duplica el valor: usa la fórmula.', paso: 2 },
+              signo: { t: 'Te equivocaste con el signo del coseno en ese cuadrante.', paso: 1 },
+              formula: { t: 'Usaste mal la fórmula del ángulo doble.', paso: 2 }
+            }, siSinError: 3
+          },
           key: `i9${op},${ad},${qd},${gf},${af}`, sy: { e: `${FPY[af]}(2*(${thPy}))` } });
       } }
     ]

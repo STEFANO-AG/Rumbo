@@ -1632,6 +1632,35 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'A $10$ m de un edificio, se ve su punta con $45^{\\circ}$. Altura: $10 \\cdot \\tan 45^{\\circ} = 10 \\cdot 1 = 10$ m.',
     error: 'Medir el ángulo de depresión desde la vertical en vez de la horizontal.',
     rel: ['razones-trigonometricas', 'paralelas-transversal']
+  },
+  'identidades-fundamentales': {
+    t: 'Identidades trigonométricas fundamentales', tema: 'mt63', exam: 'EPN',
+    que: 'Una identidad es una igualdad que se cumple para todo ángulo. Sirve para simplificar y para hallar una razón a partir de otra.',
+    cuando: 'Piden simplificar, comprobar una igualdad, o dan una razón y piden otra.',
+    como: [
+      'Pitagórica: $\\operatorname{sen}^2\\theta + \\cos^2\\theta = 1$.',
+      'Cociente: $\\tan\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta}$ y $\\cot\\theta = \\dfrac{\\cos\\theta}{\\operatorname{sen}\\theta}$.',
+      'Recíprocas: $\\sec\\theta = \\dfrac{1}{\\cos\\theta}$ y $\\csc\\theta = \\dfrac{1}{\\operatorname{sen}\\theta}$.',
+      'Para simplificar, pasa todo a seno y coseno.'
+    ],
+    porque: 'En el círculo unitario, el punto del ángulo es $(\\cos\\theta;\\ \\operatorname{sen}\\theta)$ y está a distancia $1$ del origen. Por Pitágoras, $\\cos^2\\theta + \\operatorname{sen}^2\\theta = 1$.',
+    ejemplo: '$\\tan\\theta\\cos\\theta = \\dfrac{\\operatorname{sen}\\theta}{\\cos\\theta} \\cdot \\cos\\theta = \\operatorname{sen}\\theta$.',
+    error: 'Escribir $\\operatorname{sen}\\theta + \\cos\\theta = 1$ sin los cuadrados. Con $45^{\\circ}$ da $\\sqrt{2}$, no $1$.',
+    rel: ['circulo-unitario', 'razones-trigonometricas', 'suma-angulo-doble']
+  },
+  'suma-angulo-doble': {
+    t: 'Suma de ángulos y ángulo doble', tema: 'mt63', exam: 'EPN',
+    que: 'Fórmulas para el seno y el coseno de una suma, una resta o el doble de un ángulo.',
+    cuando: 'El ángulo no es notable pero se escribe como suma o resta de notables, como $75^{\\circ} = 45^{\\circ} + 30^{\\circ}$. O piden $2\\theta$.',
+    como: [
+      '$\\operatorname{sen}(A \\pm B) = \\operatorname{sen}A\\cos B \\pm \\cos A\\operatorname{sen}B$.',
+      '$\\cos(A \\pm B) = \\cos A\\cos B \\mp \\operatorname{sen}A\\operatorname{sen}B$: el signo cambia.',
+      '$\\operatorname{sen}2\\theta = 2\\operatorname{sen}\\theta\\cos\\theta$ y $\\cos 2\\theta = \\cos^2\\theta - \\operatorname{sen}^2\\theta$.'
+    ],
+    porque: 'Las fórmulas del ángulo doble salen de las de suma con $A = B = \\theta$. Las de suma se deducen girando puntos en el círculo unitario.',
+    ejemplo: '$\\operatorname{sen}2\\theta$ con $\\operatorname{sen}\\theta = \\dfrac{3}{5}$ y $\\cos\\theta = \\dfrac{4}{5}$: $2 \\cdot \\dfrac{3}{5} \\cdot \\dfrac{4}{5} = \\dfrac{24}{25}$.',
+    error: 'Creer que $\\operatorname{sen}2\\theta = 2\\operatorname{sen}\\theta$, o que $\\operatorname{sen}(A + B) = \\operatorname{sen}A + \\operatorname{sen}B$.',
+    rel: ['identidades-fundamentales', 'valores-notables']
   }
 };
 

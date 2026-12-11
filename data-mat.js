@@ -1692,6 +1692,112 @@
       no: '<p>Subir 20 % y luego bajar 20 % NO deja igual: $1{,}2 \\cdot 0{,}8 = 0{,}96$. No uses regla de tres directa cuando una cantidad aumenta y la otra disminuye (es inversa).</p>',
       porque: '<p>En la directa, si una se multiplica por $k$ la otra también: el cociente no cambia. En la inversa, si una se multiplica por $k$ la otra se divide para $k$: el producto no cambia. Los porcentajes sucesivos se aplican sobre valores distintos, por eso se multiplican.</p>'
     }),
+    leccion: [
+      {
+        t: 'Proporciones y regla de tres',
+        para: 'En la EPN y en la PAA aparecen recetas, escalas y precios por unidad. Si dos cantidades crecen juntas, con tres datos hallas el cuarto.',
+        palabras: [['Razón', 'una comparación por división. «$3$ de cada $4$» es la razón $\\dfrac{3}{4}$.'], ['Proporción', 'una igualdad de dos razones, como $\\dfrac{3}{4} = \\dfrac{6}{8}$.'], ['Directamente proporcionales', 'si una cantidad se duplica, la otra también se duplica.']],
+        concreto: {
+          t: '$4$ cuadernos cuestan $6$ dólares. ¿Cuánto cuestan $10$ cuadernos?',
+          pasos: [
+            { t: 'Halla el precio de $1$ cuaderno: $6 \\div 4 = 1{,}5$ dólares.', por: ['¿Por qué dividir para 4?', 'Los $6$ dólares se reparten por igual entre los $4$ cuadernos.'] },
+            { t: 'Multiplica por $10$: $1{,}5 \\cdot 10 = 15$ dólares.', por: ['¿Por qué multiplicar?', 'Cada cuaderno cuesta lo mismo. Diez cuadernos cuestan diez veces eso.'] }
+          ],
+          cierre: 'Los $10$ cuadernos cuestan $15$ dólares.'
+        },
+        metodo: {
+          t: 'Escribe dos razones con las mismas unidades en el mismo lugar e iguálalas.',
+          pasos: [
+            { t: 'Plantea, cuadernos sobre dólares: $\\dfrac{4}{6} = \\dfrac{10}{x}$.', por: ['¿Por qué cuadernos arriba en las dos?', 'Cada razón compara lo mismo: cuadernos con dólares. Si cambias el orden en una, la igualdad deja de ser cierta.'] },
+            { t: 'Multiplica en cruz: $4x = 6 \\cdot 10 = 60$.', por: ['¿Por qué se puede multiplicar en cruz?', 'Es multiplicar los dos lados por $6$ y por $x$. Así se van los denominadores.'] },
+            { t: 'Divide para $4$: $x = 60 \\div 4 = 15$.', por: ['¿Por qué dividir para 4?', '$4x$ es cuatro veces $x$. Para dejar sola a $x$, se divide para $4$ en los dos lados.'] }
+          ],
+          conecta: 'En el caso hiciste $6 \\div 4$ y luego por $10$. La regla de tres hace $6 \\cdot 10$ y luego $\\div 4$: las mismas cuentas en otro orden.'
+        },
+        ejemplo2: {
+          cambia: 'piden la cantidad, no el precio',
+          t: 'Con el mismo precio, ¿cuántos cuadernos compras con $21$ dólares?',
+          pasos: [
+            { t: 'Plantea: $\\dfrac{4}{6} = \\dfrac{x}{21}$.', por: ['¿Por qué ahora $x$ va arriba?', '$x$ son cuadernos, y los cuadernos van arriba en las dos razones.'] },
+            { t: 'Multiplica en cruz: $6x = 4 \\cdot 21 = 84$, así que $x = 84 \\div 6 = 14$.', por: ['¿Cómo se divide $84 \\div 6$ de cabeza?', '$60 \\div 6 = 10$ y $24 \\div 6 = 4$. Juntos dan $14$.'] }
+          ],
+          cierre: 'Compras $14$ cuadernos. Comprueba con el precio de uno: $14 \\cdot 1{,}5 = 21$.'
+        },
+        error: 'Cruzar las unidades: $\\dfrac{4}{6} = \\dfrac{x}{10}$ mezcla cuadernos con dólares. Además, la regla de tres directa solo sirve si las dos cantidades crecen juntas.',
+        fichas: ['razones', 'regla-de-tres'],
+        ahora: { q: 'Una receta usa $3$ huevos para $12$ galletas. ¿Cuántos huevos se necesitan para $20$ galletas?', sol: ['Plantea $\\dfrac{3}{12} = \\dfrac{x}{20}$. En cruz: $12x = 3 \\cdot 20 = 60$.', 'Divide para $12$: $x = 60 \\div 12 = 5$ huevos.'] }
+      },
+      {
+        t: 'Cambios porcentuales sucesivos',
+        para: 'En la EPN y en la PAA aparecen precios que suben y luego bajan, o dos descuentos seguidos. Aquí aprendes cuánto cambió el precio al final.',
+        palabras: [['Porcentaje', 'cuántos de cada $100$. El $25\\,\\%$ de algo es $25$ de cada $100$.'], ['Multiplicador', 'el número por el que multiplicas para aplicar un cambio. Subir $20\\,\\%$ es multiplicar por $1{,}20$.'], ['«Sobre el nuevo precio»', 'el segundo cambio se calcula con el precio que dejó el primero.']],
+        concreto: {
+          t: 'Un precio de $100$ dólares sube $20\\,\\%$ y luego baja $20\\,\\%$.',
+          pasos: [
+            { t: 'Sube: el $20\\,\\%$ de $100$ es $20$, y $100 + 20 = 120$.', por: ['¿Cómo se saca el 20 % de 100?', 'El $10\\,\\%$ es $10$ (corres la coma). El $20\\,\\%$ es el doble: $20$.'] },
+            { t: 'Baja: el $20\\,\\%$ de $120$ es $24$, y $120 - 24 = 96$.', por: ['¿Por qué baja 24 y no 20?', 'El segundo $20\\,\\%$ se saca de $120$, el precio que dejó la subida. El $10\\,\\%$ de $120$ es $12$, y el doble es $24$.'] },
+            { t: 'Compara: de $100$ a $96$ bajó $4$, o sea el $4\\,\\%$.', por: ['¿Por qué bajar 4 es bajar el 4 %?', 'El precio de partida es $100$. Bajar $4$ de cada $100$ es bajar el $4\\,\\%$.'] }
+          ],
+          cierre: 'No volvió a $100$: bajó el $4\\,\\%$.'
+        },
+        metodo: {
+          t: 'Cada cambio se convierte en un multiplicador, y los multiplicadores se multiplican.',
+          pasos: [
+            { t: 'Subir $20\\,\\%$ es multiplicar por $1{,}20$.', por: ['¿Por qué por 1,20?', 'Quedas con el $120\\,\\%$ del precio, y $120 \\div 100 = 1{,}20$.'] },
+            { t: 'Bajar $20\\,\\%$ es multiplicar por $0{,}80$.', por: ['¿Por qué por 0,80 y no por 0,20?', 'Quedas con el $80\\,\\%$, y $80 \\div 100 = 0{,}80$. Con $0{,}20$ obtendrías solo lo que se quita.'] },
+            { t: 'Junta los dos: $1{,}20 \\cdot 0{,}80 = 1{,}20 - 0{,}24 = 0{,}96$.', por: ['¿Cómo se hace de cabeza?', 'Multiplicar por $0{,}80$ es quitar el $20\\,\\%$. El $20\\,\\%$ de $1{,}20$ es $0{,}24$.'] },
+            { t: 'Lee el resultado: $0{,}96$ es el $96\\,\\%$, así que bajó el $4\\,\\%$.', por: ['¿Cómo se sabe si subió o bajó?', 'Si el resultado es mayor que $1$, subió. Si es menor que $1$, bajó.'] }
+          ],
+          conecta: 'Son los mismos números del caso divididos para $100$: el $120$ es $1{,}20$ y el $96$ es $0{,}96$.'
+        },
+        ejemplo2: {
+          cambia: 'el orden de los cambios',
+          t: 'El precio de $100$ primero baja $20\\,\\%$ y luego sube $20\\,\\%$.',
+          pasos: [
+            { t: 'Baja: $100 - 20 = 80$.', por: ['¿Por qué se quitan 20?', 'El $20\\,\\%$ de $100$ es $20$.'] },
+            { t: 'Sube: el $20\\,\\%$ de $80$ es $16$, y $80 + 16 = 96$.', por: ['¿Por qué sube 16 y no 20?', 'Ahora el $20\\,\\%$ se saca de $80$, el precio que dejó la bajada.'] },
+            { t: 'Con multiplicadores: $0{,}80 \\cdot 1{,}20 = 0{,}96$. El final es el mismo.', por: ['¿Por qué el orden no cambia el final?', 'Al multiplicar, el orden no cambia el resultado. Sí cambia el precio del medio: $80$ en vez de $120$.'] }
+          ]
+        },
+        error: 'Creer que subir $20\\,\\%$ y bajar $20\\,\\%$ deja el precio igual. Falla porque los dos porcentajes se sacan de precios distintos: $100$ y $120$.',
+        fichas: ['pct-sucesivos', 'pct-multiplicador', 'porcentaje'],
+        ahora: { q: 'Un precio sube $10\\,\\%$ y después sube otro $10\\,\\%$. ¿Cuánto subió en total?', sol: ['Con precio $100$: sube a $110$. El $10\\,\\%$ de $110$ es $11$, y $110 + 11 = 121$. Subió el $21\\,\\%$, no el $20\\,\\%$.', 'Con multiplicadores: $1{,}10 \\cdot 1{,}10 = 1{,}10 + 0{,}11 = 1{,}21$.'] }
+      },
+      {
+        t: 'Variación inversa',
+        para: 'En algunos problemas una cantidad sube y la otra baja: más trabajadores terminan en menos días. La EPN y la PAA los ponen para ver si eliges la regla correcta.',
+        palabras: [['Inversamente proporcionales', 'si una cantidad se duplica, la otra se reduce a la mitad. Su producto no cambia.'], ['Constante', 'un número que se mantiene igual en todo el problema.']],
+        concreto: {
+          t: '$3$ pintores pintan una casa en $8$ días. ¿Cuántos días tardan $6$ pintores?',
+          pasos: [
+            { t: 'Cuenta el trabajo total: $3 \\cdot 8 = 24$ días de pintor.', por: ['¿Qué es un «día de pintor»?', 'El trabajo de un pintor durante un día. La casa necesita $24$, sin importar cuántos pintores sean.'] },
+            { t: 'Reparte entre $6$ pintores: $24 \\div 6 = 4$ días.', por: ['¿Por qué dividir?', 'Los $24$ días de pintor se reparten entre $6$ personas que trabajan a la vez.'] }
+          ],
+          cierre: 'Con el doble de pintores, tardan la mitad de días.'
+        },
+        metodo: {
+          t: 'Si son inversas, el producto se mantiene: la primera pareja multiplicada da lo mismo que la segunda.',
+          pasos: [
+            { t: 'Revisa el sentido: más pintores, menos días. Es inversa.', por: ['¿Cómo se reconoce?', 'Pregúntate: si una cantidad sube, ¿la otra sube o baja? Si baja, es inversa.'] },
+            { t: 'Iguala los productos: $3 \\cdot 8 = 6x$.', por: ['¿Por qué productos y no razones?', 'El trabajo total no cambia. En la directa se mantiene la razón; en la inversa, el producto.'] },
+            { t: 'Despeja: $24 = 6x$, así que $x = 24 \\div 6 = 4$.', por: ['¿Cómo se despeja?', 'Divide los dos lados para $6$.'] }
+          ],
+          conecta: 'El producto $3 \\cdot 8 = 24$ es el trabajo total del caso: $24$ días de pintor.'
+        },
+        ejemplo2: {
+          cambia: 'los pintores bajan en vez de subir',
+          t: '¿Cuántos días tardan $2$ pintores?',
+          pasos: [
+            { t: 'Iguala los productos: $3 \\cdot 8 = 2x$, o sea $24 = 2x$.', por: ['¿Debe salir más o menos de 8?', 'Hay menos pintores, así que tardan más días. Eso sirve para revisar el resultado.'] },
+            { t: 'Divide para $2$: $x = 24 \\div 2 = 12$ días.', por: ['¿Tiene sentido 12?', 'Sí: con menos pintores, más días. Y $12$ es más que $8$.'] }
+          ],
+          cierre: 'Cambió el sentido, pero la regla es la misma: el producto se mantiene.'
+        },
+        error: 'Usar regla de tres directa: $\\dfrac{3}{8} = \\dfrac{6}{x}$ da $16$ días. Más pintores no pueden tardar más. Antes de plantear, revisa si las cantidades crecen juntas o al revés.',
+        fichas: ['variacion-inversa', 'regla-de-tres'],
+        ahora: { q: 'Un auto a $60$ km/h tarda $4$ horas en un viaje. ¿Cuánto tarda a $80$ km/h?', sol: ['Más velocidad, menos tiempo: es inversa. El producto es la distancia: $60 \\cdot 4 = 240$ km.', 'A $80$ km/h: $240 \\div 80 = 3$ horas.'] }
+      }
+    ],
     ej: [[1, 4], [4, 2], [3, 6]],
     errores: ['Creer que $+20\\,\\%$ y $-20\\,\\%$ se anulan.', 'Calcular el porcentaje de cambio sobre el valor nuevo.', 'Confundir la razón parte:parte con la fracción parte:total.', 'Usar regla de tres directa en una situación inversa.'],
     preguntas: [
@@ -10182,7 +10288,7 @@
       topics.push({
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).slice(), equiv,
         etiqueta: nv.base ? 'AMBOS' : tm.etiqueta, notaEtiqueta: tm.notaEtiqueta || '', base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0', 'EPN', 'PAA'] : TAGS[tm.etiqueta] || ['EPN', 'PAA'],
-        objetivo: c ? c.objetivo : [], teoria: c ? c.teoria : '', ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
+        objetivo: c ? c.objetivo : [], teoria: c ? (c.leccion && M.leccionSrc ? M.leccionSrc(c.leccion) : c.teoria) : '', leccion: c && c.leccion ? [].concat(c.leccion) : null, ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
         preguntas: main.concat(hid), pending: !c || !main.length
       });
       ids.push(tm.id);

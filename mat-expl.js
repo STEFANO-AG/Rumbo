@@ -177,6 +177,41 @@
   M.ficha = ficha;
 
   // =====================================================================================
+  // Lección (guía, sección 11): de lo concreto a lo general. Una o varias por subtema.
+  // { t, para, palabras: [[término, qué es]], concreto: { t, pasos, cierre }, metodo: { t, pasos, conecta },
+  //   ejemplo2: { cambia, t, pasos, cierre }, error, fichas: [id], ahora: { q, sol: [línea] } }
+  // pasos: [{ t, por: [pregunta, respuesta] }]. Devuelve HTML con las fórmulas aún en $…$: lo dibuja L.tex(…, true).
+  // =====================================================================================
+  const src = s => marcaTex(String(s == null ? '' : s).replace(LINK, (m, id, lab) => `<a href="#" class="flink" data-f="${esc(id)}">${lab || (FI[id] ? FI[id].t : id)}</a>`));
+  const lecPasos = ps => (ps || []).length ? `<ol class="xp-pasos">${ps.map(p => `<li class="xp-paso"><div class="xp-t">${src(p.t)}</div>${p.por ? `<details class="xp-por"><summary>${src(p.por[0])}</summary><div class="xp-pa">${src(p.por[1])}</div></details>` : ''}</li>`).join('')}</ol>` : '';
+  const lecP = s => (s ? `<p class="xp-p">${src(s)}</p>` : '');
+  function leccionUna(l) {
+    let h = `<div class="board lec">${l.t ? `<h4 class="lec-t">${src(l.t)}</h4>` : ''}`;
+    h += `<h4>Para qué sirve</h4>${lecP(l.para)}`;
+    if ((l.palabras || []).length) h += `<h4>Palabras y símbolos nuevos</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
+    if (l.concreto) h += `<h4>Un caso con números fáciles</h4>${lecP(l.concreto.t)}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
+    if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
+    if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
+    if (l.error) h += `<h4>Error típico</h4>${lecP(l.error)}`;
+    if ((l.fichas || []).length) h += `<h4>Fichas del tema</h4><p class="xp-p">${l.fichas.map(id => `<a href="#" class="flink" data-f="${esc(id)}">${FI[id] ? FI[id].t : id}</a>`).join(' · ')}</p>`;
+    if (l.ahora) h += `<h4>Ahora tú</h4>${lecP(l.ahora.q)}<details class="xp-por"><summary>Ver la solución</summary><div class="xp-pa">${(l.ahora.sol || []).map(lecP).join('')}</div></details>`;
+    return h + '</div>';
+  }
+  M.leccionSrc = ls => (Array.isArray(ls) ? ls : [ls]).map(leccionUna).join('');
+  // Todos los textos de una lección, con el nombre de la parte (para la verificación).
+  M.leccionTextos = l => {
+    const out = [], add = (d, s) => { if (s != null && s !== '') out.push([d, s]); }, pasos = (d, ps) => (ps || []).forEach((p, i) => { add(`${d} paso ${i + 1}`, p.t); if (p.por) { add(`${d} paso ${i + 1} (¿Por qué?)`, p.por[0]); add(`${d} paso ${i + 1} (respuesta)`, p.por[1]); } });
+    add('título', l.t); add('para qué sirve', l.para);
+    (l.palabras || []).forEach(([a, b], i) => { add(`palabra ${i + 1}`, a); add(`palabra ${i + 1} (qué es)`, b); });
+    if (l.concreto) { add('caso concreto', l.concreto.t); pasos('caso concreto', l.concreto.pasos); add('caso concreto (cierre)', l.concreto.cierre); }
+    if (l.metodo) { add('método', l.metodo.t); pasos('método', l.metodo.pasos); add('método (conexión)', l.metodo.conecta); }
+    if (l.ejemplo2) { add('otro ejemplo (qué cambia)', l.ejemplo2.cambia); add('otro ejemplo', l.ejemplo2.t); pasos('otro ejemplo', l.ejemplo2.pasos); add('otro ejemplo (cierre)', l.ejemplo2.cierre); }
+    add('error típico', l.error);
+    if (l.ahora) { add('ahora tú', l.ahora.q); (l.ahora.sol || []).forEach((s, i) => add(`ahora tú (solución ${i + 1})`, s)); }
+    return out;
+  };
+
+  // =====================================================================================
   // Verificación (pura; la usa pruebas/mat-verificar.js)
   // =====================================================================================
   // Aritmética exacta con BigInt: [n, d] con d > 0.

@@ -168,6 +168,19 @@ Object.keys(FI).forEach(id => {
   const vis = ['que', 'cuando', 'ejemplo', 'error'].reduce((a, k) => a + palabras(f[k] || ''), 0) + (f.como || []).reduce((a, x) => a + palabras(x), 0);
   if (vis > 150) A_(d, `la parte visible tiene ${vis} palabras (unas 150)`);
 });
+// ---------- Lecciones ----------
+const lecPorTema = {};
+Object.keys(TOPIC).filter(t => TOPIC[t].subj === 'mat' && (!SOLO || t === SOLO)).forEach(t => {
+  const ls = TOPIC[t].leccion; lecPorTema[t] = ls ? ls.length : 0; if (!ls) return;
+  ls.forEach((l, k) => {
+    const d = `lección ${t}${ls.length > 1 ? '.' + (k + 1) : ''}`;
+    ['para', 'concreto', 'metodo', 'ejemplo2', 'error', 'fichas', 'ahora'].forEach(x => { if (!l[x] || (Array.isArray(l[x]) && !l[x].length)) F_(d, 'falta la parte ' + x); });
+    (l.fichas || []).forEach(id => { if (!FI[id]) F_(d, 'ficha que no existe: ' + id); });
+    [l.concreto, l.metodo, l.ejemplo2].forEach(z => (z && z.pasos || []).forEach((p, i) => { if (!p.por) A_(d, `paso ${i + 1} sin «¿Por qué?»`); else if (/^¿Por qué\?$/.test(p.por[0])) A_(d, `paso ${i + 1}: el «¿Por qué?» no es una pregunta concreta`); }));
+    M.leccionTextos(l).forEach(([dd, s]) => sumar(texto(`${d} ${dd}`, s)));
+    try { M.leccionSrc(l); } catch (e) { F_(d, 'no se puede dibujar: ' + e.message); }
+  });
+});
 Object.keys(G).forEach(k => {
   const g = G[k], n = (g.s + ' ' + g.lee + ' ' + g.sig).split(/\s+/).length + 2;
   if (n > 25) A_('glosario ' + k, `${n} palabras en la burbuja (unas 25)`);
@@ -188,6 +201,8 @@ if (args.includes('--avance')) {
   let T0 = 0, T2 = 0;
   TT.forEach(t => { const p = porTema[t]; T0 += p.total; T2 += p.v2; md += `| ${TOPIC[t].codigo} ${TOPIC[t].title} | ${p.total} | ${p.v2}${p.ids.length ? ' (' + p.ids.join(', ') + ')' : ''} | ${p.total ? Math.round(100 * p.v2 / p.total) : 0} % |\n`; });
   md += `| **Total** | **${T0}** | **${T2}** | **${T0 ? Math.round(100 * T2 / T0) : 0} %** |\n`;
+  const TL = Object.keys(lecPorTema).sort((a, b) => (TOPIC[a].codigo || '').localeCompare(TOPIC[b].codigo || '', 'es', { numeric: true }));
+  md += `\n## Lecciones (formato de la guía, sección 11)\n\n| Subtema | Lecciones nuevas |\n|---|---|\n` + TL.map(t => `| ${TOPIC[t].codigo} ${TOPIC[t].title} | ${lecPorTema[t] || '—'} |`).join('\n') + `\n\nSubtemas con lección nueva: ${TL.filter(t => lecPorTema[t]).length} de ${TL.length}.\n`;
   fs.writeFileSync(path.join(RAIZ, 'AVANCE-EXPLICACIONES.md'), md);
   console.log('AVANCE-EXPLICACIONES.md actualizado.');
 }

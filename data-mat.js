@@ -7732,21 +7732,51 @@
     preguntas: [
       { d: 2, kind: 'problema', tipo: 'Ley de senos: hallar un lado', micro: 'leyes', gen: R => {
         const w = R.int(0, 1);
+        const met = { f: 'ley-senos', t: 'En todo triángulo, cada lado dividido entre el seno de su ángulo de enfrente da el mismo número.' };
+        const pDes = ['¿Cómo se despeja $a$?', `$a$ está dividido entre $${SEN}\\,A$. Multiplica los dos lados de la igualdad por $${SEN}\\,A$; la igualdad se mantiene.`];
+        const pSim = ['¿Cómo se simplifica?', 'Dividir entre una fracción es multiplicar por su inversa. Si queda una raíz abajo, se [[racionalizar|racionaliza]].'];
+        const siL = (pp, pD) => ({
+          invertida: { t: 'Pusiste los senos al revés. Arriba va cada lado y abajo el seno de SU ángulo de enfrente.', paso: pD },
+          sinDividir: { t: `Multiplicaste por $${SEN}\\,A$ pero no dividiste. Al despejar, el seno del otro ángulo sigue abajo.`, paso: pD },
+          angulos: { t: 'Usaste los ángulos en lugar de sus senos. Los lados son proporcionales a los senos, no a los ángulos.', paso: pp },
+          coseno: { t: 'Usaste cosenos. La ley de senos trabaja con senos; el coseno va en la ley de cosenos.', paso: pp },
+          dato: { t: 'Copiaste el lado $c$. Ese lado está frente a $C$, no frente a $A$.', paso: pp }
+        });
         if (w === 0) {
           const A = R.pick(NOT6), B = R.pick(NOT6.filter(v => v !== A && A + v <= 165)); if (!B) return null;
           const b = R.int(2, 12), sA = TRIG('sen', A), sB = TRIG('sen', B), ans = qk(b, qdiv(sA, sB)), cB = TRIG('cos', B);
-          return X(NX(QV(ans), [{ v: QV(qk(b, qdiv(sB, sA))), mis: 'ley-senos-inv' }, { v: QV(qk(b, sA)), mis: 'calculo' }, { v: F(b * A, B), mis: 'angulos-lados' }, { v: cB && cB.c.n ? QV(qk(b, qdiv(TRIG('cos', A), cB))) : null, mis: 'sohcahtoa' }]), {
+          return X(NX(QV(ans), [{ v: QV(qk(b, qdiv(sB, sA))), mis: 'ley-senos-inv', e: 'invertida' }, { v: QV(qk(b, sA)), mis: 'calculo', e: 'sinDividir' }, { v: F(b * A, B), mis: 'angulos-lados', e: 'angulos' }, { v: cB && cB.c.n ? QV(qk(b, qdiv(TRIG('cos', A), cB))) : null, mis: 'sohcahtoa', e: 'coseno' }]), {
             q: `En el triángulo $ABC$, $A = ${DG(A)}$, $B = ${DG(B)}$ y $b = ${b}$. ¿Cuánto mide el lado $a$?`,
             fig: lawFig(A, B, { a: 'a', b: String(b), c: '' }, `Triángulo ABC con ángulos de ${A} grados en A y ${B} grados en B; el lado b mide ${b}`, { A: A + '°', B: B + '°' }),
-            sol: { piden: 'El lado $a$ (opuesto a $A$).', estrategia: 'Se conoce el par $b$, $B$: ley de senos.', pasos: [[tx`\dfrac{a}{${SEN}\,A} = \dfrac{b}{${SEN}\,B}`, 'ley de senos'], [tx`a = \dfrac{${b}\cdot ${SEN}\,${DG(A)}}{${SEN}\,${DG(B)}} = \dfrac{${b}\cdot ${TX(QV(sA))}}{${TX(QV(sB))}}`, 'se despeja $a$'], [tx`a = ${TX(QV(ans))}`, 'se simplifica']], res: TX(QV(ans)) },
+            sol: {
+              v: 2, piden: 'El lado $a$, que está frente al ángulo $A$.', metodo: met,
+              pasos: [
+                { t: `Busca una pareja completa: el lado $b = ${b}$ y su ángulo de enfrente, $B = ${DG(B)}$.`, por: ['¿Por qué hace falta esa pareja?', 'La ley de senos compara cada lado con el seno del ángulo de enfrente. Una pareja conocida fija esa razón.'] },
+                { t: tx`Plantea la ley de senos: $\dfrac{a}{${SEN}\,A} = \dfrac{b}{${SEN}\,B}$.`, por: ['¿Por qué no se usa Pitágoras?', 'Pitágoras solo sirve en triángulos rectángulos. La ley de senos sirve en cualquier triángulo.'] },
+                { t: tx`Despeja $a$: $a = \dfrac{b\,${SEN}\,A}{${SEN}\,B} = \dfrac{${b}\cdot ${TX(QV(sA))}}{${TX(QV(sB))}}$.`, por: pDes },
+                { t: tx`Simplifica: $a = ${TX(QV(ans))}$.`, por: pSim }
+              ],
+              comp: `Frente al ángulo mayor está el lado mayor. Como $${DG(A)} ${A > B ? '>' : '<'} ${DG(B)}$, el lado $a$ debe ser ${A > B ? 'mayor' : 'menor'} que $${b}$.`,
+              si: siL(2, 3), siSinError: 4
+            },
             key: `l1a${A},${B},${b}`, sy: { e: `${b}*sin(pi*${A}/180)/sin(pi*${B}/180)` } });
         }
         const A = R.pick([30, 45, 60, 120, 135]), Cc = R.pick(NOT6.filter(v => v !== A && A + v <= 165 && v !== 90)), B = 180 - A - Cc, c = R.int(2, 12);
         const sA = TRIG('sen', A), sC = TRIG('sen', Cc), ans = qk(c, qdiv(sA, sC));
-        return X(NX(QV(ans), [{ v: QV(qk(c, qdiv(sC, sA))), mis: 'ley-senos-inv' }, { v: QV(qk(c, sA)), mis: 'calculo' }, { v: F(c * A, Cc), mis: 'angulos-lados' }, { v: c, mis: 'lectura' }]), {
+        return X(NX(QV(ans), [{ v: QV(qk(c, qdiv(sC, sA))), mis: 'ley-senos-inv', e: 'invertida' }, { v: QV(qk(c, sA)), mis: 'calculo', e: 'sinDividir' }, { v: F(c * A, Cc), mis: 'angulos-lados', e: 'angulos' }, { v: c, mis: 'lectura', e: 'dato' }]), {
           q: `En el triángulo $ABC$, $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $c = ${c}$. ¿Cuánto mide el lado $a$?`,
           fig: lawFig(A, B, { a: 'a', b: '', c: String(c) }, `Triángulo ABC con ángulos de ${A} grados en A y ${B} grados en B; el lado c mide ${c}`, { A: A + '°', B: B + '°' }),
-          sol: { piden: 'El lado $a$.', estrategia: 'Primero el ángulo $C$ (suma $180^\\circ$); luego ley de senos con el par $c$, $C$.', pasos: [[tx`C = 180^{\circ} - ${DG(A)} - ${DG(B)} = ${DG(Cc)}`, 'suma de ángulos'], [tx`a = \dfrac{c\,${SEN}\,A}{${SEN}\,C} = \dfrac{${c}\cdot ${TX(QV(sA))}}{${TX(QV(sC))}}`, 'ley de senos'], [tx`a = ${TX(QV(ans))}`, 'se simplifica']], res: TX(QV(ans)) },
+          sol: {
+            v: 2, piden: 'El lado $a$, que está frente al ángulo $A$.', metodo: met,
+            pasos: [
+              { t: tx`Halla el ángulo que falta: $C = 180^{\circ} - ${DG(A)} - ${DG(B)} = ${DG(Cc)}$.`, por: ['¿Por qué se resta de $180^{\\circ}$?', 'Los tres ángulos de un triángulo suman $180^{\\circ}$. Ver [[suma-angulos-triangulo]].'] },
+              { t: `Ya tienes una pareja completa: el lado $c = ${c}$ y su ángulo de enfrente, $C = ${DG(Cc)}$.`, por: ['¿Por qué hacía falta $C$?', 'El lado conocido es $c$. La ley de senos necesita también el ángulo de enfrente de $c$.'] },
+              { t: tx`Despeja $a$ de $\dfrac{a}{${SEN}\,A} = \dfrac{c}{${SEN}\,C}$: $a = \dfrac{${c}\cdot ${TX(QV(sA))}}{${TX(QV(sC))}}$.`, por: pDes },
+              { t: tx`Simplifica: $a = ${TX(QV(ans))}$.`, por: pSim }
+            ],
+            comp: `Frente al ángulo mayor está el lado mayor. Como $${DG(A)} ${A > Cc ? '>' : '<'} ${DG(Cc)}$, el lado $a$ debe ser ${A > Cc ? 'mayor' : 'menor'} que $${c}$.`,
+            si: siL(2, 3), siSinError: 4
+          },
           key: `l1b${A},${B},${c}`, sy: { e: `${c}*sin(pi*${A}/180)/sin(pi*(180-${A}-${B})/180)` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'Ley de cosenos: hallar un lado', micro: 'leyes', gen: R => {
@@ -7756,26 +7786,57 @@
         const ctx = [`En el triángulo $ABC$, $a = ${a}$, $b = ${b}$ y el ángulo comprendido $C = ${DG(Cc)}$. ¿Cuánto mide el lado $c$?`,
           `Dos caminos rectos salen del mismo punto y forman un ángulo de $${DG(Cc)}$. Ana camina ${a} km por uno y Beto ${b} km por el otro. ¿A qué distancia en línea recta quedan, en km?`,
           `Dos barcos salen del mismo puerto en rumbos que forman un ángulo de $${DG(Cc)}$. Uno recorre ${a} km y el otro ${b} km. ¿Qué distancia los separa, en km?`][w];
-        return X(NX(ans, [{ v: { c: 1, r: a * a + b * b - s * a * b }, mis: 'coseno-signo' }, { v: { c: 1, r: a * a + b * b }, mis: 'pitagoras' }, { v: c2, mis: 'calculo' }, { v: Math.abs(a - b) || a + b, mis: 'calculo' }], w ? { u: 'km' } : {}), {
+        const L = w ? 'd' : 'c', u = w ? tx`\ \mathrm{km}` : '';
+        return X(NX(ans, [{ v: { c: 1, r: a * a + b * b - s * a * b }, mis: 'coseno-signo', e: 'signo' }, { v: { c: 1, r: a * a + b * b }, mis: 'pitagoras', e: 'pitagoras' }, { v: c2, mis: 'calculo', e: 'sinRaiz' }, { v: Math.abs(a - b) || a + b, mis: 'calculo' }], w ? { u: 'km' } : {}), {
           q: ctx, fig: lawFig(An, Bn, { a: String(a) + (w ? ' km' : ''), b: String(b) + (w ? ' km' : ''), c: w ? 'd' : 'c' }, `Triángulo con lados de ${a} y ${b} que forman un ángulo de ${Cc} grados; se busca el tercer lado`, { C: Cc + '°' }),
-          sol: { piden: w ? 'La distancia $d$ (el tercer lado).' : 'El lado $c$.', estrategia: 'Dos lados y el ángulo entre ellos (LAL): ley de cosenos.', pasos: [[tx`c^2 = a^2 + b^2 - 2ab\cos C`, 'ley de cosenos'], [tx`c^2 = ${a}^2 + ${b}^2 - 2\cdot ${a}\cdot ${b}\cdot ${P_(fr(cosC))}`, `$\\cos ${DG(Cc)} = ${fr(cosC)}$`], [tx`c^2 = ${a * a} + ${b * b} ${s > 0 ? '+' : '-'} ${a * b} = ${c2}`, s > 0 ? 'menos por menos: suma' : ''], [tx`c = \sqrt{${c2}} = ${TX(ans)}`, '']], res: TX(ans) + (w ? tx`\ \mathrm{km}` : '') },
+          sol: {
+            v: 2, piden: w ? 'La distancia $d$: el lado frente al ángulo de $' + DG(Cc) + '$.' : 'El lado $c$, que está frente al ángulo $C$.',
+            metodo: { f: 'ley-cosenos', t: 'Con dos lados y el ángulo entre ellos, la ley de cosenos da el tercer lado.' },
+            pasos: [
+              { t: tx`Plantea la ley de cosenos: $${L}^2 = ${a}^2 + ${b}^2 - 2\cdot ${a}\cdot ${b}\cdot\cos ${DG(Cc)}$.`, por: ['¿Por qué cosenos y no senos?', 'Conoces dos lados y el ángulo entre ellos. Ningún lado conocido tiene su ángulo de enfrente, así que la ley de senos no sirve.'] },
+              { t: tx`Usa $\cos ${DG(Cc)} = ${fr(cosC)}$: el término es $2\cdot ${a}\cdot ${b}\cdot ${P_(fr(cosC))} = ${s > 0 ? '-' : ''}${a * b}$.`, por: [`¿Por qué $\\cos ${DG(Cc)}$ vale $${fr(cosC)}$?`, Cc === 60 ? 'Es un [[valores-notables|valor notable]]. Además, $2 \\cdot \\tfrac{1}{2} = 1$, así que el término es $a \\cdot b$.' : 'Un ángulo obtuso (mayor que $90^{\\circ}$) tiene coseno negativo. Su valor es $-\\cos 60^{\\circ} = -\\tfrac{1}{2}$.'] },
+              { t: tx`Calcula: $${L}^2 = ${a * a} + ${b * b} ${s > 0 ? '+' : '-'} ${a * b} = ${c2}$.`, por: s > 0 ? ['¿Por qué ahora se suma?', `La fórmula resta el término, y el término es negativo. Menos por menos da más: $-(-${a * b}) = +${a * b}$.`] : ['¿Por qué se resta?', `La fórmula resta el término, y el término es positivo: $${a * b}$.`] },
+              { t: tx`Saca la raíz: $${L} = \sqrt{${c2}} = ${TX(ans)}${u}$.`, por: ['¿Por qué la raíz?', `La ley da $${L}^2$, el lado al cuadrado. El lado es la raíz positiva; si se puede, se simplifica. Ver [[radicales]].`] }
+            ],
+            comp: s > 0 ? `Con un ángulo obtuso, $${L}^2$ debe pasar de $${a * a} + ${b * b} = ${a * a + b * b}$, que es lo que daría un ángulo recto. Sale $${c2}$.` : `Con $60^{\\circ}$, menor que $90^{\\circ}$, $${L}^2$ debe ser menor que $${a * a} + ${b * b} = ${a * a + b * b}$. Sale $${c2}$.`,
+            si: {
+              signo: { t: s > 0 ? `Restaste el término. Con $\\cos ${DG(Cc)}$ negativo, menos por menos da más: se suma.` : `Sumaste el término. Con $\\cos ${DG(Cc)}$ positivo, el término resta.`, paso: 3 },
+              pitagoras: { t: `Usaste Pitágoras. Solo vale con ángulo recto; aquí mide $${DG(Cc)}$ y falta el término con coseno.`, paso: 1 },
+              sinRaiz: { t: `Te quedaste con $${L}^2 = ${c2}$. Falta sacar la raíz para obtener el lado.`, paso: 4 }
+            }, siSinError: 4
+          },
           key: `l2${a},${b},${Cc},${w}`, sy: { e: `sqrt(${a}**2+${b}**2-2*${a}*${b}*cos(pi*${Cc}/180))` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Ley de cosenos: hallar un ángulo', micro: 'leyes', gen: R => {
         const [a0, b0, c, Cc] = R.pick(TRI3), sw = R.int(0, 1), a = sw ? b0 : a0, b = sw ? a0 : b0, num = a * a + b * b - c * c, cosC = F(num, 2 * a * b);
-        const dis = [{ v: 180 - Cc, mis: 'coseno-signo' }, { v: 30, mis: 'notables' }, { v: 45, mis: 'calculo' }, { v: 150, mis: 'notables' }];
+        const dis = [{ v: 180 - Cc, mis: 'coseno-signo', e: 'signo' }, Object.assign({ v: 30, mis: 'notables' }, Cc === 60 ? { e: 'seno' } : {}), { v: 45, mis: 'calculo' }, Object.assign({ v: 150, mis: 'notables' }, Cc === 120 ? { e: 'seno' } : {})];
+        const s2 = a * a + b * b, c2 = c * c;
         return X(NX(Cc, dis, { deg: true }), {
           q: `Los lados de un triángulo miden ${a}, ${b} y ${c}. ¿Cuánto mide el ángulo opuesto al lado de ${c}?`,
           fig: lawFig(angFromSides(a, b, c), angFromSides(b, a, c), { a: String(a), b: String(b), c: String(c) }, `Triángulo de lados ${a}, ${b} y ${c}; se busca el ángulo C, opuesto al lado de ${c}`, { C: '?' }),
-          sol: { piden: 'El ángulo $C$, opuesto al lado de ' + c + '.', estrategia: 'Tres lados (LLL): ley de cosenos despejando $\\cos C$.', pasos: [[tx`\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}`, 'ley de cosenos despejada'], [tx`\cos C = \dfrac{${a * a} + ${b * b} - ${c * c}}{2\cdot ${a}\cdot ${b}} = \dfrac{${num}}{${2 * a * b}} = ${fr(cosC)}`, ''], [tx`C = ${DG(Cc)}`, `ángulo entre $0^\\circ$ y $180^\\circ$ con coseno $${fr(cosC)}$`]], res: DG(Cc), comp: Cc === 120 ? 'Es el ángulo mayor, frente al lado mayor, y es obtuso porque el coseno salió negativo.' : 'Coseno positivo: ángulo agudo; coseno cero: recto.' },
+          sol: {
+            v: 2, piden: `El ángulo $C$, que está frente al lado de ${c}.`,
+            metodo: { f: 'ley-cosenos', t: 'Con los tres lados, la ley de cosenos despejada da el coseno del ángulo, y de ahí sale el ángulo.' },
+            pasos: [
+              { t: `Nombra los lados: $c = ${c}$ está frente al ángulo buscado; los otros son $a = ${a}$ y $b = ${b}$.`, por: ['¿Por qué importa cuál está enfrente?', 'En la ley de cosenos, el lado que se resta es el que está frente al ángulo buscado.'] },
+              { t: tx`Despeja de la ley de cosenos: $\cos C = \dfrac{a^2 + b^2 - c^2}{2ab}$.`, por: ['¿Cómo se despeja $\\cos C$?', 'Parte de $c^2 = a^2 + b^2 - 2ab\\cos C$. Suma $2ab\\cos C$ y resta $c^2$ en los dos lados. Luego divide entre $2ab$.'] },
+              { t: tx`Reemplaza: $\cos C = \dfrac{${a * a} + ${b * b} - ${c * c}}{2\cdot ${a}\cdot ${b}} = \dfrac{${num}}{${2 * a * b}} = ${fr(cosC)}$.`, por: ['¿Cómo se simplifica la fracción?', num === 0 ? 'Arriba queda $0$, así que la fracción vale $0$.' : 'Divide arriba y abajo entre el mismo número hasta que no se pueda más.'] },
+              { t: `Busca el ángulo entre $0^{\\circ}$ y $180^{\\circ}$ con coseno $${fr(cosC)}$: $C = ${DG(Cc)}$.`, por: [`¿Por qué $${DG(Cc)}$?`, Cc === 60 ? '$\\cos 60^{\\circ} = \\tfrac{1}{2}$ es un [[valores-notables|valor notable]]. El coseno positivo indica un ángulo agudo.' : Cc === 120 ? 'El coseno negativo indica un ángulo obtuso. Como $\\cos 60^{\\circ} = \\tfrac{1}{2}$, el obtuso es $180^{\\circ} - 60^{\\circ} = 120^{\\circ}$.' : '$\\cos 90^{\\circ} = 0$. El ángulo es recto.'] }
+            ],
+            comp: Cc === 90 ? `Se cumple [[pitagoras|Pitágoras]]: $${a * a} + ${b * b} = ${c2}$. Por eso el ángulo es recto.` : `Compara con [[pitagoras|Pitágoras]]: $${a * a} + ${b * b} = ${s2}$ y $c^2 = ${c2}$. Como $${c2} ${c2 < s2 ? '<' : '>'} ${s2}$, el ángulo es ${c2 < s2 ? 'menor' : 'mayor'} que $90^{\\circ}$.`,
+            si: {
+              signo: { t: 'Te equivocaste con el signo del coseno. Coseno positivo da un ángulo agudo; negativo, uno obtuso.', paso: 4 },
+              seno: { t: `Buscaste el ángulo cuyo SENO es $\\tfrac{1}{2}$. Aquí se conoce el coseno: $\\cos C = ${fr(cosC)}$.`, paso: 4 }
+            }, siSinError: 4
+          },
           key: `l3${a},${b},${c}`, sy: { e: `acos(Rational(${num},${2 * a * b}))*180/pi` } });
       } },
       { d: 3, kind: 'problema', tipo: 'Caso ambiguo: ¿cuántos triángulos?', micro: 'leyes', gen: R => {
         const A = R.pick([30, 30, 45, 60, 120, 150]), b = 2 * R.int(2, 7), cs = R.int(0, 3);
-        let a, n;
+        let a, n, h2;
         if (A > 90) { a = cs < 2 ? R.int(1, b) : R.int(b + 1, b + 6); n = a > b ? 1 : 0; }
         else {
-          const h2 = A === 30 ? F(b * b, 4) : A === 45 ? F(b * b, 2) : F(3 * b * b, 4), cmp = v => M.cmp(F(v * v), h2);
+          h2 = A === 30 ? F(b * b, 4) : A === 45 ? F(b * b, 2) : F(3 * b * b, 4); const cmp = v => M.cmp(F(v * v), h2);
           if (cs === 0) { a = R.int(1, b - 1); while (a > 1 && cmp(a) >= 0) a--; }
           else if (cs === 1 && A === 30) a = b / 2;
           else if (cs === 2) { a = R.int(1, b - 1); let t = 0; while (cmp(a) <= 0 && t++ < 20) a++; if (a >= b) return null; }
@@ -7785,37 +7846,93 @@
         }
         if (a < 1) return null;
         const sA = TRIG('sen', A), h = qk(b, sA), ok = CASOS[n];
-        const wr = CASOS.filter(x => x !== ok).map(x => ({ t: x, mis: (n === 2 && x === CASOS[1]) || (n === 1 && x === CASOS[2]) || (n === 0 && x !== CASOS[4]) ? 'caso-ambiguo' : x === CASOS[4] ? 'criterio' : null }));
-        const cmpT = A > 90 ? (a > b ? tx`a = ${a} > b = ${b}` : tx`a = ${a} \le b = ${b}`) : n === 0 ? tx`a = ${a} < h` : n === 1 && a < b ? tx`a = h` : n === 2 ? tx`h < a = ${a} < b = ${b}` : tx`a = ${a} \ge b = ${b}`;
+        const eOf = x => (x === CASOS[4] ? 'noSaber' : n === 2 && x === CASOS[1] ? 'soloUno' : n === 1 && x === CASOS[2] ? 'dos' : n === 0 && (x === CASOS[1] || x === CASOS[2]) ? 'existe' : null);
+        const wr = CASOS.filter(x => x !== ok).map(x => Object.assign({ t: x, mis: (n === 2 && x === CASOS[1]) || (n === 1 && x === CASOS[2]) || (n === 0 && x !== CASOS[4]) ? 'caso-ambiguo' : x === CASOS[4] ? 'criterio' : null }, eOf(x) ? { e: eOf(x) } : {}));
+        const hT = TX(QV(h)), rac = A === 30, h2T = h2 ? fr(h2) : '';
+        const cmpH = (rel) => rac ? tx`$a = ${a} ${rel} h = ${hT}$` : tx`$a^2 = ${a * a} ${rel} h^2 = \left(${hT}\right)^2 = ${h2T}$`;
+        const pCuad = ['¿Por qué se comparan los cuadrados?', 'Así se evita la raíz. Entre positivos, el mayor tiene el cuadrado mayor. Y $(k\\sqrt{m})^2 = k^2 \\cdot m$.'];
+        let pasos;
+        if (A > 90) pasos = [
+          { t: `Con $A = ${DG(A)}$ obtuso, el lado $a$ debe ser el mayor del triángulo.`, por: ['¿Por qué el mayor?', 'Un triángulo tiene a lo sumo un ángulo obtuso, y es el mayor. Frente al ángulo mayor está el lado mayor.'] },
+          { t: a > b ? tx`Compara: $a = ${a} > b = ${b}$. Se forma un solo triángulo.` : tx`Compara: $a = ${a} \le b = ${b}$. El lado $a$ no es el mayor.`, por: a > b ? ['¿Por qué solo uno?', 'Con $A$ obtuso, los otros dos ángulos son agudos. Hay una sola forma de cerrar el triángulo.'] : ['¿Por qué no se forma?', `Frente a $A$ debería estar el lado mayor. Pero $a$ no pasa de $b = ${b}$.`] },
+          { t: `Responde: ${ok.toLowerCase()}.`, por: ['¿Hace falta calcular ángulos?', 'No. Comparar $a$ con $b$ ya decide cuántos triángulos hay.'] }
+        ];
+        else pasos = [
+          { t: tx`Calcula la altura desde $C$: $h = b\,${SEN}\,A = ${b}\cdot ${TX(QV(sA))} = ${hT}$.`, por: ['¿Qué es esa altura?', `Es la distancia más corta de $C$ a la base. En ese triángulo rectángulo, $b$ es la hipotenusa y $h$ el cateto opuesto a $A$.`] },
+          n === 0 ? { t: `Compara: ${cmpH('<')}. El lado $a$ es más corto que la altura.`, por: rac ? ['¿Qué pasa si $a$ es más corto?', 'El lado $a$ sale de $C$ y no alcanza la base. No se cierra ningún triángulo.'] : pCuad }
+            : n === 1 && a < b ? { t: `Compara: ${cmpH('=')}. El lado $a$ es justo la altura.`, por: ['¿Qué pasa si $a = h$?', 'El lado $a$ toca la base en un solo punto y forma un ángulo recto. Hay un triángulo.'] }
+            : n === 2 ? { t: `Compara: ${cmpH('>')} y $a = ${a} < b = ${b}$.`, por: rac ? ['¿Qué significan esas dos comparaciones?', 'El lado $a$ alcanza la base y es más corto que $b$. Al girar desde $C$, corta la base en dos puntos.'] : pCuad }
+            : { t: tx`Compara: $a = ${a} \ge b = ${b}$.`, por: ['¿Qué pasa si $a \\ge b$?', 'El lado $a$ corta la recta de la base dos veces. Pero un corte queda detrás de $A$ (o en $A$) y no forma el ángulo pedido.'] },
+          { t: `Responde: ${ok.toLowerCase()}.`, por: n === 2 ? ['¿Por qué dos?', 'Cada punto donde $a$ corta la base cierra un triángulo distinto. Es el caso ambiguo.'] : n === 0 ? ['¿Por qué ninguno?', 'Si $a$ no llega a la base, el triángulo no se cierra.'] : ['¿Por qué uno?', 'Solo un punto de corte forma el ángulo $A$ pedido.'] }
+        ];
         return X(CON(R, ok, wr), {
           q: `En un triángulo $ABC$ se sabe que $A = ${DG(A)}$, $a = ${a}$ y $b = ${b}$. ¿Cuántos triángulos distintos cumplen esos datos?`, kind: 'problema',
-          sol: { piden: 'El número de triángulos posibles (caso LLA).', estrategia: A > 90 ? 'Con $A$ obtuso, el lado $a$ tiene que ser el MAYOR: si $a \\le b$ no hay triángulo; si $a > b$ hay uno.' : 'Se compara $a$ con la altura $h = b\\operatorname{sen}A$ y con $b$.', pasos: (A > 90 ? [] : [[tx`h = b\,${SEN}\,A = ${b}\cdot ${TX(QV(sA))} = ${TX(QV(h))}`, 'altura desde $C$']]).concat([[cmpT, ''], [tx`\text{${ok}}`, n === 2 ? 'el lado $a$ «cae» en dos lugares' : '']]), res: tx`\text{${ok}}` },
+          sol: {
+            v: 2, piden: 'Cuántos triángulos cumplen los datos: dos lados y un ángulo que no está entre ellos.',
+            metodo: { f: 'caso-ambiguo', t: A > 90 ? 'Con el ángulo conocido obtuso, el lado de enfrente debe ser el mayor. Si no lo es, no hay triángulo.' : 'Compara el lado $a$ con la altura $h = b\\operatorname{sen}A$ y con el lado $b$.' },
+            pasos,
+            comp: A > 90 ? 'Dibuja el ángulo obtuso y el lado $b$. El lado $a$ debe cerrar el triángulo del otro lado, y para eso tiene que ser más largo que $b$.' : 'Dibuja el ángulo $A$, el lado $b$ y la altura. Imagina el lado $a$ girando desde $C$ y cuenta cuántas veces toca la base.',
+            si: {
+              soloUno: { t: 'Viste un solo triángulo. El lado $a$ pasa la altura y es más corto que $b$: corta la base en dos puntos.', paso: 2 },
+              dos: { t: A > 90 ? 'Con $A$ obtuso nunca hay dos triángulos: los otros dos ángulos deben ser agudos.' : a < b ? 'Con $a = h$ el lado toca la base en un solo punto.' : 'El segundo corte queda detrás de $A$ (o en $A$). Ahí no se forma el ángulo pedido.', paso: 2 },
+              existe: { t: A > 90 ? 'Supusiste que el triángulo existe. Con $A$ obtuso, $a$ debe ser mayor que $b$, y no lo es.' : 'Supusiste que el triángulo existe. Pero $a$ es más corto que la altura: no llega a la base.', paso: 2 },
+              noSaber: { t: 'Los datos sí alcanzan. Comparar $a$ con la altura y con $b$ decide cuántos triángulos hay.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `l4${A},${a},${b}`, sy: { e: `(lambda k: 0 if k > 1 else len(set([B for B in [asin(k), pi - asin(k)] if (B + pi*${A}/180 < pi) == True])))(${b}*sin(pi*${A}/180)/${a})`, a: `${n}` } });
       } },
       { d: 1, kind: 'concepto', tipo: '¿Ley de senos o de cosenos?', gen: R => {
         const OP = ['Ley de senos', 'Ley de cosenos', 'Ley de senos, revisando el caso ambiguo', 'Teorema de Pitágoras', 'Ninguna: los datos no alcanzan'];
         const a = R.int(3, 15), b = R.int(3, 15), c = R.int(3, 15), A = R.pick([35, 40, 50, 70, 80, 100]), B = R.pick([25, 30, 55, 65]);
         const D = [
-          [`se conocen $a = ${a}$, $b = ${b}$ y el ángulo $C = ${DG(A)}$, comprendido entre ellos`, 1, 'hallar el lado $c$', 'Dos lados y el ángulo ENTRE ellos (LAL): no hay ningún par lado-ángulo opuesto conocido, así que se usa la ley de cosenos.'],
-          [`se conocen los tres lados: $a = ${a}$, $b = ${a + b}$ y $c = ${a + b + 1}$`, 1, 'hallar el ángulo $A$', 'Tres lados (LLL): la ley de cosenos despejada da $\\cos A$.'],
-          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $c = ${c}$`, 0, 'hallar el lado $a$', 'Con dos ángulos sale el tercero ($C = 180^\\circ - A - B$) y ya hay un par lado-ángulo opuesto ($c$ y $C$): ley de senos.'],
-          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $a = ${a}$`, 0, 'hallar el lado $b$', 'Se conoce el par $a$, $A$ y el ángulo $B$: ley de senos.'],
-          [`se conocen $a = ${a}$, $b = ${b + a}$ y el ángulo $A = ${DG(B)}$, opuesto al lado $a$`, 2, 'hallar el ángulo $B$', 'Dos lados y un ángulo NO comprendido (LLA): ley de senos, pero puede haber dos ángulos con el mismo seno (caso ambiguo).'],
-          [`el ángulo $C$ es recto y se conocen los catetos $a = ${a}$ y $b = ${b}$`, 3, 'hallar la hipotenusa $c$', 'Triángulo rectángulo con los dos catetos: basta Pitágoras (la ley de cosenos con $\\cos 90^\\circ = 0$ da lo mismo).'],
-          [`se conocen los tres ángulos: $A = ${DG(A)}$, $B = ${DG(B)}$ y $C = ${DG(180 - A - B)}$`, 4, 'hallar el lado $a$', 'Con solo los ángulos se conoce la FORMA pero no el tamaño: hay infinitos triángulos semejantes. Falta al menos un lado.']
+          [`se conocen $a = ${a}$, $b = ${b}$ y el ángulo $C = ${DG(A)}$, comprendido entre ellos`, 1, 'hallar el lado $c$', 'Datos: dos lados y el ángulo entre ellos (LAL). Usa la [[ley-cosenos|ley de cosenos]].', ['¿Por qué no la ley de senos?', 'La ley de senos necesita un lado con su ángulo de enfrente. Aquí $C$ está frente a $c$, que no se conoce.']],
+          [`se conocen los tres lados: $a = ${a}$, $b = ${a + b}$ y $c = ${a + b + 1}$`, 1, 'hallar el ángulo $A$', 'Datos: los tres lados (LLL). Usa la [[ley-cosenos|ley de cosenos]] despejada para $\\cos A$.', ['¿Por qué no la ley de senos?', 'No conoces ningún ángulo. La ley de senos necesita al menos un ángulo con su lado de enfrente.']],
+          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $c = ${c}$`, 0, 'hallar el lado $a$', 'Datos: dos ángulos y un lado. Halla $C = 180^{\\circ} - A - B$ y usa la [[ley-senos|ley de senos]].', ['¿Por qué hace falta $C$?', 'El lado conocido es $c$. Con $C$ ya tienes un lado con su ángulo de enfrente, que es lo que pide la ley de senos.']],
+          [`se conocen $A = ${DG(A)}$, $B = ${DG(B)}$ y el lado $a = ${a}$`, 0, 'hallar el lado $b$', 'Datos: el lado $a$ con su ángulo de enfrente $A$, y otro ángulo. Usa la [[ley-senos|ley de senos]].', ['¿Por qué senos?', 'La pareja $a$ y $A$ está completa. Con $B$ se despeja el lado $b$, que está frente a $B$.']],
+          [`se conocen $a = ${a}$, $b = ${b + a}$ y el ángulo $A = ${DG(B)}$, opuesto al lado $a$`, 2, 'hallar el ángulo $B$', 'Datos: dos lados y un ángulo que NO está entre ellos (LLA). Usa la ley de senos y revisa el [[caso-ambiguo]].', ['¿Por qué revisar?', 'Dos ángulos distintos pueden tener el mismo seno, como $30^{\\circ}$ y $150^{\\circ}$. Puede haber dos triángulos.']],
+          [`el ángulo $C$ es recto y se conocen los catetos $a = ${a}$ y $b = ${b}$`, 3, 'hallar la hipotenusa $c$', 'Datos: un triángulo rectángulo con sus dos catetos. Usa [[pitagoras|Pitágoras]].', ['¿Y la ley de cosenos?', 'También funciona: con $\\cos 90^{\\circ} = 0$ se convierte en Pitágoras. Pitágoras es más corto.']],
+          [`se conocen los tres ángulos: $A = ${DG(A)}$, $B = ${DG(B)}$ y $C = ${DG(180 - A - B)}$`, 4, 'hallar el lado $a$', 'Datos: solo los tres ángulos. Ninguna ley da un lado: falta una longitud.', ['¿Por qué no alcanza?', 'Los ángulos fijan la forma, no el tamaño. Hay infinitos triángulos con esos ángulos, de distintos tamaños.']]
         ];
-        const i = R.int(0, D.length - 1), [txt, k, goal, why] = D[i], ok = OP[k];
-        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => ({ t: o, mis: k === 2 && o === OP[0] ? 'caso-ambiguo' : k === 4 ? 'criterio' : null }))), {
+        const i = R.int(0, D.length - 1), [txt, k, goal, st, por] = D[i], ok = OP[k];
+        const eOf = o => (k === 2 && o === OP[0] ? 'sinAmbiguo' : (k === 0 || k === 1) && o === OP[0] ? 'senosSinPar' : k === 4 ? 'faltaLado' : null);
+        return X(CON(R, ok, OP.filter(o => o !== ok).map(o => Object.assign({ t: o, mis: k === 2 && o === OP[0] ? 'caso-ambiguo' : k === 4 ? 'criterio' : null }, eOf(o) ? { e: eOf(o) } : {}))), {
           q: `En un triángulo $ABC$ ${txt}. Para ${goal}, ¿qué conviene usar?`, kind: 'concepto',
-          sol: { piden: 'La herramienta adecuada según los datos.', txt: why, res: tx`\text{${ok}}` }, key: `l5${i},${a},${b},${c},${A},${B}` });
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La herramienta que sirve con esos datos.',
+            metodo: { f: 'ley-senos', t: 'Senos: conoces un lado con su ángulo de enfrente. Cosenos: dos lados y el ángulo entre ellos, o los tres lados.' },
+            pasos: [
+              { t: 'Clasifica los datos: cuenta lados y ángulos, y mira si algún lado tiene su ángulo de enfrente.', por: ['¿Por qué clasificar primero?', 'Cada herramienta pide datos distintos. Los datos que tienes deciden cuál sirve.'] },
+              { t: st, por }
+            ],
+            si: {
+              sinAmbiguo: { t: 'La ley de senos sirve, pero con LLA puede haber dos triángulos. Hay que revisar el caso ambiguo.', paso: 2 },
+              senosSinPar: { t: 'La ley de senos necesita un lado con su ángulo de enfrente. Aquí no hay ninguna pareja completa.', paso: 2 },
+              faltaLado: { t: 'Con solo ángulos, ninguna ley da una longitud. Falta conocer al menos un lado.', paso: 2 }
+            }, siSinError: 2
+          }, key: `l5${i},${a},${b},${c},${A},${B}` });
       } },
       { d: 2, kind: 'problema', tipo: 'Área con dos lados y el ángulo comprendido', micro: 'leyes', gen: R => {
         const Cc = R.pick(NOT6), a = R.int(2, 14), b = R.int(2, 14), sC = TRIG('sen', Cc), ans = qk(F(a * b, 2), sC), cC = TRIG('cos', Cc);
         const An = Math.atan2(b * Math.sin(Cc * RAD), a - b * Math.cos(Cc * RAD)) / RAD;
-        return X(NX(QV(ans), [{ v: QV(qk(a * b, sC)), mis: 'tri-mitad' }, { v: cC.c.n ? QV(qk(F(a * b, 2), cC)) : null, mis: 'sohcahtoa' }, { v: F(a * b, 2), mis: 'lectura' }], { pos: true }), {
+        const half = F(a * b, 2);
+        return X(NX(QV(ans), [{ v: QV(qk(a * b, sC)), mis: 'tri-mitad', e: 'sinMitad' }, { v: cC.c.n ? QV(qk(F(a * b, 2), cC)) : null, mis: 'sohcahtoa', e: 'coseno' }, Object.assign({ v: F(a * b, 2), mis: 'lectura' }, Cc !== 90 ? { e: 'sinSeno' } : {})], { pos: true }), {
           q: `Dos lados de un triángulo miden ${a} cm y ${b} cm, y el ángulo comprendido entre ellos mide $${DG(Cc)}$. ¿Cuál es el área del triángulo, en cm²?`,
           fig: lawFig(An > 0 ? An : An + 180, 180 - Cc - (An > 0 ? An : An + 180), { a: a + ' cm', b: b + ' cm', c: '' }, `Triángulo con lados de ${a} y ${b} centímetros que forman un ángulo de ${Cc} grados`, { C: Cc + '°' }),
-          sol: { piden: 'El área del triángulo.', estrategia: 'Área $= \\dfrac{1}{2}ab\\operatorname{sen}C$ (la altura sobre $a$ es $b\\operatorname{sen}C$).', pasos: [[tx`A = \dfrac{1}{2}\,ab\,${SEN}\,C`, 'dos lados y el ángulo comprendido'], [tx`A = \dfrac{1}{2}\cdot ${a}\cdot ${b}\cdot ${TX(QV(sC))}`, `$${SEN}\\,${DG(Cc)} = ${TX(QV(sC))}$`], [tx`A = ${TX(QV(ans))}`, '']], res: tx`${TX(QV(ans))}\ \mathrm{cm^2}` },
+          sol: {
+            v: 2, piden: 'El área del triángulo, en cm².',
+            metodo: { f: 'area-dos-lados', t: 'Con dos lados y el ángulo entre ellos: área igual a la mitad de lado por lado por seno.' },
+            pasos: [
+              { t: tx`Usa la fórmula: $\text{Área} = \dfrac{1}{2}\,a\,b\,${SEN}\,C$.`, por: ['¿De dónde sale esta fórmula?', 'El área es base por altura entre $2$. Si la base es $a$, la altura mide $b\\operatorname{sen}C$.'] },
+              { t: tx`Reemplaza: $\text{Área} = \dfrac{1}{2}\cdot ${a}\cdot ${b}\cdot ${SEN}\,${DG(Cc)}$, con $${SEN}\,${DG(Cc)} = ${TX(QV(sC))}$.`, por: [`¿Por qué $${SEN}\\,${DG(Cc)} = ${TX(QV(sC))}$?`, Cc > 90 ? `Un ángulo y su suplemento (lo que le falta para $180^{\\circ}$) tienen el mismo seno: $${SEN}\\,${DG(Cc)} = ${SEN}\\,${DG(180 - Cc)}$.` : 'Es un [[valores-notables|valor notable]].'] },
+              { t: tx`Multiplica: $\dfrac{1}{2}\cdot ${a}\cdot ${b} = ${fr(half)}$, y $${fr(half)}\cdot ${TX(QV(sC))} = ${TX(QV(ans))}$ cm².`, por: ['¿Cómo se multiplica con la fracción?', 'Multiplica los números de arriba y deja abajo el $2$. Luego simplifica si se puede.'] }
+            ],
+            comp: `El área no puede pasar de $${fr(half)}$ cm², que es el área con ángulo recto. El seno vale como máximo $1$.`,
+            si: {
+              sinMitad: { t: 'Olvidaste el $\\tfrac{1}{2}$. El triángulo es la mitad de un paralelogramo con esos lados.', paso: 1 },
+              coseno: { t: `Usaste el coseno. La altura es $b\\operatorname{sen}C$: el cateto opuesto al ángulo usa el seno.`, paso: 2 },
+              sinSeno: { t: `Calculaste $\\tfrac{1}{2}ab$ sin el seno. Eso solo vale con ángulo recto; aquí mide $${DG(Cc)}$.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `l6${a},${b},${Cc}`, sy: { e: `Rational(1,2)*${a}*${b}*sin(pi*${Cc}/180)` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (ley de cosenos)', gen: R => {
@@ -7826,17 +7943,49 @@
         const c2b = a * a + b * b + t * a * b, steps = [plus0 ? tx`c^2 = a^2 + b^2 + 2ab\cos C` : tx`c^2 = a^2 + b^2 - 2ab\cos C`, tx`c^2 = ${a}^2 + ${b}^2 ${plus0 ? '+' : '-'} 2\cdot ${a}\cdot ${b}\cdot ${P_(fr(cv))}`, tx`c^2 = ${a * a} + ${b * b} ${t > 0 ? '+' : '-'} ${a * b} = ${c2b}`, bad === 3 ? tx`c = ${c2b}` : tx`c = \sqrt{${c2b}} = ${TX({ c: 1, r: c2b })}`];
         if (c2b <= 0) return null;
         const why = bad == null ? `Todo está bien: $\\cos ${DG(Cc)} = ${fr(F(-s, 2))}$ y $c = ${TX({ c: 1, r: c2 })}$.` : [`El paso 1 escribe mal la ley: es $c^2 = a^2 + b^2 - 2ab\\cos C$ (con MENOS).`, `El paso 2 usa mal el coseno: $\\cos ${DG(Cc)} = ${fr(F(-s, 2))}$.`, `El paso 3 se equivoca de signo: $-2\\cdot ${a}\\cdot ${b}\\cdot\\left(-\\tfrac{1}{2}\\right) = +${a * b}$.`, `El paso 4 olvida sacar la raíz: $c^2 = ${c2b}$, así que $c = ${TX({ c: 1, r: c2b })}$.`][bad];
-        return STEPERR(R, { intro: `En un triángulo, $a = ${a}$, $b = ${b}$ y $C = ${DG(Cc)}$. Un estudiante calculó el lado $c$ así.`, steps, bad, mis: [null, 'coseno-signo', 'cuadrante-signo', 'menos-parentesis', 'calculo'][bad == null ? 0 : bad + 1], why });
+        const fix = bad == null ? '' : [tx`$c^2 = a^2 + b^2 - 2ab\cos C$`, tx`$\cos ${DG(Cc)} = ${fr(F(-s, 2))}$`, tx`$-2\cdot ${a}\cdot ${b}\cdot\left(-\tfrac{1}{2}\right) = +${a * b}$`, tx`$c = \sqrt{${c2b}} = ${TX({ c: 1, r: c2b })}$`][bad];
+        const pFin = ['¿Cuánto mide el lado en realidad?', `Con la ley bien usada, $c^2 = ${c2}$ y $c = ${TX({ c: 1, r: c2 })}$.`];
+        const pasos = bad == null ? [
+          { t: 'Revisa cada paso: la fórmula, el valor del coseno, el signo del término y la raíz final.', por: ['¿Qué se revisa en cada paso?', 'La fórmula lleva el signo menos. El coseno debe ser el valor notable correcto. Al final se saca la raíz.'] },
+          { t: 'No hay error.', por: pFin }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', why] },
+          { t: `Lo correcto: ${fix}.`, por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `En un triángulo, $a = ${a}$, $b = ${b}$ y $C = ${DG(Cc)}$. Un estudiante calculó el lado $c$ así.`, steps, bad, mis: [null, 'coseno-signo', 'cuadrante-signo', 'menos-parentesis', 'calculo'][bad == null ? 0 : bad + 1], why }), {
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'ley-cosenos', t: 'Compara cada paso con la ley de cosenos: $c^2 = a^2 + b^2 - 2ab\\cos C$.' },
+            pasos, si: {}, siSinError: bad == null ? 2 : 1
+          } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Caso ambiguo: hallar los ángulos posibles', micro: 'leyes', gen: R => {
         const A = R.pick([30, 45, 60]), B1 = R.pick([30, 45, 60, 90].filter(v => v !== A || R.int(0, 3) === 0)), a = R.int(2, 10);
         const sA = TRIG('sen', A), sB = TRIG('sen', B1), b = QV(qk(a, qdiv(sB, sA))), two = B1 !== 90 && B1 > A, B2 = 180 - B1;
         const both = tx`$B = ${DG(B1)}$ o $B = ${DG(B2)}$`, one1 = tx`Solo $B = ${DG(B1)}$`, one2 = tx`Solo $B = ${DG(B2)}$`, ok = two ? both : one1;
-        const wr = [{ t: two ? one1 : both, mis: 'caso-ambiguo' }, { t: one2, mis: 'caso-ambiguo' }, { t: tx`Solo $B = ${DG(A)}$`, mis: 'ley-senos-inv' }, 'No existe ningún triángulo', { t: tx`Solo $B = ${DG(90 - B1 || 45)}$`, mis: 'notables' }];
+        const r90 = B1 !== 90;
+        const wr = [Object.assign({ t: two ? one1 : both, mis: 'caso-ambiguo' }, r90 ? { e: two ? 'soloUno' : 'dos' } : {}), Object.assign({ t: one2, mis: 'caso-ambiguo' }, r90 ? { e: 'soloObtuso' } : {}), { t: tx`Solo $B = ${DG(A)}$`, mis: 'ley-senos-inv' }, 'No existe ningún triángulo', { t: tx`Solo $B = ${DG(90 - B1 || 45)}$`, mis: 'notables' }];
         const ks = two ? `${B1}, ${B2}` : `${B1}`;
+        const K = QV(qdiv(QZ(a), sA));
         return X(CON(R, ok, wr), {
           q: `En el triángulo $ABC$, $A = ${DG(A)}$, $a = ${a}$ y $b = ${TX(b)}$. ¿Cuánto puede medir el ángulo $B$?`, kind: 'pasos',
-          sol: { piden: 'Todos los valores posibles de $B$.', estrategia: 'Ley de senos para $\\operatorname{sen}B$; luego se revisan los DOS ángulos con ese seno.', pasos: [[tx`${SEN}\,B = \dfrac{b\,${SEN}\,A}{a} = \dfrac{${TX(b)}\cdot ${TX(QV(sA))}}{${a}} = ${TX(QV(sB))}`, 'ley de senos'], [B1 === 90 ? tx`B = 90^{\circ}` : tx`B = ${DG(B1)}\ \text{o}\ B = 180^{\circ} - ${DG(B1)} = ${DG(B2)}`, 'mismo seno'], [B1 === 90 ? tx`\text{un solo triángulo (rectángulo)}` : tx`${DG(A)} + ${DG(B2)} = ${DG(A + B2)} ${A + B2 < 180 ? '<' : '\\ge'} 180^{\circ}`, B1 === 90 ? '' : A + B2 < 180 ? 'también sirve: caso ambiguo' : 'no sirve: no queda ángulo para C']], res: ok.replace(/\$/g, '') },
+          sol: {
+            v: 2, piden: 'Todos los valores posibles del ángulo $B$.',
+            metodo: { f: 'caso-ambiguo', t: 'La ley de senos da el seno de $B$. Dos ángulos pueden tener ese seno, y hay que revisar cuáles caben.' },
+            pasos: [
+              { t: tx`Despeja con la ley de senos: $${SEN}\,B = \dfrac{b\,${SEN}\,A}{a} = \dfrac{${TX(b)}\cdot ${TX(QV(sA))}}{${a}} = ${TX(QV(sB))}$.`, por: ['¿Cómo se despeja $\\operatorname{sen}B$?', 'En $\\dfrac{a}{\\operatorname{sen}A} = \\dfrac{b}{\\operatorname{sen}B}$, multiplica los dos lados por $\\operatorname{sen}A$ y por $\\operatorname{sen}B$. Queda $a\\operatorname{sen}B = b\\operatorname{sen}A$; divide entre $a$. Al simplificar, usa $\\sqrt{m}\\cdot\\sqrt{n} = \\sqrt{mn}$.'] },
+              B1 === 90 ? { t: tx`El único ángulo con seno $1$ es $B = 90^{\circ}$.`, por: ['¿Por qué solo uno?', 'Entre $0^{\\circ}$ y $180^{\\circ}$, solo $90^{\\circ}$ tiene seno $1$.'] }
+                : { t: tx`Dos ángulos tienen ese seno: $B = ${DG(B1)}$ o $B = 180^{\circ} - ${DG(B1)} = ${DG(B2)}$.`, por: ['¿Por qué dos ángulos?', 'Un ángulo y su suplemento (lo que le falta para $180^{\\circ}$) tienen el mismo seno. Por ejemplo, $\\operatorname{sen}30^{\\circ} = \\operatorname{sen}150^{\\circ}$.'] },
+              B1 === 90 ? { t: 'Hay un solo triángulo, y es rectángulo en $B$.', por: ['¿Por qué cabe?', `$${DG(A)} + 90^{\\circ}$ es menor que $180^{\\circ}$, así que queda espacio para $C$.`] }
+                : { t: tx`Revisa el obtuso: $${DG(A)} + ${DG(B2)} = ${DG(A + B2)}$, ${A + B2 < 180 ? 'menos' : 'no menos'} de $180^{\circ}$.`, por: A + B2 < 180 ? ['¿Por qué sí sirve?', `Quedan $${DG(180 - A - B2)}$ para el ángulo $C$. Hay dos triángulos: es el caso ambiguo.`] : ['¿Por qué no sirve?', `Los tres ángulos suman $180^{\\circ}$. Si $A$ y $B$ ya llegan a $${DG(A + B2)}$, no queda nada para $C$.`] }
+            ],
+            comp: tx`Revisa la ley de senos: $\dfrac{a}{${SEN}\,A} = \dfrac{${a}}{${TX(QV(sA))}} = ${TX(K)}$, y $\dfrac{b}{${SEN}\,B} = \dfrac{${TX(b)}}{${TX(QV(sB))}}$ también da $${TX(K)}$.`,
+            si: {
+              soloUno: { t: `Te quedaste con el agudo. El obtuso $${DG(B2)}$ tiene el mismo seno y también cabe junto a $A$.`, paso: 3 },
+              dos: { t: `El obtuso no cabe: $${DG(A)} + ${DG(B2)}$ llega a $180^{\\circ}$ o más.`, paso: 3 },
+              soloObtuso: { t: `Tomaste solo el obtuso. El agudo $${DG(B1)}$ tiene el mismo seno y siempre cabe junto a $A$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `l8${A},${B1},${a}`, sy: { e: `(lambda k: FiniteSet(*[Bx*180/pi for Bx in set([asin(k), pi - asin(k)]) if (Bx + pi*${A}/180 < pi) == True]))((${PY(b)})*sin(pi*${A}/180)/${a})`, a: `FiniteSet(${ks})` } });
       } }
     ]

@@ -37,6 +37,7 @@
 - **Lote 34 · 6.1 Grados, radianes y círculo unitario** (7 plantillas): grados y radianes, valores notables, referencia y signo, cuadrantes y coterminales, radianes y arco, «¿qué paso está mal?» y coterminal entre 0° y 360°. Fichas nuevas: grados y radianes, valores notables, círculo unitario, coterminales.
 - **Lote 35 · 6.2 Razones trigonométricas en el triángulo rectángulo** (7 plantillas): razones a partir de los lados, dada una razón hallar otra, lado con ángulo notable, elevación y depresión, opuesto, adyacente y cofunciones, evaluar una expresión, y «¿qué paso está mal?». Fichas nuevas: razones trigonométricas, elevación y depresión.
 - **Lote 36 · 6.3 Identidades trigonométricas** (9 plantillas, 2 de ellas inactivas: suma y ángulo doble, verificadas activándolas en una copia): simplificar, todas las razones desde una, ¿cuál es identidad?, ¿qué identidad se usó?, sen + cos = k, dada la tangente, «¿qué paso está mal?». Fichas nuevas: identidades fundamentales, suma y ángulo doble.
+- **Lote 37 · 6.4 Ley de senos y cosenos** (8 plantillas): hallar lados y ángulos, caso ambiguo (cuántos triángulos y qué ángulos), ¿senos o cosenos?, área con dos lados y el ángulo, paso incorrecto. La comparación con la altura usa cuadrados para evitar raíces. Fichas nuevas: ley-senos, ley-cosenos, caso-ambiguo, area-dos-lados.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

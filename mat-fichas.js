@@ -1661,6 +1661,65 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$\\operatorname{sen}2\\theta$ con $\\operatorname{sen}\\theta = \\dfrac{3}{5}$ y $\\cos\\theta = \\dfrac{4}{5}$: $2 \\cdot \\dfrac{3}{5} \\cdot \\dfrac{4}{5} = \\dfrac{24}{25}$.',
     error: 'Creer que $\\operatorname{sen}2\\theta = 2\\operatorname{sen}\\theta$, o que $\\operatorname{sen}(A + B) = \\operatorname{sen}A + \\operatorname{sen}B$.',
     rel: ['identidades-fundamentales', 'valores-notables']
+  },
+  'ley-senos': {
+    t: 'Ley de senos', tema: 'mt64', exam: 'EPN',
+    que: 'En todo triángulo, cada lado dividido entre el seno de su ángulo de enfrente da el mismo número.',
+    cuando: 'Conoces un lado con su ángulo de enfrente, y otro dato: un ángulo o un lado.',
+    como: [
+      'Escribe $\\dfrac{a}{\\operatorname{sen}A} = \\dfrac{b}{\\operatorname{sen}B} = \\dfrac{c}{\\operatorname{sen}C}$. La letra minúscula es el lado frente al ángulo de la misma letra.',
+      'Usa solo dos fracciones: la de la pareja conocida y la de lo que buscas.',
+      'Despeja multiplicando los dos lados por lo que está abajo.',
+      'Si te dan dos ángulos, halla el tercero con la suma de $180^{\\circ}$.'
+    ],
+    porque: 'Traza la altura $h$ desde $C$. En un triángulo rectángulo, $h = b\\operatorname{sen}A$; en el otro, $h = a\\operatorname{sen}B$. Igualando, $b\\operatorname{sen}A = a\\operatorname{sen}B$. Divide entre $\\operatorname{sen}A\\operatorname{sen}B$ y sale la ley.',
+    ejemplo: '$A = 30^{\\circ}$, $B = 90^{\\circ}$ y $b = 10$. Entonces $a = \\dfrac{10 \\cdot \\tfrac{1}{2}}{1} = 5$.',
+    error: 'Poner cada lado con un ángulo que no está enfrente. Tampoco sirve con dos lados y el ángulo entre ellos: ahí va la ley de cosenos.',
+    rel: ['ley-cosenos', 'caso-ambiguo', 'valores-notables']
+  },
+  'ley-cosenos': {
+    t: 'Ley de cosenos', tema: 'mt64', exam: 'EPN',
+    que: 'Une los tres lados de un triángulo con uno de sus ángulos. Es Pitágoras con una corrección para ángulos no rectos.',
+    cuando: 'Conoces dos lados y el ángulo entre ellos (LAL), o los tres lados (LLL).',
+    como: [
+      '$c^2 = a^2 + b^2 - 2ab\\cos C$, donde $c$ es el lado frente al ángulo $C$.',
+      'Para un lado: reemplaza y saca la raíz al final.',
+      'Para un ángulo: despeja $\\cos C = \\dfrac{a^2 + b^2 - c^2}{2ab}$ y busca el ángulo con ese coseno.',
+      'Si $C$ es obtuso, $\\cos C$ es negativo y el último término se suma.'
+    ],
+    porque: 'Si $C = 90^{\\circ}$, $\\cos C = 0$ y queda Pitágoras. Si $C$ es menor que $90^{\\circ}$, el lado $c$ es más corto que con ángulo recto, y el término resta. Si es mayor, suma.',
+    ejemplo: '$a = 3$, $b = 5$ y $C = 120^{\\circ}$: $c^2 = 9 + 25 - 2 \\cdot 3 \\cdot 5 \\cdot \\left(-\\tfrac{1}{2}\\right) = 34 + 15 = 49$, así que $c = 7$.',
+    error: 'Olvidar que $\\cos 120^{\\circ} = -\\tfrac{1}{2}$ y restar en lugar de sumar. O no sacar la raíz al final.',
+    rel: ['ley-senos', 'pitagoras', 'valores-notables']
+  },
+  'caso-ambiguo': {
+    t: 'Caso ambiguo (LLA)', tema: 'mt64', exam: 'EPN',
+    que: 'Con dos lados y un ángulo que no está entre ellos, puede haber ningún triángulo, uno o dos.',
+    cuando: 'Te dan $A$, el lado $a$ de enfrente y otro lado $b$, y piden $B$ o cuántos triángulos hay.',
+    como: [
+      'Si $A$ es obtuso: hay un triángulo solo si $a > b$.',
+      'Si $A$ es agudo, calcula la altura $h = b\\operatorname{sen}A$.',
+      'Si $a < h$, ninguno. Si $a = h$, uno (rectángulo). Si $h < a < b$, dos. Si $a \\ge b$, uno.',
+      'Al hallar $B$ por seno, prueba $B$ y $180^{\\circ} - B$; sirve el que deje sitio para $C$.'
+    ],
+    porque: 'El lado $a$ sale de $C$ y debe tocar la base. Si es más corto que la altura, no llega. Si está entre $h$ y $b$, la toca en dos puntos, y cada punto cierra un triángulo.',
+    ejemplo: '$A = 30^{\\circ}$, $b = 10$ y $a = 6$. La altura es $h = 10 \\cdot \\tfrac{1}{2} = 5$. Como $5 < 6 < 10$, hay dos triángulos.',
+    error: 'Quedarse con un solo ángulo cuando el seno da dos. Un ángulo y su suplemento tienen el mismo seno.',
+    rel: ['ley-senos', 'complemento-suplemento']
+  },
+  'area-dos-lados': {
+    t: 'Área con dos lados y el ángulo entre ellos', tema: 'mt64', exam: 'EPN',
+    que: 'El área de un triángulo es la mitad del producto de dos lados por el seno del ángulo que forman.',
+    cuando: 'Conoces dos lados y el ángulo entre ellos, pero no la altura.',
+    como: [
+      '$\\text{Área} = \\dfrac{1}{2}\\,a\\,b\\operatorname{sen}C$, donde $C$ es el ángulo entre $a$ y $b$.',
+      'Busca el seno del ángulo en los valores notables.',
+      'Multiplica y simplifica. El área va en unidades cuadradas.'
+    ],
+    porque: 'El área es base por altura entre $2$. Con base $a$, la altura es el cateto opuesto a $C$ en un triángulo rectángulo de hipotenusa $b$. Por eso mide $b\\operatorname{sen}C$.',
+    ejemplo: '$a = 6$, $b = 4$ y $C = 30^{\\circ}$: $\\dfrac{1}{2} \\cdot 6 \\cdot 4 \\cdot \\dfrac{1}{2} = 6$.',
+    error: 'Olvidar el $\\tfrac{1}{2}$, o usar un ángulo que no está entre los dos lados.',
+    rel: ['area-perimetro', 'valores-notables', 'ley-senos']
   }
 };
 

@@ -4740,6 +4740,8 @@
   }
   // Demostraciones en dos columnas (originales, al estilo de Moise y Downs). Razones cortas para que quepan en el celular.
   const RZ = ['Dado', 'Definición de punto medio', 'Opuestos por el vértice', 'Definición de bisectriz', 'Propiedad reflexiva', 'Alternos internos entre paralelas', 'Ángulos rectos son congruentes', 'LAL', 'ALA', 'LLL', 'LAA', 'Partes correspondientes'];
+  const RZ_DEF = { 'Dado': 'Está escrito en el enunciado.', 'Definición de punto medio': 'El punto medio parte al segmento en dos partes congruentes.', 'Opuestos por el vértice': 'Dos ángulos opuestos por el vértice siempre son congruentes.', 'Definición de bisectriz': 'La bisectriz parte al ángulo en dos ángulos congruentes.', 'Propiedad reflexiva': 'Todo segmento es congruente consigo mismo. Se usa cuando dos triángulos comparten un lado.', 'Alternos internos entre paralelas': 'Entre paralelas, los ángulos alternos internos son congruentes.', 'Ángulos rectos son congruentes': 'Todos los ángulos rectos miden $90^{\\circ}$, así que son congruentes.', 'LAL': 'Dos lados y el ángulo entre ellos, congruentes, aseguran triángulos congruentes.', 'ALA': 'Dos ángulos y el lado entre ellos, congruentes, aseguran triángulos congruentes.', 'LLL': 'Tres lados congruentes aseguran triángulos congruentes.', 'LAA': 'Dos ángulos y un lado que no está entre ellos aseguran triángulos congruentes.', 'Partes correspondientes': 'Si dos triángulos son congruentes, sus partes correspondientes también lo son.' };
+  const RZ_CRIT = { LAL: 'dos lados y el ángulo entre ellos', ALA: 'dos ángulos y el lado entre ellos', LLL: 'tres lados', LAA: 'dos ángulos y un lado que no está entre ellos' };
   const PROOFS = [
     { dado: tx`M\ \text{es punto medio de}\ \overline{AB}\ \text{y de}\ \overline{CD}`, dem: tx`\triangle AMC \cong \triangle BMD`, rows: [[tx`\overline{AM} \cong \overline{MB}`, 'Definición de punto medio'], [tx`\overline{CM} \cong \overline{MD}`, 'Definición de punto medio'], [tx`\angle AMC \cong \angle BMD`, 'Opuestos por el vértice'], [tx`\triangle AMC \cong \triangle BMD`, 'LAL']], bad: [tx`\overline{AM} \cong \overline{MD}`, tx`\angle AMC \cong \angle AMD`, tx`\triangle AMC \cong \triangle MBD`],
       fig: { kind: 'geo', pts: { A: [0, 2], B: [4, 0], C: [0, 0], D: [4, 2], M: [2, 1] }, lab: { M: 'n' }, seg: [['A', 'M', { t: 1 }], ['M', 'B', { t: 1 }], ['C', 'M', { t: 2 }], ['M', 'D', { t: 2 }], ['A', 'C'], ['B', 'D']], alt: 'Segmentos AB y CD que se cortan en su punto medio M, con los triángulos AMC y BMD' } },
@@ -5379,19 +5381,56 @@
         const oth = (v, tri) => tri.filter(z => z !== v);
         mk.a.forEach(v => { const o = oth(v, ['A', 'B', 'C']); ang.push({ v, a: o[0], b: o[1], n: nA[v] }, { v: map[v], a: map[o[0]], b: map[o[1]], n: nA[v] }); });
         const fig = { kind: 'geo', pts: { A: [0, 0], B: [4, 0], C: [1.4, 2.6], D: [6, 0], E: [10, 0], F: [7.4, 2.6] }, seg, ang, alt: `Triángulos ABC y DEF con marcas: ${facts.map(f => f.replace(/\\(overline|angle|cong)/g, m => ({ '\\overline': 'segmento ', '\\angle': 'ángulo ', '\\cong': 'congruente con' })[m])).join('; ')}` };
-        const ok = cr === 'No' ? NO : cr, wr = ['LAL', 'ALA', 'LLL', 'LAA', NO].filter(z => z !== ok).map(t => ({ t, mis: cr === 'No' ? 'criterio' : null }));
+        const eOf = t => (cr === 'No' ? (k === 4 ? 'aaa' : 'lla') : t === NO ? 'noSe' : ({ ALA: 'LAA', LAA: 'ALA' })[cr] === t ? 'incluido' : null);
+        const ok = cr === 'No' ? NO : cr, wr = ['LAL', 'ALA', 'LLL', 'LAA', NO].filter(z => z !== ok).map(t => ({ t, mis: cr === 'No' ? 'criterio' : null, e: eOf(t) }));
+        const P1 = [
+          { t: 'El ángulo $\\angle B$ está entre $\\overline{AB}$ y $\\overline{BC}$: es el ángulo comprendido.', por: ['¿Cómo se sabe que está entre los dos lados?', 'Su vértice, $B$, es el punto donde se juntan los dos lados.'] },
+          { t: 'El lado $\\overline{AB}$ une los vértices de $\\angle A$ y $\\angle B$: está entre los dos ángulos.', por: ['¿Cómo se sabe que está entre los dos ángulos?', 'Sus extremos, $A$ y $B$, son los vértices de los dos ángulos conocidos.'] },
+          { t: 'Los datos son los tres lados. No hace falta ningún ángulo.', por: ['¿Por qué bastan los tres lados?', 'Con tres palitos de medidas fijas solo se arma un triángulo. No se puede deformar.'] },
+          { t: 'El lado $\\overline{BC}$ no une los vértices de $\\angle A$ y $\\angle B$: no está entre ellos.', por: ['¿Por qué igual sirve?', 'Si dos ángulos son iguales, el tercero también, porque los tres suman $180^{\\circ}$. Así se vuelve ALA.'] },
+          { t: 'Los datos son tres ángulos y ningún lado.', por: ['¿Por qué no basta?', 'Un triángulo y su ampliación tienen los mismos ángulos, pero distinto tamaño.'] },
+          { t: 'El ángulo $\\angle A$ no está entre $\\overline{AB}$ y $\\overline{BC}$: el vértice común de esos lados es $B$.', por: ['¿Por qué eso importa?', 'Con dos lados y un ángulo que no está entre ellos, a veces se arman dos triángulos distintos.'] }
+        ][k];
+        const DESC = { LAL: 'dos lados y el ángulo entre ellos', ALA: 'dos ángulos y el lado entre ellos', LLL: 'los tres lados', LAA: 'dos ángulos y un lado que no está entre ellos' };
         return X(CON(R, ok, wr, true), {
           q: `En $\\triangle ABC$ y $\\triangle DEF$ se sabe que $${facts.join(',\\ ')}$. ¿Qué se puede concluir?`, fig, kind: 'concepto',
-          sol: { piden: 'El criterio que corresponde (si existe).', txt: cr === 'No' ? (k === 4 ? 'Con tres ángulos iguales los triángulos tienen la misma forma pero pueden ser de distinto tamaño (AAA no es criterio de congruencia).' : 'El ángulo conocido NO está entre los dos lados (LLA): puede haber dos triángulos distintos con esos datos.') : `Los datos coinciden con ${cr}: ${{ LAL: 'dos lados y el ángulo comprendido entre ellos', ALA: 'dos ángulos y el lado comprendido entre ellos', LLL: 'los tres lados', LAA: 'dos ángulos y un lado que no está entre ellos' }[cr]}.`, res: tx`\text{${ok}}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El criterio que asegura la congruencia, si hay alguno.',
+            metodo: { f: 'criterios-congruencia', t: 'Bastan tres datos bien elegidos: LLL, LAL, ALA o LAA. Con LLA o AAA no se puede asegurar.' },
+            pasos: [
+              P1,
+              cr === 'No'
+                ? { t: `Los datos son ${k === 4 ? 'AAA' : 'LLA'}, que no es criterio: no se puede asegurar que sean congruentes.`, por: ['¿Qué dicen los criterios?', 'Solo LLL, LAL, ALA y LAA aseguran triángulos congruentes.'] }
+                : { t: `Los datos son ${DESC[cr]}: el criterio ${cr}.`, por: [`¿Qué asegura ${cr}?`, `Si ${DESC[cr]} son congruentes, los triángulos son congruentes.`] }
+            ],
+            si: {
+              noSe: { t: `Sí se puede asegurar: los datos forman ${cr}, que es un criterio.`, paso: 2 },
+              ...(cr === 'ALA' ? { incluido: { t: 'El lado $\\overline{AB}$ está entre los dos ángulos: es ALA, no LAA.', paso: 1 } } : {}),
+              ...(cr === 'LAA' ? { incluido: { t: 'El lado $\\overline{BC}$ no está entre los dos ángulos: es LAA, no ALA.', paso: 1 } } : {}),
+              ...(k === 4 ? { aaa: { t: 'Tres ángulos iguales solo aseguran la misma forma, no el mismo tamaño. AAA no es criterio.', paso: 1 } } : {}),
+              ...(k === 5 ? { lla: { t: 'El ángulo $\\angle A$ no está entre los dos lados conocidos. Eso es LLA, que no es criterio.', paso: 1 } } : {})
+            }, siSinError: 2
+          },
           key: `c1${k}`
         });
       } },
       { d: 2, kind: 'concepto', tipo: 'Razón en una demostración', gen: R => {
         const pi = R.int(0, PROOFS.length - 1), pf = PROOFS[pi], rows = pf.rows.map((r, i) => i).filter(i => pf.rows[i][1] !== 'Dado'), k = R.pick(rows), ok = pf.rows[k][1];
         const crit = ['LAL', 'ALA', 'LLL', 'LAA'], pool = crit.includes(ok) ? crit.filter(z => z !== ok).concat(['Propiedad reflexiva']) : RZ.filter(z => z !== ok && z !== 'Dado');
-        return X(CON(R, ok, pool.map(t => ({ t, mis: crit.includes(ok) && crit.includes(t) ? 'criterio' : null }))), {
+        const esCrit = crit.includes(ok);
+        return X(CON(R, ok, pool.map(t => ({ t, mis: crit.includes(ok) && crit.includes(t) ? 'criterio' : null, e: esCrit && crit.includes(t) ? 'criterio' : null }))), {
           q: `Dado: $${pf.dado}$. Demostrar: $${pf.dem}$. ¿Qué razón va en el casillero vacío? $$${proofTex(pf, k, 'r')}$$`, fig: pf.fig, kind: 'concepto',
-          sol: { piden: `La razón del paso ${k + 1}.`, txt: `La afirmación $${pf.rows[k][0]}$ se justifica por: ${ok}.`, res: tx`\text{${ok}}`, demo: pf.rows.map(r => [r[0], r[1]]) },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `La razón que justifica la fila ${k + 1} de la tabla.`,
+            metodo: { f: 'demostracion-dos-columnas', t: 'Cada afirmación lleva una razón: un dato, una definición, un postulado o un teorema ya probado.' },
+            pasos: [
+              { t: `Lee la afirmación de la fila ${k + 1}: $${pf.rows[k][0]}$.`, por: ['¿Qué se busca?', 'La regla que hace verdadera esa afirmación. Tiene que ser un dato, una definición o un teorema.'] },
+              esCrit
+                ? { t: `Las filas anteriores dan ${RZ_CRIT[ok]}. Por eso la razón es ${ok}.`, por: [`¿Qué asegura ${ok}?`, RZ_DEF[ok]] }
+                : { t: `La justifica la razón «${ok}».`, por: [`¿Qué dice «${ok}»?`, RZ_DEF[ok]] }
+            ],
+            si: esCrit ? { criterio: { t: `Las filas anteriores dan ${RZ_CRIT[ok]}. Eso es ${ok}.`, paso: 2 } } : {}, siSinError: 2
+          },
           key: `c2${pi},${k}`
         });
       } },
@@ -5399,37 +5438,109 @@
         const x0 = R.int(2, 12), a = R.int(2, 6), c = R.int(1, a - 1), b = R.int(-8, 10), v = a * x0 + b, d = v - c * x0, w = R.int(0, 1);
         if (v < 3 || (w && (v < 20 || v > 160))) return null;
         const S = w ? [tx`m\angle B = (${lf(a, b)})^{\circ}`, tx`m\angle E = (${lf(c, d)})^{\circ}`, 'mide $\\angle E$'] : [tx`AB = ${lf(a, b)}`, tx`DE = ${lf(c, d)}`, 'mide $\\overline{DE}$'];
-        return X(NX(v, [{ v: x0, mis: 'lectura' }, { v: w ? 180 - v : 2 * v, mis: 'calculo' }, { v: v + c, mis: 'calculo' }], w ? { deg: true } : { pos: true }), {
+        const kk = a - c, U = d - b, ex = (m, n) => `${m === 1 ? '' : m + ' \\cdot '}${x0}${n ? ' ' + pm(n) : ''}`;
+        const pasos = [
+          { t: `En $\\triangle ABC \\cong \\triangle DEF$, ${w ? '$\\angle B$ y $\\angle E$' : '$\\overline{AB}$ y $\\overline{DE}$'} ocupan el mismo lugar: miden lo mismo.`, por: ['¿Cómo se sabe qué parte va con cuál?', 'Por el orden de las letras: la primera con la primera, la segunda con la segunda. $A$ va con $D$, y $B$ con $E$.'] },
+          { t: `Iguala las expresiones: $${lf(a, b)} = ${lf(c, d)}$.`, por: ['¿Por qué se pueden igualar?', 'Son partes correspondientes de triángulos congruentes. Por eso miden lo mismo.'] },
+          { t: `Deja las $x$ a la izquierda y los números a la derecha: $${tm(kk)} = ${U}$.`, por: ['¿Cómo se pasan los términos?', `Es una balanza: resta $${tm(c)}$ en los dos lados${b ? ` y ${b > 0 ? 'resta' : 'suma'} $${Math.abs(b)}$` : ''}. Queda $${a} - ${c} = ${kk}$ veces $x$.`] },
+          ...(kk > 1 ? [{ t: `Divide para $${kk}$: $x = ${U} \\div ${kk} = ${x0}$.`, por: ['¿Por qué dividir?', `$${tm(kk)}$ significa $${kk}$ veces $x$. Dividir los dos lados para $${kk}$ deja una sola $x$.`] }] : []),
+          { t: `Calcula ${w ? '$m\\angle E$' : '$DE$'}: $${ex(c, d)} = ${v}$.${w ? ` Mide $${v}^{\\circ}$.` : ''}`, por: ['¿Por qué no se responde con $x$?', `Piden ${w ? 'un ángulo' : 'una longitud'}, no $x$. Reemplaza $x$ en su expresión.`] }
+        ];
+        const n = pasos.length;
+        return X(NX(v, [{ v: x0, mis: 'lectura', e: 'darX' }, { v: w ? 180 - v : 2 * v, mis: 'calculo', e: w ? 'suple' : null }, { v: v + c, mis: 'calculo' }], w ? { deg: true } : { pos: true }), {
           q: `$\\triangle ABC \\cong \\triangle DEF$. Si $${S[0]}$ y $${S[1]}$, ¿cuánto ${S[2]}?`,
-          sol: { piden: w ? 'La medida del ángulo $E$.' : 'La longitud de $\\overline{DE}$.', estrategia: `En $\\triangle ABC \\cong \\triangle DEF$ se corresponden ${w ? '$B$ y $E$' : '$\\overline{AB}$ y $\\overline{DE}$'} (mismo lugar en el nombre): miden lo mismo.`, pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'partes correspondientes'], [tx`x = ${x0}`, ''], [tx`${c === 1 ? '' : c + '\\cdot '}${x0} ${pm(d)} = ${w ? DG(v) : v}`, 'reemplazar']], res: w ? tx`m\angle E = ${DG(v)}` : tx`DE = ${v}` },
+          sol: {
+            v: 2, piden: w ? 'La medida de $\\angle E$.' : 'La longitud de $\\overline{DE}$.',
+            metodo: { f: 'partes-correspondientes', t: 'En triángulos congruentes, las partes que ocupan el mismo lugar en el nombre miden lo mismo.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en la otra expresión: $${ex(a, b)} = ${v}$. Da lo mismo, como debe ser.`,
+            si: {
+              darX: { t: `$${x0}$ es el valor de $x$. Reemplázalo en la expresión de ${w ? '$m\\angle E$' : '$DE$'}.`, paso: n },
+              ...(w ? { suple: { t: 'Restaste de $180^{\\circ}$. Los ángulos correspondientes miden lo mismo; no suman $180^{\\circ}$.', paso: 1 } } : {})
+            }, siSinError: n
+          },
           key: `c3${x0},${a},${b},${c},${w}`, sy: { e: `(lambda t: ${c}*t+(${d}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])` }
         });
       } },
       { d: 1, kind: 'concepto', tipo: 'Correspondencia en la congruencia', gen: R => {
         const L1 = ['A', 'B', 'C'], L2 = shuf(R, ['P', 'Q', 'R']), i = R.int(0, 2), j = (i + 1) % 3, w = R.int(0, 1);
         const nm = `\\triangle ${L1.join('')} \\cong \\triangle ${L2.join('')}`;
+        const met = { f: 'partes-correspondientes', t: 'El orden de las letras en el nombre de la congruencia dice qué parte va con cuál.' };
+        const p1 = { t: `Empareja las letras por su lugar: $${L1[0]}$ con $${L2[0]}$, $${L1[1]}$ con $${L2[1]}$ y $${L1[2]}$ con $${L2[2]}$.`, por: ['¿Por qué por su lugar?', 'Al escribir la congruencia, las letras van en el orden de la correspondencia: la primera con la primera, y así.'] };
         if (w === 0) {
-          const ok = `$\\overline{${L1[i]}${L1[j]}}$`, wr = [[i, (i + 2) % 3], [j, (j + 1) % 3]].map(([p, q]) => `$\\overline{${L1[p]}${L1[q]}}$`).concat([{ t: `$\\overline{${L2[i]}${L2[j]}}$`, mis: 'lectura' }, { t: `$\\overline{${L1[j]}${L1[(j + 1) % 3]}}$`, mis: 'orden' }]);
-          return X(CON(R, ok, wr.filter(z => (z.t || z) !== ok)), { q: `Si $${nm}$, ¿qué segmento es congruente con $\\overline{${L2[i]}${L2[j]}}$?`, kind: 'concepto', sol: { piden: 'El lado correspondiente.', txt: `El orden de las letras da la correspondencia: $${L1[i]} \\leftrightarrow ${L2[i]}$ y $${L1[j]} \\leftrightarrow ${L2[j]}$. Por eso $\\overline{${L2[i]}${L2[j]}} \\cong \\overline{${L1[i]}${L1[j]}}$.`, res: tx`\overline{${L1[i]}${L1[j]}}` }, key: `c4a${L2.join('')},${i}` });
+          const ok = `$\\overline{${L1[i]}${L1[j]}}$`, wr = [[i, (i + 2) % 3], [j, (j + 1) % 3]].map(([p, q]) => ({ t: `$\\overline{${L1[p]}${L1[q]}}$`, e: 'otroLado' })).concat([{ t: `$\\overline{${L2[i]}${L2[j]}}$`, mis: 'lectura', e: 'mismo' }, { t: `$\\overline{${L1[j]}${L1[(j + 1) % 3]}}$`, mis: 'orden', e: 'otroLado' }]);
+          return X(CON(R, ok, wr.filter(z => (z.t || z) !== ok)), { q: `Si $${nm}$, ¿qué segmento es congruente con $\\overline{${L2[i]}${L2[j]}}$?`, kind: 'concepto',
+            sol: { v: 2, tipo: 'concepto', piden: `El lado de $\\triangle ABC$ que corresponde a $\\overline{${L2[i]}${L2[j]}}$.`, metodo: met,
+              pasos: [
+                p1,
+                { t: `$${L2[i]}$ va con $${L1[i]}$, y $${L2[j]}$ va con $${L1[j]}$. Por eso $\\overline{${L2[i]}${L2[j]}} \\cong \\overline{${L1[i]}${L1[j]}}$.`, por: ['¿Por qué no fiarse de cómo se ven?', 'Un triángulo puede estar girado o reflejado. El nombre de la congruencia siempre manda.'] }
+              ],
+              si: {
+                otroLado: { t: `Ese lado no corresponde. Empareja letra por letra: $${L2[i]}$ con $${L1[i]}$, y $${L2[j]}$ con $${L1[j]}$.`, paso: 2 },
+                mismo: { t: 'Ese es el mismo segmento del enunciado. Piden su pareja en $\\triangle ABC$.', paso: 1 }
+              }, siSinError: 2 }, key: `c4a${L2.join('')},${i}` });
         }
-        const ok = `$\\angle ${L1[i]}$`, wr = L1.filter((_, k) => k !== i).map(z => ({ t: `$\\angle ${z}$`, mis: 'orden' })).concat([`$\\angle ${L2[i]}$`, `$\\angle ${L2[j]}$`]);
-        return X(CON(R, ok, wr), { q: `Si $${nm}$, ¿qué ángulo es congruente con $\\angle ${L2[i]}$?`, kind: 'concepto', sol: { piden: 'El ángulo correspondiente.', txt: `$${L2[i]}$ ocupa el lugar ${i + 1} en el segundo nombre, igual que $${L1[i]}$ en el primero.`, res: tx`\angle ${L1[i]}` }, key: `c4b${L2.join('')},${i}` });
+        const ok = `$\\angle ${L1[i]}$`, wr = L1.filter((_, k) => k !== i).map(z => ({ t: `$\\angle ${z}$`, mis: 'orden', e: 'otroAng' })).concat([{ t: `$\\angle ${L2[i]}$`, e: 'mismo' }, { t: `$\\angle ${L2[j]}$`, e: 'mismoTri' }]);
+        return X(CON(R, ok, wr), { q: `Si $${nm}$, ¿qué ángulo es congruente con $\\angle ${L2[i]}$?`, kind: 'concepto',
+          sol: { v: 2, tipo: 'concepto', piden: `El ángulo de $\\triangle ABC$ que corresponde a $\\angle ${L2[i]}$.`, metodo: met,
+            pasos: [
+              p1,
+              { t: `$${L2[i]}$ ocupa el lugar ${i + 1} en el segundo nombre, igual que $${L1[i]}$ en el primero. Por eso $\\angle ${L2[i]} \\cong \\angle ${L1[i]}$.`, por: ['¿Por qué no fiarse de cómo se ven?', 'Un triángulo puede estar girado o reflejado. El nombre de la congruencia siempre manda.'] }
+            ],
+            si: {
+              otroAng: { t: `Ese ángulo no corresponde. $${L2[i]}$ está en el lugar ${i + 1}, y en el primer nombre ese lugar es de $${L1[i]}$.`, paso: 2 },
+              mismo: { t: 'Ese es el mismo ángulo del enunciado. Piden su pareja en $\\triangle ABC$.', paso: 1 },
+              mismoTri: { t: `Ese ángulo está en el mismo triángulo que $\\angle ${L2[i]}$. Piden su pareja en $\\triangle ABC$.`, paso: 1 }
+            }, siSinError: 2 }, key: `c4b${L2.join('')},${i}` });
       } },
       { d: 3, kind: 'pasos', tipo: 'Afirmación que falta en una demostración', gen: R => {
         const pi = R.int(0, PROOFS.length - 1), pf = PROOFS[pi], rows = pf.rows.map((r, i) => i).filter(i => pf.rows[i][1] !== 'Dado'), k = R.pick(rows), ok = `$${pf.rows[k][0]}$`;
-        const wr = pf.bad.map(t => ({ t: `$${t}$`, mis: 'orden' })).concat(pf.rows.filter((_, i) => i !== k).map(r => `$${r[0]}$`));
+        const rz = pf.rows[k][1];
+        const wr = pf.bad.map(t => ({ t: `$${t}$`, mis: 'orden', e: 'orden' })).concat(pf.rows.filter((_, i) => i !== k).map(r => ({ t: `$${r[0]}$`, e: 'otraFila' })));
         return X(CON(R, ok, wr.filter(z => (z.t || z) !== ok)), {
           q: `Dado: $${pf.dado}$. Demostrar: $${pf.dem}$. ¿Qué afirmación va en el casillero vacío? $$${proofTex(pf, k, 's')}$$`, fig: pf.fig, kind: 'pasos',
-          sol: { piden: `La afirmación del paso ${k + 1}.`, txt: `La razón «${pf.rows[k][1]}» justifica exactamente $${pf.rows[k][0]}$. Fíjate en el orden de las letras.`, res: pf.rows[k][0], demo: pf.rows.map(r => [r[0], r[1]]) },
+          sol: {
+            v: 2, piden: `La afirmación que va en la fila ${k + 1} de la tabla.`,
+            metodo: { f: 'demostracion-dos-columnas', t: 'Cada fila tiene una afirmación y la razón que la justifica. La razón dice qué tipo de afirmación falta.' },
+            pasos: [
+              { t: `Lee la razón de la fila ${k + 1}: «${rz}».`, por: ['¿Para qué sirve la razón?', 'Dice qué regla se usó. La afirmación tiene que ser justo lo que esa regla asegura.'] },
+              { t: `Esa razón asegura $${pf.rows[k][0]}$.`, por: [`¿Qué dice «${rz}»?`, RZ_DEF[rz]] },
+              { t: 'Revisa el orden de las letras: cada vértice va con su pareja.', por: ['¿Por qué importa el orden?', 'En una congruencia, la primera letra va con la primera, la segunda con la segunda. Otro orden empareja partes distintas.'] }
+            ],
+            comp: 'Mira la figura: las marcas iguales están justo en las partes que nombra la afirmación.',
+            si: {
+              orden: { t: `Esa afirmación empareja partes que no se corresponden, o cambia el orden de las letras. «${rz}» no la asegura.`, paso: 3 },
+              otraFila: { t: 'Esa afirmación ya aparece en otra fila. Cada fila agrega algo nuevo.', paso: 1 }
+            }, siSinError: 2
+          },
           key: `c5${pi},${k}`
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Triángulo isósceles: perímetro', tag: 'AMBOS', gen: R => {
         const x0 = R.int(2, 9), a = R.int(2, 5), c = R.int(1, a - 1), b = R.int(-5, 6), L = a * x0 + b, d = L - c * x0, base = R.int(2, 2 * L - 1), P = 2 * L + base;
         if (L < 3) return null;
-        return X(NX(P, [{ v: L + base, mis: 'calculo' }, { v: x0, mis: 'lectura' }, { v: 3 * L, mis: 'lectura' }], { pos: true }), {
+        const kk = a - c, U = d - b, ex = (m, n) => `${m === 1 ? '' : m + ' \\cdot '}${x0}${n ? ' ' + pm(n) : ''}`;
+        const pasos = [
+          { t: `Los lados congruentes miden lo mismo: $${lf(a, b)} = ${lf(c, d)}$.`, por: ['¿Qué quiere decir $\\overline{AB} \\cong \\overline{AC}$?', 'Que los dos segmentos miden lo mismo. Por eso sus expresiones se pueden igualar.'] },
+          { t: `Deja las $x$ a la izquierda y los números a la derecha: $${tm(kk)} = ${U}$.`, por: ['¿Cómo se pasan los términos?', `Es una balanza: resta $${tm(c)}$ en los dos lados${b ? ` y ${b > 0 ? 'resta' : 'suma'} $${Math.abs(b)}$` : ''}. Queda $${a} - ${c} = ${kk}$ veces $x$.`] },
+          ...(kk > 1 ? [{ t: `Divide para $${kk}$: $x = ${U} \\div ${kk} = ${x0}$.`, por: ['¿Por qué dividir?', `$${tm(kk)}$ significa $${kk}$ veces $x$. Dividir los dos lados para $${kk}$ deja una sola $x$.`] }] : []),
+          { t: `Calcula los lados iguales: $AB = ${ex(a, b)} = ${L}$, y $AC$ también mide $${L}$.`, por: ['¿Por qué no se responde con $x$?', 'Piden el perímetro, no $x$. Con $x$ se calculan los lados.'] },
+          { t: `Suma los tres lados: $P = ${L} + ${L} + ${base} = ${P}$.`, por: ['¿Qué es el perímetro?', 'Es el largo del contorno: la suma de todos los lados.'] }
+        ];
+        const n = pasos.length;
+        return X(NX(P, [{ v: L + base, mis: 'calculo', e: 'dosLados' }, { v: x0, mis: 'lectura', e: 'darX' }, { v: 3 * L, mis: 'lectura', e: 'tresIguales' }], { pos: true }), {
           q: `En $\\triangle ABC$, $\\overline{AB} \\cong \\overline{AC}$, con $AB = ${lf(a, b)}$, $AC = ${lf(c, d)}$ y $BC = ${base}$. ¿Cuál es el perímetro del triángulo?`,
-          sol: { piden: 'La suma de los tres lados.', estrategia: 'Los lados congruentes miden lo mismo: iguala, halla $x$ y suma.', pasos: [[tx`${lf(a, b)} = ${lf(c, d)}`, 'lados congruentes'], [tx`x = ${x0}`, ''], [tx`AB = AC = ${L}`, ''], [tx`P = ${L} + ${L} + ${base} = ${P}`, '']], res: tx`P = ${P}` },
+          sol: {
+            v: 2, piden: 'El perímetro: la suma de los tres lados.',
+            metodo: { f: 'triangulo-isosceles', t: 'Los lados congruentes miden lo mismo. Se igualan, se halla $x$ y se suman los tres lados.' },
+            pasos,
+            comp: `Reemplaza $x = ${x0}$ en $AC$: $${ex(c, d)} = ${L}$, igual que $AB$.`,
+            si: {
+              dosLados: { t: `Sumaste $AB$ y $BC$, y faltó $AC$. El perímetro suma los tres lados.`, paso: n },
+              darX: { t: `$${x0}$ es el valor de $x$, no el perímetro. Con $x$ se calculan los lados.`, paso: n - 1 },
+              tresIguales: { t: `Tomaste los tres lados iguales. Solo $AB$ y $AC$ son iguales; $BC$ mide $${base}$.`, paso: n }
+            }, siSinError: n
+          },
           key: `c6${x0},${a},${b},${c},${base}`, sy: { e: `2*(lambda t: ${a}*t+(${b}))(solve(Eq(${a}*x+(${b}),${c}*x+(${d})),x)[0])+${base}` }
         });
       } }

@@ -1182,6 +1182,49 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Interiores lejanos de $40^{\\circ}$ y $75^{\\circ}$: el exterior mide $40 + 75 = 115^{\\circ}$. Comprueba: el interior es $65^{\\circ}$, y $65 + 115 = 180$.',
     error: 'Responder con el ángulo interior del vértice en lugar del exterior.',
     rel: ['suma-angulos-triangulo', 'pares-de-angulos']
+  },
+  'criterios-congruencia': {
+    t: 'Criterios de congruencia de triángulos', tema: 'mt54', exam: 'AMBOS',
+    que: 'Dos triángulos son congruentes ($\\cong$) si son copias exactas. Un criterio dice qué tres datos bastan para asegurarlo.',
+    cuando: 'Te dan lados o ángulos iguales de dos triángulos y preguntan si son congruentes.',
+    como: [
+      'LLL: los tres lados.',
+      'LAL: dos lados y el ángulo entre ellos. ALA: dos ángulos y el lado entre ellos.',
+      'LAA: dos ángulos y un lado que no está entre ellos.',
+      'LLA y AAA no son criterios.'
+    ],
+    porque: 'Con esos datos el triángulo queda fijo: solo se puede armar de una manera. Con AAA puede cambiar de tamaño; con LLA a veces hay dos triángulos.',
+    ejemplo: 'Si $\\overline{AB} \\cong \\overline{DE}$, $\\angle B \\cong \\angle E$ y $\\overline{BC} \\cong \\overline{EF}$, el ángulo $B$ está entre los dos lados: LAL.',
+    error: 'Confundir ALA con LAA. Mira si el lado une los vértices de los dos ángulos.',
+    rel: ['partes-correspondientes', 'demostracion-dos-columnas']
+  },
+  'partes-correspondientes': {
+    t: 'Partes correspondientes de triángulos congruentes', tema: 'mt54', exam: 'AMBOS',
+    que: 'En dos triángulos congruentes, cada lado y cada ángulo mide lo mismo que su pareja del otro.',
+    cuando: 'Te dicen $\\triangle ABC \\cong \\triangle DEF$ y preguntan por un lado o un ángulo.',
+    como: [
+      'Empareja las letras por su lugar: la primera con la primera, y así.',
+      'Las partes emparejadas miden lo mismo.',
+      'Si hay $x$, iguala las expresiones y resuelve.'
+    ],
+    porque: 'Una congruencia es una copia exacta. El nombre dice qué vértice cae sobre cuál al superponer los triángulos.',
+    ejemplo: 'Si $\\triangle ABC \\cong \\triangle PQR$: $A$ va con $P$, $B$ con $Q$ y $C$ con $R$. Entonces $\\overline{BC} \\cong \\overline{QR}$.',
+    error: 'Fiarse de cómo se ven los triángulos. Pueden estar girados; el nombre manda.',
+    rel: ['criterios-congruencia']
+  },
+  'demostracion-dos-columnas': {
+    t: 'Demostración en dos columnas', tema: 'mt54', exam: 'EPN',
+    que: 'Es una tabla: a la izquierda van las afirmaciones y a la derecha, la razón de cada una.',
+    cuando: 'Te piden completar una afirmación o una razón que falta en una demostración.',
+    como: [
+      'Razones posibles: un dato, una definición, un postulado o un teorema ya probado.',
+      'Si falta la razón: pregúntate qué regla hace verdadera esa afirmación.',
+      'Si falta la afirmación: escribe justo lo que asegura la razón.'
+    ],
+    porque: 'Cada fila se apoya en algo ya aceptado. Así, la última fila queda probada sin dudas.',
+    ejemplo: 'Afirmación: $\\overline{AD} \\cong \\overline{AD}$. Razón: propiedad reflexiva, porque todo segmento es congruente consigo mismo.',
+    error: 'Escribir «Dado» para algo que no está en el enunciado.',
+    rel: ['criterios-congruencia', 'partes-correspondientes']
   }
 };
 

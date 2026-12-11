@@ -33,7 +33,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.1 Punto, recta y distancia: postulado de la regla | 6 | 6 (mt51-1, mt51-2, mt51-3, mt51-4, mt51-5, mt51-6) | 100 % |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 6 (mt52-1, mt52-2, mt52-3, mt52-4, mt52-5, mt52-6) | 100 % |
 | 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 6 (mt53-1, mt53-2, mt53-3, mt53-4, mt53-5, mt53-6) | 100 % |
-| 5.4 Congruencia de triángulos y demostraciones en dos columnas | 6 | 0 | 0 % |
+| 5.4 Congruencia de triángulos y demostraciones en dos columnas | 6 | 6 (mt54-1, mt54-2, mt54-3, mt54-4, mt54-5, mt54-6) | 100 % |
 | 5.5 Semejanza, teorema de Tales y teorema de Pitágoras | 8 | 0 | 0 % |
 | 5.6 Desigualdad triangular y triángulos especiales | 6 | 0 | 0 % |
 | 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 7 | 0 | 0 % |
@@ -50,4 +50,4 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.2 Media, mediana y moda | 8 | 0 | 0 % |
 | 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **159** | **53 %** |
+| **Total** | **299** | **165** | **55 %** |

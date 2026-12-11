@@ -30,6 +30,7 @@
 - **Lote 27 · 5.4 Congruencia y demostraciones en dos columnas** (6 plantillas): criterio de congruencia, razón en una demostración, partes correspondientes, correspondencia por el orden de las letras, afirmación que falta y perímetro del isósceles. Fichas nuevas: criterios-congruencia, partes-correspondientes y demostracion-dos-columnas. Sin claves dudosas. Aviso: en el celular la tabla de la demostración del enunciado se corta por la derecha (no se tocó: es el enunciado).
 - **Lote 28 · 5.5 Semejanza, Tales y Pitágoras** (8 plantillas): hipotenusa, cateto, triángulos semejantes, Tales, áreas de figuras semejantes, alturas con sombras, «¿es rectángulo?» y Pitágoras en un problema. Las raíces se simplifican paso a paso. Fichas nuevas: pitagoras, semejanza, teorema-tales y area-semejantes. Sin claves dudosas.
 - **Lote 29 · 5.6 Desigualdad triangular y triángulos especiales** (6 plantillas): valores del tercer lado, «¿se forma un triángulo?», 45°-45°-90°, 30°-60°-90°, equilátero (altura y área) y lado mayor frente a ángulo mayor. Fichas nuevas: desigualdad-triangular, triangulos-especiales y lado-mayor-angulo-mayor. Sin claves dudosas.
+- **Lote 30 · 5.7 Polígonos y áreas sombreadas** (7 plantillas): suma de ángulos interiores, número de lados, área sombreada, trapecio y paralelogramo, escala y área, del perímetro al área y diagonales. Fichas nuevas: ángulos de un polígono, área del trapecio y del paralelogramo, diagonales de un polígono.
 
 # Escalera de refuerzo de Matemática (Fase 4, 10-12-2026)
 

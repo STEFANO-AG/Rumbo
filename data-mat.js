@@ -5968,54 +5968,200 @@
       { d: 1, kind: 'problema', tipo: 'Ángulos de un polígono', gen: R => {
         const n = R.pick([5, 6, 8, 9, 10, 12, 15, 18, 20]), w = R.int(0, 1), S = (n - 2) * 180, ans = w ? S / n : S;
         const nm = { 5: 'pentágono', 6: 'hexágono', 8: 'octógono', 9: 'eneágono', 10: 'decágono', 12: 'dodecágono', 15: 'polígono de 15 lados', 18: 'polígono de 18 lados', 20: 'polígono de 20 lados' }[n];
-        return X(NX(ans, w ? [{ v: 360 / n, mis: 'lectura' }, { v: F(n * 180, n), mis: 'calculo' }, { v: S, mis: 'lectura' }] : [{ v: n * 180, mis: 'calculo' }, { v: (n - 1) * 180, mis: 'calculo' }, { v: 360, mis: 'lectura' }], { deg: true }), {
+        const ex = 360 / n;
+        return X(NX(ans, w ? [{ v: 360 / n, mis: 'lectura', e: 'exterior' }, { v: F(n * 180, n), mis: 'calculo', e: 'nVeces180' }, { v: S, mis: 'lectura', e: 'suma' }] : [{ v: n * 180, mis: 'calculo', e: 'nVeces180' }, { v: (n - 1) * 180, mis: 'calculo', e: 'menos1' }, { v: 360, mis: 'lectura', e: 'exterior360' }], { deg: true }), {
           q: w ? `¿Cuánto mide cada ángulo interior de un ${nm} regular?` : `¿Cuánto suman los ángulos interiores de un ${nm}?`,
-          sol: { piden: w ? 'Un ángulo interior.' : 'La suma de los ángulos interiores.', estrategia: `Desde un vértice el polígono se parte en $${n} - 2 = ${n - 2}$ triángulos.`, pasos: [[tx`S = (${n} - 2)\cdot 180^{\circ} = ${DG(S)}`, ''], w ? [tx`\dfrac{${S}^{\circ}}{${n}} = ${DG(ans)}`, 'todos iguales en un regular'] : null].filter(Boolean), res: DG(ans) },
+          sol: {
+            v: 2, piden: w ? 'La medida de cada ángulo interior.' : 'La suma de todos los ángulos interiores.',
+            metodo: { f: 'angulos-poligono', t: 'Un polígono de $n$ lados se parte en $n - 2$ triángulos. Cada triángulo aporta $180^{\\circ}$.' },
+            pasos: [
+              { t: `Desde un vértice, traza diagonales: el ${nm} (${n} lados) queda partido en $${n} - 2 = ${n - 2}$ triángulos.`, por: [`¿Por qué ${n} menos 2?`, 'Las diagonales de un vértice van a todos los demás, menos a sus dos vecinos. Así se forman $n - 2$ triángulos.'] },
+              { t: `Cada triángulo suma $180^{\\circ}$: $${n - 2} \\cdot 180 = ${S}$. La suma es $${S}^{\\circ}$.`, por: ['¿Por qué se multiplica por $180$?', 'Los ángulos de los triángulos juntos forman los ángulos del polígono. Cada triángulo aporta $180^{\\circ}$.'] },
+              ...(w ? [{ t: `En un polígono regular todos los ángulos son iguales: $${S} \\div ${n} = ${ans}$. Cada uno mide $${ans}^{\\circ}$.`, por: ['¿Qué es un polígono regular?', 'Uno con todos los lados iguales y todos los ángulos iguales.'] }] : [])
+            ],
+            comp: w ? `Cada ángulo exterior mide $360 \\div ${n} = ${ex}$, y $${ans} + ${ex} = 180$. Cuadra: interior y exterior forman un par lineal.` : `Otra forma: en cada vértice, interior y exterior suman $180^{\\circ}$, y los exteriores suman $360^{\\circ}$. Entonces $${n} \\cdot 180 - 360 = ${S}$.`,
+            si: w ? {
+              exterior: { t: `$${ex}^{\\circ}$ es el ángulo exterior. Piden el interior, que forma un par lineal con él.`, paso: 3 },
+              nVeces180: { t: `Usaste ${n} triángulos. El polígono se parte en $${n} - 2$.`, paso: 1 },
+              suma: { t: `$${S}^{\\circ}$ es la suma de todos los ángulos. Falta repartirla entre los ${n}.`, paso: 3 }
+            } : {
+              nVeces180: { t: `Usaste ${n} triángulos. El polígono se parte en $${n} - 2$.`, paso: 1 },
+              menos1: { t: `Usaste $${n} - 1$ triángulos. Desde un vértice se forman $${n} - 2$.`, paso: 1 },
+              exterior360: { t: '$360^{\\circ}$ es la suma de los ángulos exteriores. Piden la de los interiores.', paso: 2 }
+            }, siSinError: w ? 3 : 2
+          },
           key: `y1${n},${w}`, sy: { e: w ? `Rational((${n}-2)*180,${n})` : `(${n}-2)*180` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Número de lados', gen: R => {
         const n = R.pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]), w = R.int(0, 1), e = 360 / n, i = 180 - e;
-        return X(NX(n, [{ v: w ? F(360, i) : F(180, e), mis: 'calculo' }, { v: n + 2, mis: 'calculo' }, { v: n - 2, mis: 'calculo' }], { pos: true }), {
+        const div = { t: `Los exteriores suman $360^{\\circ}$ y son iguales: $n = 360 \\div ${e} = ${n}$.`, por: ['¿Por qué suman $360^{\\circ}$?', 'Si recorres el borde del polígono, en cada vértice giras un ángulo exterior. Al terminar diste una vuelta completa.'] };
+        return X(NX(n, [{ v: w ? F(360, i) : F(180, e), mis: 'calculo', e: w ? 'interior' : 'usar180' }, { v: n + 2, mis: 'calculo' }, { v: n - 2, mis: 'calculo' }], { pos: true }), {
           q: w ? `Cada ángulo interior de un polígono regular mide ${i}°. ¿Cuántos lados tiene?` : `Cada ángulo exterior de un polígono regular mide ${e}°. ¿Cuántos lados tiene?`,
-          sol: { piden: 'El número de lados $n$.', estrategia: 'Los ángulos exteriores suman $360^\\circ$; en uno regular son todos iguales.', pasos: [w ? [tx`\text{exterior} = 180^{\circ} - ${DG(i)} = ${DG(e)}`, 'par lineal con el interior'] : null, [tx`n = \dfrac{360^{\circ}}{${DG(e)}} = ${n}`, '']].filter(Boolean), res: tx`n = ${n}` },
+          sol: {
+            v: 2, piden: 'El número de lados $n$.',
+            metodo: { f: 'angulos-poligono', t: 'Los ángulos exteriores de cualquier polígono suman $360^{\\circ}$. En uno regular, todos son iguales.' },
+            pasos: w ? [
+              { t: `Halla el ángulo exterior: $180 - ${i} = ${e}$. Mide $${e}^{\\circ}$.`, por: ['¿Por qué $180$ menos?', 'Interior y exterior forman un par lineal en cada vértice: suman $180^{\\circ}$.'] },
+              div
+            ] : [div],
+            comp: `Con ${n} lados, los interiores suman $(${n} - 2) \\cdot 180 = ${(n - 2) * 180}$, y $${(n - 2) * 180} \\div ${n} = ${i}$. ${w ? 'Es el dato.' : `Y $${i} + ${e} = 180$.`}`,
+            si: w ? { interior: { t: 'Dividiste 360 para el ángulo interior. Los $360^{\\circ}$ son la suma de los exteriores: primero halla el exterior.', paso: 1 } } : { usar180: { t: 'Dividiste 180 para el exterior. Los exteriores suman $360^{\\circ}$, una vuelta completa.', paso: 1 } },
+            siSinError: w ? 2 : 1
+          },
           key: `y2${n},${w}`, sy: { e: `360/(180-${i})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Área sombreada', gen: R => {
         const w = R.int(0, 2);
-        if (w === 0) { const s = R.int(5, 14), t = R.int(2, s - 2), ans = s * s - t * t; return X(NX(ans, [{ v: (s - t) * (s - t), mis: 'binom2' }, { v: 4 * s - 4 * t, mis: 'perim-area' }, { v: s * s, mis: 'lectura' }], { pos: true }), { q: `Un cuadrado de ${s} cm de lado tiene recortado, en su interior, un cuadrado de ${t} cm de lado. ¿Cuál es el área de la parte sombreada, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _e: [(s - t) / 2, (s - t) / 2], _f: [(s + t) / 2, (s - t) / 2], _g: [(s + t) / 2, (s + t) / 2], _h: [(s - t) / 2, (s + t) / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_e', '_f', '_g', '_h'], fill: false }], circ: [], seg: [['_a', '_b', { l: s + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_e', '_f', { l: t + ' cm' }], ['_f', '_g'], ['_g', '_h'], ['_h', '_e']], alt: `Cuadrado sombreado de lado ${s} centímetros con un hueco cuadrado blanco de lado ${t} centímetros` }, sol: { piden: 'El área sombreada.', estrategia: 'Área grande menos área del hueco.', pasos: [[tx`${s}^2 - ${t}^2 = ${s * s} - ${t * t} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` }, key: `y3a${s},${t}`, sy: { e: `${s}**2-${t}**2` } }); }
-        if (w === 1) { const b = R.int(4, 16), h = R.int(3, 12), ans = F(b * h, 2); return X(NX(ans, [{ v: b * h, mis: 'calculo' }, { v: F(b * h, 4), mis: 'calculo' }, { v: 2 * (b + h), mis: 'perim-area' }], { pos: true }), { q: `En un rectángulo de ${b} cm por ${h} cm se dibuja un triángulo cuya base es el lado de abajo y cuyo vértice opuesto está en el lado de arriba. ¿Cuál es el área de la región sombreada (fuera del triángulo), en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b, h], _d: [0, h], _v: [b * 0.35, h] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_a', '_b', '_v'], fill: false }], seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c', { l: h + ' cm' }], ['_c', '_d'], ['_d', '_a'], ['_a', '_v'], ['_v', '_b']], alt: `Rectángulo de ${b} por ${h} centímetros con un triángulo blanco cuya base es el lado inferior y su vértice está en el lado superior; el resto está sombreado` }, sol: { piden: 'El área fuera del triángulo.', estrategia: 'El triángulo tiene la misma base y la misma altura que el rectángulo: ocupa la mitad.', pasos: [[tx`${b}\cdot ${h} - \dfrac{${b}\cdot ${h}}{2} = ${b * h} - ${fr(F(b * h, 2))}`, ''], [tx`= ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y3b${b},${h}`, sy: { e: `${b}*${h}-Rational(${b * h},2)` } }); }
-        const W = R.int(6, 16), H = R.int(5, 12), p = R.int(2, W - 2), q = R.int(2, H - 2), ans = F(2 * W * H - p * q, 2);
-        return X(NX(ans, [{ v: W * H - p * q, mis: 'calculo' }, { v: F(p * q, 2), mis: 'lectura' }, { v: 2 * (W + H), mis: 'perim-area' }], { pos: true }), { q: `A un rectángulo de ${W} cm por ${H} cm se le recorta en una esquina un triángulo rectángulo de catetos ${p} cm y ${q} cm. ¿Cuál es el área de la figura que queda, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [W, 0], _c: [W, H - q], _e: [W - p, H], _d: [0, H] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_e', '_d'], fill: true }], seg: [['_a', '_b', { l: W + ' cm' }], ['_b', '_c'], ['_c', '_e', { d: true }], ['_e', '_d'], ['_d', '_a', { l: H + ' cm' }]], txt: [[W - p / 2, H + 0.6, p + ' cm'], [W + 0.9, H - q / 2, q + ' cm']], alt: `Rectángulo de ${W} por ${H} centímetros al que le falta, en la esquina superior derecha, un triángulo rectángulo de catetos ${p} y ${q} centímetros` }, sol: { piden: 'El área que queda.', estrategia: 'Rectángulo completo menos el triángulo recortado.', pasos: [[tx`${W}\cdot ${H} - \dfrac{${p}\cdot ${q}}{2} = ${W * H} - ${fr(F(p * q, 2))}`, ''], [tx`= ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y3c${W},${H},${p},${q}`, sy: { e: `${W}*${H}-Rational(${p * q},2)` } });
+        const met = { f: 'area-compuesta', t: 'Área sombreada: calcula la figura completa y resta lo que no está sombreado.' };
+        if (w === 0) { const s = R.int(5, 14), t = R.int(2, s - 2), ans = s * s - t * t; return X(NX(ans, [{ v: (s - t) * (s - t), mis: 'binom2', e: 'restaLados' }, { v: 4 * s - 4 * t, mis: 'perim-area', e: 'perimetro' }, { v: s * s, mis: 'lectura', e: 'sinHueco' }], { pos: true }), { q: `Un cuadrado de ${s} cm de lado tiene recortado, en su interior, un cuadrado de ${t} cm de lado. ¿Cuál es el área de la parte sombreada, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [s, 0], _c: [s, s], _d: [0, s], _e: [(s - t) / 2, (s - t) / 2], _f: [(s + t) / 2, (s - t) / 2], _g: [(s + t) / 2, (s + t) / 2], _h: [(s - t) / 2, (s + t) / 2] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_e', '_f', '_g', '_h'], fill: false }], circ: [], seg: [['_a', '_b', { l: s + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a'], ['_e', '_f', { l: t + ' cm' }], ['_f', '_g'], ['_g', '_h'], ['_h', '_e']], alt: `Cuadrado sombreado de lado ${s} centímetros con un hueco cuadrado blanco de lado ${t} centímetros` },
+          sol: {
+            v: 2, piden: 'El área de la parte sombreada, en cm².', metodo: met,
+            pasos: [
+              { t: `Área del cuadrado grande: $${s} \\cdot ${s} = ${s * s}$.`, por: ['¿Por qué empezar por el grande?', 'Lo sombreado es el cuadrado grande con un hueco. Primero se calcula todo y luego se quita el hueco.'] },
+              { t: `Área del hueco: $${t} \\cdot ${t} = ${t * t}$.`, por: ['¿Por qué también lado por lado?', 'El hueco también es un cuadrado. Su área es lado por lado.'] },
+              { t: `Resta: $${s * s} - ${t * t} = ${ans}$. Son $${ans}$ cm².`, por: ['¿Por qué se resta?', 'El hueco no está sombreado. Se quita del total.'] }
+            ],
+            comp: `Otra forma, con diferencia de cuadrados: $(${s} - ${t})(${s} + ${t}) = ${s - t} \\cdot ${s + t} = ${ans}$.`,
+            si: {
+              restaLados: { t: `Restaste los lados y luego elevaste al cuadrado. Se restan las áreas: $${s * s} - ${t * t}$.`, paso: 3 },
+              perimetro: { t: 'Trabajaste con perímetros. Piden un área: lado por lado.', paso: 1 },
+              sinHueco: { t: `$${s * s}$ es el cuadrado entero. Falta quitar el hueco.`, paso: 3 }
+            }, siSinError: 3
+          }, key: `y3a${s},${t}`, sy: { e: `${s}**2-${t}**2` } }); }
+        if (w === 1) { const b = R.int(4, 16), h = R.int(3, 12), ans = F(b * h, 2); return X(NX(ans, [{ v: b * h, mis: 'calculo', e: 'rect' }, { v: F(b * h, 4), mis: 'calculo' }, { v: 2 * (b + h), mis: 'perim-area', e: 'perimetro' }], { pos: true }), { q: `En un rectángulo de ${b} cm por ${h} cm se dibuja un triángulo cuya base es el lado de abajo y cuyo vértice opuesto está en el lado de arriba. ¿Cuál es el área de la región sombreada (fuera del triángulo), en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b, h], _d: [0, h], _v: [b * 0.35, h] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_d'], fill: true }, { p: ['_a', '_b', '_v'], fill: false }], seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c', { l: h + ' cm' }], ['_c', '_d'], ['_d', '_a'], ['_a', '_v'], ['_v', '_b']], alt: `Rectángulo de ${b} por ${h} centímetros con un triángulo blanco cuya base es el lado inferior y su vértice está en el lado superior; el resto está sombreado` },
+          sol: {
+            v: 2, piden: 'El área sombreada, fuera del triángulo, en cm².', metodo: met,
+            pasos: [
+              { t: `Área del rectángulo: $${b} \\cdot ${h} = ${b * h}$.`, por: ['¿Por qué empezar por el rectángulo?', 'Lo sombreado es el rectángulo sin el triángulo. Primero se calcula todo.'] },
+              { t: `El triángulo tiene la misma base y la misma altura: $${b} \\cdot ${h} \\div 2 = ${fr(ans)}$.`, por: [`¿Por qué su altura es ${h}?`, 'Su vértice está en el lado de arriba. La distancia de ahí a la base es el alto del rectángulo.'] },
+              { t: `Resta: $${b * h} - ${fr(ans)} = ${fr(ans)}$. Son $${fr(ans)}$ cm².`, por: ['¿Por qué se resta?', 'El triángulo no está sombreado. Se quita del total.'] }
+            ],
+            comp: `El triángulo ocupa justo la mitad del rectángulo, así que lo sombreado es la otra mitad: $${b * h} \\div 2 = ${fr(ans)}$.`,
+            si: {
+              rect: { t: `$${b * h}$ es el rectángulo entero. Falta quitar el triángulo.`, paso: 3 },
+              perimetro: { t: 'Calculaste el perímetro. Piden un área.', paso: 1 }
+            }, siSinError: 3
+          }, key: `y3b${b},${h}`, sy: { e: `${b}*${h}-Rational(${b * h},2)` } }); }
+        const W = R.int(6, 16), H = R.int(5, 12), p = R.int(2, W - 2), q = R.int(2, H - 2), ans = F(2 * W * H - p * q, 2), tri = F(p * q, 2);
+        return X(NX(ans, [{ v: W * H - p * q, mis: 'calculo', e: 'sinMitad' }, { v: F(p * q, 2), mis: 'lectura', e: 'soloTri' }, { v: 2 * (W + H), mis: 'perim-area', e: 'perimetro' }], { pos: true }), { q: `A un rectángulo de ${W} cm por ${H} cm se le recorta en una esquina un triángulo rectángulo de catetos ${p} cm y ${q} cm. ¿Cuál es el área de la figura que queda, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [W, 0], _c: [W, H - q], _e: [W - p, H], _d: [0, H] }, lab: false, poly: [{ p: ['_a', '_b', '_c', '_e', '_d'], fill: true }], seg: [['_a', '_b', { l: W + ' cm' }], ['_b', '_c'], ['_c', '_e', { d: true }], ['_e', '_d'], ['_d', '_a', { l: H + ' cm' }]], txt: [[W - p / 2, H + 0.6, p + ' cm'], [W + 0.9, H - q / 2, q + ' cm']], alt: `Rectángulo de ${W} por ${H} centímetros al que le falta, en la esquina superior derecha, un triángulo rectángulo de catetos ${p} y ${q} centímetros` },
+          sol: {
+            v: 2, piden: 'El área de la figura que queda, en cm².', metodo: met,
+            pasos: [
+              { t: `Área del rectángulo completo: $${W} \\cdot ${H} = ${W * H}$.`, por: ['¿Por qué el rectángulo completo?', 'La figura es el rectángulo sin una esquina. Primero se calcula todo.'] },
+              { t: `Área del triángulo recortado: $${p} \\cdot ${q} \\div 2 = ${fr(tri)}$.`, por: ['¿Por qué entre 2?', 'Un triángulo rectángulo es la mitad de un rectángulo con esos mismos catetos.'] },
+              { t: `Resta: $${W * H} - ${fr(tri)} = ${fr(ans)}$. Son $${fr(ans)}$ cm².`, por: ['¿Por qué se resta?', 'El triángulo ya no es parte de la figura. Se quita del total.'] }
+            ],
+            comp: `Otra forma: parte la figura en una franja de abajo, un rectángulo arriba y lo que queda de la esquina. $${W} \\cdot ${H - q} + ${W - p} \\cdot ${q} + ${fr(tri)} = ${fr(ans)}$.`,
+            si: {
+              sinMitad: { t: `Quitaste $${p} \\cdot ${q}$ entero. El recorte es un triángulo: su área es la mitad, $${fr(tri)}$.`, paso: 2 },
+              soloTri: { t: `$${fr(tri)}$ es el triángulo recortado. Piden la figura que queda.`, paso: 3 },
+              perimetro: { t: 'Calculaste el perímetro. Piden un área.', paso: 1 }
+            }, siSinError: 3
+          }, key: `y3c${W},${H},${p},${q}`, sy: { e: `${W}*${H}-Rational(${p * q},2)` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Trapecio y paralelogramo', gen: R => {
-        if (R.int(0, 1) === 0) { const B = R.int(6, 16), b = R.int(2, B - 2), h = R.int(2, 10), ans = F((B + b) * h, 2); return X(NX(ans, [{ v: (B + b) * h, mis: 'calculo' }, { v: F(B * b * h, 2), mis: 'calculo' }, { v: B * h, mis: 'lectura' }], { pos: true }), { q: `Un trapecio tiene bases de ${B} cm y ${b} cm, y una altura de ${h} cm. ¿Cuál es su área, en cm²? (La figura no está necesariamente a escala.)`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [B, 0], _c: [(B + b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _d: [(B - b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _h: [(B - b) / 2 + 0.5, 0] }, lab: false, seg: [['_a', '_b', { l: B + ' cm' }], ['_b', '_c'], ['_c', '_d', { l: b + ' cm' }], ['_d', '_a'], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Trapecio de bases ${B} y ${b} centímetros y altura ${h} centímetros` }, sol: { piden: 'El área del trapecio.', estrategia: 'Área = semisuma de las bases por la altura.', pasos: [[tx`A = \dfrac{(${B} + ${b})\cdot ${h}}{2} = \dfrac{${(B + b) * h}}{2} = ${fr(ans)}`, '']], res: tx`${fr(ans)}\ \mathrm{cm^2}` }, key: `y4a${B},${b},${h}`, sy: { e: `Rational((${B}+${b})*${h},2)` } }); }
+        if (R.int(0, 1) === 0) { const B = R.int(6, 16), b = R.int(2, B - 2), h = R.int(2, 10), ans = F((B + b) * h, 2); return X(NX(ans, [{ v: (B + b) * h, mis: 'calculo', e: 'sinMitad' }, { v: F(B * b * h, 2), mis: 'calculo' }, { v: B * h, mis: 'lectura', e: 'soloBase' }], { pos: true }), { q: `Un trapecio tiene bases de ${B} cm y ${b} cm, y una altura de ${h} cm. ¿Cuál es su área, en cm²? (La figura no está necesariamente a escala.)`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [B, 0], _c: [(B + b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _d: [(B - b) / 2 + 0.5, Math.max(h * 0.6, B * 0.3)], _h: [(B - b) / 2 + 0.5, 0] }, lab: false, seg: [['_a', '_b', { l: B + ' cm' }], ['_b', '_c'], ['_c', '_d', { l: b + ' cm' }], ['_d', '_a'], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Trapecio de bases ${B} y ${b} centímetros y altura ${h} centímetros` },
+          sol: {
+            v: 2, piden: 'El área del trapecio, en cm².',
+            metodo: { f: 'area-cuadrilateros', t: 'Área del trapecio: la suma de las bases por la altura, dividida entre 2.' },
+            pasos: [
+              { t: `Suma las bases: $${B} + ${b} = ${B + b}$.`, por: ['¿Por qué se suman las bases?', `Dos trapecios iguales, uno de cabeza, forman un paralelogramo. Su base es $${B} + ${b}$.`] },
+              { t: `Multiplica por la altura: $${B + b} \\cdot ${h} = ${(B + b) * h}$.`, por: ['¿Por qué por la altura?', 'Es el área de ese paralelogramo: base por altura.'] },
+              { t: `Divide entre 2: $${(B + b) * h} \\div 2 = ${fr(ans)}$. Son $${fr(ans)}$ cm².`, por: ['¿Por qué entre 2?', 'El paralelogramo está formado por dos trapecios iguales. El área de uno es la mitad.'] }
+            ],
+            comp: `Revisa el tamaño: el área debe quedar entre $${b} \\cdot ${h} = ${b * h}$ y $${B} \\cdot ${h} = ${B * h}$.`,
+            si: {
+              sinMitad: { t: `$${(B + b) * h}$ es el área de dos trapecios juntos. Falta dividir entre 2.`, paso: 3 },
+              soloBase: { t: 'Usaste solo la base mayor. El trapecio es más angosto arriba: se usan las dos bases.', paso: 1 }
+            }, siSinError: 3
+          }, key: `y4a${B},${b},${h}`, sy: { e: `Rational((${B}+${b})*${h},2)` } }); }
         const T = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13]]), b = R.int(6, 15), h = T[1], sl = T[2], ans = b * h;
-        return X(NX(ans, [{ v: b * sl, mis: 'lectura' }, { v: F(b * h, 2), mis: 'calculo' }, { v: 2 * (b + sl), mis: 'perim-area' }], { pos: true }), { q: `Un paralelogramo tiene base de ${b} cm, lado inclinado de ${sl} cm y altura de ${h} cm. ¿Cuál es su área, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b + T[0], h], _d: [T[0], h], _h: [T[0], 0] }, lab: false, seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a', { l: sl + ' cm' }], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Paralelogramo de base ${b} centímetros, lado inclinado ${sl} y altura ${h}` }, sol: { piden: 'El área.', estrategia: 'Área = base por ALTURA (perpendicular a la base), no por el lado inclinado.', pasos: [[tx`A = ${b}\cdot ${h} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` }, key: `y4b${b},${T.join('')}`, sy: { e: `${b}*${h}` } });
+        return X(NX(ans, [{ v: b * sl, mis: 'lectura', e: 'inclinado' }, { v: F(b * h, 2), mis: 'calculo', e: 'mitad' }, { v: 2 * (b + sl), mis: 'perim-area', e: 'perimetro' }], { pos: true }), { q: `Un paralelogramo tiene base de ${b} cm, lado inclinado de ${sl} cm y altura de ${h} cm. ¿Cuál es su área, en cm²?`, fig: { kind: 'geo', pts: { _a: [0, 0], _b: [b, 0], _c: [b + T[0], h], _d: [T[0], h], _h: [T[0], 0] }, lab: false, seg: [['_a', '_b', { l: b + ' cm' }], ['_b', '_c'], ['_c', '_d'], ['_d', '_a', { l: sl + ' cm' }], ['_d', '_h', { d: true, l: h + ' cm', ls: true }]], ang: [{ v: '_h', a: '_b', b: '_d', right: true }], alt: `Paralelogramo de base ${b} centímetros, lado inclinado ${sl} y altura ${h}` },
+          sol: {
+            v: 2, piden: 'El área del paralelogramo, en cm².',
+            metodo: { f: 'area-cuadrilateros', t: 'Área del paralelogramo: base por altura. La altura forma $90^{\\circ}$ con la base.' },
+            pasos: [
+              { t: `Usa la altura, no el lado inclinado: la altura mide $${h}$ cm.`, por: ['¿Por qué no el lado inclinado?', 'La altura es la distancia recta entre las bases, formando $90^{\\circ}$. El lado inclinado es más largo.'] },
+              { t: `Área: base por altura: $${b} \\cdot ${h} = ${ans}$. Son $${ans}$ cm².`, por: ['¿Por qué base por altura?', `Si cortas un triángulo de un lado y lo pegas en el otro, queda un rectángulo de $${b}$ por $${h}$.`] }
+            ],
+            comp: `El lado inclinado, la altura y un pedazo de base de $${T[0]}$ cm forman un triángulo rectángulo: $${T[0]}^2 + ${h}^2 = ${T[0] * T[0]} + ${h * h} = ${sl * sl}$, que es $${sl}^2$. Los datos cuadran.`,
+            si: {
+              inclinado: { t: `Multiplicaste por el lado inclinado, $${sl}$. El área usa la altura, $${h}$, que forma $90^{\\circ}$ con la base.`, paso: 1 },
+              mitad: { t: 'Dividiste entre 2. Eso es para triángulos; el paralelogramo es base por altura.', paso: 2 },
+              perimetro: { t: 'Calculaste el perímetro. Piden un área.', paso: 2 }
+            }, siSinError: 2
+          }, key: `y4b${b},${T.join('')}`, sy: { e: `${b}*${h}` } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Escala y área', gen: R => {
         const k = R.pick([2, 3]), w = R.int(0, 1), shape = R.pick(['un rectángulo', 'un cuadrado', 'un triángulo']);
-        const opts = w ? [`Se multiplica por ${k * k}`, { t: `Se multiplica por ${k}`, mis: 'area-k' }, `Se multiplica por ${2 * k}`, `Aumenta en ${k} unidades`, 'No cambia'] : [`Se multiplica por ${k}`, { t: `Se multiplica por ${k * k}`, mis: 'perim-area' }, `Se multiplica por ${2 * k}`, `Aumenta en ${k} unidades`, 'No cambia'];
+        const opts = w ? [`Se multiplica por ${k * k}`, { t: `Se multiplica por ${k}`, mis: 'area-k', e: 'lineal' }, { t: `Se multiplica por ${2 * k}`, e: 'doble' }, { t: `Aumenta en ${k} unidades`, e: 'suma' }, { t: 'No cambia', e: 'noCambia' }] : [`Se multiplica por ${k}`, { t: `Se multiplica por ${k * k}`, mis: 'perim-area', e: 'cuadrado' }, { t: `Se multiplica por ${2 * k}`, e: 'doble' }, { t: `Aumenta en ${k} unidades`, e: 'suma' }, { t: 'No cambia', e: 'noCambia' }];
         return X(CON(R, opts[0], opts.slice(1), true), {
           q: `Si cada lado de ${shape} se multiplica por ${k}, ¿qué le pasa a su ${w ? 'área' : 'perímetro'}?`, kind: 'concepto',
-          sol: { piden: `El efecto en el ${w ? 'área' : 'perímetro'}.`, txt: w ? `El área es largo por ancho: los DOS factores se multiplican por ${k}, así que el área se multiplica por $${k}^2 = ${k * k}$.` : `El perímetro es una suma de lados: si cada uno se multiplica por ${k}, la suma también.`, res: tx`\times ${w ? k * k : k}` },
+          sol: {
+            v: 2, tipo: 'concepto', piden: `Cómo cambia el ${w ? 'área' : 'perímetro'} cuando cada lado se multiplica por ${k}.`,
+            metodo: { f: 'area-semejantes', t: 'Si las medidas se multiplican por $k$, el perímetro se multiplica por $k$ y el área por $k^2$.' },
+            pasos: w ? [
+              { t: 'El área usa dos medidas: largo y ancho, o base y altura.', por: ['¿Qué pasa con cada medida?', `Cada una se multiplica por ${k}.`] },
+              { t: `Entonces el área se multiplica por $${k} \\cdot ${k} = ${k * k}$.`, por: ['¿Cómo se ve con un ejemplo?', `Un cuadrado de lado $1$ tiene área $1$. Con lado $${k}$, su área es $${k * k}$.`] }
+            ] : [
+              { t: 'El perímetro es la suma de los lados.', por: ['¿Qué pasa con cada lado?', `Cada uno se multiplica por ${k}.`] },
+              { t: `Si cada sumando se multiplica por ${k}, la suma también: el perímetro se multiplica por ${k}.`, por: ['¿Cómo se ve con un ejemplo?', `Un cuadrado de lado $1$ tiene perímetro $4$. Con lado $${k}$, su perímetro es $${4 * k}$, o sea $4 \\cdot ${k}$.`] }
+            ],
+            si: {
+              lineal: { t: `El área no crece igual que los lados: usa dos medidas, así que se multiplica por $${k} \\cdot ${k} = ${k * k}$.`, paso: 2 },
+              cuadrado: { t: `El perímetro es una suma de lados, no un producto. Se multiplica por ${k}, no por ${k * k}.`, paso: 2 },
+              doble: { t: `Multiplicaste por $2 \\cdot ${k}$. Cada medida se multiplica por ${k}, y nada más se duplica.`, paso: 2 },
+              suma: { t: `Los lados se multiplican por ${k}; no se les suma ${k}.`, paso: 1 },
+              noCambia: { t: `Si los lados crecen, la figura crece. Su ${w ? 'área' : 'perímetro'} también cambia.`, paso: 1 }
+            }, siSinError: 2
+          },
           key: `y5${k},${w},${shape}`
         });
       } },
       { d: 2, kind: 'pasos', tipo: 'Del perímetro al área', gen: R => {
         const L = R.int(5, 20), Wd = R.int(2, L - 1), P = 2 * (L + Wd), ans = L * Wd;
-        return X(NX(ans, [{ v: P * L, mis: 'perim-area' }, { v: L * (P - L), mis: 'calculo' }, { v: L * (P / 2), mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: P * L, mis: 'perim-area', e: 'perimetroPorLargo' }, { v: L * (P - L), mis: 'calculo', e: 'sinMitad' }, { v: L * (P / 2), mis: 'calculo', e: 'semiperimetro' }], { pos: true }), {
           q: `Un rectángulo tiene un perímetro de ${P} cm y su largo mide ${L} cm. ¿Cuál es su área, en cm²?`,
-          sol: { piden: 'El área (necesitas primero el ancho).', estrategia: 'Del perímetro sale el ancho; después área = largo por ancho.', pasos: [[tx`2(${L} + a) = ${P}`, 'perímetro'], [tx`${L} + a = ${P / 2} \;\Rightarrow\; a = ${Wd}`, ''], [tx`A = ${L}\cdot ${Wd} = ${ans}`, '']], res: tx`${ans}\ \mathrm{cm^2}` },
+          sol: {
+            v: 2, piden: 'El área del rectángulo, en cm². Antes hay que hallar el ancho.',
+            metodo: { f: 'area-perimetro', t: 'Del perímetro sale el ancho. Después, el área es largo por ancho.' },
+            pasos: [
+              { t: `El perímetro suma dos largos y dos anchos: $2 \\cdot ${L} + 2a = ${P}$.`, por: ['¿Por qué dos de cada uno?', 'Un rectángulo tiene dos lados largos iguales y dos anchos iguales.'] },
+              { t: `Halla un largo más un ancho: $${P} \\div 2 = ${P / 2}$.`, por: ['¿Por qué dividir entre 2?', 'El perímetro tiene dos largos y dos anchos. La mitad tiene un largo y un ancho.'] },
+              { t: `Despeja el ancho: $a = ${P / 2} - ${L} = ${Wd}$.`, por: ['¿Por qué se resta el largo?', `Un largo más un ancho dan $${P / 2}$. Si quitas el largo, queda el ancho.`] },
+              { t: `Área: largo por ancho: $${L} \\cdot ${Wd} = ${ans}$. Son $${ans}$ cm².`, por: ['¿Por qué largo por ancho?', `El área cuenta cuadraditos de $1$ cm de lado: hay ${Wd} filas de ${L}.`] }
+            ],
+            comp: `Reemplaza en el enunciado: $2 \\cdot ${L} + 2 \\cdot ${Wd} = ${P}$. Es el perímetro dado.`,
+            si: {
+              perimetroPorLargo: { t: 'Multiplicaste el perímetro por el largo. Primero hay que hallar el ancho.', paso: 1 },
+              sinMitad: { t: `Usaste $${P} - ${L}$ como ancho. Eso todavía tiene otro largo y dos anchos.`, paso: 2 },
+              semiperimetro: { t: `Usaste $${P / 2}$ como ancho. Ese número es un largo más un ancho; falta restar el largo.`, paso: 3 }
+            }, siSinError: 4
+          },
           key: `y6${L},${Wd}`, sy: { e: `${L}*(${P}/2-${L})` }
         });
       } },
       { d: 2, kind: 'problema', tipo: 'Diagonales de un polígono', gen: R => {
         const n = R.int(5, 20), ans = n * (n - 3) / 2;
-        return X(NX(ans, [{ v: n * (n - 3), mis: 'calculo' }, { v: n - 3, mis: 'lectura' }, { v: n * (n - 1) / 2, mis: 'calculo' }], { pos: true }), {
+        return X(NX(ans, [{ v: n * (n - 3), mis: 'calculo', e: 'doble' }, { v: n - 3, mis: 'lectura', e: 'unVertice' }, { v: n * (n - 1) / 2, mis: 'calculo', e: 'segmentos' }], { pos: true }), {
           q: `¿Cuántas diagonales tiene un polígono convexo de ${n} lados?`,
-          sol: { piden: 'El total de diagonales.', estrategia: 'Desde cada vértice salen $n - 3$ diagonales (no a sí mismo ni a sus dos vecinos); cada diagonal se cuenta dos veces.', pasos: [[tx`\dfrac{${n}(${n} - 3)}{2} = \dfrac{${n * (n - 3)}}{2} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'El número total de diagonales.',
+            metodo: { f: 'diagonales-poligono', t: 'Desde cada vértice salen $n - 3$ diagonales. Cada diagonal se cuenta dos veces, una desde cada punta.' },
+            pasos: [
+              { t: `Desde cada vértice salen $${n} - 3 = ${n - 3}$ diagonales.`, por: [`¿Por qué ${n} menos 3?`, 'Un vértice no se une consigo mismo. Con sus dos vecinos forma lados, no diagonales.'] },
+              { t: `Con ${n} vértices: $${n} \\cdot ${n - 3} = ${n * (n - 3)}$.`, por: ['¿Por qué multiplicar?', `Cada uno de los ${n} vértices aporta ${n - 3} diagonales.`] },
+              { t: `Divide entre 2: $${n * (n - 3)} \\div 2 = ${ans}$.`, por: ['¿Por qué entre 2?', 'Cada diagonal une dos vértices, así que se contó dos veces: una desde cada punta.'] }
+            ],
+            comp: 'Prueba la regla con un cuadrado: $4 \\cdot (4 - 3) \\div 2 = 2$. Un cuadrado tiene justo 2 diagonales.',
+            si: {
+              doble: { t: 'Faltó dividir entre 2. Cada diagonal se contó dos veces, una desde cada punta.', paso: 3 },
+              unVertice: { t: `$${n - 3}$ son las diagonales de un solo vértice. Faltan las de los demás.`, paso: 2 },
+              segmentos: { t: `Contaste todos los segmentos entre vértices, incluidos los ${n} lados. Los lados no son diagonales.`, paso: 1 }
+            }, siSinError: 3
+          },
           key: `y7${n}`, sy: { e: `${n}*(${n}-3)/2` }
         });
       } }

@@ -1322,6 +1322,48 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$AB = 5$, $BC = 9$, $CA = 7$. El lado mayor es $\\overline{BC}$; el vértice que no lo toca es $A$. El ángulo mayor es $\\angle A$.',
     error: 'Elegir un ángulo que toca el lado mayor. El correcto está enfrente.',
     rel: ['desigualdad-triangular', 'suma-angulos-triangulo']
+  },
+  'angulos-poligono': {
+    t: 'Ángulos de un polígono', tema: 'mt57', exam: 'AMBOS',
+    que: 'Los ángulos interiores de un polígono de $n$ lados suman $(n - 2) \\cdot 180^{\\circ}$. Los exteriores siempre suman $360^{\\circ}$.',
+    cuando: 'Preguntan la suma de ángulos, un ángulo de un polígono regular o cuántos lados tiene.',
+    como: [
+      'Suma de interiores: $(n - 2) \\cdot 180$.',
+      'Polígono regular: cada interior es esa suma dividida para $n$.',
+      'Cada exterior de un regular mide $360 \\div n$; interior y exterior suman $180^{\\circ}$.'
+    ],
+    porque: 'Desde un vértice, las diagonales parten el polígono en $n - 2$ triángulos, y cada uno suma $180^{\\circ}$.',
+    ejemplo: 'Hexágono: $(6 - 2) \\cdot 180 = 720$. Si es regular, cada ángulo mide $720 \\div 6 = 120^{\\circ}$.',
+    error: 'Usar $n \\cdot 180$ en lugar de $(n - 2) \\cdot 180$.',
+    rel: ['suma-angulos-triangulo', 'diagonales-poligono']
+  },
+  'area-cuadrilateros': {
+    t: 'Área del trapecio y del paralelogramo', tema: 'mt57', exam: 'AMBOS',
+    que: 'Paralelogramo: base por altura. Trapecio: la suma de las bases por la altura, dividida entre 2.',
+    cuando: 'La figura tiene dos lados paralelos (trapecio) o dos pares de lados paralelos (paralelogramo).',
+    como: [
+      'Ubica la altura: la distancia recta entre los lados paralelos, a $90^{\\circ}$.',
+      'Paralelogramo: $A = b \\cdot h$.',
+      'Trapecio: $A = (B + b) \\cdot h \\div 2$.'
+    ],
+    porque: 'Un paralelogramo se recorta y se pega en un rectángulo. Dos trapecios iguales forman un paralelogramo.',
+    ejemplo: 'Trapecio con bases $10$ y $6$ y altura $4$: $(10 + 6) \\cdot 4 \\div 2 = 32$.',
+    error: 'Usar el lado inclinado en lugar de la altura.',
+    rel: ['area-perimetro', 'area-compuesta']
+  },
+  'diagonales-poligono': {
+    t: 'Diagonales de un polígono', tema: 'mt57', exam: 'AMBOS',
+    que: 'Una diagonal une dos vértices que no son vecinos. Un polígono de $n$ lados tiene $\\dfrac{n(n - 3)}{2}$ diagonales.',
+    cuando: 'Preguntan cuántas diagonales tiene un polígono.',
+    como: [
+      'Desde cada vértice salen $n - 3$ diagonales.',
+      'Multiplica por los $n$ vértices.',
+      'Divide entre 2, porque cada diagonal se contó dos veces.'
+    ],
+    porque: 'Un vértice no se une consigo mismo ni con sus dos vecinos, porque con ellos forma lados.',
+    ejemplo: 'Pentágono: $5 \\cdot 2 \\div 2 = 5$ diagonales.',
+    error: 'Olvidar dividir entre 2.',
+    rel: ['angulos-poligono', 'contar-pares']
   }
 };
 

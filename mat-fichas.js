@@ -1804,6 +1804,51 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Punto $(1;\\ 2)$ y recta $3x + 4y - 1 = 0$: arriba $|3 + 8 - 1| = 10$; abajo $\\sqrt{9 + 16} = 5$. Distancia $2$.',
     error: 'Olvidar el término $C$, o dividir entre $A^2 + B^2$ sin sacar la raíz.',
     rel: ['ecuacion-recta', 'valor-absoluto', 'racionalizar']
+  },
+  'ecuacion-circunferencia': {
+    t: 'Ecuación de la circunferencia', tema: 'mt66', exam: 'EPN',
+    que: 'Una circunferencia es el conjunto de puntos a la misma distancia $r$ de un centro $(h;\\ k)$.',
+    cuando: 'Piden el centro, el radio o la ecuación de una circunferencia en el plano.',
+    como: [
+      'Forma ordinaria: $(x - h)^2 + (y - k)^2 = r^2$.',
+      'El centro lleva los signos contrarios a los que se ven: $(x + 2)^2$ da $h = -2$.',
+      'El número de la derecha es $r^2$: el radio es su raíz.',
+      'Para escribir la ecuación, busca el centro y $r^2$.'
+    ],
+    porque: 'Un punto $(x;\\ y)$ está en la circunferencia si su distancia al centro es $r$. Esa distancia es $\\sqrt{(x - h)^2 + (y - k)^2}$. Al elevar al cuadrado sale la forma ordinaria.',
+    ejemplo: 'Centro $(3;\\ -1)$ y radio $4$: $(x - 3)^2 + (y + 1)^2 = 16$.',
+    error: 'Leer el centro con los signos que se ven. O tomar $r^2$ como radio: si la derecha dice $9$, el radio es $3$.',
+    rel: ['distancia-puntos', 'forma-general-circunferencia', 'tangente-circunferencia']
+  },
+  'forma-general-circunferencia': {
+    t: 'Forma general de la circunferencia', tema: 'mt66', exam: 'EPN',
+    que: 'La ecuación $x^2 + y^2 + Dx + Ey + F = 0$, con los cuadrados desarrollados. Se pasa a la ordinaria completando cuadrados.',
+    cuando: 'La ecuación tiene $x^2$ y $y^2$ sin paréntesis, y piden el centro o el radio.',
+    como: [
+      'Agrupa $x^2 + Dx$ y $y^2 + Ey$; pasa $F$ al otro lado.',
+      'Suma en los DOS lados el cuadrado de la mitad de $D$, y el de la mitad de $E$.',
+      'Escribe cada grupo como un cuadrado y lee el centro y $r^2$.',
+      'Si la derecha da $0$, es un punto; si es negativa, no hay ningún punto.'
+    ],
+    porque: 'Como $(x - h)^2 = x^2 - 2hx + h^2$, a $x^2 + Dx$ le falta $\\left(\\dfrac{D}{2}\\right)^2$ para ser un cuadrado. Se suma en los dos lados para no romper la igualdad.',
+    ejemplo: '$x^2 + y^2 - 6x + 4y - 3 = 0$: $(x^2 - 6x + 9) + (y^2 + 4y + 4) = 3 + 9 + 4$. Queda $(x - 3)^2 + (y + 2)^2 = 16$: centro $(3;\\ -2)$ y radio $4$.',
+    error: 'Sumar los cuadrados solo a la izquierda. La derecha también los recibe.',
+    rel: ['ecuacion-circunferencia', 'productos-notables']
+  },
+  'tangente-circunferencia': {
+    t: 'Recta tangente a una circunferencia', tema: 'mt66', exam: 'EPN',
+    que: 'Una recta que toca a la circunferencia en un solo punto. En ese punto es perpendicular al radio.',
+    cuando: 'Piden la recta tangente en un punto, o qué rectas son tangentes.',
+    como: [
+      'Halla la pendiente del radio, del centro al punto de contacto.',
+      'La tangente tiene la pendiente perpendicular: invertida y con el signo cambiado.',
+      'Escribe la recta con el punto de contacto.',
+      'Una recta está a un radio del centro si es tangente: más cerca corta en dos puntos.'
+    ],
+    porque: 'El punto de contacto es el punto de la recta más cercano al centro. La distancia más corta a una recta va en perpendicular. Por eso el radio forma ángulo recto con la tangente.',
+    ejemplo: 'Centro $(0;\\ 0)$ y punto $(3;\\ 4)$: el radio tiene pendiente $\\dfrac{4}{3}$. La tangente tiene pendiente $-\\dfrac{3}{4}$.',
+    error: 'Usar la pendiente del radio como pendiente de la tangente.',
+    rel: ['paralelas-perpendiculares', 'ecuacion-circunferencia']
   }
 };
 

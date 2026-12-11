@@ -8311,39 +8311,109 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Centro y radio (forma ordinaria)', micro: 'circ', gen: R => {
         const h = R.int(-8, 8), k = R.int(-8, 8), sqr = R.int(0, 2) > 0, r = R.int(1, 9); let R2 = sqr ? r * r : R.int(2, 60); if (!sqr && M.isSquare(R2)) R2++;
+        const met = { f: 'ecuacion-circunferencia', t: 'Compara con la forma $(x - h)^2 + (y - k)^2 = r^2$: el centro es $(h;\\ k)$ y a la derecha va $r^2$.' };
         if (R.int(0, 1) === 0) {
           if (h === 0 && k === 0) return null;
-          return X(NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo' }, { v: [F(h), F(-k)], mis: 'centro-signo' }, { v: [F(-h), F(k)], mis: 'centro-signo' }, { v: [F(k), F(h)], mis: 'lectura' }]), {
+          const porS = (l, v) => [`¿Por qué $${l} = ${v}$?`, v < 0 ? `Sumar $${-v}$ es restar $${v}$: $${l === 'h' ? 'x' : 'y'} + ${-v} = ${l === 'h' ? 'x' : 'y'} - (${v})$. Por eso el signo cambia.` : v > 0 ? `Ya es una resta, y lo que se resta es $${v}$.` : `Sin número, se resta $0$.`];
+          return X(NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo', e: 'signos' }, Object.assign({ v: [F(h), F(-k)], mis: 'centro-signo' }, k ? { e: 'signoY' } : {}), Object.assign({ v: [F(-h), F(k)], mis: 'centro-signo' }, h ? { e: 'signoX' } : {}), Object.assign({ v: [F(k), F(h)], mis: 'lectura' }, h !== k ? { e: 'orden' } : {})]), {
             q: `¿Cuál es el centro de la circunferencia $${CIRC(h, k, R2)}$?`,
-            sol: { piden: 'El centro $(h;\\ k)$.', estrategia: 'Se compara con $(x - h)^2 + (y - k)^2 = r^2$: el centro tiene los signos CONTRARIOS a los que se ven.', pasos: [[tx`${sq('x', h)} = (x - ${P_(h)})^2 \Rightarrow h = ${h}`, ''], [tx`${sq('y', k)} = (y - ${P_(k)})^2 \Rightarrow k = ${k}`, '']], res: ptT(h, k) },
+            sol: {
+              v: 2, piden: 'El centro $(h;\\ k)$ de la circunferencia.', metodo: met,
+              pasos: [
+                { t: 'Compara con la forma $(x - h)^2 + (y - k)^2 = r^2$.', por: ['¿Qué significa cada letra?', '$(h;\\ k)$ es el centro y $r$ es el radio. La forma siempre lleva RESTAS dentro de los paréntesis.'] },
+                { t: tx`Paréntesis de $x$: $${sq('x', h)} = (x - ${P_(h)})^2$, así que $h = ${h}$.`, por: porS('h', h) },
+                { t: tx`Paréntesis de $y$: $${sq('y', k)} = (y - ${P_(k)})^2$, así que $k = ${k}$.`, por: porS('k', k) }
+              ],
+              comp: `Reemplaza el centro: con $x = ${h}$ y $y = ${k}$, los dos paréntesis valen $0$.`,
+              si: {
+                signos: { t: 'Copiaste los signos que se ven. La forma tiene restas, así que el centro lleva los signos contrarios.', paso: 2 },
+                signoX: { t: 'La $x$ del centro quedó con el signo que se ve. Debe ir cambiado.', paso: 2 },
+                signoY: { t: 'La $y$ del centro quedó con el signo que se ve. Debe ir cambiado.', paso: 3 },
+                orden: { t: 'Intercambiaste los números. El primero del centro sale del paréntesis de $x$.', paso: 2 }
+              }, siSinError: 3
+            },
             key: `c1a${h},${k},${R2}`, sy: { e: `Tuple(*Circle(${cPy(h, k, R2)}).center)` } });
         }
         const ans = { c: 1, r: R2 };
-        return X(NX(ans, [{ v: R2, mis: 'radio-cuadrado' }, { v: F(R2, 2), mis: 'calculo' }, { v: { c: 2, r: R2 }, mis: 'radio-diam' }, { v: { c: F(1, 2), r: R2 }, mis: 'radio-diam' }], { pos: true }), {
+        return X(NX(ans, [{ v: R2, mis: 'radio-cuadrado', e: 'sinRaiz' }, { v: F(R2, 2), mis: 'calculo' }, { v: { c: 2, r: R2 }, mis: 'radio-diam', e: 'diametro' }, { v: { c: F(1, 2), r: R2 }, mis: 'radio-diam' }], { pos: true }), {
           q: `¿Cuánto mide el radio de la circunferencia $${CIRC(h, k, R2)}$?`,
-          sol: { piden: 'El radio $r$.', estrategia: 'El número de la derecha es $r^2$: se saca la raíz.', pasos: [[tx`r^2 = ${R2} \Rightarrow r = \sqrt{${R2}} = ${TX(ans)}`, 'el radio es positivo']], res: TX(ans) },
+          sol: {
+            v: 2, piden: 'El radio $r$ de la circunferencia.', metodo: met,
+            pasos: [
+              { t: `El número de la derecha es $r^2 = ${R2}$.`, por: ['¿Por qué es $r^2$ y no $r$?', 'La ecuación sale de la distancia al centro elevada al cuadrado. Por eso a la derecha queda el radio al cuadrado.'] },
+              { t: tx`Saca la raíz: $r = \sqrt{${R2}} = ${TX(ans)}$.`, por: ['¿Por qué solo la raíz positiva?', 'El radio es una longitud, así que no es negativo. Si se puede, se simplifica la raíz.'] }
+            ],
+            comp: tx`Revisa: $\left(${TX(ans)}\right)^2 = ${R2}$, el número de la derecha.`,
+            si: {
+              sinRaiz: { t: `Tomaste $${R2}$ como radio. Ese número es $r^2$: falta la raíz.`, paso: 1 },
+              diametro: { t: 'Duplicaste el radio. Eso es el diámetro, no el radio.', paso: 2 }
+            }, siSinError: 2
+          },
           key: `c1b${h},${k},${R2}`, sy: { e: `Circle(${cPy(h, k, R2)}).radius` } });
       } },
       { d: 2, kind: 'pasos', tipo: 'De la forma general a la ordinaria', micro: 'circ', gen: R => {
         const h = R.int(-7, 7), k = R.int(-7, 7); if (!h || !k) return null;
         const sqr = R.int(0, 1) === 0; let R2 = sqr ? R.int(1, 8) ** 2 : R.int(2, 50); if (!sqr && M.isSquare(R2)) R2++;
         const D = -2 * h, E = -2 * k, Fv = h * h + k * k - R2, w = R.int(0, 1);
-        const steps = [[tx`\left(x^2 ${pm(D)}x\right) + \left(y^2 ${pm(E)}y\right) = ${-Fv}`, 'se agrupa y el número pasa al otro lado'], [tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv} + ${h * h} + ${k * k}`, 'se completan cuadrados en AMBOS lados'], [tx`${CIRC(h, k, R2)}`, ''], [w ? tx`r = \sqrt{${R2}} = ${TX({ c: 1, r: R2 })}` : tx`C = ${ptT(h, k)}`, '']];
-        const base = w ? NX({ c: 1, r: R2 }, [{ v: R2, mis: 'radio-cuadrado' }, { v: Fv < 0 ? { c: 1, r: -Fv } : Fv > 0 ? { c: 1, r: Fv } : null, mis: 'lectura' }, { v: 2 * h * h + 2 * k * k - R2 > 0 ? { c: 1, r: 2 * h * h + 2 * k * k - R2 } : null, mis: 'signo-sust' }], { pos: true }) : NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo' }, { v: [F(D), F(E)], mis: 'calculo' }, { v: [F(-D), F(-E)], mis: 'calculo' }]);
+        const base = w ? NX({ c: 1, r: R2 }, [{ v: R2, mis: 'radio-cuadrado', e: 'sinRaiz' }, Object.assign({ v: Fv < 0 ? { c: 1, r: -Fv } : Fv > 0 ? { c: 1, r: Fv } : null, mis: 'lectura' }, Fv ? { e: 'soloF' } : {}), Object.assign({ v: 2 * h * h + 2 * k * k - R2 > 0 ? { c: 1, r: 2 * h * h + 2 * k * k - R2 } : null, mis: 'signo-sust' }, Fv ? { e: 'signoF' } : {})], { pos: true }) : NP([F(h), F(k)], [{ v: [F(-h), F(-k)], mis: 'centro-signo', e: 'signos' }, { v: [F(D), F(E)], mis: 'calculo', e: 'coef' }, { v: [F(-D), F(-E)], mis: 'calculo', e: 'sinMitad' }]);
         return X(base, {
           q: `¿Cuál es ${w ? 'el radio' : 'el centro'} de la circunferencia $${CGEN(D, E, Fv)}$?`,
-          sol: { piden: w ? 'El radio.' : 'El centro.', estrategia: 'Completar cuadrados: a cada grupo se le suma el cuadrado de la mitad de su coeficiente.', pasos: steps, res: w ? TX({ c: 1, r: R2 }) : ptT(h, k) },
+          sol: {
+            v: 2, piden: w ? 'El radio de la circunferencia.' : 'El centro de la circunferencia.',
+            metodo: { f: 'forma-general-circunferencia', t: 'Completa cuadrados para pasar a la forma $(x - h)^2 + (y - k)^2 = r^2$. Ahí se leen el centro y el radio.' },
+            pasos: [
+              { t: tx`Agrupa las $x$ y las $y$, y deja el número solo a la derecha: $\left(x^2 ${pm(D)}x\right) + \left(y^2 ${pm(E)}y\right) = ${-Fv}$.`, por: ['¿Cómo pasa el número a la derecha?', Fv > 0 ? `Resta $${Fv}$ en los dos lados; la igualdad se mantiene.` : Fv < 0 ? `Suma $${-Fv}$ en los dos lados; la igualdad se mantiene.` : 'No hay número suelto: a la derecha queda $0$.'] },
+              { t: tx`Completa cuadrados: suma $${h * h}$ y $${k * k}$ en los DOS lados: $\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv} + ${h * h} + ${k * k}$.`, por: [`¿De dónde salen $${h * h}$ y $${k * k}$?`, `Es el cuadrado de la mitad del número de cada letra: $\\left(\\dfrac{${D}}{2}\\right)^2 = ${h * h}$ y $\\left(\\dfrac{${E}}{2}\\right)^2 = ${k * k}$.`] },
+              { t: tx`Escribe los cuadrados: $${CIRC(h, k, R2)}$.`, por: ['¿Por qué se puede escribir así?', `Al desarrollar $${sq('x', h)}$ sale $x^2 ${pm(D)}x + ${h * h}$. Es un [[productos-notables|producto notable]]. A la derecha, $${-Fv} + ${h * h} + ${k * k} = ${R2}$.`] },
+              w ? { t: tx`Saca la raíz del número de la derecha: $r = \sqrt{${R2}} = ${TX({ c: 1, r: R2 })}$.`, por: ['¿Por qué la raíz?', 'El número de la derecha es $r^2$, el radio al cuadrado.'] }
+                : { t: tx`Lee el centro con los signos cambiados: $C = ${ptT(h, k)}$.`, por: ['¿Por qué los signos cambiados?', 'La forma resta las coordenadas del centro: $(x - h)^2$. Si ves $x + 3$, entonces $h = -3$.'] }
+            ],
+            comp: w ? tx`Atajo para revisar: $r^2 = h^2 + k^2 - F = ${h * h} + ${k * k} - ${P_(Fv)} = ${R2}$.` : tx`Atajo para revisar: $h = -\dfrac{D}{2} = -\dfrac{${D}}{2} = ${h}$ y $k = -\dfrac{E}{2} = -\dfrac{${E}}{2} = ${k}$.`,
+            si: {
+              sinRaiz: { t: `Te quedaste con $r^2 = ${R2}$. Falta sacar la raíz.`, paso: 4 },
+              soloF: { t: `Usaste solo el número suelto. Al completar cuadrados, la derecha también recibe $${h * h}$ y $${k * k}$.`, paso: 2 },
+              signoF: { t: 'El número suelto pasó a la derecha sin cambiar de signo. Al moverlo se hace la operación contraria en los dos lados.', paso: 1 },
+              signos: { t: 'El centro quedó con los signos de los paréntesis. Va con los signos contrarios.', paso: 4 },
+              coef: { t: 'Tomaste los números que acompañan a $x$ y a $y$. El centro sale de su mitad, con el signo cambiado.', paso: 2 },
+              sinMitad: { t: 'Cambiaste el signo, pero no sacaste la mitad. Lo que va en el paréntesis es la mitad del número.', paso: 2 }
+            }, siSinError: 4
+          },
           key: `c2${h},${k},${R2},${w}`, sy: { e: w ? `Circle(${cPy(h, k, R2)}).radius` : `Tuple(*Circle(${cPy(h, k, R2)}).center)` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Ecuación de la circunferencia', micro: 'circ', gen: R => {
         const w = R.int(0, 2), h = R.int(-6, 6), k = R.int(-6, 6); if (!h && !k) return null;
-        let R2, q, steps, e;
-        if (w === 0) { const r = R.int(1, 9); R2 = r * r; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ y radio ${r}?`; steps = [[tx`(x - ${P_(h)})^2 + (y - ${P_(k)})^2 = ${r}^2`, 'forma ordinaria'], [CIRC(h, k, R2), '']]; e = `Circle(Point(${h},${k}),${r}).equation(x, y)`; }
-        else if (w === 1) { const a = nz(R, -5, 5), b = R.int(-5, 5), px = h + a, py = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ que pasa por el punto $${ptT(px, py)}$?`; steps = [[tx`r^2 = (${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${a * a} + ${b * b} = ${R2}`, 'el radio es la distancia del centro al punto'], [CIRC(h, k, R2), '']]; e = `Circle(Point(${h},${k}),Point(${h},${k}).distance(Point(${px},${py}))).equation(x, y)`; }
-        else { const a = nz(R, -5, 5), b = R.int(-5, 5), x1 = h - a, y1 = k - b, x2 = h + a, y2 = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia que tiene como diámetro el segmento de extremos $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$?`; steps = [[tx`C = \left(\dfrac{${x1} ${pm(x2)}}{2};\ \dfrac{${y1} ${pm(y2)}}{2}\right) = ${ptT(h, k)}`, 'el centro es el punto medio'], [tx`r^2 = (${x2} - ${P_(h)})^2 + (${y2} - ${P_(k)})^2 = ${R2}`, 'el radio es la mitad del diámetro'], [CIRC(h, k, R2), '']]; e = `(lambda S: Circle(S.midpoint, S.length/2).equation(x, y))(Segment(Point(${x1},${y1}),Point(${x2},${y2})))`; }
-        const W = [circOpt(-h, -k, R2, 'centro-signo'), circOpt(h, k, 4 * R2, 'radio-diam'), circOpt(-h, k, R2, 'centro-signo'), circOpt(h, -k, R2, 'centro-signo'), circOpt(k, h, R2, 'lectura'), circOpt(h, k, R2 + 2 * Math.abs(h) + 1, 'calculo')];
-        if (w === 0 && R2 > 1) W.unshift(circOpt(h, k, Math.round(Math.sqrt(R2)), 'radio-cuadrado'));
-        const r = X(CON(R, '$' + CIRC(h, k, R2) + '$', W), { q, sol: { piden: 'La ecuación ordinaria.', estrategia: 'Hace falta el centro y $r^2$.', pasos: steps, res: CIRC(h, k, R2) }, key: `c3${w},${h},${k},${R2}`, sy: { e, a: `(x-(${h}))**2+(y-(${k}))**2-${R2}` } });
+        let R2, q, pasos, e, comp;
+        const pEq = ['¿Por qué cambian los signos del centro?', 'La forma resta las coordenadas del centro: $(x - h)^2 + (y - k)^2 = r^2$. Restar un negativo es sumar.'];
+        if (w === 0) { const r = R.int(1, 9); R2 = r * r; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ y radio ${r}?`;
+          pasos = [{ t: tx`Escribe la forma con el centro y el radio: $(x - ${P_(h)})^2 + (y - ${P_(k)})^2 = ${r}^2$.`, por: ['¿Qué dice esta forma?', 'Que la distancia del punto $(x;\\ y)$ al centro es el radio. Está elevada al cuadrado para quitar la raíz.'] },
+            { t: `Simplifica los signos y eleva el radio: $${CIRC(h, k, R2)}$.`, por: ['¿Por qué a la derecha va $' + R2 + '$?', `Es el radio al cuadrado: $${r}^2 = ${R2}$. Además, restar un negativo es sumar.`] }];
+          comp = `El punto $${ptT(h + r, k)}$ está a un radio a la derecha del centro. Cumple la ecuación: $${r}^2 + 0^2 = ${R2}$.`;
+          e = `Circle(Point(${h},${k}),${r}).equation(x, y)`; }
+        else if (w === 1) { const a = nz(R, -5, 5), b = R.int(-5, 5), px = h + a, py = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia con centro $${ptT(h, k)}$ que pasa por el punto $${ptT(px, py)}$?`;
+          pasos = [{ t: tx`Halla $r^2$, la distancia al cuadrado del centro al punto: $(${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${a * a} + ${b * b} = ${R2}$.`, por: ['¿Por qué esa distancia es el radio?', 'Todo punto de la circunferencia está a distancia $r$ del centro. No hace falta la raíz: la ecuación usa $r^2$.'] },
+            { t: `Escribe la ecuación: $${CIRC(h, k, R2)}$.`, por: pEq }];
+          comp = `Revisa con el enunciado: el punto $${ptT(px, py)}$ cumple la ecuación, porque $${a * a} + ${b * b} = ${R2}$.`;
+          e = `Circle(Point(${h},${k}),Point(${h},${k}).distance(Point(${px},${py}))).equation(x, y)`; }
+        else { const a = nz(R, -5, 5), b = R.int(-5, 5), x1 = h - a, y1 = k - b, x2 = h + a, y2 = k + b; R2 = a * a + b * b; q = `¿Cuál es la ecuación de la circunferencia que tiene como diámetro el segmento de extremos $${ptT(x1, y1)}$ y $${ptT(x2, y2)}$?`;
+          pasos = [{ t: tx`Halla el centro, el punto medio del diámetro: $C = \left(\dfrac{${x1} ${pm(x2)}}{2};\ \dfrac{${y1} ${pm(y2)}}{2}\right) = ${ptT(h, k)}$.`, por: ['¿Por qué el punto medio?', 'El centro está justo a la mitad de cualquier diámetro. Ver [[punto-medio-plano]].'] },
+            { t: tx`Halla $r^2$ del centro a un extremo: $(${x2} - ${P_(h)})^2 + (${y2} - ${P_(k)})^2 = ${a * a} + ${b * b} = ${R2}$.`, por: ['¿Por qué hasta un extremo?', 'El radio es la mitad del diámetro: va del centro a un extremo.'] },
+            { t: `Escribe la ecuación: $${CIRC(h, k, R2)}$.`, por: pEq }];
+          comp = `Revisa: el otro extremo, $${ptT(x1, y1)}$, también cumple, porque $${a * a} + ${b * b} = ${R2}$.`;
+          e = `(lambda S: Circle(S.midpoint, S.length/2).equation(x, y))(Segment(Point(${x1},${y1}),Point(${x2},${y2})))`; }
+        const n = pasos.length;
+        const W = [Object.assign(circOpt(-h, -k, R2, 'centro-signo'), { e: 'signos' }), Object.assign(circOpt(h, k, 4 * R2, 'radio-diam'), w === 2 ? { e: 'diametro' } : {}), circOpt(-h, k, R2, 'centro-signo'), circOpt(h, -k, R2, 'centro-signo'), Object.assign(circOpt(k, h, R2, 'lectura'), h !== k ? { e: 'orden' } : {}), circOpt(h, k, R2 + 2 * Math.abs(h) + 1, 'calculo')];
+        if (w === 0 && R2 > 1) W.unshift(Object.assign(circOpt(h, k, Math.round(Math.sqrt(R2)), 'radio-cuadrado'), { e: 'sinCuadrado' }));
+        const r = X(CON(R, '$' + CIRC(h, k, R2) + '$', W), { q, sol: {
+          v: 2, piden: 'La ecuación de la circunferencia en forma ordinaria.',
+          metodo: { f: 'ecuacion-circunferencia', t: 'Hacen falta el centro $(h;\\ k)$ y $r^2$. Luego se escribe $(x - h)^2 + (y - k)^2 = r^2$.' },
+          pasos, comp,
+          si: {
+            signos: { t: 'El centro quedó con los signos cambiados. En la forma se RESTAN sus coordenadas.', paso: n },
+            diametro: { t: 'Usaste el diámetro completo como radio. El radio va del centro a un extremo: es la mitad.', paso: 2 },
+            orden: { t: 'Intercambiaste las coordenadas del centro. La primera va con $x$.', paso: n },
+            sinCuadrado: { t: 'Pusiste el radio a la derecha. Va el radio al cuadrado.', paso: 2 }
+          }, siSinError: n
+        }, key: `c3${w},${h},${k},${R2}`, sy: { e, a: `(x-(${h}))**2+(y-(${k}))**2-${R2}` } });
         if (r) { r.o[0].ex = CIRCX(h, k, R2); r.sy.o = r.o.map(o => '$' + o.ex + '$'); }
         return r;
       } },
@@ -8351,8 +8421,22 @@
         R => {
           const h = R.int(-5, 5), k = R.int(-5, 5), D = -2 * h, E = -2 * k, t = R.int(0, 2), R2 = [R.int(1, 30), 0, -R.int(1, 20)][t], Fv = h * h + k * k - R2;
           const OP = ['Una circunferencia', 'Un solo punto', 'Ningún punto del plano', 'Una recta', 'Una parábola'], ok = OP[t];
-          return { q: `¿Qué representa en el plano la ecuación $${CGEN(D, E, Fv)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: o === OP[0] ? 'radio-cuadrado' : 'lectura' })),
-            s: { piden: 'El tipo de conjunto que describe la ecuación.', txt: `Completando cuadrados: $${sq('x', h)} + ${sq('y', k)} = ${R2}$. ${t === 0 ? 'El lado derecho es positivo: es una circunferencia.' : t === 1 ? `Una suma de cuadrados vale 0 solo si ambos son 0: es el punto $${ptT(h, k)}$.` : 'Una suma de cuadrados nunca es negativa: ningún punto la cumple.'}`, res: tx`\text{${ok}}` }, k: `c4a${h},${k},${R2}` };
+          const eOf = o => (o === OP[0] ? 'esCirc' : o === OP[3] || o === OP[4] ? 'forma' : null);
+          return { q: `¿Qué representa en el plano la ecuación $${CGEN(D, E, Fv)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => Object.assign({ t: o, mis: o === OP[0] ? 'radio-cuadrado' : 'lectura' }, eOf(o) ? { e: eOf(o) } : {})),
+            s: {
+              v: 2, tipo: 'concepto', piden: 'Qué conjunto de puntos describe la ecuación.',
+              metodo: { f: 'forma-general-circunferencia', t: 'Completa cuadrados y mira el número de la derecha: positivo, circunferencia; cero, un punto; negativo, nada.' },
+              pasos: [
+                { t: tx`Completa cuadrados: $${sq('x', h)} + ${sq('y', k)} = ${R2}$.`, por: ['¿Cómo se completan?', 'Suma, en los dos lados, el cuadrado de la mitad del número que acompaña a $x$. Lo mismo con $y$.'] },
+                t === 0 ? { t: `La derecha es positiva: es una circunferencia de radio $${TX({ c: 1, r: R2 })}$.`, por: ['¿Por qué positiva indica circunferencia?', 'La suma de dos cuadrados puede valer cualquier número positivo. Muchos puntos la cumplen, todos a la misma distancia del centro.'] }
+                  : t === 1 ? { t: `La derecha es $0$: es solo el punto $${ptT(h, k)}$.`, por: ['¿Por qué un solo punto?', `Dos cuadrados suman $0$ solo si los dos valen $0$. Eso pasa únicamente con $x = ${h}$ y $y = ${k}$.`] }
+                  : { t: 'La derecha es negativa: ningún punto cumple la ecuación.', por: ['¿Por qué ninguno?', 'Un cuadrado nunca es negativo. Una suma de cuadrados tampoco.'] }
+              ],
+              si: {
+                esCirc: { t: 'Tener $x^2$ y $y^2$ no basta. Después de completar cuadrados, la derecha debe ser positiva.', paso: 2 },
+                forma: { t: 'Una recta no tiene cuadrados, y una parábola tiene solo una letra al cuadrado. Aquí están $x^2$ y $y^2$.', paso: 1 }
+              }, siSinError: 2
+            }, k: `c4a${h},${k},${R2}` };
         },
         R => {
           const h = R.int(-5, 5), k = R.int(-5, 5), r = R.int(2, 7), t = R.int(0, 2), [a, b] = R.pick([[3, 4], [0, 1], [1, 0], [6, 8], [5, 12]]);
@@ -8361,33 +8445,77 @@
           if (t === 1) { if (!Number.isInteger(a * sc) || !Number.isInteger(b * sc)) { px = h + r; py = k; } else { px = h + a * sc; py = k + b * sc; } }
           else { const dd = t === 0 ? R.int(0, r - 1) : R.int(r + 1, r + 4); px = h + dd; py = k + (R.int(0, 1) && dd > 0 ? 0 : 0); }
           const d2 = (px - h) ** 2 + (py - k) ** 2, rel = d2 < r * r ? 0 : d2 === r * r ? 1 : 2, OP = ['Dentro de la circunferencia', 'Sobre la circunferencia', 'Fuera de la circunferencia', 'En el centro de la circunferencia', 'No se puede saber sin graficar'], ok = d2 === 0 ? OP[3] : OP[rel];
-          return { q: `¿Dónde está el punto $P${ptT(px, py)}$ respecto a la circunferencia $${CIRC(h, k, r * r)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => ({ t: o, mis: o === OP[4] ? null : 'radio-cuadrado' })),
-            s: { piden: 'La posición del punto.', txt: `Se compara la distancia al centro con el radio: $(${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${d2} ${d2 < r * r ? '<' : d2 === r * r ? '=' : '>'} ${r * r} = r^2$.`, res: tx`\text{${ok}}` }, k: `c4b${h},${k},${r},${px},${py}` };
+          const relR = d2 < r ? 0 : d2 === r ? 1 : 2, conR = d2 ? OP[relR] : null;
+          const eOf = o => (o === OP[4] ? 'graficar' : o === conR ? 'conR' : null);
+          const sg = d2 < r * r ? '<' : d2 === r * r ? '=' : '>';
+          return { q: `¿Dónde está el punto $P${ptT(px, py)}$ respecto a la circunferencia $${CIRC(h, k, r * r)}$?`, ok, wr: OP.filter(o => o !== ok).map(o => Object.assign({ t: o, mis: o === OP[4] ? null : 'radio-cuadrado' }, eOf(o) ? { e: eOf(o) } : {})),
+            s: {
+              v: 2, tipo: 'concepto', piden: 'Dónde está el punto $P$: dentro, sobre o fuera.',
+              metodo: { f: 'ecuacion-circunferencia', t: 'Compara la distancia de $P$ al centro con el radio. Con cuadrados se evitan las raíces.' },
+              pasos: [
+                { t: tx`Lee el centro $C = ${ptT(h, k)}$ y $r^2 = ${r * r}$. Calcula la distancia al cuadrado: $(${px} - ${P_(h)})^2 + (${py} - ${P_(k)})^2 = ${d2}$.`, por: ['¿Por qué al cuadrado?', 'Así no hace falta sacar raíces. Se compara con $r^2$ en lugar de $r$.'] },
+                { t: `Compara: $${d2} ${sg} ${r * r}$. ${d2 === 0 ? 'Distancia $0$: $P$ es el centro.' : `El punto está ${['dentro', 'sobre la circunferencia', 'fuera'][rel]}.`}`, por: ['¿Qué dice la comparación?', 'Menor que $r^2$: dentro. Igual: sobre la circunferencia. Mayor: fuera.'] }
+              ],
+              si: {
+                conR: { t: `Comparaste con $r = ${r}$. La distancia al cuadrado se compara con $r^2 = ${r * r}$.`, paso: 2 },
+                graficar: { t: 'No hace falta graficar. Comparar la distancia con el radio lo decide.', paso: 1 }
+              }, siSinError: 2
+            }, k: `c4b${h},${k},${r},${px},${py}` };
         }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Recta tangente en un punto', micro: 'circ', gen: R => {
         const h = R.int(-5, 5), k = R.int(-5, 5), [a0, b0] = R.pick(TRIP2), a = a0 * R.sign(), b = b0 * R.sign(), r = Math.hypot(a, b), px = h + a, py = k + b, mr = F(b, a), m = F(-a, b), c = sub(F(py), mul(m, px)), w = R.int(0, 1);
         const ctx = `La circunferencia $${CIRC(h, k, r * r)}$ pasa por el punto $P${ptT(px, py)}$.`;
-        const steps = [[tx`m_{CP} = \dfrac{${py} - ${P_(k)}}{${px} - ${P_(h)}} = ${fr(mr)}`, 'pendiente del radio $CP$'], [tx`m_t = -\dfrac{1}{m_{CP}} = ${fr(m)}`, 'la tangente es perpendicular al radio']];
+        const met = { f: 'tangente-circunferencia', t: 'La tangente en $P$ es perpendicular al radio $CP$. Su pendiente es la del radio, invertida y con el signo cambiado.' };
+        const p12 = [
+          { t: tx`Halla la pendiente del radio, de $C${ptT(h, k)}$ a $P$: $m_{CP} = \dfrac{${py} - ${P_(k)}}{${px} - ${P_(h)}} = ${fr(mr)}$.`, por: ['¿Por qué el radio?', 'La tangente toca la circunferencia solo en $P$. Ahí forma un ángulo recto con el radio $CP$.'] },
+          { t: tx`La tangente es perpendicular: $m_t = -\dfrac{1}{m_{CP}} = ${fr(m)}$.`, por: ['¿Por qué invertir y cambiar el signo?', 'Dos rectas perpendiculares tienen pendientes cuyo producto es $-1$. Ver [[paralelas-perpendiculares]].'] }
+        ];
+        const comp = tx`Revisa: $${P_(fr(mr))}\cdot ${P_(fr(m))} = -1$, así que la tangente y el radio son perpendiculares.`;
+        const siT = {
+          radio: { t: 'Usaste la pendiente del radio. La tangente es perpendicular al radio, no igual.', paso: 2 },
+          soloInv: { t: 'Invertiste la pendiente pero no cambiaste el signo. El producto debe dar $-1$.', paso: 2 },
+          soloSigno: { t: 'Cambiaste el signo pero no invertiste. El producto debe dar $-1$.', paso: 2 },
+          signoPunto: { t: 'El signo de la $x$ de $P$ quedó cambiado. En $m(x - x_1)$ se resta.', paso: 3 },
+          centro: { t: 'Usaste el centro como punto. La tangente pasa por $P$, no por el centro.', paso: 3 }
+        };
         const fig = circFig(h, k, r, { pts: [{ p: [h, k], l: 'C' }, { p: [px, py], l: 'P' }], segs: [{ p1: [h, k], p2: [px, py], d: true }], lines: [{ m: Number(m.n) / m.d, b: c.n / c.d }], alt: `Circunferencia de centro C en (${h}; ${k}), radio ${r} y la recta tangente en P (${px}; ${py})` });
-        if (w === 0) return X(NX(m, [{ v: mr, mis: 'tangente-radio' }, { v: neg(m), mis: 'signo-sust' }, { v: neg(mr), mis: 'pendiente-inv' }]), {
+        if (w === 0) return X(NX(m, [{ v: mr, mis: 'tangente-radio', e: 'radio' }, { v: neg(m), mis: 'signo-sust', e: 'soloInv' }, { v: neg(mr), mis: 'pendiente-inv', e: 'soloSigno' }]), {
           q: `${ctx} ¿Cuál es la pendiente de la recta tangente en $P$?`, fig,
-          sol: { piden: 'La pendiente de la tangente en $P$.', estrategia: 'La tangente es perpendicular al radio que llega a $P$.', pasos: steps, res: fr(m) },
+          sol: { v: 2, piden: 'La pendiente de la recta tangente en $P$.', metodo: met, pasos: p12, comp, si: { radio: siT.radio, soloInv: siT.soloInv, soloSigno: siT.soloSigno }, siSinError: 2 },
           key: `c5a${h},${k},${a},${b}`, sy: { e: `Circle(Point(${h},${k}),${r}).tangent_lines(Point(${px},${py}))[0].slope` } });
-        const W = [lineOpt(mr, sub(F(py), mul(mr, px)), 'tangente-radio'), lineOpt(m, add(F(py), mul(m, px)), 'signo-sust'), lineOpt(neg(m), sub(F(py), mul(neg(m), px)), 'signo-sust'), lineOpt(neg(mr), sub(F(py), mul(neg(mr), px)), 'pendiente-inv'), lineOpt(m, sub(F(k), mul(m, h)), 'lectura')];
+        const W = [Object.assign(lineOpt(mr, sub(F(py), mul(mr, px)), 'tangente-radio'), { e: 'radio' }), Object.assign(lineOpt(m, add(F(py), mul(m, px)), 'signo-sust'), { e: 'signoPunto' }), Object.assign(lineOpt(neg(m), sub(F(py), mul(neg(m), px)), 'signo-sust'), { e: 'soloInv' }), Object.assign(lineOpt(neg(mr), sub(F(py), mul(neg(mr), px)), 'pendiente-inv'), { e: 'soloSigno' }), Object.assign(lineOpt(m, sub(F(k), mul(m, h)), 'lectura'), { e: 'centro' })];
+        const yL = py ? tx`y ${pm(-py)}` : 'y', xP = px ? tx`\left(x ${pm(-px)}\right)` : 'x';
         const res = X(CON(R, '$' + LINE(m, c) + '$', W), {
           q: `${ctx} ¿Cuál es la ecuación de la recta tangente en $P$?`, fig, kind: 'pasos',
-          sol: { piden: 'La recta tangente en $P$.', estrategia: 'Pendiente perpendicular al radio y punto-pendiente con $P$.', pasos: steps.concat([[tx`y ${pm(-py)} = ${fr(m)}\left(x ${pm(-px)}\right)\ \Rightarrow\ ${LINE(m, c)}`, 'punto-pendiente']]), res: LINE(m, c) },
+          sol: { v: 2, piden: 'La ecuación de la recta tangente en $P$.', metodo: met,
+            pasos: p12.concat([{ t: tx`Usa el punto $P$ en la forma punto-pendiente: $${yL} = ${fr(m)}${xP}$.`, por: ['¿Por qué el punto $P$?', 'La tangente pasa por $P$, el punto de contacto. No pasa por el centro.'] }, { t: tx`Distribuye: $${yL} = ${M.lin([[m, 'x'], [neg(mul(m, px)), '']])}$. Despeja: $${LINE(m, c)}$.`, por: ['¿Cómo se despeja $y$?', py > 0 ? `Suma $${py}$ en los dos lados y junta los números.` : py < 0 ? `Resta $${-py}$ en los dos lados y junta los números.` : 'La $y$ ya está sola.'] }]),
+            comp, si: siT, siSinError: 4 },
           key: `c5b${h},${k},${a},${b}`, sy: { e: `(lambda Lt: solve(Lt.equation(x, y), y)[0])(Circle(Point(${h},${k}),${r}).tangent_lines(Point(${px},${py}))[0])`, a: `${PY(m)}*x + ${PY(c)}` } });
         if (res) res.o[0].rhs = RHS(m, c);
         return withRhs(res);
       } },
       { d: 2, kind: 'problema', tipo: 'Rectas horizontales o verticales tangentes', micro: 'circ', gen: R => {
         const h = R.int(-6, 6), k = R.int(-6, 6), r = R.int(1, 7), vert = R.int(0, 1) === 1, gen = R.int(0, 2) === 0, c0 = vert ? h : k, o0 = vert ? k : h; if (!c0) return null;
-        const eqT = gen ? CGEN(-2 * h, -2 * k, h * h + k * k - r * r) : CIRC(h, k, r * r), v = vert ? 'x' : 'y';
-        return X(NS([F(c0 - r), F(c0 + r)], [{ v: [F(-c0 - r), F(-c0 + r)], mis: 'centro-signo' }, { v: r > 1 ? [F(c0 - r * r), F(c0 + r * r)] : [F(c0 - 2), F(c0 + 2)], mis: r > 1 ? 'radio-cuadrado' : 'calculo' }, { v: [F(c0 + r)], mis: 'una-raiz' }, { v: o0 !== c0 ? [F(o0 - r), F(o0 + r)] : [F(c0)], mis: 'lectura' }]), {
+        const eqT = gen ? CGEN(-2 * h, -2 * k, h * h + k * k - r * r) : CIRC(h, k, r * r), v = vert ? 'x' : 'y', L = vert ? 'h' : 'k', o = gen ? 1 : 0;
+        return X(NS([F(c0 - r), F(c0 + r)], [{ v: [F(-c0 - r), F(-c0 + r)], mis: 'centro-signo', e: 'signoCentro' }, Object.assign({ v: r > 1 ? [F(c0 - r * r), F(c0 + r * r)] : [F(c0 - 2), F(c0 + 2)], mis: r > 1 ? 'radio-cuadrado' : 'calculo' }, r > 1 ? { e: 'sinRaiz' } : {}), { v: [F(c0 + r)], mis: 'una-raiz', e: 'unaSola' }, Object.assign({ v: o0 !== c0 ? [F(o0 - r), F(o0 + r)] : [F(c0)], mis: 'lectura' }, o0 !== c0 ? { e: 'otraCoord' } : {})]), {
           q: `¿Para qué valores de $c$ la recta $${v} = c$ es tangente a la circunferencia $${eqT}$?`,
-          sol: { piden: 'Los valores de $c$.', estrategia: `Una recta ${vert ? 'vertical' : 'horizontal'} es tangente cuando está a una distancia igual al radio del centro: ${vert ? 'a la izquierda o a la derecha' : 'arriba o abajo'}.`, pasos: (gen ? [[CIRC(h, k, r * r), 'se completan cuadrados']] : []).concat([[tx`C = ${ptT(h, k)},\quad r = ${r}`, ''], [tx`c = ${c0} \pm ${r}`, 'a un radio del centro'], [tx`c = ${c0 - r}\ \text{o}\ c = ${c0 + r}`, '']]), res: tx`c \in \{${c0 - r};\ ${c0 + r}\}` },
+          sol: {
+            v: 2, piden: 'Los valores de $c$ para los que la recta toca la circunferencia en un solo punto.',
+            metodo: { f: 'tangente-circunferencia', t: `Una recta ${vert ? 'vertical' : 'horizontal'} es tangente si está a un radio del centro, ${vert ? 'a la izquierda o a la derecha' : 'arriba o abajo'}.` },
+            pasos: (gen ? [{ t: `Completa cuadrados: $${CIRC(h, k, r * r)}$.`, por: ['¿Cómo se completan?', 'Suma, en los dos lados, el cuadrado de la mitad del número que acompaña a cada letra. Ver [[forma-general-circunferencia]].'] }] : []).concat([
+              { t: tx`Lee el centro y el radio: $C = ${ptT(h, k)}$ y $r = \sqrt{${r * r}} = ${r}$.`, por: ['¿Cómo se leen?', 'El centro lleva los signos contrarios a los de los paréntesis. El radio es la raíz del número de la derecha.'] },
+              { t: `La recta $${v} = c$ debe estar a un radio del centro: $c = ${L} \\pm r$.`, por: ['¿Por qué a un radio?', 'Más cerca del centro, la recta corta en dos puntos. Más lejos, no toca. Justo a un radio, toca en un solo punto.'] },
+              { t: `Calcula: $c = ${c0} - ${r} = ${c0 - r}$ o $c = ${c0} + ${r} = ${c0 + r}$.`, por: ['¿Por qué hay dos valores?', vert ? 'Hay una tangente vertical a cada lado del centro.' : 'Hay una tangente horizontal arriba del centro y otra abajo.'] }
+            ]),
+            comp: `Revisa con $${v} = ${c0 + r}$: el paréntesis de $${v}$ vale $${r}^2 = ${r * r}$. El otro paréntesis debe valer $0$: un solo punto de contacto.`,
+            si: {
+              signoCentro: { t: 'El centro quedó con los signos de los paréntesis. Va con los signos contrarios.', paso: 1 + o },
+              sinRaiz: { t: `Usaste $r^2 = ${r * r}$ como distancia. La recta va a un radio, $r = ${r}$.`, paso: 1 + o },
+              unaSola: { t: 'Te faltó la otra tangente. Hay una a cada lado del centro.', paso: 3 + o },
+              otraCoord: { t: `Usaste la otra coordenada del centro. Para $${v} = c$ cuenta la $${v}$ del centro, $${L} = ${c0}$.`, paso: 2 + o }
+            }, siSinError: 3 + o
+          },
           key: `c6${h},${k},${r},${vert},${gen}`, sy: { e: `FiniteSet(*solve(Eq(${r * r} - (z - (${c0}))**2, 0), z))` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (completar cuadrados)', gen: R => {
@@ -8398,7 +8526,21 @@
         const R2 = bad === 1 ? -Fv : r * r;
         const steps = [tx`\left(x^2 ${pm(D)}x\right) + \left(y^2 ${pm(E)}y\right) = ${-Fv}`, bad === 1 ? tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv}` : tx`\left(x^2 ${pm(D)}x + ${h * h}\right) + \left(y^2 ${pm(E)}y + ${k * k}\right) = ${-Fv} + ${h * h} + ${k * k}`, CIRC(h, k, R2), bad === 3 ? (two ? tx`C = ${ptT(-h, -k)},\quad r = ${TX({ c: 1, r: R2 })}` : tx`C = ${ptT(h, k)},\quad r = ${R2}`) : tx`C = ${ptT(h, k)},\quad r = ${TX({ c: 1, r: R2 })}`];
         const why = bad == null ? 'Todo está bien: se completan cuadrados sumando lo mismo en ambos lados, el centro lleva los signos contrarios y el radio es la raíz.' : bad === 1 ? `El paso 2 suma $${h * h}$ y $${k * k}$ solo a la izquierda; hay que sumarlos también a la derecha.` : two ? `El paso 4 lee mal el centro: de $${sq('x', h)}$ sale $h = ${h}$, no $${-h}$.` : `El paso 4 toma $r^2$ como radio: $r = \\sqrt{${R2}}$.`;
-        return STEPERR(R, { intro: `Un estudiante buscó el centro y el radio de $${CGEN(D, E, Fv)}$.`, steps, bad, mis: bad === 1 ? 'calculo' : bad === 3 ? (two ? 'centro-signo' : 'radio-cuadrado') : null, why });
+        const fix = bad == null ? '' : bad === 1 ? tx`sumar también a la derecha: $${-Fv} + ${h * h} + ${k * k} = ${r * r}$` : two ? tx`$C = ${ptT(h, k)}$` : tx`$r = \sqrt{${R2}} = ${TX({ c: 1, r: R2 })}$`;
+        const pFin = ['¿Cuál es el resultado correcto?', `Centro $${ptT(h, k)}$ y radio $${r}$.`];
+        const pasos = bad == null ? [
+          { t: 'Revisa cada paso: lo sumado en los dos lados, los signos del centro y la raíz del radio.', por: ['¿Qué se revisa en cada paso?', 'Lo que se suma a la izquierda se suma a la derecha. El centro lleva signos contrarios. El radio es la raíz.'] },
+          { t: 'No hay error.', por: pFin }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', why] },
+          { t: `Lo correcto: ${fix}.`, por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante buscó el centro y el radio de $${CGEN(D, E, Fv)}$.`, steps, bad, mis: bad === 1 ? 'calculo' : bad === 3 ? (two ? 'centro-signo' : 'radio-cuadrado') : null, why }), {
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.',
+            metodo: { f: 'forma-general-circunferencia', t: 'Revisa cada paso: completar cuadrados en los dos lados, leer el centro y sacar la raíz.' },
+            pasos, si: {}, siSinError: bad == null ? 2 : 1
+          } });
       } }
     ]
   };

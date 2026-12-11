@@ -48,6 +48,6 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 6.6 Circunferencia: ecuación ordinaria y general | 7 | 7 (mt66-1, mt66-2, mt66-3, mt66-4, mt66-5, mt66-6, mt66-7) | 100 % |
 | 7.1 Lectura de tablas y gráficos | 7 | 7 (mt71-1, mt71-2, mt71-3, mt71-4, mt71-5, mt71-6, mt71-7) | 100 % |
 | 7.2 Media, mediana y moda | 8 | 8 (mt72-1, mt72-2, mt72-3, mt72-4, mt72-5, mt72-6, mt72-7, mt72-8) | 100 % |
-| 7.3 Probabilidad de un evento simple | 8 | 0 | 0 % |
+| 7.3 Probabilidad de un evento simple | 8 | 8 (mt73-1, mt73-2, mt73-3, mt73-4, mt73-5, mt73-6, mt73-7, mt73-8) | 100 % |
 | N2 Problemas combinados tipo examen | 9 | 0 | 0 % |
-| **Total** | **299** | **282** | **94 %** |
+| **Total** | **299** | **290** | **97 %** |

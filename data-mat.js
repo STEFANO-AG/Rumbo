@@ -9443,6 +9443,11 @@
   // ---------- 7.3 Probabilidad de un evento simple ----------
   const COL = [['rojas', 'roja'], ['azules', 'azul'], ['verdes', 'verde'], ['amarillas', 'amarilla']];
   const DIE = [['un número par', n => n % 2 === 0], ['un número impar', n => n % 2 === 1], ['un número primo', n => [2, 3, 5].includes(n)], ['un múltiplo de 3', n => n % 3 === 0], ['un número mayor que 4', n => n > 4], ['un número menor que 3', n => n < 3], ['un divisor de 6', n => 6 % n === 0]];
+  // Último paso de una probabilidad: favorables entre posibles y, si se puede, simplificar aparte.
+  const pFrac = (f, N, ans, pq, pa) => [{ t: tx`Divide favorables entre posibles: $P = \dfrac{${f}}{${N}}$.`, por: [pq, gcd(f, N) > 1 ? pa : pa + ' La fracción ya no se simplifica.'] }].concat(gcd(f, N) > 1 ? [simpPaso(f, N, ans)] : []);
+  const compMitad = (f, N, cosa) => 2 * f === N ? `Revisa: justo la mitad de ${cosa} sirve, y la probabilidad es $\\dfrac{1}{2}$.` : `Revisa: ${2 * f > N ? 'más' : 'menos'} de la mitad de ${cosa} sirven. La probabilidad debe ser ${2 * f > N ? 'mayor' : 'menor'} que $\\dfrac{1}{2}$.`;
+  const metProb = { f: 'probabilidad', t: 'Si todos los resultados tienen la misma oportunidad, la probabilidad es casos favorables entre casos posibles.' };
+  const cx1 = c => c === 1 ? '' : String(c);
   C.mt73 = {
     objetivo: ['Calcular probabilidades como casos favorables entre casos posibles', 'Usar el complemento y contar con tablas o diagramas', 'Interpretar probabilidades (frecuencia esperada, valores posibles)'],
     teoria: BOARD({
@@ -9460,77 +9465,261 @@
         const desc = cols.map((c, z) => `${ns[z]} ${c[0]}`).join(', ').replace(/, ([^,]*)$/, ' y $1');
         const fav = w === 0 ? ns[i] : w === 1 ? N - ns[i] : ns[i] + ns[(i + 1) % k], ans = F(fav, N), ev = w === 0 ? `sea ${cols[i][1]}` : w === 1 ? `NO sea ${cols[i][1]}` : `sea ${cols[i][1]} o ${cols[(i + 1) % k][1]}`;
         if (fav === 0 || fav === N) return null;
-        return X(NX(ans, [{ v: F(fav, N - fav), mis: 'prob-casos' }, { v: F(N - fav, N), mis: 'prob-complemento' }, { v: F(1, k), mis: 'lectura' }, { v: F(fav, N + 1), mis: 'calculo' }], { pos: true, max: 1 }), {
+        const j = (i + 1) % k;
+        const pFav = w === 0
+          ? { t: `Cuenta las favorables: hay $${ns[i]}$ ${cols[i][0]}.`, por: ['¿Qué es un caso favorable?', `Es una bola que cumple lo que piden: que ${ev}.`] }
+          : w === 1
+            ? { t: `Cuenta las favorables: $${N} - ${ns[i]} = ${fav}$ no son ${cols[i][0]}.`, por: ['¿Por qué restar?', `Las que NO son ${cols[i][0]} son todas las bolas menos esas $${ns[i]}$.`] }
+            : { t: `Cuenta las favorables: $${ns[i]} + ${ns[j]} = ${fav}$.`, por: ['¿Por qué se suman?', `Sirve una bola ${cols[i][1]} o una ${cols[j][1]}. Ninguna bola tiene los dos colores, así que no se cuenta nada dos veces.`] };
+        return X(NX(ans, [{ v: F(fav, N - fav), mis: 'prob-casos', e: 'entreOtros' }, { v: F(N - fav, N), mis: 'prob-complemento', e: 'complemento' }, { v: F(1, k), mis: 'lectura', e: 'porColor' }, { v: F(fav, N + 1), mis: 'calculo' }], { pos: true, max: 1 }), {
           q: `Una bolsa tiene ${desc}. Si se saca una al azar, ¿cuál es la probabilidad de que ${ev}?`,
-          sol: { piden: `$P(\\text{${ev}})$.`, estrategia: 'Casos favorables sobre el TOTAL de bolas.', pasos: [[tx`\text{total} = ${ns.join(' + ')} = ${N}`, ''], [tx`\text{favorables} = ${fav}`, w === 1 ? 'todas menos esas' : ''], [tx`P = \dfrac{${fav}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `La probabilidad de que la bola ${ev}.`,
+            metodo: metProb,
+            pasos: [
+              { t: `Cuenta todas las bolas: $${ns.join(' + ')} = ${N}$.`, por: ['¿Por qué contar todas?', 'Cualquier bola puede salir. Los casos posibles son todas las bolas, no solo las de otro color.'] },
+              pFav
+            ].concat(pFrac(fav, N, ans, '¿Por qué favorables entre todas?', 'Todas las bolas tienen la misma oportunidad de salir. La probabilidad dice qué parte del total sirve.')),
+            comp: w === 1
+              ? tx`Revisa con lo contrario: $P(\text{${cols[i][1]}}) = \dfrac{${ns[i]}}{${N}}$, y $\dfrac{${ns[i]}}{${N}} + \dfrac{${fav}}{${N}} = 1$.`
+              : compMitad(fav, N, 'las bolas'),
+            si: {
+              entreOtros: { t: `Dividiste para las bolas que NO sirven, $${N - fav}$. El denominador es el total: $${N}$.`, paso: 1 },
+              complemento: { t: 'Calculaste la probabilidad de lo contrario. Revisa cuáles son las bolas favorables.', paso: 2 },
+              porColor: { t: `Diste $\\dfrac{1}{${k}}$, como si cada color tuviera la misma cantidad. Hay distinto número de bolas de cada color.`, paso: 1 }
+            }, siSinError: 2 + (gcd(fav, N) > 1 ? 2 : 1)
+          },
           key: `b1${ns.join(',')},${i},${w}`, sy: { e: `Rational(${fav},${ns.join('+')})` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Dados y ruletas', micro: 'prob', gen: R => {
         const w = R.int(0, 2);
         if (w === 0) { const [d, f] = R.pick(DIE), fav = [1, 2, 3, 4, 5, 6].filter(f), ans = F(fav.length, 6);
-          return X(NX(ans, [{ v: F(fav.length, 6 - fav.length), mis: 'prob-casos' }, { v: F(6 - fav.length, 6), mis: 'prob-complemento' }, { v: F(1, 6), mis: 'lectura' }, { v: F(fav.length, 12), mis: 'calculo' }], { pos: true, max: 1 }), {
+          const extra = d.includes('primo') ? ' Recuerda: el $1$ no es [[numeros-primos|primo]].' : d.includes('divisor') ? ' Un divisor de $6$ divide a $6$ sin que sobre nada.' : '';
+          return X(NX(ans, [{ v: F(fav.length, 6 - fav.length), mis: 'prob-casos', e: 'entreOtros' }, { v: F(6 - fav.length, 6), mis: 'prob-complemento', e: 'complemento' }, { v: F(1, 6), mis: 'lectura', e: 'unCaso' }, { v: F(fav.length, 12), mis: 'calculo' }], { pos: true, max: 1 }), {
             q: `Se lanza un dado normal de seis caras. ¿Cuál es la probabilidad de obtener ${d}?`,
-            sol: { piden: `$P(\\text{${d}})$.`, estrategia: 'Listar los resultados favorables entre los 6 posibles.', pasos: [[tx`\text{favorables: } \{${fav.join(';\\ ')}\}`, ''], [tx`P = \dfrac{${fav.length}}{6} = ${fr(ans)}`, '']], res: fr(ans) },
+            sol: {
+              v: 2, piden: `La probabilidad de obtener ${d}.`,
+              metodo: metProb,
+              pasos: [
+                { t: 'Los resultados posibles son las caras del $1$ al $6$: son $6$.', por: ['¿Por qué son 6 casos igual de probables?', 'Un dado normal tiene seis caras, y ninguna tiene más oportunidad que otra.'] },
+                { t: tx`Lista los favorables, ${d}: $${fav.join(';\ ')}$. Son $${fav.length}$.`, por: ['¿Cómo no olvidar ninguno?', `Revisa las caras del $1$ al $6$, una por una.${extra}`] }
+              ].concat(pFrac(fav.length, 6, ans, '¿Por qué dividir para 6?', 'Cada cara tiene la misma oportunidad. La probabilidad es qué parte de las 6 caras sirve.')),
+              comp: compMitad(fav.length, 6, 'las caras'),
+              si: {
+                entreOtros: { t: `Dividiste para las caras que NO sirven. El denominador son las $6$ caras.`, paso: 1 },
+                complemento: { t: 'Calculaste la probabilidad de lo contrario. Revisa cuáles caras son favorables.', paso: 2 },
+                unCaso: { t: `Contaste un solo resultado favorable. Hay $${fav.length}$ caras que sirven.`, paso: 2 }
+              }, siSinError: 2 + (gcd(fav.length, 6) > 1 ? 2 : 1)
+            },
             key: `b2a${d}`, sy: { e: `Rational(len([n for n in range(1,7) if ${f.toString().replace(/^n => /, '').replace(/===/g, '==').replace(/\[2, 3, 5\]\.includes\(n\)/, 'n in [2,3,5]')}]),6)` } }); }
         if (w === 1) { const s = R.int(3, 11), pairs = []; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === s) pairs.push([a, b]); const ans = F(pairs.length, 36), un = pairs.filter(([a, b]) => a <= b).length;
-          return X(NX(ans, [{ v: F(un, 36), mis: 'orden-casos' }, { v: F(pairs.length, 12), mis: 'conteo-suma' }, { v: F(1, 11), mis: 'orden-casos' }, { v: F(un, 21), mis: 'orden-casos' }], { pos: true, max: 1 }), {
+          const [pa, pb] = pairs.find(([a, b]) => a < b);
+          return X(NX(ans, [{ v: F(un, 36), mis: 'orden-casos', e: 'sinOrden' }, { v: F(pairs.length, 12), mis: 'conteo-suma', e: 'sumaDados' }, { v: F(1, 11), mis: 'orden-casos', e: 'onceSumas' }, { v: F(un, 21), mis: 'orden-casos', e: 'sinOrden21' }], { pos: true, max: 1 }), {
             q: `Se lanzan dos dados normales. ¿Cuál es la probabilidad de que la suma sea ${s}?`,
-            sol: { piden: `$P(\\text{suma} = ${s})$.`, estrategia: 'Hay $6\\cdot 6 = 36$ resultados igual de probables; el orden cuenta.', pasos: [[tx`${pairs.map(([a, b]) => `(${a};\\ ${b})`).join(',\\ ')}`, `${pairs.length} favorables`], [tx`P = \dfrac{${pairs.length}}{36} = ${fr(ans)}`, '']], res: fr(ans) },
+            sol: {
+              v: 2, piden: `La probabilidad de que la suma de los dos dados sea $${s}$.`,
+              metodo: { f: 'dos-dados', t: 'Con dos dados hay 36 resultados igual de probables. Cada uno es un par: primer dado, segundo dado.' },
+              pasos: [
+                { t: 'Cuenta los resultados posibles: $6\\cdot 6 = 36$.', por: ['¿Por qué multiplicar y no sumar?', 'Cada cara del primer dado se combina con las 6 del segundo. Son 6 grupos de 6.'] },
+                { t: tx`Lista los pares que suman $${s}$: $${pairs.map(([a, b]) => `(${a};\\ ${b})`).join(',\\ ')}$. Son $${pairs.length}$.`, por: [`¿Por qué $(${pa};\\ ${pb})$ y $(${pb};\\ ${pa})$ cuentan aparte?`, `En uno, el primer dado saca $${pa}$; en el otro, saca $${pb}$. Imagina un dado rojo y uno azul.`] }
+              ].concat(pFrac(pairs.length, 36, ans, '¿Por qué dividir para 36?', 'Los 36 pares tienen la misma oportunidad. La probabilidad es qué parte de ellos suma lo pedido.')),
+              comp: `Revisa: la suma $7$ es la más probable, con $6$ pares. Cada paso que te alejas de $7$ hay un par menos: $${s}$ tiene $${pairs.length}$.`,
+              si: {
+                sinOrden: { t: tx`Contaste cada par una sola vez. Con dos dados el orden cuenta: $(${pa};\ ${pb})$ y $(${pb};\ ${pa})$ son distintos.`, paso: 2 },
+                sumaDados: { t: 'Sumaste $6 + 6 = 12$ resultados. Cada cara del primero va con las 6 del segundo: son $36$.', paso: 1 },
+                onceSumas: { t: 'Tomaste las 11 sumas posibles, del 2 al 12, como igual de probables. No lo son: unas salen de más pares.', paso: 1 },
+                sinOrden21: { t: 'Contaste los pares sin orden: así salen 21 posibles. Con dos dados el orden cuenta: son 36.', paso: 1 }
+              }, siSinError: 2 + (gcd(pairs.length, 36) > 1 ? 2 : 1)
+            },
             key: `b2b${s}`, sy: { e: `Rational(len([1 for a in range(1,7) for b in range(1,7) if a+b==${s}]),36)` } }); }
         const n = R.int(8, 20), k = R.int(2, 5), fav = Math.floor(n / k), ans = F(fav, n);
-        return X(NX(ans, [{ v: F(fav, n - fav), mis: 'prob-casos' }, { v: F(1, k), mis: 'lectura' }, { v: F(n - fav, n), mis: 'prob-complemento' }, { v: F(fav + 1, n), mis: 'calculo' }], { pos: true, max: 1 }), {
+        return X(NX(ans, [{ v: F(fav, n - fav), mis: 'prob-casos', e: 'entreOtros' }, { v: F(1, k), mis: 'lectura', e: 'unoEntreK' }, { v: F(n - fav, n), mis: 'prob-complemento', e: 'complemento' }, { v: F(fav + 1, n), mis: 'calculo' }], { pos: true, max: 1 }), {
           q: `Una ruleta tiene ${n} sectores iguales numerados del 1 al ${n}. ¿Cuál es la probabilidad de que salga un múltiplo de ${k}?`,
-          sol: { piden: `$P(\\text{múltiplo de ${k}})$.`, estrategia: 'Contar los múltiplos de ' + k + ' entre 1 y ' + n + '.', pasos: [[tx`${Array.from({ length: fav }, (_, z) => k * (z + 1)).join(',\\ ')}`, `${fav} favorables`], [tx`P = \dfrac{${fav}}{${n}} = ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `La probabilidad de que salga un múltiplo de $${k}$.`,
+            metodo: metProb,
+            pasos: [
+              { t: `Hay $${n}$ sectores iguales: son $${n}$ casos posibles.`, por: ['¿Por qué todos cuentan igual?', 'Los sectores son iguales. Cada número tiene la misma oportunidad de salir.'] },
+              { t: tx`Lista los múltiplos de $${k}$ hasta $${n}$: $${Array.from({ length: fav }, (_, z) => k * (z + 1)).join(',\\ ')}$. Son $${fav}$.`, por: ['¿Cómo se hallan rápido?', `Multiplica $${k}$ por $1, 2, 3$ y sigue sin pasar de $${n}$. También: $${n} \\div ${k}$ da $${fav}$${n % k ? ` y sobra $${n % k}$` : ''}.`] }
+            ].concat(pFrac(fav, n, ans, `¿Por qué dividir para $${n}$?`, 'Todos los sectores tienen la misma oportunidad. La probabilidad es qué parte de ellos sirve.')),
+            comp: `Revisa: el siguiente múltiplo, $${k * (fav + 1)}$, ya pasa de $${n}$.`,
+            si: {
+              entreOtros: { t: `Dividiste para los números que NO sirven. El denominador son los $${n}$ sectores.`, paso: 1 },
+              unoEntreK: { t: `Usaste uno de cada $${k}$. Eso solo vale si $${n}$ es múltiplo de $${k}$; aquí sobran números.`, paso: 2 },
+              complemento: { t: 'Calculaste la probabilidad de lo contrario: que NO salga un múltiplo.', paso: 2 }
+            }, siSinError: 2 + (gcd(fav, n) > 1 ? 2 : 1)
+          },
           key: `b2c${n},${k}`, sy: { e: `Rational(len([m for m in range(1,${n + 1}) if m % ${k} == 0]),${n})` } });
       } },
       { d: 2, kind: 'problema', tipo: 'Probabilidad con dos grupos (o, y, ninguno)', micro: 'prob', gen: R => {
         const N = R.int(25, 60), A = R.int(6, 25), B = R.int(6, 25), Cb = R.int(1, Math.min(A, B) - 1), none = N - A - B + Cb; if (none < 1) return null;
         const w = R.int(0, 2), show = R.int(0, 1) === 1, ctx = R.pick([['fútbol', 'básquet', 'F', 'B'], ['inglés', 'francés', 'I', 'Fr'], ['guitarra', 'piano', 'G', 'P']]);
         const fav = [A + B - Cb, A - Cb, none][w], ev = [`practique ${ctx[0]} o ${ctx[1]} (al menos uno)`, `practique SOLO ${ctx[0]}`, `no practique ninguno de los dos`][w], ans = F(fav, N);
-        const dis = [[{ v: F(A + B, N), mis: 'prob-union' }, { v: F(Cb, N), mis: 'lectura' }, { v: F(none, N), mis: 'prob-complemento' }], [{ v: F(A, N), mis: 'prob-union' }, { v: F(Cb, N), mis: 'lectura' }, { v: F(A - Cb, A), mis: 'pct-base' }], [{ v: F(N - A - B, N), mis: 'prob-union' }, { v: F(A + B - Cb, N), mis: 'prob-complemento' }, { v: F(Cb, N), mis: 'lectura' }]][w];
+        const dis = [[{ v: F(A + B, N), mis: 'prob-union', e: 'dobleConteo' }, { v: F(Cb, N), mis: 'lectura', e: 'soloAmbos' }, { v: F(none, N), mis: 'prob-complemento', e: 'complemento' }], [{ v: F(A, N), mis: 'prob-union', e: 'incluyeAmbos' }, { v: F(Cb, N), mis: 'lectura', e: 'soloAmbos' }, { v: F(A - Cb, A), mis: 'pct-base', e: 'baseGrupo' }], [{ v: F(N - A - B, N), mis: 'prob-union', e: 'dobleConteo' }, { v: F(A + B - Cb, N), mis: 'prob-complemento', e: 'complemento' }, { v: F(Cb, N), mis: 'lectura', e: 'soloAmbos' }]][w];
+        const [c0, c1] = ctx, sA = A - Cb, sB = B - Cb;
+        const pFav = [
+          { t: `Al menos uno: $${sA} + ${Cb} + ${sB} = ${fav}$.`, por: [`¿Por qué no sumar $${A} + ${B}$?`, `En esa suma, los $${Cb}$ que hacen ambos se cuentan dos veces. Por zonas, cada estudiante se cuenta una vez.`] },
+          { t: `Solo ${c0}: $${fav}$ estudiantes.`, por: [`¿Por qué no $${A}$?`, `Los $${A}$ incluyen a los $${Cb}$ que también practican ${c1}. Piden SOLO ${c0}.`] },
+          { t: `Ninguno: $${N} - (${sA} + ${Cb} + ${sB}) = ${N} - ${A + B - Cb} = ${fav}$.`, por: ['¿Por qué restar del total?', 'Los que no practican nada son los que quedan fuera de los dos círculos.'] }
+        ][w];
+        const nP = 3 + (gcd(fav, N) > 1 ? 2 : 1);
         return X(NX(ans, dis.filter(d => d.v.n > 0), { pos: true, max: 1 }), {
           q: `En un grupo de ${N} estudiantes, ${A} practican ${ctx[0]}, ${B} practican ${ctx[1]} y ${Cb} practican ambos. ${show ? 'El diagrama ya está lleno. ' : ''}Si se elige un estudiante al azar, ¿cuál es la probabilidad de que ${ev}?`,
           fig: show ? { kind: 'venn', sets: [ctx[2], ctx[3]], n: { A: A - Cb, AB: Cb, B: B - Cb, U: none }, U: 'U', alt: `Diagrama de Venn: solo ${ctx[0]} ${A - Cb}, ambos ${Cb}, solo ${ctx[1]} ${B - Cb}, ninguno ${none}` } : undefined,
-          sol: { piden: `$P(\\text{${ev.replace(/\(.*\)/, '').trim()}})$.`, estrategia: 'Llenar el diagrama desde la intersección y contar.', pasos: [[tx`\text{solo ${ctx[0]}} = ${A} - ${Cb} = ${A - Cb},\quad \text{solo ${ctx[1]}} = ${B} - ${Cb} = ${B - Cb}`, 'se empieza por los que hacen ambos'], [tx`\text{favorables} = ${fav}`, w === 0 ? `$${A} + ${B} - ${Cb}$` : w === 2 ? `$${N} - (${A} + ${B} - ${Cb})$` : ''], [tx`P = \dfrac{${fav}}{${N}} = ${fr(ans)}`, '']], res: fr(ans) },
+          sol: {
+            v: 2, piden: `La probabilidad de que el estudiante ${ev.replace(/ \(.*\)/, '')}.`,
+            metodo: { f: 'conjuntos-venn', t: 'Separa a los estudiantes en zonas que no se repiten. Luego cuenta los favorables y divide para el total.' },
+            pasos: [
+              { t: `Empieza por los que hacen ambos: $${Cb}$.`, por: ['¿Por qué empezar por ahí?', `Esos $${Cb}$ están dentro de los $${A}$ y también dentro de los $${B}$. Hay que separarlos.`] },
+              { t: `Solo ${c0}: $${A} - ${Cb} = ${sA}$. Solo ${c1}: $${B} - ${Cb} = ${sB}$.`, por: ['¿Por qué restar los de ambos?', `De los $${A}$ de ${c0}, $${Cb}$ también hacen ${c1}. Quedan $${sA}$ que hacen solo ${c0}.`] },
+              pFav
+            ].concat(pFrac(fav, N, ans, `¿Por qué dividir para $${N}$?`, 'Se elige entre todos los estudiantes del grupo. Todos tienen la misma oportunidad.')),
+            comp: `Revisa: las cuatro zonas suman el total, $${sA} + ${Cb} + ${sB} + ${none} = ${N}$.`,
+            si: Object.assign({
+              soloAmbos: { t: `Contaste solo a los que hacen ambos. Piden que ${ev.replace(/ \(.*\)/, '')}.`, paso: 3 }
+            }, w === 0 ? {
+              dobleConteo: { t: `Sumaste $${A} + ${B}$. Así los $${Cb}$ que hacen ambos se cuentan dos veces.`, paso: 3 },
+              complemento: { t: 'Diste los que no practican ninguno: lo contrario de lo que piden.', paso: 3 }
+            } : w === 1 ? {
+              incluyeAmbos: { t: `Contaste los $${A}$ de ${c0}, con los $${Cb}$ que también hacen ${c1}. Piden SOLO ${c0}.`, paso: 2 },
+              baseGrupo: { t: `Dividiste para los $${A}$ de ${c0}. Se elige entre los $${N}$ estudiantes.`, paso: 4 }
+            } : {
+              dobleConteo: { t: `Restaste $${A}$ y $${B}$ del total. Así los $${Cb}$ de ambos se restan dos veces.`, paso: 3 },
+              complemento: { t: 'Diste los que practican al menos uno: lo contrario de lo que piden.', paso: 3 }
+            }), siSinError: nP
+          },
           key: `b3${N},${A},${B},${Cb},${w},${show}`, sy: { e: `Rational(${['A+B-C', 'A-C', 'N-A-B+C'][w].replace(/A/g, A).replace(/B/g, B).replace(/C/g, Cb).replace(/N/g, N)},${N})` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Cuántas agregar para lograr una probabilidad', micro: 'prob', gen: R => {
         const r = R.int(1, 8), o = R.int(2, 12), x0 = R.int(1, 12), N = r + o, ans0 = F(r + x0, N + x0); if (ans0.d > 12) return null;
-        const p = ans0.n, q = ans0.d, wrong = mul(F(p, q), N);
-        return X(NX(x0, [{ v: isInt(wrong) && wrong.n - r > 0 && wrong.n - r !== x0 ? wrong.n - r : null, mis: 'calculo' }, { v: x0 + 1, mis: 'calculo' }, { v: p, mis: 'lectura' }, { v: q - p > 0 ? q - p : null, mis: 'lectura' }], { pos: true }), {
+        const p = ans0.n, q = ans0.d, wrong = mul(F(p, q), N), g = gcd(r + x0, N + x0);
+        return X(NX(x0, [{ v: isInt(wrong) && wrong.n - r > 0 && wrong.n - r !== x0 ? wrong.n - r : null, mis: 'calculo', e: 'totalFijo' }, { v: x0 + 1, mis: 'calculo' }, { v: p, mis: 'lectura' }, { v: q - p > 0 ? q - p : null, mis: 'lectura' }], { pos: true }), {
           q: `Una caja tiene ${r} fichas rojas y ${o} blancas. ¿Cuántas fichas rojas hay que AGREGAR para que la probabilidad de sacar una roja sea $${fr(ans0)}$?`,
-          sol: { piden: 'Las fichas rojas que se agregan ($x$).', estrategia: 'Al agregar $x$ rojas, aumentan las rojas Y el total.', pasos: [[tx`\dfrac{${r} + x}{${N} + x} = ${fr(ans0)}`, 'favorables y total cambian'], [tx`${q}(${r} + x) = ${p}(${N} + x)`, 'productos cruzados'], [tx`${q * r} + ${q}x = ${p * N} + ${p}x \Rightarrow ${q - p}x = ${p * N - q * r}`, ''], [tx`x = ${x0}`, '']], res: String(x0), comp: `$\\dfrac{${r + x0}}{${N + x0}} = ${fr(ans0)}$ ✓.` },
+          sol: {
+            v: 2, piden: 'Cuántas fichas rojas hay que agregar.',
+            metodo: { f: 'probabilidad', t: 'Probabilidad de roja = rojas entre total. Al agregar rojas, suben las rojas y también el total.' },
+            pasos: [
+              { t: `Llama $x$ a las rojas que se agregan. Rojas: $${r} + x$. Total: $${N} + x$.`, por: ['¿Por qué cambia también el total?', `Las fichas nuevas entran a la caja. Antes había $${r} + ${o} = ${N}$ fichas.`] },
+              { t: tx`Plantea: $\dfrac{${r} + x}{${N} + x} = ${fr(ans0)}$.`, por: ['¿De dónde sale esta ecuación?', 'Rojas entre total debe dar la probabilidad pedida. Es una [[ecuacion-fracciones|ecuación con fracciones]].'] },
+              { t: `Multiplica en cruz: $${q}(${r} + x) = ${p}(${N} + x)$.`, por: ['¿Por qué se puede multiplicar en cruz?', `Es multiplicar los dos lados por $${q}$ y por $(${N} + x)$. Así se van los denominadores.`] },
+              { t: `Distribuye: $${q * r} + ${q}x = ${p * N} + ${cx1(p)}x$.`, por: ['¿Cómo se distribuye?', 'El número de afuera multiplica a cada término del paréntesis.'] },
+              { t: q - p === 1 ? `Agrupa: $x = ${p * N} - ${q * r} = ${x0}$.` : `Agrupa: $${q - p}x = ${p * N} - ${q * r} = ${p * N - q * r}$, así que $x = ${x0}$.`, por: ['¿Cómo se agrupa?', `Resta $${cx1(p)}x$ y $${q * r}$ en los dos lados.${q - p > 1 ? ` Luego divide para $${q - p}$.` : ''}`] }
+            ],
+            comp: tx`Revisa en el enunciado: quedan $${r + x0}$ rojas de $${N + x0}$ fichas, y $\dfrac{${r + x0}}{${N + x0}} = ${fr(ans0)}$${g > 1 ? ` (divide arriba y abajo para $${g}$)` : ''}.`,
+            si: {
+              totalFijo: { t: `Dejaste el total fijo en $${N}$. Al agregar fichas rojas, el total también crece.`, paso: 1 }
+            }, siSinError: 5
+          },
           key: `b4${r},${o},${x0}`, sy: { e: `solve(Eq((${r}+x)/(${N}+x), Rational(${p},${q})), x)[0]` } });
       } },
       { d: 1, kind: 'concepto', tipo: 'Qué es (y qué no es) una probabilidad', gen: CV([
         R => { const bad = R.pick([['\\dfrac{5}{4}', 'mayor que 1'], ['-0{,}2', 'negativo'], ['1{,}3', 'mayor que 1'], ['\\dfrac{7}{6}', 'mayor que 1'], ['120\\,\\%', 'más del 100 %']]), good = ['0', '1', '\\dfrac{3}{7}', '0{,}25', '\\dfrac{1}{100}', '99\\,\\%'];
-          return { q: '¿Cuál de estos valores NO puede ser la probabilidad de un evento?', ok: `$${bad[0]}$`, wr: pickN(R, good, 4).map(g => `$${g}$`), s: { piden: 'El valor imposible.', txt: `Una probabilidad está siempre entre 0 y 1 (entre 0 % y 100 %). $${bad[0]}$ es ${bad[1]}. El 0 (imposible) y el 1 (seguro) sí son posibles.`, res: bad[0] }, k: `b5a${bad[0]}` }; },
-        R => { const q = R.int(3, 12), p = R.int(1, q - 1); if (gcd(p, q) !== 1) return null; return { q: `Si la probabilidad de que llueva mañana es $${fr(F(p, q))}$, ¿cuál es la probabilidad de que NO llueva?`, ok: `$${fr(F(q - p, q))}$`, wr: [{ t: `$${fr(F(q, p))}$`, mis: 'prob-complemento' }, { t: `$${fr(F(p, q))}$`, mis: 'prob-complemento' }, { t: `$${fr(F(q - p, p))}$`, mis: 'prob-casos' }, { t: `$${fr(F(1, q))}$`, mis: 'calculo' }], s: { piden: 'El complemento.', txt: `$P(\\text{no}) = 1 - ${fr(F(p, q))} = ${fr(F(q - p, q))}$.`, res: fr(F(q - p, q)) }, k: `b5b${p},${q}` }; },
-        R => { const k = R.int(3, 7); return { q: `Una moneda normal se lanzó ${k} veces y salió cara las ${k}. ¿Cuál es la probabilidad de que en el siguiente lanzamiento salga cara?`, ok: '$\\dfrac{1}{2}$', wr: [{ t: 'Menos de $\\dfrac{1}{2}$, porque ya salieron muchas caras', mis: 'independencia' }, { t: 'Más de $\\dfrac{1}{2}$, porque está en racha', mis: 'independencia' }, { t: `$\\dfrac{1}{${2 ** (k + 1)}}$`, mis: 'independencia' }, '$0$'], s: { piden: 'La probabilidad de cara en UN lanzamiento.', txt: 'La moneda no tiene memoria: cada lanzamiento es independiente de los anteriores y tiene probabilidad $\\dfrac{1}{2}$ de cara.', res: tx`\dfrac{1}{2}` }, k: `b5c${k}` }; }
+          const why = bad[1] === 'negativo' ? ['¿Por qué no puede ser negativa?', 'No se pueden tener menos de cero casos favorables.'] : bad[0].includes('%') ? ['¿Cómo se ve que pasa de 1?', 'El $100\\,\\%$ es $1$. Un porcentaje mayor que $100$ pasa de $1$.'] : bad[0].includes('dfrac') ? ['¿Cómo se ve que pasa de 1?', 'El numerador es mayor que el denominador. Esa fracción vale más que $1$.'] : ['¿Cómo se ve que pasa de 1?', `Tiene parte entera $1$ y algo más.`];
+          return { q: '¿Cuál de estos valores NO puede ser la probabilidad de un evento?', ok: `$${bad[0]}$`, wr: pickN(R, good, 4).map(g => `$${g}$`), s: {
+            v: 2, tipo: 'concepto', piden: 'El valor que no puede ser una probabilidad.',
+            metodo: { f: 'probabilidad', t: 'Una probabilidad siempre está entre $0$ y $1$, o entre $0\\,\\%$ y $100\\,\\%$.' },
+            pasos: [
+              { t: 'Una probabilidad va de $0$ (imposible) a $1$ (seguro).', por: ['¿Por qué no puede pasar de 1?', 'Es favorables entre posibles. Los favorables nunca son más que los posibles.'] },
+              { t: `$${bad[0]}$ es ${bad[1] === 'más del 100 %' ? 'más del $100\\,\\%$' : bad[1]}: no puede ser probabilidad.`, por: why }
+            ],
+            comp: 'Revisa las otras opciones: todas están entre $0$ y $1$, incluidos los extremos.',
+            si: {}, siSinError: 2
+          }, k: `b5a${bad[0]}` }; },
+        R => { const q = R.int(3, 12), p = R.int(1, q - 1); if (gcd(p, q) !== 1) return null; return { q: `Si la probabilidad de que llueva mañana es $${fr(F(p, q))}$, ¿cuál es la probabilidad de que NO llueva?`, ok: `$${fr(F(q - p, q))}$`, wr: [{ t: `$${fr(F(q, p))}$`, mis: 'prob-complemento', e: 'invertida' }, { t: `$${fr(F(p, q))}$`, mis: 'prob-complemento', e: 'misma' }, { t: `$${fr(F(q - p, p))}$`, mis: 'prob-casos', e: 'entreOtros' }, { t: `$${fr(F(1, q))}$`, mis: 'calculo' }], s: {
+          v: 2, tipo: 'concepto', piden: 'La probabilidad de que NO llueva.',
+          metodo: { f: 'probabilidad-complemento', t: 'Un evento y su contrario suman $1$. Lo contrario es $1$ menos la probabilidad.' },
+          pasos: [
+            { t: 'Llover y no llover suman $1$.', por: ['¿Por qué suman 1?', 'Siempre pasa una de las dos, y nunca las dos. Juntas cubren todos los casos.'] },
+            { t: tx`$P(\text{no}) = 1 - ${fr(F(p, q))} = \dfrac{${q}}{${q}} - \dfrac{${p}}{${q}} = ${fr(F(q - p, q))}$.`, por: [`¿Por qué escribir 1 como $\\dfrac{${q}}{${q}}$?`, 'Para restar fracciones hace falta el mismo denominador.'] }
+          ],
+          comp: tx`Revisa: $${fr(F(p, q))} + ${fr(F(q - p, q))} = \dfrac{${q}}{${q}} = 1$.`,
+          si: {
+            invertida: { t: 'Volteaste la fracción. Eso pasa de $1$: no puede ser probabilidad.', paso: 2 },
+            misma: { t: 'Diste la probabilidad de que SÍ llueva. Piden lo contrario.', paso: 1 },
+            entreOtros: { t: `Dividiste los casos de no llover entre los de llover. Se divide para todos: $${q}$.`, paso: 2 }
+          }, siSinError: 2
+        }, k: `b5b${p},${q}` }; },
+        R => { const k = R.int(3, 7); return { q: `Una moneda normal se lanzó ${k} veces y salió cara las ${k}. ¿Cuál es la probabilidad de que en el siguiente lanzamiento salga cara?`, ok: '$\\dfrac{1}{2}$', wr: [{ t: 'Menos de $\\dfrac{1}{2}$, porque ya salieron muchas caras', mis: 'independencia', e: 'yaToca' }, { t: 'Más de $\\dfrac{1}{2}$, porque está en racha', mis: 'independencia', e: 'racha' }, { t: `$\\dfrac{1}{${2 ** (k + 1)}}$`, mis: 'independencia', e: 'seguidas' }, '$0$'], s: {
+          v: 2, tipo: 'concepto', piden: 'La probabilidad de cara en el próximo lanzamiento.',
+          metodo: { f: 'probabilidad', t: 'Cada lanzamiento de una moneda es independiente: lo anterior no lo cambia.' },
+          pasos: [
+            { t: 'Una moneda normal tiene $2$ caras igual de probables.', por: ['¿Qué casos hay?', 'Cara o sello. Ninguno tiene más oportunidad que el otro.'] },
+            { t: 'Los lanzamientos anteriores no cambian la moneda: $P(\\text{cara}) = \\dfrac{1}{2}$.', por: ['¿Por qué no importan las caras anteriores?', 'La moneda no recuerda lo que salió. Cada lanzamiento empieza igual que el primero.'] }
+          ],
+          comp: 'Revisa: la moneda es la misma de antes. Sus dos caras siguen igual de probables.',
+          si: {
+            yaToca: { t: 'Pensaste que «ya toca» sello. La moneda no recuerda lo que salió antes.', paso: 2 },
+            racha: { t: 'Pensaste que la moneda está en racha. La moneda no recuerda lo que salió antes.', paso: 2 },
+            seguidas: { t: `Esa es la probabilidad de $${k + 1}$ caras SEGUIDAS, vista antes de empezar. Piden solo el próximo lanzamiento.`, paso: 2 }
+          }, siSinError: 2
+        }, k: `b5c${k}` }; }
       ]) },
       { d: 2, kind: 'problema', tipo: 'Probabilidad con áreas (dardos)', micro: 'prob', gen: R => {
         if (R.int(0, 1) === 0) {
           const m = R.int(3, 5), n = R.int(3, 6), tot = m * n, s = R.int(1, tot - 1), cells = shuf(R, Array.from({ length: tot }, (_, z) => z)).slice(0, s), ans = F(s, tot), pts = {}, poly = [];
           for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const z = i * n + j; pts['_' + z + 'a'] = [j, i]; pts['_' + z + 'b'] = [j + 1, i]; pts['_' + z + 'c'] = [j + 1, i + 1]; pts['_' + z + 'd'] = [j, i + 1]; poly.push({ p: ['a', 'b', 'c', 'd'].map(c => '_' + z + c), fill: cells.includes(z) }); }
-          return X(NX(ans, [{ v: F(s, tot - s), mis: 'prob-casos' }, { v: F(tot - s, tot), mis: 'prob-complemento' }, { v: F(s, m + n), mis: 'calculo' }, { v: F(1, s), mis: 'lectura' }], { pos: true, max: 1 }), {
+          return X(NX(ans, [{ v: F(s, tot - s), mis: 'prob-casos', e: 'entreOtros' }, { v: F(tot - s, tot), mis: 'prob-complemento', e: 'complemento' }, { v: F(s, m + n), mis: 'calculo', e: 'sumaLados' }, { v: F(1, s), mis: 'lectura' }], { pos: true, max: 1 }), {
             q: `Un dardo cae al azar dentro del tablero rectangular de la figura, formado por cuadrados iguales. ¿Cuál es la probabilidad de que caiga en una zona sombreada?`,
             fig: { kind: 'geo', pts, lab: false, poly, alt: `Tablero de ${m} por ${n} cuadrados iguales; ${s} de los ${tot} están sombreados` },
-            sol: { piden: 'Área sombreada entre área total.', estrategia: 'Como los cuadrados son iguales, basta contarlos.', pasos: [[tx`\text{sombreados} = ${s},\quad \text{total} = ${m}\cdot ${n} = ${tot}`, ''], [tx`P = \dfrac{${s}}{${tot}} = ${fr(ans)}`, '']], res: fr(ans) },
+            sol: {
+              v: 2, piden: 'La probabilidad de que el dardo caiga en un cuadrado sombreado.',
+              metodo: { f: 'probabilidad-areas', t: 'Si el dardo cae al azar, la probabilidad es área favorable entre área total.' },
+              pasos: [
+                { t: `Cuenta los cuadrados del tablero: $${m}\\cdot ${n} = ${tot}$.`, por: ['¿Por qué multiplicar?', `Hay $${m}$ filas de $${n}$ cuadrados cada una.`] },
+                { t: `Cuenta los sombreados: $${s}$.`, por: ['¿Por qué basta contar cuadrados?', 'Los cuadrados son iguales, así que el dardo tiene la misma oportunidad de caer en cualquiera.'] }
+              ].concat(pFrac(s, tot, ans, '¿Por qué sombreados entre todos?', 'Es la parte del área del tablero que está sombreada.')),
+              comp: compMitad(s, tot, 'los cuadrados'),
+              si: {
+                entreOtros: { t: `Dividiste para los cuadrados sin sombrear. El denominador es todo el tablero: $${tot}$.`, paso: 1 },
+                complemento: { t: 'Diste la probabilidad de caer en la parte SIN sombrear. Piden la sombreada.', paso: 2 },
+                sumaLados: { t: `Sumaste $${m} + ${n}$. El total de cuadrados es $${m}\\cdot ${n} = ${tot}$.`, paso: 1 }
+              }, siSinError: 2 + (gcd(s, tot) > 1 ? 2 : 1)
+            },
             key: `b6a${m},${n},${cells.sort((a, b) => a - b).join(',')}`, sy: { e: `Rational(${s},${m}*${n})` } });
         }
         const r1 = R.int(1, 5), r2 = r1 + R.int(1, 6), ans = F(r1 * r1, r2 * r2), w = R.int(0, 1), a2 = w ? sub(F(1), ans) : ans;
-        return X(NX(a2, [{ v: w ? F(r2 - r1, r2) : F(r1, r2), mis: 'area-k' }, { v: w ? ans : sub(F(1), ans), mis: 'prob-complemento' }, { v: F(r1 * r1, r2 * r2 - r1 * r1), mis: 'prob-casos' }, { v: F(r1, r2 - r1), mis: 'calculo' }], { pos: true, max: 1 }), {
+        const A1 = r1 * r1, A2 = r2 * r2, An = A2 - A1, fN = w ? An : A1;
+        const kpi = a => a === 1 ? '\\pi' : `${a}\\pi`;
+        const pCirc = (r, A, cual) => ({ t: tx`Área del círculo ${cual}: $\pi\cdot ${r}^2 = ${kpi(A)}$.`, por: cual === 'grande' ? ['¿Qué fórmula se usa?', 'El área de un [[circulo|círculo]] es $\\pi$ por el radio al cuadrado.'] : ['¿Por qué se deja $\\pi$ sin calcular?', 'Al final se divide un área para otra, y $\\pi$ se cancela.'] });
+        const pDiv = { t: tx`Divide: $P = \dfrac{${kpi(fN)}}{${kpi(A2)}} = \dfrac{${fN}}{${A2}}$.`, por: ['¿Por qué se va $\\pi$?', `Está arriba y abajo. Dividir para $\\pi$ arriba y abajo no cambia la fracción.${gcd(fN, A2) > 1 ? '' : ' La fracción ya no se simplifica.'}`] };
+        const pasos = [pCirc(r2, A2, 'grande'), pCirc(r1, A1, 'pequeño')].concat(w ? [{ t: tx`Área del anillo: $${kpi(A2)} - ${kpi(A1)} = ${kpi(An)}$.`, por: ['¿Por qué restar?', 'El anillo es el círculo grande sin el pequeño.'] }] : [], [pDiv], gcd(fN, A2) > 1 ? [simpPaso(fN, A2, a2)] : []);
+        return X(NX(a2, [{ v: w ? F(r2 - r1, r2) : F(r1, r2), mis: 'area-k', e: 'radios' }, { v: w ? ans : sub(F(1), ans), mis: 'prob-complemento', e: 'complemento' }, Object.assign({ v: F(r1 * r1, r2 * r2 - r1 * r1), mis: 'prob-casos' }, w ? {} : { e: 'entreAnillo' }), { v: F(r1, r2 - r1), mis: 'calculo' }], { pos: true, max: 1 }), {
           q: `Una diana está formada por dos círculos con el mismo centro, de radios ${r1} cm y ${r2} cm. Si un dardo cae al azar dentro de la diana, ¿cuál es la probabilidad de que caiga ${w ? 'en el anillo exterior (fuera del círculo pequeño)' : 'en el círculo pequeño'}?`,
           fig: { kind: 'geo', pts: { O: [0, 0], _a: [r2, 0], _b: [-r1 * 0.5, r1 * 0.866] }, lab: false, circ: [{ c: 'O', r: r2, fill: w ? true : false }, { c: 'O', r: r1, fill: w ? 'w' : true }], seg: [['O', '_a'], ['O', '_b', { d: true }]], txt: [[r2 * 1.06, 0.02 * r2, 'R', { anchor: 'start' }], [-r1 * 0.25 + r2 * 0.11, r1 * 0.433 + r2 * 0.02, 'r', { anchor: 'start' }], [0, -r2 * 1.3, `r = ${r1} cm,  R = ${r2} cm`, {}]], alt: `Dos círculos concéntricos de radios ${r1} y ${r2} centímetros; está sombreado ${w ? 'el anillo exterior' : 'el círculo pequeño'}` },
-          sol: { piden: 'La fracción del área.', estrategia: 'Probabilidad $=$ área favorable entre área total; las áreas van con el CUADRADO del radio.', pasos: [[tx`\dfrac{\pi\cdot ${r1}^2}{\pi\cdot ${r2}^2} = \dfrac{${r1 * r1}}{${r2 * r2}}`, 'se cancela $\\pi$'], ...(w ? [[tx`1 - \dfrac{${r1 * r1}}{${r2 * r2}} = ${fr(a2)}`, 'el anillo es el resto']] : [[tx`= ${fr(a2)}`, '']])], res: fr(a2) },
+          sol: {
+            v: 2, piden: `La probabilidad de que el dardo caiga ${w ? 'en el anillo exterior' : 'en el círculo pequeño'}.`,
+            metodo: { f: 'probabilidad-areas', t: 'Probabilidad = área favorable entre área total. Las áreas de círculos van con el radio al cuadrado.' },
+            pasos,
+            comp: w ? tx`Revisa: el círculo pequeño tiene $\dfrac{${A1}}{${A2}}$ del área, y $\dfrac{${A1}}{${A2}} + \dfrac{${An}}{${A2}} = 1$.` : `Revisa: el radio pequeño es $\\dfrac{${r1}}{${r2}}$ del grande, pero el área es ese número al cuadrado, $\\dfrac{${A1}}{${A2}}$.`,
+            si: Object.assign({
+              radios: { t: 'Comparaste los radios. La probabilidad va con las ÁREAS, y el área usa el radio al cuadrado.', paso: 1 },
+              complemento: { t: w ? 'Diste la probabilidad del círculo pequeño. Piden el anillo, que es el resto.' : 'Diste la probabilidad del anillo. Piden el círculo pequeño.', paso: w ? 3 : 3 }
+            }, w ? {} : { entreAnillo: { t: 'Dividiste para el área del anillo. Se divide para el área de TODA la diana.', paso: 3 } }), siSinError: pasos.length
+          },
           key: `b6b${r1},${r2},${w}`, sy: { e: w ? `1-(pi*${r1}**2)/(pi*${r2}**2)` : `(pi*${r1}**2)/(pi*${r2}**2)` } });
       } },
       { d: 1, kind: 'problema', tipo: 'Frecuencia esperada', micro: 'prob', gen: R => {
         const q = R.pick([2, 3, 4, 5, 6, 8, 10]), p = R.int(1, q - 1); if (gcd(p, q) !== 1) return null;
         const n = q * R.int(5, 40), ans = n * p / q, ctx = R.pick([`Un jugador encesta con probabilidad $${fr(F(p, q))}$. Si lanza ${n} veces, ¿cuántas canastas se espera que haga?`, `La probabilidad de que una pieza salga defectuosa es $${fr(F(p, q))}$. En un lote de ${n} piezas, ¿cuántas defectuosas se esperan?`, `Una ruleta cae en verde con probabilidad $${fr(F(p, q))}$. Si se gira ${n} veces, ¿cuántas veces se espera que caiga en verde?`]);
-        return X(NX(ans, [{ v: n - ans, mis: 'prob-complemento' }, { v: n * q / p !== ans && Number.isInteger(n * q / p) ? n * q / p : null, mis: 'calculo' }, { v: F(n, q), mis: 'calculo' }, { v: n * p, mis: 'calculo' }], { pos: true }), {
+        const pr = fr(F(p, q)), nq = n / q;
+        return X(NX(ans, [{ v: n - ans, mis: 'prob-complemento', e: 'complemento' }, { v: n * q / p !== ans && Number.isInteger(n * q / p) ? n * q / p : null, mis: 'calculo', e: 'invertida' }, { v: F(n, q), mis: 'calculo', e: 'soloDen' }, { v: n * p, mis: 'calculo', e: 'soloNum' }], { pos: true }), {
           q: ctx,
-          sol: { piden: 'La cantidad esperada.', estrategia: 'Número de repeticiones por la probabilidad.', pasos: [[tx`${n}\cdot ${fr(F(p, q))} = ${ans}`, '']], res: String(ans) },
+          sol: {
+            v: 2, piden: 'Cuántas veces se espera que ocurra.',
+            metodo: { f: 'frecuencia-esperada', t: 'Lo esperado es el número de repeticiones por la probabilidad.' },
+            pasos: [
+              { t: tx`Plantea: esperadas $= ${n}\cdot ${pr}$.`, por: ['¿Por qué multiplicar?', `La probabilidad dice qué parte de las veces ocurre. Esa parte de $${n}$ se halla multiplicando.`] },
+              { t: `Divide: $${n} \\div ${q} = ${nq}$.`, por: [`¿Por qué dividir para $${q}$ primero?`, `$${pr}$ de $${n}$ es repartir $${n}$ en $${q}$ partes iguales y tomar $${p}$. Así los números quedan pequeños.`] },
+              { t: `Toma $${p}$ ${p === 1 ? 'parte' : 'partes'}: $${nq}\\cdot ${p} = ${ans}$.`, por: [`¿Por qué por $${p}$?`, `Cada parte vale $${nq}$, y la probabilidad pide $${p}$ de las $${q}$ partes.`] }
+            ],
+            comp: tx`Revisa: $\dfrac{${ans}}{${n}}$ es la misma fracción que $${pr}$, porque $${ans}\cdot ${q} = ${p}\cdot ${n}$.`,
+            si: {
+              complemento: { t: `Calculaste las veces que NO ocurre: $${n} - ${ans}$.`, paso: 1 },
+              invertida: { t: `Dividiste para la probabilidad. Se multiplica: ocurre en esa parte de las $${n}$ veces.`, paso: 1 },
+              soloDen: { t: `Dividiste para $${q}$, pero faltó multiplicar por $${p}$.`, paso: 3 },
+              soloNum: { t: `Multiplicaste por $${p}$, pero faltó dividir para $${q}$.`, paso: 2 }
+            }, siSinError: 3
+          },
           key: `b7${p},${q},${n}`, sy: { e: `${n}*Rational(${p},${q})` } });
       } },
       { d: 2, kind: 'concepto', tipo: '¿Cuál paso es incorrecto? (dos dados)', gen: R => {
@@ -9539,7 +9728,17 @@
         const favs = bad === 0 ? un : pairs, tot = bad === 1 ? 12 : 36;
         const steps = [tx`\text{favorables: } ${favs.map(([a, b]) => `(${a};\\ ${b})`).join(',\\ ')}`, tx`\text{posibles} = ${bad === 1 ? '6 + 6' : '6\\cdot 6'} = ${tot}`, tx`P = \dfrac{${favs.length}}{${tot}} = ${fr(F(favs.length, tot))}`];
         const why = bad == null ? 'Todo está bien: los pares ordenados favorables sobre los 36 resultados.' : bad === 0 ? `El paso 1 olvida pares: con dos dados el orden cuenta, así que también van ${pairs.filter(([a, b]) => a > b).map(([a, b]) => `$(${a};\\ ${b})$`).join(', ')}.` : 'El paso 2 suma en lugar de multiplicar: cada resultado del primer dado se combina con los 6 del segundo, $6\\cdot 6 = 36$.';
-        return STEPERR(R, { intro: `Un estudiante calculó la probabilidad de que la suma de dos dados sea ${s}.`, steps, bad, mis: bad === 0 ? 'orden-casos' : bad === 1 ? 'conteo-suma' : null, why });
+        const pEq = tx`\dfrac{${pairs.length}}{36} = ${fr(F(pairs.length, 36))}`, pOk = `$${pEq}$`;
+        const pFin = ['¿Cuál es la probabilidad correcta?', `Es ${pOk}: los $${pairs.length}$ pares ordenados que suman $${s}$, entre los $36$ posibles.`];
+        const pasos = bad == null ? [
+          { t: 'Revisa: pares ordenados, $6\\cdot 6 = 36$ posibles y la división.', por: ['¿Qué se revisa?', 'Con dos dados el orden cuenta. Los posibles son 36 porque cada cara se combina con las 6 del otro dado.'] },
+          { t: 'No hay error.', por: pFin }
+        ] : [
+          { t: `El paso ${bad + 1} no es válido.`, por: ['¿Qué está mal?', bad === 0 ? 'El paso 1 olvida pares. Con dos dados el orden cuenta: un par y su reverso son resultados distintos.' : 'El paso 2 suma en lugar de multiplicar. Cada cara del primer dado va con las 6 del segundo.'] },
+          { t: bad === 0 ? `Lo correcto: son $${pairs.length}$ pares, y $P = ${pEq}$.` : `Lo correcto: $6\\cdot 6 = 36$ posibles, y $P = ${pEq}$.`, por: pFin }
+        ];
+        return X(STEPERR(R, { intro: `Un estudiante calculó la probabilidad de que la suma de dos dados sea ${s}.`, steps, bad, mis: bad === 0 ? 'orden-casos' : bad === 1 ? 'conteo-suma' : null, why }), {
+          sol: { v: 2, tipo: 'concepto', piden: 'El primer paso del estudiante que no es válido, si hay alguno.', metodo: { f: 'dos-dados', t: 'Con dos dados hay $6\\cdot 6 = 36$ resultados igual de probables, y el orden cuenta.' }, pasos, si: {}, siSinError: bad == null ? 2 : 1 } });
       } }
     ]
   };

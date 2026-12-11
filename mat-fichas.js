@@ -2062,6 +2062,75 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: '$2$ personas con media $10$ y $8$ con media $5$: $\\dfrac{20 + 40}{10} = 6$, no $7{,}5$.',
     error: 'Promediar los promedios de grupos de distinto tamaño.',
     rel: ['media', 'mediana']
+  },
+  'probabilidad': {
+    t: 'Probabilidad: favorables entre posibles', tema: 'mt73', exam: 'PAA',
+    que: 'Un número entre $0$ y $1$ que dice qué parte de los resultados posibles cumple lo pedido.',
+    cuando: 'Se saca algo al azar: una bola, una carta, un dado, un estudiante de un grupo.',
+    como: [
+      'Cuenta todos los resultados posibles.',
+      'Cuenta los favorables: los que cumplen lo pedido.',
+      'Divide favorables entre posibles y simplifica.'
+    ],
+    porque: 'Si cada resultado tiene la misma oportunidad, el evento ocurre en esa fracción de las veces.',
+    ejemplo: 'Bolsa con $3$ rojas y $5$ azules. $P(\\text{roja}) = \\dfrac{3}{3 + 5} = \\dfrac{3}{8}$.',
+    error: 'Dividir para los casos que no sirven en lugar del total.',
+    rel: ['probabilidad-complemento', 'dos-dados', 'frecuencia-esperada']
+  },
+  'probabilidad-complemento': {
+    t: 'Probabilidad de lo contrario', tema: 'mt73', exam: 'PAA',
+    que: 'Un evento y su contrario suman $1$. Por eso $P(\\text{no } A) = 1 - P(A)$.',
+    cuando: 'Piden que algo NO pase, o es más fácil contar lo contrario.',
+    como: [
+      'Halla la probabilidad de que sí pase.',
+      'Réstala de $1$.',
+      'Para restar, escribe $1$ con el mismo denominador.'
+    ],
+    porque: 'Siempre pasa una de las dos cosas y nunca las dos. Juntas cubren todos los casos.',
+    ejemplo: 'Si $P(\\text{lluvia}) = \\dfrac{2}{7}$, entonces $P(\\text{no lluvia}) = \\dfrac{7}{7} - \\dfrac{2}{7} = \\dfrac{5}{7}$.',
+    error: 'Voltear la fracción. Eso puede dar más de $1$, que no es una probabilidad.',
+    rel: ['probabilidad']
+  },
+  'dos-dados': {
+    t: 'Dos dados: 36 resultados', tema: 'mt73', exam: 'PAA',
+    que: 'Al lanzar dos dados hay $6\\cdot 6 = 36$ resultados igual de probables. Cada uno es un par ordenado.',
+    cuando: 'Se lanzan dos dados y preguntan por la suma o por lo que sale en cada uno.',
+    como: [
+      'Piensa en un dado rojo y uno azul.',
+      'Escribe cada resultado como (rojo; azul).',
+      'Lista los pares que cumplen y divide para $36$.'
+    ],
+    porque: 'Cada cara del primer dado se combina con las $6$ del segundo: son $6$ grupos de $6$.',
+    ejemplo: 'Suma $4$: $(1;\\ 3),\\ (2;\\ 2),\\ (3;\\ 1)$. $P = \\dfrac{3}{36} = \\dfrac{1}{12}$.',
+    error: 'Contar $(1;\\ 3)$ y $(3;\\ 1)$ como un solo resultado.',
+    rel: ['probabilidad']
+  },
+  'probabilidad-areas': {
+    t: 'Probabilidad con áreas', tema: 'mt73', exam: 'PAA',
+    que: 'Si algo cae al azar en una figura, la probabilidad es área favorable entre área total.',
+    cuando: 'Un dardo, una gota o un punto cae al azar dentro de una figura con una parte marcada.',
+    como: [
+      'Halla el área total de la figura.',
+      'Halla el área de la parte marcada.',
+      'Divide la parte entre el total.'
+    ],
+    porque: 'Cada pedazo de igual tamaño tiene la misma oportunidad. Por eso cuenta la fracción del área.',
+    ejemplo: 'Círculos de radios $1$ y $3$: $P(\\text{pequeño}) = \\dfrac{\\pi\\cdot 1^2}{\\pi\\cdot 3^2} = \\dfrac{1}{9}$, no $\\dfrac{1}{3}$.',
+    error: 'Comparar los radios en lugar de las áreas.',
+    rel: ['probabilidad', 'circulo']
+  },
+  'frecuencia-esperada': {
+    t: 'Frecuencia esperada', tema: 'mt73', exam: 'PAA',
+    que: 'Cuántas veces se espera que ocurra algo si se repite muchas veces: repeticiones por probabilidad.',
+    cuando: 'Dan una probabilidad y un número de intentos, y preguntan cuántas veces se espera el resultado.',
+    como: [
+      'Multiplica el número de repeticiones por la probabilidad.',
+      'De cabeza: divide para el denominador y multiplica por el numerador.'
+    ],
+    porque: 'La probabilidad dice qué parte de las veces ocurre. Esa parte del total se halla multiplicando.',
+    ejemplo: '$60$ lanzamientos con $P = \\dfrac{2}{3}$: $60 \\div 3 = 20$, y $20\\cdot 2 = 40$ canastas.',
+    error: 'Restar del total y dar las veces que NO ocurre.',
+    rel: ['probabilidad']
   }
 };
 

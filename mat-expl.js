@@ -131,7 +131,11 @@
     const L_ = (i) => (i >= 0 && i < o.length ? String.fromCharCode(65 + i) + ') ' : '');
     const res = e.res != null ? txt('$' + e.res + '$') : o[ctx.c] != null ? L_(ctx.c) + txt(o[ctx.c]) : '';
 
-    let h = `<div class="sol xp" id="${id}">`;
+    // Botones para ocultar y mostrar la explicación completa. Se recuerda la última elección del estudiante.
+    const oculta = xpOculta();
+    let h = `<div class="sol xp${oculta ? ' xp-oculta' : ''}" id="${id}">`;
+    h += `<div class="xp-bar"><b>Explicación</b><span class="xp-bar-b"><button type="button" class="btn small ghost" data-xp="ocultar" aria-controls="${id}-c"${oculta ? ' hidden' : ''}>Ocultar explicación</button><button type="button" class="btn small" data-xp="mostrar" aria-controls="${id}-c"${oculta ? '' : ' hidden'}>Mostrar explicación</button></span></div>`;
+    h += `<div class="xp-cuerpo" id="${id}-c"${oculta ? ' hidden' : ''}>`;
     h += `<p class="xp-p"><b>Qué piden:</b> ${txt(e.piden)}</p>`;
     const met = e.metodo ? `<p class="xp-p"><b>${e.tipo === 'concepto' ? 'Idea' : 'Método'}:</b> ${e.metodo.f ? flink(e.metodo.f) + '. ' : ''}${txt(e.metodo.t)}</p>` : '';
     const orden = e.orden || ORDEN(), conecta = e.estrategia && (orden === 'concreto' && e.estrategia.conectaConcreto ? e.estrategia.conectaConcreto : e.estrategia.conecta);
@@ -154,9 +158,19 @@
     }
     const nP = PS.length;
     if (ctx.qid) h += `<div class="xp-fb" data-q="${esc(ctx.qid)}"><span>¿Te quedó claro?</span> <button type="button" class="btn small ghost" data-fb="si">Sí</button> <button type="button" class="btn small ghost" data-fb="perdi" aria-expanded="false">Me perdí en un paso</button><span class="xp-fbp" hidden>${Array.from({ length: nP }, (_, i) => `<button type="button" class="btn small ghost" data-fb="${i + 1}" aria-label="Me perdí en el paso ${i + 1}">${i + 1}</button>`).join('')}</span><span class="xp-fbok small muted" role="status"></span></div>`;
-    return h + '</div>';
+    return h + '</div></div>';
   }
   M.expl = expl;
+  const XPK = 'rumbo-xp-oculta';
+  function xpOculta() { try { return localStorage.getItem(XPK) === '1'; } catch (_) { return false; } }
+  function xpVer(box, ver) {
+    const c = box.querySelector('.xp-cuerpo'), bo = box.querySelector('[data-xp="ocultar"]'), bm = box.querySelector('[data-xp="mostrar"]');
+    if (!c) return;
+    c.hidden = !ver; box.classList.toggle('xp-oculta', !ver);
+    if (bo) bo.hidden = !ver; if (bm) bm.hidden = ver;
+    try { localStorage.setItem(XPK, ver ? '0' : '1'); } catch (_) {}
+    const f = ver ? bo : bm; if (f) f.focus();
+  }
 
   // =====================================================================================
   // Ficha (panel y Formulario)
@@ -407,6 +421,8 @@
     if (fp) { if (fp.dataset.fp === 'close') closePane(false); else { stack.pop(); drawPane(); } return; }
     const ir = t.closest && t.closest('a.xp-ir');
     if (ir) { ev.preventDefault(); const p = document.getElementById(ir.getAttribute('href').slice(1)); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); const s = p.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } return; }
+    const xv = t.closest && t.closest('[data-xp]');
+    if (xv) { const box = xv.closest('.xp'); if (box) xpVer(box, xv.dataset.xp === 'mostrar'); return; }
     const fb = t.closest && t.closest('[data-fb]');
     if (fb) {
       const box = fb.closest('.xp-fb'), k = fb.dataset.fb, okEl = box.querySelector('.xp-fbok');

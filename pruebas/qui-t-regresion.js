@@ -24,7 +24,7 @@ function cargar(o) {
   const run = f => vm.runInContext(read(f), ctx, { filename: f });
   run('katex.min.js');
   win.katex = win.katex || ctx.katex;
-  ['temario-fis.js', 'fis-motor.js', 'temario-mat.js', 'mat-motor.js', 'data-mat.js', 'data-fis.js'].forEach(run);
+  ['temario-fis.js', 'fis-motor.js', 'temario-mat.js', 'mat-motor.js', 'mat-glosario.js', 'mat-fichas.js', 'mat-expl.js', 'data-mat.js', 'data-fis.js'].forEach(run);
   win.RUMBO_SUBJECTS = (win.RUMBO_SUBJECTS || []).filter(s => s.id === 'mat' || s.id === 'fis').concat(o.extra || []);
   if (o.equiv !== undefined) win.RUMBO_EQUIV = o.equiv;
   const app = read('app.js');

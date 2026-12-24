@@ -1,3 +1,16 @@
+# Formato oficial vigente: EPN 2027-A y PAA (24-12-2026)
+
+Los simulacros usan el formato que publican hoy la EPN y el College Board. Lo que no aparece en un documento oficial se dice como tal en la app (página Universidades, «Cómo es el examen»).
+
+- **EPN 2027-A:** Matemática 30 preguntas en 90 min; Física, Química y Lenguaje 20 en 40 min cada una (los 120 min son de las tres juntas, no de cada una). 4 opciones, sin descuento. Pesos 400, 200, 200 y 200. Administración de Empresas rinde solo Matemática (600) y Lenguaje (400): se elige en Simulacros o en Ajustes. Si tenías guardado el formato de 120 min, se corrige solo y no pierdes nada.
+- **PAA vigente:** Lectura 45 en 50 min, Redacción 25 en 30 min y Matemáticas 55 en 60 min (45 con 4 opciones y 10 en cuadrícula), sin descuento. Se puede hacer completa o por partes.
+- **Lectura:** poemas, textos con gráficos, pares de textos y preguntas de evidencia («¿qué cita apoya mejor la respuesta anterior?»). **Redacción:** ocho borradores con oraciones numeradas para corregir. Temas nuevos de Lenguaje: 2.8, 2.9 y 3.7.
+- **Matemática, lo que pide la guía de la PAA y faltaba:** 4.4 Función exponencial, razón de cambio y operaciones con funciones; 7.4 Dispersión, población y muestra; 7.5 Permutaciones y combinaciones; 7.6 Probabilidad condicional y eventos seguidos; área de superficie en 5.9. Son 26 plantillas, 10 lecciones y 12 fichas. Polinomios (2.2) y Rectas (6.5) ahora también entran en la PAA, salvo residuo, Ruffini y la distancia de un punto a una recta.
+- **Matemática muestra 4 opciones** también en los temas que solo son de la PAA (antes 5). Enunciados, claves y preguntas del diagnóstico no cambian.
+- **Base común** para que Física, Química y Lenguaje tengan lecciones, fichas y explicaciones como Matemática (`guia.js`, `expl-cursos.js`, `formulario.js`). El contenido llega en los próximos cambios.
+- **Fuentes:** Guía de estudio 2027-A, Lineamientos de admisión (Resolución CD-043-2026) y Directrices del 2-12-2026 de la EPN; guía de estudio, prueba de práctica y manual del examinador de la PAA (College Board); página de admisiones de la USFQ.
+- **Prueba nueva:** `node pruebas/formato-navegador.js`.
+
 # Diseño: nada encimado, pegado ni cortado (24-12-2026)
 
 Stefano mandó dos fotos con fracciones que se tocaban. Se revisaron 135 pantallas y 1773 preguntas en celular, tableta y computadora, midiendo la tinta de cada letra. No cambia ningún enunciado, opción ni clave.

@@ -705,7 +705,7 @@ table.demo th{background:var(--surface2);font-size:.85rem}
 .gb.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 @media (max-width:420px){.gcol{width:46px}.gb{height:29px}}
 /* ---------- Etiquetas EPN / PAA y objetivo ---------- */
-.etq{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-pill);font-size:.72rem;font-weight:600;background:var(--mat-soft);color:var(--mat);vertical-align:middle;white-space:nowrap}
+.etq{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-pill);font-size:.72rem;font-weight:600;background:var(--mat-soft);color:var(--mat);vertical-align:middle;max-width:100%;white-space:normal}
 .etq.off{background:var(--surface2);color:var(--muted)}
 .goalcard{margin-bottom:16px}
 .goalcard .row{align-items:center}

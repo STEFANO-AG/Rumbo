@@ -26,9 +26,11 @@
     let q0 = '';
     const fbs = A.S.explFb || {}, perd = Object.keys(fbs).map(k => ({ k, n: Object.values(fbs[k].pasos).reduce((a, b) => a + b, 0), p: fbs[k].pasos })).filter(x => x.n).sort((a, b) => b.n - a.n);
     const deTema = id => { const q = A.Q && A.Q[id]; return q && TOP[q.topic] ? nombre(q.topic) : id; };
-    A.setView(`<h1>Formulario</h1><p class="sub">Fórmulas, reglas y métodos de todas las materias. Toca una ficha para ver qué es, cuándo se usa, los pasos y un ejemplo.</p>
-      <div class="fm-mats" role="group" aria-label="Materia">${mats.map(s => `<button type="button" class="btn fm-mat" data-mat="${s.id}" aria-pressed="false">${A.sw(s)}${esc(s.name)}</button>`).join('')}</div>
-      <div class="card fm-filtros"><label class="fm-l">Buscar en todas las materias <input id="fmq" type="search" placeholder="Por ejemplo: fuerza, mol, coma, porcentaje" autocomplete="off"></label>
+    // Solo se nombran las materias que ya tienen fichas.
+    const de = mats.length === (A.SUBJECTS || window.RUMBO_SUBJECTS).length ? 'todas las materias' : mats.map(s => s.name).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    A.setView(`<h1>Formulario</h1><p class="sub">Fórmulas, reglas y métodos de ${de}. Toca una ficha para ver qué es, cuándo se usa, los pasos y un ejemplo.</p>
+      <div class="fm-mats" role="group" aria-label="Materia"${mats.length < 2 ? ' hidden' : ''}>${mats.map(s => `<button type="button" class="btn fm-mat" data-mat="${s.id}" aria-pressed="false">${A.sw(s)}${esc(s.name)}</button>`).join('')}</div>
+      <div class="card fm-filtros"><label class="fm-l">${mats.length > 1 ? 'Buscar en todas las materias' : 'Buscar una ficha'} <input id="fmq" type="search" placeholder="${mats.length > 1 ? 'Por ejemplo: fuerza, mol, coma' : 'Por ejemplo: porcentaje'}" autocomplete="off"></label>
       <label class="fm-l">Examen <select id="fme"><option value="">Los dos</option><option value="EPN">EPN</option><option value="PAA">USFQ (PAA)</option></select></label></div>
       <p class="small muted" id="fmn" role="status"></p><div id="fml"></div>
       ${perd.length ? `<details class="card"><summary><b>Explicaciones donde te perdiste</b></summary><ul>${perd.map(x => `<li>${esc(deTema(x.k))}: ${Object.keys(x.p).map(p => `paso ${esc(p)} (${x.p[p]})`).join(', ')}</li>`).join('')}</ul></details>` : ''}`);
@@ -47,7 +49,7 @@
       const temas = Object.keys(grupos).sort((a, b) => mats.findIndex(s => s.id === (TOP[a] || {}).subj) - mats.findIndex(s => s.id === (TOP[b] || {}).subj) || (orden[a] || 0) - (orden[b] || 0));
       A.app().querySelectorAll('[data-mat]').forEach(b => { const on = !q && b.dataset.mat === sid; b.classList.toggle('primary', on); b.setAttribute('aria-pressed', String(on)); });
       $('fmn').textContent = q ? `${n(ids.length, 'ficha', 'fichas')} con «${$('fmq').value.trim()}»` : n(ids.length, 'ficha', 'fichas');
-      box.innerHTML = temas.map(t => `<details class="card fm-tema" ${q || temas.length === 1 || t === tema0 ? 'open' : ''} id="fmt-${esc(t)}"><summary><b>${esc(nombre(t))}</b> <span class="small muted">· ${n(grupos[t].length, 'ficha', 'fichas')}${q && TOP[t] ? ' · ' + esc((mats.find(s => s.id === TOP[t].subj) || {}).name || '') : ''}</span></summary>${grupos[t].map(item).join('')}</details>`).join('')
+      box.innerHTML = temas.map(t => `<details class="card fm-tema" ${q || temas.length === 1 || t === tema0 ? 'open' : ''} id="fmt-${esc(t)}"><summary><b>${esc(nombre(t))}</b> <span class="small muted fm-n">· ${n(grupos[t].length, 'ficha', 'fichas')}${q && TOP[t] ? ' · ' + esc((mats.find(s => s.id === TOP[t].subj) || {}).name || '') : ''}</span></summary>${grupos[t].map(item).join('')}</details>`).join('')
         || '<div class="card empty">No hay fichas con esa búsqueda. Prueba con otra palabra.</div>';
     }
     $('fmq').addEventListener('input', () => { if ($('fmq').value !== q0) { q0 = $('fmq').value; draw(); } });

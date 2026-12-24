@@ -2146,11 +2146,175 @@ window.RUMBO_FICHAS_MAT = {
     ejemplo: 'Rectángulo de perímetro $14$ y área $12$: $x + y = 7$ y $xy = 12$. Los lados son $4$ y $3$.',
     error: 'Responder un valor intermedio, como un lado, cuando piden otro, como la diagonal.',
     rel: ['plantear-ecuacion', 'sistemas-2x2', 'pitagoras']
+  },
+  'funcion-exponencial': {
+    t: 'Función exponencial', tema: 'mt44', exam: 'PAA',
+    que: 'Una función con la $x$ en el exponente: $f(x) = a\\cdot b^x$. El $a$ es el valor inicial y el $b$, el número por el que se multiplica en cada paso.',
+    cuando: 'Algo crece o baja multiplicándose: bacterias, noticias que se comparten, dinero con un porcentaje fijo cada año.',
+    como: [
+      'Reemplaza $x$ en el exponente.',
+      'Calcula primero la potencia.',
+      'Multiplica por el valor inicial, $a$.'
+    ],
+    porque: 'Multiplicar varias veces por $b$ se escribe corto como una potencia. Con $x = 0$, la potencia vale $1$ y queda solo $a$.',
+    ejemplo: '$f(x) = 5\\cdot 2^x$: $f(3) = 5\\cdot 2^3 = 5\\cdot 8 = 40$.',
+    error: 'Multiplicar $5\\cdot 2$ antes de elevar. El exponente toca solo a la base.',
+    rel: ['crecimiento-por-pasos', 'lineal-o-exponencial']
+  },
+  'crecimiento-por-pasos': {
+    t: 'Se duplica cada cierto tiempo', tema: 'mt44', exam: 'PAA',
+    que: 'La cantidad final es la inicial por la base elevada al número de PASOS: $a\\cdot b^n$.',
+    cuando: 'El enunciado dice «se duplica cada $3$ horas», «se triplica cada semana» o algo parecido.',
+    como: [
+      'Pasos: divide el tiempo total para lo que dura un paso.',
+      'Eleva: $2$ si se duplica, $3$ si se triplica.',
+      'Multiplica por la cantidad inicial.'
+    ],
+    porque: 'El exponente cuenta cuántas veces se multiplicó. Eso ocurre una vez por paso, no una vez por hora.',
+    ejemplo: '$10$ bacterias que se duplican cada $4$ horas, en $12$ horas: $12 \\div 4 = 3$ pasos. $10\\cdot 2^3 = 80$.',
+    error: 'Usar las horas como exponente, o sumar lo mismo en cada paso.',
+    rel: ['funcion-exponencial']
+  },
+  'lineal-o-exponencial': {
+    t: '¿Lineal o exponencial?', tema: 'mt44', exam: 'PAA',
+    que: 'Lineal: cada paso SUMA lo mismo. Exponencial: cada paso MULTIPLICA por lo mismo.',
+    cuando: 'Dan una tabla y piden la función, o preguntan cómo crece una cantidad.',
+    como: [
+      'Revisa que la $x$ avance de uno en uno.',
+      'Resta valores seguidos. Si todas las restas son iguales, es lineal.',
+      'Si no, divide valores seguidos. Si todas las divisiones son iguales, es exponencial.'
+    ],
+    porque: 'La resta muestra lo que se suma en cada paso. La división muestra por cuánto se multiplica.',
+    ejemplo: '$3, 6, 12, 24$: las restas son $3, 6, 12$. Las divisiones dan siempre $2$. Es $f(x) = 3\\cdot 2^x$.',
+    error: 'Mirar solo los dos primeros valores. Dos valores siempre calzan con una recta.',
+    rel: ['funcion-exponencial', 'razon-de-cambio', 'modelo-lineal']
+  },
+  'razon-de-cambio': {
+    t: 'Razón de cambio promedio', tema: 'mt44', exam: 'PAA',
+    que: 'Cuánto cambia una cantidad por cada unidad de la otra: $\\dfrac{\\text{cambio de } y}{\\text{cambio de } x}$.',
+    cuando: 'Piden «por minuto», «por mes» o «en promedio» entre dos momentos.',
+    como: [
+      'Resta los valores: final menos inicial.',
+      'Resta los tiempos en el mismo orden.',
+      'Divide el cambio del valor para el cambio de tiempo.'
+    ],
+    porque: 'Es repartir el cambio en partes iguales, una para cada unidad de tiempo. Es la pendiente de la recta que une los dos puntos.',
+    ejemplo: 'De $20$ L en el minuto $2$ a $50$ L en el minuto $8$: $\\dfrac{50 - 20}{8 - 2} = \\dfrac{30}{6} = 5$ L por minuto.',
+    error: 'Dividir el valor final para el tiempo final, sin restar los del comienzo.',
+    rel: ['pendiente', 'lineal-o-exponencial']
+  },
+  'operaciones-funciones': {
+    t: 'Operaciones con funciones', tema: 'mt44', exam: 'PAA',
+    que: 'Sumar, restar, multiplicar o dividir lo que dan dos funciones con la MISMA $x$. Por ejemplo, $(f + g)(x) = f(x) + g(x)$.',
+    cuando: 'Aparece $(f + g)(3)$, $(f - g)(3)$ o $(f\\cdot g)(3)$.',
+    como: [
+      'Evalúa $f$ en el número.',
+      'Evalúa $g$ en el mismo número.',
+      'Opera los dos resultados con el signo que está entre $f$ y $g$.'
+    ],
+    porque: 'Cada función da un número. Con dos números ya se puede sumar, restar o multiplicar.',
+    ejemplo: '$f(x) = 2x$ y $g(x) = x + 1$: $(f\\cdot g)(3) = 6\\cdot 4 = 24$.',
+    error: 'Confundir $(f\\cdot g)(3)$ con $f(g(3))$, que mete un resultado dentro de la otra función.',
+    rel: ['composicion-funciones', 'funcion']
+  },
+  'area-superficie': {
+    t: 'Área de superficie', tema: 'mt59', exam: 'PAA',
+    que: 'La suma de las áreas de todas las caras de un sólido. Se mide en unidades cuadradas, como cm².',
+    cuando: 'Hay que forrar, pintar o cubrir un sólido por fuera.',
+    como: [
+      'Caja: $2(ab + ah + bh)$. Son tres pares de caras iguales.',
+      'Cubo: $6$ veces el área de una cara.',
+      'Cilindro cerrado: $2\\pi r^2 + 2\\pi r h$. Dos bases y el costado.'
+    ],
+    porque: 'Si abres el sólido y lo extiendes, quedan figuras planas. El costado del cilindro es un rectángulo de largo $2\\pi r$.',
+    ejemplo: 'Caja de $4$, $3$ y $2$ cm: $2\\cdot (12 + 8 + 6) = 52$ cm².',
+    error: 'Multiplicar las tres medidas. Eso es el volumen: lo que cabe adentro.',
+    rel: ['volumen-prisma', 'area-perimetro']
+  },
+  'desviacion-estandar': {
+    t: 'Desviación estándar', tema: 'mt74', exam: 'PAA',
+    que: 'Una distancia típica de los datos a su media. Mientras más separados están los datos, más grande es.',
+    cuando: 'Comparan qué grupo varía más, o piden la desviación estándar de pocos datos.',
+    como: [
+      'Halla la media y réstala a cada dato.',
+      'Eleva al cuadrado cada resta.',
+      'Promedia los cuadrados: esa es la varianza.',
+      'Saca la raíz cuadrada.'
+    ],
+    porque: 'Las restas suman siempre $0$. Al cuadrado ya no se anulan, y la raíz regresa a las unidades de los datos.',
+    ejemplo: '$1;\\ 1;\\ 5;\\ 5$: media $3$, restas $-2;\\ -2;\\ 2;\\ 2$, cuadrados $4;\\ 4;\\ 4;\\ 4$. Promedio $4$ y $\\sqrt{4} = 2$.',
+    error: 'Creer que una media alta significa más dispersión. Con datos iguales, la dispersión es $0$.',
+    rel: ['media', 'moda-rango']
+  },
+  'poblacion-muestra': {
+    t: 'Población y muestra', tema: 'mt74', exam: 'PAA',
+    que: 'Población: TODOS los que se quieren estudiar. Muestra: la parte que de verdad se pregunta o se mide.',
+    cuando: 'Hablan de una encuesta, o piden estimar un total a partir de unos pocos.',
+    como: [
+      'Revisa que la muestra se eligió al azar entre todos.',
+      'Halla qué parte de la muestra cumple.',
+      'Aplica esa parte a la población.'
+    ],
+    porque: 'Si todos tienen la misma oportunidad de salir, la muestra se parece a la población.',
+    ejemplo: 'De $50$ encuestados, $10$ van a pie. De $600$: $\\dfrac{10}{50}\\cdot 600 = 120$.',
+    error: 'Creer que una muestra grande siempre sirve. Si se elige mal, no representa a todos.',
+    rel: ['porcentaje', 'probabilidad']
+  },
+  'permutaciones': {
+    t: 'Permutaciones (el orden importa)', tema: 'mt75', exam: 'PAA',
+    que: 'Las formas de colocar elementos en orden. Con todos: $n!$. Con $r$ de $n$: $r$ casillas que empiezan en $n$ y bajan de uno en uno.',
+    cuando: 'Hay puestos, cargos o lugares distintos: primero, segundo, presidenta, secretaria.',
+    como: [
+      'Pregunta: si intercambio dos, ¿el resultado es otro? Si es otro, el orden importa.',
+      'Dibuja una casilla por cada puesto.',
+      'Empieza con $n$ opciones y baja una en cada casilla. Multiplica.'
+    ],
+    porque: 'Lo que ya se colocó no se usa otra vez. Por eso cada casilla tiene una opción menos.',
+    ejemplo: 'Oro, plata y bronce entre $6$: $6\\cdot 5\\cdot 4 = 120$. Ordenar $4$ libros: $4\\cdot 3\\cdot 2\\cdot 1 = 24$.',
+    error: 'Usar la misma cantidad de opciones en todas las casillas. Eso solo vale si se puede repetir.',
+    rel: ['combinaciones', 'principio-multiplicativo']
+  },
+  'combinaciones': {
+    t: 'Combinaciones (el orden no importa)', tema: 'mt75', exam: 'PAA',
+    que: 'Los grupos que se pueden formar sin fijarse en el orden. Ana y Beto es el mismo grupo que Beto y Ana.',
+    cuando: 'Comités, equipos sin posiciones, sabores, ingredientes, preguntas para responder.',
+    como: [
+      'Cuenta con casillas, como si el orden importara.',
+      'Halla de cuántas formas se ordenan los elegidos: $r!$.',
+      'Divide lo primero para lo segundo.'
+    ],
+    porque: 'Con casillas, cada grupo sale repetido una vez por cada orden. Dividir deja uno solo.',
+    ejemplo: '$3$ sabores entre $6$: $\\dfrac{6\\cdot 5\\cdot 4}{3\\cdot 2\\cdot 1} = \\dfrac{120}{6} = 20$.',
+    error: 'Dividir para $3$ en lugar de $3\\cdot 2\\cdot 1 = 6$.',
+    rel: ['permutaciones', 'contar-pares']
+  },
+  'probabilidad-condicional': {
+    t: 'Probabilidad condicional', tema: 'mt76', exam: 'PAA',
+    que: 'La probabilidad de algo cuando ya se sabe otra cosa. $P(A \\mid B)$ se lee «probabilidad de $A$ dado $B$».',
+    cuando: 'El enunciado dice «se sabe que», «dado que», «si ya» o «entre los que».',
+    como: [
+      'Busca lo que ya se sabe y marca solo ese grupo.',
+      'Su total es el nuevo denominador.',
+      'Arriba van los que cumplen las dos cosas.'
+    ],
+    porque: 'Lo que ya se sabe deja fuera a los demás. Los casos posibles son menos.',
+    ejemplo: 'De $12$ mujeres, $3$ usan lentes. Si se sabe que es mujer, $P(\\text{lentes}) = \\dfrac{3}{12} = \\dfrac{1}{4}$.',
+    error: 'Dividir para el total de la tabla en lugar del total del grupo que ya se conoce.',
+    rel: ['probabilidad', 'eventos-seguidos']
+  },
+  'eventos-seguidos': {
+    t: 'Dos eventos: multiplicar', tema: 'mt76', exam: 'PAA',
+    que: 'Para que pase una cosa Y después la otra, se multiplican las probabilidades.',
+    cuando: 'Se sacan dos bolas, se lanza varias veces, o piden «las dos», «ninguna» o «al menos una».',
+    como: [
+      'Halla la probabilidad de lo primero.',
+      'Halla la de lo segundo con lo que queda. Sin devolver, hay uno menos.',
+      'Multiplica.',
+      '«Al menos una»: calcula «ninguna» y réstala de $1$.'
+    ],
+    porque: 'En una parte de las veces pasa lo primero, y en una parte de ESAS pasa lo segundo. Parte de una parte es multiplicar.',
+    ejemplo: '$3$ rojas y $2$ azules, sin devolver: $P(\\text{dos rojas}) = \\dfrac{3}{5}\\cdot \\dfrac{2}{4} = \\dfrac{6}{20} = \\dfrac{3}{10}$.',
+    error: 'Sumar las probabilidades, o repetir la misma fracción cuando no se devuelve.',
+    rel: ['probabilidad-condicional', 'probabilidad-complemento']
   }
 };
-
-
-
-
-
-

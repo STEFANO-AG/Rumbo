@@ -43,7 +43,9 @@
   function partes(q) {
     if (!q || !SIDS.has(q.subj) || !q.s) return null;
     const id = q.of || q.id, S = sujeto(q.subj), s = q.s, v2 = M.isExpl(s);
-    let g = G.expl[id] || (q.inst && q.inst.tipo && G.tipos[q.subj + ':' + q.inst.tipo]) || G.tipos[q.subj + ':' + q.topic] || null;
+    const ti = q.inst && q.inst.tipo, de = k => G.tipos[q.subj + ':' + k];
+    // De lo más preciso a lo más general: esta plantilla, este tipo en este subtema, el tipo, el subtema.
+    let g = G.expl[id] || (ti && (de(q.topic + '/' + ti) || de(ti))) || de(q.topic) || null;
     const propio = !!g || v2;
     if (typeof g === 'function') { try { g = g(q); } catch (e) { console.error('Rumbo: explicación de ' + id, e); g = null; } }
     g = g || {};

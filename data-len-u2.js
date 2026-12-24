@@ -107,7 +107,7 @@
       { d: 2, nivel: 'literal', kind: 'problema', tipoTxt: 'Literal · el dato que sobra', gen: (R, o) => {
         const i = R.int(0, ENU.length - 1), e = ENU[i];
         const no = e.datos.map(x => [x, 'necesario', 'Se usa para resolver el problema.']);
-        return simple(R, o.nopt, `<p>¿Qué dato del enunciado <b>no hace falta</b> para resolverlo?</p>${caja(esc(e.t))}`, e.sobra, no.concat([['Todos los datos son necesarios.', 'necesario', 'Hay un dato que no entra en ningún paso.']]), { nivel: 'literal', tipo: 'enunciado', exp: `${esc(e.sobra)} no interviene en ningún paso del cálculo.${e.porSobra ? ' ' + esc(e.porSobra) : ''}`, pide: 'encuentra el dato que no se usa en ningún paso.', donde: 'escribe qué te piden y qué necesitas para calcularlo; el dato que no aparece en ese plan es el que sobra.', key: `c21s:${i}` });
+        return simple(R, o.nopt, `<p>¿Qué dato del enunciado <b>no hace falta</b> para resolverlo?</p>${caja(esc(e.t))}`, e.sobra, no.concat([['Todos los datos son necesarios.', 'necesario', 'Hay un dato que no entra en ningún paso.']]), { nivel: 'literal', tipo: 'enunciado', exp: `Sobra este dato: ${esc(e.sobra)}${/[.]$/.test(e.sobra) ? '' : '.'} No interviene en ningún paso del cálculo.${e.porSobra ? ' ' + esc(e.porSobra) : ''}`, pide: 'encuentra el dato que no se usa en ningún paso.', donde: 'escribe qué te piden y qué necesitas para calcularlo; el dato que no aparece en ese plan es el que sobra.', key: `c21s:${i}` });
       } },
       { d: 2, nivel: 'literal', kind: 'problema', tipoTxt: 'Literal · paráfrasis', gen: (R, o) => {
         const i = R.int(0, PARA.length - 1), p = PARA[i];

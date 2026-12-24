@@ -314,7 +314,7 @@
         {
           t: 'Flechas inclinadas: por componentes',
           para: 'Es el método que sirve siempre, para cualquier ángulo y cualquier número de fuerzas.',
-          palabras: [['Componente', 'la parte de una flecha en una dirección: una horizontal (x) y otra vertical (y).'], [T`$\hat{\imath}\;$ y $\hat{\jmath}\;$`, T`formas cortas de decir «hacia la derecha» y «hacia arriba». Un $3$ delante de la primera es $3$ hacia la derecha.`]],
+          palabras: [['Componente', 'la parte de una flecha en una dirección: una horizontal (x) y otra vertical (y).'], [T`$\hat{\imath}\;$ y $\;\hat{\jmath}\;$`, T`formas cortas de decir «hacia la derecha» y «hacia arriba». Un $3$ delante de la primera es $3$ hacia la derecha.`]],
           concreto: {
             t: T`Dos fuerzas: $10\un{N}$ a $37^{\circ}$ del suelo y $4\un{N}$ horizontal hacia la izquierda. ¿Cuánto suman en cada dirección?`,
             pasos: [
@@ -572,7 +572,7 @@
       'f12-6': {
         piden: 'El tamaño de la resultante, contando cuadros.', f: 'componentes-vector',
         pasos: [
-          p('Cuenta cuántos cuadros avanza y cuántos sube cada flecha.', T`¿Qué significan $\hat{\imath}\;$ y $\hat{\jmath}$?`, T`Direcciones: $\hat{\imath}\;$ es hacia la derecha y $\hat{\jmath}\;$ hacia arriba. $3\,\hat{\imath}\;$ son tres cuadros a la derecha.`),
+          p('Cuenta cuántos cuadros avanza y cuántos sube cada flecha.', T`¿Qué significan $\hat{\imath}\;$ y $\;\hat{\jmath}$?`, T`Direcciones: $\hat{\imath}\;$ es hacia la derecha y $\;\hat{\jmath}\;$ hacia arriba. $3\,\hat{\imath}\;$ son tres cuadros a la derecha.`),
           p('Suma los cuadros a la derecha y los cuadros hacia arriba, y usa Pitágoras.', '¿Por qué no se suman los largos de las flechas?', 'Tienen distinta inclinación. Los largos solo se suman si van en la misma línea.')
         ],
         truco: 'También puedes contar directo desde la cola de A hasta la punta de B.',

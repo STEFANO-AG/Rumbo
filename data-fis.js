@@ -1808,7 +1808,7 @@
       { d: 2, kind: 'problema', tipo: 'Potencia de una central hidroeléctrica', micro: 'sci', gen: R => {
         const Q = R.pick([2, 4, 5, 10, 20, 40]), h = R.pick([20, 40, 50, 80, 100, 200]), eta = R.pick([0.75, 0.8, 0.9]), P = Q * h * eta / 100;
         if (P < 1 || !Number.isInteger(P * 10)) return null;
-        return X(NUM(P, 'MW', [{ v: Q * h / 100, mis: 'energia' }, { v: P / 1000, mis: 'unidad' }, { v: Q * h * eta / 1000, mis: 'prefijo' }, { v: P / eta / eta }]), {
+        return X(NUM(P, 'MW', [{ v: Q * h / 100, mis: 'energia' }, { v: P * 1000, mis: 'prefijo' }, { v: Q * h * eta / 1000, mis: 'masa-peso' }, { v: P / eta / eta }]), {
           q: `Por las turbinas de una pequeña central hidroeléctrica pasan ${U(Q, 'm^3')} de agua cada segundo, que caen desde una altura de ${U(h, 'm')}. La central convierte en electricidad el ${n(eta * 100)} % de la energía potencial del agua. ¿Qué potencia eléctrica genera? (1 m³ de agua tiene una masa de 1000 kg.)`, g: 10,
           sol: { datos: ['\\dfrac{m}{t} = ' + n(Q) + '\\uf{m^3}{s}\\cdot 1000\\uf{kg}{m^3} = ' + n(Q * 1000, 0) + '\\uf{kg}{s}', 'h = ' + D(h, 'm'), '\\eta = ' + n(eta)], incog: 'P', principio: 'Cada segundo, el agua que cae pierde $\\frac{m}{t}\\,g\\,h$ joules de energía potencial; la central aprovecha la fracción η.', pasos: [['P = \\eta\\,\\dfrac{m}{t}\\,g\\,h'], ['P = ' + n(eta) + '\\cdot ' + n(Q * 1000, 0) + '\\uf{kg}{s}\\cdot ' + D(10, 'm/s^2') + '\\cdot ' + D(h, 'm')], ['P = ' + L.sci(P * 1e6, 2) + '\\un{W}']], res: 'P = ' + D(P, 'MW'), verif: 'Para comparar: Coca Codo Sinclair, la central más grande del país, tiene 1500 MW de potencia instalada ✓' },
           conv: 'Convención: h es la altura de caída del agua.', key: 'hidro' + Q + h + eta });

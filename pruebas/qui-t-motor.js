@@ -288,7 +288,7 @@ module.exports = (ctx, t) => {
     t.ok(icf.includes('\\text{Cambio} & -1{,}0 &  & -0{,}50 &  & +1{,}0'), 'fila Cambio');
     t.ok(icf.includes('\\text{Final} & 1{,}0 &  & 0 &  & 1{,}0'), 'fila Final');
     const vm_ = R.verifMasaTxt('h2-o2', { H2: 2, O2: 0.5 });
-    t.igual(vm_, 'Conservación de la masa: $4{,}0 + 16 = 18 + 2{,}0 = 20\\ \\mathrm{g}$ ✓', 'verificación');
+    t.igual(vm_, 'Conservación de la masa: $4 + 16 = 18 + 2 = 20\\ \\mathrm{g}$ ✓', 'verificación');
     t.ok(/limitante es \$\\ce\{O2\}\$/.test(R.limTxt(L)) && R.limTxt(L).includes('$1{,}0\\ \\mathrm{mol}$ de $\\ce{H2}$'), 'texto del limitante: ' + R.limTxt(L));
     // Cadena de factores apilados con \cancel y relación molar resaltada.
     const cad = R.cadena({ v: 16, u: 'g', sp: 'O2' }, [
@@ -363,7 +363,7 @@ module.exports = (ctx, t) => {
     // Cadena con pureza (etiquetas de texto) y conservación en caco3-d: 100 = 56 + 44.
     const c = R.cadena({ v: 50, u: 'g', txt: 'caliza' }, [{ num: { v: 80, u: 'g', sp: 'CaCO3' }, den: { v: 100, u: 'g', txt: 'caliza' } }], { v: 40, u: 'g', sp: 'CaCO3' });
     t.ok(c.includes('\\cancel{\\mathrm{g}\\,\\text{caliza}}'), 'cancela "g caliza"');
-    t.igual(R.verifMasaTxt('caco3-d', { CaCO3: 1 }, { sig: 3 }), 'Conservación de la masa: $100 = 56{,}0 + 44{,}0 = 100\\ \\mathrm{g}$ ✓', 'conservación caco3-d');
+    t.igual(R.verifMasaTxt('caco3-d', { CaCO3: 1 }, { sig: 3 }), 'Conservación de la masa: $100 = 56 + 44 = 100\\ \\mathrm{g}$ ✓', 'conservación caco3-d');
   });
 
   t('motor: opciones — los distractores nunca coinciden con la respuesta y las numéricas salen ordenadas', () => {

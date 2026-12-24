@@ -189,10 +189,10 @@
   const E = (id, tipo, tema, micro, t, exp) => { MIS[id] = { tipo, t, exp, tema, micro: micro || null }; };
 
   // ---- Las 19 concepciones erróneas ----
-  C('m-hervir-rompe-enlaces', 1, 'qu12', null,
+  C('m-hervir-rompe-enlaces', 1, 'qu12', 'mc-cambio-fisico',
     'Cuando el agua hierve, las moléculas se rompen y se separan el hidrógeno y el oxígeno.',
     tx`Hervir es un cambio físico: el agua líquida pasa a vapor y cada molécula $\ce{H2O}$ sigue entera. Lo que se vence son las fuerzas ENTRE moléculas (puentes de hidrógeno), no los enlaces $\ce{O-H}$ DENTRO de cada molécula. Romper esos enlaces exige mucha más energía y sería un cambio químico, $\ce{2H2O(l) -> 2H2(g) + O2(g)}$. Las burbujas del hervor son vapor de agua, no hidrógeno ni oxígeno.`);
-  C('m-particulas-crecen', 2, 'qu12', null,
+  C('m-particulas-crecen', 2, 'qu12', 'mc-cambio-fisico',
     'Al calentar una sustancia, sus partículas se hacen más grandes.',
     tx`Las partículas no cambian de tamaño al calentarse: se mueven más rápido y chocan con más fuerza, así que se separan más. Aumenta la distancia media entre ellas (la sustancia se dilata), no el tamaño de cada una. Los átomos de $\ce{Hg}$ del termómetro miden lo mismo fríos que calientes; lo que sube es el espacio entre ellos.`);
   C('m-masa-desaparece', 3, 'qu43', 'mc-balanceo',
@@ -210,7 +210,7 @@
   C('m-limitante-menor-masa', 7, 'qu44', 'mc-relacion-molar',
     'El reactivo limitante es el que hay en menor masa.',
     tx`El limitante es el que se acaba primero, y eso depende de los MOLES y de la proporción de la ecuación, no de los gramos. En $\ce{2H2 + O2 -> 2H2O}$ con $4\un{g}$ de $\ce{H2}$ ($2\un{mol}$) y $16\un{g}$ de $\ce{O2}$ ($0{,}5\un{mol}$), hay menos gramos de $\ce{H2}$, pero el limitante es $\ce{O2}$: sus $0{,}5\un{mol}$ solo consumen $1{,}0\un{mol}$ de $\ce{H2}$ y sobra $1{,}0\un{mol}$.`);
-  C('m-nacl-moleculas', 8, 'qu31', null,
+  C('m-nacl-moleculas', 8, 'qu31', 'mc-red-ionica',
     'La sal de mesa (cloruro de sodio) está formada por moléculas.',
     tx`Un compuesto iónico no forma moléculas: es una red cristalina en la que cada ion $\ce{Na+}$ está rodeado de iones $\ce{Cl-}$, y al revés, atraídos en todas direcciones. $\ce{NaCl}$ solo indica la proporción más sencilla de iones, $1:1$ (se llama unidad fórmula). Las moléculas existen en sustancias covalentes, como $\ce{H2O}$ o $\ce{CO2}$.`);
   C('m-octeto-proposito', 9, 'qu33', 'mc-lewis',
@@ -222,10 +222,10 @@
   C('m-enlace-polar-molecula-polar', 11, 'qu34', 'mc-rpecv',
     'Si una molécula tiene enlaces polares, la molécula es siempre polar.',
     tx`La polaridad de la molécula depende de si los dipolos de los enlaces se anulan según la geometría. En $\ce{CO2}$ cada enlace $\ce{C=O}$ es polar, pero la molécula es lineal y los dos dipolos, iguales y opuestos, se cancelan: momento dipolar neto cero, molécula no polar. Pasa igual con $\ce{CCl4}$ (tetraédrica) y $\ce{BF3}$ (trigonal plana). En $\ce{H2O}$, que es angular, los dipolos no se cancelan y la molécula es polar.`);
-  C('m-puente-h-cualquier-h', 12, 'qu35', null,
+  C('m-puente-h-cualquier-h', 12, 'qu35', 'mc-puente-h',
     'Cualquier molécula que tenga hidrógeno forma puentes de hidrógeno.',
     tx`El puente de hidrógeno exige que el $\ce{H}$ esté enlazado a $\ce{N}$, $\ce{O}$ o $\ce{F}$ (muy electronegativos y pequeños) y que en la molécula vecina haya un átomo de $\ce{N}$, $\ce{O}$ o $\ce{F}$ con par libre. $\ce{H2O}$, $\ce{NH3}$ y $\ce{HF}$ los forman. $\ce{CH4}$ tiene cuatro $\ce{H}$, pero el enlace $\ce{C-H}$ casi no es polar y el carbono no tiene par libre: solo hay fuerzas de London. Por eso $\ce{CH4}$ hierve a $-162\ ^{\circ}\mathrm{C}$ y $\ce{H2O}$ a $100\ ^{\circ}\mathrm{C}$.`);
-  C('m-cation-mas-grande', 13, 'qu22', null,
+  C('m-cation-mas-grande', 13, 'qu22', 'mc-tamano-ion',
     'Un catión es más grande que su átomo neutro.',
     tx`Al perder electrones, el catión conserva la misma carga nuclear con menos electrones: cada electrón es atraído con más fuerza y, además, suele desaparecer la capa más externa. Por eso su radio DISMINUYE: $\ce{Na+}$ es menor que $\ce{Na}$. Con los aniones ocurre lo contrario: al ganar electrones se repelen más y el ion es mayor que su átomo, $\ce{Cl-}$ mayor que $\ce{Cl}$.`);
   C('m-fe2-quita-3d', 14, 'qu14', 'mc-config',
@@ -237,7 +237,7 @@
   C('m-aire-compuesto', 16, 'qu12', null,
     'El aire es un compuesto.',
     tx`El aire es una mezcla homogénea de gases: cerca de $78\,\%$ de $\ce{N2}$, $21\,\%$ de $\ce{O2}$ y $1\,\%$ de otros gases, sobre todo $\ce{Ar}$. Sus componentes conservan sus propiedades, no están enlazados entre sí y su proporción puede variar. Un compuesto, como $\ce{CO2}$, tiene composición fija y sus átomos están unidos por enlaces. El aire se separa por destilación fraccionada, un proceso físico.`);
-  C('m-disolver-quimico', 17, 'qu12', null,
+  C('m-disolver-quimico', 17, 'qu12', 'mc-cambio-fisico',
     'Disolver una sustancia en agua es un cambio químico.',
     tx`Al disolver sal o azúcar en agua no se forma ninguna sustancia nueva: se obtiene una mezcla homogénea y el soluto se recupera evaporando el agua. Es un cambio físico: $\ce{NaCl(s) -> Na+(ac) + Cl-(ac)}$ solo separa los iones, que el agua rodea. Sería químico únicamente si el soluto reaccionara con el agua, como el sodio metálico: $\ce{2Na(s) + 2H2O(l) -> 2NaOH(ac) + H2(g)}$.`);
   C('m-oso-ico-stock', 18, 'qu23', 'mc-oxidacion',
@@ -344,7 +344,7 @@
   E('e-carga-formal', 'cálculo', 'qu33', 'mc-lewis',
     'Calcular mal la carga formal de un átomo.',
     tx`Carga formal $=$ (electrones de valencia) $-$ (electrones en pares libres) $-$ (la mitad de los electrones de enlace). El $\ce{N}$ de $\ce{NH4+}$: $5 - 0 - 4 = +1$. El $\ce{O}$ de $\ce{OH-}$: $6 - 6 - 1 = -1$. La suma de las cargas formales debe ser igual a la carga de la molécula o del ion.`);
-  E('e-fim-intramolecular', 'procedimiento', 'qu35', null,
+  E('e-fim-intramolecular', 'procedimiento', 'qu35', 'mc-puente-h',
     'Confundir los enlaces dentro de una molécula con las fuerzas entre moléculas.',
     tx`Al fundir o hervir una sustancia molecular se vencen las fuerzas ENTRE moléculas (London, dipolo-dipolo, puentes de hidrógeno), mucho más débiles que los enlaces covalentes DENTRO de cada molécula, que quedan intactos: el $\ce{O-H}$ del agua sigue entero al hervir. Por eso el punto de ebullición de una sustancia molecular depende de sus fuerzas intermoleculares.`);
   E('e-agente-invertido', 'procedimiento', 'qu43', 'mc-oxidacion',
@@ -404,6 +404,14 @@
     tx`1) Suma los electrones de valencia (suma la carga si es un anión, réstala si es un catión). 2) Pon en el centro el átomo menos electronegativo (nunca el $\ce{H}$) y únelo con enlaces simples. 3) Completa los octetos de los átomos de afuera con pares libres. 4) Si sobran electrones, van al átomo central; si faltan, forma enlaces dobles o triples. 5) Revisa las cargas formales. Ejemplo, $\ce{CO2}$: $4 + 2(6) = 16$ electrones, y queda $\ce{O=C=O}$ con 2 pares libres en cada $\ce{O}$.`);
   M('mc-rpecv', 'qu34', 'Geometría con RPECV',
     tx`Cuenta las regiones de electrones alrededor del átomo central: cada enlace (simple, doble o triple) cuenta UNA región y cada par libre, otra. Se repelen y se alejan lo más posible: 2 regiones, lineal ($180^{\circ}$); 3, trigonal plana ($120^{\circ}$); 4, tetraédrica ($109{,}5^{\circ}$). Los pares libres cambian la forma de la molécula: $\ce{CH4}$ (4 enlaces) es tetraédrica; $\ce{NH3}$ (3 enlaces y 1 par libre) es piramidal; $\ce{H2O}$ (2 enlaces y 2 pares libres) es angular, con $104{,}5^{\circ}$.`);
+  M('mc-cambio-fisico', 'qu12', '¿Cambio físico o químico?',
+    tx`Hazte una sola pregunta: ¿aparece una sustancia nueva? Si no, es físico. Al hervir agua, cada molécula $\ce{H2O}$ sigue entera: solo se aleja de las demás. Al disolver sal, los iones se separan, y si el agua se evapora, la sal vuelve. Al calentar, las partículas no crecen: se mueven más y se separan. En cambio, al quemar papel salen $\ce{CO2}$ y $\ce{H2O}$, que antes no estaban: es químico.`);
+  M('mc-tamano-ion', 'qu22', '¿El ion es más grande o más pequeño que su átomo?',
+    tx`Los protones no cambian; cambian los electrones. $\ce{Na}$ tiene 11 protones y 11 electrones. $\ce{Na+}$ tiene 11 protones para 10 electrones: los atrae con más fuerza y pierde su capa de afuera. Es más pequeño. $\ce{Cl-}$ tiene 17 protones para 18 electrones, que se repelen más: es más grande que $\ce{Cl}$. Regla corta: positivo, pequeño; negativo, grande.`);
+  M('mc-red-ionica', 'qu31', 'Los compuestos iónicos no tienen moléculas',
+    tx`¿Hay un metal con un no metal? Es iónico. En la sal, cada $\ce{Na+}$ toca a seis $\ce{Cl-}$ y cada $\ce{Cl-}$ a seis $\ce{Na+}$: no hay parejas, hay una red. Por eso $\ce{NaCl}$ no es una molécula: solo dice que hay un ion de cada uno. En cambio, en $\ce{H2O}$ sí hay un grupo de tres átomos que viaja junto: eso es una molécula.`);
+  M('mc-puente-h', 'qu35', '¿Hay puente de hidrógeno?',
+    tx`Mira a qué átomo está unido el $\ce{H}$. ¿A $\ce{F}$, $\ce{O}$ o $\ce{N}$? Entre esas moléculas hay puentes de hidrógeno: $\ce{HF}$, $\ce{H2O}$, $\ce{NH3}$. ¿A otro átomo? No los hay: $\ce{CH4}$, $\ce{HCl}$ y $\ce{H2S}$ no los forman entre sí. El puente está ENTRE dos moléculas. Es mucho más débil que el enlace $\ce{O-H}$ de adentro, y al hervir se rompe el puente, no el enlace.`);
   M('mc-masa-molar', 'qu41', 'Masa molar de un compuesto',
     tx`La masa molar, en $\un{g/mol}$, es la suma de las masas atómicas de todos los átomos de la fórmula, multiplicadas por sus subíndices. $\ce{CaCO3}$: $40 + 12 + 3(16) = 100\un{g/mol}$. Con paréntesis se multiplica todo lo de dentro: $\ce{Ca(OH)2}$: $40 + 2(16 + 1) = 74\un{g/mol}$. Las masas atómicas te las da el problema.`);
   M('mc-mol', 'qu41', 'El mol y sus conversiones',

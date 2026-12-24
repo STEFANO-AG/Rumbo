@@ -44,12 +44,13 @@
   const nEl = el => CAT().elementos[el].nombre;
   const figSi = spec => (L.K && L.K[spec.kind] ? spec : undefined);
   const ND = (x, d) => Q.n(x, d == null ? K.dd(x) : d);
+  const NP = x => (Math.abs(x - Math.round(x)) < 1e-6 ? String(Math.round(x)) : ND(x));   // proporciones: 1 y no «1,0»
   const qty = (x, u) => '$' + ND(x) + '\\ \\mathrm{' + u + '}$';
   const entero = (x, e) => Math.abs(x - Math.round(x)) < (e || 1e-9);
   const dec1 = x => Math.abs(x * 10 - Math.round(x * 10)) < 1e-6;
   const dec2 = x => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
   const rd = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-  const SIST = { sis: 'sistemático (con prefijos)', stock: 'Stock', trad: 'tradicional' };
+  const NOMEN = { sis: 'sistemática', stock: 'Stock', trad: 'tradicional' };
   const fPct = d => v => Q.n(v, d) + '\\,\\%';
   const mas = id => Q.masaMolar(id);
   const shuf = (R, a) => K.shuf(R, a);
@@ -186,7 +187,7 @@
     }
     const dat = usarPct ? 'contiene ' + t.els.map((e, i) => '$' + ND(ms[i]) + '\\,\\%$ de ' + nEl(e)).join(' y ') + ' en masa'
       : 'contiene ' + t.els.map((e, i) => qty(ms[i], 'g') + ' de ' + nEl(e)).join(' y ');
-    const q = 'Un compuesto formado solo por ' + nEl(t.els[0]) + ' y ' + nEl(t.els[1]) + ' ' + dat + '. ¿Cuál es su fórmula más sencilla y su nombre en el sistema ' + SIST[sist] + '?';
+    const q = 'Un compuesto formado solo por ' + nEl(t.els[0]) + ' y ' + nEl(t.els[1]) + ' ' + dat + '. ¿Cuál es su fórmula más sencilla y su nombre en la nomenclatura ' + NOMEN[sist] + '?';
     const wr = [];
     shuf(R, t.sib).forEach(s => {
       const ns = N.nombre(s, sist);
@@ -209,7 +210,7 @@
     const mol = ms.map((m, i) => m / Ms[i]), mn = Math.min(...mol), r = mol.map(x => x / mn);
     let k = 1; while (k < 5 && !r.every(x => entero(x * k, 1e-6))) k++;
     const pasos = t.els.map((e, i) => ['n(' + Q.ce(e) + ') = \\dfrac{' + ND(ms[i]) + '}{' + ND(Ms[i]) + '} = ' + ND(mol[i]) + '\\ \\mathrm{mol}']);
-    pasos.push([Q.ce(t.els[0]) + ' : ' + Q.ce(t.els[1]) + ' = ' + ND(mol[0]) + ' : ' + ND(mol[1]) + ' = ' + ND(r[0]) + ' : ' + ND(r[1]) + (k > 1 ? ' = ' + r.map(x => Math.round(x * k)).join(' : ') + '\\quad ' + T('(se multiplica por ' + k + ')') : '')]);
+    pasos.push([Q.ce(t.els[0]) + ' : ' + Q.ce(t.els[1]) + ' = ' + (mn === 1 ? '' : NP(mol[0]) + ' : ' + NP(mol[1]) + ' = ') + NP(r[0]) + ' : ' + NP(r[1]) + (k > 1 ? ' = ' + r.map(x => Math.round(x * k)).join(' : ') + '\\quad ' + T('(se multiplica por ' + k + ')') : '')]);
     pasos.push([T('Fórmula: ') + Q.ce(t.id)]);
     let verif = 'Comprueba con la masa molar: $' + Q.masaMolarTex(t.id).replace('M(', 'M(') + '$.';
     if (sist !== 'sis') {
@@ -217,11 +218,11 @@
       pasos.push([Q.ce(t.id) + ':\\ ' + (t.sub[i0] === 1 ? '' : t.sub[i0]) + 'x + ' + t.sub[i1] + '(' + ox[neg] + ') = 0 \\Rightarrow x = +' + ox[pos]]);
       verif = 'La suma de los números de oxidación debe ser cero: $' + t.sub[i0] + '(+' + ox[pos] + ') + ' + t.sub[i1] + '(' + ox[neg] + ') = 0$.';
     }
-    pasos.push([T('Nombre (' + SIST[sist].split(' ')[0] + '): ') + T(nombre)]);
+    pasos.push([T('Nombre (nomenclatura ' + NOMEN[sist] + '): ') + T(nombre)]);
     return texto(R, { q, ok: opt(t.id, nombre), wr, masas: t.els, especies: [t.id].concat(t.sib), key: ['A1', t.id, sist, usarPct ? 'p' : esc].join('|'),
       verif: { f: 'empirica', args: [Object.fromEntries(t.els.map((e, i) => [e, ms[i]]))], res: { id: t.id } },
       sol: { qsol: true, datos: t.els.map((e, i) => 'm(' + Q.ce(e) + ') = ' + ND(ms[i]) + (usarPct ? '\\,\\% \\ (\\text{en } 100\\ \\mathrm{g})' : '\\ \\mathrm{g}')),
-        piden: 'La fórmula más sencilla del compuesto y su nombre en el sistema ' + SIST[sist] + '.',
+        piden: 'La fórmula más sencilla del compuesto y su nombre en la nomenclatura ' + NOMEN[sist] + '.',
         idea: 'Los gramos de cada elemento se pasan a moles; la proporción de moles, simplificada, da los subíndices; después se nombra el compuesto.',
         pasos, res: Q.ce(t.id) + ',\\ ' + T(nombre), verif } });
   } });
@@ -243,9 +244,9 @@
       const wr = wrIds.map(x => ({ t: ceT(x), mis: g === 1 ? null : (x === 'HCHO' ? 'm-empirica-igual-molecular' : null) }));
       const mEmp = Q.clean(M / g);
       const pasos = els.map((e, i) => ['n(' + Q.ce(e) + ') = \\dfrac{' + ND(ms[i]) + '}{' + ND(CAT().masas[e]) + '} = ' + ND(ms[i] / CAT().masas[e]) + '\\ \\mathrm{mol}']);
-      pasos.push([T('Proporción más sencilla (fórmula empírica): ') + els.map(e => Q.ce(e) + '_{' + (comp[e] / g) + '}').join('')]);
+      pasos.push([T('Proporción más sencilla (fórmula empírica): ') + els.map(e => Q.ce(e) + (comp[e] === g ? '' : '_{' + (comp[e] / g) + '}')).join('')]);
       pasos.push(['M_{' + T('emp') + '} = ' + ND(mEmp) + '\\ \\mathrm{g/mol}']);
-      pasos.push(['n = \\dfrac{' + ND(M) + '}{' + ND(mEmp) + '} = ' + ND(g)]);
+      pasos.push(['n = \\dfrac{' + ND(M) + '}{' + ND(mEmp) + '} = ' + NP(g)]);
       return texto(R, { q: 'El análisis de una muestra de un compuesto formado por carbono, hidrógeno y oxígeno da ' + qty(ms[0], 'g') + ' de carbono, ' + qty(ms[1], 'g') + ' de hidrógeno y ' + qty(ms[2], 'g') + ' de oxígeno. Su masa molar es ' + qty(M, 'g/mol') + '. ¿Cuál es su fórmula molecular?',
         ok: ceT(t), wr, masas: ['C', 'H', 'O'], especies: ['HCHO', 'CH3COOH', 'C6H12O6', 'C12H22O11', 'CH3OH', 'C2H5OH'], key: ['A2c', t, esc].join('|'),
         verif: { f: 'masaMolar', args: [t], res: M },
@@ -270,7 +271,7 @@
     pasos.push([T('Proporción: ') + Q.ce(els[0]) + ' : ' + Q.ce(els[1]) + ' = ' + (comp[els[0]] / gcd(comp[els[0]], comp[els[1]])) + ' : ' + (comp[els[1]] / gcd(comp[els[0]], comp[els[1]]))]);
     pasos.push([T('Con ') + 'M = ' + ND(M) + '\\ \\mathrm{g/mol}' + T(' la fórmula molecular es ') + Q.ce(id)]);
     pasos.push([T('Aquí el oxígeno es ') + '-1' + T(' (peróxido, ion ') + Q.ce('O2^2-') + T(')')]);
-    return texto(R, { q: 'Una muestra de un compuesto de ' + nEl(els[0]) + ' y oxígeno contiene ' + qty(ms[0], 'g') + ' de ' + nEl(els[0]) + ' y ' + qty(ms[1], 'g') + ' de oxígeno. Su masa molar es ' + qty(M, 'g/mol') + '. ¿Cuál es su fórmula y su nombre en el sistema ' + SIST[sist] + '?',
+    return texto(R, { q: 'Una muestra de un compuesto de ' + nEl(els[0]) + ' y oxígeno contiene ' + qty(ms[0], 'g') + ' de ' + nEl(els[0]) + ' y ' + qty(ms[1], 'g') + ' de oxígeno. Su masa molar es ' + qty(M, 'g/mol') + '. ¿Cuál es su fórmula y su nombre en la nomenclatura ' + NOMEN[sist] + '?',
       ok: opt(id, nT), wr, masas: els, especies: [id, sb, 'O2^2-'], key: ['A2p', id, esc, sist].join('|'),
       verif: { f: 'masaMolar', args: [id], res: M },
       sol: { qsol: true, datos: els.map((e, i) => 'm(' + Q.ce(e) + ') = ' + ND(ms[i]) + '\\ \\mathrm{g}').concat(['M = ' + ND(M) + '\\ \\mathrm{g/mol}']),
@@ -308,7 +309,7 @@
     dis.push({ v: Q.clean(parte / (M - parte) * 100), mis: 'e-porcentaje-base' });
     otros.forEach(e => dis.push({ v: Q.pctComp(t.id)[e], mis: 'e-porcentaje-base' }));
     const masasTxt = Object.keys(comp).map(e => comp[e] + '(' + ND(CAT().masas[e]) + ')').join(' + ');
-    return numero(R, { q: '¿Qué porcentaje en masa de ' + nEl(t.el) + ' contiene el compuesto llamado «' + nombre + '» (nombre en el sistema ' + SIST[sist] + ')?', ans: t.pct, u: '%', f: fPct(d), d, dis,
+    return numero(R, { q: '¿Qué porcentaje en masa de ' + nEl(t.el) + ' contiene el compuesto llamado «' + nombre + '» (nombre en la nomenclatura ' + NOMEN[sist] + ')?', ans: t.pct, u: '%', f: fPct(d), d, dis,
       masas: Object.keys(comp), especies: [t.id], key: ['A3', t.id, t.el, sist].join('|'),
       verif: { f: 'pctComp', args: [t.id], res: { [t.el]: t.pct } },
       sol: { qsol: true, datos: [T('Nombre: ') + T(nombre)], piden: 'El porcentaje en masa de ' + nEl(t.el) + ' en el compuesto.',
@@ -331,7 +332,7 @@
     const dis = [{ v: n * Mel, mis: 'e-masa-molar-subindice' }, { v: X - mEl, mis: 'e-porcentaje-base' }, { v: X / M * Mel * 1, mis: 'e-masa-molar-subindice' }, { v: X * Mel / (M - sub * Mel), mis: 'e-porcentaje-base' }];
     sibs.forEach(s => dis.push({ v: Q.clean(X * (Q.parse(s).comp[t.el] || 0) * Mel / mas(s)), mis: 'm-oso-ico-stock' }));
     dis.push({ v: Q.clean(n * sub), mis: 'e-atomos-vs-moleculas' });
-    return numero(R, { q: '¿Qué masa de ' + nEl(t.el) + ' hay en ' + qty(X, 'g') + ' de «' + nombre + '» (nombre ' + SIST[sist].split(' ')[0].toLowerCase() + ')?', ans: mEl, u: 'g', dis,
+    return numero(R, { q: '¿Qué masa de ' + nEl(t.el) + ' hay en ' + qty(X, 'g') + ' de «' + nombre + '» (nomenclatura ' + NOMEN[sist] + ')?', ans: mEl, u: 'g', dis,
       masas: Object.keys(comp), especies: [t.id], key: ['A4', t.id, t.el, sist, n].join('|'),
       verif: { f: 'masaMolar', args: [t.id], res: M },
       sol: { qsol: true, datos: ['m = ' + ND(X) + '\\ \\mathrm{g}', T('Nombre: ') + T(nombre)], piden: 'La masa de ' + nEl(t.el) + ' contenida en la muestra.', ecuacion: null,
@@ -375,7 +376,7 @@
     }
     const pasos = [[T('Electrones de valencia: ') + m.suma, '\\Rightarrow ' + (m.tot / 2) + T(' pares')]];
     pasos[0] = [T('Electrones de valencia: ') + m.suma];
-    pasos.push([T('Átomo central ') + Q.ce(m.rp.central) + T(': ') + nX(m.axe) + T(' regiones de enlace y ') + m.k + T(' pares libres')]);
+    pasos.push([T('Átomo central ') + Q.ce(m.rp.central) + T(': ') + nX(m.axe) + T(' regiones de enlace, ' + libresTxt(m.k))]);
     pasos.push([axeTex(m.axe) + '\\ \\Rightarrow\\ ' + T('geometría electrónica ' + m.gE + ', molecular ' + m.gM)]);
     if (!m.ion) pasos.push([T(E.polaridadInfo(id).motivo.replace(/ΔEN/g, 'diferencia de electronegatividad'))]);
     const resTxt = v === 0 && !m.ion ? m.gM + ', ' + polTxt(pol) : v === 2 ? m.tot + ' e; ' + m.gM : libresTxt(m.k) + ', ' + m.gE + ' / ' + m.gM;
@@ -430,19 +431,20 @@
 
   // ---------- B3 · comparar puntos de ebullición por las fuerzas ----------
   const PARES_PE = [['H2O', 'H2S'], ['HF', 'HCl'], ['HF', 'HBr'], ['NH3', 'H2S'], ['H2O', 'CH4'], ['NH3', 'CH4'], ['CH3OH', 'CH4'], ['H2S', 'CH4'], ['H2S', 'SiH4'], ['C2H5OH', 'H2S'], ['CH3OH', 'H2S'], ['H2O2', 'H2S'], ['HF', 'CH4'], ['HCl', 'CH4']];
-  P.push({ d: 3, kind: 'pasos', tipo: 'Punto de ebullición y fuerzas intermoleculares', micro: null, gen: R => {
+  P.push({ d: 3, kind: 'pasos', tipo: 'Punto de ebullición y fuerzas intermoleculares', micro: 'mc-puente-h', gen: R => {
     const par = R.pick(PARES_PE), orden = R.int(0, 1), menor = R.int(0, 1) === 1;
     const [hi, lo] = par;
     if (!E.preguntable(hi, 'fim') || !E.preguntable(lo, 'fim')) return null;
     const A = orden ? lo : hi, B = orden ? hi : lo;
     const dh = razonFim(hi), dl = razonFim(lo);
     const ganador = menor ? lo : hi, perdedor = menor ? hi : lo;
-    const frase = (x, y) => ceT(x) + ': entre sus moléculas hay ' + FNOM[razonFim(x)] + ', ' + (menor ? 'más débiles' : 'más intensas') + ' que las ' + (razonFim(y) === 'puente-h' ? 'de ' : razonFim(y) === 'dipolo' ? 'de tipo ' : 'de ') + FNOM[razonFim(y)].replace('fuerzas de ', '').replace('fuerzas ', '') + ' de ' + ceT(y);
+    const pte = x => razonFim(x) === 'puente-h', cmp = x => (menor ? 'más débiles' : pte(x) ? 'más intensos' : 'más intensas');
+    const frase = (x, y) => ceT(x) + ': entre sus moléculas hay ' + FNOM[razonFim(x)] + ', ' + cmp(x) + ' que ' + (pte(y) ? 'los puentes de hidrógeno' : 'las ' + FNOM[razonFim(y)]) + ' de ' + ceT(y);
     const ok = frase(ganador, perdedor);
     const wr = [];
     wr.push({ t: frase(perdedor, ganador), mis: cuentaH(perdedor) > 0 && razonFim(perdedor) !== 'puente-h' ? 'm-puente-h-cualquier-h' : null });
-    const mayorM = mas(perdedor) > mas(ganador) ? perdedor : (mas(ganador) > mas(perdedor) ? ganador : null);
-    if (mayorM) wr.push({ t: ceT(mayorM) + ': ' + (menor ? 'tiene la menor' : 'tiene la mayor') + ' masa molar, por eso ' + (menor ? 'hierve a menor' : 'hierve a mayor') + ' temperatura', mis: 'n2-fim-por-masa' });
+    // Quien ordena solo por la masa: se ofrece cuando esa idea lleva a la otra sustancia (si lleva a la misma, la opción sería discutible).
+    if (menor ? mas(perdedor) < mas(ganador) : mas(perdedor) > mas(ganador)) wr.push({ t: ceT(perdedor) + ': tiene ' + (menor ? 'la menor masa molar, por eso hierve a menor' : 'la mayor masa molar, por eso hierve a mayor') + ' temperatura', mis: 'n2-fim-por-masa' });
     wr.push({ t: ceT(ganador) + ': sus enlaces covalentes internos son ' + (menor ? 'más débiles' : 'más fuertes') + ' y hay que romperlos para hervir', mis: 'e-fim-intramolecular' });
     wr.push({ t: ceT(perdedor) + ': tiene ' + (cuentaH(perdedor) > cuentaH(ganador) ? 'más' : 'menos') + ' átomos de hidrógeno, por lo que ' + (menor ? 'hierve a menor' : 'hierve a mayor') + ' temperatura', mis: cuentaH(perdedor) > cuentaH(ganador) ? 'm-puente-h-cualquier-h' : null });
     wr.push({ t: 'Hierven a la misma temperatura, porque las dos sustancias son moléculas covalentes', mis: 'e-fim-intramolecular' });
@@ -458,7 +460,7 @@
 
   // ---------- B4 · ordenar tres sustancias por punto de ebullición ----------
   const TERNAS_PE = [['CH4', 'H2S', 'H2O'], ['CH4', 'HCl', 'HF'], ['SiH4', 'H2S', 'H2O'], ['CH4', 'H2S', 'NH3'], ['SiH4', 'HCl', 'HF'], ['CH4', 'SiH4', 'H2O'], ['CH4', 'SiH4', 'H2S'], ['CH4', 'H2S', 'CH3OH']];
-  P.push({ d: 3, kind: 'pasos', tipo: 'Ordenar puntos de ebullición', micro: null, gen: R => {
+  P.push({ d: 3, kind: 'pasos', tipo: 'Ordenar puntos de ebullición', micro: 'mc-puente-h', gen: R => {
     const base = R.pick(TERNAS_PE), mayorAMenor = R.int(0, 1) === 1;
     if (!base.every(x => E.preguntable(x, 'fim'))) return null;
     const mostrado = shuf(R, base);
@@ -483,7 +485,7 @@
 
   // ---------- B5 · solubilidad: semejante disuelve a semejante ----------
   const SOLUTOS = [['NH3', 'polar'], ['CH3OH', 'polar'], ['C2H5OH', 'polar'], ['HF', 'polar'], ['HCHO', 'polar'], ['NaCl', 'ionico'], ['KCl', 'ionico'], ['KNO3', 'ionico'], ['NaOH', 'ionico'], ['CH4', 'no'], ['CCl4', 'no'], ['CS2', 'no'], ['C2H4', 'no'], ['Cl2', 'no'], ['SiH4', 'no']];
-  P.push({ d: 3, kind: 'pasos', tipo: 'Solubilidad y polaridad', micro: null, gen: R => {
+  P.push({ d: 3, kind: 'pasos', tipo: 'Solubilidad y polaridad', micro: 'mc-puente-h', gen: R => {
     const [s, tipo] = R.pick(SOLUTOS);
     const nop = ['CCl4', 'CS2'].find(x => x !== s) ? R.pick(['CCl4', 'CS2'].filter(x => x !== s)) : 'CCl4';
     const orden = R.int(0, 1);
@@ -716,7 +718,7 @@
       verif: { f: 'limitante', args: [rx, n], res: { lim: L_.id } },
       sol: { qsol: true, datos: rs.map(s => Q.ce(s.id) + ':\\ ' + n[s.id] + T(' moléculas')), piden: 'Qué queda al final de la reacción.', ecuacion: rx,
         idea: 'Los coeficientes son proporciones de partículas: se busca cuántas «veces» de la ecuación alcanza cada reactivo; la menor es la del limitante.',
-        pasos: rs.map(s => [Q.ce(s.id) + ':\\ \\dfrac{' + n[s.id] + '}{' + s.coef + '} = ' + ND(n[s.id] / s.coef)]).concat([[T('Limitante: ') + Q.ce(L_.id) + T('; se completan ' + xL + ' veces la ecuación')]]),
+        pasos: rs.map(s => [Q.ce(s.id) + ':\\ \\dfrac{' + n[s.id] + '}{' + s.coef + '} = ' + NP(n[s.id] / s.coef)]).concat([[T('Limitante: ') + Q.ce(L_.id) + T(xL === 1 ? '; la ecuación ocurre 1 vez' : '; la ecuación ocurre ' + xL + ' veces')]]),
         fig: figSi({ kind: 'reaccionParticulas', rx, antes: n, despues: fin }), res: mix(final(fin)) } });
   } });
 
@@ -891,8 +893,8 @@
     const pas = [['\\mathrm{X}:\\ ' + T('período ' + ub(ex[0]).periodo + ', grupo ' + ub(ex[0]).grupo + ' ⇒ ') + Q.ce(ex[0])], ['\\mathrm{Z}:\\ ' + T('período ' + ub(ex[1]).periodo + ', grupo ' + ub(ex[1]).grupo + ' ⇒ ') + Q.ce(ex[1])]];
     if (!covalente) pas.push([cr.tex]);
     pas.push(['\\Delta EN = ' + ND(Math.max(CAT().elementos[c].en, CAT().elementos[a].en)) + ' - ' + ND(Math.min(CAT().elementos[c].en, CAT().elementos[a].en)) + ' = ' + ND(te.dEN) + '\\ \\Rightarrow\\ ' + T('enlace ' + tipo)]);
-    pas.push([T('Nombre (' + SIST[sist].split(' ')[0] + '): ' + nombre)]);
-    return texto(R, { q: 'El elemento $\\mathrm{X}$ tiene la configuración electrónica ' + cfgTxt + ' y el elemento $\\mathrm{Z}$ tiene ' + cfgs[1] + '. Forman un compuesto binario. ¿Cuáles son su fórmula, su nombre en el sistema ' + SIST[sist] + ' y su tipo de enlace? ' + E.criterioTex(),
+    pas.push([T('Nombre (nomenclatura ' + NOMEN[sist] + '): ' + nombre)]);
+    return texto(R, { q: 'El elemento $\\mathrm{X}$ tiene la configuración electrónica ' + cfgTxt + ' y el elemento $\\mathrm{Z}$ tiene ' + cfgs[1] + '. Forman un compuesto binario. ¿Cuáles son su fórmula, su nombre en la nomenclatura ' + NOMEN[sist] + ' y su tipo de enlace? ' + E.criterioTex(),
       ok, wr, especies: [id], key: ['D5', id, sist, ord].join('|'),
       verif: { f: 'nombre', args: [id, sist], res: nombre },
       sol: { qsol: true, datos: cfgs.map(s => s.replace(/\$/g, '')), piden: 'La fórmula, el nombre y el tipo de enlace.', idea: 'La configuración da el grupo; el grupo da la carga del ion (o los electrones que se comparten); el cruce de cargas da la fórmula; la diferencia de electronegatividad da el tipo de enlace.',

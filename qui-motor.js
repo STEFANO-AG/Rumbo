@@ -592,12 +592,14 @@
     return 'El reactivo limitante es $' + Q.ce(res.lim) + '$: se consume por completo y fija cuánto producto se forma.' +
       (sob.length ? ' Sobra ' + sob.join(' y ') + ' (reactivo en exceso).' : '');
   };
-  // "Conservación de la masa: $4{,}0 + 16 = 18 + 2{,}0 = 20\ \mathrm{g}$ ✓" (masa inicial de reactivos = productos + sobrantes)
+  // "Conservación de la masa: $4 + 16 = 18 + 2 = 20\ \mathrm{g}$ ✓" (masa inicial de reactivos = productos + sobrantes)
   Q.verifMasaTxt = (rxId, mol0, o) => {
     o = Object.assign({ sig: 2 }, o || {});
     const res = Q.limitante(rxId, mol0), sps = Q.especiesRx(rxId);
-    const num = x => (o.d != null ? Q.n(x, o.d) : Q.ns(x, o.sig));
     const izq = [], der = [];
+    // Con hasta 2 decimales exactos se muestran todos, sin ceros de sobra: así la suma que ve el estudiante cuadra.
+    const dec = x => [0, 1, 2].find(k => Math.abs(x * 10 ** k - Math.round(x * 10 ** k)) < 1e-6);
+    const num = x => (dec(x) != null ? Q.n(x, dec(x)) : o.d != null ? Q.n(x, o.d) : Q.ns(x, o.sig));
     let mi = 0, mf = 0;
     sps.forEach((s, i) => {
       const M = Q.masaMolar(s.id);

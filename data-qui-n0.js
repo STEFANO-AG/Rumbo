@@ -871,7 +871,7 @@
       why: { ok: 'El coeficiente multiplica la fórmula completa (cuántas moléculas); el subíndice pertenece a la fórmula y define qué sustancia es.',
         wr: [{ t: 'El coeficiente y el subíndice cuentan átomos de la misma manera.', mis: 'm-coef-igual-subindice' }, { t: 'Los subíndices se pueden cambiar sin que cambie la sustancia.', mis: null }, { t: 'Solo cambia el estado físico de la sustancia.', mis: null }, { t: 'El coeficiente es el número de elementos distintos.', mis: 'n0-contar-simbolos' }] },
       key: key('cvs', a, b, n, orient, estilo), especies: [a, b],
-      sol: solC('Un coeficiente delante de la fórmula dice cuántas moléculas hay; un subíndice dentro de la fórmula cuenta átomos y fija qué sustancia es.',
+      sol: solC('El coeficiente dice cuántas moléculas hay. El subíndice cuenta átomos dentro de una molécula y fija qué sustancia es.',
         ['$' + Q.ce(a, { coef: n }) + '$: ' + n + ' moléculas, con ' + n * totAt(a) + ' átomos en total.', '$' + Q.ce(b) + '$: una molécula de otra sustancia, con ' + totAt(b) + ' átomos.'], txt('Son cosas distintas'), 'Cambiar un subíndice cambia la sustancia; cambiar el coeficiente solo cambia la cantidad ✓')
     });
   }));

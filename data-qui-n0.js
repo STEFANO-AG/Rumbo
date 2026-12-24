@@ -1039,7 +1039,7 @@
       ideas: [
         { t: '1. Materia y átomos',
           macro: 'Materia es todo lo que tiene masa y ocupa un lugar en el espacio: un trozo de $\\ce{Fe}$, el agua de un vaso, el aire de un globo (aunque no se vea). La luz, el calor y el sonido no son materia: son formas de energía.',
-          submicro: 'Toda la materia está formada por partículas diminutas. La más pequeña de un elemento que conserva sus propiedades es el átomo. Los átomos se representan con esferas de colores: un color por elemento.',
+          submicro: 'Toda la materia está formada por partículas diminutas. La más pequeña de un elemento que conserva sus propiedades químicas es el átomo. Los átomos se representan con esferas de colores: un color por elemento.',
           simbolico: 'Cada elemento tiene un símbolo de una o dos letras: $\\ce{H}$, $\\ce{O}$, $\\ce{Na}$, $\\ce{Cl}$. La primera letra siempre es mayúscula y la segunda, si existe, minúscula.' },
         { t: '2. Elemento',
           macro: 'Un elemento es una sustancia pura que no se puede descomponer en otras más simples por métodos químicos: hierro, cobre, azufre, oxígeno, helio.',

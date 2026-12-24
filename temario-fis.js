@@ -8,9 +8,9 @@
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_FIS = {
-  "version": "2026-B",
-  "fuente": "Guía de estudio para el examen de admisión a carreras de tercer nivel 2026-B, Escuela Politécnica Nacional",
-  "url": "https://www.epn.edu.ec/wp-content/uploads/2026/05/guia_estudio_2026.pdf",
+  "version": "2027-A",
+  "fuente": "Guía de estudio para el examen de admisión a carreras de tercer nivel 2027-A, Escuela Politécnica Nacional",
+  "url": "https://www.epn.edu.ec/wp-content/uploads/2026/12/4.-Guia_estudio_2027-A.pdf",
   "bibliografia": [
     "Hewitt, P. G. (2016). Física conceptual (12.ª ed.). Pearson. → estilo de las preguntas conceptuales",
     "Serway, R. A. y Vuille, C. (2018). Fundamentos de física (10.ª ed.). Cengage. → estilo de los problemas numéricos"
@@ -18,13 +18,13 @@ window.RUMBO_TEMARIO_FIS = {
   "examen": {
     "modalidad": "Digital, presencial, opción múltiple",
     "preguntas": 20,
-    "minutos": 120,
+    "minutos": 40,
     "minutosMatematica": 90,
     "opciones": 4,
     "calculadora": false,
     "requiereAprobarMatematica": true,
     "puntajeTotal": 1000,
-    "nota": "Tiempos según la especificación del proyecto. La guía 2026-B dice 'hasta 60 minutos' por área: confírmalo y cámbialo aquí si hace falta."
+    "nota": "20 preguntas en 40 minutos (60 con el tiempo adicional por discapacidad), 4 opciones y sin descuento: Lineamientos de admisión de la EPN, Resolución CD-043-2026. La guía 2027-A dice hasta 120 minutos para Física, Química y Lenguaje juntas: 40 cada una."
   },
   "umbrales": {
     "teoria": 60,

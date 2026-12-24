@@ -1790,7 +1790,7 @@
   const PLR = [[37, 0.25], [37, 0.5], [53, 0.5]];
   C.f40 = {
     pista: 'Divide el problema en etapas y elige el principio de cada una: choques → momento lineal; subir o bajar sin rozamiento → energía; con rozamiento → W_nc = ΔEm o segunda ley; tiempos → cinemática; fuerzas en un instante (lo alto de un rizo) → segunda ley.',
-    objetivo: ['Dividir un problema largo en etapas', 'Elegir el principio correcto en cada etapa', 'Resolver en el tiempo del examen (unos 6 minutos por pregunta) sin calculadora'],
+    objetivo: ['Dividir un problema largo en etapas', 'Elegir el principio correcto en cada etapa', 'Resolver en el tiempo del examen (unos 2 minutos por pregunta) sin calculadora'],
     teoria: BOARD({
       idea: '<p>Las preguntas difíciles del examen mezclan dos o tres temas. El truco no es una fórmula nueva: es separar el problema en etapas y usar en cada una el principio que corresponde. La respuesta de una etapa es el dato de la siguiente.</p>',
       ley: '<b>Qué usar en cada etapa:</b> <ul><li>Choque o explosión (instante corto): $\\sum \\vec{p}_i = \\sum \\vec{p}_f$.</li><li>Cambio de altura o resorte, sin rozamiento: $E_{m,i} = E_{m,f}$.</li><li>Con rozamiento: $W_{nc} = \\Delta E_m$, o $\\sum F = m\\,a$ y MRUV.</li><li>Pregunta por un TIEMPO: cinemática (MRUV o caída libre).</li><li>Fuerza en un punto de una curva: $\\sum F_c = m\\,v^2/r$.</li></ul>',

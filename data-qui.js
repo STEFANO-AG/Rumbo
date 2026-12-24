@@ -115,7 +115,7 @@
   W.RUMBO_SUBJECTS = W.RUMBO_SUBJECTS || [];
   W.RUMBO_SUBJECTS.push({
     id: 'qui', name: 'Química', short: 'QUÍ', color: 'qui', weight: 0.2, tags: ['EPN'],
-    desc: 'Estructura de la materia y reacciones químicas, según la guía EPN 2026-B. Sin calculadora: cada problema da las masas atómicas.',
+    desc: 'Estructura de la materia y reacciones químicas, según la guía EPN 2027-A. Sin calculadora: cada problema da las masas atómicas.',
     why: 'Química vale 20 % en la EPN',
     fisMode: true, niveles, topics, temario: T, MIS: K.MIS || {}, ERR: {}, MICRO: K.MICRO || {},
     qhExtra: q => (W.RQUI_CURSO && W.RQUI_CURSO.tablaBtn ? W.RQUI_CURSO.tablaBtn(q) : '')

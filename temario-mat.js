@@ -10,10 +10,10 @@
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_MAT = {
-  "version": "EPN 2026-B · PAA (USFQ)",
+  "version": "EPN 2027-A · PAA (USFQ)",
   "fuentes": [
-    "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2026-B (propósito: evaluar el razonamiento algebraico, geométrico y trigonométrico).",
-    "Universidad San Francisco de Quito: guía de estudio de la Prueba de Aptitud Académica (PAA, College Board)."
+    "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2027-A (propósito: evaluar el razonamiento algebraico, geométrico y trigonométrico).",
+    "College Board: guía de estudio y prueba de práctica de la Prueba de Aptitud Académica (PAA), la que usa la USFQ."
   ],
   "bibliografia": [
     "Stewart, J., Redlin, L. y Watson, S. Precálculo: matemáticas para el cálculo (6.ª ed.). Cengage.",
@@ -29,12 +29,12 @@ window.RUMBO_TEMARIO_MAT = {
   "objetivoPorDefecto": "AMBOS",
   "examenes": {
     "EPN": { "nombre": "Simulacro EPN · Matemática", "modalidad": "Digital, presencial, opción múltiple", "preguntas": 30, "minutos": 90, "opciones": 4, "puntajeTotal": 1000, "calculadora": false,
-      "nota": "La guía 2026-B no menciona calculadora: solo permite cédula, confirmación impresa y lápiz o esfero. Matemática es habilitante: solo quien la aprueba rinde Física, Química y Lenguaje." },
-    "PAA": { "nombre": "Simulacro PAA · Razonamiento Matemático", "secciones": [ { "preguntas": 25, "minutos": 30 }, { "preguntas": 25, "minutos": 35 } ], "opciones": 5, "calculadora": false,
-      "cuadricula": { "columnas": 4, "porSeccion": 5 }, "puntoDecimal": true,
-      "nota": "Preguntas de 5 opciones (A–E) y de respuesta propia en una cuadrícula de 4 columnas (dígitos, punto decimal y barra de fracción). Sin calculadora." }
+      "nota": "30 preguntas en 90 minutos: Lineamientos de admisión, Resolución CD-043-2026, y guía 2027-A. Ningún documento menciona la calculadora: solo se lleva identificación, comprobante y lápiz o esferográfico. Matemática es habilitante: solo quien la aprueba rinde Física, Química y Lenguaje." },
+    "PAA": { "nombre": "Simulacro PAA · Matemáticas", "secciones": [ { "preguntas": 55, "minutos": 60 } ], "opciones": 4, "calculadora": false,
+      "cuadricula": { "columnas": 4, "porSeccion": 10 }, "puntoDecimal": true,
+      "nota": "Prueba de práctica del College Board: 55 ejercicios en 60 minutos; del 1 al 45 con 4 opciones (A–D) y del 46 al 55 con respuesta en una cuadrícula de 4 columnas. La guía dice que no hay descuento y que no hace falta calculadora. (La versión anterior tenía 2 × 25 preguntas y 5 opciones.)" }
   },
-  "opcionesPorEstilo": { "EPN": 4, "PAA": 5, "AMBOS": 4 },
+  "opcionesPorEstilo": { "EPN": 4, "PAA": 4, "AMBOS": 4 },
   "umbrales": {
     "teoria": 60,
     "dominio": 85,
@@ -99,7 +99,7 @@ window.RUMBO_TEMARIO_MAT = {
     "ambos": { "mt15": "f02", "mt62": "f05" },
     "deMatematicaAFisica": { "mt31": "f01", "mt14": "f03" }
   },
-  "fueraDeAlcance": ["cálculo (límites, derivadas, integrales)", "logaritmos y funciones exponenciales", "números complejos", "matrices y determinantes", "series y sumatorias", "ecuaciones trigonométricas", "funciones trigonométricas inversas", "gráficas de funciones trigonométricas", "cónicas distintas de la circunferencia", "vectores", "permutaciones y combinaciones con fórmulas", "estadística inferencial", "aptitud espacial abstracta (estaba en el examen EPN 2024, no en la guía 2026-B)"],
+  "fueraDeAlcance": ["cálculo (límites, derivadas, integrales)", "logaritmos y funciones exponenciales", "números complejos", "matrices y determinantes", "series y sumatorias", "ecuaciones trigonométricas", "funciones trigonométricas inversas", "gráficas de funciones trigonométricas", "cónicas distintas de la circunferencia", "vectores", "permutaciones y combinaciones con fórmulas", "estadística inferencial", "aptitud espacial abstracta (estaba en el examen EPN 2024, no en la guía 2027-A)"],
   "niveles": [
     { "id": "n0", "nombre": "Nivel 0 · Bases", "base": true,
       "desc": "Solo se habilita si el diagnóstico lo pide, sin importar qué tan básico sea. Cada tema se puede saltar con su test.",

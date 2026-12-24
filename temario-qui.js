@@ -1,10 +1,10 @@
 /* Temario de Química · Rumbo — ÚNICO archivo de configuración (modelo: temario-mat.js / temario-fis.js).
    Para actualizar el temario edita solo este archivo. Un tema con "activo": false no existe para la app
    (ni ruta, ni simulacros, ni diagnóstico); los prereq que apunten a temas inactivos se ignoran.
-   Los temas del nivel "ext" (fuera del temario EPN 2026-B) se activan poniendo "activo": true. */
+   Los temas del nivel "ext" (fuera del temario EPN 2027-A) se activan poniendo "activo": true. */
 window.RUMBO_TEMARIO_QUI = {
-  "version": "EPN 2026-B",
-  "fuente": "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2026-B (propósito: evaluar conocimientos básicos sobre la estructura de la materia y las reacciones químicas).",
+  "version": "EPN 2027-A",
+  "fuente": "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2027-A (propósito: evaluar conocimientos básicos sobre la estructura de la materia y las reacciones químicas).",
   "bibliografia": [
     "Chang, R. y Goldsby, K. Química (12.ª ed.). McGraw-Hill.",
     "Hein, M., Willard, S. y Arena, S. Fundamentos de química. Cengage."
@@ -15,14 +15,14 @@ window.RUMBO_TEMARIO_QUI = {
     "nombre": "Simulacro EPN · Química",
     "modalidad": "Digital, presencial, opción múltiple",
     "preguntas": 20,
-    "minutos": 120,
+    "minutos": 40,
     "opciones": 4,
     "puntajeTotal": 1000,
     "calculadora": false,
     "requiereAprobarMatematica": true,
     "distribucion": { "u1": 5, "u2": 5, "u3": 5, "u4": 5 },
     "dificultad": { "1": 4, "2": 10, "3": 6 },
-    "nota": "La guía dice 'hasta 120 minutos'; el número de preguntas (20) sale del formato EPN que ya usa Rumbo: confírmalo aquí."
+    "nota": "20 preguntas en 40 minutos (60 con el tiempo adicional por discapacidad), 4 opciones y sin descuento: Lineamientos de admisión de la EPN, Resolución CD-043-2026. La guía 2027-A dice hasta 120 minutos para Física, Química y Lenguaje juntas: 40 cada una."
   },
   "umbrales": { "teoria": 60, "dominio": 85, "pruebaSubtema": 80, "exoneracion": 85, "certezaAlta": 4, "reintentoHoras": 24 },
   "repasoDias": [1, 3, 7, 14, 30, 60],
@@ -136,7 +136,7 @@ window.RUMBO_TEMARIO_QUI = {
         { "id": "qu50", "codigo": "N2", "titulo": "Problemas combinados tipo examen", "prereq": ["qu42", "qu44", "qu35", "qu23"], "minutos": 90, "activo": true }
       ] },
     { "id": "ext", "nombre": "Temas adicionales (desactivados)",
-      "desc": "Fuera del temario EPN 2026-B. Solo aparecen si se activan aquí.",
+      "desc": "Fuera del temario EPN 2027-A. Solo aparecen si se activan aquí.",
       "temas": [
         { "id": "qx01", "codigo": "X.1", "titulo": "Gases", "prereq": ["qu44"], "minutos": 60, "activo": false },
         { "id": "qx02", "codigo": "X.2", "titulo": "Soluciones y concentración", "prereq": ["qu41"], "minutos": 60, "activo": false },

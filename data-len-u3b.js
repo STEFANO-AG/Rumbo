@@ -3,7 +3,7 @@
  * Falacias: clasificación de Copi, Cohen y McMahon, Introducción a la lógica (falacias de relevancia, de inducción
  * defectuosa, de presuposición y de ambigüedad). Los casos son originales; los datos de los párrafos expositivos se
  * verificaron (ver FUENTES al final).
- * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo ('PAA' = 5 opciones), gen(R, {nopt}) }.
+ * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo, gen(R, {nopt}) }.
  */
 (function (root) {
   'use strict';
@@ -111,7 +111,7 @@
   C.ln31 = {
     objetivo: ['Reconocer la oración temática, las oraciones de apoyo y el cierre de un párrafo.', 'Detectar la oración que rompe la unidad del párrafo.', 'Elegir el conector que expresa la relación correcta (adición, contraste, causa, consecuencia, ejemplo, orden, conclusión).', 'Identificar a qué se refieren los pronombres y las expresiones como «esto» o «ese proceso».', 'Ordenar oraciones para formar un párrafo coherente y escribir párrafos propios.'],
     teoria: RL.clase({
-      intro: 'Un párrafo es un conjunto de oraciones que desarrollan UNA idea. La EPN pregunta por la estructura y los conectores; la PAA, en «mejorar párrafos», te pide eliminar, mover o unir oraciones de un borrador.',
+      intro: 'Un párrafo es un conjunto de oraciones que desarrollan UNA idea. La guía de la EPN incluye la construcción de párrafos. La parte de Redacción de la PAA pide quitar, unir o agregar oraciones en un texto.',
       reglas: [
         { t: '1. Estructura', regla: '<b>Oración temática</b> (la idea) → <b>oraciones de apoyo</b> (datos, pasos, causas, ejemplos) → <b>cierre</b> (conclusión o consecuencia, opcional).', html: RL.bandas([{ rol: 'tema', t: 'Separar los residuos en casa es el primer paso para reciclar.' }, { rol: 'apoyo', t: 'Si el papel se mezcla con restos de comida, ya no puede aprovecharse.' }, { rol: 'apoyo', t: 'En cambio, limpio y separado, se convierte en materia prima.', cx: ['En cambio'] }, { rol: 'cierre', t: 'Por lo tanto, un hábito sencillo tiene un efecto grande.', cx: ['Por lo tanto'] }]) },
         { t: '2. Unidad', regla: 'Todas las oraciones hablan de la idea de la oración temática. Una oración puede tratar el mismo tema general y aun así no pertenecer: «El cóndor es el ave nacional» no va en un párrafo sobre cómo los páramos regulan el agua.', cuando: 'Pregúntate de cada oración: ¿ayuda a explicar la idea principal o solo menciona algo relacionado?' },
@@ -216,7 +216,7 @@
           pide: 'arma el párrafo: elige la secuencia de números romanos que da un orden lógico.', donde: 'busca la oración que no depende de ninguna (la temática). Después sigue las pistas: «Primero», «Luego», «Finalmente», y expresiones como «esas semillas» o «ese vapor», que necesitan algo antes.', key: `p31o:${pi}:${perm.join('')}`
         });
       } },
-      // 6) Mejorar párrafos (formato PAA): qué cambio mejora el borrador.
+      // 6) Mejorar párrafos: qué cambio mejora el borrador.
       { d: 3, nivel: 'correccion', kind: 'problema', estilo: 'PAA', tipoTxt: 'Corrección · mejorar párrafos', gen: (R, o) => {
         const pi = R.int(0, PB.length - 1), p = PB[pi], k = R.int(2, p.o.length), ors = conIntrusa(p, k), n = ors.length;
         const cx = p.cx.find(c => c[0] !== 1) || null;

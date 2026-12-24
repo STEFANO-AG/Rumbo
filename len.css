@@ -21,6 +21,19 @@
 .ll .lno-l{font-size:.9em;text-transform:none}
 .ll .lt{white-space:pre}
 .ll.ind .lt{padding-left:1.6em}
+/* Poemas (espacio entre estrofas), segmentos con oraciones numeradas y gráficos que acompañan a un texto. */
+.ll.sep{margin-top:.9em}
+.ltx-or{line-height:1.75;max-width:62ch}
+.ltx-or .lpn{font-family:system-ui,sans-serif;font-size:.8em;font-weight:700;color:var(--len)}
+.ltx-h:has(+.ltx-or){margin-left:0}
+.lgr{margin:14px 0 6px;font-family:system-ui,sans-serif;font-size:.95rem;line-height:1.4}
+.lgr figcaption{font-weight:700;margin:0 0 8px}
+.lgr-b{display:grid;gap:8px;max-width:460px}
+.lgr-f{display:grid;grid-template-columns:7.5em 1fr 3em;gap:8px;align-items:center}
+.lgr-z{display:block;border-left:2px solid var(--line-strong)}
+.lgr-v{display:block;height:18px;background:var(--len);border-radius:0 4px 4px 0}
+.lgr-x{font-variant-numeric:tabular-nums}
+.lgr-n{margin:8px 0 0}
 .ltx-meta{margin:8px 0 0;font-size:.75rem}
 .ltx .w{border-radius:2px}
 .ltx.marking .w{cursor:pointer}

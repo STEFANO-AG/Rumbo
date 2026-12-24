@@ -1,4 +1,4 @@
-/* Rumbo · Curso de Física para el examen de admisión de la EPN (guía 2026-B).
+/* Rumbo · Curso de Física para el examen de admisión de la EPN (guía 2027-A).
  * Usa el motor compartido (curso.js) y le agrega lo propio de Física:
  *  - el diagnóstico (partes A herramientas, B conceptual con figuras, C problemas; adaptativo; certeza 1–5);
  *  - la respuesta abierta con número y unidad (se acepta ±2 % y se revisa la unidad);

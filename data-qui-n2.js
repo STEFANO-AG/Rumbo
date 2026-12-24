@@ -927,7 +927,7 @@
         submicro: tx`Las partículas: el mayor nivel ocupado da el período; los electrones de valencia dan el grupo; la carga nuclear efectiva y el número de capas explican radio, energía de ionización y electronegatividad. Un catión es menor que su átomo y un anión es mayor.`,
         simbolico: tx`$[\mathrm{Ne}]\,3s^{2}\,3p^{5}$ $\Rightarrow$ período 3, grupo $10 + 7 = 17$: $\ce{Cl}$. Para un ion de transición se vuelve al átomo agregando primero los electrones $4s$: $[\mathrm{Ar}]\,3d^{5}$ con carga $3+$ es $\ce{Fe^3+}$ ($Z = 18 + 5 + 3 = 26$), paramagnético con 5 electrones desapareados.` },
       { t: '6. Estrategia de examen',
-        macro: tx`Lo que se ve: 20 preguntas en 120 minutos, es decir, unos 6 minutos por pregunta; los problemas combinados son los más largos.`,
+        macro: tx`Lo que se ve: 20 preguntas en 40 minutos, es decir, unos 2 minutos por pregunta; los problemas combinados son los más largos.`,
         submicro: tx`Las partículas: la pregunta casi siempre trae trampas hechas con errores comunes (invertir la relación molar, olvidar el coeficiente, usar la masa en vez de los moles, ignorar los pares libres). Las opciones incorrectas son los resultados de esos errores.`,
         simbolico: tx`Haz el problema SIN mirar las opciones; luego compáralas. Comprueba el orden de magnitud (una masa real no supera la teórica), las unidades y que las fórmulas sean neutras. Si dos pasos te toman más de dos minutos, marca la pregunta y vuelve después.` }
     ],

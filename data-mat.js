@@ -40,7 +40,7 @@
 
   // ---------- Opciones ----------
   // Numérica exacta: la correcta y distractores con el error que delatan. Si faltan, se completa con vecinos
-  // (sin error asociado). Siempre 5 opciones: la app muestra 4 (estilo EPN) o 5 (estilo PAA).
+  // (sin error asociado). Siempre 5 opciones: la app muestra las 4 primeras (EPN y PAA vigente).
   // o: { u: unidad, lhs: 'x', deg: true, forma: 'simplificada'|'fraccion'|'racionalizada', pos: solo positivos, mixed, dec }
   function autoExtra(a) {
     a = norm(a);
@@ -13998,7 +13998,7 @@
       return out;
     } });
   }
-  const ACT = T.activar || {};
+  const ACT = T.activar || {}, NPAA = (T.opcionesPorEstilo || {}).PAA || 4;
   const TAGS = { EPN: ['EPN'], PAA: ['PAA'], AMBOS: ['EPN', 'PAA'] };
   const SH = T.compartidoConFisica || {};
   const topics = [], niveles = [];
@@ -14008,13 +14008,13 @@
       const c = C[tm.id], nopt = (T.opcionesPorEstilo || {})[tm.etiqueta] || 4;
       const pre = c ? c.preguntas.filter(p => !p.act || ACT[p.act]) : [];
       const main = pre.map(p => wrap(p, nopt, false));
-      // Versiones que solo usan los simulacros PAA: 5 opciones (A–E) y respuesta en cuadrícula.
+      // Versiones que solo usan los simulacros PAA: opción múltiple y respuesta en cuadrícula.
       const hid = [];
       pre.forEach((p, i) => {
         if ((p.tag || tm.etiqueta) === 'EPN') return;                  // la plantilla puede tener su propia etiqueta
         const id = tm.id + '-' + (i + 1);
-        hid.push(Object.assign(wrap(p, 5, false), { id: id + 'p', hidden: true, of: id, grid: false }));
-        if (p.kind !== 'concepto' && p.grid !== false) hid.push(Object.assign(wrap(p, 5, true), { id: id + 'g', hidden: true, of: id, grid: true }));
+        hid.push(Object.assign(wrap(p, NPAA, false), { id: id + 'p', hidden: true, of: id, grid: false }));
+        if (p.kind !== 'concepto' && p.grid !== false) hid.push(Object.assign(wrap(p, NPAA, true), { id: id + 'g', hidden: true, of: id, grid: true }));
       });
       const equiv = [];
       if (SH.ambos && SH.ambos[tm.id]) equiv.push({ sid: 'fis', tid: SH.ambos[tm.id] });

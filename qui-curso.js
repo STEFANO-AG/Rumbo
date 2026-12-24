@@ -1,10 +1,10 @@
-/* Rumbo · Curso de Química para el examen de admisión de la EPN (guía 2026-B) · diseño §10 · subtarea T21.
+/* Rumbo · Curso de Química para el examen de admisión de la EPN (guía 2027-A) · diseño §10 · subtarea T21.
  * Usa el motor compartido (curso.js) con sid 'qui' y estado en S.quic, y le agrega lo propio de Química:
  *  - el diagnóstico A–D (algoritmo puro en qui-diag.js): ítems de tres niveles (respuesta → razón → certeza),
  *    adaptativo con el mapa de prerrequisitos, pausable y con un máximo de 60 minutos;
  *  - el informe en lenguaje simple: nivel por subtema, concepciones erróneas, plan y horas estimadas;
  *  - el examen de cada unidad (curso.js) usa el % de la unidad en el diagnóstico para la ganancia normalizada g;
- *  - los simulacros EPN de Química (opción múltiple, hasta 120 min, sin Nivel 0, instancias que no se repiten);
+ *  - los simulacros EPN de Química (opción múltiple, 40 min, sin Nivel 0, instancias que no se repiten);
  *  - los editores de respuesta (qui-editor.js: RQUI_ED.dispatch);
  *  - la prioridad de Matemática en el plan diario mientras Matemática no sea "competente" (nivel 3 de 5);
  *  - el interruptor "Tabla periódica disponible en el examen" (apagado por defecto; S.quic.tabla);
@@ -336,7 +336,7 @@
           const S = A.S, maxI = dg.cfg.maxI, mins = Math.round(dg.cfg.maxMs / 60000), sk = ctxD().hecho('qu01');
           setView(`${backLink('#/hoy', 'Hoy')}<h1>Diagnóstico de Química</h1><p class="sub">Unos ${mins} minutos como máximo, sin calculadora y sin ayuda. Puedes pausarlo y seguir otro día. No es una nota: sirve para armar tu ruta.</p>
             ${A.isUnlocked('qui') ? '' : `<div class="notice info lockline">${icon('lock')}<span>Al terminarlo se desbloquea Química: sus subtemas, la práctica, las tarjetas de memoria y los simulacros.</span></div>`}
-            ${hayViejo(S) && !A.isUnlocked('qui') ? '<div class="notice">Química cambió por completo (temario EPN 2026-B). Tu diagnóstico anterior quedó como «versión anterior» y no cuenta: tienes que repetirlo.</div>' : ''}
+            ${hayViejo(S) && !A.isUnlocked('qui') ? '<div class="notice">Química cambió por completo (temario EPN 2027-A). Tu diagnóstico anterior quedó como «versión anterior» y no cuenta: tienes que repetirlo.</div>' : ''}
             <div class="card"><h3>Cómo funciona</h3><ul>
               <li><b>Parte A · Matemática para química:</b> fracciones, porcentajes, regla de tres, despeje y notación científica.${sk ? ' <b>Se salta:</b> ya la aprobaste en Matemática o Física.' : ' Se salta si ya la aprobaste en Matemática o Física.'}</li>
               <li><b>Parte B · Química básica:</b> unidades, materia, partículas, configuración electrónica, tabla periódica y nomenclatura.</li>
@@ -445,7 +445,7 @@
       const hoyOrig = EXT.hoyCards;
       EXT.hoyCards = canPrimary => {
         const S = A.S;
-        if (!A.isUnlocked('qui') && hayViejo(S) && !A.diagGoing('qui')) return [`<div class="card mission"><h3>Repite el diagnóstico de Química</h3><p class="meta">${sw(FS)}Química · Temario EPN 2026-B</p><p class="muted small">Química cambió por completo: tu diagnóstico anterior quedó como «versión anterior» y no abre la materia nueva. El nuevo dura unos ${DGC.minutosMax || 60} minutos y se puede pausar.</p><a class="btn ${canPrimary ? 'primary' : ''}" href="#/materia/qui">Ir al diagnóstico</a></div>`];
+        if (!A.isUnlocked('qui') && hayViejo(S) && !A.diagGoing('qui')) return [`<div class="card mission"><h3>Repite el diagnóstico de Química</h3><p class="meta">${sw(FS)}Química · Temario EPN 2027-A</p><p class="muted small">Química cambió por completo: tu diagnóstico anterior quedó como «versión anterior» y no abre la materia nueva. El nuevo dura unos ${DGC.minutosMax || 60} minutos y se puede pausar.</p><a class="btn ${canPrimary ? 'primary' : ''}" href="#/materia/qui">Ir al diagnóstico</a></div>`];
         return hoyOrig ? hoyOrig(canPrimary) : [];
       };
 

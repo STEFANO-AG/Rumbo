@@ -6,7 +6,7 @@
  * comas optativas (después de un complemento breve al inicio, antes de «pero» en oraciones cortas, enumeraciones
  * complejas con punto y coma), «le» por «les» (solo se enseña como forma recomendada) y relativos que pueden ser
  * especificativos o explicativos (solo se usan con nombres propios, donde el inciso es obligatorio).
- * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo ('PAA' = 5 opciones), soloPAA, gen(R, {nopt}) }.
+ * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo, soloPAA (reconocer errores: 5 opciones), gen(R, {nopt}) }.
  */
 (function (root) {
   'use strict';
@@ -137,7 +137,7 @@
           si: ['Me dijo: «Lee “Cien años de soledad”».', 'El volcán —según los técnicos— sigue activo.', '¿Vienes?'], no: ['Vienes?', 'Esperé, esperé.....'] },
         { t: '5. Mayúsculas', regla: 'Mayúscula al inicio de un texto y después de punto, y en los nombres propios. Con <b>minúscula</b>: los días, los meses y los gentilicios.', si: ['El lunes 3 de marzo llegaron los ecuatorianos.'], no: ['El Lunes 3 de Marzo llegaron los Ecuatorianos.'] }
       ],
-      cierre: 'En la PAA (reconocer errores) revisa siempre en este orden: ¿hay una coma entre el sujeto y el verbo? ¿Un inciso abierto y no cerrado? ¿Falta la coma de un vocativo o de un conector? ¿Faltan los signos de apertura?'
+      cierre: 'En los ejercicios de reconocer errores revisa siempre en este orden: ¿hay una coma entre el sujeto y el verbo? ¿Un inciso abierto y no cerrado? ¿Falta la coma de un vocativo o de un conector? ¿Faltan los signos de apertura?'
     }),
     ej: [[0, 11], [2, 5], [1, 3]],
     errores: ['Poner coma entre un sujeto largo y su verbo: «El informe que presentaron los técnicos, señala…».', 'Abrir un inciso y olvidar la segunda coma: «Quito, la capital está…».', 'Escribir coma antes de la «y» final de una enumeración simple.', 'Omitir los signos de apertura ¿ y ¡.', 'Escribir los días, los meses y los gentilicios con mayúscula.', 'Poner dos puntos entre el verbo y su complemento: «Compré: pan y leche».'],
@@ -253,7 +253,7 @@
   };
 
   // =====================================================================================
-  // 3.5 Mejorar oraciones (formato PAA: la parte subrayada; A repite el original)
+  // 3.5 Mejorar oraciones (la parte subrayada; A repite el original)
   // =====================================================================================
   // [marco con [parte], índice de la correcta, [[texto, etiqueta, por qué]] (el 0 es el original)]
   const M = [
@@ -296,9 +296,9 @@
   };
   const PROBS = ['dequeismo', 'queismo', 'redundancia', 'paralelismo', 'gerundio', 'modificador', 'haber', 'pasivarefl', 'tiempos'];
   C.ln35 = {
-    objetivo: ['Corregir el dequeísmo y el queísmo con la prueba de «eso».', 'Escribir enumeraciones con paralelismo y ubicar los modificadores junto a lo que modifican.', 'Eliminar redundancias y usar el gerundio solo para acciones simultáneas o anteriores.', 'Resolver ítems de «mejorar oraciones» de la PAA.'],
+    objetivo: ['Corregir el dequeísmo y el queísmo con la prueba de «eso».', 'Escribir enumeraciones con paralelismo y ubicar los modificadores junto a lo que modifican.', 'Eliminar redundancias y usar el gerundio solo para acciones simultáneas o anteriores.', 'Resolver ejercicios de «mejorar oraciones».'],
     teoria: RL.clase({
-      intro: 'En «mejorar oraciones» la PAA subraya una parte y da cinco versiones: la (A) repite el original. Buscas la versión correcta según la norma, clara y sin palabras de más, que diga lo mismo. Estos son los problemas que más aparecen.',
+      intro: 'En «mejorar oraciones» hay una parte subrayada y varias versiones: la (A) repite el original. Buscas la versión correcta según la norma, clara y sin palabras de más, que diga lo mismo. Estos son los problemas que más aparecen.',
       reglas: [
         { t: '1. Dequeísmo y queísmo: la prueba de «eso»', regla: 'Cambia «que…» por «eso». Si dirías «pienso eso», no lleva «de»; si dirías «me acuerdo de eso», sí lleva «de».', si: ['Pienso que llegará.', 'Me acuerdo de que llovía.', 'Estoy seguro de que aprobaré.', 'Es posible que llueva.'], no: ['Pienso de que llegará.', 'Me acuerdo que llovía.', 'Estoy seguro que aprobaré.', 'Es posible de que llueva.'] },
         { t: '2. Paralelismo', regla: 'Los elementos que se coordinan (con «y», «o», comas) deben tener la misma forma: todos sustantivos, todos infinitivos, todos oraciones.', si: ['Cursos de natación, de baile y de guitarra.'], no: ['Cursos de natación, de baile y aprender guitarra.'] },

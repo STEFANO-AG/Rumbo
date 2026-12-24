@@ -154,7 +154,7 @@ window.RQUI_CAT = window.RQUI_CAT || {};
       formas: [
         { enlaces: [[0, 1, 2], [0, 2, 1]], libres: [1, 2, 3], cf: [1, 0, -1] },
         { enlaces: [[0, 1, 1], [0, 2, 2]], libres: [1, 3, 2], cf: [1, -1, 0] }],
-      axe: 'AX2E', gElec: 'trigonal plana', gMol: 'angular', angulo: '119^{\\circ}', anguloNum: [119.5], anguloTipo: 'real', anguloIdeal: 120,
+      axe: 'AX2E', gElec: 'trigonal plana', gMol: 'angular', angulo: '119^{\\circ}', anguloNum: [119], anguloTipo: 'real', anguloIdeal: 120,
       polar: true, fim: ['london', 'dipolo'], octeto: 'cumple', ambiguo: true,
       nota: 'Algunos libros dibujan $\\ce{O=S=O}$ con octeto expandido (cargas formales cero) y otros la forma con octeto y resonancia: no se pregunta su Lewis. La geometría sí.' },
     'SO3': { carga: 0, central: 'S', atomos: [a('S', 0), a('O', 2), a('O', 3), a('O', 3)], enlaces: [[0, 1, 2], [0, 2, 1], [0, 3, 1]], cf: [2, 0, -1, -1], resonancia: 3,

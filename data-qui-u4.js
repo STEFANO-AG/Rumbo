@@ -163,7 +163,7 @@
     intro: tx`<p>En el laboratorio no se cuentan átomos: se pesan. El <b>mol</b> es el puente entre lo que medimos con la balanza (gramos) y lo que ocurre entre partículas (átomos, moléculas, iones). Con él una ecuación química, que habla de partículas, se convierte en una receta en gramos. Esta clase es la base de toda la unidad: las fórmulas empíricas (4.2) y los cálculos estequiométricos (4.4) son conversiones mol ↔ gramos ↔ partículas.</p>`,
     ideas: [
       { t: 'El mol: una «docena» gigantesca',
-        macro: tx`Una cucharada de agua (unos $18\ \mathrm{g}$), un clavo grande de hierro ($56\ \mathrm{g}$) o una cucharadita de sal ($58{,}5\ \mathrm{g}$) contienen cada uno UN mol de partículas. Son cantidades que se pueden pesar y tocar.`,
+        macro: tx`Una cucharada grande de agua (unos $18\ \mathrm{g}$), un trozo de hierro de $56\ \mathrm{g}$ o unas diez cucharaditas de sal ($58{,}5\ \mathrm{g}$) contienen cada uno UN mol de partículas. Son cantidades que se pueden pesar y tocar.`,
         submicro: tx`Un mol es la cantidad de sustancia que contiene $6{,}02 \times 10^{23}$ partículas: el número de Avogadro, $N_A$. Las partículas pueden ser átomos ($\ce{Fe}$), moléculas ($\ce{H2O}$) o unidades fórmula de un compuesto iónico ($\ce{NaCl}$, que no forma moléculas). Igual que una docena son 12 cosas, un mol son $6{,}02 \times 10^{23}$ cosas: el número es enorme porque las partículas son diminutas.`,
         simbolico: tx`$N = n \cdot N_A$, con $N_A = 6{,}02 \times 10^{23}\ \mathrm{mol^{-1}}$. Ejemplo: $0{,}5\ \mathrm{mol}$ de $\ce{CO2}$ son $0{,}5 \times 6{,}02 \times 10^{23} = 3{,}01 \times 10^{23}$ moléculas. Al revés, $n = \dfrac{N}{N_A}$: $1{,}204 \times 10^{24}$ átomos de $\ce{Fe}$ son $2\ \mathrm{mol}$.` },
       { t: 'Masa molar: la masa de un mol',
@@ -656,11 +656,11 @@
         if (Math.abs(sub1(ox, 'O') / sub1(ox, me) - Math.round(sub1(ox, 'O') / sub1(ox, me))) > 0.1) { const r = sub1(ox, 'O') / sub1(ox, me); cands.push({ ns: [1, Math.round(r)], mis: 'e-empirica-redondeo' }); cands.push({ ns: [1, Math.floor(r)], mis: 'e-empirica-redondeo' }); }
         const r3 = ratioDe([mMe, mO]); if (r3 && r3.every(x => x <= 12)) cands.push({ ns: r3, mis: 'u4-masas-como-moles' });
         void rm;
-        return K.rep(R, { q: 'Se calienta al aire una muestra de ' + nomEl(me) + ' (' + cd(me) + ') hasta que se oxida por completo. La primera balanza marca la masa del metal y la segunda, la del óxido que se formó. ¿Cuál es la proporción de átomos ' + cd(me) + ' : ' + cd('O') + ' en el óxido?',
+        return K.rep(R, { q: 'Una muestra de ' + nomEl(me) + ' (' + cd(me) + ') se une por completo con oxígeno y forma un óxido. La primera balanza marca la masa del metal y la segunda, la del óxido que se formó. ¿Cuál es la proporción de átomos ' + cd(me) + ' : ' + cd('O') + ' en el óxido?',
           ok: prop([me, 'O'], e.ns), wr: ratioWr([me, 'O'], e.ns, cands),
           fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: mMe, rotulo: 'Metal' }, { tipo: 'mechero' }, { tipo: 'balanza', lectura: mOx, rotulo: 'Óxido' }] },
           masas: [me, 'O'], especies: [me, ox], key: 'balox|' + ox + '|' + k,
-          sol: { qsol: true, idea: 'La masa aumenta porque se une oxígeno del aire: la masa de oxígeno es la diferencia. Luego se comparan MOLES de átomos.', datos: ['m(' + ce(me) + ') = ' + G(mMe, 'g'), 'm(\\text{óxido}) = ' + G(mOx, 'g')],
+          sol: { qsol: true, idea: 'La masa aumenta porque se une oxígeno: la masa de oxígeno es la diferencia. Luego se comparan MOLES de átomos.', datos: ['m(' + ce(me) + ') = ' + G(mMe, 'g'), 'm(\\text{óxido}) = ' + G(mOx, 'g')],
             pasos: [['m(' + ce('O') + ') = ' + N(mOx) + ' - ' + N(mMe) + ' = ' + G(mO, 'g')], tablaEmp([me, 'O'], [mMe, mO])], res: '\\text{óxido: } ' + ce(ox),
             verif: 'Conservación de la masa: metal $+$ oxígeno $= ' + N(mMe) + ' + ' + N(mO) + ' = ' + N(mOx) + '\\ \\mathrm{g}$ ✓' } });
       } },
@@ -865,7 +865,7 @@
           tx`Combustión (combustible $+$ $\ce{O2}$ $\to$ $\ce{CO2}$ $+$ $\ce{H2O}$): ${'$' + Q.rxTex('ch4-c', { estados: false }) + '$'}.`, tx`Neutralización (ácido $+$ base $\to$ sal $+$ agua): ${'$' + Q.rxTex('hcl-naoh', { estados: false }) + '$'}; es un caso de doble desplazamiento.`] },
       { t: 'Números de oxidación',
         macro: tx`Al hierro oxidado lo llamamos «óxido de hierro(III)»: ese III es un número de oxidación. Indica cuántos electrones «perdió» el hierro, contándolos como si todos los enlaces fueran iónicos.`,
-        submicro: tx`Es una carga formal asignada a cada átomo con reglas: el elemento libre tiene 0; el $\ce{H}$, $+1$ (en hidruros metálicos, $-1$); el $\ce{O}$, $-2$ (en peróxidos, $-1$); los alcalinos, $+1$; los alcalinotérreos, $+2$. La suma vale 0 en un compuesto neutro y es igual a la carga en un ion.`,
+        submicro: tx`Es una carga aparente: la que tendría el átomo si los electrones de cada enlace fueran del más electronegativo. Reglas: el elemento libre tiene 0; el $\ce{H}$, $+1$ ($-1$ con metales y con elementos menos electronegativos que él, como Si o B); el $\ce{O}$, $-2$ (en peróxidos, $-1$); los alcalinos, $+1$; los alcalinotérreos, $+2$. La suma vale 0 en un compuesto neutro y es igual a la carga en un ion.`,
         simbolico: tx`Se escribe con el SIGNO ANTES del número, sobre el símbolo: $\overset{+7}{\ce{Mn}}$ en $\ce{KMnO4}$: $+1 + x + 4(-2) = 0 \Rightarrow x = +7$. La carga de un ion se escribe con el número antes del signo: $\ce{SO4^2-}$ tiene carga $2-$, y su azufre, número de oxidación $+6$.` },
       { t: 'Oxidación, reducción y agentes',
         macro: tx`Al sumergir un clavo de hierro en una solución azul de sulfato de cobre(II), el clavo se cubre de cobre rojizo y el azul se aclara: el hierro «le entrega» electrones a los iones de cobre.`,
@@ -1247,7 +1247,7 @@
         submicro: tx`El camino es el mismo hasta los moles de la sustancia buscada; al final se multiplica por $N_A$ (y por el subíndice si piden átomos).`,
         simbolico: tx`$9{,}0\ \mathrm{g}$ de $\ce{H2O}$ que se forman son $0{,}50\ \mathrm{mol}$, es decir $0{,}50 \times 6{,}02 \times 10^{23} = 3{,}01 \times 10^{23}$ moléculas.` },
       { t: 'Reactivo limitante y reactivo en exceso',
-        macro: tx`Con 10 panes y 3 lonchas de queso solo salen 3 sándwiches de un pan y una loncha... si cada sándwich lleva 2 panes, salen 3 y sobran 4 panes. El queso es el «limitante»: se acaba primero y fija cuánto se produce.`,
+        macro: tx`Cada sánduche lleva 2 panes y 1 rebanada de queso. Con 10 panes y 3 rebanadas salen 3 sánduches y sobran 4 panes. El queso es el «limitante»: se acaba primero y fija cuánto se produce.`,
         submicro: tx`En el dibujo hay 4 moléculas de $\ce{H2}$ y solo 1 de $\ce{O2}$. Cada $\ce{O2}$ reacciona con 2 $\ce{H2}$: se forman 2 $\ce{H2O}$ y sobran 2 $\ce{H2}$ (círculos punteados). El limitante es el $\ce{O2}$, aunque haya MÁS gramos de él que de $\ce{H2}$: lo que cuenta son las partículas (moles) y la proporción de la ecuación, no la masa.`,
         simbolico: tx`Se divide los moles de cada reactivo entre su coeficiente; el menor cociente es el limitante. Con $4{,}0\ \mathrm{g}$ de $\ce{H2}$ ($2{,}0\ \mathrm{mol}$) y $16\ \mathrm{g}$ de $\ce{O2}$ ($0{,}50\ \mathrm{mol}$): $\dfrac{2{,}0}{2} = 1{,}0$ y $\dfrac{0{,}50}{1} = 0{,}50$: limita el $\ce{O2}$. Tabla Inicial / Cambio / Final (mol): $$${Q.icfTex('h2-o2', Q.limitante('h2-o2', { H2: 2, O2: 0.5 }))}$$`,
         fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 1 }, despues: { H2O: 2, H2: 2 } } },

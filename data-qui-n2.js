@@ -22,7 +22,7 @@
     'n2-pureza-producto': { tipo: 'procedimiento', tema: 'qu44', micro: 'mc-regla3', t: 'Aplicar el porcentaje de pureza al producto en lugar de al reactivo impuro.',
       exp: String.raw`Las impurezas están en el REACTIVO: la pureza se aplica a la masa de muestra ANTES de pasar a moles y de buscar el limitante. Si la corriges al final, ya elegiste el limitante con una masa de reactivo que en realidad no hay, y el resultado puede ser otro.` },
     'n2-fim-por-masa': { tipo: 'procedimiento', tema: 'qu35', micro: null, t: 'Decidir quién hierve a mayor temperatura solo por su masa molar, sin mirar las fuerzas intermoleculares.',
-      exp: String.raw`La masa molar importa solo entre sustancias con el MISMO tipo de fuerza. Entre $\ce{H2O}$ ($18\un{g/mol}$) y $\ce{H2S}$ ($34\un{g/mol}$) gana el agua, que forma puentes de hidrógeno, aunque su masa sea menor. Primero se compara el tipo de fuerza (puente de hidrógeno $>$ dipolo-dipolo $>$ London) y solo después la masa o el tamaño.` },
+      exp: String.raw`La masa molar sola no decide. Entre $\ce{H2O}$ ($18\un{g/mol}$) y $\ce{H2S}$ ($34\un{g/mol}$) gana el agua, que forma puentes de hidrógeno, aunque su masa sea menor. Primero se compara el tipo de fuerza (puente de hidrógeno $>$ dipolo-dipolo $>$ London) y después la masa o el tamaño. Ese orden vale con masas parecidas: una molécula mucho más grande puede ganar solo con London.` },
     'n2-semejante-mal': { tipo: 'conceptual', tema: 'qu35', micro: null, t: 'Creer que una sustancia molecular se disuelve en cualquier disolvente, sin mirar la polaridad.',
       exp: String.raw`Semejante disuelve a semejante: las sustancias polares y iónicas se disuelven en disolventes polares (agua) y las no polares en disolventes no polares (como $\ce{CCl4}$). Que dos sustancias sean «moléculas» no basta: lo que decide son las fuerzas intermoleculares que pueden formar entre sí.` },
     'n2-sobrante-inicial': { tipo: 'cálculo', tema: 'qu44', micro: 'mc-relacion-molar', t: 'Dar como sobrante la masa inicial del reactivo en exceso, sin restar lo que reaccionó.',
@@ -361,7 +361,7 @@
       wr.push({ t: m.gM + '; molécula ' + polTxt(!pol), mis: pol ? null : 'm-enlace-polar-molecula-polar' });
       alt.slice(0, 3).forEach((g, i) => wr.push({ t: g + '; molécula ' + polTxt(i % 2 ? pol : !pol), mis: null }));
     } else if (v === 1 || (v === 0 && m.ion)) {
-      q = 'En la estructura de Lewis de ' + (m.ion ? 'el ion ' : 'la molécula ') + ceT(id) + ', ¿cuántos pares libres hay sobre el átomo central y cuáles son las geometrías electrónica y molecular?';
+      q = 'En la estructura de Lewis ' + (m.ion ? 'del ion ' : 'de la molécula ') + ceT(id) + ', ¿cuántos pares libres hay sobre el átomo central y cuáles son las geometrías electrónica y molecular?';
       ok = libresTxt(m.k) + '; electrónica ' + m.gE + '; molecular ' + m.gM;
       [m.k + 1, m.k - 1, m.k + 2].filter(k => k >= 0 && k <= 3).forEach(k => wr.push({ t: libresTxt(k) + '; electrónica ' + m.gE + '; molecular ' + m.gM, mis: 'e-lewis-conteo' }));
       if (m.gE !== m.gM) wr.push({ t: libresTxt(m.k) + '; electrónica ' + m.gE + '; molecular ' + m.gE, mis: 'm-geometria-sin-pares' }, { t: libresTxt(0) + '; electrónica ' + m.gE + '; molecular ' + m.gE, mis: 'm-geometria-sin-pares' });
@@ -452,7 +452,7 @@
       ok, wr, masas: Q.elementos([hi, lo]), especies: [hi, lo], key: ['B3', hi, lo, orden, menor ? 'menor' : 'mayor'].join('|'),
       verif: { f: 'fim', args: [hi], res: E.fim(hi) },
       sol: { qsol: true, datos: [Q.ce(hi) + T(' y ') + Q.ce(lo)], piden: 'La sustancia de ' + (menor ? 'menor' : 'mayor') + ' punto de ebullición.',
-        idea: 'Hervir vence las fuerzas ENTRE moléculas, no los enlaces dentro de ellas. Orden de intensidad: puentes de hidrógeno, dipolo-dipolo, London; la masa solo desempata entre fuerzas del mismo tipo.',
+        idea: 'Hervir vence las fuerzas ENTRE moléculas, no los enlaces dentro de ellas. Con masas parecidas, el orden es: puentes de hidrógeno, dipolo-dipolo, London. Una molécula mucho más grande puede ganar solo con London.',
         pasos: [[lin(hi)], [lin(lo)], [T('Mayor punto de ebullición: ') + Q.ce(hi)]], res: Q.ce(ganador) } });
   } });
 
@@ -477,12 +477,12 @@
     return texto(R, { q: 'Las sustancias ' + mostrado.map(ceT).join(', ') + ' son moleculares. Según sus fuerzas intermoleculares, ¿cuál es el orden de sus puntos de ebullición, de ' + (mayorAMenor ? 'mayor a menor' : 'menor a mayor') + '?',
       ok, wr, masas: Q.elementos(base), especies: base, key: ['B4', base.join(), mostrado.join(), mayorAMenor].join('|'),
       verif: { f: 'fim', args: [asc[2]], res: E.fim(asc[2]) },
-      sol: { qsol: true, datos: base.map(x => Q.ce(x)), piden: 'El orden de los puntos de ebullición.', idea: 'Se clasifica la fuerza intermolecular de cada una (puente de hidrógeno > dipolo-dipolo > London); si son del mismo tipo, manda la masa molar.',
+      sol: { qsol: true, datos: base.map(x => Q.ce(x)), piden: 'El orden de los puntos de ebullición.', idea: 'Se clasifica la fuerza intermolecular de cada una (puente de hidrógeno > dipolo-dipolo > London, con masas parecidas); si son del mismo tipo, hierve más alto la de mayor masa molar.',
         pasos: asc.map(x => [lin(x)]), res: T('de menor a mayor: ') + asc.map(x => Q.ce(x)).join('\\ <\\ ') } });
   } });
 
   // ---------- B5 · solubilidad: semejante disuelve a semejante ----------
-  const SOLUTOS = [['NH3', 'polar'], ['CH3OH', 'polar'], ['C2H5OH', 'polar'], ['HCl', 'polar'], ['HF', 'polar'], ['HCHO', 'polar'], ['NaCl', 'ionico'], ['KCl', 'ionico'], ['KNO3', 'ionico'], ['NaOH', 'ionico'], ['CH4', 'no'], ['CCl4', 'no'], ['CS2', 'no'], ['C2H4', 'no'], ['Cl2', 'no'], ['SiH4', 'no']];
+  const SOLUTOS = [['NH3', 'polar'], ['CH3OH', 'polar'], ['C2H5OH', 'polar'], ['HF', 'polar'], ['HCHO', 'polar'], ['NaCl', 'ionico'], ['KCl', 'ionico'], ['KNO3', 'ionico'], ['NaOH', 'ionico'], ['CH4', 'no'], ['CCl4', 'no'], ['CS2', 'no'], ['C2H4', 'no'], ['Cl2', 'no'], ['SiH4', 'no']];
   P.push({ d: 3, kind: 'pasos', tipo: 'Solubilidad y polaridad', micro: null, gen: R => {
     const [s, tipo] = R.pick(SOLUTOS);
     const nop = ['CCl4', 'CS2'].find(x => x !== s) ? R.pick(['CCl4', 'CS2'].filter(x => x !== s)) : 'CCl4';

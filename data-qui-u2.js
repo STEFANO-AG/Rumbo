@@ -775,14 +775,14 @@
       ideas: [
         {
           t: '1. Carga nuclear efectiva y apantallamiento (idea conceptual)',
-          macro: 'Un imán atrae menos un clavo si hay láminas de papel de por medio. Algo parecido pasa en el átomo: el núcleo atrae a los electrones externos, pero los electrones internos «se interponen» y debilitan esa atracción. No se mide con una balanza: se deduce de las propiedades que se pueden medir, como la facilidad de arrancar un electrón.',
+          macro: 'En un concierto, las filas de adelante te tapan parte del escenario. Algo parecido pasa en el átomo: el núcleo atrae a los electrones externos, pero los electrones internos «se interponen» y debilitan esa atracción. No se mide con una balanza: se deduce de las propiedades que se pueden medir, como la facilidad de arrancar un electrón.',
           submicro: 'El núcleo tiene $Z$ protones. Los electrones de las capas internas apantallan (tapan) parte de esa carga, así que un electrón externo siente una <b>carga nuclear efectiva</b> menor: $Z_{ef} \\approx Z - (\\text{electrones internos})$. <b>En un período</b> ($Z$ aumenta y los electrones nuevos entran en la MISMA capa) casi no hay más apantallamiento: $Z_{ef}$ <b>aumenta</b> hacia la derecha y el núcleo atrae más fuerte. <b>En un grupo</b>, cada fila agrega una capa interna: la distancia aumenta mucho y los electrones externos están más lejos.',
           simbolico: '$\\ce{Na}$: $Z = 11$, 10 electrones internos, $Z_{ef} \\approx 1$. $\\ce{Cl}$: $Z = 17$, 10 electrones internos, $Z_{ef} \\approx 7$. Mismo número de capas, mucha más atracción en el cloro: por eso el $\\ce{Cl}$ es más pequeño que el $\\ce{Na}$.'
         },
         {
           t: '2. Radio atómico',
           macro: 'El tamaño de un átomo se expresa con el <b>radio atómico</b> (en picómetros, $1\\un{pm} = 10^{-12}\\un{m}$): la mitad de la distancia entre los núcleos de dos átomos iguales unidos. Un mol de potasio ocupa más espacio que un mol de sodio y este más que uno de litio: los átomos de los metales alcalinos son cada vez más grandes hacia abajo.',
-          submicro: '<b>Aumenta hacia abajo en un grupo</b> (cada fila agrega un nivel de energía y los electrones externos están más lejos) y <b>disminuye hacia la derecha en un período</b> (aumenta la carga nuclear efectiva, que acerca los electrones al núcleo). El átomo más grande está abajo a la izquierda ($\\ce{Cs}$) y el más pequeño arriba a la derecha (sin contar gases nobles: $\\ce{F}$).',
+          submicro: '<b>Aumenta hacia abajo en un grupo</b> (cada fila agrega un nivel de energía y los electrones externos están más lejos) y <b>disminuye hacia la derecha en un período</b> (aumenta la carga nuclear efectiva, que acerca los electrones al núcleo). El átomo más grande está abajo a la izquierda ($\\ce{Cs}$) y el más pequeño arriba a la derecha (sin contar el $\\ce{H}$ ni los gases nobles: $\\ce{F}$).',
           simbolico: 'Período 3: $r(\\ce{Na}) = 186 > r(\\ce{Mg}) = 160 > r(\\ce{Al}) = 143 > r(\\ce{Si}) = 118 > r(\\ce{P}) = 110 > r(\\ce{S}) = 103 > r(\\ce{Cl}) = 99\\un{pm}$. Grupo 1: $r(\\ce{Li}) = 152 < r(\\ce{Na}) = 186 < r(\\ce{K}) = 227\\un{pm}$.',
           fig: { kind: 'tendenciaGrafica', prop: 'radio', elementos: ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl'], valores: true }
         },
@@ -795,7 +795,7 @@
         },
         {
           t: '4. Energía de ionización',
-          macro: 'Es la energía que hay que dar para arrancar un electrón a un átomo. Se mide en $\\un{kJ/mol}$. Con una llama o una chispa se arrancan fácilmente electrones al sodio o al potasio (de ahí el color de sus llamas), pero casi nunca a un gas noble, que los retiene con enorme fuerza.',
+          macro: 'Es la energía que hay que dar para arrancar un electrón a un átomo. Se mide en $\\un{kJ/mol}$. Al sodio y al potasio se les arranca un electrón con poca energía: por eso reaccionan con tanta facilidad. A un gas noble cuesta muchísimo más, porque lo retiene con enorme fuerza.',
           submicro: 'La <b>primera energía de ionización</b> ($EI_1$) es la energía necesaria para arrancar el electrón MÁS externo de un átomo neutro en estado gaseoso. <b>Aumenta hacia la derecha</b> en un período (mayor $Z_{ef}$, menor radio) y <b>disminuye hacia abajo</b> en un grupo (electrón más lejano y más apantallado). Los metales tienen $EI$ baja; los gases nobles, la más alta. Cada electrón siguiente cuesta más: $EI_2 > EI_1$, porque queda un ion positivo que retiene más a los electrones.',
           simbolico: '$\\ce{Na(g) -> Na+(g) + e-}$ con $EI_1 = 496\\un{kJ/mol}$. En el grupo 1: $\\ce{Li}$ $520$, $\\ce{Na}$ $496$, $\\ce{K}$ $419$, $\\ce{Rb}$ $403$, $\\ce{Cs}$ $376\\un{kJ/mol}$. Hay irregularidades pequeñas dentro de un período (por ejemplo entre el $\\ce{Be}$ y el $\\ce{B}$, o entre el $\\ce{N}$ y el $\\ce{O}$) que este curso no pregunta; la tendencia general es la que se evalúa.',
           fig: { kind: 'tendenciaGrafica', prop: 'ei1', elementos: ['Li', 'Na', 'K', 'Rb', 'Cs'], valores: true }
@@ -815,7 +815,7 @@
         },
         {
           t: '7. Carácter metálico',
-          macro: 'Un elemento es más metálico cuanto mejor conduce la electricidad, más brillo tiene y más fácilmente forma cationes. Sus óxidos disueltos en agua forman bases; los óxidos de los no metales forman ácidos. El cesio es el más metálico de la tabla; el flúor, el menos.',
+          macro: 'Un elemento es más metálico cuanto más fácilmente pierde electrones y forma cationes. Los metales, además, brillan y conducen la electricidad. Sus óxidos disueltos en agua forman bases; los óxidos de los no metales forman ácidos. El cesio es el más metálico de la tabla; el flúor, el menos.',
           submicro: 'El carácter metálico es la facilidad para <b>perder electrones</b>: va con una energía de ionización y una electronegatividad bajas. <b>Aumenta hacia abajo</b> en un grupo y <b>hacia la izquierda</b> en un período; es decir, se mueve al revés que la electronegatividad. Es la razón por la que en un mismo grupo se pasa de no metal a metal al bajar (del $\\ce{C}$ al $\\ce{Pb}$).',
           simbolico: 'Grupo 14: $\\ce{C}$ (no metal) $<$ $\\ce{Si}$, $\\ce{Ge}$ (metaloides) $<$ $\\ce{Sn}$, $\\ce{Pb}$ (metales). Período 3: $\\ce{Na}$ $>$ $\\ce{Mg}$ $>$ $\\ce{Al}$ $>$ $\\ce{Si}$ $>$ $\\ce{P}$ $>$ $\\ce{S}$ $>$ $\\ce{Cl}$.',
           fig: { kind: 'tablaPeriodica', bloques: false, tendencia: 'metalico' }

@@ -120,15 +120,15 @@
   // =====================================================================================
   // ---------- 0.1 Despeje ----------
   const DESP1 = [
-    { f: 'v = \\dfrac{d}{t}', x: 't', ok: 't = \\dfrac{d}{v}', wr: ['t = d\\,v', 't = \\dfrac{v}{d}', 't = d - v'], p: ['v\\,t = d', 't = \\dfrac{d}{v}'] },
-    { f: 'F = m\\,a', x: 'm', ok: 'm = \\dfrac{F}{a}', wr: ['m = F\\,a', 'm = \\dfrac{a}{F}', 'm = F - a'], p: ['\\dfrac{F}{a} = m'] },
-    { f: 'v = v_0 + a\\,t', x: 'a', ok: 'a = \\dfrac{v - v_0}{t}', wr: ['a = \\dfrac{v + v_0}{t}', 'a = \\dfrac{v}{t} - v_0', 'a = (v - v_0)\\,t'], p: ['v - v_0 = a\\,t', 'a = \\dfrac{v - v_0}{t}'] },
-    { f: 'p = m\\,v', x: 'v', ok: 'v = \\dfrac{p}{m}', wr: ['v = p\\,m', 'v = \\dfrac{m}{p}', 'v = p - m'], p: ['\\dfrac{p}{m} = v'] },
-    { f: 'P = \\dfrac{W}{t}', x: 't', ok: 't = \\dfrac{W}{P}', wr: ['t = W\\,P', 't = \\dfrac{P}{W}', 't = W - P'], p: ['P\\,t = W', 't = \\dfrac{W}{P}'] },
-    { f: 'E_p = m\\,g\\,h', x: 'h', ok: 'h = \\dfrac{E_p}{m\\,g}', wr: ['h = E_p\\,m\\,g', 'h = \\dfrac{m\\,g}{E_p}', 'h = \\dfrac{E_p}{m} - g'], p: ['\\dfrac{E_p}{m\\,g} = h'] },
-    { f: 'x = x_0 + v\\,t', x: 't', ok: 't = \\dfrac{x - x_0}{v}', wr: ['t = \\dfrac{x + x_0}{v}', 't = \\dfrac{x}{v} - x_0', 't = (x - x_0)\\,v'], p: ['x - x_0 = v\\,t', 't = \\dfrac{x - x_0}{v}'] },
-    { f: 'W = F\\,d\\cos\\theta', x: 'd', ok: 'd = \\dfrac{W}{F\\cos\\theta}', wr: ['d = W\\,F\\cos\\theta', 'd = \\dfrac{F\\cos\\theta}{W}', 'd = \\dfrac{W\\cos\\theta}{F}'], p: ['\\dfrac{W}{F\\cos\\theta} = d'] },
-    { f: 'F\\,\\Delta t = m\\,\\Delta v', x: '\\Delta t', ok: '\\Delta t = \\dfrac{m\\,\\Delta v}{F}', wr: ['\\Delta t = F\\,m\\,\\Delta v', '\\Delta t = \\dfrac{F}{m\\,\\Delta v}', '\\Delta t = m\\,\\Delta v - F'], p: ['\\Delta t = \\dfrac{m\\,\\Delta v}{F}'] }
+    { f: 'v = \\dfrac{d}{t}', x: 't', ok: 't = \\dfrac{d}{v}', wr: [{ t: '$t = d\\,v$', mis: 'despeje' }, { t: '$t = \\dfrac{v}{d}$', mis: 'despeje' }, { t: '$t = d - v$', mis: 'despeje' }], p: ['v\\,t = d', 't = \\dfrac{d}{v}'] },
+    { f: 'F = m\\,a', x: 'm', ok: 'm = \\dfrac{F}{a}', wr: [{ t: '$m = F\\,a$', mis: 'despeje' }, { t: '$m = \\dfrac{a}{F}$', mis: 'despeje' }, { t: '$m = F - a$', mis: 'despeje' }], p: ['\\dfrac{F}{a} = m'] },
+    { f: 'v = v_0 + a\\,t', x: 'a', ok: 'a = \\dfrac{v - v_0}{t}', wr: [{ t: '$a = \\dfrac{v + v_0}{t}$', mis: 'despeje' }, { t: '$a = \\dfrac{v}{t} - v_0$', mis: 'despeje' }, { t: '$a = (v - v_0)\\,t$', mis: 'despeje' }], p: ['v - v_0 = a\\,t', 'a = \\dfrac{v - v_0}{t}'] },
+    { f: 'p = m\\,v', x: 'v', ok: 'v = \\dfrac{p}{m}', wr: [{ t: '$v = p\\,m$', mis: 'despeje' }, { t: '$v = \\dfrac{m}{p}$', mis: 'despeje' }, { t: '$v = p - m$', mis: 'despeje' }], p: ['\\dfrac{p}{m} = v'] },
+    { f: 'P = \\dfrac{W}{t}', x: 't', ok: 't = \\dfrac{W}{P}', wr: [{ t: '$t = W\\,P$', mis: 'despeje' }, { t: '$t = \\dfrac{P}{W}$', mis: 'despeje' }, { t: '$t = W - P$', mis: 'despeje' }], p: ['P\\,t = W', 't = \\dfrac{W}{P}'] },
+    { f: 'E_p = m\\,g\\,h', x: 'h', ok: 'h = \\dfrac{E_p}{m\\,g}', wr: [{ t: '$h = E_p\\,m\\,g$', mis: 'despeje' }, { t: '$h = \\dfrac{m\\,g}{E_p}$', mis: 'despeje' }, { t: '$h = \\dfrac{E_p}{m} - g$', mis: 'despeje' }], p: ['\\dfrac{E_p}{m\\,g} = h'] },
+    { f: 'x = x_0 + v\\,t', x: 't', ok: 't = \\dfrac{x - x_0}{v}', wr: [{ t: '$t = \\dfrac{x + x_0}{v}$', mis: 'despeje' }, { t: '$t = \\dfrac{x}{v} - x_0$', mis: 'despeje' }, { t: '$t = (x - x_0)\\,v$', mis: 'despeje' }], p: ['x - x_0 = v\\,t', 't = \\dfrac{x - x_0}{v}'] },
+    { f: 'W = F\\,d\\cos\\theta', x: 'd', ok: 'd = \\dfrac{W}{F\\cos\\theta}', wr: [{ t: '$d = W\\,F\\cos\\theta$', mis: 'despeje' }, { t: '$d = \\dfrac{F\\cos\\theta}{W}$', mis: 'despeje' }, { t: '$d = \\dfrac{W\\cos\\theta}{F}$', mis: 'despeje' }], p: ['\\dfrac{W}{F\\cos\\theta} = d'] },
+    { f: 'F\\,\\Delta t = m\\,\\Delta v', x: '\\Delta t', ok: '\\Delta t = \\dfrac{m\\,\\Delta v}{F}', wr: [{ t: '$\\Delta t = F\\,m\\,\\Delta v$', mis: 'despeje' }, { t: '$\\Delta t = \\dfrac{F}{m\\,\\Delta v}$', mis: 'despeje' }, { t: '$\\Delta t = m\\,\\Delta v - F$', mis: 'despeje' }], p: ['\\Delta t = \\dfrac{m\\,\\Delta v}{F}'] }
   ];
   const DESP2 = [
     { f: 'E_c = \\tfrac{1}{2}m\\,v^2', x: 'v', ok: 'v = \\sqrt{\\dfrac{2E_c}{m}}', wr: [{ t: '$v = \\dfrac{2E_c}{m}$', mis: 'cuadrado' }, { t: '$v = \\sqrt{\\dfrac{E_c}{2m}}$', mis: 'mitad' }, { t: '$v = \\sqrt{\\dfrac{E_c}{m}}$', mis: 'mitad' }, { t: '$v = \\dfrac{\\sqrt{2E_c}}{m}$', mis: 'cuadrado' }], p: ['2E_c = m\\,v^2', 'v^2 = \\dfrac{2E_c}{m}', 'v = \\sqrt{\\dfrac{2E_c}{m}}'] },
@@ -309,10 +309,10 @@
         const div = R.int(0, 1), a = R.pick([2, 3, 4]), b = R.pick([2, 3]), m = R.int(-8, 8), k = R.int(-6, 6);
         if (m === 0 || k === 0) return null;
         const va = div ? a * b : a, vb = b, e = div ? m - k : m + k, ans = div ? (a) * Math.pow(10, e) : a * b * Math.pow(10, e);
-        const fmt = x => L.sci(x, 1);
+        const fmt = x => { const m = x / Math.pow(10, Math.floor(Math.log10(x) + 1e-9)); return L.sci(x, Math.abs(m - Math.round(m)) < 1e-6 ? 1 : 2); };
         return X(NUM(ans, '', [{ v: div ? a * Math.pow(10, m + k) : a * b * Math.pow(10, m - k), mis: 'prefijo' }, { v: (div ? a : a * b) * Math.pow(10, m * k), mis: 'prefijo' }, { v: (div ? a : a * b) * Math.pow(10, -e), mis: 'prefijo' }, { v: ans * 10, mis: 'prefijo' }], { f: fmt, noExtra: true }), {
           q: div ? `Calcula sin calculadora: $\\dfrac{${va} \\times 10^{${m}}}{${vb} \\times 10^{${k}}}$` : `Calcula sin calculadora: $(${va} \\times 10^{${m}})(${vb} \\times 10^{${k}})$`,
-          sol: { principio: div ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[div ? '\\dfrac{' + va + '}{' + vb + '}\\times 10^{' + m + ' - (' + k + ')} = ' + a + '\\times 10^{' + e + '}' : va + '\\cdot ' + vb + '\\times 10^{' + m + ' + (' + k + ')} = ' + a * b + '\\times 10^{' + e + '}']], res: fmt(ans), verif: 'Revisa el signo del exponente: ' + (div ? 'al dividir para $10^{' + k + '}$ el exponente ' + (k > 0 ? 'baja' : 'sube') + '.' : 'al multiplicar por $10^{' + k + '}$ el exponente ' + (k > 0 ? 'sube' : 'baja') + '.') },
+          sol: { principio: div ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[div ? '\\dfrac{' + va + '}{' + vb + '}\\times 10^{' + m + ' - ' + (k < 0 ? '(' + k + ')' : k) + '} = ' + a + '\\times 10^{' + e + '}' : va + '\\cdot ' + vb + '\\times 10^{' + m + ' + ' + (k < 0 ? '(' + k + ')' : k) + '} = ' + a * b + '\\times 10^{' + e + '}'].concat(!div && a * b >= 10 ? [fmt(ans)] : [])], res: fmt(ans), verif: 'Revisa el signo del exponente: ' + (div ? 'al dividir para $10^{' + k + '}$ el exponente ' + (k > 0 ? 'baja' : 'sube') + '.' : 'al multiplicar por $10^{' + k + '}$ el exponente ' + (k > 0 ? 'sube' : 'baja') + '.') },
           key: [div, a, b, m, k].join()
         });
       } },
@@ -611,7 +611,7 @@
         const askX = th === 30 ? false : th === 60 ? true : R.int(0, 1) === 1, ans = F * (askX ? c : s), oth = F * (askX ? s || 0.87 : c || 0.87);
         const ctx = R.pick(['Una persona jala una maleta con una correa', 'Un niño jala un carrito con una cuerda', 'Un tractor jala un tronco con un cable']);
         return X(NUM(ans, 'N', [{ v: oth, mis: 'cos-sen' }, { v: F, mis: 'componentes' }, { v: F - ans, mis: 'vec-suma' }]), {
-          q: `${ctx} que forma ${th}° con la horizontal. La tensión es de ${U(F, 'N')}. ¿Cuánto vale la componente ${askX ? 'horizontal (la que lo hace avanzar)' : 'vertical (la que tiende a levantarlo)'}?`,
+          q: `${ctx} que forma ${th}° con la horizontal. La tensión es de ${U(F, 'N')}. ¿Cuánto vale la componente ${askX ? 'horizontal (la que hace avanzar)' : 'vertical (la que jala hacia arriba)'}?`,
           fig: { kind: 'dcl', m: '', suelo: 1, fuerzas: [{ a: th, l: 'T', m: 0.85 }, askX ? { a: 0, l: 'T_x', m: 0.85 * Math.cos(th * Math.PI / 180), dash: true } : { a: 90, l: 'T_y', m: 0.85 * Math.sin(th * Math.PI / 180), dash: true }], arcos: [{ a1: 0, a2: th, l: th + '°' }] },
           sol: { datos: ['T = ' + D(F, 'N'), '\\theta = ' + th + '^{\\circ}'], incog: askX ? 'T_x' : 'T_y', principio: 'Ángulo medido desde la horizontal: $T_x = T\\cos\\theta$, $T_y = T\\sen\\theta$.', pasos: [[askX ? 'T_x = T\\cos\\theta' : 'T_y = T\\sen\\theta'], [(askX ? 'T_x' : 'T_y') + ' = ' + D(F, 'N') + '\\cdot ' + n(askX ? c : s)]], res: (askX ? 'T_x' : 'T_y') + ' = ' + D(ans, 'N'), verif: th === 37 || th === 53 ? `$\\sqrt{${n(F * 0.6)}^2 + ${n(F * 0.8)}^2} = ${n(F)}$ ✓` : 'Cada componente es menor que T ✓' }, key: 'tc' + th + F + askX + ctx });
       } },
@@ -803,7 +803,34 @@
           q: `La gráfica v–t muestra los primeros ${tm} s del movimiento de un carro que parte de x = 0. Si mantiene la misma aceleración, ¿qué distancia habrá recorrido a los ${U(tq, 's')}?`,
           fig: { kind: 'graf', pts: [[0, v0], [tm, v0 + a * tm]], yl: 'v (m/s)', pend: [0, tm] },
           sol: { principio: 'De la gráfica: $v_0$ es el corte con el eje y la pendiente es $a$. Luego, MRUV.', pasos: [['v_0 = ' + D(v0, 'm/s'), 'a = \\dfrac{' + (v0 + a * tm) + ' - ' + v0 + '}{' + tm + '} = ' + D(a, 'm/s^2')], ['x = v_0\\,t + \\tfrac{1}{2}a\\,t^2'], ['x = ' + D(v0, 'm/s') + '\\cdot ' + D(tq, 's') + ' + \\tfrac{1}{2}\\cdot ' + D(a, 'm/s^2') + '\\cdot (' + D(tq, 's') + ')^2']], res: 'x = ' + D(x, 'm'), verif: `Área del trapecio hasta ${tq} s: $\\dfrac{${v0} + ${v0 + a * tq}}{2}\\cdot ${tq} = ${n(x)}$ ✓` }, key: 'g2e' + v0 + a + tq, chk: { eq: [(2 * v0 + a * tq) / 2 * tq, x] } });
-      } }
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Distancia y desplazamiento', gen: CV([
+        R => {
+          const a = R.pick([30, 40, 50, 60, 80]), b = R.pick([10, 20]), [s, s2] = R.pick([['este', 'oeste'], ['norte', 'sur']]), qu = R.pick(['Una estudiante camina', 'Un perro corre', 'Un ciclista avanza']);
+          const o = (d, x, t) => `Distancia ${U(d, 'm')}; desplazamiento ${U(x, 'm')} hacia el ${t}.`;
+          return { q: `${qu} ${U(a, 'm')} hacia el ${s} y luego ${U(b, 'm')} hacia el ${s2}. ¿Cuáles son la distancia recorrida y el desplazamiento?`, ok: o(a + b, a - b, s),
+            wr: [{ t: o(a + b, a + b, s), mis: 'dist-despl' }, { t: o(a - b, a + b, s), mis: 'dist-despl' }, { t: o(a - b, a - b, s), mis: 'dist-despl' }],
+            s: `Distancia: todo el camino, $${a} + ${b} = ${a + b}\\un{m}$. Desplazamiento: del inicio al final, $${a} - ${b} = ${a - b}\\un{m}$ hacia el ${s}. El regreso suma en la distancia y resta en el desplazamiento.` };
+        }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: 'Velocidad media y rapidez media', gen: CV([
+        R => {
+          const [L0, t] = R.pick([[400, 80], [400, 100], [200, 40], [300, 60], [240, 60], [800, 200]]), v = L0 / t, [qu, don] = R.pick([['Una atleta da', 'a una pista'], ['Un ciclista da', 'a un parque'], ['Un caballo da', 'a un corral']]);
+          const o = (r, x) => `Rapidez media ${U(r, 'm/s')}; velocidad media ${U(x, 'm/s')}.`;
+          return { q: `${qu} una vuelta completa ${don} de ${U(L0, 'm')} y termina donde empezó. Tarda ${U(t, 's')}. ¿Cuáles son su rapidez media y su velocidad media?`, ok: o(v, 0),
+            wr: [{ t: o(v, v), mis: 'dist-despl' }, { t: o(0, v), mis: 'dist-despl' }, { t: o(t / L0, 0), mis: 'despeje' }],
+            s: `Rapidez media: distancia para tiempo, $\\dfrac{${L0}}{${t}} = ${v}\\un{m/s}$. Velocidad media: desplazamiento para tiempo. Terminó donde empezó: el desplazamiento es cero y la velocidad media también.` };
+        }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: '¿Gana o pierde rapidez?', micro: 'signos', gen: CV([
+        R => {
+          const sv = R.pick([1, -1]), sa = R.pick([1, -1]), v = R.pick([6, 8, 10, 12]), a = R.pick([2, 3]), gana = sv === sa, z = sv > 0 ? 'derecha' : 'izquierda', n1 = x => (x < 0 ? '-' : '') + Math.abs(x), v2 = sv * v + sa * a;
+          const o = (l, g) => `Va hacia la ${l} y ${g ? 'gana' : 'pierde'} rapidez.`;
+          return { q: `Hacia la derecha es positivo. Un carrito tiene velocidad $${n1(sv * v)}\\un{m/s}$ y aceleración $${n1(sa * a)}\\un{m/s^2}$. ¿Qué hace en ese instante?`, ok: o(z, gana),
+            wr: [{ t: o(z, !gana), mis: 'signo' }, { t: o(sv > 0 ? 'izquierda' : 'derecha', gana), mis: 'signo' }, { t: o(sv > 0 ? 'izquierda' : 'derecha', !gana), mis: 'signo' }],
+            s: `El signo de la velocidad dice hacia dónde va: hacia la ${z}. Un segundo después, la velocidad es $${n1(sv * v)} ${sa > 0 ? '+' : '-'} ${a} = ${n1(v2)}\\un{m/s}$. El número sin signo pasó de ${v} a ${Math.abs(v2)}: ${gana ? 'gana' : 'pierde'} rapidez.` };
+        }
+      ]) }
     ]
   };
 
@@ -826,7 +853,7 @@
         const g = R.pick([10, 10, 9.8]), t = R.pick([1, 2, 3, 4]), ask = R.pick(['v', 'h']), v = g * t, h = g * t * t / 2;
         const ctx = t >= 3 ? R.pick(['Una piedra se suelta desde un puente muy alto', 'Una tuerca se cae desde lo alto de una torre']) : R.pick(['Una piedra se suelta desde un puente', 'Una llave se cae desde un edificio', 'Una pelota se suelta desde un balcón']);
         if (ask === 'v') return X(NUM(v, 'm/s', [{ v: g * t * t, mis: 'cuadrado' }, { v: g * t / 2, mis: 'mitad' }, { v: g, mis: 'v0-a0' }, { v: h, mis: 'despeje' }]), {
-          q: `${ctx} y tarda ${U(t, 's')} en llegar al agua o al suelo. ¿Con qué rapidez llega? (Sin aire.)`, g,
+          q: `${ctx} y tarda ${U(t, 's')} en llegar abajo. ¿Con qué rapidez llega? (Sin aire.)`, g,
           fig: { kind: 'vert', h0: 1, edificio: 1, hl: 'h' },
           sol: { datos: ['v_0 = 0', 't = ' + D(t, 's'), 'g = ' + D(g, 'm/s^2')], incog: 'v', principio: 'Caída libre: MRUV con aceleración g hacia abajo (aquí usamos abajo positivo).', pasos: [['v = v_0 + g\\,t'], ['v = 0 + ' + D(g, 'm/s^2') + '\\cdot ' + D(t, 's')]], res: 'v = ' + D(v, 'm/s'), verif: 'Cada segundo gana ' + L.t(g) + ' m/s ✓' }, conv: 'Convención: hacia abajo es positivo.', key: 'cl' + g + t + ask });
         return X(NUM(h, 'm', [{ v: g * t * t, mis: 'mitad' }, { v: g * t / 2, mis: 'cuadrado' }, { v: g * t, mis: 'cuadrado' }]), {
@@ -907,7 +934,7 @@
         R => { const th = R.pick([37, 53]), v0 = R.pick([20, 25]); return { q: `Un balón se patea con ${U(v0, 'm/s')} a ${th}° sobre la horizontal. En el punto más alto, ¿cómo son su velocidad y su aceleración? (Sin aire.)`, g: 10, fig: { kind: 'proy', v0, ang: th, h0: 0, g: 10 }, ok: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$; aceleración g hacia abajo.`, wr: [{ t: 'Velocidad cero y aceleración cero.', mis: 'a0-cima' }, { t: 'Velocidad cero y aceleración g hacia abajo.', mis: 'cima-v0' }, { t: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$ y aceleración cero.`, mis: 'a0-cima' }], s: 'En la cima solo se anula la componente vertical de la velocidad; la horizontal ($v_0\\cos\\theta$) se mantiene todo el vuelo. La aceleración es g hacia abajo en todo momento.', k: 'cimaP' + th + v0 }; }
       ]) },
       { d: 2, kind: 'concepto', tipo: 'Independencia de movimientos', gen: CV([
-        R => { const h = R.pick([1, 5, 20]); return { q: `Desde una mesa de ${U(h, 'm')} de altura, una bola se lanza horizontalmente y, al mismo tiempo, otra igual se deja caer desde la misma altura. ¿Cuál llega primero al piso? (Sin aire.)`, fig: { kind: 'mesaProy' }, ok: 'Llegan al mismo tiempo.', wr: [{ t: 'La que se deja caer, porque recorre menos distancia.', mis: 'indep-mov' }, { t: 'La lanzada, porque va más rápido.', mis: 'indep-mov' }, { t: 'Depende de la masa de cada bola.', mis: 'pesado-cae' }], s: 'En vertical las dos empiezan con velocidad cero y caen con la misma aceleración g: tardan $t = \\sqrt{2h/g}$. La velocidad horizontal no cambia la caída; solo hace que la lanzada llegue más lejos.', k: 'indep' + h }; },
+        R => { const h = R.pick([1, 5, 20]); return { q: `Desde una plataforma a ${U(h, 'm')} del piso, una bola se lanza horizontalmente y, al mismo tiempo, otra igual se deja caer desde la misma altura. ¿Cuál llega primero al piso? (Sin aire.)`, fig: { kind: 'mesaProy' }, ok: 'Llegan al mismo tiempo.', wr: [{ t: 'La que se deja caer, porque recorre menos distancia.', mis: 'indep-mov' }, { t: 'La lanzada, porque va más rápido.', mis: 'indep-mov' }, { t: 'Depende de la masa de cada bola.', mis: 'pesado-cae' }], s: 'En vertical las dos empiezan con velocidad cero y caen con la misma aceleración g: tardan $t = \\sqrt{2h/g}$. La velocidad horizontal no cambia la caída; solo hace que la lanzada llegue más lejos.', k: 'indep' + h }; },
         { q: 'Un avión que vuela horizontalmente a velocidad constante suelta una caja. Sin aire, visto desde el avión, ¿dónde está la caja mientras cae?', ok: 'Justo debajo del avión todo el tiempo.', wr: [{ t: 'Cada vez más atrás del avión.', mis: 'impetu' }, { t: 'Cae en vertical desde donde la soltaron, sin avanzar.', mis: 'fuerza-mov' }, { t: 'Adelante del avión.', mis: 'impetu' }], s: 'La caja conserva la velocidad horizontal del avión (inercia) y nada la frena en horizontal: avanza igual que el avión mientras cae.', k: 'avion' }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Período de un satélite', micro: 'radio-orbita', gen: R => {

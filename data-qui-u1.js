@@ -1600,7 +1600,7 @@
         const ext = cf.filter(o => o.n === nmax);
         return num(R, { q, ans: v, u: '', ent: true, dis, fmt: v2 => nf(v2),
           sol: { qsol: true, datos: [cfgT(el, z > 10)], piden: 'Los electrones de valencia.', idea: 'Son los electrones del nivel más externo (el $n$ mayor); los de capas internas no cuentan.',
-            pasos: [[T('nivel más externo: ') + 'n = ' + nmax, T('subniveles con ') + 'n = ' + nmax + ':\\ ' + ext.map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('valencia') + ' = ' + ext.map(o => o.e).join(' + ') + ' = ' + v]],
+            pasos: [[T('nivel más externo: ') + 'n = ' + nmax, T('subniveles con ') + 'n = ' + nmax + ':\\ ' + ext.map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('valencia') + ' = ' + (ext.length > 1 ? ext.map(o => o.e).join(' + ') + ' = ' : '') + v]],
             res: T('electrones de valencia') + ' = ' + v, verif: 'Está en el grupo ' + E.ubicar(el).grupo + '. ✓' },
           verif: { f: 'valencia', args: [el], res: v },
           key: 'va|' + el + '|' + modo });
@@ -1856,7 +1856,7 @@
           ans = suma(o => o.l === L2);
           P = 'electrones con $l = ' + L2 + '$';
           dis = [0, 1, 2].filter(x => x !== L2).map(x => ({ v: suma(o => o.l === x), mis: 'u1-cuanticos' })).concat([{ v: cf.filter(o => o.l === L2).length, mis: null }, { v: 2 * (2 * L2 + 1), mis: 'u1-cuanticos' }, { v: z, mis: null }]);
-          pas = [T('subniveles con ') + 'l = ' + L2 + ' (' + LETRA[L2] + '):\\ ' + cf.filter(o => o.l === L2).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.l === L2).map(o => o.e).join(' + ') + ' = ' + ans];
+          pas = [T('subniveles con ') + 'l = ' + L2 + ' (' + LETRA[L2] + '):\\ ' + cf.filter(o => o.l === L2).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + (cf.filter(o => o.l === L2).length > 1 ? cf.filter(o => o.l === L2).map(o => o.e).join(' + ') + ' = ' : '') + ans];
         } else if (modo === 'n') {
           const ns = Array.from(new Set(cf.map(o => o.n))), N = pk(R, ns);
           ans = suma(o => o.n === N);
@@ -1865,7 +1865,7 @@
           dis = [{ v: 2 * N * N, mis: 'u1-cuanticos' }, { v: suma(o => o.n <= N), mis: null }, { v: suma(o => o.n === N + 1) || ans + 2, mis: null }, { v: cf.filter(o => o.n === N).slice(-1)[0].e, mis: 'e-valencia' }];
           if (d3 && N === 4) dis.unshift({ v: ans + d3, mis: 'e-config-3d-antes-4s' });
           if (d3 && N === 3) dis.unshift({ v: ans - d3, mis: 'e-config-3d-antes-4s' });
-          pas = [T('subniveles con ') + 'n = ' + N + ':\\ ' + cf.filter(o => o.n === N).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.n === N).map(o => o.e).join(' + ') + ' = ' + ans];
+          pas = [T('subniveles con ') + 'n = ' + N + ':\\ ' + cf.filter(o => o.n === N).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + (cf.filter(o => o.n === N).length > 1 ? cf.filter(o => o.n === N).map(o => o.e).join(' + ') + ' = ' : '') + ans];
         } else if (modo === 'ms') {
           ans = rows.reduce((s, r) => s + r.cajas.filter(b => b.length > 0).length, 0);
           P = 'electrones con $m_s = +\\tfrac{1}{2}$';

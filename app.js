@@ -287,6 +287,7 @@
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
   // Explicación. Formato 2 de Matemática (mat-expl.js): con la opción elegida (sel) muestra «Si elegiste…» y marca el paso.
   const msol = (q, sel, order) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id, order })
+    : window.RMAT && window.RMAT.explCurso && ['fis', 'qui', 'len'].includes(q.subj) && q.s ? window.RMAT.explCurso(q, sel, order)
     : q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.

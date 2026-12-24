@@ -84,6 +84,8 @@
   const TAGS = { EPN: ['EPN'], PAA: ['PAA'], AMBOS: ['EPN', 'PAA'] };
   const activos = new Set();
   T.niveles.forEach(nv => nv.temas.forEach(tm => { if (tm.activo !== false) activos.add(tm.id); }));
+  // Clase: las lecciones de len-guia-*.js y, plegado, el resumen de siempre.
+  const LEC = (id, teo) => (W.RMAT && W.RMAT.claseDe ? W.RMAT.claseDe(id, teo) : teo);
   const topics = [], niveles = [];
   T.niveles.forEach(nv => {
     const ids = [];
@@ -103,7 +105,7 @@
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).filter(x => activos.has(x)),
         base: !!nv.base, nivel: nv.id, etiqueta: nv.base ? 'AMBOS' : tm.etiqueta, tambien: tm.tambien || null, notaEtiqueta: tm.nota || '', tags,
         escritura: tm.escritura || null,
-        objetivo: c && c.objetivo ? c.objetivo : [], teoria: c && c.teoria ? c.teoria : '', ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
+        objetivo: c && c.objetivo ? c.objetivo : [], teoria: LEC(tm.id, c && c.teoria ? c.teoria : ''), idea: c && c.teoria ? c.teoria : '', leccion: (W.RUMBO_GUIA && W.RUMBO_GUIA.lecciones[tm.id]) || null, ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
         tarjetas: c && c.tarjetas ? c.tarjetas : [], micro: c && c.micro ? c.micro : null,
         preguntas: all, pending: !c || !main.length
       });

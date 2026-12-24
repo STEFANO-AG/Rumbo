@@ -87,6 +87,8 @@
   // Un tema existe solo si activo !== false. Sus prerrequisitos a temas inactivos se ignoran.
   const activos = new Set();
   T.niveles.forEach(nv => nv.temas.forEach(tm => { if (tm.activo !== false) activos.add(tm.id); }));
+  // Clase: las lecciones de qui-guia-*.js y, plegado, el resumen de la pizarra.
+  const LEC = (id, teo) => (W.RMAT && W.RMAT.claseDe ? W.RMAT.claseDe(id, teo) : teo);
   const topics = [], niveles = [];
   T.niveles.forEach(nv => {
     const ids = [];
@@ -99,7 +101,7 @@
       topics.push({
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).filter(x => activos.has(x)),
         base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0', 'EPN'] : ['EPN'],
-        objetivo: c && c.objetivo ? c.objetivo : [], teoria: c && c.teoria ? c.teoria : '', ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
+        objetivo: c && c.objetivo ? c.objetivo : [], teoria: LEC(tm.id, c && c.teoria ? c.teoria : ''), idea: c && c.teoria ? c.teoria : '', leccion: (W.RUMBO_GUIA && W.RUMBO_GUIA.lecciones[tm.id]) || null, ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
         tarjetas: c && c.tarjetas ? c.tarjetas : [],
         preguntas: main, pending: !c || !main.length
       });

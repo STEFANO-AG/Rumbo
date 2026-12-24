@@ -35,7 +35,34 @@ window.RUMBO_TEMARIO_FIS = {
     "reintentoHoras": 24,
     "fcNewtoniano": 60
   },
-  "repasoDias": [1, 3, 7, 14],
+  "repasoDias": [1, 3, 7, 14, 30, 60],
+  "repaso": {
+    "_nota": "Repasos versión 2 (repaso.js), igual que en Matemática: después de 60 días, mantenimiento; con fecha de examen, ningún repaso cae después de ella.",
+    "mantenimientoDias": 60,
+    "consolidadoEnPaso": 4,
+    "repasoFinal": [3, 7],
+    "subtemasPorSesion": 6,
+    "preguntasPorSubtema": 2,
+    "minSubtemasMezclados": 3,
+    "reaprenderEnSesion": true,
+    "mezcla": { "preguntas": 10, "minSubtemas": 4, "cadaDias": 14, "avisarDiasAntes": 28 }
+  },
+  "escalera": {
+    "_nota": "Escalera de refuerzo (mat-escalera.js), con los mismos valores que Matemática: corrección, lección completa, tema base y repaso días después.",
+    "fallosParaLeccion": [2, 4],
+    "ejerciciosTrasLeccion": 3,
+    "aciertosMinimosTrasLeccion": 2,
+    "temasPreviosMax": 2,
+    "preguntasPorTemaPrevio": 3,
+    "aciertosMinimosTemaPrevio": 2,
+    "repasoSeguidosParaLograr": 2,
+    "repasoMaxEjercicios": 4,
+    "repasosParaDominar": 2,
+    "conFechaExamen": { "fraccion": 0.15, "minDias": 1, "maxDias": 7, "ultimoDiaAntesDelExamen": 1 },
+    "sinFechaExamen": [2, 5],
+    "maxSeguidosMismoSubtema": 8,
+    "sinNivel3": ["f40"]
+  },
   "diagnostico": { "minutosMax": 60, "itemsMinimosPorSubtema": 3, "itemsHerramientas": 2 },
   "fueraDeAlcance": ["cálculo (derivadas e integrales)", "torque y rotación de cuerpos rígidos", "movimiento armónico simple", "fluidos", "calor y termodinámica", "ondas y sonido", "electricidad y magnetismo", "óptica", "física moderna", "choques en dos dimensiones"],
   "niveles": [

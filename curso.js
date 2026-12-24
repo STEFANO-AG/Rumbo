@@ -279,7 +279,7 @@
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
             ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
             ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
-            ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${cfg0.fbExtra ? cfg0.fbExtra(r, q, cfg) : ''}${msol(q, r.sel, cur.open ? null : cur.order)}${cfg.extraFb ? cfg.extraFb(r, q) : ''}</div>`;
+            ${!r.ok && r.mis && !(window.RMAT && window.RMAT.conExpl && window.RMAT.conExpl(q)) ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${cfg0.fbExtra ? cfg0.fbExtra(r, q, cfg) : window.RESC && window.RESC.fb ? window.RESC.fb(r, q, cfg) : ''}${msol(q, r.sel, cur.open ? null : cur.order)}${cfg.extraFb ? cfg.extraFb(r, q) : ''}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
         const btns = !st.checked
@@ -331,7 +331,8 @@
         if (cfg.record !== false && !(idk && cfg.recMode === 'diag')) record(it.qid, ok, { mode: cfg.recMode || 'practice', help: st.help, ms: res.ms, seed: it.seed, cat: idk ? 'desconocimiento' : '', sel: res.sel, prueba: !cfg.immediate, sinEscalera: !!cfg.sinEscalera });
         // Microlección: dos fallos seguidos del mismo tipo de ejercicio.
         const prev = results.length ? results[results.length - 1] : null;
-        if (cfg0.micro) { const mc = cfg0.micro(res, prev, q, results); if (mc) res.micro = mc; }
+        // Con la escalera activa, la ayuda tras dos fallos la da ella: no se muestran dos ayudas a la vez.
+        if (cfg0.micro && !(SID !== 'mat' && window.RESC && window.RESC.activa && window.RESC.activa(SID) && !(cfg0.microSiempre))) { const mc = cfg0.micro(res, prev, q, results); if (mc) res.micro = mc; }
         else if (!ok && prev && !prev.ok && prev.qid === it.qid && Q[it.qid].micro) res.micro = Q[it.qid].micro;
         results.push(res);
         if (cfg.onAnswer) cfg.onAnswer(res, it, results);
@@ -364,7 +365,7 @@
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
           <div class="t"><div class="small muted">${esc(tname(r.t))} · ${criPill(r.cri)} <span class="small">certeza ${r.conf}</span></div>${A.lecturaBox ? A.lecturaBox(q) : ''}<div>${mq(q, q.q)}</div>${q.qk ? `<div class="small muted">${mq(q, q.qk)}</div>` : ''}${qfig(q)}
           <div class="small muted">${yours}Correcta: <b>${mq(q, q.o[q.c])}</b></div>${why}
-          ${!r.ok && r.mis && !(window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s)) ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q, r.sel)}</details>`}</div></div>`;
+          ${!r.ok && r.mis && !(window.RMAT && window.RMAT.conExpl && window.RMAT.conExpl(q)) ? misBox(r.mis) : ''}${r.ok ? '' : `<details class="small"><summary>Ver la solución</summary>${msol(q, r.sel)}</details>`}</div></div>`;
       }).join('')}</div>`;
     }
     // hiWrong: concepciones erróneas (respuesta incorrecta con certeza alta). En ítems de tres niveles se usa la
@@ -701,9 +702,11 @@
     if (RV) {
       const isoDia = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
       const PASO = r => (r.box >= REV.length ? 'Mantenimiento' : `${r.box + 1} de ${REV.length}`);
-      // La idea clave del subtema (la idea y la regla de la pizarra; en Matemática, t.idea, porque la clase son las lecciones), para volver a estudiarla tras un error.
+      // La idea clave del subtema (en Matemática, la idea y la regla de la pizarra; en las demás, el método de cada lección), para volver a estudiarla tras un error.
       const ideaOf = tid => {
-        const t = TOPIC[tid], h = String((t && (t.idea || t.teoria)) || ''), i = h.indexOf('<div class="when">');
+        const t = TOPIC[tid];
+        if (t && t.leccion && SID !== 'mat' && window.RMAT && window.RMAT.ideaDe) return L.tex(window.RMAT.ideaDe(t.leccion), true);
+        const h = String((t && (t.idea || t.teoria)) || ''), i = h.indexOf('<div class="when">');
         return i > 0 && h.indexOf('<div class="board">') === 0 ? L.tex(h.slice(0, i) + '</div>', true) : '';
       };
       const relearnBox = (res, retry) => {
@@ -928,6 +931,9 @@
       hasFig, capacity, exhausted, pickQ, mk, mixedSet, CRI, CRI3, hasWhy, CRIT, criPill, misBox, microBox, runSession, listNext, review, scoreOf, stepDone, curStep, after, exoIntro, misQids, simDue, SIMS, TX };
     const X = cfg.extend ? cfg.extend(C) || {} : {};
     ['diagSize', 'startDiag', 'diagnostico', 'resultado', 'migrate'].forEach(k => { if (X[k]) EXT[k] = X[k]; });
+    // Repasos versión 2: los «repasos completos» de la versión 1 (sin próxima fecha) pasan a mantenimiento. Matemática
+    // lo hace en su propio migrate. Devuelve true si cambió algo, para que app.js lo guarde.
+    if (RV && SID !== 'mat') { const mg = EXT.migrate; EXT.migrate = S => { const a = mg ? mg(S) : false; const rev = S[KEY] && S[KEY].rev; return (rev ? RR.migrar(RV, rev, Date.now()) > 0 : false) || a === true; }; }
     Object.assign(OWN, { route, done, placeP, F, C });
     if (SID === 'fis') Object.assign(window.__rumboFis = window.__rumboFis || {}, { route, done, placeP, freshSeed, F, misQids, stepDone, curStep, dueRev, openMis }, X.test || {});
     else window['__rumbo_' + SID] = Object.assign({ route, done, placeP, freshSeed, F, misQids, stepDone, curStep, dueRev, openMis, C }, X.test || {});

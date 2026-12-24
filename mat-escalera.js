@@ -1,4 +1,4 @@
-/* Rumbo · Escalera de refuerzo de Matemática (Fase 4 de las explicaciones v3).
+/* Rumbo · Escalera de refuerzo de todas las materias (nació en Matemática, Fase 4 de las explicaciones v3).
  * Si un estudiante falla una y otra vez el mismo subtema, la escalera cambia el TIPO de ayuda en cada nivel:
  *   1 corrección → 2 lección completa → 3 tema base (máx. 2 temas previos) → 4 repaso días después → dominado.
  * Diseño aprobado: /mnt/project-files/rumbo-explicaciones/FASE-3-escalera.md (copia del resumen en CAMBIOS.md).
@@ -8,7 +8,8 @@
  *    en cada llamada. Así se prueba con un reloj simulado (pruebas/mat-escalera-pruebas.js).
  *  - Un plugin (window.RUMBO_PLUGINS) con la interfaz: pantalla #/escalera/<subtema>, aviso en la práctica,
  *    "Refuerzo de hoy" en Hoy y en Repasos. Se carga después de mat-curso.js.
- * Los números (umbrales, días) viven SOLO en temario-mat.js → "escalera". El estado vive en S.matc.esc[subtema],
+ * Los números (umbrales, días) viven SOLO en temario-*.js → "escalera". El estado vive en S.<materia>.esc[subtema]
+ * (S.matc.esc, S.fis.esc, S.quic.esc, S.lenc.esc),
  * dentro del progreso del navegador (entra en la copia de seguridad de Ajustes). No guarda datos personales.
  */
 (function () {
@@ -206,9 +207,18 @@
   // ====================================================================================================
   // Interfaz (plugin de la app)
   // ====================================================================================================
+  // Una materia entra a la escalera si su temario trae el bloque "escalera". Todas usan el mismo motor y las mismas
+  // pantallas; cada una guarda su estado en su propio progreso.
+  const VISTAS = {}, FB = {}, ACTIVAS = new Set();
+  RESC.activa = sid => ACTIVAS.has(sid || 'mat');
+  RESC.fb = (r, q, scfg) => (q && FB[q.subj] ? FB[q.subj](r, q, scfg) : '');
   (window.RUMBO_PLUGINS = window.RUMBO_PLUGINS || []).push(function (A) {
-    const T = window.RUMBO_TEMARIO_MAT, X = A.EXT.subj.mat, SUBJ = A.SUBJ.mat;
-    if (!T || !X || !X.esc || !SUBJ) return;
+    [['mat', 'matc', 'MAT'], ['fis', 'fis', 'FIS'], ['qui', 'quic', 'QUI'], ['len', 'lenc', 'LEN']].forEach(([sid, clave, t]) => montar(A, sid, clave, window['RUMBO_TEMARIO_' + t]));
+    A.routes.escalera = tid => { const v = A.TOPIC[tid] && VISTAS[A.TOPIC[tid].subj]; return v ? v(tid) : A.go('#/repasos'); };
+  });
+  function montar(A, SID, CLAVE, T) {
+    const X = A.EXT.subj[SID], SUBJ = A.SUBJ[SID];
+    if (!T || !T.escalera || !X || !X.esc || !SUBJ) return;
     const { TOPIC, Q, esc, go, setView, enterView, backLink, inst, msol, qhead, fmtDate, icon } = A;
     const K = X.esc, CE = T.escalera || {}, now = () => Date.now();
     const MICRO = SUBJ.MICRO || {};
@@ -216,10 +226,10 @@
     const previosDe = tid => ((CE.temasPrevios && CE.temasPrevios[tid]) || (TOPIC[tid] && TOPIC[tid].prereq) || []).filter(p => TOPIC[p] && !TOPIC[p].pending);
     const examen = () => { const v = A.S.profile && A.S.profile.examDate; if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
     const M = motor(CE, { previos: previosDe, dominio: p => A.mastery(p).level, orden: p => ORD.indexOf(p), sinNivel3: tid => (CE.sinNivel3 || []).includes(tid), examen });
-    const E = () => { const S = A.S, m = S.matc || (S.matc = {}); return m.esc || (m.esc = {}); };
+    const E = () => { const S = A.S, m = S[CLAVE] || (S[CLAVE] = {}); return m.esc || (m.esc = {}); };
     const save = () => A.save();
     const tname = tid => `${TOPIC[tid].codigo} ${TOPIC[tid].title}`;
-    const esMat = tid => !!(TOPIC[tid] && TOPIC[tid].subj === 'mat');
+    const esMia = tid => !!(TOPIC[tid] && TOPIC[tid].subj === SID);
     const fecha = ts => { const d = Math.round((sod(ts) - sod(now())) / DAY); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : fmtDate(ts); };
     // Reparto con los repasos espaciados de curso.js: mientras un subtema está en la escalera, su repaso espera; cuando
     // queda dominado, vuelve a los repasos espaciados.
@@ -234,14 +244,14 @@
     // registra la pantalla de la escalera directamente, porque sabe si son del subtema o de un tema previo.
     // Tampoco cuenta los repasos espaciados v2 (sinEscalera): ahí un fallo ya tiene su segunda oportunidad y su fecha.
     (window.RUMBO_ON_RECORD = window.RUMBO_ON_RECORD || []).push((qid, ok, opts) => {
-      const q = Q[qid]; if (!q || q.subj !== 'mat' || !esMat(q.topic) || !opts || opts.mode === 'escalera' || opts.sinEscalera) return;
+      const q = Q[qid]; if (!q || q.subj !== SID || !esMia(q.topic) || !opts || opts.mode === 'escalera' || opts.sinEscalera) return;
       const modo = opts.prueba ? 'test' : opts.mode === 'etapas' ? 'practice' : opts.mode;
       ULT[q.topic] = dominio(q.topic, M.responder(E(), q.topic, ok, now(), { modo, qid, seed: opts.seed, sel: typeof opts.sel === 'number' ? opts.sel : null, help: opts.help }));
     });
     // La microlección vieja (2 fallos seguidos del mismo tipo) la reemplaza la escalera, y el repaso de
-    // problemas equivalentes del Registro de errores no se usa en Matemática (lo hace la escalera).
-    RESC.activa = true;
-    (window.RUMBO_REPASO_PROPIO = window.RUMBO_REPASO_PROPIO || []).push('mat');
+    // problemas equivalentes del Registro de errores no se usa en estas materias (lo hace la escalera).
+    ACTIVAS.add(SID);
+    (window.RUMBO_REPASO_PROPIO = window.RUMBO_REPASO_PROPIO || []).push(SID);
 
     // ---------- Aviso dentro de la práctica normal (curso.js → fbExtra) ----------
     const TX = {
@@ -280,8 +290,8 @@
     }
     // En la práctica normal del subtema: tras un fallo, una línea con el paso; si sube de nivel, el botón principal
     // lleva a la escalera y el secundario deja seguir con otro ejercicio (queda registrado).
-    RESC.fb = (r, q, scfg) => {
-      if (!q || !esMat(q.topic) || (scfg && scfg.recMode === 'escalera')) return '';
+    FB[SID] = (r, q, scfg) => {
+      if (!q || !esMia(q.topic) || (scfg && scfg.recMode === 'escalera')) return '';
       const tid = q.topic, ev = ULT[tid]; delete ULT[tid];
       if (!ev || ev.tipo === 'nada' || ev.tipo === 'libre' || ev.tipo === 'sigue' || ev.tipo === 'en-pausa') return '';
       const st = M.actual(E(), tid, now());
@@ -292,7 +302,7 @@
     };
     // "Prefiero intentar otro ejercicio ahora" dentro de la práctica: se registra y sigue la sesión.
     if (typeof document !== 'undefined') document.addEventListener('click', e => {
-      const b = e.target.closest && e.target.closest('[data-esc-otro]'); if (!b) return;
+      const b = e.target.closest && e.target.closest('[data-esc-otro]'); if (!b || !esMia(b.dataset.escOtro)) return;
       M.saltar(E(), b.dataset.escOtro, now()); save();
       const nx = document.getElementById('next'); if (nx) nx.click();
     });
@@ -300,9 +310,9 @@
     // ---------- Pantalla de la escalera: #/escalera/<subtema> ----------
     const cuerpo = html => `<div class="card esc">${html}</div>`;
     const botones = (prim, sec) => `<div class="row" style="margin-top:16px">${prim}${sec ? `<button class="btn" id="esc-otro">${TX.sec}</button>` : ''}</div>`;
-    const aviso = () => (A.S.matc && A.S.matc.escAviso ? '' : '<p class="small muted esc-nota">Tu progreso se guarda en este navegador. Si cambias de dispositivo, usa Ajustes → Descargar copia.</p>');
+    const aviso = () => (A.S.settings && A.S.settings.escAviso ? '' : '<p class="small muted esc-nota">Tu progreso se guarda en este navegador. Si cambias de dispositivo, usa Ajustes → Descargar copia.</p>');
     function vista(tid) {
-      if (!esMat(tid)) return go('#/repasos');
+      if (!esMia(tid)) return go('#/repasos');
       const t = now(), st = M.actual(E(), tid, t), ev = ULT[tid]; delete ULT[tid];
       const msg = mensaje(ev, tid), head = `${backLink('#/repasos', 'Repasos')}<h1>${esc(TOPIC[tid].title)}</h1><p class="sub">Subtema ${esc(TOPIC[tid].codigo)} · escalera de refuerzo</p>${barra(st)}${msg && !['n2', 'n3', 'previo-flojo', 'previo-bien-n3'].includes(ev.tipo) ? `<div class="notice info">${msg}</div>` : ''}`;
       let html = '';
@@ -336,7 +346,7 @@
         html = cuerpo(`<p>${TX.n4}</p>${botones(lanzar('repaso'), true)}`);
       }
       setView(head + html + aviso());
-      if (A.S.matc && !A.S.matc.escAviso) { A.S.matc.escAviso = t; save(); }
+      if (A.S.settings && !A.S.settings.escAviso) { A.S.settings.escAviso = t; save(); }
       const $ = s => A.app().querySelector(s);
       const g = $('#esc-go'); if (g) g.onclick = () => sesion(tid, g.dataset.tipo);
       const o = $('#esc-otro'); if (o) o.onclick = () => { M.saltar(E(), tid, now()); save(); sesion(tid, 'libre'); };
@@ -382,7 +392,7 @@
         onDone: () => { go('#/escalera/' + tid); vista(tid); enterView(); }
       });
     }
-    A.routes.escalera = tid => vista(tid);
+    VISTAS[SID] = vista;
 
     // ---------- Refuerzo de hoy (Hoy y Repasos) y contador del menú ----------
     const etiqueta = x => { const p = M.paso(x.st); return x.st.pend ? 'Corrección pendiente' : p ? `Paso ${p.n} de 4: ${p.nombre}` : ''; };
@@ -393,16 +403,17 @@
         ${L.length > 4 ? `<p class="small muted">Y ${L.length - 4} más en Repasos.</p>` : ''}<a class="btn ${prim ? 'primary' : ''}" href="#/escalera/${L[0].tid}">${TX.prim}</a></div>`;
     }
     const hoyCards0 = X.hoyCards, repasos0 = X.repasosExtra, due0 = X.dueCount;
-    X.hoyCards = canPrimary => { if (!A.isUnlocked('mat')) return hoyCards0 ? hoyCards0(canPrimary) : []; const c = tarjetaHoy(canPrimary); return (c ? [c] : []).concat(hoyCards0 ? hoyCards0(canPrimary && !c) : []); };
-    X.dueCount = () => (due0 ? due0() : 0) + (A.isUnlocked('mat') ? M.hoy(E(), now()).length : 0);
+    X.hoyCards = canPrimary => { if (!A.isUnlocked(SID)) return hoyCards0 ? hoyCards0(canPrimary) : []; const c = tarjetaHoy(canPrimary); return (c ? [c] : []).concat(hoyCards0 ? hoyCards0(canPrimary && !c) : []); };
+    X.dueCount = () => (due0 ? due0() : 0) + (A.isUnlocked(SID) ? M.hoy(E(), now()).length : 0);
     X.repasosExtra = () => {
-      const L = A.isUnlocked('mat') ? M.hoy(E(), now()) : [], P = A.isUnlocked('mat') ? M.proximos(E(), now()) : [];
+      const L = A.isUnlocked(SID) ? M.hoy(E(), now()) : [], P = A.isUnlocked(SID) ? M.proximos(E(), now()) : [];
       const own = !L.length && !P.length ? '' : `<h2>${esc(SUBJ.name)}: refuerzo</h2><div class="card"><p class="small muted">Cuando un subtema no sale, la escalera cambia el tipo de ayuda: corrección, lección completa, tema base y repaso días después.</p>
         ${L.length ? `<div class="tw"><table><tr><th>Subtema</th><th>Paso</th><th></th></tr>${L.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${esc(etiqueta(x))}</td><td><a class="btn small" href="#/escalera/${x.tid}">Seguir</a></td></tr>`).join('')}</table></div>` : '<p class="small">Hoy no tienes pasos de refuerzo pendientes.</p>'}
         ${P.length ? `<h3>Próximos</h3><div class="tw"><table><tr><th>Subtema</th><th>Cuándo</th></tr>${P.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${x.st.hasta != null ? 'Se retoma ' + fecha(x.st.hasta) : 'Repaso ' + fecha(x.st.due)}</td></tr>`).join('')}</table></div>` : ''}</div>`;
       return own + (repasos0 ? repasos0() : '');
     };
-    RESC.app = { M, E, vista, plantilla };   // para pruebas automáticas
+    (RESC.apps = RESC.apps || {})[SID] = { M, E, vista, plantilla };   // para pruebas automáticas
+    if (SID === 'mat') RESC.app = RESC.apps.mat;
     void icon;
-  });
+  }
 })();

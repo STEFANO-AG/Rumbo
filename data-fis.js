@@ -1906,6 +1906,8 @@
       return out;
     } });
   }
+  // Clase: las lecciones de fis-guia-*.js (de lo concreto a lo general) y, plegado, el resumen de la pizarra.
+  const LEC = (id, teo) => (window.RMAT && window.RMAT.claseDe ? window.RMAT.claseDe(id, teo) : teo);
   const topics = [], niveles = [];
   T.niveles.forEach(nv => {
     const ids = [];
@@ -1914,7 +1916,7 @@
       topics.push({
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).slice(), equivMat: tm.equivMat || [],
         base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0'] : ['EPN'],
-        objetivo: c ? c.objetivo : [], teoria: c ? c.teoria : '', ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
+        objetivo: c ? c.objetivo : [], teoria: c ? LEC(tm.id, c.teoria) : '', idea: c ? c.teoria || '' : '', leccion: (window.RUMBO_GUIA && window.RUMBO_GUIA.lecciones[tm.id]) || null, ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
         preguntas: c ? c.preguntas.map(p => wrap(!!nv.base, p, c.pista)) : [], pending: !c
       });
       ids.push(tm.id);

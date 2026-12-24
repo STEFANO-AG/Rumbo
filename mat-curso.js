@@ -69,7 +69,7 @@
     },
     // Mezcla mínima de cada test: comprensión, procedimiento y aplicación (problema de varios pasos).
     // Escalera de refuerzo (mat-escalera.js): reemplaza la microlección vieja y pone su aviso en la corrección.
-    micro: (res, prev) => (window.RESC && window.RESC.activa ? null : !res.ok && prev && !prev.ok && prev.qid === res.qid && window.__rumbo && window.__rumbo.Q[res.qid].micro || null),
+    micro: (res, prev) => (window.RESC && window.RESC.activa && window.RESC.activa('mat') ? null : !res.ok && prev && !prev.ok && prev.qid === res.qid && window.__rumbo && window.__rumbo.Q[res.qid].micro || null),
     fbExtra: (r, q, scfg) => (window.RESC && window.RESC.fb ? window.RESC.fb(r, q, scfg) : ''),
     mix: [['concepto', 2], ['problema', 2], ['pasos', 3]],
     mixText: 'al menos una de comprensión, una de procedimiento y una de aplicación con varios pasos',

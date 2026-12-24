@@ -119,7 +119,7 @@
   W.RUMBO_SUBJECTS.push({
     id: 'len', name: 'Lenguaje', short: 'LEN', color: 'len', weight: 0.2, tags: ['EPN', 'USFQ'],
     desc: 'Comprensión lectora, pensamiento crítico, argumentación y escritura: Lenguaje de la EPN, y Lectura y Redacción de la PAA (USFQ).',
-    why: 'Lenguaje vale 20 % en la EPN, y Lectura y Redacción son la mitad de tu PAA en la USFQ',
+    why: 'Lenguaje vale 20 % en la EPN (40 % en Administración de Empresas), y Lectura y Redacción son la mitad de tu PAA en la USFQ',
     fisMode: true, niveles, topics, temario: T, MIS: K.MIS || {}, ERR: {}, MICRO: K.MICRO || {},
     // Texto plegable cuando la pregunta se ve sin pantalla dividida (revisión, ejemplos); en la pantalla dividida se oculta.
     lecturaBox: q => RL.plegable(q),

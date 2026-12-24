@@ -192,7 +192,9 @@
       } },
       // 4) ¿Qué conclusión se sigue?
       { d: 3, nivel: 'critico', kind: 'pasos', tipoTxt: 'Lógica · conclusión necesaria', gen: (R, o) => {
-        const ti = R.int(0, TRI.length - 1), fi = R.int(0, FORMAS.length - 1), T = terminos(TRI[ti]), [p1, p2, c] = FORMAS[fi], v = valida([p1, p2], c);
+        // Sin las dos formas en que la lógica tradicional sí saca una conclusión que la moderna no acepta.
+        const FC = FORMAS.filter(f => !['AMP-AMS', 'AMP-ESM'].includes(f[0].join('') + '-' + f[1].join('')));
+        const ti = R.int(0, TRI.length - 1), fi = R.int(0, FC.length - 1), T = terminos(TRI[ti]), [p1, p2, c] = FC[fi], v = valida([p1, p2], c);
         const ningunaT = `Ninguna: de estas premisas no se sigue nada necesario sobre ${T.S.pl} y ${T.P.pl}.`;
         const cands = { A: [['A', 'P', 'S'], ['E', 'S', 'P'], ['O', 'S', 'P']], E: [['A', 'S', 'P'], ['I', 'S', 'P'], ['A', 'P', 'S']], I: [['A', 'S', 'P'], ['E', 'S', 'P'], ['O', 'S', 'P']], O: [['E', 'S', 'P'], ['A', 'S', 'P'], ['I', 'S', 'P']] }[c[0]];
         // Solo distractores que NO se siguen de las premisas (por si acaso, se comprueba con el diagrama).
@@ -236,11 +238,11 @@
     teoria: RL.clase({
       intro: 'Analizar un texto es separar lo que se informa de lo que se valora. Interpretarlo es explicar qué quiere decir. Y juzgarlo es tomar una posición propia con razones.',
       reglas: [
-        { t: '1. Hecho', regla: 'Se puede comprobar con datos, documentos u observación. Puede ser verdadero o falso, pero se puede verificar.', si: ['El Ecuador adoptó el dólar en el año 2000.'] },
+        { t: '1. Hecho', regla: 'Una <b>afirmación de hecho</b> se puede comprobar con datos, documentos u observación. Al comprobarla, puede resultar verdadera o falsa.', si: ['El Ecuador adoptó el dólar en el año 2000.'] },
         { t: '2. Opinión y juicio de valor', regla: 'Expresa una valoración, un gusto o una recomendación de alguien. No se comprueba: se argumenta. Suele llevar adjetivos valorativos (hermoso, injusto, mejor), verbos de opinión (creo, pienso) o de deber (debería, hay que).', si: ['El Cotopaxi es el volcán <b>más hermoso</b> del mundo.', 'Todos <b>deberían</b> visitar Galápagos.'] },
         { t: '3. Juicio propio', regla: 'Un buen juicio de valor dice qué piensas y da razones comprobables: «La biblioteca debería abrir los domingos, porque muchos estudiantes trabajan entre semana».' }
       ],
-      cierre: 'Cuidado: un hecho puede ser falso y seguir siendo un hecho (se puede comprobar que es falso). Lo que decide es si se puede verificar, no si estás de acuerdo.'
+      cierre: 'Cuidado: «El Ecuador tiene 30 provincias» es una afirmación de hecho, y es falsa: tiene 24. Lo que decide es si se puede comprobar, no si es verdadera ni si estás de acuerdo.'
     }),
     ej: [[0, 2], [2, 4]],
     errores: ['Creer que una opinión con la que estás de acuerdo es un hecho.', 'Creer que un dato que no conoces es una opinión.', 'No ver la palabra valorativa («mejor», «debería», «injusto») que convierte la oración en opinión.'],

@@ -179,9 +179,9 @@
       intro: 'La oración tiene un verbo conjugado (que indica persona, número y tiempo). El <b>sujeto</b> es quien concuerda con ese verbo; el resto es el <b>predicado</b>.',
       reglas: [
         { t: '1. Primero, el verbo conjugado', regla: 'Busca la palabra que cambia si cambias el tiempo («hoy», «ayer», «mañana»). Los infinitivos (cantar), gerundios (cantando) y participios (cantado) NO son verbos conjugados.', si: ['Los estudiantes <b>organizaron</b> una feria.'] },
-        { t: '2. Luego, el sujeto: la prueba del número', regla: 'Cambia el verbo a singular o plural: lo que también tiene que cambiar es el sujeto.', si: ['Ayer <b>llegaron</b> los libros → Ayer llegó el libro: el sujeto es «los libros nuevos».', 'Me <b>gustan</b> las películas → Me gusta la película: el sujeto es «las películas».'], no: ['Creer que «Me» o «A Pedro» son el sujeto de «gustar» o «doler».'] },
+        { t: '2. Luego, el sujeto: la prueba del número', regla: 'Cambia el verbo a singular o plural: lo que también tiene que cambiar es el sujeto.', si: ['Ayer <b>llegaron</b> los libros → Ayer llegó el libro: el sujeto es «los libros».', 'Me <b>gustan</b> las películas → Me gusta la película: el sujeto es «las películas».'], no: ['Creer que «Me» o «A Pedro» son el sujeto de «gustar» o «doler».'] },
         { t: '3. El sujeto puede ir después o no estar escrito', regla: 'Si no aparece, es tácito y se deduce del verbo: «Llegamos tarde» → nosotros.' },
-        { t: '4. El sujeto nunca lleva preposición', regla: '«En el parque», «a la biblioteca», «de tercero» llevan preposición: no son sujeto.' }
+        { t: '4. El sujeto casi nunca lleva preposición', regla: '«En el parque», «a la biblioteca», «de tercero» llevan preposición: no son sujeto. Hay muy pocas excepciones, como «Entre tú y yo lo hicimos».' }
       ]
     }),
     ej: [[0, 3], [1, 2], [2, 5]],
@@ -190,7 +190,7 @@
     preguntas: [
       { d: 1, nivel: 'identificacion', kind: 'concepto', tipoTxt: 'Gramática · sujeto', gen: (R, o) => {
         const i = R.int(0, SUJ.length - 1), [t, s, v, no] = SUJ[i];
-        return simple(R, o.nopt, `<p>¿Cuál es el sujeto de la oración?</p>${caja(esc(t))}`, s, no.map(x => [x, 'cercano', /^(a|en|de|por|para|con)\s/i.test(x) ? 'Lleva preposición: el sujeto nunca la lleva.' : 'No concuerda con el verbo «' + v + '».']).concat([['La oración no tiene sujeto.', 'elemento', 'Toda oración con verbo conjugado tiene sujeto, escrito o tácito.']]), { nivel: 'identificacion', tipo: 'sujeto', tipoTxt: 'Gramática · sujeto', exp: `El verbo conjugado es «${esc(v)}». Lo que concuerda con él es «${esc(s)}».`, extraSol: /tácito/.test(s) ? '' : RL.concordancia(t.split(s).length > 1 ? [t.split(s)[0], { n: s }, t.split(s)[1]] : [t]), pide: 'encuentra quién concuerda con el verbo conjugado.', donde: `ubica el verbo conjugado y cambia su número (singular ↔ plural): lo que también tendría que cambiar es el sujeto.`, key: `n03s:${i}` });
+        return simple(R, o.nopt, `<p>¿Cuál es el sujeto de la oración?</p>${caja(esc(t))}`, s, no.map(x => [x, 'cercano', /^(a|en|de|por|para|con)\s/i.test(x) ? 'Lleva preposición: aquí no puede ser el sujeto.' : 'No concuerda con el verbo «' + v + '».']).concat([['La oración no tiene sujeto.', 'elemento', 'Aquí sí hay sujeto: es lo que concuerda con «' + v + '». Solo oraciones como «Llueve» o «Hay clases» no tienen sujeto.']]), { nivel: 'identificacion', tipo: 'sujeto', tipoTxt: 'Gramática · sujeto', exp: `El verbo conjugado es «${esc(v)}». Lo que concuerda con él es «${esc(s)}».`, extraSol: /tácito/.test(s) ? '' : RL.concordancia(t.split(s).length > 1 ? [t.split(s)[0], { n: s }, t.split(s)[1]] : [t]), pide: 'encuentra quién concuerda con el verbo conjugado.', donde: `ubica el verbo conjugado y cambia su número (singular ↔ plural): lo que también tendría que cambiar es el sujeto.`, key: `n03s:${i}` });
       } },
       { d: 1, nivel: 'identificacion', kind: 'concepto', tipoTxt: 'Gramática · verbo conjugado', gen: (R, o) => {
         const i = R.int(0, SUJ.length - 1), [t, s, v] = SUJ[i];
@@ -232,7 +232,7 @@
     preguntas: [
       { d: 1, nivel: 'identificacion', kind: 'concepto', tipoTxt: 'Gramática · clase de palabra', gen: (R, o) => {
         const i = R.int(0, CATB.length - 1), [t, w, k] = CATB[i];
-        const no = RL.barajar(R, Object.keys(CATS).filter(x => x !== k)).slice(0, 4).map(x => [CATS[x], 'elemento', `Un ${CATS[x].toLowerCase()} ${CATDEF[x]}.`]);
+        const no = RL.barajar(R, Object.keys(CATS).filter(x => x !== k)).slice(0, 4).map(x => [CATS[x], 'elemento', `${/^(pre|con)$/.test(x) ? 'Una' : 'Un'} ${CATS[x].toLowerCase()} ${CATDEF[x]}.`]);
         return simple(R, o.nopt, `<p>En la oración, ¿qué clase de palabra es «${esc(w)}»?</p>${caja(esc(t).replace(new RegExp('\\b' + w + '\\b'), `<b>${esc(w)}</b>`))}`, CATS[k], no, { nivel: 'identificacion', tipo: 'categoria', tipoTxt: 'Gramática · clase de palabra', exp: `«${esc(w)}» es ${CATS[k].toLowerCase()}: ${esc(CATDEF[k])}.`, pide: 'di qué clase de palabra es, según lo que hace en esta oración.', donde: 'pregúntate qué hace la palabra: ¿nombra?, ¿dice cómo es algo?, ¿expresa una acción conjugada?, ¿dice cómo, cuándo o dónde?, ¿une?', key: `n04c:${i}` });
       } },
       { d: 2, nivel: 'identificacion', kind: 'problema', tipoTxt: 'Gramática · buscar la clase de palabra', gen: (R, o) => {
@@ -241,7 +241,7 @@
         const pal = t.replace(/[.,]/g, '').split(' ').filter(x => x !== w && !(ex || []).includes(x));
         const no = RL.barajar(R, pal).slice(0, 4).map(x => [x, 'elemento', 'Cumple otra función en la oración.']);
         if (no.length < o.nopt - 1) return null;
-        return simple(R, o.nopt, `<p>¿Qué palabra de la oración es ${k === 'pre' || k === 'con' ? 'una' : 'un'} ${CATS[k].toLowerCase()}?</p>${caja(esc(t))}`, w, no, { nivel: 'identificacion', tipo: 'categoria', tipoTxt: 'Gramática · buscar la clase de palabra', exp: `«${esc(w)}» es ${CATS[k].toLowerCase()}: ${esc(CATDEF[k])}.`, pide: `encuentra la palabra que funciona como ${CATS[k].toLowerCase()}.`, donde: `recuerda: un ${CATS[k].toLowerCase()} ${esc(CATDEF[k])}. Prueba cada palabra con esa definición.`, key: `n04b:${i}` });
+        return simple(R, o.nopt, `<p>¿Qué palabra de la oración es ${k === 'pre' || k === 'con' ? 'una' : 'un'} ${CATS[k].toLowerCase()}?</p>${caja(esc(t))}`, w, no, { nivel: 'identificacion', tipo: 'categoria', tipoTxt: 'Gramática · buscar la clase de palabra', exp: `«${esc(w)}» es ${CATS[k].toLowerCase()}: ${esc(CATDEF[k])}.`, pide: `encuentra la palabra que funciona como ${CATS[k].toLowerCase()}.`, donde: `recuerda: ${/^(pre|con)$/.test(k) ? 'una' : 'un'} ${CATS[k].toLowerCase()} ${esc(CATDEF[k])}. Prueba cada palabra con esa definición.`, key: `n04b:${i}` });
       } }
     ]
   };
@@ -264,7 +264,7 @@
     teoria: RL.clase({
       intro: 'Estos son los signos que más se usan. Dominarlos es la base de la Unidad 3.',
       reglas: [
-        { t: '1. El punto y la mayúscula', regla: 'El punto cierra una oración completa. Después de punto se escribe mayúscula. Dos oraciones completas no se unen con coma.', si: ['Terminé la tarea. Ahora voy a descansar.'], no: ['Terminé la tarea, ahora voy a descansar.'] },
+        { t: '1. El punto y la mayúscula', regla: 'El punto cierra una oración completa. Después de punto se escribe mayúscula. Por lo general, dos oraciones completas no se unen solo con una coma.', si: ['Terminé la tarea. Ahora voy a descansar.'], no: ['Terminé la tarea, ahora voy a descansar.'] },
         { t: '2. ¿? y ¡!', regla: 'En español, las preguntas y las exclamaciones llevan signo de apertura y de cierre.', si: ['¿Dónde estás?', '¡Qué alegría!'], no: ['Dónde estás?', 'Qué alegría!'] },
         { t: '3. Coma en enumeraciones', regla: 'Separa los elementos de una lista. Antes de la «y» o la «o» final no va coma.', si: ['Compré pan, leche, huevos y frutas.'], no: ['Compré pan, leche, huevos, y frutas.'] },
         { t: '4. Mayúsculas y minúsculas', regla: 'Mayúscula: al inicio, después de punto y en nombres propios (personas, ciudades, instituciones). Minúscula: días, meses, gentilicios y sustantivos comunes.', si: ['el lunes 3 de marzo', 'los ecuatorianos', 'Universidad Nacional de Loja'], no: ['el Lunes 3 de Marzo', 'los Ecuatorianos'] }

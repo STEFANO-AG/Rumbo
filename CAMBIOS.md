@@ -1,3 +1,11 @@
+# Correcciones de contenido en Física, Química y Lenguaje (24-12-2026)
+
+Se revisó cada plantilla contra fuentes (OpenStax, DPD y Ortografía de la RAE, DLE, OPS y datos CIAAW/NIST). Cambia el texto o los números de los ejercicios que tenían un error.
+
+- **Física:** fuera las situaciones imposibles (trineo que se despega, «lanzar hacia abajo con 0 m/s», tren en una curva de 2 m, auto a 144 km/h «razonable»). La comparación de pendientes ya no se acierta mirando la altura. Satélites, choques y cifras significativas con el texto correcto. 12 ideas erróneas nuevas y 3 microlecciones que faltaban (vectores, masa y peso, momento).
+- **Química:** un elemento ya no «se descompone», los ángulos que se comparan difieren al menos 5°, regla completa del hidrógeno (−1 también con Si y B), O₂ es la sustancia simple del oxígeno, el orden de las fuerzas intermoleculares vale con masas parecidas, y los óxidos anfóteros no se preguntan como «óxido básico».
+- **Lenguaje:** excepciones de la coma entre sujeto y verbo, dos puntos antes de una cita, gerundio según el DPD, «afirmación de hecho» en lugar de «hecho falso», inferencia como «la opción mejor apoyada», explicación propia en cada caso de inferencia y textos con datos al día (sarampión, tren, intereses en el Ecuador).
+
 # Formato oficial vigente: EPN 2027-A y PAA (24-12-2026)
 
 Los simulacros usan el formato que publican hoy la EPN y el College Board. Lo que no aparece en un documento oficial se dice como tal en la app (página Universidades, «Cómo es el examen»).

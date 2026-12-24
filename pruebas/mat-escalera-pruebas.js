@@ -27,7 +27,7 @@ function cargar(conApp) {
   assert(a > 0 && b > a, 'no se encontraron los marcadores de app.js');
   vm.runInContext('var __X = (function () {' + app.slice(a, b) + '; return { Q, TOPIC, SUBJ, inst }; })();', ctx);
   const X = ctx.__X;
-  run('curso.js'); run('fis-curso.js'); run('mat-curso.js'); run('mat-escalera.js');
+  run('repaso.js'); run('curso.js'); run('fis-curso.js'); run('mat-curso.js'); run('mat-escalera.js');
   const S = { passed: {}, attempts: [], exams: [], errors: {}, placement: {}, lessons: {}, diag: null, settings: {}, profile: {} };
   const A = {
     EXT: { subj: {} }, routes: {}, SUBJECTS: win.RUMBO_SUBJECTS, SUBJ: X.SUBJ, TOPIC: X.TOPIC, Q: X.Q, get S() { return S; }, save() {}, inst: X.inst,

@@ -117,7 +117,8 @@
   let uid = 0;
   const isEx = s => !!s && typeof s === 'object' && s.v === 2;
   M.isExpl = isEx;
-  // ctx: { o: textos de las opciones, c: índice de la correcta, err: id de error de cada opción, sel: opción elegida, qid }
+  // ctx: { o: textos de las opciones, c: índice de la correcta, err: id de error de cada opción, sel: opción elegida, qid,
+  //        order: orden en que se ven las opciones (sin él, la explicación no nombra letras) }
   function expl(e, ctx) {
     ctx = ctx || {};
     const id = 'xp' + (++uid);
@@ -128,7 +129,8 @@
     const marked = miss && miss.paso ? miss.paso : 0;
     // Un paso puede depender de una opción (p.opcion): si esa opción no se muestra (4 opciones en vez de 5), se omite.
     const PS = (e.pasos || []).filter(p => !p.opcion || !o.length || o.includes(p.opcion));
-    const L_ = (i) => (i >= 0 && i < o.length ? String.fromCharCode(65 + i) + ') ' : '');
+    // La letra es la que se ve en pantalla: las opciones se barajan (ctx.order). Si no están a la vista, no hay letra.
+    const L_ = i => { const k = Array.isArray(ctx.order) ? ctx.order.indexOf(i) : -1; return k >= 0 ? String.fromCharCode(65 + k) + ') ' : ''; };
     const res = e.res != null ? txt('$' + e.res + '$') : o[ctx.c] != null ? L_(ctx.c) + txt(o[ctx.c]) : '';
 
     // Botones para ocultar y mostrar la explicación completa. Se recuerda la última elección del estudiante.

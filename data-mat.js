@@ -14021,7 +14021,7 @@
       topics.push({
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).slice(), equiv,
         etiqueta: nv.base ? 'AMBOS' : tm.etiqueta, notaEtiqueta: tm.notaEtiqueta || '', base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0', 'EPN', 'PAA'] : TAGS[tm.etiqueta] || ['EPN', 'PAA'],
-        objetivo: c ? c.objetivo : [], teoria: c ? (c.leccion && M.leccionSrc ? M.leccionSrc(c.leccion) : c.teoria) : '', leccion: c && c.leccion ? [].concat(c.leccion) : null, ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
+        objetivo: c ? c.objetivo : [], teoria: c ? (c.leccion && M.leccionSrc ? M.leccionSrc(c.leccion) : c.teoria) : '', idea: c ? c.teoria || '' : '', leccion: c && c.leccion ? [].concat(c.leccion) : null, ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
         preguntas: main.concat(hid), pending: !c || !main.length
       });
       ids.push(tm.id);

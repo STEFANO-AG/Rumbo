@@ -162,7 +162,16 @@
     S.exams.forEach(e => (e.sections || []).forEach(x => { x.qids = (x.qids || []).filter(id => Q[id]); }));
     if (S.active && (S.active.sections || []).some(x => (x.qids || []).some(id => !Q[id]))) S.active = null;
     if (S.diag && (!SUBJ[S.diag.subj] || (S.diag.items || []).some(x => !Q[x.q]) || (SUBJ[S.diag.subj].fisMode && S.diag.mode !== 'fis'))) S.diag = null;
-    XALL().forEach(x => { if (x.migrate) x.migrate(S); });
+    // Si una materia cambió algo al migrar (devuelve true), se guarda ya: así la migración no se repite con otra fecha.
+    if (XALL().map(x => (x.migrate ? x.migrate(S) : false)).some(Boolean)) save();
+  }
+  // Fecha del examen (AAAA-MM-DD, o vacía para quitarla). Vive en un solo sitio, S.profile.examDate, y se cambia siempre
+  // desde aquí (Ajustes y Repasos): cada materia reacomoda sus repasos con onExamDate.
+  function setExamDate(v) {
+    if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    if (v) S.profile.examDate = v; else delete S.profile.examDate;
+    XALL().forEach(x => { if (x.onExamDate) x.onExamDate(); });
+    save(); return true;
   }
   let storageOk = true;
   function save() {
@@ -277,7 +286,7 @@
   const mq = (q, s) => (q.lhtml ? String(s == null ? '' : s) : q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
   // Explicación. Formato 2 de Matemática (mat-expl.js): con la opción elegida (sel) muestra «Si elegiste…» y marca el paso.
-  const msol = (q, sel) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id })
+  const msol = (q, sel, order) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id, order })
     : q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
@@ -560,7 +569,7 @@
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
       ['formulario', 'Formulario'], ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', escalera: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', escalera: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', mezcla: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -1045,7 +1054,7 @@
       let fb = '';
       if (st.checked) {
         const ok = st.sel === q.c;
-        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q, st.sel)}
+        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q, st.sel, order)}
           ${!ok ? `<div style="margin-top:12px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
       setView(`${backLink(opts.back, 'Salir')}
@@ -1137,11 +1146,12 @@
     const due = dueErrors();
     const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now() && !repasoPropio(e.subj)).sort((a, b) => a.due - b.due);
     setView(`<h1>Repasos</h1><p class="sub">Repetición espaciada: cada error vuelve a los 1, 3, 7, 14 y 30 días si lo vas acertando. Si fallas, vuelve a empezar.</p>
-      <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes repasos pendientes hoy'}</h3>
-      <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente.'}</p>
+      <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes errores por repasar hoy'}</h3>
+      <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente. Los de Matemática tienen su propio refuerzo, abajo.'}</p>
       ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
       ${XALL().map(x => (x.repasosExtra ? x.repasosExtra() : '')).join('')}
       ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
+    XALL().forEach(x => { if (x.repasosBind) x.repasosBind(); });
   };
 
   routes.repaso = function (only) {
@@ -1684,7 +1694,7 @@
           <p id="gol" style="font-weight:600;margin:24px 0 0">Mi objetivo (Matemática y Lenguaje)</p><div class="row" role="group" aria-labelledby="gol" style="margin-top:8px">${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-goal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">Ordena tu ruta de Matemática: primero los temas de tu objetivo.</p>
           <label for="exd" style="display:block;font-weight:600;margin:24px 0 0">Fecha de tu examen (opcional)</label><div class="row" style="margin:8px 0 0"><input type="date" id="exd" value="${esc(S.profile.examDate || '')}" style="width:auto"><button class="btn" id="svexd">Guardar</button>${S.profile.examDate ? '<button class="btn" id="rmexd">Quitar</button>' : ''}</div>
-          <p class="small muted" style="margin:8px 0 0">Sirve para repartir los repasos de Matemática antes del examen. Si la dejas vacía, los repasos van a los 2 y 5 días.</p>
+          <p class="small muted" style="margin:8px 0 0">Sirve para repartir los repasos de Matemática antes del examen: ninguno cae después. Es la misma fecha que ves en Repasos.</p>
           <p style="font-weight:600;margin:24px 0 0">Curso</p><p class="small" style="margin:4px 0 12px">${esc(courseName(S.profile.course))}</p>
           <a class="btn small" href="#/bienvenida">Ver la bienvenida otra vez</a></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
@@ -1697,8 +1707,8 @@
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
-    $('#svexd').onclick = () => { const v = $('#exd').value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { S.profile.examDate = v; save(); routes.ajustes(); } };
-    if ($('#rmexd')) $('#rmexd').onclick = () => { delete S.profile.examDate; save(); routes.ajustes(); };
+    $('#svexd').onclick = () => { const v = $('#exd').value; if (v && setExamDate(v)) routes.ajustes(); };
+    if ($('#rmexd')) $('#rmexd').onclick = () => { setExamDate(''); routes.ajustes(); };
     $('#svn').onclick = () => { const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); routes.ajustes(); } };
     app().querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.profile.theme = b.dataset.th; applyTheme(); save(); routes.ajustes(); });
     app().querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.profile.goal = b.dataset.goal; save(); routes.ajustes(); });
@@ -1751,7 +1761,7 @@
   (window.RUMBO_PLUGINS || []).forEach(fn => {
     try {
       fn({
-        EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
+        EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, setExamDate, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
         isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, toQuestion, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
         shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, passageWrap, lecturaBox, ERROR_CATS, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
       });

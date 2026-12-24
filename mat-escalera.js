@@ -7,7 +7,7 @@
  *  - window.RESC.motor(C, dep): motor PURO. No toca el DOM, ni localStorage, ni Date.now(): recibe la hora (t)
  *    en cada llamada. Así se prueba con un reloj simulado (pruebas/mat-escalera-pruebas.js).
  *  - Un plugin (window.RUMBO_PLUGINS) con la interfaz: pantalla #/escalera/<subtema>, aviso en la práctica,
- *    "Repasos de hoy" en Hoy y en Repasos. Se carga después de mat-curso.js.
+ *    "Refuerzo de hoy" en Hoy y en Repasos. Se carga después de mat-curso.js.
  * Los números (umbrales, días) viven SOLO en temario-mat.js → "escalera". El estado vive en S.matc.esc[subtema],
  * dentro del progreso del navegador (entra en la copia de seguridad de Ajustes). No guarda datos personales.
  */
@@ -54,6 +54,12 @@
       }
       const L = C.sinFechaExamen;   // sin fecha (o el examen ya pasó)
       return addDays(hoy, L[Math.min(k, L.length - 1)]);
+    }
+    // Al guardar la fecha del examen: un repaso ya programado para después del límite se adelanta.
+    function alinear(E, t) {
+      const ex = dep.examen ? dep.examen() : null, hoy = sod(t); if (ex == null || sod(ex) < hoy) return;
+      const lim = Math.max(hoy, addDays(ex, -C.conFechaExamen.ultimoDiaAntesDelExamen));
+      Object.keys(E).forEach(k => { const st = E[k]; if (st.fase === 'n4-espera' && st.due != null && st.due > lim) st.due = lim; });
     }
     function programar(st, t) {
       cambiar(st, 'n4-espera', t);
@@ -174,7 +180,7 @@
     }
     const proximos = (E, t) => Object.keys(E).map(tid => ({ tid, st: actual(E, tid, t) })).filter(x => x.st.fase === 'n4-espera' || x.st.hasta != null)
       .sort((a, b) => (a.st.due || a.st.hasta) - (b.st.due || b.st.hasta));
-    return { C, nuevo, actual, responder, responderPrevio, leccionVista, saltar, paso, hoy, proximos, fechaRepaso, candidatos };
+    return { C, nuevo, actual, responder, responderPrevio, leccionVista, saltar, paso, hoy, proximos, fechaRepaso, alinear, candidatos };
   }
 
   // Elegir la plantilla del próximo ejercicio. Primero las que no están agotadas ni se acaban de usar; dentro de
@@ -215,15 +221,22 @@
     const tname = tid => `${TOPIC[tid].codigo} ${TOPIC[tid].title}`;
     const esMat = tid => !!(TOPIC[tid] && TOPIC[tid].subj === 'mat');
     const fecha = ts => { const d = Math.round((sod(ts) - sod(now())) / DAY); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : fmtDate(ts); };
+    // Reparto con los repasos espaciados de curso.js: mientras un subtema está en la escalera, su repaso espera; cuando
+    // queda dominado, vuelve a los repasos espaciados.
+    X.enEscalera = tid => { const e = E(); if (!e[tid]) return false; const f = M.actual(e, tid, now()).fase; return f !== 'fuera' && f !== 'dominado'; };
+    const dominio = (tid, ev) => { if (ev && ev.tipo === 'dominado' && X.escDominado) X.escDominado(tid); return ev; };
+    const exam0 = X.onExamDate;
+    X.onExamDate = () => { if (exam0) exam0(); M.alinear(E(), now()); };
     const ULT = {};   // último cambio de cada subtema (para el mensaje de la pantalla)
 
     // ---------- Escuchar las respuestas de toda la app ----------
     // app.js avisa cada intento (record). La escalera ignora sus propios ejercicios (modo "escalera"): esos los
     // registra la pantalla de la escalera directamente, porque sabe si son del subtema o de un tema previo.
+    // Tampoco cuenta los repasos espaciados v2 (sinEscalera): ahí un fallo ya tiene su segunda oportunidad y su fecha.
     (window.RUMBO_ON_RECORD = window.RUMBO_ON_RECORD || []).push((qid, ok, opts) => {
-      const q = Q[qid]; if (!q || q.subj !== 'mat' || !esMat(q.topic) || !opts || opts.mode === 'escalera') return;
+      const q = Q[qid]; if (!q || q.subj !== 'mat' || !esMat(q.topic) || !opts || opts.mode === 'escalera' || opts.sinEscalera) return;
       const modo = opts.prueba ? 'test' : opts.mode === 'etapas' ? 'practice' : opts.mode;
-      ULT[q.topic] = M.responder(E(), q.topic, ok, now(), { modo, qid, seed: opts.seed, sel: typeof opts.sel === 'number' ? opts.sel : null, help: opts.help });
+      ULT[q.topic] = dominio(q.topic, M.responder(E(), q.topic, ok, now(), { modo, qid, seed: opts.seed, sel: typeof opts.sel === 'number' ? opts.sel : null, help: opts.help }));
     });
     // La microlección vieja (2 fallos seguidos del mismo tipo) la reemplaza la escalera, y el repaso de
     // problemas equivalentes del Registro de errores no se usa en Matemática (lo hace la escalera).
@@ -362,7 +375,7 @@
         onAnswer: (res, it) => {
           const t = now();
           if (it.tag === 'previo' && !res.ok) E()[tid].prevErr = { qid: it.qid, seed: it.seed, sel: typeof res.sel === 'number' ? res.sel : null };
-          ULT[tid] = it.tag === 'previo' ? M.responderPrevio(E(), tid, res.ok, t) : M.responder(E(), tid, res.ok, t, { modo: 'escalera', qid: it.qid, seed: it.seed, sel: typeof res.sel === 'number' ? res.sel : null, help: res.help, libre: tipo === 'libre' });
+          ULT[tid] = it.tag === 'previo' ? M.responderPrevio(E(), tid, res.ok, t) : dominio(tid, M.responder(E(), tid, res.ok, t, { modo: 'escalera', qid: it.qid, seed: it.seed, sel: typeof res.sel === 'number' ? res.sel : null, help: res.help, libre: tipo === 'libre' }));
           fin = termino(); save();
         },
         nextLabel: () => (fin || tipo === 'libre' ? TX.prim : 'Siguiente'),
@@ -371,11 +384,11 @@
     }
     A.routes.escalera = tid => vista(tid);
 
-    // ---------- Repasos de hoy (Hoy y Repasos) y contador del menú ----------
+    // ---------- Refuerzo de hoy (Hoy y Repasos) y contador del menú ----------
     const etiqueta = x => { const p = M.paso(x.st); return x.st.pend ? 'Corrección pendiente' : p ? `Paso ${p.n} de 4: ${p.nombre}` : ''; };
     function tarjetaHoy(prim) {
       const L = M.hoy(E(), now()); if (!L.length) return '';
-      return `<div class="card mission"><h3>Repasos de hoy</h3><p class="meta">${A.sw(SUBJ)}${esc(SUBJ.name)} · Escalera de refuerzo</p>
+      return `<div class="card mission"><h3>Refuerzo de hoy</h3><p class="meta">${A.sw(SUBJ)}${esc(SUBJ.name)} · Escalera de refuerzo</p>
         <ul class="esc-lista">${L.slice(0, 4).map(x => `<li><a href="#/escalera/${x.tid}">${esc(tname(x.tid))}</a> <span class="small muted">· ${esc(etiqueta(x))}</span></li>`).join('')}</ul>
         ${L.length > 4 ? `<p class="small muted">Y ${L.length - 4} más en Repasos.</p>` : ''}<a class="btn ${prim ? 'primary' : ''}" href="#/escalera/${L[0].tid}">${TX.prim}</a></div>`;
     }
@@ -384,7 +397,7 @@
     X.dueCount = () => (due0 ? due0() : 0) + (A.isUnlocked('mat') ? M.hoy(E(), now()).length : 0);
     X.repasosExtra = () => {
       const L = A.isUnlocked('mat') ? M.hoy(E(), now()) : [], P = A.isUnlocked('mat') ? M.proximos(E(), now()) : [];
-      const own = !L.length && !P.length ? '' : `<h2>${esc(SUBJ.name)}: repasos de hoy</h2><div class="card"><p class="small muted">Cuando un subtema no sale, la escalera cambia el tipo de ayuda: corrección, lección completa, tema base y repaso días después.</p>
+      const own = !L.length && !P.length ? '' : `<h2>${esc(SUBJ.name)}: refuerzo</h2><div class="card"><p class="small muted">Cuando un subtema no sale, la escalera cambia el tipo de ayuda: corrección, lección completa, tema base y repaso días después.</p>
         ${L.length ? `<div class="tw"><table><tr><th>Subtema</th><th>Paso</th><th></th></tr>${L.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${esc(etiqueta(x))}</td><td><a class="btn small" href="#/escalera/${x.tid}">Seguir</a></td></tr>`).join('')}</table></div>` : '<p class="small">Hoy no tienes pasos de refuerzo pendientes.</p>'}
         ${P.length ? `<h3>Próximos</h3><div class="tw"><table><tr><th>Subtema</th><th>Cuándo</th></tr>${P.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${x.st.hasta != null ? 'Se retoma ' + fecha(x.st.hasta) : 'Repaso ' + fecha(x.st.due)}</td></tr>`).join('')}</table></div>` : ''}</div>`;
       return own + (repasos0 ? repasos0() : '');

@@ -422,7 +422,7 @@
     return out;
   });
   P.push({ d: 1, kind: 'problema', tipo: 'Número de oxidación en un compuesto binario', micro: 'mc-oxidacion', gen: R => {
-    const [id, E] = pk(R, P1()), x = oxDe(id, E), p = Q.parse(id).comp, otros = Object.keys(p).filter(e => e !== E);
+    const [id, E] = pk(R, P1().filter(y => y[0] !== 'SiH4')), x = oxDe(id, E), p = Q.parse(id).comp, otros = Object.keys(p).filter(e => e !== E);
     const cands = [{ v: -x, mis: 'e-numero-oxidacion' }, { v: p[E], mis: 'm-carga-vs-oxidacion' }];
     otros.forEach(e => cands.push({ v: p[e], mis: 'e-numero-oxidacion' }));
     posit(E).filter(v => v !== x).forEach(v => cands.push({ v, mis: 'e-numero-oxidacion' }));
@@ -433,7 +433,7 @@
       kind: 'problema', q: '¿Cuál es el número de oxidación ' + deEl(E) + ' en ' + F(id) + '?', o, sort: true,
       key: 'ox1|' + id + '|' + E, especies: [id], ans: { t: 'num', v: x, u: '' }, verif: { f: 'ox', args: [id], res: { [E]: x } },
       sol: { qsol: true, datos: [ce(id)], piden: 'El número de oxidación ' + deEl(E) + '.',
-        idea: 'Reglas: el oxígeno es $-2$ (en peróxidos, $-1$); el hidrógeno, $+1$ (en hidruros metálicos, $-1$); los iones monoatómicos tienen su carga; la suma en un compuesto neutro es $0$.',
+        idea: 'Reglas: el oxígeno es $-2$ (en peróxidos, $-1$); el hidrógeno, $+1$ ($-1$ con metales y con elementos menos electronegativos que él, como Si o B); los iones monoatómicos tienen su carga; la suma en un compuesto neutro es $0$.',
         pasos: [[T('Datos conocidos: ') + otros.map(e => oxTex(e, oxDe(id, e))).join(',\\ '), ecOx(id, E)]], res: oxTex(E, x),
         verif: 'La suma de todos los números de oxidación da $0$ ✓' }
     };
@@ -488,7 +488,9 @@
     if (par === 'oxido-acido oxido-basico') return 'u2n-anhidrido';
     return 'u2n-familia';
   };
-  const P5 = memo(() => Object.keys(INFO()).filter(id => CONF[INFO()[id].cl] && !INFO()[id].hid));
+  // Sin los óxidos anfóteros: reaccionan con ácidos y con bases, así que «óxido básico» sería una respuesta discutible.
+  const ANFOT = new Set(['Al2O3', 'ZnO', 'SnO', 'SnO2', 'PbO', 'PbO2', 'Cr2O3', 'MnO2', 'BeO', 'CrO3', 'MnO3', 'Mn2O7']);
+  const P5 = memo(() => Object.keys(INFO()).filter(id => CONF[INFO()[id].cl] && !INFO()[id].hid && !ANFOT.has(id)));
   P.push({ d: 1, kind: 'problema', tipo: 'Clasificar un compuesto por su familia', gen: R => {
     const id = pk(R, P5()), cl = info(id).cl, v = R.int(0, 1) && sistemas(id).length ? 'nombre' : 'formula';
     const nombre = v === 'nombre' ? nom(id, pk(R, sistemas(id))) : null;
@@ -1027,7 +1029,7 @@
         { t: '1. El número de oxidación',
           macro: 'El hierro forma dos óxidos distintos: uno negro y la herrumbre rojiza. Tienen los mismos elementos pero propiedades diferentes, porque cada átomo de hierro cedió distinto número de electrones.',
           submicro: 'En un compuesto iónico cada átomo de hierro perdió 2 o 3 electrones. En uno covalente no hay transferencia completa, pero se cuentan los electrones como si el átomo más electronegativo se los quedara todos: esa cuenta formal es el número de oxidación.',
-          simbolico: tx`Reglas: (1) elemento libre: $0$; (2) ion monoatómico: su carga; (3) oxígeno: $-2$ (en peróxidos, $-1$); (4) hidrógeno: $+1$ (en hidruros metálicos, $-1$); (5) grupo 1: $+1$, grupo 2: $+2$, aluminio $+3$, flúor $-1$; (6) la suma es $0$ en un compuesto y es la carga en un ion. Ejemplo: en $\ce{H2SO4}$, $2(+1) + x + 4(-2) = 0$, así que $x = +6$ y se escribe $\overset{+6}{\ce{S}}$.` },
+          simbolico: tx`Reglas: (1) elemento libre: $0$; (2) ion monoatómico: su carga; (3) oxígeno: $-2$ (en peróxidos, $-1$); (4) hidrógeno: $+1$ ($-1$ con metales y con elementos menos electronegativos que él, como Si o B); (5) grupo 1: $+1$, grupo 2: $+2$, aluminio $+3$, flúor $-1$; (6) la suma es $0$ en un compuesto y es la carga en un ion. Ejemplo: en $\ce{H2SO4}$, $2(+1) + x + 4(-2) = 0$, así que $x = +6$ y se escribe $\overset{+6}{\ce{S}}$.` },
         { t: '2. Carga de un ion y número de oxidación no son lo mismo',
           macro: 'Una disolución de sulfato de cobre(II) conduce la electricidad porque contiene iones con carga real. El número de oxidación, en cambio, no se mide: se calcula con reglas.',
           submicro: tx`La carga es el exceso o la falta real de electrones de TODA la partícula: el ion $\ce{Fe^3+}$ tiene 3 electrones menos que protones; el ion sulfato tiene 2 electrones de más repartidos entre 5 átomos. El número de oxidación se asigna a CADA átomo.`,
@@ -1046,7 +1048,7 @@
           simbolico: tx`Se escribe cada ion con su carga, el VALOR de la carga de cada uno pasa como subíndice del otro y se simplifica si se puede. Un ion poliatómico que se repite va entre paréntesis.` + cruceTeo('Fe^3+', 'O^2-') + cruceTeo('Ca^2+', 'O^2-') + cruceTeo('Al^3+', 'SO4^2-'),
           fig: fc },
         { t: '6. Óxidos básicos (metal + oxígeno)',
-          macro: 'La cal viva y la herrumbre son óxidos de metal: sólidos que con agua forman bases (hidróxidos).',
+          macro: 'La cal viva es un óxido de metal: un sólido blanco que con agua forma una base, la cal apagada ($\\ce{CaO + H2O -> Ca(OH)2}$). La herrumbre también es un óxido de metal, pero no reacciona con el agua.',
           submicro: tx`Red de cationes metálicos e iones $\ce{O^2-}$; el oxígeno tiene $-2$.`,
           simbolico: '«Óxido de» + metal. Sistemática: «trióxido de dihierro». Stock: «óxido de hierro(III)». Tradicional: «óxido férrico»; si el metal tiene un solo estado, «óxido de sodio».' + ex(['CaO', 'Fe2O3', 'Cu2O', 'PbO2']),
           fig: { kind: 'particulas', cajas: [{ titulo: 'Óxido de hierro(III)', estado: 's', especies: [{ id: 'Fe^3+', n: 4 }, { id: 'O^2-', n: 6 }] }] } },

@@ -1,4 +1,4 @@
-/* qui-cat-especies.js · Catálogo curado de Química (Rumbo, EPN 2026-B) · RQUI_CAT.iones y RQUI_CAT.compuestos
+/* qui-cat-especies.js · Catálogo curado de Química (Rumbo, EPN 2027-A) · RQUI_CAT.iones y RQUI_CAT.compuestos
  *
  * Diseño §3.2, §3.3 y Anexo A. Archivo de datos puro (sin lógica, sin DOM). Solo ids del Anexo A, más dos
  * iones que el Anexo necesita implícitamente y no listaba (ver "Ampliaciones" al final de esta cabecera).

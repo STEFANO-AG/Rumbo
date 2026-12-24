@@ -28,6 +28,8 @@
       exp: tx`La composición porcentual es en MASA: $\%\,E = \dfrac{(\text{subíndice})\times(\text{masa atómica})}{M} \times 100$. Por ejemplo, en $\ce{CH4}$ hay 1 átomo de $\ce{C}$ de 5, pero el carbono es el $\dfrac{12}{16}\times 100 = 75\,\%$ de la masa, no el $20\,\%$.` },
     'u4-masas-como-moles': { tipo: 'procedimiento', tema: 'qu42', micro: 'mc-mol', t: 'Usar los gramos o los porcentajes como si fueran moles al buscar la fórmula empírica.',
       exp: tx`Los subíndices cuentan ÁTOMOS, así que primero se pasa cada masa a moles: $n = \dfrac{m}{M}$. Por ejemplo, con $70\un{g}$ de $\ce{Fe}$ y $30\un{g}$ de $\ce{O}$ la proporción NO es $7 : 3$: es $\dfrac{70}{56} : \dfrac{30}{16} = 1{,}25 : 1{,}875 = 2 : 3$, es decir $\ce{Fe2O3}$.` },
+    'u4-volumen-gramos': { tipo: 'procedimiento', tema: 'qu41', micro: 'mc-mol', t: 'Multiplicar los gramos de un gas por el volumen molar.',
+      exp: tx`El volumen molar cuenta litros por cada MOL: $22{,}4\un{L/mol}$ a $0\,^{\circ}\mathrm{C}$ y $1\un{atm}$. Los gramos se pasan antes a moles. Por ejemplo, $34\un{g}$ de $\ce{NH3}$ son $2\un{mol}$, es decir $44{,}8\un{L}$, no $34 \times 22{,}4$.` },
     'u4-olvida-resta': { tipo: 'procedimiento', tema: 'qu42', micro: null, t: 'Tomar la masa del producto como si fuera la masa del elemento que se le unió.',
       exp: tx`Por ejemplo, si un metal se calienta en el aire y su masa sube de $2{,}4\un{g}$ a $4{,}0\un{g}$, el oxígeno que se unió es la DIFERENCIA: $4{,}0 - 2{,}4 = 1{,}6\un{g}$. La masa no aparece de la nada: es el oxígeno del aire que quedó combinado.` },
     'u4-olvida-oxigeno': { tipo: 'procedimiento', tema: 'qu42', micro: null, t: 'Olvidar el oxígeno del compuesto cuando su masa se calcula por diferencia.',
@@ -102,6 +104,8 @@
   // Factores de la cadena
   const fMol = sp => ({ num: { v: 1, u: 'mol', sp }, den: { v: MM(sp), u: 'g', sp } });
   const fMasa = sp => ({ num: { v: MM(sp), u: 'g', sp }, den: { v: 1, u: 'mol', sp } });
+  const VM = 22.4;   // volumen molar de un gas a 0 °C y 1 atm, en L/mol
+  const fVol = sp => ({ num: { v: VM, u: 'L', sp }, den: { v: 1, u: 'mol', sp } });
   const fRel = (rx, a, de) => ({ num: { v: coef(rx, a), u: 'mol', sp: a }, den: { v: coef(rx, de), u: 'mol', sp: de }, rel: true });
   const fNA = (sp, txt) => ({ num: { v: NAt, txt: txt || 'moléculas', sp }, den: { v: 1, u: 'mol', sp } });
   const figSi = spec => (spec && L.K && L.K[spec.kind] ? spec : undefined);
@@ -163,7 +167,7 @@
     intro: tx`<p>En el laboratorio no se cuentan átomos: se pesan. El <b>mol</b> es el puente entre lo que medimos con la balanza (gramos) y lo que ocurre entre partículas (átomos, moléculas, iones). Con él una ecuación química, que habla de partículas, se convierte en una receta en gramos. Esta clase es la base de toda la unidad: las fórmulas empíricas (4.2) y los cálculos estequiométricos (4.4) son conversiones mol ↔ gramos ↔ partículas.</p>`,
     ideas: [
       { t: 'El mol: una «docena» gigantesca',
-        macro: tx`Una cucharada de agua (unos $18\ \mathrm{g}$), un clavo grande de hierro ($56\ \mathrm{g}$) o una cucharadita de sal ($58{,}5\ \mathrm{g}$) contienen cada uno UN mol de partículas. Son cantidades que se pueden pesar y tocar.`,
+        macro: tx`Una cucharada grande de agua (unos $18\ \mathrm{g}$), un trozo de hierro de $56\ \mathrm{g}$ o unas diez cucharaditas de sal ($58{,}5\ \mathrm{g}$) contienen cada uno UN mol de partículas. Son cantidades que se pueden pesar y tocar.`,
         submicro: tx`Un mol es la cantidad de sustancia que contiene $6{,}02 \times 10^{23}$ partículas: el número de Avogadro, $N_A$. Las partículas pueden ser átomos ($\ce{Fe}$), moléculas ($\ce{H2O}$) o unidades fórmula de un compuesto iónico ($\ce{NaCl}$, que no forma moléculas). Igual que una docena son 12 cosas, un mol son $6{,}02 \times 10^{23}$ cosas: el número es enorme porque las partículas son diminutas.`,
         simbolico: tx`$N = n \cdot N_A$, con $N_A = 6{,}02 \times 10^{23}\ \mathrm{mol^{-1}}$. Ejemplo: $0{,}5\ \mathrm{mol}$ de $\ce{CO2}$ son $0{,}5 \times 6{,}02 \times 10^{23} = 3{,}01 \times 10^{23}$ moléculas. Al revés, $n = \dfrac{N}{N_A}$: $1{,}204 \times 10^{24}$ átomos de $\ce{Fe}$ son $2\ \mathrm{mol}$.` },
       { t: 'Masa molar: la masa de un mol',
@@ -249,7 +253,7 @@
           masas: mas([id]), especies: [id], key: 'g2n|' + id + '|' + n, verif: { f: 'deMasa', args: [id, m], res: n },
           sol: { qsol: true, idea: 'Los moles se obtienen dividiendo la masa entre la masa molar: $n = \\dfrac{m}{M}$.', datos: ['m = ' + G(m, 'g')], piden: 'Los moles de ' + cd(id) + '.',
             masasMolares: [id], cadenas: [{ ini: { v: m, u: 'g', sp: id }, factores: [fMol(id)], fin: { v: n, u: 'mol', sp: id } }],
-            res: 'n(' + ce(id) + ') = ' + G(n, 'mol'), verif: 'Orden de magnitud: $' + N(m) + '$ es ' + (n >= 1 ? 'mayor' : 'menor') + ' que $M = ' + N(M) + '$, así que el resultado debe ser ' + (n >= 1 ? 'mayor' : 'menor') + ' que $1\\ \\mathrm{mol}$ ✓' } });
+            res: 'n(' + ce(id) + ') = ' + G(n, 'mol'), verif: n === 1 ? 'La masa es igual a la masa molar: es justo $1\\ \\mathrm{mol}$ ✓' : 'Orden de magnitud: $' + N(m) + '$ es ' + (n > 1 ? 'mayor' : 'menor') + ' que $M = ' + N(M) + '$, así que el resultado debe ser ' + (n > 1 ? 'mayor' : 'menor') + ' que $1\\ \\mathrm{mol}$ ✓' } });
       } },
       // 3 · moles → gramos
       { d: 1, kind: 'problema', tipo: 'De moles a gramos', micro: 'mc-mol', gen: R => {
@@ -258,7 +262,7 @@
         const dis = [{ v: cl(n / M), mis: 'e-factor-invertido' }, { v: cl(M / n), mis: 'e-factor-invertido' }];
         if (DIAT.includes(id)) dis.unshift({ v: cl(n * M / 2), mis: 'e-o-vs-o2' });
         if (Msin(id) !== M) dis.push({ v: cl(n * Msin(id)), mis: 'e-masa-molar-subindice' });
-        return num(R, { q: '¿Qué masa tienen ' + $G(n, 'mol') + ' de ' + cd(id) + '?', ans: m, u: 'g', dis,
+        return num(R, { q: '¿Qué masa ' + (n > 1 ? 'tienen ' : 'tiene ') + $G(n, 'mol') + ' de ' + cd(id) + '?', ans: m, u: 'g', dis,
           masas: mas([id]), especies: [id], key: 'n2g|' + id + '|' + n, verif: { f: 'aMasa', args: [id, n], res: m },
           sol: { qsol: true, idea: 'La masa es moles por masa molar: $m = n \\cdot M$.', datos: ['n = ' + G(n, 'mol')], piden: 'La masa de ' + cd(id) + ' en gramos.',
             masasMolares: [id], cadenas: [{ ini: { v: n, u: 'mol', sp: id }, factores: [fMasa(id)], fin: { v: m, u: 'g', sp: id } }],
@@ -339,7 +343,7 @@
           sol: { qsol: true, idea: 'Siempre se pasa por los moles: gramos → moles (÷ M) → partículas (× $N_A$)' + (v === 'at' ? ', y el subíndice da los átomos de cada molécula.' : '.'), datos: ['m = ' + G(m, 'g')],
             piden: v === 'at' ? 'Los átomos de ' + cd(el) + '.' : 'Las moléculas de ' + cd(id) + '.', masasMolares: [id],
             cadenas: [{ ini: { v: m, u: 'g', sp: id }, factores: facs, fin: { v: sci(ans), txt: uw, sp: v === 'at' ? el : id } }], res: 'N = ' + f(ans),
-            verif: 'Hay $' + N(n) + '\\ \\mathrm{mol}$ de moléculas' + (v === 'at' ? ' y ' + s + ' átomos de $' + ce(el) + '$ en cada una' : '') + ': el resultado es ' + N(cl(n * (v === 'at' ? s : 1))) + ' veces $N_A$ ✓' } });
+            verif: 'Hay $' + N(n) + '\\ \\mathrm{mol}$ de moléculas' + (v === 'at' ? ' y ' + s + ' átomos de $' + ce(el) + '$ en cada una' : '') + ': el resultado es ' + (cl(n * (v === 'at' ? s : 1)) === 1 ? 'justo $N_A$' : N(cl(n * (v === 'at' ? s : 1))) + ' veces $N_A$') + ' ✓' } });
       } },
       // 8 · composición porcentual
       { d: 2, kind: 'problema', tipo: 'Composición porcentual en masa', micro: 'mc-masa-molar', gen: R => {
@@ -425,7 +429,7 @@
       { d: 2, kind: 'problema', tipo: 'Masa molar con paréntesis e hidratos', micro: 'mc-masa-molar', gen: R => {
         const id = R.pick(POOL_PAREN), M = MM(id), k = R.pick([1, 1, 0.5, 2, 3]), ans = cl(k * M);
         if (!limpio(ans)) return null;
-        const q = k === 1 ? 'Calcula la masa molar de ' + cd(id) + '.' : '¿Qué masa tienen ' + $G(k, 'mol') + ' de ' + cd(id) + '?';
+        const q = k === 1 ? 'Calcula la masa molar de ' + cd(id) + '.' : '¿Qué masa ' + (k > 1 ? 'tienen ' : 'tiene ') + $G(k, 'mol') + ' de ' + cd(id) + '?';
         return num(R, { q, ans, u: k === 1 ? 'g/mol' : 'g', dis: disMM(id, k), masas: mas([id]), especies: [id], key: 'mmp|' + id + '|' + k,
           verif: k === 1 ? { f: 'masaMolar', args: [id], res: M } : { f: 'aMasa', args: [id, k], res: ans },
           sol: { qsol: true, idea: 'El subíndice de afuera del paréntesis multiplica a TODOS los átomos de adentro; en un hidrato se suman las moléculas de agua.', masasMolares: [id],
@@ -459,6 +463,23 @@
           sol: { qsol: true, idea: 'Cada unidad de ' + cd(id) + ' tiene ' + s + ' átomos de ' + cd(el) + ': los moles de átomos son ' + s + ' veces los moles de compuesto.', datos: ['n(' + ce(id) + ') = ' + G(n, 'mol')],
             cadenas: [{ ini: { v: n, u: 'mol', sp: id }, factores: [{ num: { v: s, u: 'mol', sp: el }, den: { v: 1, u: 'mol', sp: id }, rel: false }], fin: { v: ans, u: 'mol', sp: el } }],
             res: 'n(' + ce(el) + ') = ' + G(ans, 'mol') } });
+      } },
+      // 17 · volumen molar de un gas
+      { d: 2, kind: 'pasos', tipo: 'Volumen de un gas a 0 °C y 1 atm', micro: 'mc-mol', gen: R => {
+        const id = R.pick(['NH3', 'CO2', 'CH4', 'O2', 'N2', 'H2', 'SO2']), M = MM(id), n = R.pick([0.25, 0.5, 1.5, 2, 2.5, 3, 5]), m = cl(n * M), V = cl(n * VM), aV = R.int(0, 2) > 0;
+        if (!limpio(m)) return null;
+        const cond = ' Un mol de gas ocupa $22{,}4\\un{L}$ en esas condiciones.';
+        const datos = [aV ? 'm = ' + G(m, 'g') : 'V = ' + G(V, 'L')];
+        if (aV) return num(R, { kind: 'pasos', q: '¿Qué volumen ocupan ' + $G(m, 'g') + ' de ' + cd(id) + ' gaseoso a $0\\,^{\\circ}\\mathrm{C}$ y $1\\un{atm}$?' + cond, ans: V, u: 'L',
+          dis: [{ v: cl(m * VM), mis: 'u4-volumen-gramos' }, { v: cl(VM / n), mis: 'e-factor-invertido' }, { v: DIAT.includes(id) ? cl(2 * V) : cl(V / 2), mis: DIAT.includes(id) ? 'e-o-vs-o2' : null }, { v: cl(VM + n), mis: null }, { v: cl(2 * V), mis: null }],
+          masas: mas([id]), especies: [id], key: 'volmol|' + id + '|' + n + '|V',
+          sol: { qsol: true, idea: 'Gramos → moles (÷ M) → litros (× 22,4).', datos, piden: 'El volumen del gas en litros.', masasMolares: [id],
+            cadenas: [{ ini: { v: m, u: 'g', sp: id }, factores: [fMol(id), fVol(id)], fin: { v: V, u: 'L', sp: id } }], res: 'V(' + ce(id) + ') = ' + G(V, 'L') } });
+        return num(R, { kind: 'pasos', q: '¿Qué masa tienen ' + $G(V, 'L') + ' de ' + cd(id) + ' gaseoso a $0\\,^{\\circ}\\mathrm{C}$ y $1\\un{atm}$?' + cond, ans: m, u: 'g',
+          dis: [{ v: cl(V * M), mis: 'u4-volumen-gramos' }, { v: cl(M / n), mis: 'e-factor-invertido' }, { v: DIAT.includes(id) ? cl(m / 2) : cl(2 * m), mis: DIAT.includes(id) ? 'e-o-vs-o2' : null }, { v: M, mis: null }, { v: cl(m / 2), mis: null }],
+          masas: mas([id]), especies: [id], key: 'volmol|' + id + '|' + n + '|m',
+          sol: { qsol: true, idea: 'Litros → moles (÷ 22,4) → gramos (× M).', datos, piden: 'La masa del gas en gramos.', masasMolares: [id],
+            cadenas: [{ ini: { v: V, u: 'L', sp: id }, factores: [{ num: { v: 1, u: 'mol', sp: id }, den: { v: VM, u: 'L', sp: id } }, fMasa(id)], fin: { v: m, u: 'g', sp: id } }], res: 'm(' + ce(id) + ') = ' + G(m, 'g') } });
       } }
     ]
   };
@@ -656,11 +677,11 @@
         if (Math.abs(sub1(ox, 'O') / sub1(ox, me) - Math.round(sub1(ox, 'O') / sub1(ox, me))) > 0.1) { const r = sub1(ox, 'O') / sub1(ox, me); cands.push({ ns: [1, Math.round(r)], mis: 'e-empirica-redondeo' }); cands.push({ ns: [1, Math.floor(r)], mis: 'e-empirica-redondeo' }); }
         const r3 = ratioDe([mMe, mO]); if (r3 && r3.every(x => x <= 12)) cands.push({ ns: r3, mis: 'u4-masas-como-moles' });
         void rm;
-        return K.rep(R, { q: 'Se calienta al aire una muestra de ' + nomEl(me) + ' (' + cd(me) + ') hasta que se oxida por completo. La primera balanza marca la masa del metal y la segunda, la del óxido que se formó. ¿Cuál es la proporción de átomos ' + cd(me) + ' : ' + cd('O') + ' en el óxido?',
+        return K.rep(R, { q: 'Una muestra de ' + nomEl(me) + ' (' + cd(me) + ') se une por completo con oxígeno y forma un óxido. La primera balanza marca la masa del metal y la segunda, la del óxido que se formó. ¿Cuál es la proporción de átomos ' + cd(me) + ' : ' + cd('O') + ' en el óxido?',
           ok: prop([me, 'O'], e.ns), wr: ratioWr([me, 'O'], e.ns, cands),
           fig: { kind: 'lab', items: [{ tipo: 'balanza', lectura: mMe, rotulo: 'Metal' }, { tipo: 'mechero' }, { tipo: 'balanza', lectura: mOx, rotulo: 'Óxido' }] },
           masas: [me, 'O'], especies: [me, ox], key: 'balox|' + ox + '|' + k,
-          sol: { qsol: true, idea: 'La masa aumenta porque se une oxígeno del aire: la masa de oxígeno es la diferencia. Luego se comparan MOLES de átomos.', datos: ['m(' + ce(me) + ') = ' + G(mMe, 'g'), 'm(\\text{óxido}) = ' + G(mOx, 'g')],
+          sol: { qsol: true, idea: 'La masa aumenta porque se une oxígeno: la masa de oxígeno es la diferencia. Luego se comparan MOLES de átomos.', datos: ['m(' + ce(me) + ') = ' + G(mMe, 'g'), 'm(\\text{óxido}) = ' + G(mOx, 'g')],
             pasos: [['m(' + ce('O') + ') = ' + N(mOx) + ' - ' + N(mMe) + ' = ' + G(mO, 'g')], tablaEmp([me, 'O'], [mMe, mO])], res: '\\text{óxido: } ' + ce(ox),
             verif: 'Conservación de la masa: metal $+$ oxígeno $= ' + N(mMe) + ' + ' + N(mO) + ' = ' + N(mOx) + '\\ \\mathrm{g}$ ✓' } });
       } },
@@ -865,7 +886,7 @@
           tx`Combustión (combustible $+$ $\ce{O2}$ $\to$ $\ce{CO2}$ $+$ $\ce{H2O}$): ${'$' + Q.rxTex('ch4-c', { estados: false }) + '$'}.`, tx`Neutralización (ácido $+$ base $\to$ sal $+$ agua): ${'$' + Q.rxTex('hcl-naoh', { estados: false }) + '$'}; es un caso de doble desplazamiento.`] },
       { t: 'Números de oxidación',
         macro: tx`Al hierro oxidado lo llamamos «óxido de hierro(III)»: ese III es un número de oxidación. Indica cuántos electrones «perdió» el hierro, contándolos como si todos los enlaces fueran iónicos.`,
-        submicro: tx`Es una carga formal asignada a cada átomo con reglas: el elemento libre tiene 0; el $\ce{H}$, $+1$ (en hidruros metálicos, $-1$); el $\ce{O}$, $-2$ (en peróxidos, $-1$); los alcalinos, $+1$; los alcalinotérreos, $+2$. La suma vale 0 en un compuesto neutro y es igual a la carga en un ion.`,
+        submicro: tx`Es una carga aparente: la que tendría el átomo si los electrones de cada enlace fueran del más electronegativo. Reglas: el elemento libre tiene 0; el $\ce{H}$, $+1$ ($-1$ con metales y con elementos menos electronegativos que él, como Si o B); el $\ce{O}$, $-2$ (en peróxidos, $-1$); los alcalinos, $+1$; los alcalinotérreos, $+2$. La suma vale 0 en un compuesto neutro y es igual a la carga en un ion.`,
         simbolico: tx`Se escribe con el SIGNO ANTES del número, sobre el símbolo: $\overset{+7}{\ce{Mn}}$ en $\ce{KMnO4}$: $+1 + x + 4(-2) = 0 \Rightarrow x = +7$. La carga de un ion se escribe con el número antes del signo: $\ce{SO4^2-}$ tiene carga $2-$, y su azufre, número de oxidación $+6$.` },
       { t: 'Oxidación, reducción y agentes',
         macro: tx`Al sumergir un clavo de hierro en una solución azul de sulfato de cobre(II), el clavo se cubre de cobre rojizo y el azul se aclara: el hierro «le entrega» electrones a los iones de cobre.`,
@@ -1247,7 +1268,7 @@
         submicro: tx`El camino es el mismo hasta los moles de la sustancia buscada; al final se multiplica por $N_A$ (y por el subíndice si piden átomos).`,
         simbolico: tx`$9{,}0\ \mathrm{g}$ de $\ce{H2O}$ que se forman son $0{,}50\ \mathrm{mol}$, es decir $0{,}50 \times 6{,}02 \times 10^{23} = 3{,}01 \times 10^{23}$ moléculas.` },
       { t: 'Reactivo limitante y reactivo en exceso',
-        macro: tx`Con 10 panes y 3 lonchas de queso solo salen 3 sándwiches de un pan y una loncha... si cada sándwich lleva 2 panes, salen 3 y sobran 4 panes. El queso es el «limitante»: se acaba primero y fija cuánto se produce.`,
+        macro: tx`Cada sánduche lleva 2 panes y 1 rebanada de queso. Con 10 panes y 3 rebanadas salen 3 sánduches y sobran 4 panes. El queso es el «limitante»: se acaba primero y fija cuánto se produce.`,
         submicro: tx`En el dibujo hay 4 moléculas de $\ce{H2}$ y solo 1 de $\ce{O2}$. Cada $\ce{O2}$ reacciona con 2 $\ce{H2}$: se forman 2 $\ce{H2O}$ y sobran 2 $\ce{H2}$ (círculos punteados). El limitante es el $\ce{O2}$, aunque haya MÁS gramos de él que de $\ce{H2}$: lo que cuenta son las partículas (moles) y la proporción de la ecuación, no la masa.`,
         simbolico: tx`Se divide los moles de cada reactivo entre su coeficiente; el menor cociente es el limitante. Con $4{,}0\ \mathrm{g}$ de $\ce{H2}$ ($2{,}0\ \mathrm{mol}$) y $16\ \mathrm{g}$ de $\ce{O2}$ ($0{,}50\ \mathrm{mol}$): $\dfrac{2{,}0}{2} = 1{,}0$ y $\dfrac{0{,}50}{1} = 0{,}50$: limita el $\ce{O2}$. Tabla Inicial / Cambio / Final (mol): $$${Q.icfTex('h2-o2', Q.limitante('h2-o2', { H2: 2, O2: 0.5 }))}$$`,
         fig: { kind: 'reaccionParticulas', rx: 'h2-o2', antes: { H2: 4, O2: 1 }, despues: { H2O: 2, H2: 2 } } },
@@ -1516,6 +1537,17 @@
           sol: { qsol: true, idea: 'La masa que se pierde es la del gas que escapa (conservación de la masa); con ella se calcula cuánto reactivo puro se descompuso.', ecuacion: rx, tablaVerif: false, masasMolares: gases.map(g => g.id).concat([de.id]),
             pasos: [['m_{\\text{gas}} = ' + N(mu) + ' - ' + N(fin) + ' = ' + G(perd, 'g'), 'n_{\\text{gas}} \\Rightarrow n(' + ce(de.id) + ') = ' + N(cl(n * de.coef)) + '\\ \\mathrm{mol} \\Rightarrow m_{\\text{puro}} = ' + G(puro, 'g'), '\\text{pureza} = \\dfrac{' + N(puro) + '}{' + N(mu) + '} \\times 100 = ' + pu + '\\,\\%']],
             res: '\\text{pureza} = ' + pu + '\\,\\%' } });
+      } },
+      // 18 · volumen de gas que se forma
+      { d: 3, kind: 'pasos', tipo: 'Volumen de gas que se desprende', micro: 'mc-relacion-molar', gen: R => {
+        const rx = R.pick(RX_EST.filter(x => sps(x).some(y => y.lado === 'p' && y.estado === 'g' && y.id !== 'H2O'))), gas = R.pick(sps(rx).filter(y => y.lado === 'p' && y.estado === 'g' && y.id !== 'H2O')).id, p = par(R, rx, { de: 'r', a: 'p' });
+        if (!p || p.a !== gas) return null;
+        const V = cl(p.nA * VM);
+        return num(R, { kind: 'pasos', q: 'Según ' + rxT(rx) + ', ¿qué volumen de ' + cd(gas) + ' se forma con ' + $G(p.mD, 'g') + ' de ' + cd(p.de) + '? El gas se mide a $0\\,^{\\circ}\\mathrm{C}$ y $1\\un{atm}$: un mol ocupa $22{,}4\\un{L}$.', ans: V, u: 'L',
+          dis: [{ v: cl(p.mA * VM), mis: 'u4-volumen-gramos' }, { v: cl(p.nD * p.cD / p.cA * VM), mis: 'e-relacion-invertida' }, { v: cl(p.nD * VM), mis: 'e-olvida-coef' }, { v: cl(p.mD * VM), mis: 'u4-volumen-gramos' }, { v: cl(2 * V), mis: null }, { v: cl(V / 2), mis: null }],
+          masas: mas([p.de]), especies: sps(rx).map(x => x.id), rx, key: 'rxvol|' + rx + '|' + p.de + '|' + gas + '|' + p.nD,
+          sol: { qsol: true, idea: 'Gramos → moles → relación molar → moles de gas → litros.', datos: ['m(' + ce(p.de) + ') = ' + G(p.mD, 'g')], piden: 'El volumen de ' + cd(gas) + ' en litros.', ecuacion: rx, tablaVerif: false, masasMolares: [p.de],
+            cadenas: [{ ini: { v: p.mD, u: 'g', sp: p.de }, factores: [fMol(p.de), fRel(rx, gas, p.de), fVol(gas)], fin: { v: V, u: 'L', sp: gas } }], res: 'V(' + ce(gas) + ') = ' + G(V, 'L') } });
       } }
     ]
   };

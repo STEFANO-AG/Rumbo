@@ -30,6 +30,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 6 | 6 (mt41-1, mt41-2, mt41-3, mt41-4, mt41-5, mt41-6) | 100 % |
 | 4.2 Gráficas y transformaciones | 6 | 6 (mt42-1, mt42-2, mt42-3, mt42-4, mt42-5, mt42-6) | 100 % |
 | 4.3 Funciones lineal y cuadrática como modelos | 6 | 6 (mt43-1, mt43-2, mt43-3, mt43-4, mt43-5, mt43-6) | 100 % |
+| 4.4 Función exponencial, razón de cambio y operaciones con funciones | 7 | 7 (mt44-1, mt44-2, mt44-3, mt44-4, mt44-5, mt44-6, mt44-7) | 100 % |
 | 5.1 Punto, recta y distancia: postulado de la regla | 6 | 6 (mt51-1, mt51-2, mt51-3, mt51-4, mt51-5, mt51-6) | 100 % |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 6 | 6 (mt52-1, mt52-2, mt52-3, mt52-4, mt52-5, mt52-6) | 100 % |
 | 5.3 Paralelismo y suma de ángulos del triángulo | 6 | 6 (mt53-1, mt53-2, mt53-3, mt53-4, mt53-5, mt53-6) | 100 % |
@@ -38,7 +39,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.6 Desigualdad triangular y triángulos especiales | 6 | 6 (mt56-1, mt56-2, mt56-3, mt56-4, mt56-5, mt56-6) | 100 % |
 | 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 7 | 7 (mt57-1, mt57-2, mt57-3, mt57-4, mt57-5, mt57-6, mt57-7) | 100 % |
 | 5.8 Círculo: arcos, longitud y área | 6 | 6 (mt58-1, mt58-2, mt58-3, mt58-4, mt58-5, mt58-6) | 100 % |
-| 5.9 Sólidos: volumen | 6 | 6 (mt59-1, mt59-2, mt59-3, mt59-4, mt59-5, mt59-6) | 100 % |
+| 5.9 Sólidos: volumen y área de superficie | 7 | 7 (mt59-1, mt59-2, mt59-3, mt59-4, mt59-5, mt59-6, mt59-7) | 100 % |
 | 5.10 Transformaciones geométricas y sentido espacial | 6 | 6 (mt510-1, mt510-2, mt510-3, mt510-4, mt510-5, mt510-6) | 100 % |
 | 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 7 | 7 (mt61-1, mt61-2, mt61-3, mt61-4, mt61-5, mt61-6, mt61-7) | 100 % |
 | 6.2 Razones trigonométricas y triángulos rectángulos | 7 | 7 (mt62-1, mt62-2, mt62-3, mt62-4, mt62-5, mt62-6, mt62-7) | 100 % |
@@ -49,8 +50,11 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.1 Lectura de tablas y gráficos | 7 | 7 (mt71-1, mt71-2, mt71-3, mt71-4, mt71-5, mt71-6, mt71-7) | 100 % |
 | 7.2 Media, mediana y moda | 8 | 8 (mt72-1, mt72-2, mt72-3, mt72-4, mt72-5, mt72-6, mt72-7, mt72-8) | 100 % |
 | 7.3 Probabilidad de un evento simple | 8 | 8 (mt73-1, mt73-2, mt73-3, mt73-4, mt73-5, mt73-6, mt73-7, mt73-8) | 100 % |
+| 7.4 Dispersión, población y muestra | 6 | 6 (mt74-1, mt74-2, mt74-3, mt74-4, mt74-5, mt74-6) | 100 % |
+| 7.5 Permutaciones y combinaciones | 6 | 6 (mt75-1, mt75-2, mt75-3, mt75-4, mt75-5, mt75-6) | 100 % |
+| 7.6 Probabilidad condicional y eventos seguidos | 6 | 6 (mt76-1, mt76-2, mt76-3, mt76-4, mt76-5, mt76-6) | 100 % |
 | N2 Problemas combinados tipo examen | 9 | 9 (mt80-1, mt80-2, mt80-3, mt80-4, mt80-5, mt80-6, mt80-7, mt80-8, mt80-9) | 100 % |
-| **Total** | **299** | **299** | **100 %** |
+| **Total** | **325** | **325** | **100 %** |
 
 ## Lecciones (formato de la guía, sección 11)
 
@@ -82,6 +86,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 4.1 Concepto de función, notación f(x), dominio y recorrido | 3 |
 | 4.2 Gráficas y transformaciones | 3 |
 | 4.3 Funciones lineal y cuadrática como modelos | 2 |
+| 4.4 Función exponencial, razón de cambio y operaciones con funciones | 3 |
 | 5.1 Punto, recta y distancia: postulado de la regla | 2 |
 | 5.2 Ángulos: par lineal, opuestos por el vértice, complementarios y suplementarios | 2 |
 | 5.3 Paralelismo y suma de ángulos del triángulo | 2 |
@@ -90,7 +95,7 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 5.6 Desigualdad triangular y triángulos especiales | 2 |
 | 5.7 Polígonos: ángulos, perímetros, áreas y áreas sombreadas | 2 |
 | 5.8 Círculo: arcos, longitud y área | 2 |
-| 5.9 Sólidos: volumen | 2 |
+| 5.9 Sólidos: volumen y área de superficie | 3 |
 | 5.10 Transformaciones geométricas y sentido espacial | 2 |
 | 6.1 Ángulos en grados y radianes, valores notables y círculo unitario | 2 |
 | 6.2 Razones trigonométricas y triángulos rectángulos | 2 |
@@ -101,6 +106,9 @@ Se genera con `node pruebas/mat-verificar.js --avance`. No lo edites a mano.
 | 7.1 Lectura de tablas y gráficos | 2 |
 | 7.2 Media, mediana y moda | 2 |
 | 7.3 Probabilidad de un evento simple | 2 |
+| 7.4 Dispersión, población y muestra | 2 |
+| 7.5 Permutaciones y combinaciones | 2 |
+| 7.6 Probabilidad condicional y eventos seguidos | 2 |
 | N2 Problemas combinados tipo examen | 1 |
 
-Subtemas con lección nueva: 46 de 46.
+Subtemas con lección nueva: 50 de 50.

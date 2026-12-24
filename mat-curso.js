@@ -5,7 +5,7 @@
  *    infiere con el mapa de prerrequisitos y mide la certeza (1 a 5) de cada respuesta;
  *  - la respuesta "como en papel" con el editor de mat-motor.js (fracción apilada, radical, π, conjuntos, intervalos);
  *  - la ruta según tu objetivo (EPN, USFQ o ambos) y los simulacros EPN (30 preguntas, 90 min, 4 opciones)
- *    y PAA (2 × 25 preguntas en 30 y 35 min, 5 opciones y cuadrícula de 4 columnas).
+ *    y PAA (55 preguntas en 60 min: 45 con 4 opciones y 10 en cuadrícula de 4 columnas).
  * El diagnóstico se inspira en la forma de trabajar de evaluaciones de ubicación (ALEKS, ACCUPLACER, MDTP) y en el
  * índice de certeza (CRI). Esas pruebas están protegidas: aquí no se copia ninguna pregunta; todas son originales.
  * Requiere, antes en index.html: katex.min.js, fis-motor.js, temario-mat.js, mat-motor.js, data-mat.js, repaso.js y curso.js. Y después: app.js.
@@ -39,11 +39,12 @@
     set: 'Escribe cada solución en su casillero. Si hay más de una, toca «+ otra solución»; si no tiene solución, márcalo.',
     int: 'Arma el intervalo: escribe los extremos, toca los corchetes para abrirlos o cerrarlos y usa ∞ si no hay límite.'
   };
+  const PQ = EXP.secciones.reduce((a, s) => a + s.preguntas, 0), PM = EXP.secciones.reduce((a, s) => a + s.minutos, 0), PG = ((EXP.cuadricula && EXP.cuadricula.porSeccion) || 0) * EXP.secciones.length;
   let simEPN = () => {}, simPAA = () => {};
   const nextSim = C => { const g = goal(); return g === 'EPN' ? 'epn' : g === 'USFQ' ? 'paa' : (C.F().lastKind === 'epn' ? 'paa' : 'epn'); };
   const SIMDEF = {
     epn: { label: `Simulacro EPN de Matemática (${EXN.preguntas} preguntas, ${EXN.minutos} min)`, title: 'Simulacro EPN de Matemática', meta: `${EXN.preguntas} preguntas · ${EXN.minutos} min · ${EXN.opciones} opciones`, text: 'Sin calculadora, como en la EPN. Lo que falles vuelve a tus repasos.' },
-    paa: { label: `Simulacro PAA de Matemática (2 × 25 preguntas, ${EXP.secciones.map(s => s.minutos).join(' y ')} min)`, title: 'Simulacro PAA de Matemática', meta: `2 secciones de 25 preguntas · ${EXP.secciones.map(s => s.minutos).join(' y ')} min`, text: '5 opciones y respuestas en cuadrícula, sin calculadora. Lo que falles vuelve a tus repasos.' }
+    paa: { label: `Simulacro PAA de Matemática (${PQ} preguntas, ${PM} min)`, title: 'Simulacro PAA de Matemática', meta: `${PQ} preguntas · ${PM} min · ${EXP.opciones} opciones`, text: `${PG} respuestas van en una cuadrícula. Sin calculadora. Lo que falles vuelve a tus repasos.` }
   };
 
   window.RumboCurso({
@@ -69,7 +70,7 @@
     },
     // Mezcla mínima de cada test: comprensión, procedimiento y aplicación (problema de varios pasos).
     // Escalera de refuerzo (mat-escalera.js): reemplaza la microlección vieja y pone su aviso en la corrección.
-    micro: (res, prev) => (window.RESC && window.RESC.activa ? null : !res.ok && prev && !prev.ok && prev.qid === res.qid && window.__rumbo && window.__rumbo.Q[res.qid].micro || null),
+    micro: (res, prev) => (window.RESC && window.RESC.activa && window.RESC.activa('mat') ? null : !res.ok && prev && !prev.ok && prev.qid === res.qid && window.__rumbo && window.__rumbo.Q[res.qid].micro || null),
     fbExtra: (r, q, scfg) => (window.RESC && window.RESC.fb ? window.RESC.fb(r, q, scfg) : ''),
     mix: [['concepto', 2], ['problema', 2], ['pasos', 3]],
     mixText: 'al menos una de comprensión, una de procedimiento y una de aplicación con varios pasos',
@@ -104,7 +105,7 @@
     simCard: C => { const k = nextSim(C), d = SIMDEF[k]; return { title: d.title, meta: d.meta, text: d.text, start: k === 'epn' ? () => simEPN() : () => simPAA() }; },
     materiaTop: () => `<div class="card goalcard"><div class="row" role="group" aria-labelledby="mgl" style="gap:8px"><b id="mgl">Tu objetivo:</b>${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-mgoal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
       <p class="small muted" style="margin:8px 0 0">${goal() === 'EPN' ? 'Tu ruta tiene los subtemas del examen de la EPN y los que ellos necesitan. Los de solo PAA quedan fuera (puedes abrirlos igual).' : goal() === 'USFQ' ? 'Tu ruta tiene los subtemas de la PAA de la USFQ y los que ellos necesitan. Los de solo EPN quedan fuera (puedes abrirlos igual).' : 'Tu ruta tiene todo el temario: primero lo que entra en los dos exámenes, después lo propio de cada uno.'}
-      EPN: ${EXN.preguntas} preguntas en ${EXN.minutos} min, ${EXN.opciones} opciones, sobre ${EXN.puntajeTotal} puntos. PAA: 2 secciones de 25 preguntas (${EXP.secciones.map(s => s.minutos).join(' y ')} min), 5 opciones y cuadrícula. Todo sin calculadora.</p></div>`,
+      EPN: ${EXN.preguntas} preguntas en ${EXN.minutos} min, ${EXN.opciones} opciones, sobre ${EXN.puntajeTotal} puntos. PAA: ${PQ} preguntas en ${PM} min, ${EXP.opciones} opciones y ${PG} respuestas en cuadrícula. Todo sin calculadora.</p></div>`,
     materiaBind: C => C.A.app().querySelectorAll('[data-mgoal]').forEach(b => b.onclick = () => { C.A.S.profile.goal = b.dataset.mgoal; C.save(); C.EXT.materia('mat'); }),
     footer: () => ` Temario: ${T.version}. Ejercicios originales en el estilo de Stewart, Moise y Downs, y Lehmann.`,
     rowTag: t => ` <span class="etq${inGoal(t) ? '' : ' off'}">${tagTxt(t)}${inGoal(t) ? '' : ' · fuera de tu objetivo'}</span>`,
@@ -145,17 +146,17 @@
           const x = pool[k % pool.length], id = pickFrom(x.ids, DS[out.length % DS.length], used); k++;
           if (id) { used.add(id); out.push(id); }
         }
-        const ORD = C.ORD, qids = out.sort((a, b) => ORD.indexOf(Q[a].topic) - ORD.indexOf(Q[b].topic) || Q[a].d - Q[b].d);
+        const qids = shuffle(out);   // en la EPN el orden de las preguntas es al azar
         A.startExam({ kind: 'mini', matSim: 'epn', epnMat: true, subj: 'mat', name: EXN.nombre, sections: [section(qids, EXN.minutos, EXN.puntajeTotal)] });
       }
-      // PAA: versiones ocultas de 5 opciones (id + "p") y de cuadrícula (id + "g"). Por sección: 20 de opción múltiple
-      // y 5 de cuadrícula, de lo más fácil a lo más difícil; las de cuadrícula al final, como en la prueba.
+      // PAA: versiones ocultas de opción múltiple (id + "p") y de cuadrícula (id + "g"). Primero 45 de opción múltiple y
+      // al final 10 de cuadrícula, como en la prueba de práctica del College Board; dentro de cada grupo, de fácil a difícil.
       const paaPool = suf => FS.topics.filter(t => !t.base && !t.pending).map(t => ({ t, ids: t.preguntas.filter(p => p.hidden && p.id.endsWith(suf) && Q[p.id]).map(p => p.id) })).filter(x => x.ids.length);
-      function startPAA() {
+      function seccionesPAA() {
         const used = new Set(), want = {}, nG = (EXP.cuadricula && EXP.cuadricula.porSeccion) || 5;
         const P = shuffle(paaPool('p')), G = shuffle(paaPool('g'));
         let kp = 0, kg = 0;
-        const sections = EXP.secciones.map(sx => {
+        return EXP.secciones.map(sx => {
           const mc = [], gr = [];
           let guard = 0;
           while (gr.length < nG && guard++ < 300) {
@@ -174,8 +175,9 @@
           const byD = (a, b) => Q[a].d - Q[b].d;
           return section(mc.sort(byD).concat(gr.sort(byD)), sx.minutos, null, want);
         });
-        A.startExam({ kind: 'paa', paa: true, matSim: 'paa', subj: 'mat', name: EXP.nombre, sections });
       }
+      function startPAA() { A.startExam({ kind: 'paa', paa: true, matSim: 'paa', subj: 'mat', name: EXP.nombre, sections: seccionesPAA() }); }
+      EXT.paaMatematica = () => seccionesPAA()[0];
       simEPN = startEPNm; simPAA = startPAA;
       EXT.startPAA = startPAA;
       // Encabezado del resultado de un simulacro de Matemática (estimación orientativa).
@@ -483,7 +485,7 @@
             <div class="row"><a class="btn light" href="#/materia/mat">Ver mi ruta</a><a class="btn ghost" href="#/hoy">Mi plan de hoy</a></div></div>
           <div class="grid g3" style="margin-top:16px">
             <div class="card"><h3>EPN · estimación</h3><p class="score">${E.epn ? `${E.epn.lo}–${E.epn.hi}<small> de ${EXN.puntajeTotal}</small>` : '—'}</p><p class="small muted"><b>Orientativa, no oficial.</b> Sale de tu ubicación en los subtemas del examen EPN (${EXN.preguntas} preguntas, ${EXN.opciones} opciones). La EPN publica sus propios puntajes.</p></div>
-            <div class="card"><h3>PAA · estimación</h3><p class="score">${E.paa ? `${E.paa.lo}–${E.paa.hi}<small> de ${E.paa.n} correctas</small>` : '—'}</p><p class="small muted"><b>Orientativa, no oficial.</b> Razonamiento matemático (2 × 25 preguntas). No se convierte a la escala de la PAA porque no hay un modelo de equivalencia validado.</p></div>
+            <div class="card"><h3>PAA · estimación</h3><p class="score">${E.paa ? `${E.paa.lo}–${E.paa.hi}<small> de ${E.paa.n} correctas</small>` : '—'}</p><p class="small muted"><b>Orientativa, no oficial.</b> Matemáticas (${PQ} preguntas en ${PM} min). No se convierte a la escala de la PAA porque no hay un modelo de equivalencia validado.</p></div>
             <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Acertar con seguridad: domina. Sin seguridad: frágil. Fallar sin seguridad: falta. Fallar con seguridad: error conceptual (prioridad).</p></div></div>
           <h2>Mapa de prerrequisitos</h2><div class="card"><p class="small muted" style="margin-top:0"><span class="mchip s-dom key">Dominado</span> <span class="mchip s-dom prob key">Dominado probable</span> <span class="mchip s-listo key">Listo para aprender</span> <span class="mchip s-bloq key">Bloqueado: primero sus prerrequisitos</span></p>
             <p class="small">${cnt('dom')} dominados · ${cnt('listo')} listos · ${cnt('bloq')} bloqueados.${ex.skipped && ex.skipped.length ? ` Sin evaluar por tiempo: ${ex.skipped.map(t => TOPIC[t] ? TOPIC[t].codigo : t).join(', ')}.` : ''}</p>${mapH}</div>

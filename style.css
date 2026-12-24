@@ -45,9 +45,9 @@ a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
 /* Enlaces de texto (los <a> sin clase; botones, tarjetas y menú tienen estilo propio).
    Celular: subrayado fino de siempre; al tocar, cambio de color y un leve resaltado que "pulsa".
    Computadora (ver más abajo): la línea se separa del texto y se dibuja de izquierda a derecha. */
-a:not([class]){text-decoration-line:underline;border-radius:3px;
+a:not([class]),a.flink,a.xp-ir{text-decoration-line:underline;border-radius:3px;
   transition:color var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out)}
-a:not([class]):active{color:var(--accent-hover);background-color:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft);transition-duration:60ms}
+a:not([class]):active,a.flink:active,a.xp-ir:active{color:var(--accent-hover);background-color:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft);transition-duration:60ms}
 button{font:inherit;color:inherit;cursor:pointer}
 button,a,label,input,[role="link"]{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -111,7 +111,7 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
 .meta .sw{margin-right:8px;vertical-align:.02em}
 
 /* ---------- Botones ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;text-decoration:none;-webkit-user-select:none;user-select:none;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 16px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;text-decoration:none;-webkit-user-select:none;user-select:none;
   transition:transform var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out)}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -191,7 +191,7 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
    sale hacia un lado (--dx-out) y el nuevo entra desde el otro (--dx). */
 body.onboarding .topbar,body.onboarding .sidebar{display:none}
 body.onboarding main{max-width:none;padding:0}
-.intro{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:24px;padding:max(48px,10vh) 16px 48px;
+.intro{position:relative;overflow:hidden;overflow:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:24px;padding:max(48px,10vh) 16px 48px;
   background:linear-gradient(160deg,var(--intro-a),var(--intro-b));animation:intro-fade 400ms var(--ease-out) both}
 /* Un brillo grande que se mueve muy despacio detrás de la tarjeta (solo transform: barato para la compu). */
 .intro::before{content:"";position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;border-radius:var(--r-pill);pointer-events:none;
@@ -338,12 +338,12 @@ label{font-weight:600}
   a:hover{text-decoration-thickness:2px}
   /* Offset animated underline: línea tenue en reposo y una de 2px que crece de izquierda a derecha.
      Es un fondo (no ::after) para que funcione aunque el enlace ocupe dos líneas. */
-  a:not([class]){text-decoration:none;padding-bottom:.18em;background-repeat:no-repeat;background-position:0 100%,0 100%;
+  a:not([class]),a.flink,a.xp-ir{text-decoration:none;padding-bottom:.18em;background-repeat:no-repeat;background-position:0 100%,0 100%;
     background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
     background-image:linear-gradient(currentColor,currentColor),linear-gradient(color-mix(in srgb,currentColor 40%,transparent),color-mix(in srgb,currentColor 40%,transparent));
     background-size:0% 2px,100% 1px;
     transition:color var(--dur) var(--ease-out),background-size 320ms var(--ease-out),background-color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out)}
-  a:not([class]):hover{color:var(--accent-hover);background-size:100% 2px,100% 1px}
+  a:not([class]):hover,a.flink:hover,a.xp-ir:hover{color:var(--accent-hover);background-size:100% 2px,100% 1px}
   .route a:not([class]):hover{color:inherit}
   .nav a:hover{background:rgba(255,255,255,.08)}
   .nav a.active:hover{background:rgba(255,255,255,.18)}
@@ -705,7 +705,7 @@ table.demo th{background:var(--surface2);font-size:.85rem}
 .gb.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 @media (max-width:420px){.gcol{width:46px}.gb{height:29px}}
 /* ---------- Etiquetas EPN / PAA y objetivo ---------- */
-.etq{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-pill);font-size:.72rem;font-weight:600;background:var(--mat-soft);color:var(--mat);vertical-align:middle;white-space:nowrap}
+.etq{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-pill);font-size:.72rem;font-weight:600;background:var(--mat-soft);color:var(--mat);vertical-align:middle;max-width:100%;white-space:normal}
 .etq.off{background:var(--surface2);color:var(--muted)}
 .goalcard{margin-bottom:16px}
 .goalcard .row{align-items:center}
@@ -727,3 +727,20 @@ table.demo th{background:var(--surface2);font-size:.85rem}
 .ebar .bar{height:10px;margin:0}
 .ebar .bar i{background:var(--bad)}
 @media (max-width:520px){.ebar{grid-template-columns:100px 1fr 28px}.mchip{font-size:.78rem}}
+
+/* Hoy: una sola cosa a la vista; lo demás, plegado */
+.ahora .card.mission{border-left:4px solid var(--accent);padding:24px}
+.ahora .card.mission h3{font-size:1.3rem;line-height:1.3}
+.ahora .btn.primary{min-height:48px;padding-left:24px;padding-right:24px}
+.despues{margin-top:16px}
+.despues>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:12px 0;min-height:44px}
+.despues>.grid{margin-top:8px}
+/* Subtema: el paso que toca, arriba; la lista de pasos, plegada */
+.paso-ahora{border-left:4px solid var(--accent);margin-bottom:16px}
+.paso-ahora h2{margin:0 0 4px}
+.paso-ahora p{margin:0 0 8px}
+.paso-ahora .btn.primary{min-height:48px;padding-left:24px;padding-right:24px}
+.pasos{margin-bottom:16px}
+.pasos .steps{box-shadow:none;border:0;padding:0}
+/* clip: con hidden, el foco del celular podía correr la bienvenida hacia un lado */
+.card.hero a:not([class]),.card.hero a:not([class]):hover{color:inherit}

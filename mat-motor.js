@@ -554,7 +554,7 @@ if (!p.l) return;
   K.solido = s => {
     const l = s.l || {}; let h = '', W = 260, H = 200;
     if (s.tipo === 'prisma' || s.tipo === 'cubo') {
-      const a = 120, b = 70, c = s.tipo === 'cubo' ? 120 : 90, dx = 40, dy = 28, x = 40, y = 170;
+      const a = 120, b = 70, c = s.tipo === 'cubo' ? 120 : 90, dx = 40, dy = 28, x = 52, y = 170; W = 272;
       const F = [[x, y], [x + a, y], [x + a, y - c], [x, y - c]], Bk = F.map(p => [p[0] + dx, p[1] - dy]);
       h += `<polygon class="mg-fill3 mg-line" points="${F.map(p => p.join(',')).join(' ')}"/>`;
       h += `<polyline class="mg-line" points="${F[3].join(',')} ${Bk[3].join(',')} ${Bk[2].join(',')} ${F[2].join(',')}"/><polyline class="mg-line" points="${Bk[2].join(',')} ${Bk[1].join(',')} ${F[1].join(',')}"/>`;

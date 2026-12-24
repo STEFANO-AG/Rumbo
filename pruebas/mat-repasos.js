@@ -41,10 +41,10 @@ t('valores raros del temario caen en los de siempre', () => {
   const c = R.config({ repasoDias: [1, 'x'], repaso: { mantenimientoDias: -4, repasoFinal: [9, 2], subtemasPorSesion: 1.5, mezcla: { preguntas: 1000 } } });
   igual(c.dias, [1, 3, 7, 14, 30, 60]); igual(c.mant, 60); igual(c.ventana, [3, 7]); igual(c.porSesion, 6); igual(c.mezcla.preguntas, 12);
 });
-t('solo Matemática activa la versión 2 (Física, Química y Lenguaje no traen "repaso")', () => {
+t('Física, Química y Lenguaje usan los mismos repasos que Matemática', () => {
   for (const f of ['temario-fis.js', 'temario-qui.js', 'temario-len.js']) {
     const w = {}; vm.runInContext(fs.readFileSync(path.join(RAIZ, f), 'utf8'), vm.createContext({ window: w }), { filename: f });
-    const tem = Object.values(w)[0]; cierto(tem && !tem.repaso, f + ' trae "repaso"'); igual(tem.repasoDias, [1, 3, 7, 14], f);
+    const tem = Object.values(w)[0]; cierto(tem && tem.repaso, f + ' no trae "repaso"'); igual(R.config(tem).dias, C.dias, f); igual(R.config(tem).mant, C.mant, f);
   }
 });
 t('parseFecha acepta AAAA-MM-DD reales y rechaza lo demás', () => {

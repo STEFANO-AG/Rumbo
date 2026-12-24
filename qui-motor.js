@@ -592,12 +592,14 @@
     return 'El reactivo limitante es $' + Q.ce(res.lim) + '$: se consume por completo y fija cuánto producto se forma.' +
       (sob.length ? ' Sobra ' + sob.join(' y ') + ' (reactivo en exceso).' : '');
   };
-  // "Conservación de la masa: $4{,}0 + 16 = 18 + 2{,}0 = 20\ \mathrm{g}$ ✓" (masa inicial de reactivos = productos + sobrantes)
+  // "Conservación de la masa: $4 + 16 = 18 + 2 = 20\ \mathrm{g}$ ✓" (masa inicial de reactivos = productos + sobrantes)
   Q.verifMasaTxt = (rxId, mol0, o) => {
     o = Object.assign({ sig: 2 }, o || {});
     const res = Q.limitante(rxId, mol0), sps = Q.especiesRx(rxId);
-    const num = x => (o.d != null ? Q.n(x, o.d) : Q.ns(x, o.sig));
     const izq = [], der = [];
+    // Con hasta 2 decimales exactos se muestran todos, sin ceros de sobra: así la suma que ve el estudiante cuadra.
+    const dec = x => [0, 1, 2].find(k => Math.abs(x * 10 ** k - Math.round(x * 10 ** k)) < 1e-6);
+    const num = x => (dec(x) != null ? Q.n(x, dec(x)) : o.d != null ? Q.n(x, o.d) : Q.ns(x, o.sig));
     let mi = 0, mf = 0;
     sps.forEach((s, i) => {
       const M = Q.masaMolar(s.id);
@@ -750,47 +752,52 @@
     return out;
   };
 
+  // Bloques de una solución en el orden en que se leen: { k: 'ecuacion'|'masas'|'cadena'|'icf'|'texto'|'paso', cab, h }.
+  // Los usan Q.sol y expl-cursos.js (ahí cada bloque es un paso con su «¿Por qué?»).
+  Q.solBloques = s => {
+    const L = RF(), out = [];
+    if (!s || typeof s !== 'object' || !L) return out;
+    const km = (x, d) => L.km(x, d);
+    const disp = x => '<div class="tex-d">' + km(x, true) + '</div>';
+    const rxId = typeof s.ecuacion === 'string' && tab('reacciones')[s.ecuacion] ? s.ecuacion : null;
+    if (s.ecuacion) {
+      let h = disp(rxId ? Q.rxTex(rxId, s.ecOpc) : String(s.ecuacion));
+      if (rxId && s.tablaVerif !== false) h += '<p class="sol-p qsol-nota">Verificación de átomos:</p><div class="tex-d qsol-tab">' + km(Q.tablaVerif(rxId), true) + '</div>';
+      out.push({ k: 'ecuacion', cab: '<p class="sol-p qsol-t"><b>Ecuación balanceada:</b></p>', h });
+    }
+    if (s.masasMolares && s.masasMolares.length)
+      out.push({ k: 'masas', cab: '<p class="sol-p qsol-t"><b>Masas molares:</b></p>', h: disp('\\begin{aligned}' + s.masasMolares.map(id => Q.masaMolarTex(id, true)).join('\\\\') + '\\end{aligned}') });
+    let icf = null;
+    if (s.icf) {
+      const ir = s.icf.rx || rxId, res = Q.limitante(ir, s.icf.mol0), op = { sig: s.icf.sig || 2, d: s.icf.d };
+      let h = '<div class="tex-d qsol-tab">' + km(Q.icfTex(ir, res, op), true) + '</div>';
+      if (s.icf.txt !== false) h += '<p class="sol-p">' + L.tex(typeof s.icf.txt === 'string' ? s.icf.txt : Q.limTxt(res, op)) + '</p>';
+      icf = { k: 'icf', cab: '<p class="sol-p qsol-t"><b>Tabla Inicial / Cambio / Final (mol):</b></p>', h };
+    }
+    const cads = s.cadenas || [], antes = s.icf && s.icf.antesDe != null ? s.icf.antesDe : cads.length;
+    let cab = '<p class="sol-p qsol-t"><b>Factores de conversión:</b></p>';
+    // Si la tabla I/C/F va antes de la primera cadena, el rótulo de los factores ya salió (así se veía siempre).
+    cads.forEach((c, i) => {
+      if (i === antes && icf) { if (cab) { icf.cab = cab + icf.cab; cab = ''; } out.push(icf); icf = null; }
+      out.push({ k: 'cadena', cab, t: c.t || '', h: (c.t ? '<p class="sol-p">' + L.tex(c.t) + '</p>' : '') + '<div class="tex-d qsol-cad">' + km((c.izq ? c.izq + ' = ' : '') + Q.cadena(c.ini, c.factores, c.fin), true) + '</div>' });
+      cab = '';
+    });
+    if (icf) out.push(icf);
+    (s.pasos || []).forEach(b => out.push(typeof b === 'string' ? { k: 'texto', t: b, h: '<p class="sol-p">' + L.tex(b) + '</p>' } : { k: 'paso', h: L.pasos(b) }));
+    return out;
+  };
+
   // ---------- Solución tipo pizarra (§4.4) ----------
   Q.sol = s => {
     const L = RF();
     if (!s) return '';
     if (!L) return '';
     if (typeof s === 'string') return L.tex(s);
-    const km = (x, d) => L.km(x, d);
-    const disp = x => '<div class="tex-d">' + km(x, true) + '</div>';
     let h = '<div class="sol qsol">';
     if (s.datos && s.datos.length) h += '<div class="sol-row"><b>Datos:</b><span class="sol-datos">' + s.datos.map(d => '<span>' + L.tex('$' + d + '$') + '</span>').join('') + '</span></div>';
     if (s.piden) h += '<p class="sol-p"><b>Qué piden:</b> ' + L.tex(s.piden) + '</p>';
     if (s.idea) h += '<p class="sol-p"><b>Idea química:</b> ' + L.tex(s.idea) + '</p>';
-    const rxId = typeof s.ecuacion === 'string' && tab('reacciones')[s.ecuacion] ? s.ecuacion : null;
-    if (s.ecuacion) {
-      h += '<p class="sol-p qsol-t"><b>Ecuación balanceada:</b></p>';
-      h += disp(rxId ? Q.rxTex(rxId, s.ecOpc) : String(s.ecuacion));
-      if (rxId && s.tablaVerif !== false) h += '<p class="sol-p qsol-nota">Verificación de átomos:</p><div class="tex-d qsol-tab">' + km(Q.tablaVerif(rxId), true) + '</div>';
-    }
-    if (s.masasMolares && s.masasMolares.length)
-      h += '<p class="sol-p qsol-t"><b>Masas molares:</b></p>' + disp('\\begin{aligned}' + s.masasMolares.map(id => Q.masaMolarTex(id, true)).join('\\\\') + '\\end{aligned}');
-    let icfH = '';
-    if (s.icf) {
-      const ir = s.icf.rx || rxId;
-      const res = Q.limitante(ir, s.icf.mol0);
-      const op = { sig: s.icf.sig || 2, d: s.icf.d };
-      icfH = '<p class="sol-p qsol-t"><b>Tabla Inicial / Cambio / Final (mol):</b></p><div class="tex-d qsol-tab">' + km(Q.icfTex(ir, res, op), true) + '</div>';
-      if (s.icf.txt !== false) icfH += '<p class="sol-p">' + L.tex(typeof s.icf.txt === 'string' ? s.icf.txt : Q.limTxt(res, op)) + '</p>';
-    }
-    const cads = s.cadenas || [];
-    const antes = s.icf && s.icf.antesDe != null ? s.icf.antesDe : cads.length;
-    if (cads.length) h += '<p class="sol-p qsol-t"><b>Factores de conversión:</b></p>';
-    cads.forEach((c, i) => {
-      if (i === antes && icfH) { h += icfH; icfH = ''; }
-      if (c.t) h += '<p class="sol-p">' + L.tex(c.t) + '</p>';
-      h += '<div class="tex-d qsol-cad">' + km((c.izq ? c.izq + ' = ' : '') + Q.cadena(c.ini, c.factores, c.fin), true) + '</div>';
-    });
-    h += icfH;
-    (s.pasos || []).forEach(b => {
-      if (typeof b === 'string') { h += '<p class="sol-p">' + L.tex(b) + '</p>'; return; }
-      h += L.pasos(b);
-    });
+    Q.solBloques(s).forEach(b => { h += (b.cab || '') + b.h; });
     if (s.fig && L.fig) h += L.fig(s.fig);
     if (s.res) h += L.caja(s.res);
     if (s.verif) h += '<p class="sol-p"><b>Verificación:</b> ' + L.tex(s.verif) + '</p>';

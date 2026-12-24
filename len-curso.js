@@ -3,13 +3,13 @@
  *  - el diagnóstico A–D con el mismo algoritmo adaptativo que Química (qui-diag.js, subj 'len'): bases solo si hacen
  *    falta, comprensión lectora con puerta de lectura (mide palabras por minuto), razonamiento y escritura indirecta;
  *    pausable y con un máximo de minutos del temario;
- *  - el índice de certeza (CRI): respuesta incorrecta dicha con mucha seguridad = «error de razonamiento arraigado»;
+ *  - el índice de certeza (CRI): respuesta incorrecta dicha con mucha seguridad = «idea equivocada»;
  *  - los pasos de cada subtema según la especificación: clase, ejemplos citando líneas, práctica guiada con 3 pistas,
  *    práctica independiente en 3 niveles, errores frecuentes, práctica de escritura con rúbrica (1.3, 3.1 y 3.2),
  *    test (80 %) y repasos a los 1, 3, 7 y 14 días;
  *  - textos que no se repiten: los tests, exámenes y simulacros prefieren textos que el estudiante no ha leído;
- *  - los simulacros EPN (formato del temario), PAA verbal (2 × 30 preguntas, 35 min) y PAA redacción (30 preguntas,
- *    30 min), con 5 opciones y el descuento por error que el estudiante elige (por defecto el del temario);
+ *  - los simulacros EPN (20 preguntas en 40 min), PAA Lectura (45 en 50 min) y PAA Redacción (25 en 30 min), todos con
+ *    4 opciones y sin descuento por error: el formato está en temario-len.js;
  *  - las tarjetas de memoria de Lenguaje (#/tarjetas/len) con las cajas de qui-tarjetas.js;
  *  - la prioridad de Matemática en el plan diario mientras Matemática no sea "competente" (nivel 3 de 5).
  * Ningún texto ni pregunta está copiado de pruebas protegidas (PROLEC-SE-R, PISA, CompLEC, Watson-Glaser, PAA):
@@ -27,7 +27,7 @@
   // =====================================================================================
   // Partes puras (sin DOM)
   // =====================================================================================
-  // Puntaje de la PAA con descuento: aciertos − d × errores. Las preguntas en blanco no restan.
+  // Puntaje de los simulacros guardados de la PAA anterior, que tenían descuento: aciertos − d × errores. Las preguntas en blanco no restan.
   function puntajePAA(ok, mal, d) {
     const v = ok - (d || 0) * mal;
     return Math.round(v * 100) / 100;
@@ -77,7 +77,7 @@
   const DG = W.RQUI_DIAG;
   if (!DG) console.error('Rumbo: len-curso.js necesita qui-diag.js antes en index.html; sin él no hay diagnóstico de Lenguaje.');
   const ENS = W.RLEN_ENS || { txDe: {}, plantillas: {} }, K = W.RLEN_K || {}, CC = W.RLEN_C || {};
-  const EXE = T.examenes.EPN, EXV = T.examenes.PAA_VERBAL, EXR = T.examenes.PAA_REDACCION, EXP = T.examenes.PAA || {};
+  const EXE = T.examenes.EPN, EXV = T.examenes.PAA_LECTURA, EXR = T.examenes.PAA_REDACCION;
   const DGC = T.diagnostico || {};
 
   let A0 = null;
@@ -86,7 +86,6 @@
   const GNAME = { EPN: 'EPN', USFQ: 'USFQ (PAA)', AMBOS: 'EPN y USFQ' };
   const inGoal = t => goal() === 'AMBOS' || t.base || t.nivel === 'n2' || (t.tags || []).includes(GTAG[goal()]);
   const tagTxt = t => (t.base ? 'Nivel 0 · EPN y PAA' : t.notaEtiqueta || (t.etiqueta === 'AMBOS' ? 'EPN y PAA' : t.etiqueta + (t.tambien ? ' (también ' + t.tambien + ')' : '')));
-  const descuento = () => { const S = A0 && A0.S, v = S && S.lenc && S.lenc.descuento; return typeof v === 'number' && v >= 0 && v <= 1 ? v : (EXP.descuento || 0); };
   const fmtD = d => String(d).replace('.', ',');
 
   // Matemática va primero: es habilitante en la EPN. Mientras no sea "competente" (nivel 3 de 5), el plan le da más tiempo.
@@ -98,7 +97,8 @@
   const marcarLeido = tx => { if (tx && RL.TX[tx]) leidos()[tx] = Date.now(); };
 
   let sims = { epn: () => {}, verbal: () => {}, redaccion: () => {} };
-  const nombreSim = { epn: `Simulacro EPN de Lenguaje (${EXE.preguntas} preguntas, ${EXE.minutos} min)`, verbal: `Simulacro PAA verbal (2 × 30 preguntas, ${EXV.secciones.map(s => s.minutos).join(' y ')} min)`, redaccion: `Simulacro PAA de redacción indirecta (30 preguntas, ${EXR.secciones[0].minutos} min)` };
+  const PQ = x => x.secciones[0].preguntas, PM = x => x.secciones[0].minutos;
+  const nombreSim = { epn: `Simulacro EPN de Lenguaje (${EXE.preguntas} preguntas, ${EXE.minutos} min)`, verbal: `Simulacro PAA de Lectura (${PQ(EXV)} preguntas, ${PM(EXV)} min)`, redaccion: `Simulacro PAA de Redacción (${PQ(EXR)} preguntas, ${PM(EXR)} min)` };
   const ordenSims = () => (goal() === 'EPN' ? ['epn', 'verbal', 'redaccion'] : goal() === 'USFQ' ? ['verbal', 'redaccion', 'epn'] : ['epn', 'verbal', 'redaccion']);
 
   W.RumboCurso({
@@ -109,7 +109,7 @@
     why: false,
     mix: [['concepto', 2], ['problema', 2], ['pasos', 3]],
     mixText: 'al menos una literal o de identificación, una inferencial o de corrección y una crítica o de aplicación',
-    crit: { erronea: ['teo', 'Error de razonamiento arraigado'] },
+    
     // Pasos (especificación §4–5): sin el paso de preguntas conceptuales de las ciencias (3); con la escritura (9).
     stepOrder: [1, 2, 4, 5, 6, 9, 7, 8],
     stepSkip: (tid, k) => k === 3 || (k === 9 && !(CC[tid] && CC[tid].escritura)),
@@ -166,27 +166,24 @@
       const k = ordenSims().find(x => x !== (C.F().lastSim || '')) || 'epn';
       const d = {
         epn: ['Simulacro EPN de Lenguaje', `${EXE.preguntas} preguntas · ${EXE.minutos} min · ${EXE.opciones} opciones`, 'Lectura, razonamiento y escritura, con textos que todavía no has leído.'],
-        verbal: ['Simulacro PAA verbal', `2 secciones de 30 preguntas · ${EXV.secciones.map(s => s.minutos).join(' y ')} min · 5 opciones`, `Completar oraciones y lecturas (cortas, pareadas, media y larga). Descuento por error: ${fmtD(descuento())}.`],
-        redaccion: ['Simulacro PAA de redacción indirecta', `30 preguntas · ${EXR.secciones[0].minutos} min · 5 opciones`, `Reconocer errores, mejorar oraciones y mejorar párrafos. Descuento por error: ${fmtD(descuento())}.`]
+        verbal: ['Simulacro PAA de Lectura', `${PQ(EXV)} preguntas · ${PM(EXV)} min · ${EXV.opciones} opciones`, 'Un relato, un texto de ciencias, uno con gráfico, un poema y dos textos relacionados.'],
+        redaccion: ['Simulacro PAA de Redacción', `${PQ(EXR)} preguntas · ${PM(EXR)} min · ${EXR.opciones} opciones`, `${EXR.segmentos} textos con oraciones numeradas: quitar, generalizar, unir, agregar y decir de forma indirecta.`]
       }[k];
       return { title: d[0], meta: d[1], text: d[2], start: () => sims[k]() };
     },
     materiaTop: () => {
-      const g = goal(), d = descuento();
+      const g = goal();
       return `${matFirst() ? '<div class="notice info">Matemática va primero: es habilitante en la EPN (solo rinde las otras materias quien la aprueba). Mientras no llegues a nivel 3 (competente) en Matemática, tu plan diario le da más tiempo.</div>' : ''}
         <div class="card goalcard"><div class="row" role="group" aria-labelledby="lgl" style="gap:8px"><b id="lgl">Tu objetivo:</b>${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${g === v ? 'primary' : ''}" data-lgoal="${v}" aria-pressed="${g === v}">${l}</button>`).join('')}</div>
-        <p class="small muted" style="margin:8px 0 0">${g === 'EPN' ? 'Tu ruta tiene los subtemas del examen de la EPN y lo que ellos necesitan. Los de solo PAA quedan fuera (puedes abrirlos igual).' : g === 'USFQ' ? 'Tu ruta tiene los subtemas de la PAA de la USFQ y lo que ellos necesitan. Los de solo EPN quedan fuera (puedes abrirlos igual).' : 'Tu ruta tiene los subtemas de los dos exámenes: primero los comunes.'} El objetivo es el mismo en todas las materias.</p>
-        <div class="row" role="group" aria-labelledby="ldsc" style="gap:8px;margin-top:12px"><b id="ldsc">Descuento por error en la PAA:</b>${[0, 0.25].map(v => `<button class="btn small ${d === v ? 'primary' : ''}" data-ldesc="${v}" aria-pressed="${d === v}">${v ? fmtD(v) + ' de punto' : 'Sin descuento'}</button>`).join('')}</div>
-        <p class="small muted" style="margin:8px 0 0">${esc0(EXP.notaDescuento || '')} Elige lo que diga la guía vigente de la USFQ para tu convocatoria.</p></div>
+        <p class="small muted" style="margin:8px 0 0">${g === 'EPN' ? 'Tu ruta tiene los subtemas del examen de la EPN y lo que ellos necesitan. Los de solo PAA quedan fuera (puedes abrirlos igual).' : g === 'USFQ' ? 'Tu ruta tiene los subtemas de la PAA de la USFQ y lo que ellos necesitan. Los de solo EPN quedan fuera (puedes abrirlos igual).' : 'Tu ruta tiene los subtemas de los dos exámenes: primero los comunes.'} El objetivo es el mismo en todas las materias.</p></div>
         <div class="card"><h3>Tarjetas de memoria</h3><p class="small muted">Funciones del lenguaje, conectores, falacias, reglas de puntuación y concordancia, con repetición espaciada (${(T.tarjetasDias || []).join(', ')} días).</p><a class="btn small" href="#/tarjetas/len">Repasar tarjetas</a></div>`;
     },
     materiaBind: C => {
       C.A.app().querySelectorAll('[data-lgoal]').forEach(b => b.onclick = () => { C.A.S.profile.goal = b.dataset.lgoal; C.save(); C.EXT.materia('len'); });
-      C.A.app().querySelectorAll('[data-ldesc]').forEach(b => b.onclick = () => { const S = C.A.S; S.lenc = S.lenc || {}; S.lenc.descuento = +b.dataset.ldesc; C.save(); C.EXT.materia('len'); });
     },
     footer: () => ` Temario: ${T.version}. Textos y preguntas originales (o de dominio público). Referencias: Rubio y otros; Copi, Cohen y McMahon; RAE y ASALE.`,
     recAdjust: (rec, C) => {
-      const t = rec.topic, p = C.placeP(t.id), why = ['Lenguaje vale 20 % en la EPN y la parte verbal es la mitad de la PAA'];
+      const t = rec.topic, p = C.placeP(t.id), why = ['Lenguaje vale 20 % en la EPN (40 % en Administración de Empresas), y Lectura y Redacción son la mitad de tu PAA en la USFQ'];
       if (t.base) { const user = C.route().map(r => C.A.TOPIC[r.tid]).find(x => !x.base && C.prereqClosure(x.id).has(t.id)); why.push('es una base del Nivel 0 que el diagnóstico pidió' + (user ? '; la vas a usar en ' + user.title : '')); }
       else if (p === 'domina') why.push('en el diagnóstico lo dominaste: haz el test para saltarlo');
       else if (p === 'teoria') why.push('el diagnóstico sugiere empezar por la clase');
@@ -205,7 +202,7 @@
       s2: 'qué te piden, dónde está la evidencia (con el número de línea), por qué la correcta lo es y por qué cada distractor falla.',
       s2next: 'práctica guiada',
       s3t: 'Preguntas de comprensión', s3: 'Indicas qué tan seguro estás de cada respuesta.',
-      abierta: 'de opción múltiple', s6n: '5', idea: 'Lo que dice el texto', conc: 'Preguntas de comprensión', erronea: 'error de razonamiento arraigado'
+      abierta: 'de opción múltiple', s6n: '5', idea: 'Lo que dice el texto', conc: 'Preguntas de comprensión'
     },
     extend: C => {
       const { A, L, FS, EXT, UM, MIS, NIV, F, ST, nivelOf, tname, plural, save, now, freshSeed, placeP, PILL, route, CRIT, criPill, runSession, review, mathDone, done, exhausted } = C;
@@ -230,17 +227,25 @@
         const c = Object.keys(P).filter(id => re.test(id) && P[id].nopt === nopt && !P[id].ejemplo && Q[id]);
         return c.length ? c.sort((a, b) => a.length - b.length)[0] : null;
       };
-      // Bloque de lectura: k preguntas de un texto (todas si k es mayor), en el orden del texto.
-      const bloque = (tx, k, nopt) => {
-        const ps = (RL.TX[tx].preguntas || []).map((p, i) => i + 1);
-        const el = ps.length <= k ? ps : shuffle(ps).slice(0, k).sort((a, b) => a - b);
-        return el.map(n => qidTexto(tx, n, nopt)).filter(Boolean);
+      // Bloque de lectura: k preguntas de un texto (todas si k es mayor), en el orden del texto. Cada «¿qué parte lo prueba?»
+      // (p.tras) va justo después de la pregunta que prueba y nunca sola. sinPrueba: sin esas preguntas (EPN).
+      const bloque = (tx, k, nopt, sinPrueba) => {
+        const ps = RL.TX[tx].preguntas || [], grupos = [];
+        ps.forEach((p, i) => { if (!p.tras && !(sinPrueba && p.tipo === 'prueba')) grupos.push([i + 1].concat(sinPrueba ? [] : ps.map((x, j) => (x.tras === i + 1 ? j + 1 : 0)).filter(Boolean))); });
+        const tot = gs => gs.reduce((a, g) => a + g.length, 0);
+        let el = grupos;
+        while (tot(el) > k) {
+          // Sobra una: mejor una pregunta suelta; si no quedan, se quita la prueba de un par.
+          const sueltas = el.filter(g => g.length === 1);
+          if (sueltas.length) { const x = shuffle(sueltas)[0]; el = el.filter(g => g !== x); } else { const x = el[el.length - 1]; el = el.slice(0, -1).concat(x.length > 1 ? [x.slice(0, -1)] : []); }
+        }
+        return el.flat().map(n => qidTexto(tx, n, nopt)).filter(Boolean);
       };
       const textos = () => RL.ORDEN.map(id => RL.TX[id]).filter(t => t && !t.ejemplo);
       // Generadores (no textos del banco) de unos subtemas, con nopt opciones; sin repetir plantilla.
       const gens = (tids, nopt, filtro) => {
         const out = [];
-        tids.forEach(tid => { const t = TOPIC[tid]; if (!t || t.pending) return; (t.preguntas || []).forEach(p => { if (Q[p.id] && !/-t-/.test(p.id) && p.nopt === nopt && !p.ejemplo && (!filtro || filtro(p))) out.push(p.id); }); });
+        tids.forEach(tid => { const t = TOPIC[tid]; if (!t || t.pending) return; (t.preguntas || []).forEach(p => { if (Q[p.id] && !/-t-/.test(p.id) && p.nopt === nopt && !p.ejemplo && !p.clon && (!filtro || filtro(p))) out.push(p.id); }); });
         return out;
       };
       const pick = (pool, n, used, ds) => {
@@ -260,62 +265,73 @@
       };
       const temasDe = (nv, tag) => FS.topics.filter(t => t.nivel === nv && !t.base && !t.pending && (!tag || (t.tags || []).includes(tag))).map(t => t.id);
       const sinTextos = () => { setView(`${backLink('#/simulacros', 'Simulacros')}<h1>Simulacro de Lenguaje</h1><div class="card empty">Todavía no hay preguntas suficientes para este simulacro.</div>`); };
-      // EPN: lectura (textos completos, primero los no leídos), razonamiento (Unidad 1) y escritura (Unidad 3).
+      // EPN: lectura (textos completos, primero los no leídos), razonamiento (Unidad 1) y escritura (Unidad 3). El orden es al
+      // azar, con las preguntas de un mismo texto seguidas (Lineamientos, Res. CD-043-2026).
       function armarEPN(n) {
-        const pz = partes(EXE.distribucion || { lectura: 10, razonamiento: 5, escritura: 5 }, n), used = new Set(), qs = [], usT = [];
+        const pz = partes(EXE.distribucion || { lectura: 10, razonamiento: 5, escritura: 5 }, n), used = new Set(), usT = [];
         let faltan = pz.lectura || 0;
-        const LS = textos().filter(t => !t.par);
+        const LS = textos().filter(t => !t.par), bloques = [];
         let guard = 0;
         while (faltan > 0 && guard++ < 10) {
           const tipo = faltan >= 6 ? 'medio' : 'corto';
           const [tx] = elegirTextos(LS, [tipo], leidos(), usT) ; if (!tx) break;
           usT.push(tx);
-          const b = bloque(tx, Math.min(faltan, RL.TX[tx].preguntas.length), 4);
-          b.forEach(id => used.add(Q[id].of || id)); qs.push(...b); faltan -= b.length;
+          const b = bloque(tx, faltan, EXE.opciones, true); if (!b.length) continue;
+          b.forEach(id => used.add(Q[id].of || id)); bloques.push(b); faltan -= b.length;
         }
         const raz = pick(gens(temasDe('u1', 'EPN').concat(['ln27']), 4), pz.razonamiento || 0, used);
-        const esc_ = pick(gens(temasDe('u3', 'EPN'), 4, p => !p.soloPAA), pz.escritura || 0, used);
-        return qs.concat(raz, esc_);
+        const esc_ = pick(gens(temasDe('u3', 'EPN').filter(t => t !== 'ln36'), 4, p => !p.soloPAA), pz.escritura || 0, used);
+        return shuffle(bloques.concat(raz.concat(esc_).map(id => [id]))).flat();
       }
       function startEPN() {
         const qids = armarEPN(EXE.preguntas);
         if (!qids.length) return sinTextos();
-        A.startExam({ kind: 'mini', lenSim: 'epn', subj: 'len', name: EXE.nombre, introLi: `<li>${qids.length} preguntas de opción múltiple (${EXE.opciones} opciones) en ${EXE.minutos} minutos: lectura, razonamiento y escritura.</li><li>Los textos se ven a la izquierda (o en la pestaña «Texto» en el celular), con los renglones numerados.</li>`, sections: [section(qids, EXE.minutos, 1000)] });
+        A.startExam({ kind: 'mini', lenSim: 'epn', subj: 'len', name: EXE.nombre, introLi: `<li>${qids.length} preguntas de opción múltiple (${EXE.opciones} opciones) en ${EXE.minutos} minutos: lectura, razonamiento y escritura.</li><li>Una respuesta incorrecta no resta puntos: responde todas.</li><li>Los textos se ven a la izquierda (o en la pestaña «Texto» en el celular), con los renglones numerados.</li>`, sections: [section(qids, EXE.minutos, 1000)] });
       }
-      // PAA verbal: por sección, completar oraciones y las lecturas del temario (cortas, pareada, media y larga).
-      function startVerbal() {
-        const used = new Set(), usT = [];
-        const sections = EXV.secciones.map(sx => {
-          const ps = EXV.porSeccion, qs = [];
-          qs.push(...pick(gens(['ln36'], 5), ps.completar || 0, used, [1, 1, 2, 2, 3]));
-          ps.lecturas.forEach(l => {
-            const lista = textos().filter(t => (l.tipo === 'par' ? t.par : !t.par));
-            const [tx] = elegirTextos(lista, [l.tipo === 'par' ? 'par' : l.tipo], leidos(), usT);
-            if (!tx) return;
-            usT.push(tx); qs.push(...bloque(tx, l.preguntas, 5));
-          });
-          return section(qs, sx.minutos, null);
-        });
-        if (!sections.some(s => s.qids.length)) return sinTextos();
-        const d = descuento();
-        A.startExam({ kind: 'paa', paa: true, lenSim: 'verbal', lenPAA: true, descuento: d, subj: 'len', name: EXV.nombre,
-          introLi: `<li>${sections.length} secciones de ${EXV.secciones[0].preguntas} preguntas (${EXV.secciones.map(s => s.minutos).join(' y ')} min), con 5 opciones (A a E).</li><li>${d ? `Cada respuesta incorrecta resta ${fmtD(d)} de punto; las preguntas en blanco no restan. Si no puedes descartar ninguna opción, déjala en blanco.` : 'Sin descuento por error: responde todas.'}</li>`, sections });
+      // PAA Lectura: los textos que pide el temario (relato, ciencias, con gráfico, poema y par) y otro texto para completar.
+      function armarLectura() {
+        const usT = [], qs = [], n = PQ(EXV);
+        const TIPO = { narrativo: t => t.tipo === 'narrativo' && /^(medio|largo)$/.test(t.long), medio: t => t.tipo !== 'narrativo' && t.long === 'medio', corto: t => t.long === 'corto', grafico: t => t.long === 'grafico', poema: t => t.long === 'poema', par: t => t.par };
+        const agrega = (tipo, k) => {
+          const [tx] = elegirTextos(textos().filter(TIPO[tipo]).map(t => ({ id: t.id, long: 'x' })), ['x'], leidos(), usT);
+          if (!tx) return 0;
+          usT.push(tx); const b = bloque(tx, Math.min(k, n - qs.length), EXV.opciones); qs.push(...b); return b.length;
+        };
+        EXV.lecturas.forEach(l => agrega(l.tipo, l.preguntas));
+        let guard = 0;
+        while (qs.length < n && guard++ < 10) if (!agrega(n - qs.length >= 5 ? EXV.relleno[0] : EXV.relleno[1], n)) agrega(EXV.relleno[1], n);
+        return qs;
       }
-      // PAA redacción indirecta: reconocer errores, mejorar oraciones y mejorar párrafos (5 opciones).
+      // PAA Redacción: 4 segmentos con sus preguntas. Si sobran, se quitan primero de las que más se repiten (generalizar).
+      function armarRedaccion() {
+        const usT = [], n = PQ(EXR), bl = [];
+        for (let i = 0; i < EXR.segmentos; i++) {
+          const [tx] = elegirTextos(textos().filter(t => t.long === 'segmento'), ['segmento'], leidos(), usT);
+          if (tx) { usT.push(tx); bl.push(RL.TX[tx].preguntas.map(p => ({ tx, n: p.n, tipo: p.tipo }))); }
+        }
+        const tot = () => bl.reduce((a, b) => a + b.length, 0), gen = b => b.filter(x => x.tipo === 'general');
+        while (tot() > n) {
+          const b = shuffle(bl).sort((x, y) => gen(y).length - gen(x).length)[0], q = shuffle(gen(b).length ? gen(b) : b)[0];
+          b.splice(b.indexOf(q), 1);
+        }
+        return bl.flat().map(x => qidTexto(x.tx, x.n, EXR.opciones)).filter(Boolean);
+      }
+      function startLectura() {
+        const qs = armarLectura(); if (!qs.length) return sinTextos();
+        A.startExam({ kind: 'paa', paa: true, lenSim: 'verbal', lenPAA: true, descuento: 0, subj: 'len', name: EXV.nombre,
+          introLi: `<li>${qs.length} preguntas en ${PM(EXV)} minutos, con ${EXV.opciones} opciones (A a D).</li><li>Cada pregunta se responde con su texto, que se ve a la izquierda (o en la pestaña «Texto» en el celular).</li><li>Una respuesta incorrecta no resta puntos: responde todas.</li>`, sections: [section(qs, PM(EXV), null)] });
+      }
       function startRedaccion() {
-        const used = new Set(), ps = EXR.porSeccion;
-        const de = re => gens(temasDe('u3'), 5, p => re.test(p.tipoTxt || p.tipo || ''));
-        const qs = pick(de(/reconocer errores/), ps.errores, used, [1, 2, 2, 3])
-          .concat(pick(de(/mejorar oraciones/), ps.oraciones, used, [1, 2, 2, 3]))
-          .concat(pick(de(/mejorar párrafos/), ps.parrafos, used, [2, 3]));
-        if (!qs.length) return sinTextos();
-        const d = descuento();
-        A.startExam({ kind: 'paa', paa: true, lenSim: 'redaccion', lenPAA: true, descuento: d, subj: 'len', name: EXR.nombre,
-          introLi: `<li>${qs.length} preguntas en ${EXR.secciones[0].minutos} minutos, con 5 opciones: reconocer errores, mejorar oraciones y mejorar párrafos.</li><li>${d ? `Cada respuesta incorrecta resta ${fmtD(d)} de punto; las preguntas en blanco no restan.` : 'Sin descuento por error.'}</li>`, sections: [section(qs, EXR.secciones[0].minutos, null)] });
+        const qs = armarRedaccion(); if (!qs.length) return sinTextos();
+        A.startExam({ kind: 'paa', paa: true, lenSim: 'redaccion', lenPAA: true, descuento: 0, subj: 'len', name: EXR.nombre,
+          introLi: `<li>${qs.length} preguntas en ${PM(EXR)} minutos, con ${EXR.opciones} opciones (A a D).</li><li>Hay ${EXR.segmentos} textos con las oraciones numeradas. No escribes: eliges cómo mejorar cada texto.</li><li>Una respuesta incorrecta no resta puntos: responde todas.</li>`, sections: [section(qs, PM(EXR), null)] });
       }
-      sims = { epn: startEPN, verbal: startVerbal, redaccion: startRedaccion };
-      EXT.startPAAVerbal = startVerbal;
+      sims = { epn: startEPN, verbal: startLectura, redaccion: startRedaccion };
+      EXT.startPAAVerbal = startLectura;
       EXT.startPAARedaccion = startRedaccion;
+      // Partes de la PAA completa (app.js), con el tiempo oficial de cada una.
+      EXT.paaLectura = () => section(armarLectura(), PM(EXV), null);
+      EXT.paaRedaccion = () => section(armarRedaccion(), PM(EXR), null);
       // Sección de Lenguaje en el simulacro EPN completo (app.js): misma mezcla, con lo que pida Ajustes.
       EXT.epnSection = x => { const qids = armarEPN(x.count); return qids.length ? section(qids, x.minutes, x.weight) : null; };
       EXT.resultHead = ex => {
@@ -465,7 +481,7 @@
             ${(A.S.exams || []).some(esViejo) && !A.isUnlocked('len') ? '<div class="notice">Lenguaje cambió por completo. Tu diagnóstico anterior quedó como «versión anterior» y no cuenta: tienes que repetirlo.</div>' : ''}
             <div class="card"><h3>Cómo funciona</h3><ul>
               ${PT.map(x => `<li><b>${esc(x.nombre)}</b>${x.id === 'A' ? ': lectura literal, vocabulario, la oración y los signos básicos. Solo aparece si otra parte muestra que hace falta.' : x.id === 'B' ? ': textos de distinto tipo y longitud con preguntas literales, inferenciales y críticas. Cada texto se lee completo antes de ver las preguntas, y se mide tu velocidad de lectura.' : x.id === 'C' ? ': premisas y conclusiones, deducción, supuestos, argumentos y falacias.' : ': párrafos, puntuación, concordancia, mejorar oraciones y completar oraciones.'}</li>`).join('')}
-              <li><b>Tu certeza:</b> después de cada respuesta dices qué tan seguro estás (1 a 5). Correcta y segura: dominas. Correcta pero insegura: conocimiento frágil. Incorrecta e insegura: te falta conocerlo. <b>Incorrecta y muy segura: un error de razonamiento arraigado</b>, lo primero que vas a corregir.</li>
+              <li><b>Tu certeza:</b> después de cada respuesta dices qué tan seguro estás (1 a 5). Correcta y segura: dominas. Correcta pero insegura: lo sabes a medias. Incorrecta e insegura: te falta conocerlo. <b>Incorrecta y muy segura: una idea equivocada</b>, lo primero que vas a corregir.</li>
               <li><b>Se adapta:</b> empieza en dificultad media; si aciertas, sube; si fallas, baja y revisa lo que ese subtema necesita. Cada subtema que se evalúa lleva al menos ${DGC.itemsPorSubtema || 3} preguntas. En total, como máximo ${maxI}.</li>
               <li>Si no sabes, toca <b>No lo sé</b> en vez de adivinar. Para pausar, toca «Guardar y salir».</li></ul>
               <p class="small muted">Se inspira en la forma de evaluar de ${PT.map(x => x.inspiracion).filter(Boolean).join('; ')}. Esas pruebas están protegidas: ningún texto ni pregunta está copiado; todos son originales.</p>
@@ -527,7 +543,7 @@
           const ts = nv.topics.filter(t => TOPIC[t] && !TOPIC[t].pending); if (!ts.length) return '';
           return `<tr><th colspan="4" style="text-align:left">${esc(nv.name)}</th></tr>` + ts.map(t => {
             const v = P[t] || {}, xs = its.filter(x => x.t === t && !x.sondeo), how = v.how && HOW[v.how] ? HOW[v.how] : '';
-            return `<tr><td><a href="#/tema/${t}">${esc(tname(t))}</a></td><td class="tnum">${xs.length ? `${xs.filter(x => x.ok).length}/${xs.length}${how ? `<br><span class="small muted">${esc(how)}</span>` : ''}` : `<span class="small muted">${esc(how || 'sin evaluar')}</span>`}</td><td>${lvlPill(t)}${v.hiMis ? ' <span class="pill teo">error arraigado</span>' : ''}${v.fragil ? ' <span class="pill gui">frágil</span>' : ''}</td><td>${criCell(t)}</td></tr>`;
+            return `<tr><td><a href="#/tema/${t}">${esc(tname(t))}</a></td><td class="tnum">${xs.length ? `${xs.filter(x => x.ok).length}/${xs.length}${how ? `<br><span class="small muted">${esc(how)}</span>` : ''}` : `<span class="small muted">${esc(how || 'sin evaluar')}</span>`}</td><td>${lvlPill(t)}${v.hiMis ? ' <span class="pill teo">idea equivocada</span>' : ''}${v.fragil ? ' <span class="pill gui">frágil</span>' : ''}</td><td>${criCell(t)}</td></tr>`;
           }).join('');
         }).join('');
         const misAll = Object.entries(ex.misc || {}).filter(([k]) => MIS[k]).sort((a, b) => b[1].hi - a[1].hi || b[1].n - a[1].n);
@@ -538,24 +554,24 @@
         setView(`${backLink('#/simulacros', 'Simulacros')}<h1>Diagnóstico de Lenguaje</h1><p class="sub">${fmtDateTime(ex.finished)} · ${its.length} preguntas · ${ex.minutes || 0} min</p>
           ${first ? `<div class="card unlocked"><span class="lockicon">${icon('unlock')}</span><div><h3>Desbloqueaste Lenguaje</h3><p class="small muted">Ya puedes estudiar sus subtemas, practicar, usar las tarjetas y hacer simulacros.</p></div><a class="btn" href="#/materia/len">Ir a Lenguaje</a></div>` : ''}
           <div class="card hero"><h3>${!nT ? 'Tu ruta de Lenguaje está completa' : allFast ? 'Dominas lo que se evaluó: confírmalo con los tests para saltar' : 'Empiezas en: ' + esc(tname(nT.id))}</h3>
-            <p class="muted">${allFast ? 'Todos los subtemas salieron dominados. Para que queden aprobados, haz el test para saltar cada uno o exonera unidades completas desde la página de Lenguaje. ' : ''}Tu ruta tiene ${plural(r.length, 'subtema', 'subtemas')}${nBase ? `, ${nBase === 1 ? 'incluida 1 base' : `incluidas ${nBase} bases`} del Nivel 0` : ''}: unas <b>${L.t(ex.hours)} horas</b> de estudio. ${ex.n0 ? 'Varias respuestas mostraron que conviene empezar desde las bases: <b>tu ruta incluye todo el Nivel 0</b>. ' : ''}${matFirst() ? 'Como Matemática todavía no es competente (y es habilitante), tu plan diario le da más tiempo a Matemática. ' : ''}El número de aciertos no es una nota: las preguntas se adaptaron a ti.</p>
+            <p class="muted">${allFast ? 'Todos los subtemas salieron dominados. Para que queden aprobados, haz el test para saltar cada uno o salta unidades completas desde la página de Lenguaje. ' : ''}Tu ruta tiene ${plural(r.length, 'subtema', 'subtemas')}${nBase ? `, ${nBase === 1 ? 'incluida 1 base' : `incluidas ${nBase} bases`} del Nivel 0` : ''}: unas <b>${L.t(ex.hours)} horas</b> de estudio. ${ex.n0 ? 'Varias respuestas mostraron que conviene empezar desde las bases: <b>tu ruta incluye todo el Nivel 0</b>. ' : ''}${matFirst() ? 'Como Matemática todavía no es competente (y es habilitante), tu plan diario le da más tiempo a Matemática. ' : ''}El número de aciertos no es una nota: las preguntas se adaptaron a ti.</p>
             <div class="row"><a class="btn light" href="#/materia/len">Ver mi ruta</a><a class="btn ghost" href="#/hoy">Mi plan de hoy</a></div></div>
           ${fin ? `<p class="small muted">${fin}</p>` : ''}
           <div class="grid g3" style="margin-top:16px">
             <div class="card"><h3>Por partes</h3>${pts.length ? pts.map(([, v]) => `<p class="small" style="margin:4px 0">${esc(v.nombre)}: <b>${v.ok}/${v.n}</b></p>`).join('') : '<p class="small muted">Sin preguntas.</p>'}</div>
-            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Incorrecta y dicha con mucha seguridad: error de razonamiento arraigado (va primero).</p></div>
+            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Incorrecta y dicha con mucha seguridad: idea equivocada (conviene corregirla pronto).</p></div>
             <div class="card"><h3>Velocidad de lectura</h3>${ex.ppm ? `<p class="score">${ex.ppm}<small> palabras por minuto</small></p><p class="small">${esc(banda)}</p>` : '<p class="small muted">No se midió (no leíste textos completos).</p>'}<p class="small muted">${esc(VEL.referencia || '')}</p></div></div>
           <h2>Errores de razonamiento detectados</h2><div class="card">${misAll.length ? misAll.map(misCard).join('') : '<p class="small muted" style="margin:0">No apareció ningún tipo de error repetido. Igual los verás explicados en cada subtema.</p>'}</div>
           <h2>Nivel por subtema</h2><div class="card"><div class="tw"><table class="report"><tr><th>Subtema</th><th>Aciertos</th><th>Ubicación</th><th>Respuestas (✓/✗ y certeza)</th></tr>${rows}</table></div>
-            <p class="small muted">Menos de ${UM.teoria} %: empiezas por la clase. ${UM.teoria}–${UM.dominio - 1} %: práctica guiada. ${UM.dominio} % o más, con seguridad y sin errores arraigados: dominado (lo saltas con su test).</p></div>
+            <p class="small muted">Menos de ${UM.teoria} %: empiezas por la clase. ${UM.teoria}–${UM.dominio - 1} %: práctica guiada. ${UM.dominio} % o más, con seguridad y sin ideas equivocadas dichas con seguridad: dominado (lo saltas con su test).</p></div>
           <h2>Tu plan</h2><div class="card"><ol class="small">${r.slice(0, 10).map(x => `<li><a href="#/tema/${x.tid}">${esc(tname(x.tid))}</a> · ${x.kind === 'base' ? 'base del Nivel 0' : x.kind === 'rapida' ? 'hacer el test para saltarlo' : placeP(x.tid) === 'guiada' ? 'desde la práctica guiada' : 'desde la clase'}</li>`).join('')}${r.length > 10 ? `<li class="more">y ${r.length - 10} más</li>` : ''}</ol>
-            <p class="small muted">Al terminar cada unidad harás un examen de la unidad con textos nuevos y se calcula tu ganancia normalizada g = (después − antes) / (100 − antes).</p></div>
+            <p class="small muted">Al terminar cada unidad harás un examen de la unidad con textos nuevos, que te dice cuánto mejoraste.</p></div>
           <details class="card"><summary><h3 style="display:inline">Revisión de respuestas</h3></summary>${review(its.filter(x => Q[x.q]).map(x => ({ qid: x.q, seed: x.seed, t: x.t, ok: x.ok, conf: x.conf || 1, cri: criOf(x), idk: !!x.idk, sel: x.a, val: '', unit: '', mis: x.mis })))}</details>`);
       };
 
       const migrate = S => { migrar(S, DG ? dg => DG.valido(dg, 'len') : null); };
 
-      return { diagSize, startDiag, diagnostico, resultado, migrate, test: { ctxD, diagNext, finishDiag, armarEPN, startEPN, startVerbal, startRedaccion, tarjetas, txOf } };
+      return { diagSize, startDiag, diagnostico, resultado, migrate, test: { ctxD, diagNext, finishDiag, armarEPN, startEPN, startLectura, startRedaccion, tarjetas, txOf } };
     }
   });
   let escrituraHTML = () => '';

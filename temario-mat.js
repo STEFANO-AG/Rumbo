@@ -10,10 +10,10 @@
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_MAT = {
-  "version": "EPN 2026-B · PAA (USFQ)",
+  "version": "EPN 2027-A · PAA (USFQ)",
   "fuentes": [
-    "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2026-B (propósito: evaluar el razonamiento algebraico, geométrico y trigonométrico).",
-    "Universidad San Francisco de Quito: guía de estudio de la Prueba de Aptitud Académica (PAA, College Board)."
+    "Escuela Politécnica Nacional: Guía de estudio para el examen de admisión a carreras de tercer nivel 2027-A (propósito: evaluar el razonamiento algebraico, geométrico y trigonométrico).",
+    "College Board: guía de estudio y prueba de práctica de la Prueba de Aptitud Académica (PAA), la que usa la USFQ."
   ],
   "bibliografia": [
     "Stewart, J., Redlin, L. y Watson, S. Precálculo: matemáticas para el cálculo (6.ª ed.). Cengage.",
@@ -29,12 +29,12 @@ window.RUMBO_TEMARIO_MAT = {
   "objetivoPorDefecto": "AMBOS",
   "examenes": {
     "EPN": { "nombre": "Simulacro EPN · Matemática", "modalidad": "Digital, presencial, opción múltiple", "preguntas": 30, "minutos": 90, "opciones": 4, "puntajeTotal": 1000, "calculadora": false,
-      "nota": "La guía 2026-B no menciona calculadora: solo permite cédula, confirmación impresa y lápiz o esfero. Matemática es habilitante: solo quien la aprueba rinde Física, Química y Lenguaje." },
-    "PAA": { "nombre": "Simulacro PAA · Razonamiento Matemático", "secciones": [ { "preguntas": 25, "minutos": 30 }, { "preguntas": 25, "minutos": 35 } ], "opciones": 5, "calculadora": false,
-      "cuadricula": { "columnas": 4, "porSeccion": 5 }, "puntoDecimal": true,
-      "nota": "Preguntas de 5 opciones (A–E) y de respuesta propia en una cuadrícula de 4 columnas (dígitos, punto decimal y barra de fracción). Sin calculadora." }
+      "nota": "30 preguntas en 90 minutos: Lineamientos de admisión, Resolución CD-043-2026, y guía 2027-A. Ningún documento menciona la calculadora: solo se lleva identificación, comprobante y lápiz o esferográfico. Matemática es habilitante: solo quien la aprueba rinde Física, Química y Lenguaje." },
+    "PAA": { "nombre": "Simulacro PAA · Matemáticas", "secciones": [ { "preguntas": 55, "minutos": 60 } ], "opciones": 4, "calculadora": false,
+      "cuadricula": { "columnas": 4, "porSeccion": 10 }, "puntoDecimal": true,
+      "nota": "Prueba de práctica del College Board: 55 ejercicios en 60 minutos; del 1 al 45 con 4 opciones (A–D) y del 46 al 55 con respuesta en una cuadrícula de 4 columnas. La guía dice que no hay descuento y que no hace falta calculadora. (La versión anterior tenía 2 × 25 preguntas y 5 opciones.)" }
   },
-  "opcionesPorEstilo": { "EPN": 4, "PAA": 5, "AMBOS": 4 },
+  "opcionesPorEstilo": { "EPN": 4, "PAA": 4, "AMBOS": 4 },
   "umbrales": {
     "teoria": 60,
     "dominio": 85,
@@ -99,7 +99,7 @@ window.RUMBO_TEMARIO_MAT = {
     "ambos": { "mt15": "f02", "mt62": "f05" },
     "deMatematicaAFisica": { "mt31": "f01", "mt14": "f03" }
   },
-  "fueraDeAlcance": ["cálculo (límites, derivadas, integrales)", "logaritmos y funciones exponenciales", "números complejos", "matrices y determinantes", "series y sumatorias", "ecuaciones trigonométricas", "funciones trigonométricas inversas", "gráficas de funciones trigonométricas", "cónicas distintas de la circunferencia", "vectores", "permutaciones y combinaciones con fórmulas", "estadística inferencial", "aptitud espacial abstracta (estaba en el examen EPN 2024, no en la guía 2026-B)"],
+  "fueraDeAlcance": ["cálculo (límites, derivadas, integrales)", "logaritmos", "números complejos", "matrices y determinantes", "series y sumatorias", "ecuaciones trigonométricas", "funciones trigonométricas inversas", "gráficas de funciones trigonométricas", "cónicas distintas de la circunferencia", "vectores", "estadística inferencial", "aptitud espacial abstracta (estaba en el examen EPN 2024, no en la guía 2027-A)"],
   "niveles": [
     { "id": "n0", "nombre": "Nivel 0 · Bases", "base": true,
       "desc": "Solo se habilita si el diagnóstico lo pide, sin importar qué tan básico sea. Cada tema se puede saltar con su test.",
@@ -123,7 +123,7 @@ window.RUMBO_TEMARIO_MAT = {
     { "id": "u2", "nombre": "Unidad 2 · Expresiones algebraicas", "desc": "Lenguaje algebraico, polinomios, factorización, fracciones algebraicas y patrones.",
       "temas": [
         { "id": "mt21", "codigo": "2.1", "titulo": "Lenguaje algebraico y operaciones definidas", "etiqueta": "PAA", "prereq": ["mt04", "mt11"], "minutos": 45 },
-        { "id": "mt22", "codigo": "2.2", "titulo": "Polinomios: operaciones, productos notables, división y Ruffini", "etiqueta": "EPN", "prereq": ["mt21", "mt14"], "minutos": 65 },
+        { "id": "mt22", "codigo": "2.2", "titulo": "Polinomios: operaciones, productos notables, división y Ruffini", "etiqueta": "AMBOS", "notaEtiqueta": "AMBOS · residuo y Ruffini solo EPN", "prereq": ["mt21", "mt14"], "minutos": 65 },
         { "id": "mt23", "codigo": "2.3", "titulo": "Factorización", "etiqueta": "AMBOS", "prereq": ["mt22"], "minutos": 65 },
         { "id": "mt24", "codigo": "2.4", "titulo": "Fracciones algebraicas", "etiqueta": "EPN", "prereq": ["mt23", "mt13"], "minutos": 60 },
         { "id": "mt25", "codigo": "2.5", "titulo": "Patrones y sucesiones simples", "etiqueta": "PAA", "prereq": ["mt21"], "minutos": 35 }
@@ -137,11 +137,12 @@ window.RUMBO_TEMARIO_MAT = {
         { "id": "mt35", "codigo": "3.5", "titulo": "Inecuaciones lineales, cuadráticas y racionales", "etiqueta": "EPN", "notaEtiqueta": "EPN · las lineales también PAA", "prereq": ["mt31", "mt23"], "minutos": 65 },
         { "id": "mt36", "codigo": "3.6", "titulo": "Valor absoluto: ecuaciones e inecuaciones", "etiqueta": "AMBOS", "prereq": ["mt35", "mt11"], "minutos": 50 }
       ] },
-    { "id": "u4", "nombre": "Unidad 4 · Funciones", "desc": "Concepto, notación, dominio y recorrido; gráficas y transformaciones; modelos lineales y cuadráticos.",
+    { "id": "u4", "nombre": "Unidad 4 · Funciones", "desc": "Concepto, notación, dominio y recorrido; gráficas y transformaciones; modelos lineales, cuadráticos y exponenciales.",
       "temas": [
         { "id": "mt41", "codigo": "4.1", "titulo": "Concepto de función, notación f(x), dominio y recorrido", "etiqueta": "PAA", "prereq": ["mt31"], "minutos": 50 },
         { "id": "mt42", "codigo": "4.2", "titulo": "Gráficas y transformaciones", "etiqueta": "PAA", "prereq": ["mt41", "mt05"], "minutos": 50 },
-        { "id": "mt43", "codigo": "4.3", "titulo": "Funciones lineal y cuadrática como modelos", "etiqueta": "PAA", "prereq": ["mt42", "mt33"], "minutos": 55 }
+        { "id": "mt43", "codigo": "4.3", "titulo": "Funciones lineal y cuadrática como modelos", "etiqueta": "PAA", "prereq": ["mt42", "mt33"], "minutos": 55 },
+        { "id": "mt44", "codigo": "4.4", "titulo": "Función exponencial, razón de cambio y operaciones con funciones", "etiqueta": "PAA", "prereq": ["mt41", "mt14"], "minutos": 55 }
       ] },
     { "id": "u5", "nombre": "Unidad 5 · Geometría plana", "desc": "Axiomas, ángulos, paralelas, congruencia, semejanza y Pitágoras, polígonos, círculo, sólidos y transformaciones.",
       "temas": [
@@ -153,7 +154,7 @@ window.RUMBO_TEMARIO_MAT = {
         { "id": "mt56", "codigo": "5.6", "titulo": "Desigualdad triangular y triángulos especiales", "etiqueta": "PAA", "prereq": ["mt55"], "minutos": 45 },
         { "id": "mt57", "codigo": "5.7", "titulo": "Polígonos: ángulos, perímetros, áreas y áreas sombreadas", "etiqueta": "PAA", "prereq": ["mt53", "mt05"], "minutos": 55 },
         { "id": "mt58", "codigo": "5.8", "titulo": "Círculo: arcos, longitud y área", "etiqueta": "PAA", "prereq": ["mt57"], "minutos": 45 },
-        { "id": "mt59", "codigo": "5.9", "titulo": "Sólidos: volumen", "etiqueta": "PAA", "prereq": ["mt57", "mt58"], "minutos": 40 },
+        { "id": "mt59", "codigo": "5.9", "titulo": "Sólidos: volumen y área de superficie", "etiqueta": "PAA", "prereq": ["mt57", "mt58"], "minutos": 40 },
         { "id": "mt510", "codigo": "5.10", "titulo": "Transformaciones geométricas y sentido espacial", "etiqueta": "PAA", "prereq": ["mt05", "mt52"], "minutos": 40 }
       ] },
     { "id": "u6", "nombre": "Unidad 6 · Trigonometría y geometría analítica", "desc": "Ángulos y círculo unitario, razones, identidades, leyes de senos y cosenos, rectas y circunferencia.",
@@ -162,14 +163,17 @@ window.RUMBO_TEMARIO_MAT = {
         { "id": "mt62", "codigo": "6.2", "titulo": "Razones trigonométricas y triángulos rectángulos", "etiqueta": "EPN", "prereq": ["mt55", "mt61"], "minutos": 60 },
         { "id": "mt63", "codigo": "6.3", "titulo": "Identidades trigonométricas fundamentales", "etiqueta": "EPN", "prereq": ["mt62", "mt24"], "minutos": 55 },
         { "id": "mt64", "codigo": "6.4", "titulo": "Ley de senos (caso ambiguo) y ley de cosenos", "etiqueta": "EPN", "prereq": ["mt62", "mt55"], "minutos": 60 },
-        { "id": "mt65", "codigo": "6.5", "titulo": "Rectas en el plano", "etiqueta": "EPN", "prereq": ["mt31", "mt32", "mt05"], "minutos": 60 },
+        { "id": "mt65", "codigo": "6.5", "titulo": "Rectas en el plano", "etiqueta": "AMBOS", "notaEtiqueta": "AMBOS · distancia de un punto a una recta solo EPN", "prereq": ["mt31", "mt32", "mt05"], "minutos": 60 },
         { "id": "mt66", "codigo": "6.6", "titulo": "Circunferencia: ecuación ordinaria y general", "etiqueta": "EPN", "prereq": ["mt65", "mt33"], "minutos": 55 }
       ] },
-    { "id": "u7", "nombre": "Unidad 7 · Estadística y probabilidad", "desc": "Tablas y gráficos, media, mediana y moda, probabilidad de un evento simple.",
+    { "id": "u7", "nombre": "Unidad 7 · Estadística y probabilidad", "desc": "Tablas y gráficos, media, mediana y moda, dispersión y muestras, permutaciones y combinaciones, probabilidad simple y condicional.",
       "temas": [
         { "id": "mt71", "codigo": "7.1", "titulo": "Lectura de tablas y gráficos", "etiqueta": "PAA", "prereq": ["mt15"], "minutos": 35 },
         { "id": "mt72", "codigo": "7.2", "titulo": "Media, mediana y moda", "etiqueta": "PAA", "prereq": ["mt13"], "minutos": 35 },
-        { "id": "mt73", "codigo": "7.3", "titulo": "Probabilidad de un evento simple", "etiqueta": "PAA", "prereq": ["mt13", "mt17"], "minutos": 35 }
+        { "id": "mt73", "codigo": "7.3", "titulo": "Probabilidad de un evento simple", "etiqueta": "PAA", "prereq": ["mt13", "mt17"], "minutos": 35 },
+        { "id": "mt74", "codigo": "7.4", "titulo": "Dispersión, población y muestra", "etiqueta": "PAA", "prereq": ["mt72", "mt15"], "minutos": 45 },
+        { "id": "mt75", "codigo": "7.5", "titulo": "Permutaciones y combinaciones", "etiqueta": "PAA", "prereq": ["mt17"], "minutos": 45 },
+        { "id": "mt76", "codigo": "7.6", "titulo": "Probabilidad condicional y eventos seguidos", "etiqueta": "PAA", "prereq": ["mt73"], "minutos": 50 }
       ] },
     { "id": "n2", "nombre": "Nivel 2 · Integración tipo examen", "desc": "Problemas que combinan unidades y simulacros con el formato y el tiempo reales de la EPN y de la PAA.",
       "temas": [

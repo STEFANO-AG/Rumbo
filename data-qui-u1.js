@@ -640,7 +640,15 @@
   const PROP = {
     int: ['la densidad', 'el punto de ebullición', 'el punto de fusión', 'el color', 'la temperatura', 'la dureza', 'la conductividad eléctrica', 'la solubilidad en agua'],
     ext: ['la masa', 'el volumen', 'la longitud', 'el peso', 'la cantidad de sustancia (moles)'],
-    qui: ['la inflamabilidad (si arde)', 'la capacidad de oxidarse al aire', 'la reactividad con los ácidos', 'la capacidad de descomponerse al calentarla', 'la reactividad con el agua']
+    qui: ['la inflamabilidad (si arde)', 'la capacidad de oxidarse al aire', 'la reactividad con los ácidos', 'la capacidad de descomponerse al calentarse', 'la reactividad con el agua']
+  };
+  // Propiedades que tienen sentido para cada sustancia: un elemento no se descompone, el agua no arde y un líquido no tiene longitud.
+  const propsDe = sus => {
+    const agua = sus === 'el agua', liq = agua || sus === 'el etanol', fuera = new Set([].concat(
+      agua ? ['la inflamabilidad (si arde)', 'la capacidad de oxidarse al aire', 'la reactividad con el agua', 'la solubilidad en agua', 'la reactividad con los ácidos'] : [],
+      liq ? ['la longitud', 'la dureza'] : ['la capacidad de descomponerse al calentarse']));
+    const f = a => a.filter(x => !fuera.has(x));
+    return { int: f(PROP.int), ext: f(PROP.ext), qui: f(PROP.qui).concat(agua ? ['la capacidad de descomponerse con la electricidad', 'la reactividad con el sodio', 'la capacidad de oxidar al hierro'] : []) };
   };
   const SEP = [
     ['arena y agua', 'Filtración', 'La arena no se disuelve y sus granos son más grandes que los poros del papel de filtro.'],
@@ -820,12 +828,13 @@
       // 6 · d2 · propiedades (concepto)
       { d: 2, kind: 'concepto', tipo: 'Propiedades físicas, químicas, intensivas y extensivas (dos niveles)', gen: R => {
         const sus = pk(R, ['el cobre', 'el etanol', 'el hierro', 'el azufre', 'el agua', 'el magnesio', 'el aluminio']), modo = pk(R, ['ext', 'int', 'qui', 'fis']);
-        const fis = PROP.int.concat(PROP.ext);
+        const PS = propsDe(sus);
+        const fis = PS.int.concat(PS.ext);
         let ok, wr, why, mis;
-        if (modo === 'ext') { ok = pk(R, PROP.ext); wr = K.pickN(R, PROP.int, 5); mis = 'u1-intensiva-extensiva'; why = ['Depende de cuánta muestra se tome: el doble de muestra tiene el doble de ' + ok.replace(/^la |^el /, '') + '.', [['No depende de la cantidad de muestra, por eso sirve para identificar la sustancia.', 'u1-intensiva-extensiva'], ['Se mide sin cambiar la sustancia, así que es extensiva.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide con un instrumento es extensiva.', 'u1-intensiva-extensiva']]]; }
-        else if (modo === 'int') { ok = pk(R, PROP.int); wr = K.pickN(R, PROP.ext, 5); mis = 'u1-intensiva-extensiva'; why = ['No depende de la cantidad de muestra: una gota y un litro tienen el mismo valor.', [['Depende del tamaño de la muestra.', 'u1-intensiva-extensiva'], ['Solo se puede medir cambiando la sustancia.', 'u1-fisica-quimica-prop'], ['Es intensiva porque se mide con mucha precisión.', null]]]; }
-        else if (modo === 'qui') { ok = pk(R, PROP.qui); wr = K.pickN(R, fis, 5); mis = 'u1-fisica-quimica-prop'; why = ['Solo se observa cuando la sustancia se transforma en otras (cambio químico).', [['Se puede medir sin cambiar la sustancia.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide en el laboratorio es química.', 'u1-fisica-quimica-prop'], ['Es química porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva']]]; }
-        else { ok = pk(R, fis); wr = K.pickN(R, PROP.qui, 5); mis = 'u1-fisica-quimica-prop'; why = ['Se mide u observa sin que la sustancia se transforme en otra.', [['Para medirla hay que provocar una reacción.', 'u1-fisica-quimica-prop'], ['Es física porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva'], ['Las propiedades físicas son las que cambian con el tiempo.', null]]]; }
+        if (modo === 'ext') { ok = pk(R, PS.ext); wr = K.pickN(R, PS.int, 5); mis = 'u1-intensiva-extensiva'; why = ['Depende de cuánta muestra se tome: el doble de muestra tiene el doble de ' + ok.replace(/^la |^el /, '') + '.', [['No depende de la cantidad de muestra, por eso sirve para identificar la sustancia.', 'u1-intensiva-extensiva'], ['Se mide sin cambiar la sustancia, así que es extensiva.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide con un instrumento es extensiva.', 'u1-intensiva-extensiva']]]; }
+        else if (modo === 'int') { ok = pk(R, PS.int); wr = K.pickN(R, PS.ext, 5); mis = 'u1-intensiva-extensiva'; why = ['No depende de la cantidad de muestra: una gota y un litro tienen el mismo valor.', [['Depende del tamaño de la muestra.', 'u1-intensiva-extensiva'], ['Solo se puede medir cambiando la sustancia.', 'u1-fisica-quimica-prop'], ['Es intensiva porque se mide con mucha precisión.', null]]]; }
+        else if (modo === 'qui') { ok = pk(R, PS.qui); wr = K.pickN(R, fis, 5); mis = 'u1-fisica-quimica-prop'; why = ['Solo se observa cuando la sustancia se transforma en otras (cambio químico).', [['Se puede medir sin cambiar la sustancia.', 'u1-fisica-quimica-prop'], ['Toda propiedad que se mide en el laboratorio es química.', 'u1-fisica-quimica-prop'], ['Es química porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva']]]; }
+        else { ok = pk(R, fis); wr = K.pickN(R, PS.qui, 5); mis = 'u1-fisica-quimica-prop'; why = ['Se mide u observa sin que la sustancia se transforme en otra.', [['Para medirla hay que provocar una reacción.', 'u1-fisica-quimica-prop'], ['Es física porque depende de la cantidad de muestra.', 'u1-intensiva-extensiva'], ['Las propiedades físicas son las que cambian con el tiempo.', null]]]; }
         const NOM = { ext: 'una propiedad extensiva', int: 'una propiedad intensiva', qui: 'una propiedad química', fis: 'una propiedad física' };
         const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
         return tt(R, { q: '¿Cuál de las siguientes es ' + NOM[modo] + ' ' + sus.replace(/^el /, 'del ').replace(/^la /, 'de la ') + '?', ok: cap(ok), wr: wr.map(x => ({ t: cap(x), mis })),
@@ -1046,6 +1055,7 @@
   const nuc = (el, A, q) => '\\ce{^{' + A + '}_{' + zDe(el) + '}' + el + (q ? qTex(q) : '') + '}';
   const tabla = filas => '\\begin{array}{|l|c|c|c|}\\hline ' + T('Especie') + ' & ' + T('Protones') + ' & ' + T('Neutrones') + ' & ' + T('Electrones') + '\\\\\\hline ' +
     filas.map(f => f.join(' & ')).join('\\\\\\hline ') + '\\\\\\hline\\end{array}';
+  const deM = m => (/cu[aá]ntico/i.test(m) ? m.toLowerCase() : 'de ' + m);   // «el modelo mecánico-cuántico», «el modelo de Bohr»
   const MODELOS = {
     Dalton: { d: ['la materia está formada por átomos indivisibles que no se crean ni se destruyen', 'todos los átomos de un mismo elemento son idénticos en masa y propiedades', 'en una reacción los átomos solo se reordenan', 'los compuestos se forman al unirse átomos en proporciones de números enteros sencillos'],
       p: 'Se apoyó en la conservación de la masa y en las proporciones fijas de los compuestos, sin conocer partículas más pequeñas que el átomo.',
@@ -1089,7 +1099,7 @@
           simbolico: tx`Número atómico $Z$ = número de protones (identifica al elemento). Número másico $A$ = protones + neutrones. Neutrones $= A - Z$. Notación nuclear: $\ce{^{A}_{Z}X}$, por ejemplo $\ce{^{35}_{17}Cl}$: 17 protones, $35 - 17 = 18$ neutrones y, si es neutro, 17 electrones.` },
         { t: '3. Isótopos y masa atómica promedio',
           macro: tx`El cloro de la sal es siempre el mismo elemento, pero en una muestra hay átomos de dos masas distintas. La masa atómica que aparece en la tabla periódica ($35{,}5$ para el cloro) es un promedio, por eso no es un número entero.`,
-          submicro: tx`Los ISÓTOPOS son átomos del mismo elemento (mismo número de protones) con distinto número de neutrones. Tienen las mismas propiedades químicas, porque esas dependen de los electrones, pero distinta masa. $\ce{^{12}_{6}C}$ y $\ce{^{14}_{6}C}$ son isótopos; $\ce{^{40}_{18}Ar}$ y $\ce{^{40}_{20}Ca}$ NO (tienen distinto $Z$).`,
+          submicro: tx`Los ISÓTOPOS son átomos del mismo elemento (mismo número de protones) con distinto número de neutrones. Tienen prácticamente las mismas propiedades químicas, porque esas dependen de los electrones, pero distinta masa. $\ce{^{12}_{6}C}$ y $\ce{^{14}_{6}C}$ son isótopos; $\ce{^{40}_{18}Ar}$ y $\ce{^{40}_{20}Ca}$ NO (tienen distinto $Z$).`,
           simbolico: tx`Masa atómica promedio $= \sum (\text{masa del isótopo} \times \text{fracción de abundancia})$. Para el cloro, con $75\,\%$ de $\ce{^{35}Cl}$ y $25\,\%$ de $\ce{^{37}Cl}$: $$\bar{M} = 0{,}75 \times 35 + 0{,}25 \times 37 = 26{,}25 + 9{,}25 = 35{,}5\ \mathrm{u}$$ El promedio queda más cerca del isótopo más abundante.` },
         { t: '4. Iones: se ganan o se pierden electrones',
           macro: tx`La sal disuelta en agua conduce la electricidad: contiene partículas con carga, los iones. Los metales tienden a formar iones positivos y los no metales, negativos.`,
@@ -1152,7 +1162,7 @@
         const masa = /masa cercana/.test(a[0] + b[0]);
         const cuyo = x => x.replace(/^su número/, 'cuyo número').replace(/^su masa/, 'cuya masa');
         const wr = Object.keys(P).filter(x => x !== ok).map(x => ({ t: x, mis: x === 'Electrón' && masa ? 'u1-masa-electron' : 'u1-particulas' })).concat([{ t: 'Núcleo atómico', mis: 'u1-particulas' }, { t: 'Partícula alfa', mis: 'u1-modelo-atomico' }]);
-        return tt(R, { q: '¿Qué partícula subatómica ' + cuyo(a[0]) + ' y, además, ' + cuyo(b[0]) + '?', ok, wr,
+        return tt(R, { q: 'Dos pistas de una partícula subatómica: ' + a[0] + '; ' + b[0] + '. ¿Cuál es?', ok, wr,
           why: { ok: WHY[ok], wr: Object.keys(WHY).filter(x => x !== ok).map(x => ({ t: WHY[x], mis: 'u1-particulas' })).concat([{ t: 'Los electrones están dentro del núcleo, junto con los protones.', mis: 'u1-particulas' }]) },
           sol: 'Solo el ' + ok.toLowerCase() + ' cumple ambas condiciones. ' + WHY[ok],
           h: H('compara carga, masa y ubicación de las tres partículas.', 'descarta las partículas que no cumplen la primera condición.', 'comprueba la segunda condición con las que quedan.'),
@@ -1171,8 +1181,8 @@
         const d = pk(R, MODELOS[m].d), otras = [];
         MOD.filter(x => x !== m).forEach(x => otras.push({ t: pk(R, MODELOS[x].d), mis: 'u1-modelo-atomico', x }));
         const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-        return tt(R, { q: '¿Cuál de estas ideas corresponde al modelo de ' + m + '?', ok: cap(d), wr: otras.map(o => ({ t: cap(o.t), mis: o.mis })), why: whyO,
-          sol: 'El modelo de ' + m + ' propuso que ' + d + '. Las demás ideas son de otros modelos: ' + otras.map(o => o.x).join(', ') + '.',
+        return tt(R, { q: '¿Cuál de estas ideas corresponde al modelo ' + deM(m) + '?', ok: cap(d), wr: otras.map(o => ({ t: cap(o.t), mis: o.mis })), why: whyO,
+          sol: 'El modelo ' + deM(m) + ' propuso que ' + d + '. Las demás ideas son de otros modelos: ' + otras.map(o => o.x).join(', ') + '.',
           h: H('cada modelo agregó algo que el anterior no explicaba.', 'piensa qué experimento se asocia con ' + m + '.', 'descarta las ideas que pertenecen a modelos posteriores o anteriores.'),
           key: 'mi|' + m + '|' + d.slice(0, 16) + '|' + otras.map(o => o.t.slice(0, 6)).join(',') });
       } },
@@ -1294,7 +1304,7 @@
         const CS = [['Cl', 35, 37, 35.5], ['B', 10, 11, 10.8], ['Cu', 63, 65, 63.6], ['Ga', 69, 71, 69.8], ['Li', 6, 7, 6.92], ['K', 39, 41, 39.14], ['Rb', 85, 87, 85.56], ['Ag', 107, 109, 107.96], ['Ne', 20, 22, 20.2]];
         const [el, A1, A2, M] = pk(R, CS), lig = R.int(0, 1), fr = pk(R, ['tabla', 'medida']);
         const x1 = Q.clean((A2 - M) / (A2 - A1) * 100), ans = lig ? x1 : Q.clean(100 - x1), Ai = lig ? A1 : A2;
-        return num(R, { q: 'El ' + nomEl(el) + ' tiene dos isótopos, $\\ce{^{' + A1 + '}' + el + '}$ y $\\ce{^{' + A2 + '}' + el + '}$ (toma su masa igual al número másico). Si su masa atómica promedio ' + (fr === 'tabla' ? 'es' : 'medida es') + ' $' + nf(M) + '\\ \\mathrm{u}$, ¿qué porcentaje de los átomos es $\\ce{^{' + Ai + '}' + el + '}$?',
+        return num(R, { q: (el === 'Ag' ? 'La ' : 'El ') + nomEl(el) + ' tiene dos isótopos, $\\ce{^{' + A1 + '}' + el + '}$ y $\\ce{^{' + A2 + '}' + el + '}$ (toma su masa igual al número másico). Si su masa atómica promedio ' + (fr === 'tabla' ? 'es' : 'medida es') + ' $' + nf(M) + '\\ \\mathrm{u}$, ¿qué porcentaje de los átomos es $\\ce{^{' + Ai + '}' + el + '}$?',
           ans, u: '%', uAns: '%', fmt: v => nx(v) + '\\ \\%',
           dis: [{ v: 100 - ans, mis: null }, { v: 50, mis: 'e-isotopo-promedio-simple' }, { v: Q.clean((M - A1) * 100), mis: null }, { v: Q.clean((A2 - M) * 100), mis: null }, { v: Q.clean(A1 / (A1 + A2) * 100), mis: null }],
           sol: { qsol: true, datos: ['\\bar{M} = ' + nf(M) + '\\ \\mathrm{u}', 'A_1 = ' + A1, 'A_2 = ' + A2], piden: 'El porcentaje de $\\ce{^{' + Ai + '}' + el + '}$.',
@@ -1501,7 +1511,7 @@
           simbolico: tx`Hierro, $Z = 26$: $1s^{2}\,2s^{2}\,2p^{6}\,3s^{2}\,3p^{6}\,4s^{2}\,3d^{6}$ (los exponentes suman 26). Abreviada, con el gas noble ANTERIOR entre corchetes: $[\mathrm{Ar}]\,4s^{2}\,3d^{6}$, porque el argón ($Z = 18$) ya incluye $1s^{2}\,2s^{2}\,2p^{6}\,3s^{2}\,3p^{6}$. Los electrones de valencia son los del nivel más externo: el azufre, $[\mathrm{Ne}]\,3s^{2}\,3p^{4}$, tiene 6.`,
           fig: { kind: 'diagonales', hasta: '6s', resaltar: ['4s', '3d'] } },
         { t: '3. Pauli y Hund: cómo se llenan las casillas',
-          macro: tx`El oxígeno líquido queda atrapado entre los polos de un imán y el nitrógeno líquido no: el oxígeno tiene electrones desapareados (es paramagnético).`,
+          macro: tx`Un imán muy potente atrae un poco a las sales de $\ce{Fe^3+}$ y no a las de $\ce{Zn^2+}$. El ion $\ce{Fe^3+}$ tiene cinco electrones desapareados (es paramagnético) y el $\ce{Zn^2+}$, ninguno.`,
           submicro: tx`<ul><li><b>Pauli:</b> en un orbital caben como máximo 2 electrones y con espines opuestos ($\uparrow\downarrow$).</li><li><b>Hund:</b> en un subnivel, los electrones ocupan primero cada orbital por separado y con el mismo espín; solo después se aparean.</li></ul>`,
           simbolico: tx`Oxígeno, $1s^{2}\,2s^{2}\,2p^{4}$: $\mathrm{2s}\ \boxed{\uparrow\downarrow}\qquad \mathrm{2p}\ \boxed{\uparrow\downarrow}\,\boxed{\uparrow\phantom{\uparrow}}\,\boxed{\uparrow\phantom{\uparrow}}$. Quedan 2 electrones desapareados. Si todos los electrones están apareados la especie es DIAMAGNÉTICA; si hay al menos uno desapareado, es PARAMAGNÉTICA (que el total sea par no basta: el oxígeno tiene 8).`,
           fig: { kind: 'orbitales', id: 'O', subs: ['2s', '2p'], ml: true } },
@@ -1520,7 +1530,7 @@
       regla: tx`Llenado por diagonales $\quad$ máximo 2 electrones por orbital con espines opuestos (Pauli) $\quad$ primero uno por orbital con el mismo espín (Hund) $\quad$ los cationes pierden primero los electrones de $n$ mayor`,
       si: ['Para escribir la configuración de cualquier átomo o ion y ubicarlo en la tabla.', 'Para contar electrones de valencia y desapareados.', 'Para asignar números cuánticos con la convención del enunciado.'],
       no: ['No llenes el $3d$ antes que el $4s$.', 'No quites los electrones $3d$ antes que los $4s$ al formar un catión de transición.', 'No extiendas las excepciones a otros elementos: en el temario solo son el cromo y el cobre.'],
-      porque: tx`Los electrones ocupan los estados de menor energía disponibles. La energía de un subnivel depende de $n$ y de $l$; por eso el $4s$ queda por debajo del $3d$ al llenarse. Pero, una vez lleno el $3d$, los electrones del $4s$ son los más alejados del núcleo y salen primero al ionizar. Hund minimiza la repulsión entre electrones: estar en orbitales distintos los mantiene más separados.`,
+      porque: tx`Los electrones ocupan los estados de menor energía disponibles. La energía de un subnivel depende de $n$ y de $l$; por eso el $4s$ queda por debajo del $3d$ al llenarse. Pero, en cuanto el $3d$ empieza a ocuparse, los electrones del $4s$ son los más alejados del núcleo y salen primero al ionizar. Hund minimiza la repulsión entre electrones: estar en orbitales distintos los mantiene más separados.`,
       convenciones: '<ul><li>' + E.convTex() + '</li><li>Orden de llenado: regla de las diagonales; las configuraciones se escriben en ese orden ($4s$ antes que $3d$).</li><li>Configuración abreviada: entre corchetes, el gas noble con menos electrones más cercano.</li><li>Excepciones que se estudian: solo $\\ce{Cr}$ y $\\ce{Cu}$.</li><li>Electrón diferencial: el último que entra según las diagonales (solo en átomos neutros que no sean excepciones).</li></ul>'
     }),
     errores: [
@@ -1590,7 +1600,7 @@
         const ext = cf.filter(o => o.n === nmax);
         return num(R, { q, ans: v, u: '', ent: true, dis, fmt: v2 => nf(v2),
           sol: { qsol: true, datos: [cfgT(el, z > 10)], piden: 'Los electrones de valencia.', idea: 'Son los electrones del nivel más externo (el $n$ mayor); los de capas internas no cuentan.',
-            pasos: [[T('nivel más externo: ') + 'n = ' + nmax, T('subniveles con ') + 'n = ' + nmax + ':\\ ' + ext.map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('valencia') + ' = ' + ext.map(o => o.e).join(' + ') + ' = ' + v]],
+            pasos: [[T('nivel más externo: ') + 'n = ' + nmax, T('subniveles con ') + 'n = ' + nmax + ':\\ ' + ext.map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('valencia') + ' = ' + (ext.length > 1 ? ext.map(o => o.e).join(' + ') + ' = ' : '') + v]],
             res: T('electrones de valencia') + ' = ' + v, verif: 'Está en el grupo ' + E.ubicar(el).grupo + '. ✓' },
           verif: { f: 'valencia', args: [el], res: v },
           key: 'va|' + el + '|' + modo });
@@ -1846,7 +1856,7 @@
           ans = suma(o => o.l === L2);
           P = 'electrones con $l = ' + L2 + '$';
           dis = [0, 1, 2].filter(x => x !== L2).map(x => ({ v: suma(o => o.l === x), mis: 'u1-cuanticos' })).concat([{ v: cf.filter(o => o.l === L2).length, mis: null }, { v: 2 * (2 * L2 + 1), mis: 'u1-cuanticos' }, { v: z, mis: null }]);
-          pas = [T('subniveles con ') + 'l = ' + L2 + ' (' + LETRA[L2] + '):\\ ' + cf.filter(o => o.l === L2).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.l === L2).map(o => o.e).join(' + ') + ' = ' + ans];
+          pas = [T('subniveles con ') + 'l = ' + L2 + ' (' + LETRA[L2] + '):\\ ' + cf.filter(o => o.l === L2).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + (cf.filter(o => o.l === L2).length > 1 ? cf.filter(o => o.l === L2).map(o => o.e).join(' + ') + ' = ' : '') + ans];
         } else if (modo === 'n') {
           const ns = Array.from(new Set(cf.map(o => o.n))), N = pk(R, ns);
           ans = suma(o => o.n === N);
@@ -1855,7 +1865,7 @@
           dis = [{ v: 2 * N * N, mis: 'u1-cuanticos' }, { v: suma(o => o.n <= N), mis: null }, { v: suma(o => o.n === N + 1) || ans + 2, mis: null }, { v: cf.filter(o => o.n === N).slice(-1)[0].e, mis: 'e-valencia' }];
           if (d3 && N === 4) dis.unshift({ v: ans + d3, mis: 'e-config-3d-antes-4s' });
           if (d3 && N === 3) dis.unshift({ v: ans - d3, mis: 'e-config-3d-antes-4s' });
-          pas = [T('subniveles con ') + 'n = ' + N + ':\\ ' + cf.filter(o => o.n === N).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + cf.filter(o => o.n === N).map(o => o.e).join(' + ') + ' = ' + ans];
+          pas = [T('subniveles con ') + 'n = ' + N + ':\\ ' + cf.filter(o => o.n === N).map(o => o.sub + '^{' + o.e + '}').join(',\\ '), T('total') + ' = ' + (cf.filter(o => o.n === N).length > 1 ? cf.filter(o => o.n === N).map(o => o.e).join(' + ') + ' = ' : '') + ans];
         } else if (modo === 'ms') {
           ans = rows.reduce((s, r) => s + r.cajas.filter(b => b.length > 0).length, 0);
           P = 'electrones con $m_s = +\\tfrac{1}{2}$';

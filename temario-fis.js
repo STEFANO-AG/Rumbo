@@ -8,9 +8,9 @@
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_FIS = {
-  "version": "2026-B",
-  "fuente": "Guía de estudio para el examen de admisión a carreras de tercer nivel 2026-B, Escuela Politécnica Nacional",
-  "url": "https://www.epn.edu.ec/wp-content/uploads/2026/05/guia_estudio_2026.pdf",
+  "version": "2027-A",
+  "fuente": "Guía de estudio para el examen de admisión a carreras de tercer nivel 2027-A, Escuela Politécnica Nacional",
+  "url": "https://www.epn.edu.ec/wp-content/uploads/2026/12/4.-Guia_estudio_2027-A.pdf",
   "bibliografia": [
     "Hewitt, P. G. (2016). Física conceptual (12.ª ed.). Pearson. → estilo de las preguntas conceptuales",
     "Serway, R. A. y Vuille, C. (2018). Fundamentos de física (10.ª ed.). Cengage. → estilo de los problemas numéricos"
@@ -18,13 +18,13 @@ window.RUMBO_TEMARIO_FIS = {
   "examen": {
     "modalidad": "Digital, presencial, opción múltiple",
     "preguntas": 20,
-    "minutos": 120,
+    "minutos": 40,
     "minutosMatematica": 90,
     "opciones": 4,
     "calculadora": false,
     "requiereAprobarMatematica": true,
     "puntajeTotal": 1000,
-    "nota": "Tiempos según la especificación del proyecto. La guía 2026-B dice 'hasta 60 minutos' por área: confírmalo y cámbialo aquí si hace falta."
+    "nota": "20 preguntas en 40 minutos (60 con el tiempo adicional por discapacidad), 4 opciones y sin descuento: Lineamientos de admisión de la EPN, Resolución CD-043-2026. La guía 2027-A dice hasta 120 minutos para Física, Química y Lenguaje juntas: 40 cada una."
   },
   "umbrales": {
     "teoria": 60,
@@ -35,7 +35,34 @@ window.RUMBO_TEMARIO_FIS = {
     "reintentoHoras": 24,
     "fcNewtoniano": 60
   },
-  "repasoDias": [1, 3, 7, 14],
+  "repasoDias": [1, 3, 7, 14, 30, 60],
+  "repaso": {
+    "_nota": "Repasos versión 2 (repaso.js), igual que en Matemática: después de 60 días, mantenimiento; con fecha de examen, ningún repaso cae después de ella.",
+    "mantenimientoDias": 60,
+    "consolidadoEnPaso": 4,
+    "repasoFinal": [3, 7],
+    "subtemasPorSesion": 6,
+    "preguntasPorSubtema": 2,
+    "minSubtemasMezclados": 3,
+    "reaprenderEnSesion": true,
+    "mezcla": { "preguntas": 10, "minSubtemas": 4, "cadaDias": 14, "avisarDiasAntes": 28 }
+  },
+  "escalera": {
+    "_nota": "Escalera de refuerzo (mat-escalera.js), con los mismos valores que Matemática: corrección, lección completa, tema base y repaso días después.",
+    "fallosParaLeccion": [2, 4],
+    "ejerciciosTrasLeccion": 3,
+    "aciertosMinimosTrasLeccion": 2,
+    "temasPreviosMax": 2,
+    "preguntasPorTemaPrevio": 3,
+    "aciertosMinimosTemaPrevio": 2,
+    "repasoSeguidosParaLograr": 2,
+    "repasoMaxEjercicios": 4,
+    "repasosParaDominar": 2,
+    "conFechaExamen": { "fraccion": 0.15, "minDias": 1, "maxDias": 7, "ultimoDiaAntesDelExamen": 1 },
+    "sinFechaExamen": [2, 5],
+    "maxSeguidosMismoSubtema": 8,
+    "sinNivel3": ["f40"]
+  },
   "diagnostico": { "minutosMax": 60, "itemsMinimosPorSubtema": 3, "itemsHerramientas": 2 },
   "fueraDeAlcance": ["cálculo (derivadas e integrales)", "torque y rotación de cuerpos rígidos", "movimiento armónico simple", "fluidos", "calor y termodinámica", "ondas y sonido", "electricidad y magnetismo", "óptica", "física moderna", "choques en dos dimensiones"],
   "niveles": [

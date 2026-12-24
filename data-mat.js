@@ -40,7 +40,7 @@
 
   // ---------- Opciones ----------
   // Numérica exacta: la correcta y distractores con el error que delatan. Si faltan, se completa con vecinos
-  // (sin error asociado). Siempre 5 opciones: la app muestra 4 (estilo EPN) o 5 (estilo PAA).
+  // (sin error asociado). Siempre 5 opciones: la app muestra las 4 primeras (EPN y PAA vigente).
   // o: { u: unidad, lhs: 'x', deg: true, forma: 'simplificada'|'fraccion'|'racionalizada', pos: solo positivos, mixed, dec }
   function autoExtra(a) {
     a = norm(a);
@@ -164,6 +164,7 @@
     'prob-union': { tipo: 'conceptual', t: 'Contar dos veces la intersección', exp: '$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$: los que están en ambos se cuentan dos veces si solo se suma.' },
     'pitagoras': { tipo: 'procedimiento', t: 'Usar mal el teorema de Pitágoras', exp: 'En un triángulo rectángulo $c^2 = a^2 + b^2$, donde $c$ es la hipotenusa (el lado opuesto al ángulo recto, el más largo). Para un cateto se resta: $a^2 = c^2 - b^2$.' },
     'sohcahtoa': { tipo: 'procedimiento', t: 'Confundir seno, coseno y tangente', exp: '$\\operatorname{sen}\\theta = \\dfrac{\\text{opuesto}}{\\text{hipotenusa}}$, $\\cos\\theta = \\dfrac{\\text{adyacente}}{\\text{hipotenusa}}$, $\\tan\\theta = \\dfrac{\\text{opuesto}}{\\text{adyacente}}$, siempre respecto al ángulo $\\theta$.' },
+    'sup-volumen': { tipo: 'conceptual', t: 'Confundir área de superficie con volumen', exp: 'El volumen es lo que cabe adentro (cm³) y sale de multiplicar tres medidas. El área de superficie es lo que cubre por fuera (cm²): la suma de las áreas de todas las caras.' },
     'perim-area': { tipo: 'conceptual', t: 'Confundir perímetro con área', exp: 'El perímetro es la longitud del borde (unidades: cm). El área es la superficie encerrada (unidades: cm²).' },
     'orden': { tipo: 'lectura', t: 'Invertir el orden del par o de la operación', exp: 'En un par ordenado el primer número es $x$ y el segundo $y$. En «a menos b» el orden importa: $a - b$.' },
     'corchete': { tipo: 'procedimiento', t: 'Usar el corchete equivocado en un intervalo', exp: 'Con $\\le$ o $\\ge$ el extremo SÍ está: corchete $[\\ ]$. Con $<$ o $>$ el extremo NO está: paréntesis $(\\ )$. En $\\pm\\infty$ siempre va paréntesis.' },
@@ -3789,7 +3790,7 @@
           key: `y2${a},${b},${c},${d},${k}`, sy: { e: k ? `expand((${a}*x+${b})*(${c}*x**2+${d}))` : `expand((${a}*x+${b})*(${c}*x+${d}))`, a: PYp(P) }
         });
       } },
-      { d: 2, kind: 'problema', tipo: 'Teorema del residuo', micro: 'prod', gen: R => {
+      { d: 2, kind: 'problema', tag: 'EPN', tipo: 'Teorema del residuo', micro: 'prod', gen: R => {
         const cs = [R.int(1, 3), R.int(-5, 5), R.int(-6, 6), R.int(-9, 9)], a = nz(R, -3, 3), r = pval(cs, a);
         if (r === pval(cs, -a)) return null;
         const t3 = cs[0] * a * a * a, t2 = cs[1] * a * a, t1 = cs[2] * a, fila = [cs[0]];
@@ -3809,7 +3810,7 @@
           key: `y3${cs},${a}`, sy: { e: `rem(${PYp(cs)},x-(${a}),x)` }
         });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Cociente con Ruffini', micro: 'prod', gen: R => {
+      { d: 3, kind: 'pasos', tag: 'EPN', tipo: 'Cociente con Ruffini', micro: 'prod', gen: R => {
         const q = [1, R.int(-4, 4), R.int(-5, 5)], a = nz(R, -3, 3), r = R.int(-5, 5);
         const P = pmul(q, [1, -a]); P[P.length - 1] += r;
         const ok = poly(q) + (r ? ` \\text{, residuo } ${r}` : ' \\text{, residuo } 0');
@@ -3872,7 +3873,7 @@
               { t: `El paso 2 cancela bien: $-${a}x + ${a}x = 0$ y queda $x^2 - ${a2}$. No hay error.`, por: ['¿Por qué se cancelan?', 'Son el mismo término con signos opuestos.'] }
             ], siSinError: bad === 1 ? 2 : 1 } });
       } },
-      { d: 3, kind: 'problema', tipo: 'Hallar k para que sea divisible', micro: 'prod', gen: R => {
+      { d: 3, kind: 'problema', tag: 'EPN', tipo: 'Hallar k para que sea divisible', micro: 'prod', gen: R => {
         const a = nz(R, -3, 3), c1 = R.int(1, 2), c2 = R.int(-4, 4), c0 = R.int(-8, 8);
         // P(x) = c1 x^3 + c2 x^2 + k x + c0 ; P(a) = 0 → k = -(c1 a^3 + c2 a^2 + c0)/a
         const k = F(-(c1 * a * a * a + c2 * a * a + c0), a);
@@ -7475,6 +7476,335 @@
       } }
     ]
   };
+  // ---------- 4.4 Función exponencial, razón de cambio y operaciones con funciones ----------
+  // Pedido por la guía vigente de la PAA (College Board, 2026): «funciones lineales, cuadráticas y exponenciales»,
+  // «operaciones con funciones» y «relaciones de cambio».
+  Object.assign(MIS, {
+    'exp-lineal': { tipo: 'conceptual', t: 'Tratar un crecimiento exponencial como si fuera lineal', exp: 'Duplicarse cada hora no es sumar lo mismo cada hora: $5 \\to 10 \\to 20 \\to 40$. Cada paso multiplica al valor ANTERIOR.' },
+    'exp-base': { tipo: 'procedimiento', t: 'Multiplicar antes de elevar en a·bˣ', exp: 'En $a\\cdot b^x$ el exponente solo toca a $b$. $3\\cdot 2^4 = 3\\cdot 16 = 48$, no $6^4$.' },
+    'razon-cambio': { tipo: 'conceptual', t: 'Confundir el cambio con la razón de cambio', exp: 'La razón de cambio es el cambio de $y$ entre el cambio de $x$: cuánto cambia $y$ por cada unidad de $x$.' },
+    'op-funciones': { tipo: 'conceptual', t: 'Confundir operar funciones con componerlas', exp: '$(f\\cdot g)(2)$ es $f(2)\\cdot g(2)$. $f(g(2))$ es otra cosa: el resultado de $g$ entra en $f$.' }
+  });
+  Object.assign(MICRO, {
+    expo: { t: 'Función exponencial', tema: 'mt44', html: '$f(x) = a\\cdot b^x$: $a$ es el valor inicial y $b$, el número por el que se multiplica en cada paso. Primero la potencia y después el producto. $b^0 = 1$ y $b^{-n} = \\dfrac{1}{b^n}$.' }
+  });
+  const VEZ = { 2: 'se duplica', 3: 'se triplica', 4: 'se cuadruplica' };
+  const potDes = (b, k) => k <= 1 ? String(b) : Array.from({ length: k }, () => b).join('\\cdot ');
+  C.mt44 = {
+    objetivo: ['Evaluar funciones exponenciales y usarlas como modelos de crecimiento', 'Distinguir un crecimiento lineal de uno exponencial con una tabla', 'Calcular razones de cambio y operar con funciones'],
+    teoria: BOARD({
+      idea: '<p>Una cantidad puede crecer SUMANDO siempre lo mismo (lineal) o MULTIPLICANDO siempre por lo mismo (exponencial). La razón de cambio dice cuánto cambia una cantidad por cada unidad de la otra.</p>',
+      regla: tx`Exponencial: $f(x) = a\cdot b^x$, con $b > 0$ y $b \ne 1$. $a$ es el valor inicial, porque $f(0) = a$. Razón de cambio promedio: $\dfrac{f(x_2) - f(x_1)}{x_2 - x_1}$. Operaciones: $(f + g)(x) = f(x) + g(x)$, $(f\cdot g)(x) = f(x)\cdot g(x)$.`,
+      si: '<p>Bacterias que se duplican, dinero que crece un porcentaje cada año, tanques que se vacían y velocidades promedio.</p>',
+      no: '<p>No multipliques $a$ por $b$ antes de elevar. No trates «se duplica cada hora» como «suma lo mismo cada hora».</p>',
+      porque: '<p>Multiplicar $x$ veces por $b$ es lo mismo que multiplicar por $b^x$. Por eso la $x$ está en el exponente.</p>'
+    }),
+    leccion: [
+      {
+        t: 'Función exponencial: crecer multiplicando',
+        para: 'La PAA pregunta por bacterias que se duplican o dinero que crece. Esos problemas usan una función exponencial.',
+        palabras: [['Función exponencial', 'una función con la $x$ en el exponente: $f(x) = a\\cdot b^x$.'], ['Valor inicial', 'lo que hay al empezar, cuando $x = 0$. Es el número $a$.'], ['Base', 'el número $b$ por el que se multiplica en cada paso.']],
+        concreto: {
+          t: 'Hay $3$ bacterias. Cada hora se duplican. ¿Cuántas hay después de $4$ horas?',
+          pasos: [
+            { t: 'Cada hora multiplica por $2$: $3, 6, 12, 24, 48$.', por: ['¿Por qué se multiplica y no se suma?', 'Duplicarse es que cada bacteria se vuelve dos. Mientras más hay, más aparecen.'] },
+            { t: 'El $2$ se multiplicó $4$ veces: $3\\cdot 2^4 = 3\\cdot 16 = 48$.', por: ['¿Por qué se usa una potencia?', '$2\\cdot 2\\cdot 2\\cdot 2$ se escribe corto como $2^4$. Vale $16$.'] }
+          ],
+          cierre: 'Después de $4$ horas hay $48$ bacterias.'
+        },
+        metodo: {
+          t: 'Escribe $f(x) = a\\cdot b^x$: valor inicial por la base elevada al número de pasos. Calcula primero la potencia.',
+          pasos: [
+            { t: 'En el caso: $a = 3$, $b = 2$, así que $f(x) = 3\\cdot 2^x$.', por: ['¿Qué pasa si $x = 0$?', '$2^0 = 1$, así que $f(0) = 3$. Es la cantidad del comienzo.'] },
+            { t: 'Para $5$ horas: $f(5) = 3\\cdot 2^5 = 3\\cdot 32 = 96$.', por: ['¿Por qué no se hace $3\\cdot 2$ primero?', 'El exponente toca solo al $2$. Las potencias van antes que los productos.'] }
+          ],
+          conecta: 'El $96$ es el doble de $48$, la cantidad de la hora anterior.'
+        },
+        ejemplo2: {
+          cambia: 'la cantidad se duplica cada $3$ horas, no cada hora',
+          t: 'Hay $5$ bacterias que se duplican cada $3$ horas. ¿Cuántas hay a las $12$ horas?',
+          pasos: [
+            { t: 'Cuenta las duplicaciones: $12 \\div 3 = 4$.', por: ['¿Por qué dividir para $3$?', 'Cada duplicación tarda $3$ horas. En $12$ horas caben $4$.'] },
+            { t: '$5\\cdot 2^4 = 5\\cdot 16 = 80$.', por: ['¿Por qué el exponente es $4$ y no $12$?', 'El exponente cuenta cuántas veces se multiplica por $2$. Eso pasó $4$ veces.'] }
+          ],
+          cierre: 'A las $12$ horas hay $80$ bacterias.'
+        },
+        error: 'Multiplicar primero $3\\cdot 2 = 6$ y elevar después. $3\\cdot 2^4$ es $3\\cdot 16 = 48$, no $6^4$.',
+        fichas: ['funcion-exponencial', 'crecimiento-por-pasos'],
+        ahora: { q: 'Una hoja en el estanque triplica su área cada semana. Hoy cubre $2$ m². ¿Cuánto cubre en $3$ semanas?', sol: ['Se multiplica por $3$, tres veces: $3^3 = 27$.', '$2\\cdot 27 = 54$ m².'] }
+      },
+      {
+        t: 'Razón de cambio: ¿sumar o multiplicar?',
+        para: 'La PAA muestra una tabla y pregunta si crece de forma lineal o exponencial, o qué tan rápido cambia.',
+        palabras: [['Razón de cambio', 'cuánto cambia una cantidad por cada unidad de la otra. Por ejemplo, litros por minuto.'], ['Crecimiento lineal', 'cada paso SUMA lo mismo.'], ['Crecimiento exponencial', 'cada paso MULTIPLICA por lo mismo.']],
+        concreto: {
+          t: 'Un tanque tiene $20$ litros. A los $5$ minutos tiene $50$ litros. ¿Cuántos litros entran por minuto?',
+          pasos: [
+            { t: 'Cambio de litros: $50 - 20 = 30$.', por: ['¿Por qué restar?', 'Los $20$ litros ya estaban. Solo entraron los $30$ que faltan hasta $50$.'] },
+            { t: 'Repártelos en los $5$ minutos: $30 \\div 5 = 6$.', por: ['¿Por qué dividir para los minutos?', 'Quieres saber cuánto entra en UN minuto. Los $30$ litros entraron en $5$.'] }
+          ],
+          cierre: 'La razón de cambio es $6$ litros por minuto.'
+        },
+        metodo: {
+          t: 'Razón de cambio $= \\dfrac{\\text{cambio de } y}{\\text{cambio de } x}$. Es la misma cuenta que la pendiente de una recta.',
+          pasos: [
+            { t: 'En el caso: $\\dfrac{50 - 20}{5 - 0} = \\dfrac{30}{5} = 6$.', por: ['¿Qué va arriba y qué va abajo?', 'Arriba, lo que cambia (litros). Abajo, el tiempo que tardó. Por eso sale litros POR minuto.'] }
+          ],
+          conecta: 'Si la cantidad baja, la resta de arriba sale negativa. Entonces la razón de cambio es negativa.'
+        },
+        ejemplo2: {
+          cambia: 'hay una tabla y se pide el tipo de crecimiento',
+          t: 'Con $x = 0, 1, 2, 3$, una cantidad vale $4, 12, 36, 108$. ¿Es lineal o exponencial?',
+          pasos: [
+            { t: 'Restas: $12 - 4 = 8$ y $36 - 12 = 24$. No son iguales.', por: ['¿Qué dicen esas restas?', 'En un crecimiento lineal, todas serían iguales. Aquí no lo son: no es lineal.'] },
+            { t: 'Divisiones: $12 \\div 4 = 3$, $36 \\div 12 = 3$ y $108 \\div 36 = 3$.', por: ['¿Qué dicen esas divisiones?', 'Cada valor es $3$ veces el anterior. Multiplica siempre por lo mismo: es exponencial.'] }
+          ],
+          cierre: 'Es exponencial: $f(x) = 4\\cdot 3^x$.'
+        },
+        error: 'Dar solo el cambio, $30$ litros, como razón de cambio. Falta dividir para los $5$ minutos.',
+        fichas: ['razon-de-cambio', 'lineal-o-exponencial'],
+        ahora: { q: 'Una vela mide $24$ cm. Después de $6$ horas mide $12$ cm. ¿Cuál es su razón de cambio?', sol: ['Cambio: $12 - 24 = -12$ cm.', '$\\dfrac{-12}{6} = -2$: baja $2$ cm por hora.'] }
+      },
+      {
+        t: 'Operaciones con funciones',
+        para: 'La PAA pide $(f + g)(3)$ o $(f\\cdot g)(3)$. Es evaluar cada función y operar los dos resultados.',
+        palabras: [['$(f + g)(x)$', 'la suma de lo que da $f$ y lo que da $g$ con la misma $x$.'], ['$(f\\cdot g)(x)$', 'el producto de lo que dan las dos funciones.']],
+        concreto: {
+          t: 'Una fábrica gana $f(x) = 5x$ dólares por $x$ camisetas. Su costo es $g(x) = 2x + 10$. ¿Qué le queda con $8$ camisetas?',
+          pasos: [
+            { t: 'Ingreso: $f(8) = 5\\cdot 8 = 40$.', por: ['¿Qué significa $f(8)$?', 'Lo que da $f$ cuando $x$ vale $8$: el dinero que entra por $8$ camisetas.'] },
+            { t: 'Costo: $g(8) = 2\\cdot 8 + 10 = 26$.', por: ['¿Por qué se usa el mismo $8$?', 'Son las mismas $8$ camisetas. Las dos funciones reciben la misma $x$.'] },
+            { t: 'Queda: $(f - g)(8) = 40 - 26 = 14$.', por: ['¿Por qué restar?', 'Lo que queda es lo que entró menos lo que costó.'] }
+          ],
+          cierre: 'Le quedan $14$ dólares.'
+        },
+        metodo: {
+          t: 'Evalúa las dos funciones con la misma $x$. Después suma, resta, multiplica o divide los resultados.',
+          pasos: [
+            { t: '$(f + g)(8) = f(8) + g(8) = 40 + 26 = 66$.', por: ['¿Por qué no hace falta juntar las fórmulas?', 'También se puede: $5x + 2x + 10 = 7x + 10$. Con $x = 8$ sale lo mismo: $66$.'] }
+          ],
+          conecta: 'Es el mismo $40$ y el mismo $26$ del caso. Solo cambia la operación final.'
+        },
+        ejemplo2: {
+          cambia: 'se pide el producto',
+          t: 'Con $f(x) = x + 1$ y $g(x) = x^2$, halla $(f\\cdot g)(3)$.',
+          pasos: [
+            { t: '$f(3) = 3 + 1 = 4$ y $g(3) = 3^2 = 9$.', por: ['¿Por qué evaluar primero?', 'Así quedan dos números. Multiplicar números es más corto que multiplicar fórmulas.'] },
+            { t: '$(f\\cdot g)(3) = 4\\cdot 9 = 36$.', por: ['¿En qué se diferencia de $f(g(3))$?', 'En $f(g(3))$, el $9$ entra en $f$ y sale $9 + 1 = 10$. Aquí los dos resultados se multiplican.'] }
+          ],
+          cierre: '$(f\\cdot g)(3) = 36$.'
+        },
+        error: 'Hacer una composición. $(f\\cdot g)(3)$ multiplica dos resultados; $f(g(3))$ mete uno dentro de la otra función.',
+        fichas: ['operaciones-funciones', 'composicion-funciones'],
+        ahora: { q: 'Con $f(x) = 2x$ y $g(x) = x - 5$, halla $(f - g)(4)$.', sol: ['$f(4) = 8$ y $g(4) = -1$.', '$(f - g)(4) = 8 - (-1) = 9$.'] }
+      }
+    ],
+    ej: [[0, 2], [1, 3], [3, 1]],
+    errores: ['Multiplicar $a\\cdot b$ antes de elevar.', 'Usar el tiempo como exponente cuando la cantidad se duplica cada varias horas.', 'Dar el cambio sin dividirlo para el tiempo.', 'Confundir $(f\\cdot g)(x)$ con $f(g(x))$.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Evaluar una función exponencial', micro: 'expo', gen: R => {
+        const b = R.pick([2, 2, 3, 3, 4, 5]), a = R.int(2, 9), k = R.pick(b <= 3 ? [-2, -1, 0, 2, 3, 4] : [-1, 0, 2, 3]);
+        const p = Math.pow(b, Math.abs(k)), ans = k >= 0 ? F(a * p) : F(a, p);
+        if (a * p > 700) return null;
+        const mal = k === 0 ? [{ v: 0, mis: 'exp-cero', e: 'cero' }, { v: a * b, mis: 'exp-cero', e: 'expUno' }, { v: 1, mis: 'exp-base', e: 'baseCero' }]
+          : k < 0 ? [{ v: -a * p, mis: 'exp-neg', e: 'negativo' }, { v: a * p, mis: 'exp-neg', e: 'sinInvertir' }, { v: F(1, Math.pow(a * b, -k)), mis: 'exp-base', e: 'base' }]
+            : [{ v: Math.pow(a * b, k), mis: 'exp-base', e: 'base' }, { v: a * b * k, mis: 'exp-base', e: 'porExp' }, { v: a + p, mis: 'calculo', e: 'suma' }];
+        const pPot = k === 0 ? { t: `Potencia: $${b}^0 = 1$.`, por: ['¿Por qué da $1$ y no $0$?', `Cada paso hacia atrás divide para $${b}$: $${b}^2 = ${b * b}$, $${b}^1 = ${b}$ y $${b}^0 = 1$.`] }
+          : k < 0 ? { t: tx`Potencia: $${b}^{${k}} = \dfrac{1}{${b}^{${-k}}} = \dfrac{1}{${p}}$.`, por: ['¿Qué hace el signo menos del exponente?', `Manda la potencia al denominador. No vuelve negativo el resultado.`] }
+            : { t: `Potencia primero: $${b}^{${k}} = ${potDes(b, k)} = ${p}$.`, por: ['¿Por qué la potencia va primero?', `El exponente toca solo al $${b}$. En el orden de las operaciones, las potencias van antes que los productos.`] };
+        return X(NX(ans, mal), {
+          q: tx`Si $f(x) = ${a}\cdot ${b}^{x}$, ¿cuánto vale $f(${k})$?`,
+          sol: {
+            v: 2, piden: `El valor de la función cuando $x$ vale $${k}$.`,
+            metodo: { f: 'funcion-exponencial', t: 'Reemplaza $x$ en el exponente. Calcula primero la potencia y después el producto.' },
+            pasos: [
+              { t: tx`Reemplaza: $f(${k}) = ${a}\cdot ${b}^{${k}}$.`, por: ['¿Dónde va el número?', `En el lugar de la $x$: el exponente. El $${a}$ y el $${b}$ no cambian.`] },
+              pPot,
+              k < 0 ? { t: tx`Multiplica: $${a}\cdot \dfrac{1}{${p}} = ${fr(ans)}$.`, por: ['¿Cómo se multiplica un entero por una fracción?', `El entero multiplica al numerador${gcd(a, p) > 1 ? '. Después se simplifica' : ''}.`] }
+                : { t: `Multiplica: $${a}\\cdot ${p} = ${a * p}$.`, por: [`¿Qué representa el $${a}$?`, `Es el valor inicial, el de $x = 0$. ${k ? 'La potencia dice cuántas veces creció.' : 'Por eso $f(0)$ es justo ese número.'}`] }
+            ],
+            comp: k > 0 ? `Revisa paso a paso: empieza en $${a}$ y multiplica por $${b}$, $${k}$ veces. Llegas a $${a * p}$.` : k === 0 ? `Revisa: $f(0)$ siempre es el número que va delante, $${a}$.` : `Revisa: al ir hacia atrás la función se achica, pero sigue siendo positiva. $${fr(ans)}$ es menor que $${a}$.`,
+            si: k === 0 ? {
+              cero: { t: `Tomaste $${b}^0$ como cero. Un número elevado a cero vale $1$.`, paso: 2 },
+              expUno: { t: `Tomaste $${b}^0$ como $${b}$. Eso es $${b}^1$. Elevado a cero vale $1$.`, paso: 2 },
+              baseCero: { t: `Diste solo la potencia. Falta multiplicar por $${a}$.`, paso: 3 }
+            } : k < 0 ? {
+              negativo: { t: 'Tomaste el menos del exponente como signo del resultado. Ese menos manda la potencia al denominador.', paso: 2 },
+              sinInvertir: { t: `Usaste $${b}^{${-k}}$ sin invertir. El exponente negativo la manda al denominador.`, paso: 2 },
+              base: { t: `Metiste el $${a}$ dentro de la potencia. El exponente toca solo al $${b}$.`, paso: 2 }
+            } : {
+              base: { t: `Multiplicaste $${a}\\cdot ${b}$ antes de elevar. El exponente toca solo al $${b}$.`, paso: 2 },
+              porExp: { t: `Multiplicaste por el exponente. $${b}^{${k}}$ es $${potDes(b, k)}$, no $${b}\\cdot ${k}$.`, paso: 2 },
+              suma: { t: `Sumaste $${a}$ y la potencia. Entre ellos hay un producto.`, paso: 3 }
+            }, siSinError: 2
+          },
+          key: `x1${a},${b},${k}`, sy: { e: `Integer(${a})*Integer(${b})**(${k})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Cantidad que se multiplica cada cierto tiempo', micro: 'expo', gen: R => {
+        const b = R.pick([2, 2, 2, 3]), h = R.int(2, 6), k = R.int(2, b === 2 ? 5 : 3), a = R.pick([3, 4, 5, 6, 10, 20, 50]), t = h * k, p = Math.pow(b, k), ans = a * p;
+        const [cosa, uT, uno] = R.pick([['En un frasco hay # bacterias.', 'horas', 'hora'], ['# personas conocen una noticia.', 'días', 'día'], ['En una laguna hay # peces.', 'meses', 'mes']]);
+        return X(NX(ans, [{ v: a * b * k, mis: 'exp-lineal', e: 'lineal' }, { v: a * b, mis: 'lectura', e: 'unaVez' }, { v: a * Math.pow(b, k - 1), mis: 'calculo', e: 'unaMenos' }, { v: a + p, mis: 'calculo', e: 'suma' }], { pos: true }), {
+          q: `${cosa.replace('#', a)} La cantidad ${VEZ[b]} cada ${h} ${uT}. ¿Cuál será la cantidad después de ${t} ${uT}?`,
+          sol: {
+            v: 2, piden: `La cantidad después de $${t}$ ${uT}.`,
+            metodo: { f: 'crecimiento-por-pasos', t: `Cuenta cuántas veces ${VEZ[b]}. Ese número es el exponente de $${b}$.` },
+            pasos: [
+              { t: `Cuenta los pasos: $${t} \\div ${h} = ${k}$.`, por: [`¿Por qué el exponente no es $${t}$?`, `La cantidad no cambia cada ${uno}. Cambia una vez cada $${h}$ ${uT}, así que cambia $${k}$ veces.`] },
+              { t: `Potencia: $${b}^{${k}} = ${potDes(b, k)} = ${p}$.`, por: ['¿Por qué se multiplica varias veces?', `Cada vez se multiplica por $${b}$ lo que ya había. Hacerlo $${k}$ veces es multiplicar por $${b}^{${k}}$.`] },
+              { t: `Multiplica por la cantidad inicial: $${a}\\cdot ${p} = ${ans}$.`, por: [`¿Por qué aparece el $${a}$?`, 'Es la cantidad con la que se empezó. Todo el crecimiento parte de ella.'] }
+            ],
+            estrategia: { t: 'Si no recuerdas la fórmula, avanza paso a paso.', pasos: [`$${Array.from({ length: k + 1 }, (_, i) => a * Math.pow(b, i)).join(',\\ ')}$`], conecta: `Son $${k}$ multiplicaciones por $${b}$: lo mismo que $${b}^{${k}}$.` },
+            si: {
+              lineal: { t: `Multiplicaste $${a}\\cdot ${b}\\cdot ${k}$. Cada paso multiplica al valor anterior, no al del comienzo.`, paso: 2 },
+              unaVez: { t: `Aplicaste el cambio una sola vez. En $${t}$ ${uT} ocurre $${k}$ veces.`, paso: 1 },
+              unaMenos: { t: `Multiplicaste una vez menos. Son $${k}$ pasos: $${t} \\div ${h}$.`, paso: 1 },
+              suma: { t: 'Sumaste la cantidad inicial y la potencia. Van multiplicadas.', paso: 3 }
+            }, siSinError: 2
+          },
+          key: `x2${a},${b},${h},${k},${uT}`, sy: { e: `${a}*${b}**Rational(${t},${h})` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Lineal o exponencial? (tabla)', gen: R => {
+        const ex = R.int(0, 2) > 0, xs = [0, 1, 2, 3];
+        const a = R.int(2, 6), b = R.int(2, ex ? 4 : 7); if (a === b) return null;
+        const ys = xs.map(x => ex ? a * Math.pow(b, x) : a + b * x), d1 = ys[1] - ys[0];
+        const tab = tx`$$\begin{array}{c|c|c|c|c} x & ${xs.join(' & ')} \\ \hline f(x) & ${ys.join(' & ')} \end{array}$$`;
+        const lin = (m, n) => tx`f(x) = ${m === 1 ? '' : m}x + ${n}`, exn = (p, q) => tx`f(x) = ${p}\cdot ${q}^{x}`;
+        const wr = ex
+          ? [{ t: lin(d1, a), mis: 'exp-lineal', e: 'lineal' }, { t: exn(b, a), mis: 'lectura', e: 'cambiados' }, { t: lin(b, a), mis: 'exp-lineal', e: 'sumaBase' }, { t: tx`f(x) = ${a * b}^{x}`, mis: 'exp-base', e: 'junta' }]
+          : [{ t: exn(a, b), mis: 'exp-lineal', e: 'expo' }, { t: lin(a, b), mis: 'pendiente-inv', e: 'cambiados' }, { t: lin(b, a + b), mis: 'lectura', e: 'desdeUno' }, { t: exn(b, a), mis: 'exp-lineal', e: 'expo2' }];
+        return X(EX(R, ex ? exn(a, b) : lin(b, a), wr), {
+          q: `¿Qué función tiene esta tabla de valores?${tab}`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La fórmula que da todos los valores de la tabla.',
+            metodo: { f: 'lineal-o-exponencial', t: 'Resta los valores seguidos. Si no salen iguales, divídelos.' },
+            pasos: ex ? [
+              { t: `Restas: $${ys[1]} - ${ys[0]} = ${ys[1] - ys[0]}$ y $${ys[2]} - ${ys[1]} = ${ys[2] - ys[1]}$. No son iguales.`, por: ['¿Qué se descarta con esto?', 'Una función lineal suma siempre lo mismo. Aquí no: no es lineal.'] },
+              { t: `Divisiones: $${ys[1]} \\div ${ys[0]} = ${b}$, $${ys[2]} \\div ${ys[1]} = ${b}$ y $${ys[3]} \\div ${ys[2]} = ${b}$.`, por: ['¿Qué dice ese número repetido?', `Cada valor es $${b}$ veces el anterior. Esa es la base de la función exponencial.`] },
+              { t: `El valor inicial es $f(0) = ${a}$: la función es $${exn(a, b)}$.`, por: [`¿Por qué el $${a}$ va delante?`, `Con $x = 0$, la potencia vale $1$. Queda solo el número de delante.`] }
+            ] : [
+              { t: `Restas: $${ys[1]} - ${ys[0]} = ${b}$, $${ys[2]} - ${ys[1]} = ${b}$ y $${ys[3]} - ${ys[2]} = ${b}$.`, por: ['¿Qué dice ese número repetido?', `Cada paso suma $${b}$. Sumar siempre lo mismo es una función lineal.`] },
+              { t: `El valor inicial es $f(0) = ${a}$: la función es $${lin(b, a)}$.`, por: [`¿Por qué $${b}$ multiplica a la $x$?`, `Se suma $${b}$ una vez por cada unidad de $x$. El $${a}$ es lo que había al comienzo.`] }
+            ],
+            comp: `Revisa con $x = 2$: ${ex ? `$${a}\\cdot ${b}^2 = ${ys[2]}$` : `$${b}\\cdot 2 + ${a} = ${ys[2]}$`}. Coincide con la tabla.`,
+            si: ex ? {
+              lineal: { t: `Esa recta pasa por los dos primeros valores. Con $x = 2$ ya no da $${ys[2]}$.`, paso: 1 },
+              cambiados: { t: `Cambiaste los números de lugar. Con $x = 0$ esa función da $${b}$, no $${a}$.`, paso: 3 },
+              sumaBase: { t: `Esa función suma $${b}$ en cada paso. La tabla MULTIPLICA por $${b}$.`, paso: 2 },
+              junta: { t: `Con $x = 0$ esa función da $1$. La tabla empieza en $${a}$.`, paso: 3 }
+            } : {
+              expo: { t: `Esa función multiplica por $${b}$ en cada paso. La tabla SUMA $${b}$.`, paso: 1 },
+              cambiados: { t: `Cambiaste los números de lugar. Lo que se suma en cada paso multiplica a la $x$.`, paso: 2 },
+              desdeUno: { t: `Tomaste como inicial el valor de $x = 1$. El inicial es el de $x = 0$: $${a}$.`, paso: 2 },
+              expo2: { t: 'Esa función multiplica en cada paso. La tabla suma siempre lo mismo.', paso: 1 }
+            }, siSinError: ex ? 2 : 1
+          },
+          key: `x3${ex ? 'e' : 'l'}${a},${b}` });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Razón de cambio promedio', gen: R => {
+        const [tit, uy, ux, unaX] = R.pick([['El agua de un tanque', 'litros', 'min', 'minuto'], ['La altura de una planta', 'cm', 'semana', 'semana'], ['El dinero de una alcancía', 'dólares', 'mes', 'mes'], ['La distancia que recorre una ciclista', 'km', 'hora', 'hora']]);
+        const x1 = R.int(1, 4), dx = R.int(2, 6), x2 = x1 + dx, m = R.int(2, 12), y1 = R.int(5, 40), y2 = y1 + m * dx, xm = x1 + 1; if (dx < 2) return null;
+        const ym = y1 + m + R.pick([-1, 1]) * R.int(1, m - 1 || 1), rows = [[x1, y1], [xm, ym], [x2, y2]];
+        const pl = { min: 'minutos', semana: 'semanas', mes: 'meses', hora: 'horas' }[ux];
+        const tab = tx`$$\begin{array}{|c|c|}\hline \text{Tiempo (${pl})} & \text{Cantidad (${uy})}\\ \hline ${rows.map(r => r.join(' & ') + tx`\\ \hline`).join(' ')}\end{array}$$`;
+        return X(NX(m, [{ v: y2 - y1, mis: 'razon-cambio', e: 'soloCambio' }, { v: F(y2, x2), mis: 'razon-cambio', e: 'sinRestar' }, { v: F(dx, y2 - y1), mis: 'pendiente-inv', e: 'invertida' }, { v: ym - y1, mis: 'lectura', e: 'tramo' }], { pos: true }), {
+          q: `${tit} cambia según esta tabla.${tab}¿Cuál es la razón de cambio promedio, en ${uy} por ${unaX}, desde ${ux === 'semana' || ux === 'hora' ? 'la ' + unaX : 'el ' + unaX} ${x1} hasta ${ux === 'semana' || ux === 'hora' ? 'la ' + unaX : 'el ' + unaX} ${x2}?`,
+          sol: {
+            v: 2, piden: `Cuántos ${uy} cambia, en promedio, por cada ${unaX}.`,
+            metodo: { f: 'razon-de-cambio', t: 'Es el cambio de la cantidad dividido para el cambio de tiempo.' },
+            pasos: [
+              { t: `Cambio de la cantidad: $${y2} - ${y1} = ${y2 - y1}$ ${uy}.`, por: ['¿Por qué se usan esas dos filas?', `Piden desde $${x1}$ hasta $${x2}$. La fila del medio no hace falta para el promedio.`] },
+              { t: `Cambio de tiempo: $${x2} - ${x1} = ${dx}$ ${pl}.`, por: [`¿Por qué no se divide para $${x2}$?`, `El tiempo que pasó va desde $${x1}$. Son $${dx}$ ${pl}, no $${x2}$.`] },
+              { t: `Divide: $${y2 - y1} \\div ${dx} = ${m}$ ${uy} por ${unaX}.`, por: ['¿Por qué se divide en ese orden?', `Quieres los ${uy} que tocan a UN${ux === 'semana' || ux === 'hora' ? 'A' : ''} ${unaX}. Los ${uy} van arriba.`] }
+            ],
+            comp: `Revisa: $${m}\\cdot ${dx} = ${m * dx}$, y $${y1} + ${m * dx} = ${y2}$. Llega al valor final.`,
+            si: {
+              soloCambio: { t: `Diste el cambio total. Falta dividirlo para el tiempo: $${dx}$ ${pl}.`, paso: 3 },
+              sinRestar: { t: `Dividiste los valores finales, $${y2}$ para $${x2}$. Se dividen los CAMBIOS.`, paso: 1 },
+              invertida: { t: `Dividiste al revés: el tiempo entre la cantidad.`, paso: 3 },
+              tramo: { t: `Usaste solo el primer tramo. Piden hasta $${x2}$.`, paso: 1 }
+            }, siSinError: 3
+          },
+          key: `x4${x1},${dx},${m},${y1},${ym},${ux}`, sy: { e: `Rational(${y2}-${y1},${x2}-${x1})` }
+        });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Operaciones con funciones', micro: 'signos', gen: R => {
+        const m = R.int(2, 6), n = nz(R, -8, 8), q = nz(R, -9, 9), k = R.int(-3, 5), w = R.int(0, 2), f = m * k + n, g = k * k + q; if (!k) return null;
+        const op = ['+', '-', '\\cdot'][w], calc = (x, y) => w === 0 ? x + y : w === 1 ? x - y : x * y, ans = calc(f, g), comp = m * g + n;
+        if (Math.abs(ans) > 250) return null;
+        const nom = ['la suma', 'la resta', 'el producto'][w];
+        return X(NX(ans, [{ v: comp, mis: 'op-funciones', e: 'composicion' }, { v: w === 0 ? f * g : f + g, mis: 'lectura', e: 'otraOp' }, { v: w === 1 ? g - f : calc(f, -k * k + q), mis: w !== 1 && k < 0 ? 'menos-cuadrado' : 'calculo', e: w === 1 ? 'alReves' : k < 0 ? 'cuadradoNeg' : null }]), {
+          q: tx`Si $f(x) = ${m}x ${pm(n)}$ y $g(x) = x^2 ${pm(q)}$, ¿cuánto vale $(f ${op} g)(${k})$?`,
+          sol: {
+            v: 2, piden: `${nom[0].toUpperCase() + nom.slice(1)} de $f(${k})$ y $g(${k})$.`,
+            metodo: { f: 'operaciones-funciones', t: 'Evalúa las dos funciones con la misma $x$ y opera los resultados.' },
+            pasos: [
+              { t: `$f(${k}) = ${m}\\cdot ${P_(k)} ${pm(n)} = ${f}$.`, por: ['¿Por qué se reemplaza con paréntesis?', `Así el número entra completo, con su signo. Primero el producto: $${m}\\cdot ${P_(k)} = ${m * k}$.`] },
+              { t: `$g(${k}) = ${P_(k)}^2 ${pm(q)} = ${g}$.`, por: [k < 0 ? '¿Por qué el cuadrado sale positivo?' : `¿Cuánto es $${k}^2$?`, k < 0 ? `Menos por menos es más: $${P_(k)}\\cdot ${P_(k)} = ${k * k}$.` : `$${k}\\cdot ${k} = ${k * k}$. ${k === 2 ? 'El número se multiplica por sí mismo.' : `No es $${k}\\cdot 2$.`}`] },
+              { t: `$(f ${op} g)(${k}) = ${f} ${op} ${P_(g)} = ${ans}$.`, por: ['¿Qué dice el signo entre $f$ y $g$?', `Dice qué hacer con los dos resultados: ${nom}. El orden es primero $f$ y después $g$.`] }
+            ],
+            comp: w === 2 ? `Revisa el signo: ${f * g === 0 ? 'uno de los dos vale $0$, así que el producto es $0$' : f * g > 0 ? 'los dos tienen el mismo signo, así que el producto es positivo' : 'tienen signos distintos, así que el producto es negativo'}.` : w === 0 ? `Revisa al revés: $${ans} - ${P_(g)} = ${f}$, que es $f(${k})$.` : `Revisa al revés: $${ans} + ${P_(g)} = ${f}$, que es $f(${k})$.`,
+            si: Object.assign({
+              composicion: { t: `Calculaste $f(g(${k}))$: metiste un resultado dentro de la otra función. Aquí se operan los dos resultados.`, paso: 3 },
+              otraOp: { t: `Hiciste otra operación. El signo entre $f$ y $g$ pide ${nom}.`, paso: 3 }
+            }, w === 1 ? { alReves: { t: 'Restaste al revés. $(f - g)$ es $f$ menos $g$.', paso: 3 } } : k < 0 ? { cuadradoNeg: { t: `Tomaste $${P_(k)}^2$ como negativo. Un número por sí mismo da positivo.`, paso: 2 } } : {}), siSinError: 3
+          },
+          key: `x5${m},${n},${q},${k},${w}`, sy: { e: `(${m}*(${k})+(${n}))${['+', '-', '*'][w]}((${k})**2+(${q}))` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: '¿Cuándo llega a cierta cantidad?', micro: 'expo', gen: R => {
+        const b = R.pick([2, 2, 3]), h = R.int(2, 8), k = R.int(3, b === 2 ? 6 : 4), a = R.pick([2, 3, 5, 10]), p = Math.pow(b, k), N = a * p, ans = h * k;
+        const [suj, uT] = R.pick([['Un cultivo', 'horas'], ['Una mancha de algas', 'días'], ['El número de visitas de un video', 'días']]), u0 = suj.startsWith('Un c') ? 'bacterias' : suj.startsWith('Una') ? 'm²' : 'visitas';
+        const verbo = suj.startsWith('Una') ? `cubre ${a} m²` : `empieza con ${a} ${u0}`;
+        return X(NX(ans, [{ v: k, mis: 'lectura', e: 'pasos' }, { v: F(h * p, b), mis: 'exp-lineal', e: 'lineal' }, { v: h * (k - 1), mis: 'calculo', e: 'unaMenos' }, { v: p, mis: 'lectura', e: 'veces' }], { pos: true }), {
+          q: `${suj} ${verbo} y la cantidad ${VEZ[b]} cada ${h} ${uT}. ¿Después de cuánt${uT === 'horas' ? 'as' : 'os'} ${uT} llega a ${N} ${u0}?`,
+          sol: {
+            v: 2, piden: `El tiempo, en ${uT}, hasta llegar a $${N}$ ${u0}.`,
+            metodo: { f: 'crecimiento-por-pasos', t: `Halla cuántas veces creció. Escríbelo como potencia de $${b}$: el exponente es el número de pasos.` },
+            pasos: [
+              { t: `¿Cuántas veces creció? $${N} \\div ${a} = ${p}$.`, por: ['¿Por qué dividir para la cantidad inicial?', `$${a}\\cdot ${b}^n = ${N}$. Dividir los dos lados para $${a}$ deja sola la potencia.`] },
+              { t: `Escríbelo como potencia: $${p} = ${potDes(b, k)} = ${b}^{${k}}$.`, por: [`¿Cómo se halla el $${k}$?`, `Multiplica $${b}$ por sí mismo hasta llegar a $${p}$ y cuenta cuántos usaste.`] },
+              { t: `Son $${k}$ pasos de $${h}$ ${uT}: $${k}\\cdot ${h} = ${ans}$ ${uT}.`, por: [`¿Por qué no se responde $${k}$?`, `$${k}$ es cuántas veces ${VEZ[b]}. Cada vez tarda $${h}$ ${uT}.`] }
+            ],
+            estrategia: { t: 'También puedes avanzar paso a paso hasta llegar.', pasos: [`$${Array.from({ length: k + 1 }, (_, i) => a * Math.pow(b, i)).join(' \\to ')}$`], conecta: `Hay $${k}$ flechas, y cada una son $${h}$ ${uT}.` },
+            si: {
+              pasos: { t: `Diste cuántas veces ${VEZ[b]}. Cada vez tarda $${h}$ ${uT}.`, paso: 3 },
+              lineal: { t: 'Repartiste el crecimiento como si fuera parejo. Cada paso multiplica al valor anterior.', paso: 2 },
+              unaMenos: { t: `Contaste un paso menos. $${b}^{${k - 1}}$ es $${p / b}$, no $${p}$.`, paso: 2 },
+              veces: { t: `Diste cuántas veces creció, $${p}$. Piden el tiempo.`, paso: 1 }
+            }, siSinError: 2
+          },
+          key: `x6${a},${b},${h},${k},${suj[4]}`, sy: { e: `${h}*simplify(log(Rational(${N},${a}),${b}))` }
+        });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Interpretar un modelo exponencial', gen: CV([
+        R => { const a = R.pick([200, 500, 800, 1000]), r = R.pick([2, 3, 4, 5, 8]), sube = R.int(0, 1), b = sube ? num(1 + r / 100) : num(1 - r / 100);
+          const v = sube ? 'aumenta' : 'disminuye', o = sube ? 'disminuye' : 'aumenta';
+          return { q: tx`La función $C(t) = ${a}\cdot ${b}^{\,t}$ da los dólares de una cuenta después de $t$ años. ¿Qué indica el número $${b}$?`, ok: `Que el dinero ${v} ${r} % cada año.`,
+            wr: [{ t: `Que el dinero ${v} ${r} dólares cada año.`, mis: 'exp-lineal', e: 'dolares' }, { t: `Que el dinero ${o} ${r} % cada año.`, mis: 'lectura', e: 'alReves' }, { t: `Que la cuenta empezó con ${sube ? '1' : '0'},${String(Math.round((sube ? r : 100 - r))).padStart(2, '0')} dólares.`, mis: 'lectura', e: 'inicial' }, { t: `Que en total el dinero ${v} ${r} %.`, mis: 'pct-base', e: 'total' }],
+            s: { v: 2, tipo: 'concepto', piden: `Qué significa el $${b}$ en la función.`,
+              metodo: { f: 'funcion-exponencial', t: 'La base es el número por el que se multiplica cada año.' },
+              pasos: [
+                { t: `Cada año, el dinero se multiplica por $${b}$.`, por: ['¿Por qué cada año?', '$t$ cuenta los años y está en el exponente. Un año más es un factor más.'] },
+                { t: `$${b} = 1 ${sube ? '+' : '-'} ${num(r / 100)}$: es el $100\\,\\%$ ${sube ? 'más' : 'menos'} el $${r}\\,\\%$.`, por: ['¿Qué significa el $1$?', `Es todo el dinero que ya había. Si el número es ${sube ? 'mayor' : 'menor'} que $1$, la cantidad ${sube ? 'crece' : 'baja'}.`] }
+              ],
+              comp: `Revisa con un año: $${a}\\cdot ${b} = ${num(a * (sube ? 100 + r : 100 - r) / 100)}$. ${sube ? 'Subió' : 'Bajó'} $${num(a * r / 100)}$, que es el $${r}\\,\\%$ de $${a}$.`,
+              si: { dolares: { t: `Tomaste $${r}$ como dólares. El número multiplica: es un porcentaje.`, paso: 2 }, alReves: { t: `$${b}$ es ${sube ? 'mayor' : 'menor'} que $1$: la cantidad ${sube ? 'crece' : 'baja'}.`, paso: 2 }, inicial: { t: `La cantidad del comienzo es $${a}$, el número de delante.`, paso: 1 }, total: { t: `El cambio de $${r}\\,\\%$ se repite cada año, no una sola vez.`, paso: 1 } }, siSinError: 2 }, k: `x7a${a},${r},${sube}` }; },
+        R => { const a = R.int(20, 90) * 10, b = R.pick([2, 3]); return { q: tx`La función $P(t) = ${a}\cdot ${b}^{t}$ da las personas que han visto un video después de $t$ días. ¿Qué indica el número $${a}$?`, ok: 'Las personas que lo habían visto al empezar, cuando $t = 0$.',
+          wr: [{ t: 'Las personas nuevas que lo ven cada día.', mis: 'exp-lineal', e: 'cadaDia' }, { t: 'Las personas que lo habían visto después de $1$ día.', mis: 'exp-cero', e: 'unDia' }, { t: 'El número máximo de personas que lo verán.', mis: 'lectura', e: 'maximo' }, { t: 'Las veces que se multiplica cada día.', mis: 'lectura', e: 'base' }],
+          s: { v: 2, tipo: 'concepto', piden: `Qué significa el $${a}$ en la función.`,
+            metodo: { f: 'funcion-exponencial', t: 'El número de delante es el valor inicial: lo que hay cuando $t = 0$.' },
+            pasos: [
+              { t: `Reemplaza $t = 0$: $P(0) = ${a}\\cdot ${b}^0 = ${a}\\cdot 1 = ${a}$.`, por: ['¿Por qué probar con $0$?', 'El día $0$ es el comienzo. Un número elevado a cero vale $1$, así que queda solo el de delante.'] },
+              { t: `$${a}$ es la cantidad de personas del comienzo.`, por: [`¿Qué indica entonces el $${b}$?`, `Que cada día la cantidad se multiplica por $${b}$.`] }
+            ],
+            comp: `Revisa con un día: $P(1) = ${a}\\cdot ${b} = ${a * b}$. Ya no es $${a}$.`,
+            si: { cadaDia: { t: 'La cantidad de personas nuevas no es siempre la misma: cada día es mayor.', paso: 2 }, unDia: { t: `Después de $1$ día hay $${a * b}$ personas.`, paso: 1 }, maximo: { t: `La función sigue creciendo después de $${a}$.`, paso: 1 }, base: { t: `Lo que se multiplica cada día es $${b}$, la base.`, paso: 2 } }, siSinError: 1 }, k: `x7b${a},${b}` }; }
+      ]) }
+    ]
+  };
+
   // =====================================================================================
   // UNIDAD 5 · Geometría plana (Moise y Downs: postulados, congruencia, semejanza)
   // =====================================================================================
@@ -9700,10 +10030,10 @@
 
   // ---------- 5.9 Sólidos: volumen ----------
   C.mt59 = {
-    objetivo: ['Calcular volúmenes de prismas, cilindros, conos, pirámides y esferas', 'Usar que el volumen cambia con $k^3$ al escalar', 'Resolver problemas de capacidad'],
+    objetivo: ['Calcular volúmenes de prismas, cilindros, conos, pirámides y esferas', 'Usar que el volumen cambia con $k^3$ al escalar', 'Calcular el área de superficie de cajas, cubos y cilindros', 'Resolver problemas de capacidad'],
     teoria: BOARD({
       idea: '<p>El volumen mide cuántos cubitos de 1 unidad caben. Prismas y cilindros son «base por altura»; conos y pirámides son la tercera parte de eso.</p>',
-      regla: 'Prisma y cilindro: $V = A_{\\text{base}}\\cdot h$ (cilindro: $\\pi r^2 h$). Pirámide y cono: $V = \\dfrac{1}{3}A_{\\text{base}}\\cdot h$ (cono: $\\dfrac{1}{3}\\pi r^2 h$). Esfera: $V = \\dfrac{4}{3}\\pi r^3$. Si las longitudes se multiplican por $k$, el volumen se multiplica por $k^3$.',
+      regla: 'Prisma y cilindro: $V = A_{\\text{base}}\\cdot h$ (cilindro: $\\pi r^2 h$). Pirámide y cono: $V = \\dfrac{1}{3}A_{\\text{base}}\\cdot h$ (cono: $\\dfrac{1}{3}\\pi r^2 h$). Esfera: $V = \\dfrac{4}{3}\\pi r^3$. Si las longitudes se multiplican por $k$, el volumen se multiplica por $k^3$. Área de superficie: suma de las áreas de todas las caras; en un cilindro cerrado, $2\\pi r^2 + 2\\pi r h$.',
       si: '<p>Tanques, cajas, vasos, helados, piscinas y maquetas.</p>',
       no: '<p>No olvides el $\\dfrac{1}{3}$ del cono y de la pirámide. Las unidades del volumen van al cubo (cm³).</p>',
       porque: '<p>Un prisma se llena con capas iguales a la base, una por cada unidad de altura. Tres pirámides iguales llenan exactamente un prisma con la misma base y altura.</p>'
@@ -9772,10 +10102,43 @@
         error: 'Olvidar el $\\dfrac{1}{3}$ del cono o de la pirámide. Sin él, el resultado es el del cilindro o prisma.',
         fichas: ['volumen-cono-piramide', 'volumen-esfera', 'escala-volumen'],
         ahora: { q: 'Una pirámide tiene base cuadrada de lado $6$ y altura $5$. Halla su volumen.', sol: ['Base: $6 \\cdot 6 = 36$.', 'Volumen: $\\dfrac{1}{3} \\cdot 36 \\cdot 5 = 60$.'] }
+      },
+      {
+        t: 'Área de superficie: forrar un sólido',
+        para: 'La PAA pregunta cuánto papel, pintura o lámina hace falta para cubrir una caja o una lata.',
+        palabras: [['Área de superficie', 'la suma de las áreas de todas las caras. Se mide en cm² o m².'], ['Cara', 'cada lado plano de un sólido. Una caja tiene $6$.']],
+        concreto: {
+          t: 'Vas a forrar una caja de $4$ cm de largo, $3$ cm de ancho y $2$ cm de alto. Ábrela y mira sus caras.',
+          pasos: [
+            { t: 'Tres caras distintas: $4\\cdot 3 = 12$, $4\\cdot 2 = 8$ y $3\\cdot 2 = 6$.', por: ['¿Cuáles son?', 'La de abajo, la de adelante y la de un costado.'] },
+            { t: 'Suman $12 + 8 + 6 = 26$. Cada una tiene otra igual al frente: $2\\cdot 26 = 52$.', por: ['¿Por qué se duplica?', 'Son $6$ caras: arriba y abajo, adelante y atrás, y los dos costados.'] }
+          ],
+          cierre: 'Hacen falta $52$ cm² de papel.'
+        },
+        metodo: {
+          t: 'Halla el área de cada cara y suma. Caja: $2(ab + ah + bh)$. Cubo: $6\\cdot \\text{lado}^2$.',
+          pasos: [
+            { t: 'Cubo de lado $5$: una cara mide $5\\cdot 5 = 25$. Las seis: $6\\cdot 25 = 150$.', por: ['¿Por qué basta una cara?', 'En un cubo, las $6$ caras son cuadrados iguales.'] }
+          ],
+          conecta: 'En la caja había tres pares de caras. En el cubo, los tres pares son iguales.'
+        },
+        ejemplo2: {
+          cambia: 'el sólido es un cilindro',
+          t: 'Una lata cerrada tiene radio $3$ cm y altura $5$ cm. ¿Cuál es su área de superficie?',
+          pasos: [
+            { t: 'Dos bases: $2\\cdot 9\\pi = 18\\pi$.', por: ['¿De dónde sale $9\\pi$?', 'Es el área del círculo: $\\pi\\cdot 3^2$.'] },
+            { t: 'Costado: $2\\cdot 3\\cdot 5 = 30$, o sea $30\\pi$.', por: ['¿Qué forma tiene el costado?', 'Si despegas la etiqueta, es un rectángulo: el contorno del círculo, $2\\pi r$, por la altura.'] },
+            { t: 'Total: $18\\pi + 30\\pi = 48\\pi$ cm².', por: ['¿Por qué se pueden sumar?', 'Las dos partes tienen $\\pi$: se suman los números.'] }
+          ],
+          cierre: 'El área de superficie es $48\\pi$ cm².'
+        },
+        error: 'Dar el volumen. El volumen es lo que cabe ADENTRO; el área de superficie es lo que cubre por FUERA.',
+        fichas: ['area-superficie', 'volumen-prisma'],
+        ahora: { q: 'Una caja mide $10$ cm, $5$ cm y $2$ cm. ¿Cuál es su área de superficie?', sol: ['Caras: $10\\cdot 5 = 50$, $10\\cdot 2 = 20$ y $5\\cdot 2 = 10$. Suman $80$.', '$2\\cdot 80 = 160$ cm².'] }
       }
     ],
     ej: [[0, 2], [1, 3], [5, 4]],
-    errores: ['Olvidar el $\\dfrac{1}{3}$ en conos y pirámides.', 'Usar el diámetro en lugar del radio.', 'Multiplicar el volumen por $k$ en lugar de $k^3$.', 'Confundir área de la base con perímetro de la base.'],
+    errores: ['Olvidar el $\\dfrac{1}{3}$ en conos y pirámides.', 'Usar el diámetro en lugar del radio.', 'Multiplicar el volumen por $k$ en lugar de $k^3$.', 'Confundir área de la base con perímetro de la base.', 'Dar el volumen cuando piden cuánto material cubre el sólido.'],
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Volumen de un prisma', gen: R => {
         const a = R.int(2, 12), b = R.int(2, 10), h = R.int(2, 15), ans = a * b * h;
@@ -9942,6 +10305,79 @@
               dato: { t: `$${abh}$ es el volumen de la caja en cm³. Cada cubito ocupa más de 1 cm³.`, paso: 1 }
             }, siSinError: 2
           }, key: `v6b${c},${a},${b},${h}`, sy: { e: `${abh}/${c}**3` } });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Área de superficie', micro: 'area', gen: R => {
+        const met = { f: 'area-superficie', t: 'Es la suma de las áreas de todas las caras: lo que hace falta para forrar el sólido.' };
+        const w = R.int(0, 2);
+        if (w === 0) {
+          const a = R.int(3, 12), b = R.int(2, 9), h = R.int(2, 10); if (new Set([a, b, h]).size < 3) return null;
+          const s1 = a * b, s2 = a * h, s3 = b * h, ans = 2 * (s1 + s2 + s3);
+          return X(NX(ans, [{ v: a * b * h, mis: 'sup-volumen', e: 'volumen' }, { v: s1 + s2 + s3, mis: 'sup-volumen', e: 'tresCaras' }, { v: ans - s1, mis: 'sup-volumen', e: 'sinTapa' }, { v: 4 * (a + b + h), mis: 'perim-area', e: 'aristas' }], { pos: true }), {
+            q: `Se va a forrar por completo una caja de ${a} cm de largo, ${b} cm de ancho y ${h} cm de alto. ¿Cuántos cm² de papel hacen falta, sin contar dobleces?`, fig: { kind: 'solido', tipo: 'prisma', l: { a: a + ' cm', b: b + ' cm', h: h + ' cm' }, alt: `Prisma rectangular de ${a} por ${b} por ${h} centímetros` },
+            sol: {
+              v: 2, piden: 'El área total de las $6$ caras de la caja, en cm².', metodo: met,
+              pasos: [
+                { t: `Áreas de tres caras distintas: $${a}\\cdot ${b} = ${s1}$, $${a}\\cdot ${h} = ${s2}$ y $${b}\\cdot ${h} = ${s3}$.`, por: ['¿Cuáles son esas caras?', 'La de abajo, la de adelante y la de un costado. Cada una es un rectángulo.'] },
+                { t: `Súmalas: $${s1} + ${s2} + ${s3} = ${s1 + s2 + s3}$.`, por: ['¿Por qué se suman?', 'Hay que cubrir todas. El papel de cada cara se junta con el de las otras.'] },
+                { t: `Cada cara tiene otra igual al frente: $2\\cdot ${s1 + s2 + s3} = ${ans}$ cm².`, por: ['¿Por qué se duplica?', 'Una caja tiene $6$ caras: arriba y abajo, adelante y atrás, y los dos costados.'] }
+              ],
+              comp: `Revisa cara por cara: $${s1} + ${s1} + ${s2} + ${s2} + ${s3} + ${s3} = ${ans}$.`,
+              si: {
+                volumen: { t: 'Multiplicaste las tres medidas: eso es el volumen, lo que cabe adentro. Forrar es cubrir por fuera.', paso: 1 },
+                tresCaras: { t: 'Contaste solo tres caras. Una caja tiene seis.', paso: 3 },
+                sinTapa: { t: 'Te faltó una cara. Forrar por completo incluye la tapa y el fondo.', paso: 3 },
+                aristas: { t: 'Sumaste los bordes de la caja. Eso es una longitud, no un área.', paso: 1 }
+              }, siSinError: 3
+            },
+            key: `v8a${a},${b},${h}`, sy: { e: `2*(${a}*${b}+${a}*${h}+${b}*${h})` } });
+        }
+        if (w === 1) {
+          const l = R.int(2, 12), da = R.int(0, 1), ans = da ? l * l * l : 6 * l * l, S = 6 * l * l; if (l === 6) return null;
+          if (da) return X(NX(ans, [{ v: S, mis: 'sup-volumen', e: 'repite' }, { v: l, mis: 'lectura', e: 'arista' }, { v: l * l, mis: 'sup-volumen', e: 'cara' }, { v: 3 * l, mis: 'calculo', e: 'triple' }], { pos: true }), {
+            q: `Un cubo tiene un área de superficie de ${S} cm². ¿Cuál es su volumen, en cm³?`,
+            sol: {
+              v: 2, piden: 'El volumen del cubo, a partir de su área de superficie.', metodo: { f: 'area-superficie', t: 'Un cubo tiene $6$ caras cuadradas iguales. Con el área de una cara se halla la arista.' },
+              pasos: [
+                { t: `Área de una cara: $${S} \\div 6 = ${l * l}$.`, por: ['¿Por qué para $6$?', 'El cubo tiene $6$ caras, y todas son iguales.'] },
+                { t: `Arista: $\\sqrt{${l * l}} = ${l}$ cm.`, por: ['¿Por qué una raíz?', `La cara es un cuadrado. Busca el número que por sí mismo da $${l * l}$.`] },
+                { t: `Volumen: $${l}\\cdot ${l}\\cdot ${l} = ${ans}$ cm³.`, por: ['¿Por qué tres veces?', 'Largo, ancho y alto miden lo mismo en un cubo.'] }
+              ],
+              comp: `Revisa al revés: un cubo de arista $${l}$ tiene superficie $6\\cdot ${l * l} = ${S}$.`,
+              si: { repite: { t: 'Repetiste el dato. El área de superficie y el volumen son cosas distintas.', paso: 1 }, arista: { t: 'Diste la arista. Piden el volumen.', paso: 3 }, cara: { t: 'Diste el área de una cara. Piden el volumen.', paso: 2 }, triple: { t: `Sumaste la arista tres veces. El volumen multiplica: $${l}\\cdot ${l}\\cdot ${l}$.`, paso: 3 } }, siSinError: 2
+            },
+            key: `v8b${l},v`, sy: { e: `sqrt(Rational(${S},6))**3` } });
+          return X(NX(ans, [{ v: l * l * l, mis: 'sup-volumen', e: 'volumen' }, { v: 4 * l * l, mis: 'sup-volumen', e: 'cuatro' }, { v: l * l, mis: 'sup-volumen', e: 'cara' }, { v: 12 * l, mis: 'perim-area', e: 'aristas' }], { pos: true }), {
+            q: `¿Cuál es el área de superficie de un cubo de ${l} cm de arista, en cm²?`, fig: { kind: 'solido', tipo: 'prisma', l: { a: l + ' cm', b: l + ' cm', h: l + ' cm' }, alt: `Cubo de ${l} centímetros de arista` },
+            sol: {
+              v: 2, piden: 'El área total de las caras del cubo, en cm².', metodo: met,
+              pasos: [
+                { t: `Área de una cara: $${l}\\cdot ${l} = ${l * l}$.`, por: ['¿Qué forma tiene la cara?', `Es un cuadrado de $${l}$ cm de lado.`] },
+                { t: `Son $6$ caras iguales: $6\\cdot ${l * l} = ${ans}$ cm².`, por: ['¿Cómo sé que son $6$?', 'Piensa en un dado: tiene los números del $1$ al $6$, uno en cada cara.'] }
+              ],
+              comp: `Revisa al revés: $${ans} \\div 6 = ${l * l}$, el área de una cara.`,
+              si: { volumen: { t: 'Diste el volumen, lo que cabe adentro. La superficie es lo que cubre por fuera.', paso: 1 }, cuatro: { t: 'Contaste cuatro caras. Faltan la de arriba y la de abajo.', paso: 2 }, cara: { t: 'Diste el área de una sola cara. Son $6$.', paso: 2 }, aristas: { t: 'Sumaste los bordes del cubo. Eso es una longitud, no un área.', paso: 1 } }, siSinError: 2
+            },
+            key: `v8b${l},s`, sy: { e: `6*${l}**2` } });
+        }
+        const r = R.int(2, 8), h = R.int(3, 14), k = 2 * r * r + 2 * r * h, pk = q => TX(PI(q)); if (r === h) return null;
+        return X(NX(PI(k), [{ v: PI(r * r * h), mis: 'sup-volumen', e: 'volumen' }, { v: PI(2 * r * h), mis: 'sup-volumen', e: 'sinBases' }, { v: PI(r * r + 2 * r * h), mis: 'sup-volumen', e: 'unaBase' }, { v: PI(2 * r * r + r * h), mis: 'perim-area', e: 'medioContorno' }]), {
+          q: `Una lata cilíndrica cerrada tiene radio de ${r} cm y altura de ${h} cm. ¿Cuál es su área de superficie total, en cm²?`, fig: { kind: 'solido', tipo: 'cilindro', l: { r: r + ' cm', h: h + ' cm' }, alt: `Cilindro de radio ${r} centímetros y altura ${h} centímetros` },
+          sol: {
+            v: 2, piden: 'El área de las dos bases más la del costado, en cm².', metodo: met,
+            pasos: [
+              { t: `Dos bases: $2\\cdot ${r}\\cdot ${r} = ${2 * r * r}$, o sea $${pk(2 * r * r)}$.`, por: ['¿Por qué dos bases?', 'La lata está cerrada: tiene un círculo arriba y otro abajo. Cada uno mide $\\pi r^2$.'] },
+              { t: `Costado: $2\\cdot ${r}\\cdot ${h} = ${2 * r * h}$, o sea $${pk(2 * r * h)}$.`, por: ['¿Por qué el costado es $2\\pi r h$?', 'Si despegas la etiqueta, es un rectángulo. Mide el contorno del círculo, $2\\pi r$, por la altura.'] },
+              { t: `Suma: $${2 * r * r} + ${2 * r * h} = ${k}$. Son $${pk(k)}$ cm².`, por: ['¿Se pueden sumar así?', 'Sí: las dos partes tienen $\\pi$. Es como sumar manzanas con manzanas.'] }
+            ],
+            comp: `Revisa con otra forma: $2\\cdot ${r}\\cdot (${r} + ${h}) = ${k}$.`,
+            si: {
+              volumen: { t: 'Calculaste $\\pi r^2 h$, el volumen. Piden lo que cubre la lata por fuera.', paso: 1 },
+              sinBases: { t: 'Diste solo el costado. La lata cerrada tiene además dos bases.', paso: 1 },
+              unaBase: { t: 'Contaste una sola base. Hay una arriba y otra abajo.', paso: 1 },
+              medioContorno: { t: 'Usaste $\\pi r$ como contorno. El contorno del círculo es $2\\pi r$.', paso: 2 }
+            }, siSinError: 3
+          },
+          key: `v8c${r},${h}`, sy: { e: `2*pi*${r}**2+2*pi*${r}*${h}` } });
       } }
     ]
   };
@@ -11993,7 +12429,7 @@
           },
           key: `p5c${mx},${my},${ax},${ay}`, sy: { e: `(lambda S: Tuple(S[x], S[y]))(solve([Eq((${ax}+x)/2, ${mx}), Eq((${ay}+y)/2, ${my})], [x, y]))` } });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Distancia de un punto a una recta', gen: R => {
+      { d: 3, kind: 'pasos', tag: 'EPN', tipo: 'Distancia de un punto a una recta', gen: R => {
         const A = nz(R, -8, 8), B = nz(R, -8, 8), Cc = R.int(-12, 12), x0 = R.int(-6, 6), y0 = R.int(-6, 6); if (gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(Cc) || 1) !== 1) return null;
         const v = A * x0 + B * y0 + Cc, s = A * A + B * B; if (!v) return null;
         const ans = QZ({ c: F(Math.abs(v), s), r: s }), v0 = Math.abs(A * x0 + B * y0);
@@ -13544,6 +13980,699 @@
       } }
     ]
   };
+  // ---------- 7.4 a 7.6 · Temas que nombra la guía vigente de la PAA (College Board, 2026) ----------
+  // «Medidas de dispersión», «población y muestra», «combinaciones y permutaciones» y «probabilidad condicional».
+  Object.assign(MIS, {
+    'dispersion': { tipo: 'conceptual', t: 'Confundir el centro de los datos con su dispersión', exp: 'La media y la mediana dicen DÓNDE está el centro. El rango y la desviación estándar dicen cuánto se SEPARAN los datos. $5;\\ 5;\\ 5$ y $0;\\ 5;\\ 10$ tienen la misma media, pero distinta dispersión.' },
+    'raiz-final': { tipo: 'procedimiento', t: 'Dar la varianza como desviación estándar', exp: 'La varianza es la media de los cuadrados de las distancias. La desviación estándar es su raíz cuadrada.' },
+    'muestra': { tipo: 'conceptual', t: 'Confundir muestra y población', exp: 'La población son TODOS los que se quieren estudiar. La muestra son solo los que se preguntan o se miden.' },
+    'orden-importa': { tipo: 'conceptual', t: 'Confundir permutación con combinación', exp: 'Si cambiar el orden da un resultado distinto (1.º, 2.º, 3.º), es permutación. Si el grupo es el mismo en cualquier orden (un comité), es combinación.' },
+    'factorial': { tipo: 'procedimiento', t: 'Calcular mal un factorial', exp: '$4!$ es $4\\cdot 3\\cdot 2\\cdot 1 = 24$. No es $4\\cdot 4$ ni $4 + 3 + 2 + 1$.' },
+    'condicional': { tipo: 'conceptual', t: 'Dividir para el total cuando hay una condición', exp: 'Si dicen «sabiendo que es mujer», solo quedan las mujeres como casos posibles. El denominador cambia.' },
+    'sin-devolver': { tipo: 'conceptual', t: 'Olvidar que la segunda extracción tiene menos objetos', exp: 'Si la primera bola no se devuelve, en la segunda extracción hay una bola menos en total, y quizá una menos de ese color.' },
+    'suma-prob': { tipo: 'conceptual', t: 'Sumar probabilidades cuando deben pasar las dos cosas', exp: 'Para que pase una cosa Y después la otra, las probabilidades se multiplican. Sumarlas puede dar más de $1$.' }
+  });
+  Object.assign(MICRO, {
+    disp: { t: 'Medidas de dispersión', tema: 'mt74', html: 'Rango: mayor menos menor. Desviación estándar: 1) halla la media; 2) resta la media a cada dato; 3) eleva al cuadrado; 4) promedia; 5) saca la raíz. Si todos los datos son iguales, vale $0$.' },
+    comb: { t: 'Permutaciones y combinaciones', tema: 'mt75', html: 'Si el orden importa, llena casillas: $5\\cdot 4\\cdot 3 = 60$. Si el orden NO importa, divide para las formas de ordenar a los elegidos: $\\dfrac{5\\cdot 4\\cdot 3}{3\\cdot 2\\cdot 1} = 10$.' },
+    cond: { t: 'Probabilidad condicional', tema: 'mt76', html: 'Lo que ya se sabe achica los casos posibles. $P(A \\mid B) = \\dfrac{\\text{casos de } A \\text{ y } B}{\\text{casos de } B}$. Una cosa y después la otra: se multiplica, y la segunda se cuenta con lo que queda.' }
+  });
+
+  // ---------- 7.4 Dispersión, población y muestra ----------
+  const LSUM = L => L.reduce((a, b) => a + b, 0);
+  // Desviaciones respecto a la media (suman 0) cuya varianza, dividiendo para n, es un cuadrado perfecto.
+  const DESV = [[-1, 1, -1, 1], [-2, 2, -2, 2], [-3, 3, -3, 3], [-5, 5, -5, 5], [-7, -1, 1, 7], [-3, -1, 0, 1, 3], [-6, -2, 0, 2, 6], [4, -1, -1, -1, -1], [-2, 1, 1, 0, 0, 0], [-4, 2, 2, 0, 0, 0], [-6, 3, 3, 0, 0, 0]];
+  C.mt74 = {
+    objetivo: ['Medir qué tan separados están los datos: rango y desviación estándar', 'Comparar la dispersión de dos grupos sin hacer toda la cuenta', 'Distinguir población y muestra, y usar una muestra para estimar'],
+    teoria: BOARD({
+      idea: '<p>Dos grupos pueden tener la misma media y ser muy distintos: en uno todos sacan casi lo mismo; en el otro hay notas muy altas y muy bajas. La dispersión mide esa separación.</p>',
+      regla: tx`Rango $=$ mayor $-$ menor. Varianza: media de los cuadrados de las distancias a la media. Desviación estándar $= \sqrt{\text{varianza}}$. Población: todos. Muestra: los que se estudian. Estimación: proporción de la muestra por tamaño de la población.`,
+      si: '<p>Comparar notas de dos cursos, tiempos de dos corredoras, o estimar cuántas personas prefieren algo con una encuesta.</p>',
+      no: '<p>Una media igual no significa datos iguales. Una muestra grande pero mal elegida no representa a la población.</p>',
+      porque: '<p>Las distancias a la media se elevan al cuadrado porque, sin eso, las de arriba y las de abajo se anulan y siempre suman cero.</p>'
+    }),
+    leccion: [
+      {
+        t: 'Qué tan separados están los datos',
+        para: 'La PAA compara dos grupos con la misma media y pregunta cuál varía más. Eso es la dispersión.',
+        palabras: [['Dispersión', 'qué tan separados están los datos entre sí.'], ['Rango', 'el dato mayor menos el menor.'], ['Desviación estándar', 'una distancia típica de los datos a su media. Si todos son iguales, vale $0$.']],
+        concreto: {
+          t: 'Ana saca $5, 5, 5, 5$ y Luis saca $3, 7, 3, 7$. Los dos tienen media $5$. ¿Quién varía más?',
+          pasos: [
+            { t: 'Distancias de Ana a su media: $0, 0, 0, 0$.', por: ['¿Qué dice una distancia de cero?', 'Que el dato es igual a la media. Ana siempre saca lo mismo.'] },
+            { t: 'Distancias de Luis a su media: $2, 2, 2, 2$.', por: ['¿De dónde sale el $2$?', 'De $5 - 3 = 2$ y de $7 - 5 = 2$. Cada nota está a $2$ puntos de la media.'] }
+          ],
+          cierre: 'Luis varía más. Su desviación estándar es $2$ y la de Ana es $0$.'
+        },
+        metodo: {
+          t: 'Desviación estándar: halla la media, resta, eleva al cuadrado, promedia y saca la raíz.',
+          pasos: [
+            { t: 'Datos $2, 4, 6, 8, 5$. Media: $\\dfrac{25}{5} = 5$.', por: ['¿Por qué empezar por la media?', 'Las distancias se miden desde ella.'] },
+            { t: 'Restas: $-3, -1, 1, 3, 0$. Al cuadrado: $9, 1, 1, 9, 0$.', por: ['¿Por qué elevar al cuadrado?', 'Las restas siempre suman $0$: unas anulan a otras. Al cuadrado, ninguna es negativa.'] },
+            { t: 'Promedio: $\\dfrac{20}{5} = 4$. Raíz: $\\sqrt{4} = 2$.', por: ['¿Por qué sacar la raíz al final?', 'Se elevó al cuadrado. La raíz regresa a las unidades de los datos.'] }
+          ],
+          conecta: 'Con las notas de Luis sale lo mismo que a ojo: cuadrados $4, 4, 4, 4$, promedio $4$ y raíz $2$.'
+        },
+        ejemplo2: {
+          cambia: 'se comparan dos grupos sin hacer la cuenta',
+          t: 'Grupo A: $9, 10, 10, 11$. Grupo B: $2, 10, 10, 18$. ¿Cuál tiene mayor desviación estándar?',
+          pasos: [
+            { t: 'Los dos tienen media $10$: $9 + 10 + 10 + 11 = 40$ y $2 + 10 + 10 + 18 = 40$.', por: ['¿Qué dice que la media sea igual?', 'El centro es el mismo. La diferencia está en la separación.'] },
+            { t: 'En A, los datos están a $1$ o menos de $10$. En B, dos están a $8$.', por: ['¿Hace falta calcular la raíz?', 'No. El grupo con datos más lejos de su media tiene mayor desviación estándar.'] }
+          ],
+          cierre: 'El grupo B tiene mayor desviación estándar.'
+        },
+        error: 'Creer que una media más alta significa más dispersión. $100, 100, 100$ tiene media alta y dispersión $0$.',
+        fichas: ['desviacion-estandar', 'moda-rango', 'media'],
+        ahora: { q: 'Halla la desviación estándar de $1, 1, 5, 5$.', sol: ['Media: $\\dfrac{12}{4} = 3$. Restas: $-2, -2, 2, 2$.', 'Cuadrados: $4, 4, 4, 4$. Promedio $4$ y raíz $2$.'] }
+      },
+      {
+        t: 'Población y muestra',
+        para: 'La PAA describe una encuesta y pregunta quién es la muestra, o cuántas personas se esperan en total.',
+        palabras: [['Población', 'todos los que se quieren estudiar.'], ['Muestra', 'la parte de la población que de verdad se pregunta o se mide.'], ['Muestra al azar', 'todos tienen la misma oportunidad de ser elegidos.']],
+        concreto: {
+          t: 'Un colegio tiene $600$ estudiantes. Se pregunta a $50$ elegidos al azar, y $10$ van a pie. ¿Cuántos irán a pie en todo el colegio?',
+          pasos: [
+            { t: 'Parte de la muestra que va a pie: $\\dfrac{10}{50} = \\dfrac{1}{5}$.', por: ['¿Por qué dividir para $50$?', 'Solo se preguntó a $50$. Esa es la muestra.'] },
+            { t: 'La misma parte de $600$: $600 \\div 5 = 120$.', por: ['¿Por qué se puede usar la misma parte?', 'La muestra se eligió al azar. Se espera que se parezca a todo el colegio.'] }
+          ],
+          cierre: 'Se estima que $120$ estudiantes van a pie.'
+        },
+        metodo: {
+          t: 'Halla qué parte de la muestra cumple. Aplica esa parte a toda la población.',
+          pasos: [
+            { t: 'En el caso: $\\dfrac{10}{50}\\cdot 600 = 120$.', por: ['¿Es un número exacto?', 'No. Es una estimación: el número real puede ser un poco mayor o menor.'] }
+          ],
+          conecta: 'La población son los $600$. La muestra son los $50$, no los $10$ que respondieron que sí.'
+        },
+        ejemplo2: {
+          cambia: 'se revisa si la muestra sirve',
+          t: 'Para saber qué deporte prefiere un colegio, se pregunta solo al equipo de fútbol. ¿Es una buena muestra?',
+          pasos: [
+            { t: 'La población es todo el colegio, pero solo respondió el equipo.', por: ['¿Quién quedó fuera?', 'Los que practican otro deporte y los que no practican ninguno. No tuvieron oportunidad de responder.'] },
+            { t: 'Casi todos dirán «fútbol»: el resultado no representa al colegio.', por: ['¿Se arregla preguntando a más del equipo?', 'No. El problema es a quiénes se pregunta, no solo a cuántos.'] }
+          ],
+          cierre: 'No es una buena muestra. Conviene elegir al azar entre todos.'
+        },
+        error: 'Llamar población a los que respondieron. La población son TODOS los que se quieren estudiar.',
+        fichas: ['poblacion-muestra', 'porcentaje'],
+        ahora: { q: 'De $40$ focos revisados al azar, $2$ están dañados. ¿Cuántos se esperan dañados entre $1000$?', sol: ['Parte dañada: $\\dfrac{2}{40} = \\dfrac{1}{20}$.', '$1000 \\div 20 = 50$ focos.'] }
+      }
+    ],
+    ej: [[0, 1], [1, 2], [3, 1]],
+    errores: ['Creer que igual media significa igual dispersión.', 'Olvidar la raíz al final de la desviación estándar.', 'Llamar población a la muestra.', 'Pensar que una muestra grande siempre representa bien.'],
+    preguntas: [
+      { d: 2, kind: 'pasos', tipo: 'Desviación estándar', micro: 'disp', gen: R => {
+        const dv = R.pick(DESV), m = R.int(8, 20), L = shuf(R, dv.map(x => x + m)), n = L.length, va = LSUM(dv.map(x => x * x)) / n, sd = Math.sqrt(va), ds = L.map(x => x - m), sq = ds.map(x => x * x), S2 = LSUM(sq), rg = Math.max(...L) - Math.min(...L);
+        return X(NX(sd, [{ v: va === sd ? null : va, mis: 'raiz-final', e: 'varianza' }, { v: rg, mis: 'dispersion', e: 'rango' }, { v: m, mis: 'dispersion', e: 'media' }, { v: S2, mis: 'raiz-final', e: 'soloSuma' }, { v: 0, mis: 'dispersion', e: 'cero' }], {}), {
+          q: `Estos son TODOS los datos de una población. ¿Cuál es su desviación estándar? $$${listT(L)}$$`,
+          sol: {
+            v: 2, piden: 'La desviación estándar: una distancia típica de los datos a su media.',
+            metodo: { f: 'desviacion-estandar', t: 'Mide cada distancia a la media, elévala al cuadrado, promedia y saca la raíz.' },
+            pasos: [
+              { t: tx`Media: $\dfrac{${LSUM(L)}}{${n}} = ${m}$.`, por: ['¿De dónde sale el número de arriba?', `Es la suma de los $${n}$ datos. La media es la suma dividida para cuántos son.`] },
+              { t: `Resta la media a cada dato: $${listT(ds)}$.`, por: ['¿Por qué unas restas salen negativas?', `Son los datos menores que $${m}$. El signo desaparece en el paso siguiente.`] },
+              { t: `Eleva al cuadrado y suma: $${sq.join(' + ')} = ${S2}$.`, por: ['¿Por qué elevar al cuadrado?', 'Sin eso, las restas positivas y negativas se anulan y suman $0$.'] },
+              { t: tx`Promedia los cuadrados: $\dfrac{${S2}}{${n}} = ${va}$.`, por: [`¿Por qué se divide para $${n}$?`, `Son $${n}$ datos y son toda la población. Este número se llama varianza.`] },
+              { t: tx`Saca la raíz: $\sqrt{${va}} = ${sd}$.`, por: ['¿Por qué falta la raíz?', 'Los cuadrados cambiaron las unidades. La raíz regresa a las unidades de los datos.'] }
+            ],
+            comp: `Revisa con sentido común: los datos están a $${Math.max(...ds.map(Math.abs))}$ o menos de la media. La desviación estándar no puede pasar de ahí.`,
+            si: {
+              varianza: { t: `Diste la varianza, $${va}$. Falta sacar la raíz cuadrada.`, paso: 5 },
+              rango: { t: 'Diste el rango: mayor menos menor. Es otra medida de dispersión.', paso: 2 },
+              media: { t: 'Diste la media. Esa mide el centro, no la separación.', paso: 1 },
+              soloSuma: { t: `Diste la suma de los cuadrados. Falta promediarla y sacar la raíz.`, paso: 4 },
+              cero: { t: 'Sumaste las restas sin elevarlas al cuadrado. Así siempre da $0$.', paso: 3 }
+            }, siSinError: 3
+          },
+          key: `s1${L.join(',')}`, sy: { e: `sqrt(Rational(sum([(x-Rational(${LSUM(L)},${n}))**2 for x in [${L.join(',')}]]),${n}))` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Qué grupo es más disperso?', gen: R => {
+        const m = R.int(10, 30), lej = R.int(6, 9), nom = R.pick([['Curso A', 'Curso B', 'las notas'], ['Máquina 1', 'Máquina 2', 'los pesos'], ['Ruta norte', 'Ruta sur', 'los tiempos']]), inv = R.int(0, 1);
+        const cerca = [m - 1, m, m, m, m + 1], lejos = [m - lej, m - 2, m, m + 2, m + lej], G = inv ? [lejos, cerca] : [cerca, lejos], gana = inv ? 0 : 1, otro = 1 - gana;
+        return X(CON(R, `${nom[gana]}, porque sus datos están más lejos de la media.`, [
+          { t: `${nom[otro]}, porque sus datos están más juntos.`, mis: 'dispersion', e: 'alReves' },
+          { t: 'Son iguales, porque los dos grupos tienen la misma media.', mis: 'dispersion', e: 'media' },
+          { t: 'Son iguales, porque los dos grupos tienen la misma cantidad de datos.', mis: 'dispersion', e: 'cantidad' },
+          { t: 'Son iguales, porque los dos grupos tienen la misma mediana.', mis: 'dispersion', e: 'mediana' }]), {
+          q: `Compara estos dos grupos de datos.<br>${nom[0]}: $${listT(G[0])}$<br>${nom[1]}: $${listT(G[1])}$<br>¿En cuál es mayor la desviación estándar?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'El grupo con los datos más separados de su media.',
+            metodo: { f: 'desviacion-estandar', t: 'La desviación estándar crece cuando los datos están lejos de su media.' },
+            pasos: [
+              { t: `Los dos grupos suman $${5 * m}$ y tienen $5$ datos: la media es $${m}$ en los dos.`, por: ['¿Por qué no decide la media?', 'La media dice dónde está el centro. No dice cuánto se separan los datos.'] },
+              { t: `En «${nom[otro]}», el dato más lejano está a $1$ de $${m}$. En «${nom[gana]}», a $${lej}$.`, por: ['¿Hace falta calcular todo?', 'No. Se ve que un grupo está junto a su media y el otro está lejos.'] }
+            ],
+            comp: `Revisa con el rango: ${nom[otro]}, $${m + 1} - ${m - 1} = 2$; ${nom[gana]}, $${m + lej} - ${m - lej} = ${2 * lej}$.`,
+            si: { alReves: { t: 'Datos juntos es MENOS dispersión, no más.', paso: 2 }, media: { t: 'La media es el centro. Dos grupos con igual centro pueden estar muy separados o muy juntos.', paso: 1 }, cantidad: { t: 'La cantidad de datos no mide la separación.', paso: 2 }, mediana: { t: 'La mediana también mide el centro, no la separación.', paso: 1 } }, siSinError: 2
+          }, key: `s2${m},${lej},${inv},${nom[0]}` });
+      } },
+      { d: 2, kind: 'concepto', tipo: '¿Qué pasa con la dispersión si cambian todos los datos?', gen: R => {
+        const k = R.int(2, 9), w = R.int(0, 1), sd = R.int(2, 8), m = R.int(12, 25);
+        const q = w === 0 ? `Las notas de un curso, sobre $50$ puntos, tienen media $${m}$ y desviación estándar $${sd}$. La profesora le suma $${k}$ puntos a CADA nota. ¿Cuáles son la nueva media y la nueva desviación estándar?` : `Los precios de una tienda tienen media $${m}$ y desviación estándar $${sd}$. CADA precio se multiplica por $${k}$. ¿Cuáles son la nueva media y la nueva desviación estándar?`;
+        const op = (a, b) => `Media $${a}$ y desviación estándar $${b}$`;
+        return X(CON(R, w === 0 ? op(m + k, sd) : op(m * k, sd * k), w === 0
+          ? [{ t: op(m + k, sd + k), mis: 'dispersion', e: 'ambas' }, { t: op(m, sd + k), mis: 'dispersion', e: 'alReves' }, { t: op(m, sd), mis: 'lectura', e: 'nada' }, { t: op(m + k, 0), mis: 'dispersion', e: 'cero' }]
+          : [{ t: op(m * k, sd), mis: 'dispersion', e: 'soloMedia' }, { t: op(m, sd * k), mis: 'dispersion', e: 'alReves' }, { t: op(m * k, sd * k * k), mis: 'raiz-final', e: 'cuadrado' }, { t: op(m + k, sd), mis: 'lectura', e: 'suma' }]), {
+          q, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: 'La media y la desviación estándar después del cambio.',
+            metodo: { f: 'desviacion-estandar', t: w === 0 ? 'Sumar lo mismo a todos los mueve juntos. La separación entre ellos no cambia.' : 'Multiplicar todos los datos multiplica también las distancias entre ellos.' },
+            pasos: w === 0 ? [
+              { t: `Media: $${m} + ${k} = ${m + k}$.`, por: ['¿Por qué sube igual que las notas?', `Todas las notas suben $${k}$. El centro sube con ellas.`] },
+              { t: `Desviación estándar: sigue en $${sd}$.`, por: ['¿Por qué no cambia?', `Mide la distancia de cada nota a la media. Las dos suben $${k}$, así que la distancia es la misma.`] }
+            ] : [
+              { t: `Media: $${m}\\cdot ${k} = ${m * k}$.`, por: ['¿Por qué se multiplica?', 'Si cada precio se multiplica, la suma se multiplica. La cantidad de precios no cambia.'] },
+              { t: `Desviación estándar: $${sd}\\cdot ${k} = ${sd * k}$.`, por: ['¿Por qué también cambia?', `Dos precios que estaban a $1$ dólar ahora están a $${k}$. Todas las distancias se multiplican por $${k}$.`] }
+            ],
+            comp: w === 0 ? `Prueba con dos notas, $10$ y $14$: están a $4$. Con $${k}$ más son $${10 + k}$ y $${14 + k}$: siguen a $4$.` : `Prueba con dos precios, $10$ y $14$: están a $4$. Por $${k}$ son $${10 * k}$ y $${14 * k}$: están a $${4 * k}$.`,
+            si: w === 0 ? { ambas: { t: `Le sumaste $${k}$ también a la dispersión. Los datos se movieron juntos: no se separaron más.`, paso: 2 }, alReves: { t: 'Es al revés: cambia el centro y la separación se queda igual.', paso: 1 }, nada: { t: 'La media sí cambia: todas las notas subieron.', paso: 1 }, cero: { t: 'Solo sería $0$ si todas las notas fueran iguales entre sí.', paso: 2 } }
+              : { soloMedia: { t: 'Al multiplicar, los datos también se separan. La dispersión cambia.', paso: 2 }, alReves: { t: 'La media también se multiplica: todos los precios lo hacen.', paso: 1 }, cuadrado: { t: `Multiplicaste dos veces. Las distancias se multiplican por $${k}$ una sola vez.`, paso: 2 }, suma: { t: `Los precios se multiplican por $${k}$, no se les suma $${k}$.`, paso: 1 } }, siSinError: 2
+          }, key: `s3${m},${sd},${k},${w}` });
+      } },
+      { d: 1, kind: 'problema', tipo: 'Estimar la población con una muestra', micro: 'pct', gen: R => {
+        const n = R.pick([20, 25, 40, 50, 80, 100, 200]), x = R.int(2, Math.min(40, n - 2)), f = R.pick([5, 8, 10, 12, 15, 20, 30, 40]), N = n * f, ans = x * f; if (2 * x === n || N > 6000) return null;
+        const [gente, hace, lugar] = R.pick([['estudiantes', 'llegan en bus', 'del colegio'], ['habitantes', 'usan bicicleta', 'del barrio'], ['focos', 'están dañados', 'de la fábrica'], ['clientes', 'compran cada semana', 'de la tienda']]);
+        const pt = gente === 'focos' ? 'revisan' : 'encuesta a';
+        return X(NX(ans, [{ v: N - ans, mis: 'prob-complemento', e: 'losOtros' }, { v: x, mis: 'muestra', e: 'soloMuestra' }, { v: F(N, x), mis: 'calculo', e: 'divide' }, { v: N - n + x, mis: 'muestra', e: 'resta' }], { pos: true }), {
+          q: `Se ${pt} ${n} ${gente} elegidos al azar entre los ${N} ${lugar}. De ellos, ${x} ${hace}. Según esta muestra, ¿cuántos ${gente} de los ${N} se espera que ${hace === 'llegan en bus' ? 'lleguen en bus' : hace === 'usan bicicleta' ? 'usen bicicleta' : hace === 'están dañados' ? 'estén dañados' : 'compren cada semana'}?`,
+          sol: {
+            v: 2, piden: `Una estimación para los $${N}$ ${gente}, a partir de la muestra de $${n}$.`,
+            metodo: { f: 'poblacion-muestra', t: 'La muestra se eligió al azar. Se espera la misma parte en toda la población.' },
+            pasos: [
+              { t: `¿Cuántas muestras caben en la población? $${N} \\div ${n} = ${f}$.`, por: ['¿Para qué sirve ese número?', `La población es $${f}$ veces la muestra. Todo lo que se contó se agranda $${f}$ veces.`] },
+              { t: `Agranda el resultado: $${x}\\cdot ${f} = ${ans}$.`, por: [`¿Por qué multiplicar $${x}$ y no $${n}$?`, `$${x}$ son los que cumplen. $${n}$ son todos los de la muestra.`] }
+            ],
+            comp: tx`Revisa la parte: $\dfrac{${x}}{${n}} = \dfrac{${ans}}{${N}}$. Las dos fracciones son iguales.`,
+            si: {
+              losOtros: { t: 'Diste los que NO cumplen. Vuelve a leer qué piden.', paso: 2 },
+              soloMuestra: { t: `$${x}$ son solo los de la muestra. Falta pasar a los $${N}$.`, paso: 1 },
+              divide: { t: 'Dividiste la población para los que cumplen. Se divide para el tamaño de la muestra.', paso: 1 },
+              resta: { t: 'Restaste los de la muestra. La población se compara con la muestra dividiendo.', paso: 1 }
+            }, siSinError: 2
+          },
+          key: `s4${n},${x},${f},${gente}`, sy: { e: `Rational(${x},${n})*${N}` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Población, muestra y muestra representativa', gen: CV([
+        R => { const N = R.pick([800, 1200, 2500, 4000]), n = R.pick([60, 100, 150]), x = R.int(20, 55), [g, q0] = R.pick([['estudiantes de una universidad', 'desayunan'], ['habitantes de un barrio', 'reciclan'], ['trabajadores de una empresa', 'van en bus']]), w = R.int(0, 1), c = g.split(' ')[0];
+          const P = `Los ${N} ${g}.`, Mu = `Los ${n} ${c} encuestados.`;
+          return { q: `Se quiere saber cuántos de los ${N} ${g} ${q0}. Se encuesta a ${n} elegidos al azar, y ${x} dicen que sí. ¿Cuál es la ${w ? 'muestra' : 'población'} de este estudio?`, ok: w ? Mu : P,
+            wr: [{ t: w ? P : Mu, mis: 'muestra', e: 'cambiada' }, { t: `Los ${x} ${c} que dijeron que sí.`, mis: 'muestra', e: 'losSi' }, { t: `Los ${n - x} ${c} que dijeron que no.`, mis: 'muestra', e: 'losNo' }, { t: `Los ${N - n} ${c} que no fueron encuestados.`, mis: 'muestra', e: 'resto' }],
+            s: { v: 2, tipo: 'concepto', piden: `Quiénes forman la ${w ? 'muestra' : 'población'}.`, metodo: { f: 'poblacion-muestra', t: 'Población: todos los que se quieren estudiar. Muestra: los que de verdad se preguntan.' },
+              pasos: [
+                { t: `Se quiere saber algo de los $${N}$ ${c}: esa es la población.`, por: ['¿Cómo se reconoce la población?', 'Es el grupo del que habla la pregunta del estudio.'] },
+                { t: `Solo se preguntó a $${n}$: esa es la muestra.`, por: ['¿Importa lo que respondieron?', 'No. Los que dicen que sí y los que dicen que no están en la muestra.'] }
+              ], comp: 'Revisa: la muestra siempre es una parte de la población.',
+              si: { cambiada: { t: w ? 'Esa es la población: todos los que se quieren estudiar.' : 'Esa es la muestra: solo los que se preguntaron.', paso: w ? 2 : 1 }, losSi: { t: 'Esos son solo una parte de los encuestados: los que dijeron que sí.', paso: 2 }, losNo: { t: 'Esos son solo una parte de los encuestados: los que dijeron que no.', paso: 2 }, resto: { t: w ? 'A ellos no se les preguntó: no están en la muestra.' : 'La población incluye también a los encuestados.', paso: w ? 2 : 1 } }, siSinError: w ? 2 : 1 }, k: `s5a${N},${n},${x},${w},${c}` }; },
+        R => { const [quiere, ok, malos] = R.pick([
+          ['cuántas horas duerme un estudiante de un colegio', 'Elegir al azar 80 nombres de la lista de todo el colegio.', ['Preguntar a los 80 primeros que llegan por la mañana.', 'Preguntar a 80 estudiantes del último año.', 'Publicar la pregunta en redes y usar las respuestas que lleguen.', 'Preguntar a los 80 amigos del director del estudio.']],
+          ['si los habitantes de una ciudad quieren más ciclovías', 'Llamar a 500 números elegidos al azar de toda la ciudad.', ['Preguntar a 500 personas en una carrera de bicicletas.', 'Preguntar a 500 conductores en una gasolinera.', 'Preguntar a 500 personas de un solo barrio.', 'Usar las 500 primeras respuestas de una página de ciclismo.']],
+          ['qué opinan los clientes de un supermercado', 'Elegir al azar 200 clientes a distintas horas y en distintos días.', ['Preguntar a los 200 primeros clientes del lunes.', 'Preguntar solo a los clientes que presentaron una queja.', 'Preguntar a los 200 clientes que más gastan.', 'Preguntar a 200 empleados del supermercado.']]
+        ]);
+          return { q: `Se quiere saber ${quiere}. ¿Cuál es la mejor manera de elegir la muestra?`, ok, wr: malos.map((t, i) => ({ t, mis: 'muestra', e: 'm' + i })),
+            s: { v: 2, tipo: 'concepto', piden: 'La muestra que mejor representa a toda la población.', metodo: { f: 'poblacion-muestra', t: 'Una buena muestra se elige al azar entre TODA la población.' },
+              pasos: [
+                { t: 'Pregúntate en cada opción: ¿todos podían ser elegidos?', por: ['¿Por qué importa eso?', 'Si un grupo no puede salir, su opinión no aparece. El resultado queda cargado hacia un lado.'] },
+                { t: 'Solo una opción elige al azar entre todos.', por: ['¿Y si otra muestra es del mismo tamaño?', 'El tamaño no arregla una mala elección. Importa a quiénes se pregunta.'] }
+              ], comp: 'Revisa las otras: todas dejan fuera a una parte de la población.',
+              si: Object.fromEntries(malos.map((_, i) => ['m' + i, { t: 'Esa forma de elegir deja fuera a muchos. Los elegidos se parecen entre sí, no a toda la población.', paso: 1 }])), siSinError: 1 }, k: 's5b' + quiere.slice(0, 12) }; }
+      ]) },
+      { d: 1, kind: 'problema', tipo: 'Rango y datos que cambian', micro: 'disp', gen: R => {
+        const n = R.int(5, 6), L = []; while (L.length < n) { const x = R.int(10, 40); if (!L.includes(x)) L.push(x); }
+        const s = L.slice().sort((a, b) => a - b), hi = s[n - 1], lo = s[0], sube = R.int(0, 1), rg = hi - lo, r2 = rg + R.int(2, 9), nuevo = sube ? lo + r2 : hi - r2; if (nuevo < 1) return null;
+        const mal = sube ? hi + r2 : lo - r2;
+        return X(NX(nuevo, [{ v: mal, mis: 'calculo', e: 'otroExtremo' }, { v: r2, mis: 'lectura', e: 'soloRango' }, { v: sube ? hi + r2 - rg + 1 : lo - (r2 - rg) - 1, mis: 'calculo' }, { v: sube ? s[1] + r2 : s[n - 2] - r2, mis: 'orden-datos', e: 'segundo' }], { pos: mal > 0 }), {
+          q: `Una lista tiene estos datos: $$${listT(L)}$$ Se agrega un dato nuevo, ${sube ? 'mayor' : 'menor'} que todos. Ahora el rango es ${r2}. ¿Cuál es el dato nuevo?`,
+          sol: {
+            v: 2, piden: `El dato nuevo, que es el ${sube ? 'mayor' : 'menor'} de todos.`,
+            metodo: { f: 'moda-rango', t: 'El rango es el mayor menos el menor. Se conoce el rango y uno de los dos extremos.' },
+            pasos: [
+              { t: `El ${sube ? 'menor' : 'mayor'} de la lista es $${sube ? lo : hi}$. No cambia.`, por: ['¿Por qué no cambia?', `El dato nuevo es ${sube ? 'mayor' : 'menor'} que todos. El otro extremo sigue siendo el mismo.`] },
+              { t: sube ? `Suma el rango: $${lo} + ${r2} = ${nuevo}$.` : `Resta el rango: $${hi} - ${r2} = ${nuevo}$.`, por: [sube ? '¿Por qué sumar?' : '¿Por qué restar?', `El rango es la distancia entre los extremos. Desde $${sube ? lo : hi}$ se avanza esa distancia hacia ${sube ? 'arriba' : 'abajo'}.`] }
+            ],
+            comp: `Revisa: el nuevo rango es $${sube ? nuevo : hi} - ${sube ? lo : nuevo} = ${r2}$.`,
+            si: {
+              otroExtremo: { t: `Partiste del extremo equivocado. El rango nuevo va desde el ${sube ? 'menor' : 'mayor'}, $${sube ? lo : hi}$.`, paso: 1 },
+              soloRango: { t: 'Diste el rango. Piden el dato nuevo.', paso: 2 },
+              segundo: { t: `Tomaste un dato que no es el ${sube ? 'menor' : 'mayor'}. Revisa toda la lista.`, paso: 1 }
+            }, siSinError: 1
+          },
+          key: `s6${L.join(',')},${r2},${sube}`, sy: { e: sube ? `min([${L.join(',')}])+${r2}` : `max([${L.join(',')}])-${r2}` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 7.5 Permutaciones y combinaciones ----------
+  const fact = n => (n < 2 ? 1 : n * fact(n - 1)), cas = (n, r) => Array.from({ length: r }, (_, i) => n - i), prodL = L => L.reduce((a, b) => a * b, 1), nCr = (n, r) => prodL(cas(n, r)) / fact(r);
+  const metOrdenar = { f: 'permutaciones', t: 'El orden importa: llena casillas. Cada casilla tiene una opción menos que la anterior.' };
+  const metElegir = { f: 'combinaciones', t: 'El orden no importa: cuenta como si importara y divide para las formas de ordenar a los elegidos.' };
+  C.mt75 = {
+    objetivo: ['Contar ordenaciones con factoriales y casillas', 'Contar grupos en los que el orden no importa', 'Decidir si el orden importa antes de calcular'],
+    teoria: BOARD({
+      idea: '<p>Antes de contar, haz UNA pregunta: si cambio el orden, ¿el resultado es otro? Si es otro, es permutación. Si es el mismo grupo, es combinación.</p>',
+      regla: tx`Factorial: $n! = n\cdot (n-1)\cdots 2\cdot 1$. Permutaciones de $r$ entre $n$: $P(n, r) = \dfrac{n!}{(n-r)!}$. Combinaciones: $C(n, r) = \dfrac{n!}{r!\,(n-r)!}$.`,
+      si: '<p>Permutación: puestos de una carrera, cargos, claves sin repetir. Combinación: comités, equipos, ingredientes, partidos entre dos.</p>',
+      no: '<p>Si los elementos se pueden repetir, como en un PIN, no es ninguna de las dos: cada casilla tiene todas las opciones.</p>',
+      porque: '<p>Un grupo de $3$ personas se puede ordenar de $3\\cdot 2\\cdot 1 = 6$ maneras. Al contar con orden, cada grupo sale $6$ veces. Por eso se divide para $6$.</p>'
+    }),
+    leccion: [
+      {
+        t: 'Permutaciones: el orden importa',
+        para: 'La PAA pregunta de cuántas formas se ordenan personas, libros o puestos de una carrera.',
+        palabras: [['Permutación', 'una forma de ordenar. Cambiar el orden da otra permutación.'], ['Factorial', '$n!$ es el producto de todos los números desde $n$ hasta $1$. Ejemplo: $4! = 4\\cdot 3\\cdot 2\\cdot 1$.']],
+        concreto: {
+          t: '¿De cuántas formas se pueden sentar Ana, Beto y Caro en $3$ sillas en fila?',
+          pasos: [
+            { t: 'Primera silla: $3$ opciones. Segunda: $2$. Tercera: $1$.', por: ['¿Por qué las opciones bajan?', 'Quien ya se sentó no puede sentarse otra vez. Queda una persona menos.'] },
+            { t: '$3\\cdot 2\\cdot 1 = 6$ formas.', por: ['¿Por qué multiplicar?', 'Por cada persona en la primera silla hay $2$ formas de llenar las demás.'] }
+          ],
+          cierre: 'Son $6$: ABC, ACB, BAC, BCA, CAB y CBA.'
+        },
+        metodo: {
+          t: 'Dibuja una casilla por cada lugar. Empieza con todas las opciones y baja una en cada casilla. Multiplica.',
+          pasos: [
+            { t: 'Ordenar $5$ libros: $5\\cdot 4\\cdot 3\\cdot 2\\cdot 1 = 120$. Se escribe $5!$.', por: ['¿Qué significa el signo $!$?', 'Es el factorial: multiplica desde ese número hasta $1$.'] }
+          ],
+          conecta: 'Con $3$ personas en $3$ sillas era $3! = 6$.'
+        },
+        ejemplo2: {
+          cambia: 'hay menos lugares que personas',
+          t: 'En una carrera corren $8$ personas. ¿De cuántas formas se reparten el 1.º, el 2.º y el 3.º lugar?',
+          pasos: [
+            { t: 'Solo hay $3$ casillas: $8$, $7$ y $6$ opciones.', por: ['¿Por qué se detiene en la tercera?', 'Solo hay tres lugares que repartir. Los demás corredores no reciben puesto.'] },
+            { t: '$8\\cdot 7\\cdot 6 = 336$.', por: ['¿Cómo se hace de cabeza?', '$8\\cdot 7 = 56$. Y $56\\cdot 6 = 336$, porque $50\\cdot 6 = 300$ y $6\\cdot 6 = 36$.'] }
+          ],
+          cierre: 'Hay $336$ formas.'
+        },
+        error: 'Usar $8\\cdot 8\\cdot 8$. La misma persona no puede ganar dos lugares: las opciones bajan.',
+        fichas: ['permutaciones', 'principio-multiplicativo'],
+        ahora: { q: '¿Cuántas claves de $3$ letras distintas se forman con A, B, C, D y E?', sol: ['Casillas: $5$, $4$ y $3$ opciones.', '$5\\cdot 4\\cdot 3 = 60$.'] }
+      },
+      {
+        t: 'Combinaciones: el orden no importa',
+        para: 'La PAA pregunta cuántos comités, equipos o parejas se pueden formar. Ahí el orden no cambia el grupo.',
+        palabras: [['Combinación', 'un grupo elegido sin fijarse en el orden. Ana y Beto es el mismo grupo que Beto y Ana.']],
+        concreto: {
+          t: 'De $4$ personas (A, B, C, D) se eligen $2$ para limpiar. ¿Cuántas parejas hay?',
+          pasos: [
+            { t: 'Si importara el orden: $4\\cdot 3 = 12$.', por: ['¿Por qué empezar así?', 'Las casillas son fáciles de contar. Después se corrige lo que sobra.'] },
+            { t: 'AB y BA son la misma pareja: $12 \\div 2 = 6$.', por: ['¿Por qué dividir para $2$?', 'Cada pareja se contó dos veces, una en cada orden.'] }
+          ],
+          cierre: 'Hay $6$ parejas: AB, AC, AD, BC, BD y CD.'
+        },
+        metodo: {
+          t: 'Cuenta con casillas. Divide para las formas de ordenar a los elegidos.',
+          pasos: [
+            { t: 'Elegir $3$ entre $7$: con orden, $7\\cdot 6\\cdot 5 = 210$.', por: ['¿Cuántas casillas se usan?', 'Una por cada elegido: $3$.'] },
+            { t: 'Cada trío se ordena de $3\\cdot 2\\cdot 1 = 6$ formas: $210 \\div 6 = 35$.', por: ['¿Por qué $6$ y no $3$?', 'Tres personas se ordenan de $3! = 6$ maneras. Cada trío se contó $6$ veces.'] }
+          ],
+          conecta: 'Con las parejas se dividía para $2\\cdot 1 = 2$.'
+        },
+        ejemplo2: {
+          cambia: 'el grupo se forma con dos clases de personas',
+          t: 'Hay $4$ mujeres y $5$ hombres. ¿Cuántos comités de $2$ mujeres y $1$ hombre se pueden formar?',
+          pasos: [
+            { t: 'Mujeres: $\\dfrac{4\\cdot 3}{2} = 6$ parejas.', por: ['¿Por qué se divide para $2$?', 'La pareja es la misma en cualquier orden.'] },
+            { t: 'Hombres: $5$ opciones. Juntos: $6\\cdot 5 = 30$.', por: ['¿Por qué multiplicar?', 'Cada pareja de mujeres va con cada uno de los $5$ hombres.'] }
+          ],
+          cierre: 'Se pueden formar $30$ comités.'
+        },
+        error: 'Dar $12$ parejas en lugar de $6$. Si el orden no importa, cada grupo se contó varias veces.',
+        fichas: ['combinaciones', 'permutaciones', 'contar-pares'],
+        ahora: { q: 'Una heladería tiene $6$ sabores. ¿Cuántas copas de $3$ sabores distintos se pueden pedir?', sol: ['Con orden: $6\\cdot 5\\cdot 4 = 120$.', 'Cada copa se contó $3\\cdot 2\\cdot 1 = 6$ veces: $120 \\div 6 = 20$.'] }
+      }
+    ],
+    ej: [[0, 1], [2, 2], [4, 1]],
+    errores: ['No dividir cuando el orden no importa.', 'Dividir para la cantidad de elegidos en lugar de su factorial.', 'Repetir la misma opción en todas las casillas.', 'Sumar las opciones de cada casilla.'],
+    preguntas: [
+      { d: 1, kind: 'problema', tipo: 'Ordenar todos los elementos', micro: 'comb', gen: R => {
+        const n = R.int(3, 6), [cosa, donde] = R.pick([['libros distintos', 'en un estante'], ['personas', 'en una fila'], ['banderas de distinto color', 'en un mástil, de arriba hacia abajo'], ['canciones', 'en una lista']]), ans = fact(n), C0 = cas(n, n);
+        return X(NX(ans, [{ v: n > 5 ? null : Math.pow(n, n), mis: 'factorial', e: 'repite' }, { v: n * (n + 1) / 2, mis: 'conteo-suma', e: 'suma' }, { v: n * (n - 1), mis: 'factorial', e: 'dosCasillas' }, { v: n * n, mis: 'factorial', e: 'cuadrado' }], { pos: true }), {
+          q: `¿De cuántas formas se pueden ordenar ${n} ${cosa} ${donde}?`,
+          sol: {
+            v: 2, piden: `Cuántas ordenaciones distintas hay con los $${n}$.`, metodo: metOrdenar,
+            pasos: [
+              { t: `Son $${n}$ lugares. Opciones de cada uno: $${C0.join(',\\ ')}$.`, por: ['¿Por qué bajan de uno en uno?', 'Lo que ya se colocó no se usa otra vez. En cada lugar queda una opción menos.'] },
+              { t: `Multiplica: $${C0.join('\\cdot ')} = ${ans}$.`, por: ['¿Por qué se multiplica?', `Cada opción del primer lugar se junta con todas las del segundo, y así. Este producto se escribe $${n}!$.`] }
+            ],
+            comp: `Revisa con uno menos: $${n - 1}$ se ordenan de $${fact(n - 1)}$ formas, y $${n}\\cdot ${fact(n - 1)} = ${ans}$.`,
+            si: {
+              repite: { t: `Usaste $${n}$ opciones en todos los lugares. Nada se puede colocar dos veces.`, paso: 1 },
+              suma: { t: 'Sumaste las opciones. Todos los lugares se llenan juntos: se multiplica.', paso: 2 },
+              dosCasillas: { t: `Llenaste solo dos lugares. Hay $${n}$.`, paso: 1 },
+              cuadrado: { t: `Multiplicaste $${n}\\cdot ${n}$. Son $${n}$ lugares, y las opciones bajan de uno en uno.`, paso: 1 }
+            }, siSinError: 2
+          },
+          key: `c1${n},${cosa}`, sy: { e: `factorial(${n})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Repartir puestos (el orden importa)', micro: 'comb', gen: R => {
+        const r = R.int(2, 3), n = R.int(5, r === 3 ? 9 : 12), C0 = cas(n, r), ans = prodL(C0);
+        const q = R.pick(r === 3 ? [`En una carrera participan ${n} atletas. ¿De cuántas formas se pueden repartir el primer, el segundo y el tercer lugar?`, `De un grupo de ${n} personas se elige una presidenta, una secretaria y una tesorera, todas distintas. ¿Cuántas directivas son posibles?`]
+          : [`De un grupo de ${n} estudiantes se elige quién habla primero y quién habla segundo. ¿De cuántas formas se puede hacer?`, `Un club de ${n} personas elige presidente y vicepresidente, que no pueden ser la misma persona. ¿Cuántas elecciones distintas son posibles?`]);
+        return X(NX(ans, [{ v: nCr(n, r), mis: 'orden-importa', e: 'comb' }, { v: Math.pow(n, r), mis: 'factorial', e: 'repite' }, { v: LSUM(C0), mis: 'conteo-suma', e: 'suma' }, { v: n * r, mis: 'conteo-suma', e: 'porR' }], { pos: true }), {
+          q, sol: {
+            v: 2, piden: `De cuántas formas se llenan los $${r}$ puestos.`, metodo: metOrdenar,
+            pasos: [
+              { t: '¿Cambia algo si dos personas intercambian su puesto? Sí: el orden importa.', por: ['¿Por qué es la primera pregunta?', 'Decide el método. Si el orden importa, no se divide al final.'] },
+              { t: `Son $${r}$ casillas, con $${C0.join(',\\ ')}$ opciones.`, por: ['¿Por qué baja en uno?', 'Quien ya tiene un puesto no puede ocupar otro.'] },
+              { t: `Multiplica: $${C0.join('\\cdot ')} = ${ans}$.`, por: ['¿Por qué se multiplica?', 'Cada elección del primer puesto se junta con cada elección de los demás.'] }
+            ],
+            comp: `Revisa al revés: $${ans} \\div ${n} = ${ans / n}$, que son las formas de llenar lo que queda.`,
+            si: {
+              comb: { t: `Dividiste como si el orden no importara. Aquí cambiar los puestos da otro resultado.`, paso: 1 },
+              repite: { t: `Usaste $${n}$ opciones en cada casilla. La misma persona no puede ocupar dos puestos.`, paso: 2 },
+              suma: { t: 'Sumaste las opciones. Los puestos se llenan juntos: se multiplica.', paso: 3 },
+              porR: { t: `Multiplicaste personas por puestos. Cada puesto tiene su propia casilla de opciones.`, paso: 2 }
+            }, siSinError: 2
+          },
+          key: `c2${n},${r},${q.slice(0, 5)}`, sy: { e: `ff(${n},${r})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Formar grupos (el orden no importa)', micro: 'comb', gen: R => {
+        const r = R.int(2, 3), n = R.int(r + 2, r === 3 ? 10 : 12), C0 = cas(n, r), P0 = prodL(C0), fr_ = fact(r), ans = P0 / fr_;
+        const q = R.pick([`De ${n} personas se eligen ${r} para formar un comité. ¿Cuántos comités distintos se pueden formar?`, `Una heladería tiene ${n} sabores. ¿Cuántas copas de ${r} sabores distintos se pueden pedir, si el orden de los sabores no importa?`, `En un estante hay ${n} libros distintos. Lucía quiere llevar ${r} de viaje. ¿Cuántos grupos de ${r} libros puede escoger?`]);
+        return X(NX(ans, [{ v: P0, mis: 'orden-importa', e: 'perm' }, { v: r === 3 ? F(P0, 3) : F(n * n, 2), mis: 'factorial', e: r === 3 ? 'entreR' : 'repite' }, { v: n * r, mis: 'conteo-suma', e: 'porR' }, { v: F(n, r), mis: 'calculo', e: 'divide' }], { pos: true }), {
+          q, sol: {
+            v: 2, piden: `Cuántos grupos de $${r}$ se pueden formar con $${n}$.`, metodo: metElegir,
+            pasos: [
+              { t: '¿Cambia el grupo si cambia el orden? No: es una combinación.', por: ['¿Cómo se nota en el enunciado?', 'Nadie tiene un puesto especial. Solo importa quién está en el grupo.'] },
+              { t: `Con orden serían: $${C0.join('\\cdot ')} = ${P0}$.`, por: ['¿Por qué contar primero con orden?', `Es más fácil: son $${r}$ casillas con opciones que bajan. Después se quita lo que sobra.`] },
+              { t: `Cada grupo se contó $${cas(r, r).join('\\cdot ')} = ${fr_}$ veces.`, por: [`¿De dónde sale el $${fr_}$?`, `Es el número de formas de ordenar a los $${r}$ elegidos.`] },
+              { t: `Divide: $${P0} \\div ${fr_} = ${ans}$.`, por: ['¿Por qué dividir y no restar?', `TODOS los grupos se contaron $${fr_}$ veces. Dividir deja uno de cada uno.`] }
+            ],
+            comp: `Revisa: elegir $${r}$ que van es lo mismo que elegir $${n - r}$ que se quedan. $C(${n}, ${r})$ y $C(${n}, ${n - r})$ valen $${ans}$.`,
+            si: {
+              perm: { t: `Contaste cada grupo $${fr_}$ veces, una por cada orden. Falta dividir.`, paso: 3 },
+              entreR: { t: `Dividiste para $3$. Tres elegidos se ordenan de $3\\cdot 2\\cdot 1 = 6$ formas.`, paso: 3 },
+              repite: { t: `Usaste $${n}$ opciones dos veces. No se puede elegir lo mismo dos veces.`, paso: 2 },
+              porR: { t: `Multiplicaste $${n}\\cdot ${r}$. Cada elegido tiene su propia casilla de opciones.`, paso: 2 },
+              divide: { t: 'Repartiste en grupos separados. Aquí una persona puede estar en varios grupos posibles.', paso: 1 }
+            }, siSinError: 3
+          },
+          key: `c3${n},${r},${q.slice(0, 5)}`, sy: { e: `binomial(${n},${r})` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿El orden importa?', gen: R => {
+        const PE = ['Repartir el 1.º, 2.º y 3.º lugar entre 9 corredores.', 'Elegir presidenta y secretaria entre 8 personas.', 'Formar claves de 4 letras distintas con 6 letras.', 'Ordenar 5 libros en un estante.', 'Decidir quién canta primero y quién segundo entre 7 participantes.'];
+        const CO = ['Elegir 3 personas para un comité entre 9.', 'Escoger 2 sabores de helado entre 8.', 'Elegir 5 jugadoras para un equipo entre 10, sin asignar posiciones.', 'Escoger 4 preguntas de un examen de 6 para responder.', 'Elegir 2 estudiantes para limpiar el aula entre 7.'];
+        const w = R.int(0, 1), ok = R.pick(w ? CO : PE), wr = pickN(R, w ? PE : CO, 4);
+        return X(CON(R, ok, wr.map(t => ({ t, mis: 'orden-importa', e: 'otro' }))), {
+          q: `¿En cuál de estas situaciones el orden ${w ? 'NO importa (es una combinación)' : 'SÍ importa (es una permutación)'}?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: `La situación en la que cambiar el orden ${w ? 'deja el mismo resultado' : 'da otro resultado'}.`,
+            metodo: { f: w ? 'combinaciones' : 'permutaciones', t: 'Intercambia a dos elegidos y pregunta: ¿el resultado es otro?' },
+            pasos: [
+              { t: `Mira esta: «${ok.replace(/\.$/, '')}».`, por: ['¿Qué se prueba en cada opción?', 'Cambia de lugar a dos elegidos y mira si algo cambia.'] },
+              { t: w ? 'Al intercambiar dos elegidos, el grupo es el mismo.' : 'Al intercambiar dos, el resultado es otro.', por: [w ? '¿Por qué es el mismo grupo?' : '¿Por qué es otro resultado?', w ? 'Nadie tiene un puesto especial: solo importa quién fue elegido.' : 'Cada uno ocupa un lugar o un cargo distinto. Cambiarlos se nota.'] }
+            ],
+            comp: `Revisa las otras: en todas, intercambiar a dos elegidos ${w ? 'da otro resultado' : 'deja el mismo grupo'}.`,
+            si: { otro: { t: w ? 'En esa situación hay lugares o cargos distintos. Cambiar el orden da otro resultado.' : 'En esa situación solo importa quién fue elegido. Cambiar el orden no cambia el grupo.', paso: 2 } }, siSinError: 2
+          }, key: `c4${ok}` });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Comité con dos clases de personas', micro: 'comb', gen: R => {
+        const a = R.int(4, 7), b = R.int(3, 7), ca = a * (a - 1) / 2, r2 = R.int(1, 2), cb = r2 === 1 ? b : b * (b - 1) / 2, ans = ca * cb;
+        const [A, B, B1] = R.pick([['ingenieras', 'médicos', 'médico'], ['estudiantes', 'profesores', 'profesor'], ['guitarristas', 'pianistas', 'pianista']]), tot = a + b, r = 2 + r2;
+        return X(NX(ans, [{ v: ca + cb, mis: 'conteo-suma', e: 'suma' }, { v: a * (a - 1) * (r2 === 1 ? b : b * (b - 1)), mis: 'orden-importa', e: 'perm' }, { v: nCr(tot, r), mis: 'lectura', e: 'todos' }, { v: 2 * a * r2 * b, mis: 'factorial', e: 'porR' }], { pos: true }), {
+          q: `Hay ${a} ${A} y ${b} ${B}. Se forma un comité con 2 ${A} y ${r2} ${r2 === 1 ? B1 : B}. ¿Cuántos comités distintos se pueden formar?`,
+          sol: {
+            v: 2, piden: 'Cuántos comités cumplen esa condición.',
+            metodo: { f: 'combinaciones', t: 'Cuenta cada clase por separado y multiplica. Dentro de cada clase, el orden no importa.' },
+            pasos: [
+              { t: tx`Elige 2 ${A}: $\dfrac{${a}\cdot ${a - 1}}{2} = ${ca}$.`, por: ['¿Por qué se divide para $2$?', 'La misma pareja salió dos veces, una en cada orden.'] },
+              r2 === 1 ? { t: `Elige 1 entre los $${b}$ ${B}: $${b}$ opciones.`, por: ['¿Por qué aquí no se divide?', 'Es una sola persona. No hay nada que ordenar.'] }
+                : { t: tx`Elige 2 ${B}: $\dfrac{${b}\cdot ${b - 1}}{2} = ${cb}$.`, por: ['¿Es la misma idea?', `Sí: dos elegidos entre $${b}$, sin que importe el orden.`] },
+              { t: `Multiplica: $${ca}\\cdot ${cb} = ${ans}$.`, por: ['¿Por qué multiplicar y no sumar?', 'El comité lleva a las dos clases a la vez. Cada elección de una se junta con cada elección de la otra.'] }
+            ],
+            comp: `Revisa: hay menos comités que si se eligieran $${r}$ entre los $${tot}$ sin condición, que son $${nCr(tot, r)}$.`,
+            si: {
+              suma: { t: 'Sumaste las dos cuentas. El comité lleva a las dos clases a la vez: se multiplica.', paso: 3 },
+              perm: { t: 'Contaste el orden dentro del comité. En un comité nadie va primero.', paso: 1 },
+              todos: { t: `Elegiste $${r}$ entre todos, sin mirar la condición de cuántos van de cada clase.`, paso: 1 },
+              porR: { t: 'Multiplicaste personas por cupos. Elegir dos no es multiplicar por dos.', paso: 1 }
+            }, siSinError: 1
+          },
+          key: `c5${a},${b},${r2},${A}`, sy: { e: `binomial(${a},2)*binomial(${b},${r2})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Partidos y saludos', micro: 'comb', gen: R => {
+        const n = R.int(5, 14), w = R.int(0, 2), una = n * (n - 1) / 2, ans = w === 1 ? 2 * una : una;
+        const q = w === 0 ? `En un torneo hay ${n} equipos. Cada equipo juega UNA vez contra cada uno de los demás. ¿Cuántos partidos se juegan en total?` : w === 1 ? `En un campeonato hay ${n} equipos. Cada pareja de equipos juega DOS veces, ida y vuelta. ¿Cuántos partidos se juegan en total?` : `En una reunión hay ${n} personas. Cada una saluda una vez a cada una de las demás. ¿Cuántos saludos hay en total?`;
+        return X(NX(ans, [{ v: w === 1 ? una : 2 * una, mis: 'orden-importa', e: w === 1 ? 'soloIda' : 'doble' }, { v: n * n, mis: 'factorial', e: 'consigo' }, { v: w === 1 ? 2 * n : n - 1, mis: 'lectura', e: w === 1 ? 'dosPorN' : 'soloUno' }, { v: w === 1 ? n * (n + 1) : n * (n + 1) / 2, mis: 'calculo', e: 'unoMas' }], { pos: true }), {
+          q, sol: {
+            v: 2, piden: `El total de ${w === 2 ? 'saludos' : 'partidos'}.`, metodo: { f: 'contar-pares', t: `Cada ${w === 2 ? 'saludo' : 'partido'} es una pareja. El orden de la pareja no importa.` },
+            pasos: [
+              { t: `Cada ${w === 2 ? 'persona saluda' : 'equipo juega'} con $${n - 1}$ ${w === 2 ? 'personas' : 'rivales'}.`, por: [`¿Por qué $${n - 1}$ y no $${n}$?`, `Nadie ${w === 2 ? 'se saluda' : 'juega'} ${w === 2 ? 'a sí mismo' : 'contra sí mismo'}.`] },
+              { t: `Multiplica: $${n}\\cdot ${n - 1} = ${2 * una}$.`, por: ['¿Este ya es el resultado?', `No todavía. Así cada ${w === 2 ? 'saludo' : 'pareja de equipos'} se cuenta dos veces: una por cada lado.`] },
+              { t: `Divide para $2$: $${2 * una} \\div 2 = ${una}$ ${w === 2 ? 'saludos' : 'parejas'}.`, por: ['¿Por qué para $2$?', `A con B y B con A son ${w === 2 ? 'el mismo saludo' : 'la misma pareja'}.`] }
+            ].concat(w === 1 ? [{ t: `Ida y vuelta: $${una}\\cdot 2 = ${ans}$ partidos.`, por: ['¿Por qué se multiplica al final?', 'Cada pareja juega dos veces.'] }] : []),
+            comp: `Revisa con pocos: con $3$ ${w === 2 ? 'personas' : 'equipos'} hay $\\dfrac{3\\cdot 2}{2} = 3$ parejas: AB, AC y BC.`,
+            si: Object.assign(w === 1 ? { soloIda: { t: 'Contaste solo la ida. Cada pareja juega dos veces.', paso: 4 }, dosPorN: { t: `Multiplicaste los equipos por $2$. Cada equipo juega con todos los demás.`, paso: 1 } } : { doble: { t: `Contaste cada ${w === 2 ? 'saludo' : 'partido'} dos veces. Falta dividir para $2$.`, paso: 3 }, soloUno: { t: `Esos son solo los de ${w === 2 ? 'una persona' : 'un equipo'}. Piden el total.`, paso: 1 } },
+              { consigo: { t: `Multiplicaste $${n}\\cdot ${n}$: incluye a cada uno consigo mismo.`, paso: 1 }, unoMas: { t: `Usaste $${n + 1}$ en lugar de $${n - 1}$. Los rivales son uno menos, no uno más.`, paso: 1 } }), siSinError: 2
+          },
+          key: `c6${n},${w}`, sy: { e: `${w === 1 ? 2 : 1}*binomial(${n},2)` }
+        });
+      } }
+    ]
+  };
+
+  // ---------- 7.6 Probabilidad condicional y eventos seguidos ----------
+  C.mt76 = {
+    objetivo: ['Calcular una probabilidad cuando ya se sabe algo', 'Multiplicar probabilidades de dos eventos seguidos, con y sin devolver', 'Usar lo contrario para «al menos uno»'],
+    teoria: BOARD({
+      idea: '<p>Saber algo cambia los casos posibles. Si ya sabes que la persona elegida es mujer, los hombres quedan fuera de la cuenta: el denominador es solo el de las mujeres.</p>',
+      regla: tx`$P(A \mid B) = \dfrac{P(A\text{ y }B)}{P(B)}$: probabilidad de $A$ sabiendo que pasó $B$. Dos eventos seguidos: $P(A\text{ y }B) = P(A)\cdot P(B \mid A)$. Si son independientes: $P(A)\cdot P(B)$.`,
+      si: '<p>Tablas con dos preguntas (sexo y deporte), dos bolas sacadas sin devolver, y «al menos una vez».</p>',
+      no: '<p>No dividas para el total cuando hay una condición. No sumes las probabilidades de dos cosas que deben pasar juntas.</p>',
+      porque: '<p>De todas las veces, en una parte pasa lo primero; y de ESAS, en una parte pasa lo segundo. Una parte de una parte se halla multiplicando.</p>'
+    }),
+    leccion: [
+      {
+        t: 'Probabilidad cuando ya sabes algo',
+        para: 'La PAA da una tabla y pregunta la probabilidad «si se sabe que» algo ya pasó.',
+        palabras: [['Probabilidad condicional', 'la probabilidad de algo cuando ya se sabe otra cosa.'], ['$P(A \\mid B)$', 'se lee «probabilidad de $A$ dado $B$». Lo que ya se sabe va después de la raya.']],
+        concreto: {
+          t: 'En un aula hay $12$ mujeres y $8$ hombres. Usan lentes $3$ mujeres y $4$ hombres. Se elige a una mujer. ¿Qué probabilidad hay de que use lentes?',
+          pasos: [
+            { t: 'Ya se sabe que es mujer: los casos posibles son $12$.', por: ['¿Por qué no son $20$?', 'Los $8$ hombres ya no pueden salir. Quedan fuera de la cuenta.'] },
+            { t: 'De esas $12$, usan lentes $3$: $\\dfrac{3}{12} = \\dfrac{1}{4}$.', por: ['¿Por qué no se cuentan los $7$ con lentes?', 'Cuatro de ellos son hombres. Solo sirven las mujeres.'] }
+          ],
+          cierre: 'La probabilidad es $\\dfrac{1}{4}$.'
+        },
+        metodo: {
+          t: 'Marca en la tabla solo la fila o columna de lo que ya se sabe. Su total es el denominador.',
+          pasos: [
+            { t: '$P(\\text{lentes} \\mid \\text{mujer}) = \\dfrac{\\text{mujeres con lentes}}{\\text{mujeres}} = \\dfrac{3}{12}$.', por: ['¿Qué va abajo?', 'El total de lo que ya se sabe, que es lo que va después de la raya.'] }
+          ],
+          conecta: 'Sin la condición sería $\\dfrac{7}{20}$: todos los que usan lentes entre toda el aula.'
+        },
+        ejemplo2: {
+          cambia: 'se cambia lo que ya se sabe',
+          t: 'En la misma aula, se elige a alguien que usa lentes. ¿Qué probabilidad hay de que sea mujer?',
+          pasos: [
+            { t: 'Casos posibles: los que usan lentes, $3 + 4 = 7$.', por: ['¿Por qué cambió el denominador?', 'Ahora se sabe que usa lentes. Los demás quedan fuera.'] },
+            { t: 'De esos $7$, son mujeres $3$: $\\dfrac{3}{7}$.', por: ['¿No es la misma pregunta de antes?', 'No. Arriba está el mismo $3$, pero el grupo de abajo es otro.'] }
+          ],
+          cierre: 'La probabilidad es $\\dfrac{3}{7}$.'
+        },
+        error: 'Dividir para los $20$ del aula. Lo que ya se sabe achica el total.',
+        fichas: ['probabilidad-condicional', 'probabilidad'],
+        ahora: { q: 'De $30$ hombres, $18$ juegan fútbol. De $20$ mujeres, $5$ juegan fútbol. Se elige una mujer. ¿Probabilidad de que juegue fútbol?', sol: ['Casos posibles: $20$ mujeres.', '$\\dfrac{5}{20} = \\dfrac{1}{4}$.'] }
+      },
+      {
+        t: 'Dos eventos seguidos',
+        para: 'La PAA pregunta por dos bolas sacadas una tras otra, o por acertar dos veces seguidas.',
+        palabras: [['Sin devolver', 'lo que salió primero ya no está en la segunda vez.'], ['Eventos independientes', 'lo que pasa en uno no cambia al otro, como dos lanzamientos de una moneda.']],
+        concreto: {
+          t: 'Una bolsa tiene $3$ bolas rojas y $2$ azules. Sacas dos, sin devolver la primera. ¿Probabilidad de que las dos sean rojas?',
+          pasos: [
+            { t: 'Primera roja: $\\dfrac{3}{5}$.', por: ['¿De dónde salen esos números?', 'Hay $3$ rojas entre $5$ bolas.'] },
+            { t: 'Segunda roja: $\\dfrac{2}{4} = \\dfrac{1}{2}$.', por: ['¿Por qué cambian los dos números?', 'Ya salió una roja. Quedan $2$ rojas y $4$ bolas en total.'] },
+            { t: 'Las dos: $\\dfrac{3}{5}\\cdot \\dfrac{1}{2} = \\dfrac{3}{10}$.', por: ['¿Por qué se multiplica?', 'De las veces en que la primera es roja, en la mitad la segunda también lo es. La mitad de $\\dfrac{3}{5}$ es $\\dfrac{3}{10}$.'] }
+          ],
+          cierre: 'La probabilidad es $\\dfrac{3}{10}$.'
+        },
+        metodo: {
+          t: 'Halla la probabilidad de lo primero. Halla la de lo segundo con lo que QUEDA. Multiplica.',
+          pasos: [
+            { t: 'Si se devuelve la bola, nada cambia: $\\dfrac{3}{5}\\cdot \\dfrac{3}{5} = \\dfrac{9}{25}$.', por: ['¿Qué cambia al devolver?', 'La bolsa vuelve a estar igual. La segunda vez hay otra vez $3$ rojas entre $5$.'] }
+          ],
+          conecta: 'Antes de calcular, busca en el enunciado si se devuelve o no.'
+        },
+        ejemplo2: {
+          cambia: 'se pide «al menos una»',
+          t: 'Lanzas una moneda $3$ veces. ¿Probabilidad de que salga al menos una cara?',
+          pasos: [
+            { t: 'Lo contrario de «al menos una» es «ninguna»: tres sellos.', por: ['¿Por qué usar lo contrario?', '«Al menos una» incluye una, dos o tres caras. «Ninguna» es un solo caso.'] },
+            { t: 'Tres sellos: $\\dfrac{1}{2}\\cdot \\dfrac{1}{2}\\cdot \\dfrac{1}{2} = \\dfrac{1}{8}$.', por: ['¿Por qué se multiplica?', 'Deben pasar las tres cosas. Un lanzamiento no cambia al otro.'] },
+            { t: 'Al menos una cara: $1 - \\dfrac{1}{8} = \\dfrac{7}{8}$.', por: ['¿Por qué restar de $1$?', 'O sale alguna cara o no sale ninguna. Juntas suman $1$.'] }
+          ],
+          cierre: 'La probabilidad es $\\dfrac{7}{8}$.'
+        },
+        error: 'Usar $\\dfrac{3}{5}$ las dos veces cuando la bola no se devuelve. En la segunda hay una bola menos.',
+        fichas: ['eventos-seguidos', 'probabilidad-complemento'],
+        ahora: { q: 'Una caja tiene $4$ focos buenos y $2$ dañados. Sacas dos sin devolver. ¿Probabilidad de que los dos estén dañados?', sol: ['Primero: $\\dfrac{2}{6} = \\dfrac{1}{3}$. Segundo: $\\dfrac{1}{5}$.', '$\\dfrac{1}{3}\\cdot \\dfrac{1}{5} = \\dfrac{1}{15}$.'] }
+      }
+    ],
+    ej: [[0, 1], [1, 2], [4, 1]],
+    errores: ['Dividir para el total cuando hay una condición.', 'No quitar la primera bola antes de la segunda extracción.', 'Sumar las probabilidades de dos eventos seguidos.', 'Confundir $P(A \\mid B)$ con $P(B \\mid A)$.'],
+    preguntas: [
+      { d: 1, kind: 'grafica', tipo: 'Condicional con una tabla', micro: 'cond', gen: R => {
+        const a = R.int(4, 20), b = R.int(4, 20), c = R.int(4, 20), d = R.int(4, 20); if (new Set([a, b, c, d]).size < 4) return null;
+        const [f1, f2, g1, g2, n1, n2] = R.pick([['Mujeres', 'Hombres', 'Deporte', 'Música', 'mujer', 'hombre'], ['Mañana', 'Tarde', 'Bus', 'A pie', 'de la mañana', 'de la tarde'], ['Quito', 'Ibarra', 'Inglés', 'Francés', 'de Quito', 'de Ibarra']]);
+        const w = R.int(0, 1), T = a + b + c + d;
+        // w 0: dado la fila 1, probabilidad de la columna 1. w 1: dada la columna 1, probabilidad de la fila 1.
+        const den = w === 0 ? a + b : a + c, ans = F(a, den), tab = TBL(['', g1, g2, 'Total'], [[f1, a, b, a + b], [f2, c, d, c + d], ['Total', a + c, b + d, T]]);
+        const colT = g1 === 'Bus' ? 'viaja en bus' : g1 === 'Inglés' ? 'estudia inglés' : 'prefiere deporte';
+        const q = w === 0 ? `Se elige al azar a una persona de la encuesta y se sabe que es ${n1}. ¿Cuál es la probabilidad de que ${g1 === 'Bus' ? 'viaje en bus' : g1 === 'Inglés' ? 'estudie inglés' : 'prefiera deporte'}?` : `Se elige al azar a una persona de la encuesta y se sabe que ${colT}. ¿Cuál es la probabilidad de que sea ${n1}?`;
+        const sabe = w === 0 ? `la fila «${f1}»` : `la columna «${g1}»`;
+        return X(NX(ans, [{ v: F(a, T), mis: 'condicional', e: 'total' }, { v: F(a, w === 0 ? a + c : a + b), mis: 'condicional', e: 'alReves' }, { v: F(den, T), mis: 'condicional', e: 'soloCondicion' }, { v: F(a, den - a), mis: 'prob-casos', e: 'entreOtros' }], { pos: true }), {
+          q: `La tabla muestra una encuesta a ${T} estudiantes.${tab}${q}`,
+          sol: {
+            v: 2, piden: `La probabilidad, contando solo ${sabe}.`,
+            metodo: { f: 'probabilidad-condicional', t: 'Lo que ya se sabe achica los casos posibles a una sola fila o columna.' },
+            pasos: [
+              { t: `Casos posibles: ${sabe}, con total $${w === 0 ? `${a} + ${b}` : `${a} + ${c}`} = ${den}$.`, por: [`¿Por qué no se usan los $${T}$?`, 'Ya se sabe algo de la persona elegida. Los demás quedan fuera de la cuenta.'] },
+              { t: `Favorables: los que están en «${f1}» y en «${g1}», $${a}$.`, por: ['¿Cómo se encuentra ese número?', 'Es la casilla donde se cruzan la fila y la columna.'] }
+            ].concat(pFrac(a, den, ans, '¿Qué va abajo?', 'El total de lo que ya se sabe, no el total de la encuesta.')),
+            comp: `Revisa: $${a}$ y $${den - a}$ son los dos grupos posibles, y $${a} + ${den - a} = ${den}$.`,
+            si: {
+              total: { t: `Dividiste para los $${T}$ de la encuesta. Solo cuentan los $${den}$ de ${sabe}.`, paso: 1 },
+              alReves: { t: 'Cambiaste la condición por lo que piden. Lo que ya se SABE va en el denominador.', paso: 1 },
+              soloCondicion: { t: 'Calculaste la probabilidad de lo que ya se sabe. Eso ya pasó.', paso: 2 },
+              entreOtros: { t: `Dividiste para los que NO cumplen. Abajo van todos los de ${sabe}.`, paso: 3 }
+            }, siSinError: 1
+          },
+          key: `d1${a},${b},${c},${d},${w},${f1}`, sy: { e: `Rational(${a},${a}+${w === 0 ? b : c})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Dos extracciones, con y sin devolver', micro: 'cond', gen: R => {
+        const r = R.int(2, 7), z = R.int(2, 8), N = r + z, dev = R.int(0, 2) === 0, [c, o] = pickN(R, COL, 2);
+        const p1 = F(r, N), p2 = dev ? p1 : F(r - 1, N - 1), ans = mul(p1, p2), otro = dev ? mul(p1, F(r - 1, N - 1)) : mul(p1, p1), n2 = dev ? r : r - 1, d2 = dev ? N : N - 1;
+        return X(NX(ans, [{ v: otro, mis: 'sin-devolver', e: 'otro' }, { v: add(p1, p2), mis: 'suma-prob', e: 'suma' }, { v: dev ? F(2 * r, 2 * N) : mul(p1, F(r, N - 1)), mis: dev ? 'suma-prob' : 'sin-devolver', e: dev ? 'unaSola' : 'mitad' }, { v: F(2, N), mis: 'prob-casos', e: 'dosEntreN' }], { pos: true, max: 1 }), {
+          q: `Una bolsa tiene ${r} bolas ${c[0]} y ${z} ${o[0]}. Se saca una bola al azar, ${dev ? 'se devuelve a la bolsa' : 'NO se devuelve'} y se saca otra. ¿Cuál es la probabilidad de que las dos sean ${c[0]}?`,
+          sol: {
+            v: 2, piden: `La probabilidad de ${c[1]} en la primera Y en la segunda.`,
+            metodo: { f: 'eventos-seguidos', t: 'Multiplica la probabilidad de la primera por la de la segunda, contada con lo que queda en la bolsa.' },
+            pasos: [
+              { t: tx`Primera ${c[1]}: $\dfrac{${r}}{${N}}$.`, por: ['¿De dónde salen esos números?', `Hay $${r}$ ${c[0]} entre $${r} + ${z} = ${N}$ bolas.`] },
+              { t: tx`Segunda ${c[1]}: $\dfrac{${n2}}{${d2}}$.`, por: dev ? ['¿Por qué no cambia?', 'La bola se devolvió. La bolsa está igual que al comienzo.'] : ['¿Por qué bajan los dos números?', `Ya salió una ${c[1]} y no volvió. Quedan $${r - 1}$ ${c[0]} y $${N - 1}$ bolas.`] },
+              { t: tx`Multiplica: $\dfrac{${r}}{${N}}\cdot \dfrac{${n2}}{${d2}} = \dfrac{${r * n2}}{${N * d2}}$.`, por: ['¿Por qué multiplicar?', 'Deben pasar las dos cosas. La segunda se cuenta solo en las veces en que pasó la primera.'] },
+              simpPaso(r * n2, N * d2, ans)
+            ],
+            comp: 'Revisa el tamaño: que pasen las dos cosas es más difícil que una sola. El resultado debe ser menor que cada fracción.',
+            si: {
+              otro: { t: dev ? 'Quitaste la primera bola. El enunciado dice que se devuelve: la bolsa queda igual.' : 'Usaste la misma fracción dos veces. La primera bola no se devolvió: queda una menos.', paso: 2 },
+              suma: { t: 'Sumaste las probabilidades. Para que pasen las dos cosas se multiplica.', paso: 3 },
+              unaSola: { t: 'Diste la probabilidad de una sola extracción. Son dos.', paso: 3 },
+              mitad: { t: `Quitaste una bola del total, pero no de las ${c[0]}. También hay una ${c[1]} menos.`, paso: 2 },
+              dosEntreN: { t: `Dividiste las $2$ bolas que salen para el total. Los casos favorables son las ${c[0]}.`, paso: 1 }
+            }, siSinError: 2
+          },
+          key: `d2${r},${z},${dev ? 1 : 0},${c[1]},${o[1]}`, sy: { e: `Rational(${r},${N})*Rational(${n2},${d2})` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Dos eventos independientes', micro: 'cond', gen: R => {
+        const pA = R.pick([[1, 2], [2, 3], [3, 4], [3, 5], [4, 5], [1, 3], [2, 5]]), pB = R.pick([[1, 2], [1, 3], [3, 4], [2, 5], [1, 4], [5, 6]]), w = R.int(0, 2); if (pA[0] * pB[1] === pB[0] * pA[1]) return null;
+        const [x, y, hace, hacen] = R.pick([['Ana', 'Beto', 'acierte', 'acierten'], ['Rosa', 'Iván', 'llegue a tiempo', 'lleguen a tiempo'], ['la alarma 1', 'la alarma 2', 'funcione', 'funcionen']]);
+        const A = F(...pA), B = F(...pB), nA = sub(1, A), nB = sub(1, B);
+        const u = w === 0 ? A : nA, v = w === 1 ? nB : B, ans = mul(u, v), otraW = w === 0 ? mul(nA, nB) : mul(A, B);
+        const M1 = x[0].toUpperCase() + x.slice(1);
+        const pide = w === 0 ? `los dos ${hacen}`.replace('los dos', x.startsWith('la') ? 'las dos' : 'los dos') : w === 1 ? `ninguno ${hace}`.replace('ninguno', x.startsWith('la') ? 'ninguna' : 'ninguno') : `${x} NO ${hace} y ${y} sí`;
+        const pasos = [];
+        if (w > 0) pasos.push({ t: tx`${M1} NO: $1 - ${fr(A)} = ${fr(nA)}$.`, por: ['¿Por qué restar de $1$?', 'Que pase o que no pase cubre todos los casos. Juntas suman $1$.'] });
+        if (w === 1) pasos.push({ t: tx`${y[0].toUpperCase() + y.slice(1)} NO: $1 - ${fr(B)} = ${fr(nB)}$.`, por: ['¿Por qué hacer lo mismo otra vez?', 'Piden que tampoco pase lo segundo.'] });
+        pasos.push({ t: tx`Multiplica: $${fr(u)}\cdot ${fr(v)} = \dfrac{${u.n * v.n}}{${u.d * v.d}}$.`, por: ['¿Por qué se multiplica?', 'Deben pasar las dos cosas, y una no cambia a la otra.'] });
+        pasos.push(simpPaso(u.n * v.n, u.d * v.d, ans));
+        const iM = pasos.length - 1;
+        return X(NX(ans, [{ v: add(u, v), mis: 'suma-prob', e: 'suma' }, { v: otraW, mis: 'prob-complemento', e: 'otra' }, { v: sub(1, ans), mis: 'prob-complemento', e: 'contrario' }, { v: w === 2 ? mul(A, nB) : mul(nA, B), mis: 'prob-complemento', e: 'mezcla' }], { pos: true, max: 1 }), {
+          q: `La probabilidad de que ${x} ${hace} es $${fr(A)}$ y la de que ${y} ${hace} es $${fr(B)}$. Lo que hace ${x.startsWith('la') ? 'una' : 'uno'} no cambia lo que hace ${x.startsWith('la') ? 'la otra' : 'el otro'}. ¿Cuál es la probabilidad de que ${pide}?`,
+          sol: {
+            v: 2, piden: `La probabilidad de que ${pide}.`,
+            metodo: { f: 'eventos-seguidos', t: 'Son eventos independientes: uno no cambia al otro. Para que pasen los dos, se multiplica.' },
+            pasos, comp: 'Revisa el tamaño: el resultado debe ser menor que cada una de las dos fracciones que multiplicaste.',
+            si: {
+              suma: { t: 'Sumaste. Para que pasen las dos cosas se multiplica; sumar puede dar más de $1$.', paso: iM },
+              otra: { t: w === 0 ? 'Calculaste que no pase ninguna de las dos. Piden que pasen las dos.' : `Usaste las probabilidades de que sí ${hace}. Lee otra vez qué piden.`, paso: 1 },
+              contrario: { t: 'Restaste el resultado de $1$. Eso es lo contrario de lo que piden.', paso: iM },
+              mezcla: { t: 'Cambiaste quién sí y quién no. Vuelve a leer qué piden de cada uno.', paso: 1 }
+            }, siSinError: iM
+          },
+          key: `d3${pA},${pB},${w},${x}`, sy: { e: `${PY(u)}*${PY(v)}` }
+        });
+      } },
+      { d: 2, kind: 'problema', tipo: 'Condicional con porcentajes', micro: 'cond', gen: R => {
+        const B = R.pick([20, 25, 30, 40, 50, 60, 75, 80]), AB = R.pick([5, 10, 12, 15, 18, 20, 24, 30, 36, 45]); if (AB >= B) return null; const ans = F(AB, B), v100 = 100 * AB / B; if (!Number.isInteger(v100)) return null;
+        const [c1, c2, c2s] = R.pick([['tiene perro', 'tiene gato', 'tenga gato'], ['estudia inglés', 'estudia francés', 'estudie francés'], ['practica un deporte', 'toca un instrumento', 'toque un instrumento']]);
+        return X(NX(v100, [{ v: AB, mis: 'condicional', e: 'total' }, { v: B - AB, mis: 'calculo', e: 'resta' }, { v: F(B * AB, 100), mis: 'condicional', e: 'producto' }, { v: B, mis: 'lectura', e: 'soloCondicion' }], { pos: true, max: 100, u: '\\%' }), {
+          q: `En un colegio, el ${B} % de los estudiantes ${c1}, y el ${AB} % ${c1} y además ${c2}. Se elige al azar a alguien que ${c1}. ¿Cuál es la probabilidad de que también ${c2s}?`,
+          sol: {
+            v: 2, piden: `De los que cumplen «${c1}», qué porcentaje cumple también lo otro.`,
+            metodo: { f: 'probabilidad-condicional', t: 'Divide los que cumplen las dos cosas para los que cumplen la que ya se sabe.' },
+            pasos: [
+              { t: `Imagina $100$ estudiantes: $${B}$ cumplen lo que ya se sabe.`, por: ['¿Por qué imaginar $100$?', `Los porcentajes son «de cada $100$». Así el $${B}\\,\\%$ son $${B}$ personas.`] },
+              { t: `De esos $${B}$, cumplen las dos cosas $${AB}$.`, por: [`¿Los $${AB}$ están dentro de los $${B}$?`, `Sí. Quien cumple las dos cosas también cumple la primera.`] },
+              { t: tx`Divide: $\dfrac{${AB}}{${B}} = ${fr(ans)}$.`, por: [`¿Por qué abajo va $${B}$ y no $100$?`, 'Ya se sabe que cumple la primera. Los demás quedan fuera.'] },
+              { t: `En porcentaje: $${fr(ans)}\\cdot 100 = ${v100}$. Es el $${v100}\\,\\%$.`, por: ['¿Por qué se multiplica por $100$?', 'Un porcentaje dice cuántos de cada $100$.'] }
+            ],
+            comp: `Revisa al revés: el $${v100}\\,\\%$ de $${B}$ es $${AB}$, porque $${num(v100 / 100)}\\cdot ${B} = ${AB}$.`,
+            si: {
+              total: { t: `$${AB}\\,\\%$ es sobre TODOS los estudiantes. Aquí ya se sabe algo del elegido.`, paso: 3 },
+              resta: { t: 'Restaste los porcentajes. Piden qué parte es uno del otro: se divide.', paso: 3 },
+              producto: { t: `Multiplicaste. El $${AB}\\,\\%$ ya es de los que cumplen las dos cosas.`, paso: 2 },
+              soloCondicion: { t: 'Diste el porcentaje de lo que ya se sabe.', paso: 1 }
+            }, siSinError: 3
+          },
+          key: `d4${B},${AB},${c1}`, sy: { e: `Rational(${AB},${B})*100` }
+        });
+      } },
+      { d: 3, kind: 'pasos', tipo: 'Al menos una vez', micro: 'cond', gen: R => {
+        const [q, p, k, txt, ev] = R.pick([[2, 1, 2, 'Se lanza una moneda normal 2 veces.', 'salga al menos una cara'], [2, 1, 3, 'Se lanza una moneda normal 3 veces.', 'salga al menos un sello'], [2, 1, 4, 'Se lanza una moneda normal 4 veces.', 'salga al menos una cara'], [6, 1, 2, 'Se lanza un dado normal 2 veces.', 'salga al menos un seis'], [3, 1, 2, 'Una ruleta tiene 3 partes iguales y una es premio. Se gira 2 veces.', 'salga premio al menos una vez'], [4, 1, 2, 'Una ruleta tiene 4 partes iguales y una es premio. Se gira 2 veces.', 'salga premio al menos una vez'], [4, 1, 3, 'En una prueba, cada pregunta tiene 4 opciones y una sola es correcta. Alguien responde 3 preguntas al azar.', 'acierte al menos una'], [5, 2, 2, 'Una deportista acierta 2 de cada 5 tiros. Lanza 2 tiros.', 'acierte al menos uno'], [3, 2, 2, 'Un equipo gana 2 de cada 3 partidos. Juega 2 partidos.', 'gane al menos uno'], [10, 1, 2, 'Uno de cada 10 boletos tiene premio. Alguien compra un boleto en 2 rifas distintas.', 'gane al menos una vez']]);
+        const no = F(q - p, q), nk = Math.pow(q - p, k), qk = Math.pow(q, k), ans = F(qk - nk, qk);
+        return X(NX(ans, [{ v: F(nk, qk), mis: 'prob-complemento', e: 'ninguna' }, { v: F(k * p, q), mis: 'suma-prob', e: 'suma' }, { v: F(Math.pow(p, k), qk), mis: 'lectura', e: 'todas' }, { v: F(p, q), mis: 'lectura', e: 'unaSola' }], { pos: true, max: 1 }), {
+          q: `${txt} ¿Cuál es la probabilidad de que ${ev}?`,
+          sol: {
+            v: 2, piden: `La probabilidad de que ${ev}.`,
+            metodo: { f: 'eventos-seguidos', t: 'Lo contrario de «al menos una vez» es «ninguna vez». Calcula ninguna y réstala de $1$.' },
+            pasos: [
+              { t: tx`Que NO pase en un intento: $1 - ${fr(F(p, q))} = ${fr(no)}$.`, por: ['¿Por qué empezar por lo contrario?', '«Al menos una» junta muchos casos. «Ninguna» es un solo caso.'] },
+              { t: tx`Que no pase ninguna de las $${k}$ veces: $${Array.from({ length: k }, () => fr(no)).join('\\cdot ')} = ${fr(F(nk, qk))}$.`, por: ['¿Por qué se multiplica?', 'Tiene que fallar todas las veces, y un intento no cambia al otro.'] },
+              { t: tx`Al menos una vez: $1 - ${fr(F(nk, qk))} = ${fr(ans)}$.`, por: ['¿Por qué restar de $1$?', 'O pasa alguna vez o no pasa ninguna. Juntas suman $1$.'] }
+            ],
+            comp: tx`Revisa: con $${k}$ intentos la probabilidad debe ser mayor que con uno solo, que es $${fr(F(p, q))}$.`,
+            si: {
+              ninguna: { t: 'Diste la probabilidad de que NO pase ninguna vez. Falta restarla de $1$.', paso: 3 },
+              suma: { t: `Sumaste la probabilidad $${k}$ veces. Con más intentos, eso pasaría de $1$.`, paso: 2 },
+              todas: { t: `Calculaste que pase las $${k}$ veces. «Al menos una» pide una o más.`, paso: 1 },
+              unaSola: { t: 'Diste la probabilidad con un solo intento.', paso: 2 }
+            }, siSinError: 2
+          },
+          key: `d5${txt}${ev}`, sy: { e: `1-Rational(${q - p},${q})**${k}` }
+        });
+      } },
+      { d: 1, kind: 'concepto', tipo: '¿Dependientes o independientes?', gen: R => {
+        const IN = ['Lanzar una moneda y después lanzar un dado.', 'Sacar una bola, devolverla y sacar otra.', 'Lanzar el mismo dado dos veces.', 'Girar dos ruletas distintas.', 'Lanzar dos monedas al mismo tiempo.'];
+        const DE = ['Sacar una carta, guardarla y sacar otra del mismo mazo.', 'Elegir a la presidenta y después a la secretaria del mismo grupo, sin repetir.', 'Sacar dos bolas de una bolsa sin devolver la primera.', 'Comerse un caramelo de una funda y después sacar otro.', 'Elegir al azar a dos estudiantes distintos, uno tras otro.'];
+        const w = R.int(0, 1), ok = R.pick(w ? DE : IN), wr = pickN(R, w ? IN : DE, 4);
+        return X(CON(R, ok, wr.map(t => ({ t, mis: 'sin-devolver', e: 'otro' }))), {
+          q: `¿En cuál de estos casos lo que sale primero ${w ? 'SÍ cambia' : 'NO cambia'} las probabilidades de lo segundo?`, kind: 'concepto',
+          sol: {
+            v: 2, tipo: 'concepto', piden: `El caso en que los dos eventos son ${w ? 'dependientes' : 'independientes'}.`,
+            metodo: { f: 'eventos-seguidos', t: 'Pregúntate: después de lo primero, ¿quedan las mismas opciones para lo segundo?' },
+            pasos: [
+              { t: `Mira este caso: «${ok.replace(/\.$/, '')}».`, por: ['¿Qué hay que comparar?', 'Las opciones que había antes de lo primero y las que quedan para lo segundo.'] },
+              { t: w ? 'Falta algo que ya salió: hay menos opciones para lo segundo.' : 'Las opciones para lo segundo son las mismas de siempre.', por: [w ? '¿Por qué cambia la probabilidad?' : '¿Por qué no cambia la probabilidad?', w ? 'Con una opción menos cambia el total, que va en el denominador.' : 'Lo primero no quita ni agrega nada a lo segundo.'] }
+            ],
+            comp: `Revisa los otros: en todos, lo segundo ${w ? 'tiene las mismas opciones' : 'tiene una opción menos'}.`,
+            si: { otro: { t: w ? 'Ahí lo segundo tiene las mismas opciones, pase lo que pase primero.' : 'Ahí lo que salió primero ya no está. Quedan menos opciones.', paso: 2 } }, siSinError: 2
+          }, key: `d6${ok}` });
+      } }
+    ]
+  };
+
   // =====================================================================================
   // NIVEL 2 · Problemas combinados tipo examen (varios temas en un mismo problema)
   // =====================================================================================
@@ -13998,7 +15127,7 @@
       return out;
     } });
   }
-  const ACT = T.activar || {};
+  const ACT = T.activar || {}, NPAA = (T.opcionesPorEstilo || {}).PAA || 4;
   const TAGS = { EPN: ['EPN'], PAA: ['PAA'], AMBOS: ['EPN', 'PAA'] };
   const SH = T.compartidoConFisica || {};
   const topics = [], niveles = [];
@@ -14008,13 +15137,13 @@
       const c = C[tm.id], nopt = (T.opcionesPorEstilo || {})[tm.etiqueta] || 4;
       const pre = c ? c.preguntas.filter(p => !p.act || ACT[p.act]) : [];
       const main = pre.map(p => wrap(p, nopt, false));
-      // Versiones que solo usan los simulacros PAA: 5 opciones (A–E) y respuesta en cuadrícula.
+      // Versiones que solo usan los simulacros PAA: opción múltiple y respuesta en cuadrícula.
       const hid = [];
       pre.forEach((p, i) => {
         if ((p.tag || tm.etiqueta) === 'EPN') return;                  // la plantilla puede tener su propia etiqueta
         const id = tm.id + '-' + (i + 1);
-        hid.push(Object.assign(wrap(p, 5, false), { id: id + 'p', hidden: true, of: id, grid: false }));
-        if (p.kind !== 'concepto' && p.grid !== false) hid.push(Object.assign(wrap(p, 5, true), { id: id + 'g', hidden: true, of: id, grid: true }));
+        hid.push(Object.assign(wrap(p, NPAA, false), { id: id + 'p', hidden: true, of: id, grid: false }));
+        if (p.kind !== 'concepto' && p.grid !== false) hid.push(Object.assign(wrap(p, NPAA, true), { id: id + 'g', hidden: true, of: id, grid: true }));
       });
       const equiv = [];
       if (SH.ambos && SH.ambos[tm.id]) equiv.push({ sid: 'fis', tid: SH.ambos[tm.id] });

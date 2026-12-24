@@ -6,22 +6,23 @@
   'use strict';
 
   // ---------- Configuración institucional (versionada, editable en Ajustes) ----------
-  const VERIFIED = '27-11-2026';
+  const VERIFIED = '23-12-2026';
   const DEFAULT_EPN = {
-    id: 'epn-2026b', name: 'Simulacro EPN (formato 2026-B)', cycle: '2026-B',
-    // Tiempos según la especificación del curso (guía EPN 2026-B): Matemática 90 min; Física, Química y Lenguaje 120 min.
+    id: 'epn-2027a', name: 'Simulacro EPN (formato 2027-A)', cycle: '2027-A', v: 2,
+    // Lineamientos de admisión de la EPN (Resolución CD-043-2026): 30 preguntas en 90 min y 20 en 40 min por materia.
+    // La guía 2027-A coincide: hasta 90 min para Matemática y hasta 120 para las otras tres JUNTAS.
     sections: [
       { subj: 'mat', count: 30, minutes: 90, weight: 400 },
-      { subj: 'fis', count: 20, minutes: 120, weight: 200 },
-      { subj: 'qui', count: 20, minutes: 120, weight: 200 },
-      { subj: 'len', count: 20, minutes: 120, weight: 200 }
+      { subj: 'fis', count: 20, minutes: 40, weight: 200 },
+      { subj: 'qui', count: 20, minutes: 40, weight: 200 },
+      { subj: 'len', count: 20, minutes: 40, weight: 200 }
     ],
     habilitanteMin: null // la EPN define el mínimo por carrera; no lo inventamos
   };
   const REVIEW_DAYS = [1, 3, 7, 14, 30];
   const ERROR_CATS = {
     desconocimiento: 'No sabía el tema', conceptual: 'Error de concepto', calculo: 'Error de cálculo',
-    lectura: 'Leí mal el enunciado', tiempo: 'Me faltó tiempo', azar: 'Adiviné', examen: 'Fallada en simulacro'
+    lectura: 'Leí mal el enunciado', tiempo: 'Me faltó tiempo', azar: 'Adiviné', examen: 'Fallada en un simulacro o test', diag: 'Fallada en el diagnóstico'
   };
   const DAY = 86400000;
 
@@ -93,7 +94,7 @@
   // key identifica la instancia (los mismos datos), para no repetirla al mismo estudiante.
   function instObj(base, out, seed) {
     let o = out.o.map(x => (typeof x === 'string' ? { t: x } : x));
-    // Matemática: el generador da hasta 5 opciones (la correcta primero); se usan 4 (estilo EPN) o 5 (estilo PAA).
+    // Matemática: el generador da hasta 5 opciones (la correcta primero); se usan 4, como en la EPN y en la PAA vigente.
     if (base.nopt && o.length > base.nopt) o = o.slice(0, base.nopt);
     const texts = o.map(x => x.t);
     if (o.length < 2 || new Set(texts).size !== texts.length) return null;
@@ -152,9 +153,15 @@
     for (const k in b) if (S[k] === undefined) S[k] = b[k];
     if (!S.settings.epn) S.settings.epn = b.settings.epn;
     // Entrega 1: quien ya tenía guardado el formato sin Lenguaje recibe esa sección.
-    if (!S.settings.epn.sections.some(x => x.subj === 'len')) S.settings.epn.sections.push({ subj: 'len', count: 20, minutes: 120, weight: 200 });
-    // Física 2026-B: Física, Química y Lenguaje pasan de 40 a 120 minutos en el simulacro EPN.
-    S.settings.epn.sections.forEach(x => { if (['fis', 'qui', 'len'].includes(x.subj) && x.minutes === 40) x.minutes = 120; });
+    if (!S.settings.epn.sections.some(x => x.subj === 'len')) S.settings.epn.sections.push({ subj: 'len', count: 20, minutes: 40, weight: 200 });
+    // Formato 2027-A: Rumbo daba 120 min a cada una de Física, Química y Lenguaje, pero son 120 entre las tres (40 cada una).
+    // Se corrige una sola vez (v: 2); un tiempo puesto a mano que no sea el viejo de Rumbo se respeta.
+    if (S.settings.epn.v !== 2) {
+      const e = S.settings.epn;
+      e.sections.forEach(x => { if (['fis', 'qui', 'len'].includes(x.subj) && x.minutes === 120) x.minutes = 40; });
+      if (e.cycle === '2026-B') { e.cycle = DEFAULT_EPN.cycle; e.name = DEFAULT_EPN.name; e.id = DEFAULT_EPN.id; }
+      e.v = 2;
+    }
     // Los temas viejos de Física (f1–f6) ya no existen: se quitan sus restos para que nada se rompa.
     for (const k in S.errors) if (!Q[k]) delete S.errors[k];
     for (const k in S.placement) if (!TOPIC[k]) delete S.placement[k];
@@ -287,6 +294,7 @@
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
   // Explicación. Formato 2 de Matemática (mat-expl.js): con la opción elegida (sel) muestra «Si elegiste…» y marca el paso.
   const msol = (q, sel, order) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id, order })
+    : window.RMAT && window.RMAT.explCurso && ['fis', 'qui', 'len'].includes(q.subj) && q.s ? window.RMAT.explCurso(q, sel, order)
     : q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
@@ -406,7 +414,7 @@
         if (opts.cat) e.cat = opts.cat;
         if (opts.seed != null) e.seed = opts.seed;
       } else {
-        S.errors[qid] = { qid, topic: q.topic, subj: q.subj, cat: opts.cat || (mode === 'exam' || mode === 'diag' || mode === 'test' ? 'examen' : ''), box: 0, count: 1, created: Date.now(), last: Date.now(), due: startOfDay(Date.now()) + DAY, status: 'pendiente', reviews: 0, seed: opts.seed };
+        S.errors[qid] = { qid, topic: q.topic, subj: q.subj, cat: opts.cat || (mode === 'diag' ? 'diag' : mode === 'exam' || mode === 'test' ? 'examen' : ''), box: 0, count: 1, created: Date.now(), last: Date.now(), due: startOfDay(Date.now()) + DAY, status: 'pendiente', reviews: 0, seed: opts.seed };
       }
     }
     // Avisar a quien escuche los intentos (la escalera de refuerzo de Matemática, mat-escalera.js).
@@ -416,9 +424,11 @@
   // Materias con su propio sistema de repaso (Matemática: la escalera de refuerzo). Sus fallos siguen en el
   // Registro de errores, pero no entran al repaso de problemas equivalentes, para no repasar dos veces lo mismo.
   const repasoPropio = sid => (window.RUMBO_REPASO_PROPIO || []).includes(sid);
+  // Lo fallado en el diagnóstico de un tema que todavía no estudia no es un repaso: espera a que abra su clase.
+  const sinEstudiar = e => e.cat === 'diag' && !S.lessons[e.topic];
   function dueErrors() {
     const now = Date.now();
-    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now && !repasoPropio(e.subj));
+    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now && !repasoPropio(e.subj) && !sinEstudiar(e));
   }
   // Problema equivalente: otra pregunta del mismo tema y dificultad; si no hay, la original.
   function equivalentOf(qid) {
@@ -451,7 +461,7 @@
   // ---------- Materias bloqueadas ----------
   // Cada materia empieza bloqueada, como un nivel de videojuego, y se abre al terminar su diagnóstico.
   // Cuentan también los diagnósticos hechos antes de esta versión. Los simulacros completos siguen libres.
-  // En Física solo cuenta el diagnóstico nuevo (2026-B), no el de la versión anterior.
+  // En Física solo cuenta el diagnóstico nuevo (2027-A), no el de la versión anterior.
   const isUnlocked = sid => S.exams.some(e => e.kind === 'diag' && e.subj === sid && e.finished && (!SUBJ[sid] || !SUBJ[sid].fisMode || e.fis));
   // Un diagnóstico cuenta como "a medias" solo después de tocar Empezar. Abrir su página para
   // ver cómo funciona no lo empieza.
@@ -471,6 +481,11 @@
   function topicDone(tid) {
     const xs = XS(TOPIC[tid].subj); if (xs && xs.topicDone) return xs.topicDone(tid);
     const m = mastery(tid); return m.passed || m.level >= (TOPIC[tid].base ? 3 : 4);
+  }
+  // Avance de una materia: subtemas listos y total (los listos más los que faltan en su ruta). Es lo que se ve en Hoy y Materias.
+  function avance(sid) {
+    const ok = SUBJ[sid].topics.filter(t => !t.pending && topicDone(t.id)).length, n = ok + courseRoute(sid).length;
+    return { ok, n, pct: n ? Math.round(ok / n * 100) : 0 };
   }
   // ¿Esta base está en tu ruta? Sí, si el diagnóstico la evaluó y no la acertaste completa,
   // o si un tema que te costó la necesita (diagnósticos anteriores).
@@ -625,8 +640,8 @@
 
   // ---------- Vistas ----------
   // ---------- Bienvenida ----------
-  // Se muestra al abrir Rumbo por primera vez, en tres pasos animados: tu nombre, qué es Rumbo y
-  // elegir el curso. Hasta que eliges un curso no se entra a la app. Desde Ajustes se puede ver otra vez.
+  // Se muestra al abrir Rumbo por primera vez, en cuatro pasos animados: tu nombre, qué es Rumbo,
+  // elegir el curso y la fecha del examen (se puede saltar). Hasta que eliges un curso no se entra a la app. Desde Ajustes se puede ver otra vez.
   const COURSES = [
     { id: 'mixto', name: 'Curso mixto USFQ + EPN', desc: 'Prepara a la vez la PAA de la USFQ y el examen de admisión de la Escuela Politécnica Nacional.' }
   ];
@@ -647,8 +662,8 @@
         <p class="muted"${at(1)}>Un programa gratis para prepararte para la universidad. Cada día te dice qué estudiar, a tu ritmo y desde tu nivel.</p>
         <ul class="ifeat">${[
           ['lock', 'Empiezas con un diagnóstico por materia. Cada materia se desbloquea al hacerlo y arranca en tu nivel.'],
-          ['hoy', 'Cada día te propone una misión y te explica por qué es la que más te conviene.'],
-          ['repasos', 'Lo que fallas vuelve como repaso justo antes de que lo olvides.'],
+          ['hoy', 'Cada día te dice qué te toca ahora. Una sola cosa a la vez.'],
+          ['repasos', 'Lo que aprendes vuelve como repaso, justo antes de que lo olvides.'],
           ['simulacros', 'Simulacros con el formato y los tiempos de los exámenes de admisión.']
         ].map(([ic, t], i) => `<li${at(2 + i)}><span class="ific">${icon(ic)}</span><span>${t}</span></li>`).join('')}</ul>
         <p class="small muted"${at(6)}>Tu avance se guarda en este navegador: no necesitas crear una cuenta.</p>
@@ -661,7 +676,11 @@
             <span class="cbody"><b>${c.name}</b><span class="small muted">${c.desc}</span>
             <span class="csubj">${SUBJECTS.map(s => `<span>${sw(s)}${s.name}</span>`).join('')}</span></span>
           </button>`).join('')}</div>
-        <div class="iacts"${at(3)}><button class="btn" id="iback">${icon('left')}Atrás</button><button class="btn primary" id="istart" ${course ? '' : 'disabled'}>Empezar</button></div>`
+        <div class="iacts"${at(3)}><button class="btn" id="iback">${icon('left')}Atrás</button><button class="btn primary" id="inext" ${course ? '' : 'disabled'}>Continuar${icon('right')}</button></div>`,
+      () => `<h1 tabindex="-1"${at(0)}>¿Cuándo es tu examen?</h1>
+        <p class="muted"${at(1)}>Con la fecha, Rumbo reparte tus repasos para que ninguno caiga después. Si todavía no la sabes, sáltalo: puedes ponerla en Ajustes.</p>
+        <div${at(2)}><label class="vh" for="iexd">Fecha de tu examen</label><input type="date" id="iexd" value="${esc(S.profile.examDate || '')}"></div>
+        <div class="iacts"${at(3)}><button class="btn" id="iback">${icon('left')}Atrás</button><button class="btn primary" id="istart">${S.profile.examDate ? 'Empezar' : 'Todavía no sé'}</button></div>`
     ];
     // El fondo, el logo y la tarjeta se dibujan una sola vez; al cambiar de paso solo cambia el
     // contenido de la tarjeta, y la tarjeta ajusta su alto con una transición.
@@ -716,12 +735,15 @@
       app().querySelectorAll('[data-course]').forEach(b => b.onclick = () => {
         course = b.dataset.course;
         app().querySelectorAll('[data-course]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
-        $('#istart').disabled = false;
+        $('#inext').disabled = false;
       });
+      const fx = $('#iexd');
+      if (fx) fx.oninput = () => { $('#istart').textContent = fx.value ? 'Empezar' : 'Todavía no sé'; };
     }
     // Empezar: guarda el curso, la bienvenida se desvanece y entra la app.
     function finish() {
       if (!course || busy) return;
+      const fx = $('#iexd'); if (fx && (fx.value || S.profile.examDate) && fx.value !== (S.profile.examDate || '')) setExamDate(fx.value);
       busy = true;
       S.profile.name = name; S.profile.course = course; save();
       app().querySelector('.intro').classList.add('done');
@@ -748,51 +770,56 @@
     if (diagGoing()) html += resumeNotice(`Tienes el diagnóstico de ${SUBJ[S.diag.subj].name} a medias.`, '#/diagnostico');
     // Sin ninguna materia abierta, lo primero es desbloquear una con su diagnóstico.
     if (!anyOpen) {
-      html += `<div class="card hero"><h3>Desbloquea tu primera materia</h3>
-        <p class="muted">Cada materia empieza con candado y se abre cuando haces su diagnóstico. Es sin tiempo y sin ayuda: sirve para saber desde dónde empiezas, no es una nota. Puedes hacerlos en días distintos; Matemática es la que más pesa.</p>
-        <div class="row">${locked.map(s => `<button class="btn light" data-diag="${s.id}">${icon('lock')}${s.name} · ${diagSize(s.id)} preguntas</button>`).join('')}</div></div>`;
+      const s1 = locked.find(s => s.id === 'mat') || locked[0], otras = locked.filter(s => s !== s1);
+      html += `<div class="card hero"><h3>Empieza por aquí: ${s1.name}</h3>
+        <p class="muted">Son ${diagSize(s1.id)} preguntas para saber desde dónde arrancas. <b>No es una nota.</b> Si no sabes una, marca «No lo sé». No hay tiempo límite: puedes parar y seguir otro día.</p>
+        <div class="row"><button class="btn light" data-diag="${s1.id}">Empezar con ${s1.name}</button></div>
+        <p class="small muted" style="margin:16px 0 0">Conviene ir de una en una. Si prefieres otra, abre ${otras.map((s, i) => `${i ? (i === otras.length - 1 ? ' o ' : ', ') : ''}<a href="#/materia/${s.id}">${s.name}</a>`).join('')}.</p></div>`;
     }
     // Misiones: temas de las materias abiertas y diagnósticos de las bloqueadas, ordenados por puntaje.
     // Un diagnóstico pendiente vale lo mismo que un tema sin empezar de esa materia.
     const missions = anyOpen ? recs.concat(locked.map(s => ({ diag: s, score: s.weight }))).sort((a, b) => b.score - a.score) : [];
     // Física agrega sus propias misiones: concepción errónea (prioridad), repasos espaciados y simulacro EPN.
-    let prim = !due.length;
-    const extra = anyOpen ? XALL().flatMap(x => { if (!x.hoyCards) return []; const c = x.hoyCards(prim); if (c.some(h => /btn primary/.test(h))) prim = false; return c; }) : [];
+    // Cada tarjeta dice su tipo en data-k; aquí se ordenan y solo la primera queda a la vista, con el único botón lleno.
+    const extra = anyOpen ? XALL().flatMap(x => (x.hoyCards ? x.hoyCards(false) : [])) : [];
+    const cards = [], pon = (k, h) => cards.push({ k, h });
     if (missions.length || due.length || extra.length) {
-      html += `<h2>Tu plan de hoy</h2><div class="grid g2">`;
-      if (due.length) html += `<div class="card mission"><h3>Tienes ${due.length} repaso${due.length > 1 ? 's' : ''} pendiente${due.length > 1 ? 's' : ''}</h3><p class="muted small">Problemas equivalentes a los que fallaste. Repasar a tiempo es lo que evita olvidar.</p><a class="btn primary" href="#/repaso">Repasar ahora</a></div>`;
-      extra.forEach(c => { html += c; });
+      if (due.length) pon('repaso', `<div class="card mission"><h3>Repaso de hoy: ${Math.min(10, due.length)} pregunta${due.length > 1 ? 's' : ''}</h3><p class="muted small">Son parecidas a las que fallaste. Repasar unos días después es lo que hace que no se te olvide.${due.length > 10 ? ' Hay más para otros días; hoy alcanza con estas.' : ''}</p><a class="btn" href="#/repaso">Repasar</a></div>`);
+      extra.forEach(c => pon((/data-k="(\w+)"/.exec(c) || [])[1] || 'otro', c));
       missions.slice(0, 2).forEach((r, i) => {
-        const label = i === 0 ? 'Misión principal' : 'Misión secundaria';
-        // Solo la primera misión lleva el botón principal (si no hay repasos, que van antes).
-        const primary = i === 0 && !due.length && !extra.some(c => c.includes('btn primary'));
         if (r.diag) {
           const s = r.diag, going = diagGoing(s.id);
-          html += `<div class="card mission"><h3>Diagnóstico de ${s.name}</h3>
-            <p class="meta">${sw(s)}${s.name} · ${label} · ${diagSize(s.id)}&nbsp;preguntas</p>
+          pon(i ? 'tema2' : 'tema', `<div class="card mission"><h3>Diagnóstico de ${s.name}</h3>
+            <p class="meta">${sw(s)}${s.name} · ${diagSize(s.id)}&nbsp;preguntas</p>
             <p class="muted small">${going ? `Lo tienes a medias. Al terminarlo se desbloquea ${s.name}.` : `${s.name} está bloqueada. Al terminar su diagnóstico se abren sus lecciones y su práctica, empezando por tu nivel.`}</p>
-            <button class="btn ${primary ? 'primary' : ''}" data-diag="${s.id}">${icon('lock')}${going ? 'Continuar el diagnóstico' : 'Hacer el diagnóstico'}</button></div>`;
+            <button class="btn" data-diag="${s.id}">${icon('lock')}${going ? 'Continuar el diagnóstico' : 'Hacer el diagnóstico'}</button></div>`);
           return;
         }
         const t = r.topic, s = SUBJ[t.subj];
         // En ruta rápida (o con la lección ya vista) el botón lleva directo a practicar.
         const toPractice = !s.fisMode && (S.lessons[t.id] || r.fast), next = toPractice ? '#/practica/' + t.id : '#/tema/' + t.id;
-        html += `<div class="card mission"><h3>${esc(t.title)}</h3>
-          <p class="meta">${sw(s)}${s.name} · ${label}${t.base ? ' · Tema de base' : r.fast ? ' · Ruta rápida' : ''} · ≈&nbsp;${t.minutes}&nbsp;min</p>
+        pon(i ? 'tema2' : 'tema', `<div class="card mission"><h3>${esc(t.title)}</h3>
+          <p class="meta">${sw(s)}${s.name}${t.base ? ' · Tema de base' : r.fast ? ' · Ruta rápida' : ''} · ≈&nbsp;${t.minutes}&nbsp;min</p>
           <p class="muted small">${r.why}</p>
-          <a class="btn ${primary ? 'primary' : ''}" href="${next}">${toPractice ? 'Practicar' : 'Ver la lección'}</a></div>`;
+          <a class="btn" href="${next}">${toPractice ? 'Practicar' : S.lessons[t.id] ? 'Seguir donde te quedaste' : 'Empezar'}</a></div>`);
       });
-      if (!missions.length) html += `<div class="card"><h3>¡Dominaste todos los temas cargados!</h3><p class="muted">Haz un simulacro completo para comprobarlo bajo tiempo real.</p></div>`;
-      html += `</div>`;
+      if (!missions.length) pon('tema', `<div class="card mission"><h3>¡Completaste todos los temas!</h3><p class="muted small">Haz un simulacro completo para comprobarlo con tiempo real.</p><a class="btn" href="#/simulacros">Ver los simulacros</a></div>`);
+      // Orden del día: un repaso, un refuerzo, el tema nuevo y después lo demás. Con muchos repasos hechos hoy, el tema nuevo pasa adelante.
+      const ORDEN = ['diag', 'repaso', 'refuerzo', 'tema', 'idea', 'unidad', 'mezcla', 'tarjetas', 'tema2', 'sim', 'otro'];
+      const repHoy = todayAtt.filter(a => a.mode === 'review' || a.mode === 'escalera').length;
+      const rk = c => (c.k === 'tema' && repHoy >= 20 ? 0.5 : ORDEN.indexOf(c.k));
+      const [primera, ...resto] = cards.map((c, i) => [c, i]).sort((a, b) => rk(a[0]) - rk(b[0]) || a[1] - b[1]).map(x => x[0].h);
+      html += `<h2>Ahora te toca</h2><div class="ahora">${primera.replace(/class="btn\s*"/, 'class="btn primary"')}</div>`;
+      if (resto.length) html += `<details class="despues"><summary>Después, si te queda tiempo (${resto.length})</summary><div class="grid g2">${resto.join('')}</div></details>`;
     }
     html += `<h2>Cómo vas</h2><div class="card flush">` + SUBJECTS.map(s => {
       if (!isUnlocked(s.id)) return `<a class="srow locked" href="#/materia/${s.id}">${icon('lock')}<b>${s.name}</b><span class="num">Bloqueada · primero haz su diagnóstico</span>
         <div class="bar" aria-hidden="true"><i style="width:0"></i></div></a>`;
-      const m = subjectMastery(s.id);
-      return `<a class="srow" href="#/materia/${s.id}">${sw(s)}<b>${s.name}</b><span class="num">${m.dominated} de ${m.count} temas dominados · nivel ${dec1(m.avg)}/5</span>
-        <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div></a>`;
+      const v = avance(s.id);
+      return `<a class="srow" href="#/materia/${s.id}">${sw(s)}<b>${s.name}</b><span class="num">${v.ok} de ${v.n} subtemas listos</span>
+        <div class="bar ${s.color}" aria-hidden="true"><i style="width:${v.pct}%"></i></div></a>`;
     }).join('') + `</div>`;
-    if (missions.length) html += `<p class="small muted" style="margin-top:24px">La misión se elige por el peso de la materia en el examen, tu nivel actual y lo que mostró tu diagnóstico. Matemática va primero porque en la EPN es habilitante.</p>`;
+    if (missions.length) html += `<p class="small muted" style="margin-top:24px">Rumbo ordena tu día así: primero los repasos que vencen hoy, después el siguiente tema de tu ruta. Matemática va adelante porque en la EPN solo rinde las otras materias quien la aprueba.</p>`;
     setView(html);
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
     XALL().forEach(x => { if (x.hoyBind) x.hoyBind(); });
@@ -809,9 +836,9 @@
           <h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
           <p class="small muted lockstate"><b>Bloqueada.</b> ${going ? 'Tienes el diagnóstico a medias: termínalo para abrirla.' : `Se desbloquea con su diagnóstico de ${diagSize(s.id)} preguntas.`}</p></a>`;
       }
-      const m = subjectMastery(s.id);
+      const v = avance(s.id);
       return `<a class="card link" href="#/materia/${s.id}"><h3>${sw(s)}${s.name}</h3><p class="meta">${s.tags.join(' · ')}</p><p class="small muted">${s.desc}</p>
-          <div class="bar ${s.color}" aria-hidden="true"><i style="width:${(m.avg / 5) * 100}%"></i></div><p class="small muted">${m.started} de ${m.count} temas empezados · ${m.dominated} dominados</p></a>`;
+          <div class="bar ${s.color}" aria-hidden="true"><i style="width:${v.pct}%"></i></div><p class="small muted">${v.ok} de ${v.n} subtemas listos</p></a>`;
     };
     const nLocked = SUBJECTS.filter(s => !isUnlocked(s.id)).length;
     setView(`<h1>Materias</h1><p class="sub">${nLocked ? 'Cada materia se desbloquea cuando haces su diagnóstico. Después verás sus temas, lecciones y tu nivel en cada uno.' : 'Elige una materia para ver sus temas, lecciones y tu nivel en cada uno.'}</p>
@@ -1144,11 +1171,16 @@
 
   routes.repasos = function () {
     const due = dueErrors();
-    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now() && !repasoPropio(e.subj)).sort((a, b) => a.due - b.due);
-    setView(`<h1>Repasos</h1><p class="sub">Repetición espaciada: cada error vuelve a los 1, 3, 7, 14 y 30 días si lo vas acertando. Si fallas, vuelve a empezar.</p>
-      <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes errores por repasar hoy'}</h3>
-      <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente. Los de Matemática tienen su propio refuerzo, abajo.'}</p>
-      ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
+    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now() && !repasoPropio(e.subj) && !sinEstudiar(e)).sort((a, b) => a.due - b.due);
+    // El mismo número que el globo del menú, y el botón lleva al primero de la lista de Hoy.
+    const total = due.length + XALL().reduce((a, x) => a + (x.dueCount ? x.dueCount() : 0), 0);
+    const tarjetas = total ? XALL().flatMap(x => (x.hoyCards ? x.hoyCards(false) : [])) : [];
+    const dir = due.length ? '#/repaso' : ['repaso', 'refuerzo', 'tarjetas'].map(k => tarjetas.find(c => c.includes(`data-k="${k}"`))).filter(Boolean).map(c => (/<a class="btn[^>]*href="([^"]+)"/.exec(c) || [])[1])[0];
+    const estudio = SUBJECTS.some(s => isUnlocked(s.id) && avance(s.id).ok > 0);
+    setView(`<h1>Repasos</h1><p class="sub">Lo que aprendes vuelve cada vez más espaciado: mañana, a los 3 días, a la semana… Así no se te olvida.</p>
+      <div class="card hero"><h3>${total ? `Hoy tienes ${total} repaso${total > 1 ? 's' : ''}` : estudio ? 'Estás al día' : 'Todavía no tienes repasos'}</h3>
+      <p class="muted">${total ? 'Las preguntas son nuevas, no las mismas que ya viste. Empieza por el primero; los demás están abajo.' : estudio ? (upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Abajo ves cuándo vuelve cada tema.') : 'Aparecen solos cuando termines tu primer subtema.'}</p>
+      ${dir ? `<a class="btn light" href="${dir}">Empezar</a>` : total ? '' : '<a class="btn light" href="#/hoy">Ver lo que me toca ahora</a>'}</div>
       ${XALL().map(x => (x.repasosExtra ? x.repasosExtra() : '')).join('')}
       ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
     XALL().forEach(x => { if (x.repasosBind) x.repasosBind(); });
@@ -1398,16 +1430,34 @@
     if (dg.intro) intro(); else draw();
   };
 
+  // Mini simulacro de 10 preguntas con el ritmo de la EPN: 3 min por pregunta en Matemática y 2 en las demás.
+  const miniMin = sid => { const x = DEFAULT_EPN.sections.find(y => y.subj === sid); return x ? Math.round(10 * x.minutes / x.count) : 25; };
   function startMini(sid) {
     if (!isUnlocked(sid)) return go('#/materia/' + sid);
-    startExam({ kind: 'mini', subj: sid, name: 'Mini simulacro de ' + SUBJ[sid].name, sections: [makeSection(sid, 10, 25, null)] });
+    startExam({ kind: 'mini', subj: sid, name: 'Mini simulacro de ' + SUBJ[sid].name, sections: [makeSection(sid, 10, miniMin(sid), null)] });
   }
-  // Parte de Razonamiento Matemático de la PAA según la guía publicada por la USFQ.
+  // Formato de la PAA vigente (College Board), leído de los temarios de Lenguaje y Matemática.
+  function formatoPAA() {
+    const L = (window.RUMBO_TEMARIO_LEN || {}).examenes || {}, M = ((window.RUMBO_TEMARIO_MAT || {}).examenes || {}).PAA || {};
+    const lec = (L.PAA_LECTURA || {}).secciones || [{}], red = (L.PAA_REDACCION || {}).secciones || [{}], mat = (M.secciones || [{}])[0], g = (M.cuadricula || {}).porSeccion || 0;
+    return { cuadricula: g, partes: [
+      { k: 'lec', nombre: 'Lectura', preguntas: lec[0].preguntas, minutos: lec[0].minutos, respuesta: '4 opciones, una correcta' },
+      { k: 'red', nombre: 'Redacción', preguntas: red[0].preguntas, minutos: red[0].minutos, respuesta: '4 opciones, una correcta' },
+      { k: 'mat', nombre: 'Matemáticas', preguntas: mat.preguntas, minutos: mat.minutos, respuesta: `${mat.preguntas - g} con 4 opciones y ${g} para escribir el resultado` }
+    ] };
+  }
+  // PAA completa: Lectura, Redacción y Matemáticas en ese orden, cada una con su tiempo.
+  function startPAACompleta() {
+    const l = XS('len') || {}, m = XS('mat') || {};
+    const secs = [l.paaLectura, l.paaRedaccion, m.paaMatematica].map(f => (f ? f() : null)).filter(x => x && x.qids.length);
+    if (secs.length) startExam({ kind: 'paa', paa: true, paaFull: true, name: 'Simulacro PAA completo', sections: secs });
+  }
+  // Matemáticas de la PAA (la arma mat-curso.js con el formato de su temario).
   function startPAA() {
     if (XS('mat') && XS('mat').startPAA) return XS('mat').startPAA();
     startExam({ kind: 'paa', subj: 'paa', name: 'Simulacro PAA · Razonamiento Matemático', sections: [makeSection('paa', 25, 30, null)] });
   }
-  // Razonamiento Verbal de la PAA: una parte de 30 preguntas en 35 minutos (guía USFQ).
+  // Lectura de la PAA (la arma len-curso.js con el formato de su temario).
   function startPAAVerbal() {
     if (XS('len') && XS('len').startPAAVerbal) return XS('len').startPAAVerbal();
     startExam({ kind: 'paa', subj: 'len', name: 'Simulacro PAA · Razonamiento Verbal', sections: [makeSection('len', 30, 35, null, null, ['v1', 'v2', 'v3', 'v6'])] });
@@ -1416,23 +1466,33 @@
   const epnTopics = sid => { const ts = SUBJ[sid].topics.filter(t => !t.base); return ts.every(t => t.tags.includes('EPN')) ? null : ts.filter(t => t.tags.includes('EPN')).map(t => t.id); };
   function startEPN() {
     const bp = S.settings.epn;
-    startExam({ kind: 'epn', name: bp.name, cycle: bp.cycle, habilitanteMin: bp.habilitanteMin, sections: bp.sections.filter(x => SUBJ[x.subj] && x.count > 0).map(x => (XS(x.subj) && XS(x.subj).epnSection ? XS(x.subj).epnSection(x) : null) || makeSection(x.subj, x.count, x.minutes, x.weight, null, epnTopics(x.subj))) });
+    // Como en la EPN, el orden de las preguntas es al azar (Lenguaje lo arma aparte: las de un mismo texto van seguidas).
+    startExam({ kind: 'epn', name: bp.name + (carreraEPN() === 'ADE' ? ' · Administración' : ''), cycle: bp.cycle, habilitanteMin: bp.habilitanteMin, sections: seccionesEPN().filter(x => x.count > 0).map(x => (XS(x.subj) && XS(x.subj).epnSection ? XS(x.subj).epnSection(x) : null) || makeSection(x.subj, x.count, x.minutes, x.weight, shuffle(pickQuestions(x.subj, x.count, null, epnTopics(x.subj))))) });
   }
+  // Carrera de la EPN: 'ICT' (Ingeniería, Ciencias y Tecnología: cuatro materias) o 'ADE' (Administración de Empresas:
+  // solo Matemática, 60 %, y Lenguaje, 40 %). Los pesos de ICT se pueden cambiar en Ajustes.
+  const PESO_ADE = { mat: 600, len: 400 };
+  const carreraEPN = () => (S.profile.carreraEPN === 'ADE' ? 'ADE' : 'ICT');
+  const seccionesEPN = () => { const bp = S.settings.epn.sections.filter(x => SUBJ[x.subj]); return carreraEPN() === 'ADE' ? bp.filter(x => PESO_ADE[x.subj]).map(x => Object.assign({}, x, { weight: PESO_ADE[x.subj] })) : bp; };
+  const botonesCarrera = () => `<div class="row" role="group" aria-label="Tu carrera en la EPN" style="gap:8px;margin:8px 0">${[['ICT', 'Ingeniería, Ciencias o Tecnología'], ['ADE', 'Administración de Empresas']].map(([v, l]) => `<button class="btn small ${carreraEPN() === v ? 'primary' : ''}" data-carr="${v}" aria-pressed="${carreraEPN() === v}">${l}</button>`).join('')}</div>`;
+  const ligaCarrera = volver => app().querySelectorAll('[data-carr]').forEach(b => b.onclick = () => { S.profile.carreraEPN = b.dataset.carr; save(); volver(); });
 
+  const ext2 = (u, t) => `<a class="flink" href="${u}">${t}</a>`;
   routes.simulacros = function () {
     const bp = S.settings.epn;
     const hist = S.exams.filter(e => e.finished).slice().reverse();
     setView(`<h1>Simulacros</h1><p class="sub">Modo examen: sin pistas ni respuestas hasta entregar. Tus respuestas se guardan solas aunque cierres el navegador.</p>
       <div class="grid g2">
         <div class="card"><h3>${esc(bp.name)}</h3><p class="meta">EPN · ciclo ${esc(bp.cycle)}</p>
-          <p class="small muted">${bp.sections.filter(x => SUBJ[x.subj]).map(x => `${SUBJ[x.subj].name}: ${x.count} preguntas en ${x.minutes} min`).join(' · ')}. Matemática va primero y es habilitante.${SUBJ.len ? '' : ' Lenguaje se agregará en la próxima fase.'}</p>
-          <p class="small muted">Los tiempos vienen de los lineamientos 2026-B y puedes cambiarlos en Ajustes. Con el banco actual algunas secciones pueden tener menos preguntas que las pedidas.</p>
+          ${botonesCarrera()}
+          <ul class="small">${seccionesEPN().map(x => `<li><b>${SUBJ[x.subj].name}:</b> ${x.count} preguntas en ${x.minutes} min · ${x.weight} puntos</li>`).join('')}</ul>
+          <p class="small muted">4 opciones y sin descuento: responde todas. En la EPN, Matemática va un día y lo demás otro día. Aquí también puedes parar entre una materia y otra: el reloj solo corre cuando empiezas cada una. ${ext2('#/universidades', 'Cómo es el examen')}</p>
           <button class="btn primary" id="epn">Empezar simulacro EPN</button></div>
-        <div class="card"><h3>Simulacro PAA</h3><p class="meta">USFQ · Prueba de Aptitud Académica</p>
-          ${SUBJ.paa || (XS('mat') && XS('mat').startPAA) ? `<p class="small muted">Partes con el formato de la guía de la USFQ. Matemático: ${XS('mat') && XS('mat').startPAA ? '2 secciones de 25 preguntas (30 y 35 minutos), con 5 opciones y respuestas en cuadrícula, sin calculadora' : '25 preguntas en 30 minutos, con cinco opciones y comparaciones'}. Verbal: ${XS('len') && XS('len').paaVerbalTxt ? XS('len').paaVerbalTxt() : '30 preguntas en 35 minutos, con lecturas, oraciones, analogías y redacción'}. Para el formato oficial, usa también el simulador del Portal de Admisiones.</p>
-          <div class="row"><button class="btn primary" id="paa">Empezar simulacro PAA matemático</button>${SUBJ.len ? '<button class="btn" id="paav">Empezar simulacro PAA verbal</button>' : ''}${XS('len') && XS('len').startPAARedaccion ? '<button class="btn" id="paar">Empezar PAA redacción indirecta</button>' : ''}</div>`
-          : `<p class="small muted">Falta el archivo js/data-paa.js en index.html.</p><button class="btn" disabled>No disponible</button>`}</div>
-        <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas en 25 minutos.${SUBJECTS.some(s => !isUnlocked(s.id)) ? ' Las materias con candado se abren con su diagnóstico.' : ''}</p><div class="row">${SUBJECTS.map(s => isUnlocked(s.id)
+        <div class="card"><h3>Simulacro PAA (USFQ)</h3><p class="meta">Prueba de Aptitud Académica · College Board</p>
+          <ul class="small">${formatoPAA().partes.map(p => `<li><b>${p.nombre}:</b> ${p.preguntas} preguntas en ${p.minutos} min</li>`).join('')}</ul>
+          <p class="small muted">4 opciones, sin descuento y sin calculadora. En Matemáticas, ${formatoPAA().cuadricula} respuestas se escriben en una cuadrícula. Puedes hacer una parte sola o las tres seguidas. ${ext2('#/universidades', 'Cómo es el examen')}</p>
+          <div class="row"><button class="btn primary" id="paac">PAA completa</button><button class="btn small" id="paav">Solo Lectura</button><button class="btn small" id="paar">Solo Redacción</button><button class="btn small" id="paa">Solo Matemáticas</button></div></div>
+        <div class="card"><h3>Mini simulacros por materia</h3><p class="small muted">10 preguntas con el ritmo de la EPN: ${miniMin('mat')} minutos en Matemática y ${miniMin('fis')} en las demás.${SUBJECTS.some(s => !isUnlocked(s.id)) ? ' Las materias con candado se abren con su diagnóstico.' : ''}</p><div class="row">${SUBJECTS.map(s => isUnlocked(s.id)
           ? `<button class="btn small" data-mini="${s.id}">${s.name}</button>`
           : `<button class="btn small locked" data-mini="${s.id}" data-tip="${lockTip(s)}">${icon('lock')}${s.name}<span class="vh"> (bloqueada: ${lockTip(s).toLowerCase()})</span></button>`).join('')}</div></div>
         <div class="card"><h3>Diagnósticos</h3><p class="small muted">Sin tiempo. Cada uno desbloquea su materia y ordena tu plan: cada tema queda en ruta rápida, lección normal o empezar por las bases. Puedes repetirlos para medir tu avance.</p><div class="row">${SUBJECTS.map(s => `<button class="btn small" data-diag="${s.id}">${isUnlocked(s.id) ? '' : icon('lock')}${s.name}</button>`).join('')}</div></div>
@@ -1442,6 +1502,8 @@
     if ($('#paa')) $('#paa').onclick = startPAA;
     if ($('#paav')) $('#paav').onclick = startPAAVerbal;
     if ($('#paar')) $('#paar').onclick = () => XS('len').startPAARedaccion();
+    if ($('#paac')) $('#paac').onclick = startPAACompleta;
+    ligaCarrera(routes.simulacros);
     app().querySelectorAll('[data-mini]').forEach(b => b.onclick = () => startMini(b.dataset.mini));
     app().querySelectorAll('[data-diag]').forEach(b => b.onclick = () => startDiagnostic(b.dataset.diag));
   };
@@ -1462,11 +1524,13 @@
       setView(`<h1>${esc(ex.name)}</h1><p class="sub">Sección ${ex.cur + 1} de ${ex.sections.length}</p>
         <div class="card"><h3>${sw(subj)}${subj.name}</h3><p class="meta">${s.qids.length} preguntas${s.minutes ? ' · ' + s.minutes + ' minutos' : ' · sin límite de tiempo'}</p>
         ${s.qids.length < s.requested ? `<p class="small muted">El formato pide ${s.requested}; el banco actual tiene ${s.qids.length} disponibles para esta sección.</p>` : ''}
-        <ul class="small">${ex.introLi ? ex.introLi : ex.paa ? `<li>${s.qids.filter(id => Q[id].grid).length ? `${s.qids.length - s.qids.filter(id => Q[id].grid).length} preguntas con 5 opciones (A a E) y ${s.qids.filter(id => Q[id].grid).length} de respuesta en cuadrícula (4 columnas: cifras, punto decimal y barra de fracción).` : 'Preguntas con 5 opciones (A a E).'} Una incorrecta no resta puntos.</li><li>Sin calculadora. En esta prueba se usa el punto decimal (2.5), como en la PAA.</li>` : ex.kind === 'paa' ? '<li>La mayoría de preguntas tienen 5 opciones; las de comparación tienen 4 opciones fijas. Solo una es correcta.</li>' : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos.</li>'}
+        <ul class="small">${ex.introLi ? ex.introLi : ex.paa ? `<li>${s.qids.filter(id => Q[id].grid).length ? `${s.qids.length - s.qids.filter(id => Q[id].grid).length} preguntas con 4 opciones (A a D) y ${s.qids.filter(id => Q[id].grid).length} de respuesta en cuadrícula (4 columnas: cifras, punto decimal y barra de fracción).` : 'Preguntas con 4 opciones (A a D).'} Una incorrecta no resta puntos: responde todas.</li>${s.subj === 'mat' ? '<li>Sin calculadora. En esta prueba se usa el punto decimal (2.5), como en la PAA.</li>' : ''}` : '<li>Cada pregunta tiene 4 opciones y una sola correcta. Una incorrecta no resta puntos: responde todas.</li>'}
         <li>Puedes marcar preguntas para revisarlas y moverte libremente dentro de la sección.</li>
         ${s.minutes ? '<li>Al acabarse el tiempo, la sección se entrega sola.</li>' : '<li>Si no sabes una, déjala en blanco: el diagnóstico la registra como "sin evidencia".</li>'}
         ${ex.kind === 'epn' || s.subj === 'fis' || ex.epnMat ? '<li>Sin calculadora, como en la EPN.</li>' : ''}
-        ${ex.kind === 'epn' && ex.cur === 0 ? '<li>Matemática es habilitante: en la EPN real, solo quien alcanza el mínimo de su carrera rinde las demás áreas.</li>' : ''}</ul>
+        ${ex.kind === 'epn' && ex.cur === 0 ? '<li>En la EPN, solo quien alcanza el mínimo de Matemática de su carrera rinde las otras materias.</li>' : ''}
+        ${ex.kind === 'epn' && ex.cur === 1 ? '<li>En la EPN, esta parte es otro día. Si quieres, para aquí y sigue mañana: tu avance queda guardado.</li>' : ''}
+        ${ex.sections.length > 1 && ex.cur ? '<li>El reloj de esta parte empieza cuando toques el botón.</li>' : ''}</ul>
         <div class="row"><button class="btn primary" id="begin">Empezar sección</button><button class="btn danger" id="quit">Abandonar examen</button></div></div>`);
       $('#begin').onclick = () => { ensureStarted(); ex.idx = 0; save(); draw(); };
       $('#quit').onclick = abandon;
@@ -1664,23 +1728,38 @@
       <p class="small muted">Cómo se calcula: se miran tus últimos 10 intentos sin pista. Nivel 2 = 50%+ en 3 intentos; 3 = 70%+ en 4; 4 (dominado) = 85%+ en 5; 5 = 95%+ en 8 incluyendo difíciles. "Provisional" significa que más del 40% de tus intentos recientes fueron con ayuda.</p></div>`);
   };
 
+  // Tabla «cómo es el examen»: filas [parte, preguntas, minutos, respuesta].
+  const tablaExamen = (filas, pie) => `<div class="tw"><table><tr><th>Parte</th><th>Preguntas</th><th>Minutos</th><th>Cómo se responde</th></tr>${filas.map(f => `<tr>${f.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}${pie ? `<tr>${pie.map(x => `<td><b>${x}</b></td>`).join('')}</tr>` : ''}</table></div>`;
+  const ext = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   routes.universidades = function () {
-    setView(`<h1>Universidades</h1><p class="sub">Datos oficiales consultados el ${VERIFIED}. Las reglas cambian cada ciclo: confírmalas en las páginas oficiales antes de postular.</p>
-      <div class="grid g2">
-        <div class="card"><h3>Universidad San Francisco de Quito</h3><p class="meta">USFQ · Quito, Cumbayá</p><ul class="small">
-          <li>Puntaje de admisión: 60% promedio de 1.º y 2.º de bachillerato (o nota de grado) + 40% PAA de College Board.</li>
-          <li>PAA: Aptitud Verbal (máx. 1200) + Aptitud Matemática (máx. 1200) = 2400. Incluye un examen de ubicación de inglés que no afecta la admisión.</li>
-          <li>Mínimo publicado para ingresar: 1650. Para solicitar asistencia financiera se publica un mínimo de 1900.</li>
-          <li>Según la <a href="https://www.usfq.edu.ec/sites/default/files/inline-files/Guia_de_Estudio_de_la_Pueba_de_Aptitud.pdf" target="_blank" rel="noopener">Guía de Estudio de la PAA publicada por la USFQ</a>: Razonamiento Verbal (2 partes de 30 preguntas, 35 min cada una), Razonamiento Matemático (2 partes de 25 preguntas, 30 y 35 min) y Redacción Indirecta (30 preguntas, 30 min). Preguntas de 5 opciones, comparaciones y algunas de respuesta abierta. Esa guía usa la escala 200–800 por sección, mientras la página de admisiones habla de 1200 por componente: confirma la versión vigente en el Portal.</li>
-          <li>El Portal de Admisiones ofrece guía de estudios, prueba de práctica y simulador oficiales. Úsalos, son la mejor referencia del formato.</li></ul>
-          <a href="https://www.usfq.edu.ec/es/admisiones/admisiones-pregrado/admisiones-pregrado-estudiantes-nacionales" target="_blank" rel="noopener">Página oficial de admisiones USFQ</a></div>
-        <div class="card"><h3>Escuela Politécnica Nacional</h3><p class="meta">EPN · Quito</p><ul class="small">
-          <li>Áreas para Ingeniería, Ciencias y Tecnología: Matemática, Física, Química y Lenguaje, con preguntas de opción múltiple (4 opciones, una correcta; la incorrecta no resta).</li>
-          <li>Puntaje sobre 1000. Según los lineamientos 2026-B: Matemática 30 preguntas (40%), Física, Química y Lenguaje 20 cada una (20% cada una).</li>
-          <li>Matemática se rinde primero y es habilitante: solo quien alcanza el mínimo de su carrera continúa. La EPN publica ese mínimo; Rumbo no lo inventa.</li>
-          <li>Ojo con los tiempos: Rumbo usa 90 min para Matemática y 120 min para Física, Química y Lenguaje (formato 2026-B con el que se armó el curso), pero la guía de estudio 2026 dice "hasta 60 minutos" por examen. Ajusta los tiempos en Ajustes cuando salga la guía de tu ciclo.</li></ul>
-          <a href="https://www.epn.edu.ec/wp-content/uploads/2026/05/guia_estudio_2026.pdf" target="_blank" rel="noopener">Guía de estudio EPN 2026 (PDF)</a></div>
-      </div>
+    const ep = DEFAULT_EPN.sections.filter(x => SUBJ[x.subj]), PA = formatoPAA();
+    setView(`<h1>Universidades</h1><p class="sub">Cómo es cada examen, según sus documentos oficiales (revisados el ${VERIFIED}). Las reglas cambian cada ciclo: antes de postular, confírmalas en la página de la universidad.</p>
+      <div class="card"><h2 style="margin-top:0">Escuela Politécnica Nacional (EPN)</h2><p class="meta">Quito · admisión ${DEFAULT_EPN.cycle}</p>
+        <h3>El examen</h3>
+        ${tablaExamen(ep.map(x => [SUBJ[x.subj].name, x.count, x.minutes, '4 opciones, una correcta']), ['Total', ep.reduce((a, x) => a + x.count, 0), ep.reduce((a, x) => a + x.minutes, 0), ''])}
+        <ul class="small">
+          <li><b>Son dos días.</b> Un día rindes Matemática. Solo quien alcanza el mínimo de su carrera rinde las otras materias, otro día. La EPN fija y comunica ese mínimo; Rumbo no lo inventa.</li>
+          <li><b>Si fallas, no te restan puntos.</b> Una respuesta incorrecta vale cero, igual que una en blanco: responde todas.</li>
+          <li><b>Es digital y presencial</b>, en los laboratorios de la EPN. Puedes ir y volver entre las preguntas. El orden de las preguntas y de las opciones es al azar; las de un mismo texto salen seguidas.</li>
+          <li><b>Cuánto pesa cada materia</b> (sobre 1000). Ingenierías, Ciencias y Tecnologías: Matemática 400, y Física, Química y Lenguaje 200 cada una. Administración de Empresas: solo Matemática 600 y Lenguaje 400.</li>
+          <li><b>Tu puntaje de postulación</b> es 75 % el examen y 25 % tus antecedentes académicos, más los puntos por acción afirmativa si te corresponden.</li>
+          <li><b>Qué llevar:</b> tu documento de identidad, el comprobante impreso y un lápiz o esferográfico. No se permiten aparatos electrónicos no autorizados. Ningún documento nombra la calculadora: practica sin ella.</li>
+          <li>Si tienes una discapacidad acreditada, tienes 50 % más de tiempo.</li></ul>
+        <p class="small muted">El número de preguntas y los minutos por materia salen de los lineamientos de abril de 2026, los últimos publicados con esa tabla. La guía 2027-A coincide en los tiempos: hasta 90 minutos para Matemática y hasta 120 para las otras tres juntas.</p>
+        <p class="small">Fuentes oficiales: ${ext('https://www.epn.edu.ec/wp-content/uploads/2026/12/4.-Guia_estudio_2027-A.pdf', 'Guía de estudio 2027-A')} · ${ext('https://www.epn.edu.ec/wp-content/uploads/2026/05/3.-Lineamientos-para-la-admision-a-las-carreras-de-Tercer-Nivel.pdf', 'Lineamientos de admisión')} · ${ext('https://www.epn.edu.ec/wp-content/uploads/2026/12/directrices_admision_2dic_cd-signed.pdf', 'Directrices de diciembre de 2026')} · ${ext('https://www.epn.edu.ec/admision-tercer-nivel/', 'Página de admisión, con el cronograma')}</p></div>
+      <div class="card" style="margin-top:16px"><h2 style="margin-top:0">Universidad San Francisco de Quito (USFQ)</h2><p class="meta">Quito, Cumbayá · Prueba de Aptitud Académica (PAA) del College Board</p>
+        <h3>El examen</h3>
+        ${tablaExamen(PA.partes.map(p => [p.nombre, p.preguntas, p.minutos, p.respuesta]).concat([['Inglés', 50, 40, '4 opciones, una correcta']]))}
+        <ul class="small">
+          <li><b>Si fallas, no te restan puntos.</b> Responde todas.</li>
+          <li><b>Lectura</b> trae cuentos, poemas, artículos con gráficos o tablas y dos textos sobre el mismo tema. Algunas preguntas piden la línea que prueba tu respuesta anterior.</li>
+          <li><b>Redacción</b> no pide escribir. Te da textos con las oraciones numeradas y preguntas para quitar, agregar, resumir o unir ideas.</li>
+          <li><b>Matemáticas</b> trae ${PA.cuadricula} preguntas sin opciones: escribes el número en una cuadrícula de 4 columnas. No admite negativos, radicales ni números mixtos. Los ejercicios se resuelven sin calculadora.</li>
+          <li><b>Inglés</b> sirve para ubicarte en un nivel y no afecta tu admisión. Rumbo no lo prepara.</li>
+          <li>El cuadernillo puede traer una parte más, de 30 minutos. Los sitios de preparación dicen que es de prueba y no cuenta; no encontramos la confirmación oficial.</li>
+          <li><b>Tu puntaje de admisión</b> es 60 % notas del colegio y 40 % PAA. La USFQ muestra la PAA sobre 2400: verbal 1200 y matemática 1200. El mínimo de admisión es 1650; Odontología, 1750; Medicina, 1900.</li></ul>
+        <p class="small muted">El formato sale de la prueba de práctica, la guía y el manual del College Board. La USFQ dice en su página que usa la PAA del College Board, pero no publica allí la tabla de preguntas. Compárala con la prueba de práctica de su Portal de Admisiones, que pide una cuenta. Si encuentras una guía con 5 opciones, «completar oraciones» y descuento por error, es la de la prueba anterior.</p>
+        <p class="small">Fuentes: ${ext('https://www.usfq.edu.ec/es/admisiones/admisiones-pregrado/admisiones-pregrado-estudiantes-nacionales', 'Admisiones de la USFQ')} · ${ext('https://pucmm.edu.do/wp-content/uploads/2026/07/guia-estudio-paa.pdf', 'Guía de estudio de la PAA')} · ${ext('https://utp.ac.pa/documentos/2019/pdf/prueba-de-practica.pdf', 'Prueba de práctica de la PAA')} · ${ext('https://utp.ac.pa/sites/default/files/documentos/2024/pdf/paa_al_manual_examinador.pdf', 'Manual del examinador 2024')}</p></div>
       <div class="notice info" style="margin-top:16px">Estos enlaces necesitan internet; el resto de Rumbo funciona sin conexión.</div>`);
   };
 
@@ -1701,11 +1780,12 @@
           <div class="row"><button class="btn primary" id="exp">Descargar copia</button><button class="btn" id="impbtn">Restaurar copia</button><input type="file" id="imp" accept=".json,application/json" hidden></div>
           <p class="small muted" id="impmsg" role="status"></p></div>
       </div>
-      <h2>Formato del simulacro EPN</h2><div class="card"><p class="small muted">Valores del ciclo ${esc(bp.cycle)}. Cámbialos cuando la EPN publique los lineamientos de tu ciclo.</p>
+      <h2>Formato del simulacro EPN</h2><div class="card"><p class="small muted">Valores del ciclo ${esc(bp.cycle)}, según los documentos oficiales (${ext2('#/universidades', 'ver las fuentes')}). No necesitas cambiarlos, salvo que la EPN publique otros para tu ciclo.</p>
+        <p id="carl" style="font-weight:600;margin:0">Mi carrera en la EPN</p>${botonesCarrera()}<p class="small muted" style="margin:0 0 16px">En Administración de Empresas solo se rinde Matemática (600 puntos) y Lenguaje (400).</p>
         <div class="row" style="margin-bottom:12px"><label for="cy">Ciclo</label><input type="text" id="cy" value="${esc(bp.cycle)}" style="width:120px"></div>
         <div class="tw"><table><tr><th>Área</th><th>Preguntas</th><th>Minutos</th><th>Peso (puntos)</th></tr>${bp.sections.map((x, i) => !SUBJ[x.subj] ? '' : `<tr><td>${SUBJ[x.subj].name}</td><td><input type="number" inputmode="numeric" min="0" max="60" data-f="count" data-i="${i}" value="${x.count}" aria-label="${SUBJ[x.subj].name}: preguntas"></td><td><input type="number" inputmode="numeric" min="1" max="300" data-f="minutes" data-i="${i}" value="${x.minutes}" aria-label="${SUBJ[x.subj].name}: minutos"></td><td><input type="number" inputmode="numeric" min="0" max="1000" data-f="weight" data-i="${i}" value="${x.weight}" aria-label="${SUBJ[x.subj].name}: peso en puntos"></td></tr>`).join('')}</table></div>
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
-        <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
+        <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar ${DEFAULT_EPN.cycle}</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
     $('#svexd').onclick = () => { const v = $('#exd').value; if (v && setExamDate(v)) routes.ajustes(); };
     if ($('#rmexd')) $('#rmexd').onclick = () => { setExamDate(''); routes.ajustes(); };
@@ -1739,6 +1819,7 @@
       const h = $('#hab').value.trim(); bp.habilitanteMin = h === '' ? null : Math.max(0, parseInt(h, 10) || 0);
       save(); $('#bpmsg').textContent = 'Guardado.';
     };
+    ligaCarrera(routes.ajustes);
     $('#rsbp').onclick = () => { S.settings.epn = JSON.parse(JSON.stringify(DEFAULT_EPN)); save(); routes.ajustes(); };
     $('#wipe').onclick = () => { if (confirm('¿Seguro? Se borrará todo tu progreso de este navegador.') && confirm('Última confirmación: ¿borrar todo?')) { localStorage.removeItem(KEY); load(); applyTheme(); go('#/hoy'); render(); } };
   };

@@ -69,7 +69,19 @@
     'graf-trayect': { t: 'Creer que la gráfica es el dibujo del camino', exp: 'Una gráfica x–t o v–t no es una foto de la trayectoria: el eje horizontal es el tiempo. Una línea que sube en una x–t significa que la posición aumenta con el tiempo, no que el móvil suba una cuesta.' },
     'vec-suma': { t: 'Sumar vectores como si fueran números', exp: 'Los vectores se suman con su dirección. Solo si apuntan en el mismo sentido sus magnitudes se suman directo. Si son perpendiculares, la resultante sale con Pitágoras; en general, se suman componentes. La resultante de A y B siempre está entre |A − B| y A + B.' },
     'accion-mismo-cuerpo': { t: 'Acción y reacción se anulan entre sí', exp: 'La acción y la reacción actúan sobre cuerpos distintos, así que nunca se anulan entre sí. Para saber si un cuerpo acelera, suma solo las fuerzas que actúan sobre ese cuerpo.' },
-    'indep-mov': { t: 'El movimiento horizontal cambia la caída', exp: 'El movimiento horizontal y el vertical son independientes: la gravedad solo actúa en vertical. Un objeto lanzado horizontalmente tarda lo mismo en caer que uno soltado desde la misma altura.' }
+    'indep-mov': { t: 'El movimiento horizontal cambia la caída', exp: 'El movimiento horizontal y el vertical son independientes: la gravedad solo actúa en vertical. Un objeto lanzado horizontalmente tarda lo mismo en caer que uno soltado desde la misma altura.' },
+    'fuerza-prop-v': { t: 'Más rapidez exige más fuerza', exp: 'La fuerza neta no fija la rapidez: fija cuánto cambia. Con la misma fuerza neta, la rapidez sigue creciendo segundo a segundo.' },
+    'obstaculo-no-fuerza': { t: 'Una mesa o una pared no hacen fuerza', exp: 'La mesa se hunde un poquito, como un resorte duro, y empuja hacia arriba. Si no empujara, el libro caería.' },
+    'rapidez-cte-sin-a': { t: 'Con rapidez constante no hay aceleración', exp: 'La velocidad tiene dirección. Si gira, cambia, aunque la rapidez sea la misma. Ese cambio es la aceleración centrípeta, que apunta al centro.' },
+    'cima-v0': { t: 'En la cima de un tiro parabólico la velocidad es cero', exp: 'En la cima solo es cero la parte vertical de la velocidad. La horizontal no cambia en todo el vuelo. Si toda la velocidad fuera cero, el balón caería recto desde la cima.' },
+    'dist-despl': { t: 'Distancia y desplazamiento son lo mismo', exp: 'La distancia suma todo el camino. El desplazamiento solo mira dónde empezaste y dónde terminaste. Si das una vuelta completa, el desplazamiento es cero.' },
+    'roz-contra-mov': { t: 'El rozamiento siempre apunta hacia atrás', exp: 'El rozamiento se opone a que las superficies resbalen entre sí. Al caminar, tu pie quiere resbalar hacia atrás, y el piso te empuja hacia adelante.' },
+    'terminal-quieto': { t: 'En velocidad terminal el cuerpo ya no baja', exp: 'Lo que vale cero es la aceleración, no la velocidad. El cuerpo sigue bajando, siempre con la misma rapidez.' },
+    'trabajo-esfuerzo': { t: 'Si me canso, hago trabajo', exp: 'En física hay trabajo si la fuerza tiene una parte en la dirección en que se mueve el cuerpo. Sostener una mochila cansa, pero el trabajo sobre ella es cero.' },
+    'camino-importa': { t: 'El trabajo del peso depende del camino', exp: 'Solo cuenta cuánto sube o baja. Por la rampa haces menos fuerza, pero avanzas más metros: sin rozamiento, el producto es el mismo.' },
+    'rebote-igual': { t: 'Rebotar y quedarse pegado dan el mismo impulso', exp: 'Al rebotar hay que frenar la pelota y además devolverla. Por eso el cambio de momento es mayor que si se queda pegada.' },
+    'ec-en-choque': { t: 'En todo choque se conserva la energía cinética', exp: 'En un choque se conserva el momento total si no hay fuerza externa neta. La energía cinética solo se conserva si el choque es elástico.' },
+    'energia-gasta': { t: 'La energía se gasta y desaparece', exp: 'La energía no desaparece: cambia de forma. Lo que se agota es la forma que podemos aprovechar, y casi siempre termina en calor.' }
   };
   // Errores de procedimiento (no son concepciones erróneas, pero también se explican y llevan a una microlección).
   const ERR = {
@@ -81,7 +93,8 @@
     'area-pend': { t: 'Confundir pendiente con área', micro: 'pendiente-area' }, 'tension-peso': { t: 'Creer que la tensión siempre es igual al peso colgado', micro: 'dcl' },
     'h-r': { t: 'Usar la altura en lugar de la distancia al centro', micro: 'radio-orbita' }, 'fs-max': { t: 'Creer que el rozamiento estático siempre vale μs·N', micro: 'dcl' },
     'masa-total': { t: 'Usar una sola masa cuando se mueve todo el conjunto', micro: 'dcl' }, 'impulso': { t: 'Creer que el airbag reduce el cambio de momento', micro: 'pendiente-area' },
-    'energia': { t: 'Ecuación de energía incompleta', micro: 'energia' }, 'trig-angulo': { t: 'Confundir el ángulo con su complemento', micro: 'trig' }
+    'energia': { t: 'Ecuación de energía incompleta', micro: 'energia' }, 'trig-angulo': { t: 'Confundir el ángulo con su complemento', micro: 'trig' },
+    'dcl': { t: 'Olvidar una fuerza o no usar la fuerza neta', micro: 'dcl' }
   };
   // Microlecciones: lo justo del prerrequisito exacto cuando fallas dos veces seguidas el mismo tipo de ejercicio.
   const MICRO = {
@@ -95,7 +108,10 @@
     dcl: { t: 'Diagrama de cuerpo libre', tema: 'f21', html: 'Dibuja solo el cuerpo y solo las fuerzas que actúan SOBRE él: el peso (siempre) y una fuerza por cada cosa que lo toca (normal, rozamiento, tensión, empuje). Nunca dibujes una «fuerza del movimiento» ni una «fuerza centrífuga». Después suma por ejes: $\\sum F_x = m\\,a_x$ y $\\sum F_y = m\\,a_y$.' },
     sci: { t: 'Potencias de 10 y prefijos', tema: 'f03', html: 'Al multiplicar se multiplican los números y se SUMAN los exponentes; al dividir se RESTAN. Prefijos: G $= 10^{9}$, M $= 10^{6}$, k $= 10^{3}$, c $= 10^{-2}$, m $= 10^{-3}$, $\\mu = 10^{-6}$, n $= 10^{-9}$. Ejemplo: $25\\un{\\mu s} = 25 \\times 10^{-6}\\un{s} = 2{,}5 \\times 10^{-5}\\un{s}$.' },
     'radio-orbita': { t: 'Distancia al centro en gravitación', tema: 'f22', html: 'En la ley de gravitación, $r$ es la distancia entre los CENTROS. Para un satélite a una altura $h$: $r = R_T + h$. Si $h = R_T$, entonces $r = 2R_T$ y la gravedad allí es $\\tfrac14$ de la de la superficie.' },
-    energia: { t: 'Plantear la conservación de la energía', tema: 'f34', html: 'Elige un nivel de referencia (h = 0). Escribe la energía mecánica al inicio y al final: $E_c + E_p$ (y $E_e$ si hay resorte). Sin rozamiento: $E_{m,i} = E_{m,f}$. Con rozamiento: $W_{nc} = E_{m,f} - E_{m,i}$, y el trabajo del rozamiento es negativo.' }
+    energia: { t: 'Plantear la conservación de la energía', tema: 'f34', html: 'Elige un nivel de referencia (h = 0). Escribe la energía mecánica al inicio y al final: $E_c + E_p$ (y $E_e$ si hay resorte). Sin rozamiento: $E_{m,i} = E_{m,f}$. Con rozamiento: $W_{nc} = E_{m,f} - E_{m,i}$, y el trabajo del rozamiento es negativo.' },
+    vectores: { t: 'Sumar vectores', tema: 'f12', html: 'Los vectores se suman con su dirección. Con fuerzas de 3 N y 4 N: en la misma dirección suman 7 N; en direcciones contrarias dan 1 N; si son perpendiculares, Pitágoras da 5 N. En otro ángulo, separa cada uno en x e y, suma las x, suma las y, y al final usa Pitágoras. La resultante siempre queda entre la resta y la suma.' },
+    'peso-masa': { t: 'Masa y peso no son lo mismo', tema: 'f22', html: 'La masa se mide en kg y es la misma en todas partes. El peso es la fuerza con que el planeta te atrae: $W = m\\,g$, en newtons. Con 60 kg: en la Tierra pesas $60\\cdot 10 = 600\\un{N}$; en la Luna ($g = 1{,}6\\uf{m}{s^2}$), $60\\cdot 1{,}6 = 96\\un{N}$. Si te piden la masa en otro lugar, no calcules nada: no cambia.' },
+    momento: { t: 'Conservar el momento en un choque', tema: 'f26', html: 'Elige un sentido positivo. Escribe el momento de cada cuerpo, $p = m\\,v$, con su signo. El total antes es igual al total después. Si quedan pegados, se mueven juntos: divide el momento total entre la suma de las masas. Ejemplo: 2 kg a 6 m/s contra 1 kg quieto. El momento es $2\\cdot 6 = 12$, y $12 \\div 3 = 4\\uf{m}{s}$.' }
   };
   const C = {};   // contenido por subtema
 
@@ -104,15 +120,15 @@
   // =====================================================================================
   // ---------- 0.1 Despeje ----------
   const DESP1 = [
-    { f: 'v = \\dfrac{d}{t}', x: 't', ok: 't = \\dfrac{d}{v}', wr: ['t = d\\,v', 't = \\dfrac{v}{d}', 't = d - v'], p: ['v\\,t = d', 't = \\dfrac{d}{v}'] },
-    { f: 'F = m\\,a', x: 'm', ok: 'm = \\dfrac{F}{a}', wr: ['m = F\\,a', 'm = \\dfrac{a}{F}', 'm = F - a'], p: ['\\dfrac{F}{a} = m'] },
-    { f: 'v = v_0 + a\\,t', x: 'a', ok: 'a = \\dfrac{v - v_0}{t}', wr: ['a = \\dfrac{v + v_0}{t}', 'a = \\dfrac{v}{t} - v_0', 'a = (v - v_0)\\,t'], p: ['v - v_0 = a\\,t', 'a = \\dfrac{v - v_0}{t}'] },
-    { f: 'p = m\\,v', x: 'v', ok: 'v = \\dfrac{p}{m}', wr: ['v = p\\,m', 'v = \\dfrac{m}{p}', 'v = p - m'], p: ['\\dfrac{p}{m} = v'] },
-    { f: 'P = \\dfrac{W}{t}', x: 't', ok: 't = \\dfrac{W}{P}', wr: ['t = W\\,P', 't = \\dfrac{P}{W}', 't = W - P'], p: ['P\\,t = W', 't = \\dfrac{W}{P}'] },
-    { f: 'E_p = m\\,g\\,h', x: 'h', ok: 'h = \\dfrac{E_p}{m\\,g}', wr: ['h = E_p\\,m\\,g', 'h = \\dfrac{m\\,g}{E_p}', 'h = \\dfrac{E_p}{m} - g'], p: ['\\dfrac{E_p}{m\\,g} = h'] },
-    { f: 'x = x_0 + v\\,t', x: 't', ok: 't = \\dfrac{x - x_0}{v}', wr: ['t = \\dfrac{x + x_0}{v}', 't = \\dfrac{x}{v} - x_0', 't = (x - x_0)\\,v'], p: ['x - x_0 = v\\,t', 't = \\dfrac{x - x_0}{v}'] },
-    { f: 'W = F\\,d\\cos\\theta', x: 'd', ok: 'd = \\dfrac{W}{F\\cos\\theta}', wr: ['d = W\\,F\\cos\\theta', 'd = \\dfrac{F\\cos\\theta}{W}', 'd = \\dfrac{W\\cos\\theta}{F}'], p: ['\\dfrac{W}{F\\cos\\theta} = d'] },
-    { f: 'F\\,\\Delta t = m\\,\\Delta v', x: '\\Delta t', ok: '\\Delta t = \\dfrac{m\\,\\Delta v}{F}', wr: ['\\Delta t = F\\,m\\,\\Delta v', '\\Delta t = \\dfrac{F}{m\\,\\Delta v}', '\\Delta t = m\\,\\Delta v - F'], p: ['\\Delta t = \\dfrac{m\\,\\Delta v}{F}'] }
+    { f: 'v = \\dfrac{d}{t}', x: 't', ok: 't = \\dfrac{d}{v}', wr: [{ t: '$t = d\\,v$', mis: 'despeje' }, { t: '$t = \\dfrac{v}{d}$', mis: 'despeje' }, { t: '$t = d - v$', mis: 'despeje' }], p: ['v\\,t = d', 't = \\dfrac{d}{v}'] },
+    { f: 'F = m\\,a', x: 'm', ok: 'm = \\dfrac{F}{a}', wr: [{ t: '$m = F\\,a$', mis: 'despeje' }, { t: '$m = \\dfrac{a}{F}$', mis: 'despeje' }, { t: '$m = F - a$', mis: 'despeje' }], p: ['\\dfrac{F}{a} = m'] },
+    { f: 'v = v_0 + a\\,t', x: 'a', ok: 'a = \\dfrac{v - v_0}{t}', wr: [{ t: '$a = \\dfrac{v + v_0}{t}$', mis: 'despeje' }, { t: '$a = \\dfrac{v}{t} - v_0$', mis: 'despeje' }, { t: '$a = (v - v_0)\\,t$', mis: 'despeje' }], p: ['v - v_0 = a\\,t', 'a = \\dfrac{v - v_0}{t}'] },
+    { f: 'p = m\\,v', x: 'v', ok: 'v = \\dfrac{p}{m}', wr: [{ t: '$v = p\\,m$', mis: 'despeje' }, { t: '$v = \\dfrac{m}{p}$', mis: 'despeje' }, { t: '$v = p - m$', mis: 'despeje' }], p: ['\\dfrac{p}{m} = v'] },
+    { f: 'P = \\dfrac{W}{t}', x: 't', ok: 't = \\dfrac{W}{P}', wr: [{ t: '$t = W\\,P$', mis: 'despeje' }, { t: '$t = \\dfrac{P}{W}$', mis: 'despeje' }, { t: '$t = W - P$', mis: 'despeje' }], p: ['P\\,t = W', 't = \\dfrac{W}{P}'] },
+    { f: 'E_p = m\\,g\\,h', x: 'h', ok: 'h = \\dfrac{E_p}{m\\,g}', wr: [{ t: '$h = E_p\\,m\\,g$', mis: 'despeje' }, { t: '$h = \\dfrac{m\\,g}{E_p}$', mis: 'despeje' }, { t: '$h = \\dfrac{E_p}{m} - g$', mis: 'despeje' }], p: ['\\dfrac{E_p}{m\\,g} = h'] },
+    { f: 'x = x_0 + v\\,t', x: 't', ok: 't = \\dfrac{x - x_0}{v}', wr: [{ t: '$t = \\dfrac{x + x_0}{v}$', mis: 'despeje' }, { t: '$t = \\dfrac{x}{v} - x_0$', mis: 'despeje' }, { t: '$t = (x - x_0)\\,v$', mis: 'despeje' }], p: ['x - x_0 = v\\,t', 't = \\dfrac{x - x_0}{v}'] },
+    { f: 'W = F\\,d\\cos\\theta', x: 'd', ok: 'd = \\dfrac{W}{F\\cos\\theta}', wr: [{ t: '$d = W\\,F\\cos\\theta$', mis: 'despeje' }, { t: '$d = \\dfrac{F\\cos\\theta}{W}$', mis: 'despeje' }, { t: '$d = \\dfrac{W\\cos\\theta}{F}$', mis: 'despeje' }], p: ['\\dfrac{W}{F\\cos\\theta} = d'] },
+    { f: 'F\\,\\Delta t = m\\,\\Delta v', x: '\\Delta t', ok: '\\Delta t = \\dfrac{m\\,\\Delta v}{F}', wr: [{ t: '$\\Delta t = F\\,m\\,\\Delta v$', mis: 'despeje' }, { t: '$\\Delta t = \\dfrac{F}{m\\,\\Delta v}$', mis: 'despeje' }, { t: '$\\Delta t = m\\,\\Delta v - F$', mis: 'despeje' }], p: ['\\Delta t = \\dfrac{m\\,\\Delta v}{F}'] }
   ];
   const DESP2 = [
     { f: 'E_c = \\tfrac{1}{2}m\\,v^2', x: 'v', ok: 'v = \\sqrt{\\dfrac{2E_c}{m}}', wr: [{ t: '$v = \\dfrac{2E_c}{m}$', mis: 'cuadrado' }, { t: '$v = \\sqrt{\\dfrac{E_c}{2m}}$', mis: 'mitad' }, { t: '$v = \\sqrt{\\dfrac{E_c}{m}}$', mis: 'mitad' }, { t: '$v = \\dfrac{\\sqrt{2E_c}}{m}$', mis: 'cuadrado' }], p: ['2E_c = m\\,v^2', 'v^2 = \\dfrac{2E_c}{m}', 'v = \\sqrt{\\dfrac{2E_c}{m}}'] },
@@ -164,9 +180,9 @@
           sol: { datos: ['r = ' + D(r, 'm'), 'a_c = ' + D(ac, 'm/s^2')], incog: 'v', principio: 'Despeja v y reemplaza al final.', pasos: [['a_c = \\dfrac{v^2}{r}'], ['v = \\sqrt{a_c\\,r}'], ['v = \\sqrt{' + D(ac, 'm/s^2') + '\\cdot ' + D(r, 'm') + '} = \\sqrt{' + n(v * v) + '\\uf{m^2}{s^2}}']], res: 'v = ' + D(v, 'm/s'), verif: `$${n(v)}^2 / ${n(r)} = ${n(ac)}$ ✓` } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Despeje en dos pasos', micro: 'cuadrado', gen: R => {
-        const v0 = R.pick([0, 2, 4, 6, 10]), v = v0 + R.pick([2, 4, 6, 10]), d = R.pick([2, 4, 5, 8, 10, 16, 20]), a = (v * v - v0 * v0) / (2 * d);
-        if (!Number.isInteger(a * 4) || a > 25) return null;
-        const who = R.pick(['Un ciclista', 'Un auto', 'Un tren del Metro de Quito', 'Una moto']);
+        const v0 = R.pick([0, 2, 4, 6, 10]), v = v0 + R.pick([2, 4, 6, 10]), d = R.pick([5, 8, 10, 16, 20, 25, 40, 50]), a = (v * v - v0 * v0) / (2 * d);
+        if (!Number.isInteger(a * 4) || a > 8) return null;
+        const who = a <= 1.5 ? 'Un tren del Metro de Quito' : a <= 2.5 && v <= 12 ? 'Un ciclista' : R.pick(['Un auto', 'Una moto']);
         return X(NUM(a, 'm/s^2', [{ v: (v - v0) * (v - v0) / (2 * d), mis: 'cuadrado' }, { v: (v * v - v0 * v0) / d, mis: 'mitad' }, { v: (v * v + v0 * v0) / (2 * d), mis: 'signo' }, { v: (v - v0) / (2 * d), mis: 'cuadrado' }]), {
           q: `${who} pasa de ${U(v0, 'm/s')} a ${U(v, 'm/s')} en ${U(d, 'm')} con aceleración constante. Usa $v^2 = v_0^2 + 2a\\,d$ para hallar la aceleración.`,
           sol: { datos: ['v_0 = ' + D(v0, 'm/s'), 'v = ' + D(v, 'm/s'), 'd = ' + D(d, 'm')], incog: 'a', principio: 'Despeja a: primero pasa $v_0^2$ restando y después divide para $2d$.', pasos: [['v^2 = v_0^2 + 2a\\,d'], ['v^2 - v_0^2 = 2a\\,d', 'a = \\dfrac{v^2 - v_0^2}{2d}'], ['a = \\dfrac{(' + D(v, 'm/s') + ')^2 - (' + D(v0, 'm/s') + ')^2}{2\\cdot ' + D(d, 'm') + '} = \\dfrac{' + n(v * v - v0 * v0) + '}{' + n(2 * d) + '}\\uf{m}{s^2}']], res: 'a = ' + D(a, 'm/s^2'), verif: `$${n(v0)}^2 + 2\\cdot ${n(a)}\\cdot ${n(d)} = ${n(v * v)} = ${n(v)}^2$ ✓` } });
@@ -293,10 +309,10 @@
         const div = R.int(0, 1), a = R.pick([2, 3, 4]), b = R.pick([2, 3]), m = R.int(-8, 8), k = R.int(-6, 6);
         if (m === 0 || k === 0) return null;
         const va = div ? a * b : a, vb = b, e = div ? m - k : m + k, ans = div ? (a) * Math.pow(10, e) : a * b * Math.pow(10, e);
-        const fmt = x => L.sci(x, 1);
+        const fmt = x => { const m = x / Math.pow(10, Math.floor(Math.log10(x) + 1e-9)); return L.sci(x, Math.abs(m - Math.round(m)) < 1e-6 ? 1 : 2); };
         return X(NUM(ans, '', [{ v: div ? a * Math.pow(10, m + k) : a * b * Math.pow(10, m - k), mis: 'prefijo' }, { v: (div ? a : a * b) * Math.pow(10, m * k), mis: 'prefijo' }, { v: (div ? a : a * b) * Math.pow(10, -e), mis: 'prefijo' }, { v: ans * 10, mis: 'prefijo' }], { f: fmt, noExtra: true }), {
           q: div ? `Calcula sin calculadora: $\\dfrac{${va} \\times 10^{${m}}}{${vb} \\times 10^{${k}}}$` : `Calcula sin calculadora: $(${va} \\times 10^{${m}})(${vb} \\times 10^{${k}})$`,
-          sol: { principio: div ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[div ? '\\dfrac{' + va + '}{' + vb + '}\\times 10^{' + m + ' - (' + k + ')} = ' + a + '\\times 10^{' + e + '}' : va + '\\cdot ' + vb + '\\times 10^{' + m + ' + (' + k + ')} = ' + a * b + '\\times 10^{' + e + '}']], res: fmt(ans), verif: 'Revisa el signo del exponente: ' + (div ? 'al dividir para $10^{' + k + '}$ el exponente ' + (k > 0 ? 'baja' : 'sube') + '.' : 'al multiplicar por $10^{' + k + '}$ el exponente ' + (k > 0 ? 'sube' : 'baja') + '.') },
+          sol: { principio: div ? 'Divide los números y RESTA los exponentes.' : 'Multiplica los números y SUMA los exponentes.', pasos: [[div ? '\\dfrac{' + va + '}{' + vb + '}\\times 10^{' + m + ' - ' + (k < 0 ? '(' + k + ')' : k) + '} = ' + a + '\\times 10^{' + e + '}' : va + '\\cdot ' + vb + '\\times 10^{' + m + ' + ' + (k < 0 ? '(' + k + ')' : k) + '} = ' + a * b + '\\times 10^{' + e + '}'].concat(!div && a * b >= 10 ? [fmt(ans)] : [])], res: fmt(ans), verif: 'Revisa el signo del exponente: ' + (div ? 'al dividir para $10^{' + k + '}$ el exponente ' + (k > 0 ? 'baja' : 'sube') + '.' : 'al multiplicar por $10^{' + k + '}$ el exponente ' + (k > 0 ? 'sube' : 'baja') + '.') },
           key: [div, a, b, m, k].join()
         });
       } },
@@ -317,7 +333,7 @@
         const isA = ctx[3] === 'área';
         return X(NUM(ans, ctx[2], [{ v: p, mis: 'cifras' }, { v: L.sig(p, 3), mis: 'cifras' }, { v: L.sig(p, 1), mis: 'cifras' }, { v: Math.round(p * 10000) / 1000, mis: 'prefijo' }, { v: L.round(a + b, 2), mis: 'despeje' }], { f: x => L.n(x) + '\\un{' + ctx[2] + '}', noExtra: true }), {
           q: isA ? `${ctx[0]} $${n(a)}\\un{m}$ por $${n(b)}\\un{m}$. ¿Cuál es su área, escrita con las cifras significativas correctas?` : `${ctx[0]} $${n(a)}\\un{m/s}$ durante $${n(b)}\\un{s}$. ¿Cuál es la distancia recorrida, escrita con las cifras significativas correctas?`,
-          sol: { principio: 'Al multiplicar, el resultado lleva tantas cifras significativas como el dato con menos cifras (aquí, 2).', pasos: [[n(a) + '\\cdot ' + n(b) + ' = ' + n(p, 3)], ['\\text{redondeo a 2 cifras: } ' + n(ans, 1)]], res: (isA ? 'A' : 'd') + ' = ' + D(ans, ctx[2], 1), verif: 'El dato $' + n(a) + '$ tiene 2 cifras; dar más cifras aparentaría una precisión que la medida no tiene.' },
+          sol: { principio: 'Al multiplicar, el resultado lleva tantas cifras significativas como el dato con menos cifras (aquí, 2).', pasos: [[n(a) + '\\cdot ' + n(b) + ' = ' + n(p, 3)], ['\\text{redondeo a 2 cifras: } ' + n(ans)]], res: (isA ? 'A' : 'd') + ' = ' + D(ans, ctx[2]), verif: 'El dato $' + n(a) + '$ tiene 2 cifras; dar más cifras aparentaría una precisión que la medida no tiene.' },
           key: 'cs' + a + b + isA
         });
       } }
@@ -328,7 +344,7 @@
   C.f04 = {
     objetivo: ['Pasar de km/h a m/s y al revés', 'Convertir gramos, minutos, horas y centímetros al SI', 'Revisar si una fórmula es posible con el análisis dimensional'],
     teoria: BOARD({
-      idea: '<p>Las fórmulas de física funcionan si TODOS los datos están en el Sistema Internacional (SI): metro, kilogramo y segundo. Un dato en km/h o en gramos sin convertir es el error más común del examen.</p>',
+      idea: '<p>Las fórmulas de física funcionan si todas las unidades son del mismo sistema. Usa siempre el Sistema Internacional (SI): metro, kilogramo y segundo. Un dato en km/h o en gramos sin convertir es el error más común del examen.</p>',
       ley: '$1\\uf{km}{h} = \\dfrac{1000\\un{m}}{3600\\un{s}} = \\dfrac{1}{3{,}6}\\uf{m}{s}$: de km/h a m/s se divide entre 3,6; de m/s a km/h se multiplica por 3,6.<br>$1\\un{g} = 10^{-3}\\un{kg}$, $1\\un{min} = 60\\un{s}$, $1\\un{h} = 3600\\un{s}$, $1\\un{cm} = 10^{-2}\\un{m}$, $1\\un{cm^2} = 10^{-4}\\un{m^2}$.',
       si: '<p>Antes de reemplazar en cualquier fórmula. Para revisar un resultado: si una fórmula da m/s cuando pediste metros, hay un error.</p>',
       no: '<p>No hace falta convertir cuando solo comparas dos datos en la misma unidad (por ejemplo, «¿cuántas veces más rápido?»).</p>',
@@ -339,7 +355,7 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'km/h ↔ m/s', micro: 'kmh', gen: R => {
         const ms = R.pick([5, 10, 15, 20, 25, 30, 35]), kmh = ms * 3.6, inv = R.int(0, 1) === 1;
-        const who = R.pick(['Un bus del Metro de Quito', 'Un ciclista', 'Un auto en la Simón Bolívar', 'Un tren', 'Un atleta en bicicleta']);
+        const who = ms <= 10 ? R.pick(['Un ciclista', 'Un tren del Metro de Quito', 'Un bus']) : R.pick(['Un auto en la Simón Bolívar', 'Un tren', 'Una moto']);
         if (!inv) return X(NUM(ms, 'm/s', [{ v: kmh * 3.6, mis: 'kmh' }, { v: kmh / 36, mis: 'kmh' }, { v: kmh, mis: 'kmh' }, { v: kmh / 60, mis: 'kmh' }]), {
           q: `${who} va a ${U(kmh, 'km/h')}. ¿Cuál es su rapidez en m/s?`,
           sol: { datos: ['v = ' + D(kmh, 'km/h')], incog: 'v\\ (\\mathrm{m/s})', principio: '$1\\uf{km}{h} = \\dfrac{1000\\un{m}}{3600\\un{s}}$: se divide entre 3,6.', pasos: [['v = ' + D(kmh, 'km/h') + '\\cdot \\dfrac{1000\\un{m}}{1\\un{km}}\\cdot \\dfrac{1\\un{h}}{3600\\un{s}} = \\dfrac{' + n(kmh) + '}{3{,}6}\\uf{m}{s}']], res: 'v = ' + D(ms, 'm/s'), verif: 'El número en m/s siempre es menor que en km/h (el segundo es mucho más corto que la hora).' } });
@@ -486,13 +502,13 @@
         { q: 'Una gráfica x–t de un auto es una recta que sube. ¿Qué describe?', ok: 'El auto se aleja del origen con velocidad constante.', wr: [{ t: 'El auto sube una cuesta recta.', mis: 'graf-trayect' }, { t: 'El auto acelera uniformemente.', mis: 'graf-altura' }, { t: 'El auto está quieto en una posición alta.', mis: 'graf-altura' }], s: 'En x–t una recta inclinada tiene pendiente constante: velocidad constante. No es una cuesta: la gráfica no es el camino.', fig: { kind: 'graf', pts: [[0, 0], [8, 40]], yl: 'x (m)' }, k: 'sube' }
       ]) },
       { d: 3, kind: 'grafica', tipo: 'Comparar pendientes', micro: 'pendiente-area', gen: R => {
-        const a = R.pick([10, 20]), b = R.pick([5, 10]), c = R.pick([30, 40]);
+        const [a, b, c] = R.pick([[30, 10, 5], [40, 10, 20], [40, 20, 10], [30, 5, 10], [10, 30, 5], [10, 40, 20], [20, 40, 10], [5, 30, 10]]);   // el tramo más empinado nunca es el último: así no coincide con la parte más alta
         const pts = [[0, 0], [2, a], [4, a + b], [6, a + b + c]];
         const sl = [a / 2, b / 2, c / 2], names = ['entre 0 s y 2 s', 'entre 2 s y 4 s', 'entre 4 s y 6 s'];
-        const best = sl.indexOf(Math.max(...sl)), high = 2;
-        if (sl.filter(x => x === sl[best]).length > 1) return null;
+        const best = sl.indexOf(Math.max(...sl));
+        if (best === 2) return null;
         return X(CON(R, `Es mayor ${names[best]}.`, names.filter((_, i) => i !== best).map((t, i) => ({ t: `Es mayor ${t}.`, mis: 'graf-altura' })).concat([{ t: 'Es la misma en todo el recorrido.' }])), {
-          q: 'La gráfica muestra la posición de un corredor. ¿En qué intervalo su rapidez es mayor?',
+          q: 'La gráfica muestra la posición de un auto. ¿En qué intervalo su rapidez es mayor?',
           fig: { kind: 'graf', pts, yl: 'x (m)' },
           sol: `La rapidez es la pendiente de cada tramo: ${sl.map((v, i) => names[i] + ', $' + n(v) + '\\uf{m}{s}$').join('; ')}. La parte más alta de la gráfica no es la más rápida: ahí solo está más lejos del origen.`,
           key: 'cmp' + a + b + c
@@ -532,7 +548,7 @@
       ]) },
       { d: 2, kind: 'concepto', tipo: 'Masa e inercia', gen: CV([
         R => { const m = R.pick([2, 5, 20]); return { q: `Un astronauta empuja una caja de ${U(m, 'kg')} en la Luna y otra igual en la Tierra, sobre superficies sin rozamiento. ¿En cuál le cuesta más cambiar su velocidad horizontal?`, ok: 'Le cuesta lo mismo: la inercia depende de la masa, que es igual.', wr: [{ t: 'En la Tierra, porque la caja pesa más.', mis: 'masa-peso' }, { t: 'En la Luna, porque hay menos gravedad.', mis: 'masa-peso' }, { t: 'En la Luna no hay inercia.', mis: 'orbita-sin-g' }], s: 'La inercia es la masa, y la masa no cambia de un lugar a otro. El peso sí cambia, pero el peso es vertical y no se opone al empuje horizontal (sin rozamiento).', k: 'luna' + m }; },
-        R => { const a = R.pick([2, 3, 4]); return { q: `Un camión vacío y el mismo camión cargado (con ${a} veces más masa) van a la misma velocidad. ¿Cuál es más difícil de detener?`, ok: 'El cargado, porque tiene más masa (más inercia).', wr: [{ t: 'Los dos igual: van a la misma velocidad.', mis: 'fuerza-mov' }, { t: 'El vacío, porque es más liviano y rebota.', mis: 'choque-grande' }, { t: 'Depende solo del motor.' }], s: 'A igual velocidad, el de más masa tiene más inercia y necesita más fuerza (o más tiempo) para detenerse.', k: 'camion' + a }; },
+        R => { const a = R.pick([2, 3, 4]); return { q: `Un camión vacío y el mismo camión cargado (con ${a} veces más masa) van a la misma velocidad. ¿Cuál es más difícil de detener?`, ok: 'El cargado, porque tiene más masa (más inercia).', wr: [{ t: 'Los dos igual: van a la misma velocidad.', mis: 'fuerza-mov' }, { t: 'El vacío, porque es más liviano y rebota.' }, { t: 'Depende solo del motor.' }], s: 'A igual velocidad, el de más masa tiene más inercia y necesita más fuerza (o más tiempo) para detenerse.', k: 'camion' + a }; },
         { q: '¿En qué unidad se mide la inercia de un cuerpo?', ok: 'En kilogramos (kg): la inercia es la masa.', wr: [{ t: 'En newtons (N): la inercia es una fuerza.', mis: 'masa-peso' }, { t: 'En m/s: depende de la velocidad.', mis: 'impetu' }, { t: 'En kg·m/s: es el momento lineal.', mis: 'impetu' }], s: 'La inercia es la resistencia a cambiar de velocidad y se mide con la masa, en kg. No es una fuerza ni depende de la velocidad.', k: 'unidad' }
       ]) },
       { d: 2, kind: 'concepto', tipo: 'Trayectoria al soltar', gen: CV([
@@ -573,6 +589,7 @@
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'Fuerzas en la misma línea', micro: 'vectores', gen: R => {
         const a = R.pick([20, 30, 40, 50, 60, 80]), b = R.pick([10, 15, 25, 35]), same = R.int(0, 1) === 1;
+        if (!same && b >= a) return null;   // si gana el otro equipo, la respuesta no es «hacia el este»
         const ans = same ? a + b : a - b;
         const who = R.pick([['Dos personas empujan un carro', 'empuja'], ['Dos perros jalan un trineo', 'jala'], ['Dos remolcadores mueven un bote', 'jala']]);
         return X(NUM(ans, 'N', [{ v: same ? a - b : a + b, mis: 'vec-suma' }, { v: Math.sqrt(a * a + b * b), mis: 'vec-suma' }, { v: (a + b) / 2, mis: 'vec-suma' }]), {
@@ -583,6 +600,7 @@
       { d: 2, kind: 'problema', tipo: 'Vectores perpendiculares', micro: 'vectores', gen: R => {
         const ctx = R.pick([['N', 'Dos fuerzas perpendiculares actúan sobre un mismo punto', 'F'], ['m', 'Un excursionista camina hacia el este y luego hacia el norte', 'd'], ['m/s', 'Una lancha avanza respecto al agua mientras el río la arrastra en dirección perpendicular', 'v']]);
         const [a, b, c] = R.pick(TRIPLE.slice(0, 6)), k = ctx[2] === 'v' || c > 20 ? 1 : R.pick([1, 10]), A = a * k, B = b * k, Cc = c * k;
+        if (ctx[2] === 'v' && c > 10) return null;   // ríos y lanchas con rapideces reales
         return X(NUM(Cc, ctx[0], [{ v: A + B, mis: 'vec-suma' }, { v: B - A, mis: 'vec-suma' }, { v: A * A + B * B, mis: 'cuadrado' }]), {
           q: ctx[2] === 'F' ? `${ctx[1]}: ${U(A, 'N')} hacia el este y ${U(B, 'N')} hacia el norte. ¿Cuál es la magnitud de la fuerza neta?` : ctx[2] === 'd' ? `${ctx[1]}: ${U(A, 'm')} al este y ${U(B, 'm')} al norte. ¿Cuál es la magnitud de su desplazamiento total?` : `${ctx[1]}: la lancha va a ${U(A, 'm/s')} hacia el norte respecto al agua y la corriente la lleva a ${U(B, 'm/s')} hacia el este. ¿Cuál es la magnitud de su velocidad respecto a la orilla?`,
           fig: { kind: 'vec', vs: ctx[2] === 'v' ? [{ x: 0, y: a, l: 'v_l' }, { x: b, y: 0, l: 'v_r' }] : [{ x: a, y: 0, l: ctx[2] === 'F' ? 'F_1' : 'd_1' }, { x: 0, y: b, l: ctx[2] === 'F' ? 'F_2' : 'd_2' }], modo: ctx[2] === 'F' ? 'paralelogramo' : 'cola', res: 'R', c: ctx[2] === 'v' ? 'V' : ctx[2] === 'F' ? 'F' : 'I', escala: k === 1 ? undefined : false },
@@ -593,7 +611,7 @@
         const askX = th === 30 ? false : th === 60 ? true : R.int(0, 1) === 1, ans = F * (askX ? c : s), oth = F * (askX ? s || 0.87 : c || 0.87);
         const ctx = R.pick(['Una persona jala una maleta con una correa', 'Un niño jala un carrito con una cuerda', 'Un tractor jala un tronco con un cable']);
         return X(NUM(ans, 'N', [{ v: oth, mis: 'cos-sen' }, { v: F, mis: 'componentes' }, { v: F - ans, mis: 'vec-suma' }]), {
-          q: `${ctx} que forma ${th}° con la horizontal. La tensión es de ${U(F, 'N')}. ¿Cuánto vale la componente ${askX ? 'horizontal (la que lo hace avanzar)' : 'vertical (la que tiende a levantarlo)'}?`,
+          q: `${ctx} que forma ${th}° con la horizontal. La tensión es de ${U(F, 'N')}. ¿Cuánto vale la componente ${askX ? 'horizontal (la que hace avanzar)' : 'vertical (la que jala hacia arriba)'}?`,
           fig: { kind: 'dcl', m: '', suelo: 1, fuerzas: [{ a: th, l: 'T', m: 0.85 }, askX ? { a: 0, l: 'T_x', m: 0.85 * Math.cos(th * Math.PI / 180), dash: true } : { a: 90, l: 'T_y', m: 0.85 * Math.sin(th * Math.PI / 180), dash: true }], arcos: [{ a1: 0, a2: th, l: th + '°' }] },
           sol: { datos: ['T = ' + D(F, 'N'), '\\theta = ' + th + '^{\\circ}'], incog: askX ? 'T_x' : 'T_y', principio: 'Ángulo medido desde la horizontal: $T_x = T\\cos\\theta$, $T_y = T\\sen\\theta$.', pasos: [[askX ? 'T_x = T\\cos\\theta' : 'T_y = T\\sen\\theta'], [(askX ? 'T_x' : 'T_y') + ' = ' + D(F, 'N') + '\\cdot ' + n(askX ? c : s)]], res: (askX ? 'T_x' : 'T_y') + ' = ' + D(ans, 'N'), verif: th === 37 || th === 53 ? `$\\sqrt{${n(F * 0.6)}^2 + ${n(F * 0.8)}^2} = ${n(F)}$ ✓` : 'Cada componente es menor que T ✓' }, key: 'tc' + th + F + askX + ctx });
       } },
@@ -609,8 +627,8 @@
       } },
       { d: 2, kind: 'concepto', tipo: 'Rango de la resultante', micro: 'vectores', gen: R => {
         const a = R.pick([3, 4, 5, 6, 8]), b = a + R.pick([2, 3, 4, 5]), lo = b - a, hi = a + b, ins = R.int(lo + 1, hi - 1), out = hi + R.int(1, 4);
-        return X(CON(R, `$${ins}\\un{N}$, si forman el ángulo adecuado.`, [{ t: `$${out}\\un{N}$, si apuntan en el mismo sentido.`, mis: 'vec-suma' }, { t: `Solo $${hi}\\un{N}$: las fuerzas siempre se suman.`, mis: 'vec-suma' }, { t: `$${Math.max(0, lo - 1) || 0.5}\\un{N}$, si apuntan en sentidos opuestos.`.replace('0.5', '0{,}5'), mis: 'vec-suma' }, { t: `Solo $${lo}\\un{N}$: siempre se restan.`, mis: 'vec-suma' }]), {
-          q: `Sobre un cuerpo actúan solo dos fuerzas, de ${U(a, 'N')} y ${U(b, 'N')}. ¿Cuál de estos valores PUEDE tener la fuerza neta?`,
+        return X(CON(R, `Puede valer $${ins}\\un{N}$, si forman el ángulo adecuado.`, [{ t: `Puede valer $${out}\\un{N}$, si apuntan en el mismo sentido.`, mis: 'vec-suma' }, { t: `Solo puede valer $${hi}\\un{N}$: las fuerzas siempre se suman.`, mis: 'vec-suma' }, { t: `Puede valer $${Math.max(0, lo - 1) || 0.5}\\un{N}$, si apuntan en sentidos opuestos.`.replace('0.5', '0{,}5'), mis: 'vec-suma' }, { t: `Solo puede valer $${lo}\\un{N}$: siempre se restan.`, mis: 'vec-suma' }]), {
+          q: `Sobre un cuerpo actúan solo dos fuerzas, de ${U(a, 'N')} y ${U(b, 'N')}. ¿Cuál de estas afirmaciones sobre la fuerza neta es correcta?`,
           sol: `La resultante de dos vectores está entre $|${b} - ${a}| = ${lo}\\un{N}$ (sentidos opuestos) y $${a} + ${b} = ${hi}\\un{N}$ (mismo sentido). Cualquier valor intermedio se logra con algún ángulo; ${out} N es imposible.`, key: 'rango' + a + b + ins
         });
       } },
@@ -667,7 +685,7 @@
           sol: { datos: ['m = ' + D(m, 'kg'), 'F = ' + D(F, 'N'), '\\theta = ' + th + '^{\\circ}'], incog: 'N', principio: 'En vertical no hay aceleración: $\\sum F_y = 0$. La componente vertical de F ' + (up ? 'ayuda a sostener la caja' : 'la aprieta contra el piso') + '.', pasos: [[up ? 'N + F\\sen\\theta - m\\,g = 0' : 'N - F\\sen\\theta - m\\,g = 0'], [up ? 'N = m\\,g - F\\sen\\theta' : 'N = m\\,g + F\\sen\\theta'], ['N = ' + D(m * 10, 'N') + (up ? ' - ' : ' + ') + D(F, 'N') + '\\cdot ' + n(s)]], res: 'N = ' + D(N, 'N'), verif: 'La normal ' + (up ? 'disminuye' : 'aumenta') + ' respecto a mg = ' + m * 10 + ' N, como se espera ✓' }, conv: 'Convención: hacia arriba es positivo.', key: 'nf' + m + F + th + up });
       } },
       { d: 2, kind: 'problema', tipo: 'Bloque quieto en un plano inclinado', micro: 'trig', gen: R => {
-        const th = R.pick([37, 53, 30]), m = R.pick([2, 4, 5, 10, 20]), [s, c] = TRIG[th], askN = th === 30 ? false : R.int(0, 1) === 1, mg = m * 10;
+        const th = R.pick([37, 37, 30]), m = R.pick([2, 4, 5, 10, 20]), [s, c] = TRIG[th], askN = th === 30 ? false : R.int(0, 1) === 1, mg = m * 10;
         const ans = askN ? mg * c : mg * s;
         return X(NUM(ans, 'N', [{ v: mg, mis: 'normal-mg' }, { v: askN ? mg * s : mg * (c || 0.87), mis: 'cos-sen' }, { v: askN ? m * c : m * s, mis: 'masa-peso' }]), {
           q: `Un bloque de ${U(m, 'kg')} está quieto sobre un plano inclinado ${th}°. ¿Cuánto vale ${askN ? 'la fuerza normal' : 'la fuerza de rozamiento estático que lo sostiene'}?`, g: 10,
@@ -677,12 +695,12 @@
       { d: 3, kind: 'pasos', tipo: 'Cuerpo colgado de dos cuerdas', micro: 'componentes', gen: R => {
         const kind = R.pick(['sim', 'sim', 'asim']);
         if (kind === 'sim') {
-          const th = R.pick([30, 37, 53]), s = { 30: 0.5, 37: 0.6, 53: 0.8 }[th], m = R.pick([2, 3, 4, 6, 8, 12, 24]), W = m * 10, T = W / (2 * s);
+          const th = R.pick([37, 53]), s = { 37: 0.6, 53: 0.8 }[th], m = R.pick([2, 3, 4, 6, 8, 12, 24]), W = m * 10, T = W / (2 * s);
           if (!Number.isInteger(T * 2)) return null;
-          return X(NUM(T, 'N', [{ v: W / 2, mis: 'vec-suma' }, { v: W / (2 * ({ 30: 0.87, 37: 0.8, 53: 0.6 }[th])), mis: 'cos-sen' }, { v: W, mis: 'tension-peso' }]), {
+          return X(NUM(T, 'N', [{ v: W / 2, mis: 'vec-suma' }, { v: W / (2 * ({ 37: 0.8, 53: 0.6 }[th])), mis: 'cos-sen' }, { v: W, mis: 'tension-peso' }]), {
             q: `Un adorno de ${U(m, 'kg')} cuelga quieto de dos cuerdas iguales; cada una forma ${th}° con el techo horizontal. ¿Cuál es la tensión de cada cuerda?`, g: 10,
             fig: { kind: 'cuerdas', a1: th, a2: th, m: 'm' },
-            sol: { datos: ['m = ' + D(m, 'kg'), '\\theta = ' + th + '^{\\circ}'], incog: 'T', fig: { kind: 'dcl', cuerpo: 'punto', fuerzas: [{ a: 180 - th, l: 'T_1' }, { a: th, l: 'T_2' }, { a: 270, l: 'mg', m: 0.6 }] }, principio: 'Equilibrio en el nudo. Por simetría $T_1 = T_2 = T$; las componentes horizontales se anulan.', pasos: [['\\textstyle\\sum F_y = 0:\\quad 2T\\sen\\theta - m\\,g = 0'], ['T = \\dfrac{m\\,g}{2\\sen\\theta}'], ['T = \\dfrac{' + D(W, 'N') + '}{2\\cdot ' + n(s) + '}']], res: 'T = ' + D(T, 'N'), verif: th === 30 ? 'Con 30°, cada cuerda soporta tanto como el peso completo: cuerdas muy abiertas se tensan mucho.' : 'La tensión es mayor que mg/2 = ' + W / 2 + ' N porque las cuerdas están inclinadas ✓' }, conv: 'Convención: hacia arriba y hacia la derecha son positivos.', key: 'sim' + th + m });
+            sol: { datos: ['m = ' + D(m, 'kg'), '\\theta = ' + th + '^{\\circ}'], incog: 'T', fig: { kind: 'dcl', cuerpo: 'punto', fuerzas: [{ a: 180 - th, l: 'T_1' }, { a: th, l: 'T_2' }, { a: 270, l: 'mg', m: 0.6 }] }, principio: 'Equilibrio en el nudo. Por simetría $T_1 = T_2 = T$; las componentes horizontales se anulan.', pasos: [['\\textstyle\\sum F_y = 0:\\quad 2T\\sen\\theta - m\\,g = 0'], ['T = \\dfrac{m\\,g}{2\\sen\\theta}'], ['T = \\dfrac{' + D(W, 'N') + '}{2\\cdot ' + n(s) + '}']], res: 'T = ' + D(T, 'N'), verif: 'La tensión es mayor que mg/2 = ' + W / 2 + ' N porque las cuerdas están inclinadas ✓' }, conv: 'Convención: hacia arriba y hacia la derecha son positivos.', key: 'sim' + th + m });
         }
         const m = R.pick([5, 10, 15, 20, 25, 50]), W = m * 10, ask1 = R.int(0, 1) === 1, T1 = 0.6 * W, T2 = 0.8 * W, ans = ask1 ? T1 : T2;
         return X(NUM(ans, 'N', [{ v: ask1 ? T2 : T1, mis: 'cos-sen' }, { v: W / 2, mis: 'vec-suma' }, { v: W, mis: 'tension-peso' }]), {
@@ -715,14 +733,14 @@
       si: '<p>Cuando la aceleración es constante. Si no te dan el tiempo, usa $v^2 = v_0^2 + 2a\\,\\Delta x$. Si te dan una gráfica v–t: pendiente = a, área = desplazamiento.</p>',
       no: '<p>No uses estas ecuaciones si la aceleración cambia en el tramo (divídelo en tramos). No mezcles km/h con segundos.</p>',
       unid: '<p>$x$ en m, $t$ en s, $v$ en m/s, $a$ en $\\mathrm{m/s^2}$. Un auto que frena tiene $a$ negativa (con el sentido del movimiento como positivo).</p>',
-      extra: '<h4>Gráficas</h4><p>x–t: pendiente = velocidad (recta = MRU; curva = MRUV). v–t: pendiente = aceleración; área = desplazamiento. a–t: área = cambio de velocidad. Cuando v = 0 un instante, la aceleración puede no ser cero.</p>'
+      extra: '<h4>Gráficas</h4><p>x–t: pendiente = velocidad (recta = MRU; parábola = MRUV). v–t: pendiente = aceleración; área = desplazamiento. a–t: área = cambio de velocidad. Cuando v = 0 un instante, la aceleración puede no ser cero.</p>'
     }),
     ej: [[1, 5], [3, 2], [5, 8]],
     errores: ['Usar 72 km/h como si fueran 72 m/s.', 'Olvidar el ½ o el cuadrado del tiempo en $\\tfrac12 a t^2$.', 'Poner la aceleración de frenado como positiva.', 'Pensar que si v = 0 en un instante, la aceleración también es 0.', 'Leer la gráfica como si fuera el camino.'],
     preguntas: [
       { d: 1, kind: 'problema', tipo: 'MRU con conversión', micro: 'kmh', gen: R => {
         const kmh = R.pick([18, 36, 54, 72, 90, 108]), v = kmh / 3.6, t = R.pick([10, 20, 30, 40, 60, 120]), d = v * t, ask = R.pick(['d', 't']);
-        const who = R.pick(['Un bus del Metro de Quito', 'Un ciclista', 'Un auto', 'Una moto', 'Un tren']);
+        const who = kmh <= 36 ? R.pick(['Un ciclista', 'Un tren del Metro de Quito', 'Un bus']) : R.pick(['Un auto', 'Una moto', 'Un tren']);
         if (ask === 'd') return X(NUM(d, 'm', [{ v: kmh * t, mis: 'kmh' }, { v: kmh * 3.6 * t, mis: 'kmh' }, { v: v / t, mis: 'despeje' }, { v: d / 2, mis: 'mitad' }]), {
           q: `${who} va a ${U(kmh, 'km/h')} constantes durante ${U(t, 's')}. ¿Qué distancia recorre?`,
           sol: { datos: ['v = ' + D(kmh, 'km/h') + ' = ' + D(v, 'm/s'), 't = ' + D(t, 's')], incog: 'd', principio: 'MRU (velocidad constante): $d = v\\,t$, con todo en el SI.', pasos: [['d = v\\,t'], ['d = ' + D(v, 'm/s') + '\\cdot ' + D(t, 's')]], res: 'd = ' + D(d, 'm'), verif: `En km: $${n(kmh)}\\cdot \\dfrac{${t}}{3600} = ${n(d / 1000)}\\un{km}$ ✓` }, key: 'mrud' + kmh + t });
@@ -730,15 +748,15 @@
           q: `${who} recorre ${U(d, 'm')} a ${U(kmh, 'km/h')} constantes. ¿Cuánto tiempo tarda?`,
           sol: { datos: ['d = ' + D(d, 'm'), 'v = ' + D(kmh, 'km/h') + ' = ' + D(v, 'm/s')], incog: 't', principio: 'MRU: $d = v\\,t$, con la velocidad en m/s.', pasos: [['d = v\\,t'], ['t = \\dfrac{d}{v}'], ['t = \\dfrac{' + D(d, 'm') + '}{' + D(v, 'm/s') + '}']], res: 't = ' + D(t, 's'), verif: `$${n(v)}\\cdot ${t} = ${n(d)}$ ✓` }, key: 'mrut' + kmh + t });
       } },
-      { d: 2, kind: 'problema', tipo: 'MRUV: velocidad o distancia', micro: 'mitad', gen: R => {
+      { d: 2, kind: 'problema', tipo: 'MRUV: velocidad o distancia', micro: 'despeje', gen: R => {
         const v0k = R.pick([0, 18, 36, 54, 72]), v0 = v0k / 3.6, a = R.pick([1, 2, 3, 4, 5]), t = R.pick([2, 4, 5, 6, 10]), v = v0 + a * t, d = v0 * t + a * t * t / 2, ask = R.pick(['v', 'd']);
         if (v > 45) return null;
         const who = R.pick(['Un auto', 'Una moto', 'Un tren del Metro']);
         const st = `${who} que va a ${v0k ? U(v0k, 'km/h') : 'partir del reposo'} acelera a ${U(a, 'm/s^2')} durante ${U(t, 's')}.`.replace('va a partir del reposo', 'parte del reposo y');
         if (ask === 'v') return X(NUM(v, 'm/s', [{ v: v0k + a * t, mis: 'kmh' }, { v: a * t, mis: 'signo' }, { v: v0 + a * t * t, mis: 'cuadrado' }, { v: v0 - a * t, mis: 'signo' }]), {
           q: st + ' ¿Qué rapidez tiene al final?',
-          sol: { datos: ['v_0 = ' + D(v0, 'm/s'), 'a = ' + D(a, 'm/s^2'), 't = ' + D(t, 's')], incog: 'v', principio: 'MRUV: $v = v_0 + a\\,t$.', pasos: [['v = v_0 + a\\,t'], ['v = ' + D(v0, 'm/s') + ' + ' + D(a, 'm/s^2') + '\\cdot ' + D(t, 's')]], res: 'v = ' + D(v, 'm/s'), verif: `Es ${L.t(v * 3.6)} km/h: razonable para ${who.toLowerCase()} ✓` }, key: 'mruvv' + v0k + a + t });
-        return X(NUM(d, 'm', [{ v: v0k * t + a * t * t / 2, mis: 'kmh' }, { v: v0 * t + a * t * t, mis: 'mitad' }, { v: v0 * t + a * t / 2, mis: 'cuadrado' }, { v: v * t, mis: 'fuerza-mov' }]), {
+          sol: { datos: ['v_0 = ' + D(v0, 'm/s'), 'a = ' + D(a, 'm/s^2'), 't = ' + D(t, 's')], incog: 'v', principio: 'MRUV: $v = v_0 + a\\,t$.', pasos: [['v = v_0 + a\\,t'], ['v = ' + D(v0, 'm/s') + ' + ' + D(a, 'm/s^2') + '\\cdot ' + D(t, 's')]], res: 'v = ' + D(v, 'm/s'), verif: `Cada segundo la rapidez sube $${n(a)}\\uf{m}{s}$. En ${t} s sube $${n(a * t)}\\uf{m}{s}$ ✓` }, key: 'mruvv' + v0k + a + t });
+        return X(NUM(d, 'm', [{ v: v0k * t + a * t * t / 2, mis: 'kmh' }, { v: v0 * t + a * t * t, mis: 'mitad' }, { v: v0 * t + a * t / 2, mis: 'cuadrado' }, { v: v * t, mis: 'area-pend' }]), {
           q: st + ' ¿Qué distancia recorre en ese tiempo?',
           sol: { datos: ['v_0 = ' + D(v0, 'm/s'), 'a = ' + D(a, 'm/s^2'), 't = ' + D(t, 's')], incog: 'd', principio: 'MRUV: $d = v_0\\,t + \\tfrac12 a\\,t^2$.', pasos: [['d = v_0\\,t + \\tfrac{1}{2}a\\,t^2'], ['d = ' + D(v0, 'm/s') + '\\cdot ' + D(t, 's') + ' + \\tfrac{1}{2}\\cdot ' + D(a, 'm/s^2') + '\\cdot (' + D(t, 's') + ')^2']], res: 'd = ' + D(d, 'm'), verif: `Con la velocidad media: $\\dfrac{${n(v0)} + ${n(v)}}{2}\\cdot ${t} = ${n(d)}$ ✓`, chk: 1 }, key: 'mruvd' + v0k + a + t, chk: { eq: [(v0 + v) / 2 * t, d] } });
       } },
@@ -766,14 +784,14 @@
       { d: 2, kind: 'concepto', tipo: 'Interpretar gráficas de movimiento', micro: 'pendiente-area', gen: CV([
         R => { const t1 = R.pick([2, 3, 4]); return { q: 'La gráfica v–t de la figura es de una pelota lanzada hacia arriba. En el instante en que su velocidad es cero, ¿cuánto vale su aceleración?', fig: { kind: 'graf', pts: [[0, 10 * t1 / 2], [t1 / 2, 0], [t1, -10 * t1 / 2]], yl: 'v (m/s)', ymin: -10 * t1 / 2 }, ok: 'Es igual a la pendiente: $-10\\un{m/s^2}$ (hacia abajo).', wr: [{ t: 'Cero, porque la velocidad es cero.', mis: 'v0-a0' }, { t: 'No se puede saber con la gráfica.', mis: 'graf-altura' }, { t: '$+10\\un{m/s^2}$, porque cambia de sentido.', mis: 'signo-g' }], s: 'La aceleración es la pendiente de la gráfica v–t, y la recta tiene la misma pendiente en todos sus puntos, incluido donde corta el eje. Que v sea cero un instante no hace cero a la aceleración: justo ahí la velocidad está cambiando de positiva a negativa.', k: 'cero' + t1 }; },
         { q: 'Una gráfica x–t de un auto es una curva que se hace cada vez más empinada (como una parábola que sube). ¿Qué describe?', fig: { kind: 'graf', pts: [[0, 0], [1, 1], [2, 4], [3, 9], [4, 16]], yl: 'x (m)' }, ok: 'El auto va cada vez más rápido (acelera).', wr: [{ t: 'El auto sube por una cuesta cada vez más empinada.', mis: 'graf-trayect' }, { t: 'El auto va con velocidad constante.', mis: 'graf-altura' }, { t: 'El auto va cada vez más lento.', mis: 'graf-altura' }], s: 'La pendiente de x–t es la velocidad: si la curva se empina, la velocidad aumenta. No es una cuesta: el eje horizontal es el tiempo.', k: 'parab' },
-        { q: 'Dos autos A y B: en la gráfica x–t, la recta de A es más empinada que la de B y ambas empiezan en el mismo punto. ¿Qué se puede afirmar?', fig: { kind: 'graf', pts: [[0, 0], [4, 40]], yl: 'x (m)' }, ok: 'A va más rápido que B.', wr: [{ t: 'A tiene más aceleración que B.', mis: 'graf-altura' }, { t: 'A va cuesta arriba y B por terreno plano.', mis: 'graf-trayect' }, { t: 'A está más lejos al inicio.', mis: 'graf-altura' }], s: 'Las dos son rectas: velocidad constante, sin aceleración. La pendiente mayor de A significa mayor velocidad.', k: 'dosautos' }
+        { q: 'Dos autos A y B: en la gráfica x–t, la recta de A es más empinada que la de B y ambas empiezan en el mismo punto. ¿Qué se puede afirmar?', ok: 'A va más rápido que B.', wr: [{ t: 'A tiene más aceleración que B.', mis: 'graf-altura' }, { t: 'A va cuesta arriba y B por terreno plano.', mis: 'graf-trayect' }, { t: 'A está más lejos al inicio.', mis: 'graf-altura' }], s: 'Las dos son rectas: velocidad constante, sin aceleración. La pendiente mayor de A significa mayor velocidad.', k: 'dosautos' }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Encuentro de dos móviles', micro: 'despeje', gen: R => {
         const same = R.int(0, 1) === 1, vA = R.pick([10, 15, 20, 25]), vB = same ? vA - R.pick([5, 10]) : R.pick([5, 10, 15]), t = R.pick([4, 5, 8, 10, 20]);
         if (vB <= 0) return null;
         const Dd = same ? (vA - vB) * t : (vA + vB) * t, ask = R.pick(['t', 'x']), xA = vA * t;
         const ans = ask === 't' ? t : xA;
-        const st = same ? `Un auto A va a ${U(vA, 'm/s')} y persigue a un camión B que va en el mismo sentido a ${U(vB, 'm/s')}. Al principio, B está ${U(Dd, 'm')} delante de A.` : `Dos ciclistas parten al mismo tiempo desde dos puntos separados ${U(Dd, 'm')} y van uno hacia el otro: A a ${U(vA, 'm/s')} y B a ${U(vB, 'm/s')}.`;
+        const st = same ? `Un auto A va a ${U(vA, 'm/s')} y persigue a un camión B que va en el mismo sentido a ${U(vB, 'm/s')}. Al principio, B está ${U(Dd, 'm')} delante de A.` : `Dos motos parten al mismo tiempo desde dos puntos separados ${U(Dd, 'm')} y van uno hacia el otro: A a ${U(vA, 'm/s')} y B a ${U(vB, 'm/s')}.`;
         const wrongT = same ? Dd / (vA + vB) : Dd / Math.abs(vA - vB || 1);
         return X(NUM(ans, ask === 't' ? 's' : 'm', ask === 't' ? [{ v: wrongT, mis: 'signo' }, { v: Dd / vA, mis: 'despeje' }, { v: Dd / vB }] : [{ v: vA * wrongT, mis: 'signo' }, { v: Dd, mis: 'despeje' }, { v: vB * t }, { v: Dd / 2 }]), {
           q: st + (ask === 't' ? ' ¿Cuánto tardan en encontrarse?' : ' ¿Qué distancia recorre A hasta el encuentro?'),
@@ -785,7 +803,34 @@
           q: `La gráfica v–t muestra los primeros ${tm} s del movimiento de un carro que parte de x = 0. Si mantiene la misma aceleración, ¿qué distancia habrá recorrido a los ${U(tq, 's')}?`,
           fig: { kind: 'graf', pts: [[0, v0], [tm, v0 + a * tm]], yl: 'v (m/s)', pend: [0, tm] },
           sol: { principio: 'De la gráfica: $v_0$ es el corte con el eje y la pendiente es $a$. Luego, MRUV.', pasos: [['v_0 = ' + D(v0, 'm/s'), 'a = \\dfrac{' + (v0 + a * tm) + ' - ' + v0 + '}{' + tm + '} = ' + D(a, 'm/s^2')], ['x = v_0\\,t + \\tfrac{1}{2}a\\,t^2'], ['x = ' + D(v0, 'm/s') + '\\cdot ' + D(tq, 's') + ' + \\tfrac{1}{2}\\cdot ' + D(a, 'm/s^2') + '\\cdot (' + D(tq, 's') + ')^2']], res: 'x = ' + D(x, 'm'), verif: `Área del trapecio hasta ${tq} s: $\\dfrac{${v0} + ${v0 + a * tq}}{2}\\cdot ${tq} = ${n(x)}$ ✓` }, key: 'g2e' + v0 + a + tq, chk: { eq: [(2 * v0 + a * tq) / 2 * tq, x] } });
-      } }
+      } },
+      { d: 1, kind: 'concepto', tipo: 'Distancia y desplazamiento', gen: CV([
+        R => {
+          const a = R.pick([30, 40, 50, 60, 80]), b = R.pick([10, 20]), [s, s2] = R.pick([['este', 'oeste'], ['norte', 'sur']]), qu = R.pick(['Una estudiante camina', 'Un perro corre', 'Un ciclista avanza']);
+          const o = (d, x, t) => `Distancia ${U(d, 'm')}; desplazamiento ${U(x, 'm')} hacia el ${t}.`;
+          return { q: `${qu} ${U(a, 'm')} hacia el ${s} y luego ${U(b, 'm')} hacia el ${s2}. ¿Cuáles son la distancia recorrida y el desplazamiento?`, ok: o(a + b, a - b, s),
+            wr: [{ t: o(a + b, a + b, s), mis: 'dist-despl' }, { t: o(a - b, a + b, s), mis: 'dist-despl' }, { t: o(a - b, a - b, s), mis: 'dist-despl' }],
+            s: `Distancia: todo el camino, $${a} + ${b} = ${a + b}\\un{m}$. Desplazamiento: del inicio al final, $${a} - ${b} = ${a - b}\\un{m}$ hacia el ${s}. El regreso suma en la distancia y resta en el desplazamiento.` };
+        }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: 'Velocidad media y rapidez media', gen: CV([
+        R => {
+          const [L0, t] = R.pick([[400, 80], [400, 100], [200, 40], [300, 60], [240, 60], [800, 200]]), v = L0 / t, [qu, don] = R.pick([['Una atleta da', 'a una pista'], ['Un ciclista da', 'a un parque'], ['Un caballo da', 'a un corral']]);
+          const o = (r, x) => `Rapidez media ${U(r, 'm/s')}; velocidad media ${U(x, 'm/s')}.`;
+          return { q: `${qu} una vuelta completa ${don} de ${U(L0, 'm')} y termina donde empezó. Tarda ${U(t, 's')}. ¿Cuáles son su rapidez media y su velocidad media?`, ok: o(v, 0),
+            wr: [{ t: o(v, v), mis: 'dist-despl' }, { t: o(0, v), mis: 'dist-despl' }, { t: o(t / L0, 0), mis: 'despeje' }],
+            s: `Rapidez media: distancia para tiempo, $\\dfrac{${L0}}{${t}} = ${v}\\un{m/s}$. Velocidad media: desplazamiento para tiempo. Terminó donde empezó: el desplazamiento es cero y la velocidad media también.` };
+        }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: '¿Gana o pierde rapidez?', micro: 'signos', gen: CV([
+        R => {
+          const sv = R.pick([1, -1]), sa = R.pick([1, -1]), v = R.pick([6, 8, 10, 12]), a = R.pick([2, 3]), gana = sv === sa, z = sv > 0 ? 'derecha' : 'izquierda', n1 = x => (x < 0 ? '-' : '') + Math.abs(x), v2 = sv * v + sa * a;
+          const o = (l, g) => `Va hacia la ${l} y ${g ? 'gana' : 'pierde'} rapidez.`;
+          return { q: `Hacia la derecha es positivo. Un carrito tiene velocidad $${n1(sv * v)}\\un{m/s}$ y aceleración $${n1(sa * a)}\\un{m/s^2}$. ¿Qué hace en ese instante?`, ok: o(z, gana),
+            wr: [{ t: o(z, !gana), mis: 'signo' }, { t: o(sv > 0 ? 'izquierda' : 'derecha', gana), mis: 'signo' }, { t: o(sv > 0 ? 'izquierda' : 'derecha', !gana), mis: 'signo' }],
+            s: `El signo de la velocidad dice hacia dónde va: hacia la ${z}. Un segundo después, la velocidad es $${n1(sv * v)} ${sa > 0 ? '+' : '-'} ${a} = ${n1(v2)}\\un{m/s}$. El número sin signo pasó de ${v} a ${Math.abs(v2)}: ${gana ? 'gana' : 'pierde'} rapidez.` };
+        }
+      ]) }
     ]
   };
 
@@ -804,11 +849,11 @@
     ej: [[1, 3], [4, 6]],
     errores: ['Decir que en el punto más alto la aceleración es cero.', 'Creer que el objeto más pesado cae primero (en el vacío).', 'Olvidar el ½ en $\\tfrac12 g t^2$.', 'Mezclar signos: usar +g subiendo y −g bajando en el mismo problema.'],
     preguntas: [
-      { d: 1, kind: 'problema', tipo: 'Caída desde el reposo', micro: 'mitad', gen: R => {
+      { d: 1, kind: 'problema', tipo: 'Caída desde el reposo', micro: 'despeje', gen: R => {
         const g = R.pick([10, 10, 9.8]), t = R.pick([1, 2, 3, 4]), ask = R.pick(['v', 'h']), v = g * t, h = g * t * t / 2;
-        const ctx = R.pick(['Una piedra se suelta desde un puente', 'Una llave se cae desde un edificio', 'Una pelota se suelta desde un balcón']);
+        const ctx = t >= 3 ? R.pick(['Una piedra se suelta desde un puente muy alto', 'Una tuerca se cae desde lo alto de una torre']) : R.pick(['Una piedra se suelta desde un puente', 'Una llave se cae desde un edificio', 'Una pelota se suelta desde un balcón']);
         if (ask === 'v') return X(NUM(v, 'm/s', [{ v: g * t * t, mis: 'cuadrado' }, { v: g * t / 2, mis: 'mitad' }, { v: g, mis: 'v0-a0' }, { v: h, mis: 'despeje' }]), {
-          q: `${ctx} y tarda ${U(t, 's')} en llegar al agua o al suelo. ¿Con qué rapidez llega? (Sin aire.)`, g,
+          q: `${ctx} y tarda ${U(t, 's')} en llegar abajo. ¿Con qué rapidez llega? (Sin aire.)`, g,
           fig: { kind: 'vert', h0: 1, edificio: 1, hl: 'h' },
           sol: { datos: ['v_0 = 0', 't = ' + D(t, 's'), 'g = ' + D(g, 'm/s^2')], incog: 'v', principio: 'Caída libre: MRUV con aceleración g hacia abajo (aquí usamos abajo positivo).', pasos: [['v = v_0 + g\\,t'], ['v = 0 + ' + D(g, 'm/s^2') + '\\cdot ' + D(t, 's')]], res: 'v = ' + D(v, 'm/s'), verif: 'Cada segundo gana ' + L.t(g) + ' m/s ✓' }, conv: 'Convención: hacia abajo es positivo.', key: 'cl' + g + t + ask });
         return X(NUM(h, 'm', [{ v: g * t * t, mis: 'mitad' }, { v: g * t / 2, mis: 'cuadrado' }, { v: g * t, mis: 'cuadrado' }]), {
@@ -844,7 +889,7 @@
           sol: { datos: ['y_0 = ' + D(h0, 'm'), 'v_0 = +' + D(v0, 'm/s'), 'a = -' + D(10, 'm/s^2'), 'y = 0'], incog: ask === 't' ? 't' : '|v|', principio: 'Un solo MRUV desde que sale hasta el suelo, con $a = -g$ todo el tiempo (sube, se detiene y baja).', pasos: [['y = y_0 + v_0\\,t - \\tfrac{1}{2}g\\,t^2'], ['0 = ' + n(h0) + ' + ' + n(v0) + '\\,t - 5\\,t^2 \\Rightarrow 5t^2 - ' + n(v0) + 't - ' + n(h0) + ' = 0', 't = ' + D(t, 's') + '\\ (\\text{la raíz positiva})'].concat(ask === 'v' ? [] : []), ask === 'v' ? ['v = v_0 - g\\,t = ' + n(v0) + ' - 10\\cdot ' + t + ' = ' + n(vf) + '\\uf{m}{s}'] : ['\\text{Comprobación: } 5\\cdot ' + t + '^2 - ' + v0 + '\\cdot ' + t + ' - ' + h0 + ' = 0']], res: ask === 't' ? 't = ' + D(t, 's') : '|v| = ' + D(-vf, 'm/s'), verif: `Con energía: $v^2 = v_0^2 + 2g\\,h_0 = ${v0 * v0} + ${20 * h0} = ${vf * vf}$, así que $|v| = ${-vf}\\uf{m}{s}$ ✓` }, conv: 'Convención: hacia arriba es positivo; origen en el suelo.', key: 'edif' + v0 + t + ask, chk: { t, eq: [vf * vf, v0 * v0 + 20 * h0] } });
       } },
       { d: 2, kind: 'problema', tipo: 'Lanzamiento hacia abajo', micro: 'cuadrado', gen: R => {
-        const [v0, vf] = R.pick([[10, 20], [5, 15], [10, 30], [20, 30], [5, 25], [15, 25], [0, 20]]), h = (vf * vf - v0 * v0) / 20, ask = R.pick(['v', 'h']);
+        const [v0, vf] = R.pick([[10, 20], [5, 15], [10, 30], [20, 30], [5, 25], [15, 25]]), h = (vf * vf - v0 * v0) / 20, ask = R.pick(['v', 'h']);
         return X(NUM(ask === 'v' ? vf : h, ask === 'v' ? 'm/s' : 'm', ask === 'v' ? [{ v: Math.sqrt(Math.abs(v0 * v0 - 20 * h)) || v0 / 2, mis: 'signo-g' }, { v: v0 + Math.sqrt(20 * h), mis: 'cuadrado' }, { v: v0 * v0 + 20 * h, mis: 'cuadrado' }] : [{ v: (vf * vf - v0 * v0) / 10, mis: 'mitad' }, { v: (vf - v0) * (vf - v0) / 20, mis: 'cuadrado' }, { v: (vf * vf + v0 * v0) / 20, mis: 'signo-g' }]), {
           q: ask === 'v' ? `Desde una ventana a ${U(h, 'm')} del suelo se lanza una pelota verticalmente hacia abajo con ${U(v0, 'm/s')}. ¿Con qué rapidez llega al suelo? (Sin aire.)` : `Se lanza una pelota verticalmente hacia abajo con ${U(v0, 'm/s')} y llega al suelo con ${U(vf, 'm/s')}. ¿Desde qué altura se lanzó? (Sin aire.)`, g: 10,
           fig: { kind: 'vert', h0: 1, v0: v0 ? 1 : 0, dir: 'abajo', edificio: 1, hl: ask === 'v' ? L.t(h) + ' m' : 'h = ?' },
@@ -877,7 +922,7 @@
           sol: { datos: ['v_{0x} = ' + D(v, 'm/s'), 'v_{0y} = 0', 'h = ' + D(h, 'm')], incog: ask === 't' ? 't' : 'x', principio: 'Lo vertical es una caída libre desde el reposo (no depende de $v_{0x}$); lo horizontal es MRU.', pasos: [['h = \\tfrac{1}{2}g\\,t^2'], ['t = \\sqrt{\\dfrac{2h}{g}} = \\sqrt{\\dfrac{2\\cdot ' + D(h, 'm') + '}{' + D(10, 'm/s^2') + '}} = ' + D(t, 's')].concat(ask === 'x' ? ['x = v_{0x}\\,t = ' + D(v, 'm/s') + '\\cdot ' + D(t, 's')] : [])], res: ask === 't' ? 't = ' + D(t, 's') : 'x = ' + D(x, 'm'), verif: 'El tiempo de caída sería el mismo si la soltaras sin velocidad horizontal ✓' }, conv: 'Convención: x positivo hacia adelante, y positivo hacia arriba.', key: 'hor' + h + v + ask });
       } },
       { d: 2, kind: 'problema', tipo: 'Lanzamiento oblicuo', micro: 'componentes', gen: R => {
-        const th = R.pick([37, 53]), v0 = R.pick([10, 20, 25, 50]), [s, c] = TRIG[th], vy = v0 * s, vx = v0 * c, T = 2 * vy / 10, H = vy * vy / 20, Rr = vx * T, ask = R.pick(['H', 'T', 'R']);
+        const th = R.pick([37, 53]), v0 = R.pick([10, 15, 20, 25]), [s, c] = TRIG[th], vy = v0 * s, vx = v0 * c, T = 2 * vy / 10, H = vy * vy / 20, Rr = vx * T, ask = R.pick(['H', 'T', 'R']);
         const ans = { H, T, R: Rr }[ask], u = ask === 'T' ? 's' : 'm';
         const dis = ask === 'H' ? [{ v: v0 * v0 / 20, mis: 'componentes' }, { v: vx * vx / 20, mis: 'cos-sen' }, { v: vy * vy / 10, mis: 'mitad' }] : ask === 'T' ? [{ v: vy / 10, mis: 'mitad' }, { v: 2 * vx / 10, mis: 'cos-sen' }, { v: 2 * v0 / 10, mis: 'componentes' }] : [{ v: v0 * T, mis: 'componentes' }, { v: vy * T, mis: 'cos-sen' }, { v: vx * T / 2, mis: 'mitad' }];
         return X(NUM(ans, u, dis), {
@@ -886,14 +931,14 @@
           sol: { datos: ['v_0 = ' + D(v0, 'm/s'), '\\theta = ' + th + '^{\\circ}'], incog: ask === 'H' ? 'h_{máx}' : ask === 'T' ? 't_v' : 'R', principio: 'Separa la velocidad en componentes; en vertical, caída libre; en horizontal, MRU.', pasos: [['v_{0x} = v_0\\cos\\theta = ' + D(v0, 'm/s') + '\\cdot ' + n(c) + ' = ' + D(vx, 'm/s'), 'v_{0y} = v_0\\sen\\theta = ' + D(v0, 'm/s') + '\\cdot ' + n(s) + ' = ' + D(vy, 'm/s')], ask === 'H' ? ['h_{máx} = \\dfrac{v_{0y}^2}{2g} = \\dfrac{(' + D(vy, 'm/s') + ')^2}{2\\cdot ' + D(10, 'm/s^2') + '}'] : ask === 'T' ? ['t_v = \\dfrac{2v_{0y}}{g} = \\dfrac{2\\cdot ' + D(vy, 'm/s') + '}{' + D(10, 'm/s^2') + '}'] : ['t_v = \\dfrac{2v_{0y}}{g} = ' + D(T, 's'), 'R = v_{0x}\\,t_v = ' + D(vx, 'm/s') + '\\cdot ' + D(T, 's')]], res: (ask === 'H' ? 'h_{máx} = ' : ask === 'T' ? 't_v = ' : 'R = ') + D(ans, u), verif: ask === 'R' ? `Con 90° − ${th}° = ${90 - th}° el alcance sería el mismo (ángulos complementarios) ✓` : `En la cima $v = v_{0x} = ${n(vx)}\\uf{m}{s}$, no cero ✓` }, conv: 'Convención: x positivo hacia adelante, y positivo hacia arriba.', key: 'obl' + th + v0 + ask, chk: { v: v0 } });
       } },
       { d: 2, kind: 'concepto', tipo: 'La cima de la trayectoria', gen: CV([
-        R => { const th = R.pick([37, 53]), v0 = R.pick([20, 25]); return { q: `Un balón se patea con ${U(v0, 'm/s')} a ${th}° sobre la horizontal. En el punto más alto, ¿cómo son su velocidad y su aceleración? (Sin aire.)`, g: 10, fig: { kind: 'proy', v0, ang: th, h0: 0, g: 10 }, ok: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$; aceleración g hacia abajo.`, wr: [{ t: 'Velocidad cero y aceleración cero.', mis: 'a0-cima' }, { t: 'Velocidad cero y aceleración g hacia abajo.', mis: 'v0-a0' }, { t: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$ y aceleración cero.`, mis: 'a0-cima' }], s: 'En la cima solo se anula la componente vertical de la velocidad; la horizontal ($v_0\\cos\\theta$) se mantiene todo el vuelo. La aceleración es g hacia abajo en todo momento.', k: 'cimaP' + th + v0 }; }
+        R => { const th = R.pick([37, 53]), v0 = R.pick([20, 25]); return { q: `Un balón se patea con ${U(v0, 'm/s')} a ${th}° sobre la horizontal. En el punto más alto, ¿cómo son su velocidad y su aceleración? (Sin aire.)`, g: 10, fig: { kind: 'proy', v0, ang: th, h0: 0, g: 10 }, ok: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$; aceleración g hacia abajo.`, wr: [{ t: 'Velocidad cero y aceleración cero.', mis: 'a0-cima' }, { t: 'Velocidad cero y aceleración g hacia abajo.', mis: 'cima-v0' }, { t: `Velocidad horizontal de $${Ui(v0 * TRIG[th][1], 'm/s')}$ y aceleración cero.`, mis: 'a0-cima' }], s: 'En la cima solo se anula la componente vertical de la velocidad; la horizontal ($v_0\\cos\\theta$) se mantiene todo el vuelo. La aceleración es g hacia abajo en todo momento.', k: 'cimaP' + th + v0 }; }
       ]) },
       { d: 2, kind: 'concepto', tipo: 'Independencia de movimientos', gen: CV([
-        R => { const h = R.pick([1, 5, 20]); return { q: `Desde una mesa de ${U(h, 'm')} de altura, una bola se lanza horizontalmente y, al mismo tiempo, otra igual se deja caer desde la misma altura. ¿Cuál llega primero al piso? (Sin aire.)`, fig: { kind: 'mesaProy' }, ok: 'Llegan al mismo tiempo.', wr: [{ t: 'La que se deja caer, porque recorre menos distancia.', mis: 'indep-mov' }, { t: 'La lanzada, porque va más rápido.', mis: 'indep-mov' }, { t: 'Depende de la masa de cada bola.', mis: 'pesado-cae' }], s: 'En vertical las dos empiezan con velocidad cero y caen con la misma aceleración g: tardan $t = \\sqrt{2h/g}$. La velocidad horizontal no cambia la caída; solo hace que la lanzada llegue más lejos.', k: 'indep' + h }; },
+        R => { const h = R.pick([1, 5, 20]); return { q: `Desde una plataforma a ${U(h, 'm')} del piso, una bola se lanza horizontalmente y, al mismo tiempo, otra igual se deja caer desde la misma altura. ¿Cuál llega primero al piso? (Sin aire.)`, fig: { kind: 'mesaProy' }, ok: 'Llegan al mismo tiempo.', wr: [{ t: 'La que se deja caer, porque recorre menos distancia.', mis: 'indep-mov' }, { t: 'La lanzada, porque va más rápido.', mis: 'indep-mov' }, { t: 'Depende de la masa de cada bola.', mis: 'pesado-cae' }], s: 'En vertical las dos empiezan con velocidad cero y caen con la misma aceleración g: tardan $t = \\sqrt{2h/g}$. La velocidad horizontal no cambia la caída; solo hace que la lanzada llegue más lejos.', k: 'indep' + h }; },
         { q: 'Un avión que vuela horizontalmente a velocidad constante suelta una caja. Sin aire, visto desde el avión, ¿dónde está la caja mientras cae?', ok: 'Justo debajo del avión todo el tiempo.', wr: [{ t: 'Cada vez más atrás del avión.', mis: 'impetu' }, { t: 'Cae en vertical desde donde la soltaron, sin avanzar.', mis: 'fuerza-mov' }, { t: 'Adelante del avión.', mis: 'impetu' }], s: 'La caja conserva la velocidad horizontal del avión (inercia) y nada la frena en horizontal: avanza igual que el avión mientras cae.', k: 'avion' }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Período de un satélite', micro: 'radio-orbita', gen: R => {
-        const [h, v] = R.pick([[600, 7], [3600, 6.25], [9600, 5], [35600, 3]]), r = 6400 + h, T = 2 * r / v;   // T en s, en múltiplos de π
+        const [h, v] = R.pick([[800, 7.5], [3600, 6.25], [9600, 5], [35600, 3]]), r = 6400 + h, T = 2 * r / v;   // T en s, en múltiplos de π
         if (!Number.isInteger(T)) return null;
         const ask = R.pick(['T', 'r']);
         if (ask === 'r') return X(NUM(r, 'km', [{ v: h, mis: 'h-r' }, { v: 6400, mis: 'h-r' }, { v: 6400 - h > 0 ? 6400 - h : 6400 + 2 * h, mis: 'h-r' }], { d: 0 }), {
@@ -903,11 +948,11 @@
         return X(NUM(T, 's', [{ v: 2 * h / v, mis: 'h-r' }, { v: r / v, mis: 'mitad' }, { v: 2 * 6400 / v, mis: 'h-r' }], { f: x => L.n(x) + '\\pi\\un{s}', noExtra: true }), {
           q: `Un satélite gira en órbita circular a ${U(h, 'km')} sobre la superficie terrestre con una rapidez de ${U(v, 'km/s')}. Con $R_T = 6400\\un{km}$, ¿cuál es su período? Deja el resultado en función de π.`,
           fig: { kind: 'sat' },
-          sol: { datos: ['h = ' + D(h, 'km'), 'v = ' + D(v, 'km/s'), 'R_T = ' + D(6400, 'km')], incog: 'T', principio: 'En una vuelta recorre la circunferencia $2\\pi r$, con $r = R_T + h$.', pasos: [['r = R_T + h = ' + D(r, 'km', 0)], ['T = \\dfrac{2\\pi r}{v}'], ['T = \\dfrac{2\\pi\\cdot ' + D(r, 'km', 0) + '}{' + D(v, 'km/s') + '}']], res: 'T = ' + n(T) + '\\pi\\un{s}', verif: `Es cerca de $${n(Math.round(T * Math.PI / 60))}\\un{min}$: los satélites bajos dan una vuelta en hora y media o algo más ✓` }, key: 'satT' + h });
+          sol: { datos: ['h = ' + D(h, 'km'), 'v = ' + D(v, 'km/s'), 'R_T = ' + D(6400, 'km')], incog: 'T', principio: 'En una vuelta recorre la circunferencia $2\\pi r$, con $r = R_T + h$.', pasos: [['r = R_T + h = ' + D(r, 'km', 0)], ['T = \\dfrac{2\\pi r}{v}'], ['T = \\dfrac{2\\pi\\cdot ' + D(r, 'km', 0) + '}{' + D(v, 'km/s') + '}']], res: 'T = ' + n(T) + '\\pi\\un{s}', verif: h < 2000 ? `Son unos $${n(Math.round(T * Math.PI / 60))}\\un{min}$: un satélite bajo da una vuelta en hora y media o algo más ✓` : h > 30000 ? 'Son unas 24 horas, lo mismo que tarda la Tierra en girar: es un satélite geoestacionario ✓' : `Son unas ${L.t(L.round(T * Math.PI / 3600, 1))} horas: cuanto más alta es la órbita, más lento va el satélite y más camino recorre ✓` }, key: 'satT' + h });
       } },
       { d: 2, kind: 'concepto', tipo: 'Satélites en caída libre', gen: CV([
         { q: 'Los astronautas de la Estación Espacial Internacional (a unos 400 km de altura) flotan dentro de ella. ¿Por qué?', fig: { kind: 'sat' }, ok: 'Ellos y la estación caen juntos alrededor de la Tierra (caída libre).', wr: [{ t: 'A esa altura no hay gravedad.', mis: 'orbita-sin-g' }, { t: 'La fuerza centrífuga equilibra su peso.', mis: 'centrifuga' }, { t: 'Están fuera de la atmósfera y el aire ya no los empuja hacia abajo.', mis: 'orbita-sin-g' }], s: 'A 400 km la gravedad es cerca del 90 % de la de la superficie. La estación y los astronautas tienen la misma aceleración (g en ese punto), así que no se empujan entre sí: por eso flotan. La gravedad es la fuerza centrípeta de la órbita.', k: 'iss' },
-        { q: '¿Qué mantiene a la Luna en órbita alrededor de la Tierra?', ok: 'La atracción gravitatoria de la Tierra, que apunta hacia el centro de la órbita.', wr: [{ t: 'Su inercia la empuja hacia afuera y la gravedad hacia adentro, y se anulan.', mis: 'centrifuga' }, { t: 'Nada: en el espacio no hay gravedad.', mis: 'orbita-sin-g' }, { t: 'El empuje que recibió al formarse, que todavía conserva.', mis: 'impetu' }], s: 'La Luna se mueve tangente a su órbita (inercia) y la gravedad de la Tierra curva su camino continuamente hacia el centro. No hay fuerza neta cero: si la hubiera, seguiría en línea recta.', k: 'luna' },
+        { q: '¿Qué mantiene a la Luna en órbita alrededor de la Tierra?', ok: 'La atracción gravitatoria de la Tierra, que apunta hacia el centro de la órbita.', wr: [{ t: 'Su inercia la empuja hacia afuera y la gravedad hacia adentro, y se anulan.', mis: 'centrifuga' }, { t: 'Nada: en el espacio no hay gravedad.', mis: 'orbita-sin-g' }, { t: 'El empuje que recibió al formarse, que todavía conserva.', mis: 'impetu' }], s: 'La Luna se mueve tangente a su órbita (inercia) y la gravedad de la Tierra curva su camino continuamente hacia el centro. La fuerza neta no es cero: si lo fuera, la Luna seguiría en línea recta.', k: 'luna' },
         { q: 'Si se pudiera lanzar horizontalmente una bala desde una montaña muy alta, cada vez más rápido, ¿qué pasaría con una rapidez suficiente (sin aire)?', ok: 'Caería continuamente, pero la Tierra se curvaría debajo de ella al mismo ritmo: quedaría en órbita.', wr: [{ t: 'Saldría de la gravedad de la Tierra al alejarse.', mis: 'orbita-sin-g' }, { t: 'Dejaría de caer porque su velocidad vence a la gravedad.', mis: 'fuerza-mov' }, { t: 'Caería al pie de la montaña igual que siempre.', mis: 'indep-mov' }], s: 'Es el «cañón de Newton»: un satélite es un proyectil que nunca alcanza el suelo porque, mientras cae, la superficie de la Tierra también «cae» por su curvatura.', k: 'newton' }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Rapidez al llegar al suelo', micro: 'vectores', gen: R => {
@@ -952,7 +997,7 @@
       } },
       { d: 2, kind: 'problema', tipo: 'Fuerza inclinada en piso liso', micro: 'componentes', gen: R => {
         const th = R.pick([37, 53, 60]), F = R.pick([10, 20, 25, 50, 100]), m = R.pick([2, 4, 5, 10]), c = TRIG[th][1], s = TRIG[th][0] || 0.87, a = F * c / m;
-        if (!Number.isInteger(a * 4)) return null;
+        if (!Number.isInteger(a * 4) || F * s >= m * 10) return null;   // con más fuerza vertical que peso, el trineo se despegaría
         return X(NUM(a, 'm/s^2', [{ v: F / m, mis: 'componentes' }, { v: F * s / m, mis: 'cos-sen' }, { v: F * c * m, mis: 'despeje' }]), {
           q: `Un niño jala un trineo de ${U(m, 'kg')} sobre hielo (sin rozamiento) con una cuerda que forma ${th}° con la horizontal y una fuerza de ${U(F, 'N')}. ¿Cuál es la aceleración del trineo?`,
           fig: { kind: 'dcl', m: 'm', suelo: 1, fuerzas: [{ a: th, l: 'F', m: 0.8 }, { a: 0, l: 'F_x', m: 0.8 * c, dash: true }, { a: 90, l: 'N', m: 0.4 }, { a: 270, l: 'mg', m: 0.6 }], arcos: [{ a1: 0, a2: th, l: th + '°' }] },
@@ -960,7 +1005,7 @@
       } },
       { d: 2, kind: 'problema', tipo: 'Plano inclinado sin rozamiento', micro: 'trig', gen: R => {
         const th = R.pick([30, 37, 53]), m = R.pick([2, 5, 8, 10]), s = TRIG[th][0], a = 10 * s, cc = TRIG[th][1] || 0.87;
-        return X(NUM(a, 'm/s^2', [{ v: 10 * cc, mis: 'cos-sen' }, { v: 10, mis: 'normal-mg' }, { v: m * 10 * s, mis: 'masa-peso' }, { v: 10 * s / cc }]), {
+        return X(NUM(a, 'm/s^2', [{ v: 10 * cc, mis: 'cos-sen' }, { v: 10, mis: 'componentes' }, { v: m * 10 * s, mis: 'masa-peso' }, { v: 10 * s / cc }]), {
           q: `Un bloque de ${U(m, 'kg')} se desliza por un plano inclinado ${th}° sin rozamiento. ¿Cuál es su aceleración?`, g: 10,
           fig: { kind: 'plano', ang: th, m: 'm', fuerzas: [{ l: 'N', dir: 'N' }, { l: 'mg', dir: 'mg', m: 0.7 }] },
           sol: { datos: ['m = ' + D(m, 'kg'), '\\theta = ' + th + '^{\\circ}'], incog: 'a', principio: 'Segunda ley a lo largo del plano. La normal es perpendicular al plano y no acelera al bloque.', pasos: [['\\textstyle\\sum F_x = m\\,g\\sen\\theta = m\\,a'], ['a = g\\sen\\theta'], ['a = ' + D(10, 'm/s^2') + '\\cdot ' + n(s)]], res: 'a = ' + D(a, 'm/s^2'), verif: 'La masa se simplifica: cualquier bloque bajaría igual. Con θ = 90° daría g (caída libre) ✓' }, conv: 'Convención: x positivo hacia abajo a lo largo del plano.', key: 'pl' + th + m });
@@ -972,7 +1017,7 @@
           fig: { kind: 'asc', a: ad, v, m: 'm' },
           sol: { datos: ['m = ' + D(m, 'kg'), 'a = ' + D(a, 'm/s^2') + '\\ (\\text{hacia ' + ad + '})'], incog: 'N', fig: { kind: 'dcl', m: 'm', fuerzas: [{ a: 90, l: 'N', m: 0.5 + 0.1 * sg }, { a: 270, l: 'mg', m: 0.5 }] }, principio: 'Segunda ley en vertical. Lo que importa es hacia dónde apunta la ACELERACIÓN, no hacia dónde se mueve: aquí apunta hacia ' + ad + '.', pasos: [['N - m\\,g = m\\,a_y,\\quad a_y = ' + (sg > 0 ? '+' : '-') + D(a, 'm/s^2')], ['N = m\\,(g ' + (sg > 0 ? '+' : '-') + ' a)'], ['N = ' + D(m, 'kg') + '\\cdot (' + D(10, 'm/s^2') + (sg > 0 ? ' + ' : ' - ') + D(a, 'm/s^2') + ')']], res: 'N = ' + D(N, 'N'), verif: 'Si la aceleración apunta hacia ' + ad + ', la persona se siente más ' + (sg > 0 ? 'pesada' : 'liviana') + ': ' + N + ' N ' + (sg > 0 ? '>' : '<') + ' ' + m * 10 + ' N ✓' }, conv: 'Convención: hacia arriba es positivo.', key: 'asc' + k + m + a });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Poleas ideales', micro: 'masa-total', gen: R => {
+      { d: 3, kind: 'pasos', tipo: 'Poleas ideales', micro: 'dcl', gen: R => {
         const tipo = R.pick(['atwood', 'mesa']), ask = R.pick(['a', 'T']);
         const [m1, m2] = tipo === 'atwood' ? R.pick([[2, 3], [3, 5], [1, 4], [4, 6], [2, 8], [3, 7]]) : R.pick([[3, 2], [6, 4], [1, 4], [8, 2], [4, 1], [2, 3]]);
         const a = tipo === 'atwood' ? (m2 - m1) * 10 / (m1 + m2) : m2 * 10 / (m1 + m2), T = tipo === 'atwood' ? m1 * (10 + a) : m1 * a;
@@ -986,7 +1031,7 @@
       { d: 2, kind: 'concepto', tipo: 'Fuerza y aceleración', micro: 'dcl', gen: CV([
         R => { const F = R.pick([10, 20, 30]); return { q: `Sobre un carrito en una pista sin rozamiento actúa una fuerza neta constante de ${U(F, 'N')}. ¿Cómo es su movimiento?`, ok: 'Su velocidad aumenta de manera uniforme (aceleración constante).', wr: [{ t: 'Se mueve con velocidad constante.', mis: 'fuerza-mov' }, { t: 'Acelera un tiempo y después sigue a velocidad constante.', mis: 'impetu' }, { t: 'Se mueve cada vez más lento.', mis: 'impetu' }], s: 'Fuerza neta constante ⇒ aceleración constante (a = F/m): la velocidad sube lo mismo cada segundo. Una fuerza constante NO produce velocidad constante.', k: 'fconst' + F }; },
         { q: 'Un auto frena y se va deteniendo mientras sigue avanzando hacia el norte. ¿Hacia dónde apunta la fuerza neta sobre el auto?', ok: 'Hacia el sur.', wr: [{ t: 'Hacia el norte, porque se mueve hacia el norte.', mis: 'fuerza-mov' }, { t: 'No hay fuerza neta, porque todavía se mueve.', mis: 'fuerza-mov' }, { t: 'Hacia abajo.', mis: 'normal-mg' }], s: 'La fuerza neta apunta como la ACELERACIÓN, no como la velocidad. Si el auto frena, su aceleración apunta contra el movimiento: hacia el sur.', k: 'frena' },
-        { q: 'Una caja va en la parte de atrás de una camioneta que acelera hacia adelante; la caja no resbala. ¿Qué fuerza acelera a la caja hacia adelante?', ok: 'El rozamiento estático del piso de la camioneta, hacia adelante.', wr: [{ t: 'Ninguna: la caja solo se deja llevar.', mis: 'fuerza-mov' }, { t: 'La fuerza del motor, que se transmite por el aire.', mis: 'impetu' }, { t: 'El rozamiento, pero apuntando hacia atrás.', mis: 'fs-max' }], s: 'Si la caja acelera con la camioneta, algo la empuja hacia adelante: lo único que la toca en horizontal es el piso, con rozamiento estático hacia adelante. Si la aceleración fuera muy grande, el rozamiento no alcanzaría y la caja resbalaría hacia atrás.', k: 'camioneta' },
+        { q: 'Una caja va en la parte de atrás de una camioneta que acelera hacia adelante; la caja no resbala. ¿Qué fuerza acelera a la caja hacia adelante?', ok: 'El rozamiento estático del piso de la camioneta, hacia adelante.', wr: [{ t: 'Ninguna: la caja solo se deja llevar.', mis: 'fuerza-mov' }, { t: 'La fuerza del motor, que se transmite por el aire.', mis: 'impetu' }, { t: 'El rozamiento, pero apuntando hacia atrás.', mis: 'roz-contra-mov' }], s: 'Si la caja acelera con la camioneta, algo la empuja hacia adelante: lo único que la toca en horizontal es el piso, con rozamiento estático hacia adelante. Si la aceleración fuera muy grande, el rozamiento no alcanzaría y la caja resbalaría hacia atrás.', k: 'camioneta' },
         { q: 'Un vagón sube con velocidad constante por un riel inclinado. ¿Cuál es la fuerza neta sobre él?', ok: 'Cero.', wr: [{ t: 'Hacia arriba del riel: si no, no subiría.', mis: 'fuerza-mov' }, { t: 'Igual a su peso, hacia abajo.', mis: 'normal-mg' }, { t: 'Hacia abajo del riel, porque la gravedad gana.' }], s: 'Velocidad constante en línea recta ⇒ aceleración cero ⇒ fuerza neta cero, aunque suba. La fuerza que lo jala equilibra la componente del peso a lo largo del riel.', k: 'riel' }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Plano inclinado: rapidez al final', micro: 'trig', gen: R => {
@@ -1032,7 +1077,7 @@
           sol: { datos: ['m = ' + D(m, 'kg'), 'g = ' + D(g, 'm/s^2')], incog: 'W', principio: 'El peso es la fuerza de gravedad: $W = m\\,g$.', pasos: [['W = m\\,g'], ['W = ' + D(m, 'kg') + '\\cdot ' + D(g, 'm/s^2')]], res: 'W = ' + D(W, 'N'), verif: 'kg·m/s² = N ✓. Su masa sigue siendo ' + m + ' kg.' }, key: 'peso' + where + m + g });
       } },
       { d: 2, kind: 'concepto', tipo: 'Masa y peso', micro: 'peso-masa', gen: CV([
-        R => { const m = R.pick([60, 70, 80]); return { q: `Una astronauta tiene una masa de ${U(m, 'kg')} en la Tierra. En la Luna, ¿qué pasa con su masa y con su peso?`, ok: 'Su masa sigue igual y su peso es unas 6 veces menor.', wr: [{ t: 'Su masa y su peso son 6 veces menores.', mis: 'masa-peso' }, { t: 'Su masa es 6 veces menor y su peso sigue igual.', mis: 'masa-peso' }, { t: 'No tiene peso, porque en la Luna no hay gravedad.', mis: 'orbita-sin-g' }], s: 'La masa (cantidad de materia, inercia) no cambia. El peso es $mg$ y $g_{Luna} \\approx 1{,}6\\uf{m}{s^2}$, unas 6 veces menos que en la Tierra.', k: 'astro' + m }; },
+        R => { const m = R.pick([60, 70, 80]); return { q: `Una astronauta tiene una masa de ${U(m, 'kg')} en la Tierra. En la Luna, ¿qué pasa con su masa y con su peso?`, ok: 'Su masa sigue igual y su peso es cerca de la sexta parte.', wr: [{ t: 'Su masa y su peso son cerca de la sexta parte.', mis: 'masa-peso' }, { t: 'Su masa es cerca de la sexta parte y su peso sigue igual.', mis: 'masa-peso' }, { t: 'No tiene peso, porque en la Luna no hay gravedad.', mis: 'orbita-sin-g' }], s: 'La masa (cantidad de materia, inercia) no cambia. El peso es $mg$ y $g_{Luna} \\approx 1{,}6\\uf{m}{s^2}$, cerca de la sexta parte que en la Tierra.', k: 'astro' + m }; },
         { q: '¿Dónde pesa un poco menos una misma persona: en Quito (unos 2850 m sobre el nivel del mar) o en Guayaquil (al nivel del mar)?', ok: 'En Quito, porque está un poco más lejos del centro de la Tierra.', wr: [{ t: 'En Guayaquil, porque el aire es más denso.', mis: 'masa-peso' }, { t: 'Pesa igual: el peso es la masa.', mis: 'masa-peso' }, { t: 'En Quito, porque su masa es menor allí.', mis: 'masa-peso' }], s: 'La gravedad disminuye al alejarse del centro de la Tierra. La diferencia es muy pequeña (menos del 0,1 %), pero existe. La masa es la misma en las dos ciudades.', k: 'quito' },
         { q: 'Una balanza de dos platillos (que compara masas) y una báscula de resorte (que mide la fuerza) se llevan a la Luna. ¿Qué pasa con sus lecturas para el mismo objeto?', ok: 'La balanza marca lo mismo; la báscula de resorte marca menos.', wr: [{ t: 'Las dos marcan menos.', mis: 'masa-peso' }, { t: 'Las dos marcan lo mismo.', mis: 'masa-peso' }, { t: 'La balanza marca menos y la báscula lo mismo.', mis: 'masa-peso' }], s: 'La balanza compara masas: los dos platillos se aligeran igual, así que se equilibra igual. La báscula de resorte mide la fuerza (el peso), que en la Luna es menor.', k: 'balanza' }
       ]) },
@@ -1041,7 +1086,7 @@
         if (!Number.isInteger(gh * 1000)) return null;
         const hT = kh === 1 ? 'igual al radio de la Tierra' : kh === 0.5 ? 'igual a la mitad del radio de la Tierra' : `igual a ${kh} veces el radio de la Tierra`;
         const ans = askW ? m * gh : gh, u = askW ? 'N' : 'm/s^2', mul = askW ? m : 1;
-        return X(NUM(ans, u, [{ v: mul * g0 / (kh + 1), mis: 'cuadrado' }, { v: mul * g0 / (kh * kh), mis: 'h-r' }, { v: mul * g0 / (kh * kh + 1) }, { v: mul * g0 }], { d: dd(ans) > 2 ? 2 : dd(ans) }), {
+        return X(NUM(ans, u, [{ v: mul * g0 / (kh + 1), mis: 'cuadrado' }, { v: mul * g0 / (kh * kh), mis: 'h-r' }, { v: mul * g0 / (kh * kh + 1) }, { v: mul * g0 }], { d: dd(ans) }), {
           q: `Un satélite está a una altura ${hT} sobre la superficie. En la superficie, $g = 10\\un{m/s^2}$. ${askW ? `¿Cuál es el peso (fuerza de gravedad) de un instrumento de ${U(m, 'kg')} a esa altura?` : '¿Cuánto vale g a esa altura?'}`,
           fig: { kind: 'sat' },
           sol: { datos: ['h = ' + (kh === 1 ? '' : n(kh)) + 'R_T', 'g_0 = ' + D(g0, 'm/s^2')], incog: askW ? 'W' : 'g_h', principio: 'La gravedad cae con el cuadrado de la distancia al CENTRO: $r = R_T + h$.', pasos: [['r = R_T + h = ' + n(kh + 1) + 'R_T'], ['g_h = g_0\\left(\\dfrac{R_T}{r}\\right)^2 = \\dfrac{g_0}{' + n(f) + '}'], ['g_h = \\dfrac{' + D(g0, 'm/s^2') + '}{' + n(f) + '} = ' + D(gh, 'm/s^2')].concat(askW ? ['W = m\\,g_h = ' + D(m, 'kg') + '\\cdot ' + D(gh, 'm/s^2')] : [])], res: askW ? 'W = ' + D(m * gh, 'N') : 'g_h = ' + D(gh, 'm/s^2'), verif: 'Allá arriba la gravedad es menor, pero no cero ✓' }, key: 'gh' + kh + m + askW });
@@ -1065,7 +1110,7 @@
       } },
       { d: 2, kind: 'grafica', tipo: 'Gráfica peso–masa', micro: 'pendiente-area', gen: R => {
         const g = R.pick([1.6, 3.7, 10, 25, 4, 8]), mm = R.pick([4, 5, 10]), pts = [0, mm / 2, mm].map(x => [x, L.round(g * x, 2)]);
-        return X(NUM(g, 'm/s^2', [{ v: g * mm, mis: 'graf-altura' }, { v: mm / (g * mm), mis: 'despeje' }, { v: g * mm / 2, mis: 'graf-altura' }]), {
+        return X(NUM(g, 'm/s^2', [{ v: g * mm, mis: 'graf-altura' }, { v: g === 10 ? 5 : 10 }, { v: g * mm / 2, mis: 'graf-altura' }]), {
           q: 'Una sonda mide el peso de varias pesas en la superficie de un planeta y hace la gráfica de la figura. ¿Cuánto vale g en ese planeta?',
           fig: { kind: 'graf', pts, xl: 'm (kg)', yl: 'W (N)', pend: [0, mm], dy: 'ΔW' },
           sol: { principio: '$W = m\\,g$ es una recta por el origen: g es la pendiente.', pasos: [['g = \\dfrac{\\Delta W}{\\Delta m}'], ['g = \\dfrac{' + n(pts[2][1]) + '\\un{N}}{' + n(mm) + '\\un{kg}}']], res: 'g = ' + D(g, 'm/s^2'), verif: 'N/kg = m/s² ✓' + (g === 1.6 ? ' Es la gravedad de la Luna.' : g === 3.7 ? ' Es la gravedad de Marte.' : '') }, key: 'Wm' + g + mm });
@@ -1079,7 +1124,7 @@
     objetivo: ['Calcular el rozamiento cinético con f = μk·N', 'Saber cuándo el rozamiento estático es menor que su máximo', 'Explicar cualitativamente la resistencia del aire y la velocidad terminal'],
     teoria: BOARD({
       idea: '<p>El rozamiento aparece entre superficies en contacto y se opone al deslizamiento (o al intento de deslizar). Depende de la normal (qué tan fuerte se aprietan) y del tipo de superficies (μ), no del área de contacto.</p>',
-      ley: 'Cinético (hay deslizamiento): $f_k = \\mu_k\\,N$. Estático (no hay deslizamiento): $f_s \\le \\mu_s\\,N$; vale lo justo para impedir el movimiento. Normalmente $\\mu_s > \\mu_k$, con valores entre 0,1 y 0,8.',
+      ley: 'Cinético (hay deslizamiento): $f_k = \\mu_k\\,N$. Estático (no hay deslizamiento): $f_s \\le \\mu_s\\,N$; vale lo justo para impedir el movimiento. Normalmente $\\mu_s > \\mu_k$, y suelen ser menores que 1, aunque pueden llegar a 1 o más (hule sobre concreto seco).',
       si: '<p>Cuerpos que se deslizan o que están a punto de deslizarse. Primero halla la normal con $\\sum F_y = 0$; después el rozamiento.</p>',
       no: '<p>No uses $\\mu_s N$ si el cuerpo está quieto y nadie lo empuja hasta el límite: el rozamiento estático solo vale lo necesario. No uses $\\mu mg$ si hay fuerzas inclinadas o un plano inclinado: usa $\\mu N$.</p>',
       unid: '<p>μ no tiene unidades. f y N en newtons.</p>',
@@ -1093,7 +1138,7 @@
         return X(NUM(f, 'N', [{ v: mu * m, mis: 'masa-peso' }, { v: m * 10, mis: 'normal-mg' }, { v: m * 10 / mu, mis: 'despeje' }]), {
           q: `Una caja de ${U(m, 'kg')} se desliza sobre un piso horizontal. El coeficiente de rozamiento cinético es $\\mu_k = ${n(mu)}$. ¿Cuánto vale la fuerza de rozamiento?`, g: 10,
           fig: { kind: 'dcl', m: 'm', suelo: 1, fuerzas: [{ a: 180, l: 'f_k', m: 0.3 + mu * 0.5 }, { a: 90, l: 'N', m: 0.6 }, { a: 270, l: 'mg', m: 0.6 }] },
-          sol: { datos: ['m = ' + D(m, 'kg'), '\\mu_k = ' + n(mu)], incog: 'f_k', principio: 'En un piso horizontal, sin otras fuerzas verticales: $N = mg$; luego $f_k = \\mu_k N$.', pasos: [['N = m\\,g = ' + D(m * 10, 'N'), 'f_k = \\mu_k\\,N'], ['f_k = ' + n(mu) + '\\cdot ' + D(m * 10, 'N')]], res: 'f_k = ' + D(f, 'N'), verif: 'Es una fracción del peso, como debe ser con μ < 1 ✓' }, key: 'fk' + mu + m, chk: { mu } });
+          sol: { datos: ['m = ' + D(m, 'kg'), '\\mu_k = ' + n(mu)], incog: 'f_k', principio: 'En un piso horizontal, sin otras fuerzas verticales: $N = mg$; luego $f_k = \\mu_k N$.', pasos: [['N = m\\,g = ' + D(m * 10, 'N'), 'f_k = \\mu_k\\,N'], ['f_k = ' + n(mu) + '\\cdot ' + D(m * 10, 'N')]], res: 'f_k = ' + D(f, 'N'), verif: 'Con μ menor que 1, el rozamiento es menor que el peso ✓' }, key: 'fk' + mu + m, chk: { mu } });
       } },
       { d: 2, kind: 'problema', tipo: 'Hallar el coeficiente', micro: 'dcl', gen: R => {
         const mu = R.pick([0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75]), m = R.pick([4, 8, 10, 20, 40]), F = mu * m * 10;
@@ -1101,17 +1146,17 @@
         return X(NUM(mu, '', [{ v: F / m, mis: 'masa-peso' }, { v: m * 10 / F, mis: 'despeje' }, { v: F / 100 }, { v: 0 }], { d: 2, noExtra: true }), {
           q: `Para arrastrar un mueble de ${U(m, 'kg')} con velocidad constante sobre el piso hay que empujarlo horizontalmente con ${U(F, 'N')}. ¿Cuál es el coeficiente de rozamiento cinético?`, g: 10,
           fig: { kind: 'dcl', m: 'm', suelo: 1, fuerzas: [{ a: 0, l: 'F', m: 0.6 }, { a: 180, l: 'f_k', m: 0.6 }, { a: 90, l: 'N', m: 0.6 }, { a: 270, l: 'mg', m: 0.6 }] },
-          sol: { datos: ['m = ' + D(m, 'kg'), 'F = ' + D(F, 'N'), 'v = \\text{constante}'], incog: '\\mu_k', principio: 'Velocidad constante ⇒ equilibrio: el empuje es igual al rozamiento.', pasos: [['F - \\mu_k\\,m\\,g = 0'], ['\\mu_k = \\dfrac{F}{m\\,g}'], ['\\mu_k = \\dfrac{' + D(F, 'N') + '}{' + D(m * 10, 'N') + '}']], res: '\\mu_k = ' + n(mu), verif: 'μ no tiene unidades (N/N) y está entre 0,1 y 0,8 ✓' }, key: 'mu' + mu + m, chk: { mu } });
+          sol: { datos: ['m = ' + D(m, 'kg'), 'F = ' + D(F, 'N'), 'v = \\text{constante}'], incog: '\\mu_k', principio: 'Velocidad constante ⇒ equilibrio: el empuje es igual al rozamiento.', pasos: [['F - \\mu_k\\,m\\,g = 0'], ['\\mu_k = \\dfrac{F}{m\\,g}'], ['\\mu_k = \\dfrac{' + D(F, 'N') + '}{' + D(m * 10, 'N') + '}']], res: '\\mu_k = ' + n(mu), verif: 'μ no tiene unidades (N/N) y aquí el empuje es menor que el peso, así que μ es menor que 1 ✓' }, key: 'mu' + mu + m, chk: { mu } });
       } },
       { d: 2, kind: 'problema', tipo: 'Distancia hasta detenerse por rozamiento', micro: 'cuadrado', gen: R => {
         const [v0, mu] = R.pick([[10, 0.5], [4, 0.2], [6, 0.3], [8, 0.4], [10, 0.25], [12, 0.6], [6, 0.6], [20, 0.5], [5, 0.25]]), a = mu * 10, d = v0 * v0 / (2 * a);
         return X(NUM(d, 'm', [{ v: v0 / (2 * a), mis: 'cuadrado' }, { v: v0 * v0 / a, mis: 'mitad' }, { v: v0 * v0 / (2 * mu), mis: 'masa-peso' }]), {
-          q: `Un disco de curling se lanza con ${U(v0, 'm/s')} sobre una superficie horizontal con $\\mu_k = ${n(mu)}$. ¿Qué distancia recorre hasta detenerse?`, g: 10,
+          q: `Una caja se desliza por un piso horizontal con $\\mu_k = ${n(mu)}$. Al inicio va a ${U(v0, 'm/s')} y nadie la empuja. ¿Qué distancia recorre hasta detenerse?`, g: 10,
           sol: { datos: ['v_0 = ' + D(v0, 'm/s'), '\\mu_k = ' + n(mu)], incog: 'd', principio: 'El rozamiento es la fuerza neta: $-\\mu_k m g = m a$, así que $a = -\\mu_k g$ (la masa se simplifica). Después, MRUV sin tiempo.', pasos: [['a = -\\mu_k\\,g = -' + D(a, 'm/s^2'), '0 = v_0^2 + 2a\\,d'], ['d = \\dfrac{v_0^2}{2\\mu_k\\,g}'], ['d = \\dfrac{(' + D(v0, 'm/s') + ')^2}{2\\cdot ' + n(mu) + '\\cdot ' + D(10, 'm/s^2') + '}']], res: 'd = ' + D(d, 'm'), verif: `Tarda $t = v_0/|a| = ${L.t(v0 / a)}$ s; $d = \\tfrac{v_0}{2}\\,t = ${n(d)}\\un{m}$ ✓` }, conv: 'Convención: positivo en el sentido del movimiento.', key: 'stop' + v0 + mu, chk: { mu, eq: [v0 / 2 * v0 / a, d] } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Rozamiento estático', micro: 'dcl', gen: CV([
         R => { const m = R.pick([20, 25, 40]), mus = 0.5, P = R.pick([30, 40, 60]), max = mus * m * 10; if (P >= max) return null; return { q: `Un baúl de ${U(m, 'kg')} está en reposo en el piso ($\\mu_s = 0{,}5$). Lo empujas horizontalmente con ${U(P, 'N')} y no se mueve. ¿Cuánto vale el rozamiento estático?`, g: 10, fig: { kind: 'dcl', m: 'm', suelo: 1, fuerzas: [{ a: 0, l: 'F', m: 0.5 }, { a: 180, l: 'f_s', m: 0.5 }, { a: 90, l: 'N', m: 0.6 }, { a: 270, l: 'mg', m: 0.6 }] }, ok: `$${Ui(P, 'N')}$`, wr: [{ t: `$${Ui(max, 'N')}$ (= μs·N)`, mis: 'fs-max' }, { t: '$0\\un{N}$, porque no se mueve', mis: 'fuerza-mov' }, { t: `$${Ui(m * 10, 'N')}$`, mis: 'normal-mg' }], s: `El baúl está en equilibrio: el rozamiento estático vale lo mismo que el empuje, ${P} N. El valor $\\mu_s N = ${max}\\un{N}$ es el MÁXIMO que podría llegar a valer; solo con un empuje mayor que ${max} N empezaría a moverse.`, k: 'fs' + m + P }; },
-        { q: 'Una persona camina sobre una vereda seca. ¿Qué fuerza la impulsa hacia adelante?', ok: 'El rozamiento estático del piso sobre su zapato, hacia adelante.', wr: [{ t: 'Su propia fuerza interna, sin intervención del piso.', mis: 'fuerza-mov' }, { t: 'El rozamiento, pero apuntando hacia atrás.', mis: 'fs-max' }, { t: 'La normal del piso.', mis: 'normal-mg' }], s: 'El pie empuja el piso hacia atrás; el piso responde con rozamiento estático hacia adelante (el pie no resbala). Por eso es difícil caminar sobre hielo.', k: 'caminar' },
+        { q: 'Una persona camina sobre una vereda seca. ¿Qué fuerza la impulsa hacia adelante?', ok: 'El rozamiento estático del piso sobre su zapato, hacia adelante.', wr: [{ t: 'Su propia fuerza interna, sin intervención del piso.', mis: 'fuerza-mov' }, { t: 'El rozamiento, pero apuntando hacia atrás.', mis: 'roz-contra-mov' }, { t: 'La normal del piso.', mis: 'normal-mg' }], s: 'El pie empuja el piso hacia atrás; el piso responde con rozamiento estático hacia adelante (el pie no resbala). Por eso es difícil caminar sobre hielo.', k: 'caminar' },
         R => { const m = R.pick([10, 20]); return { q: `Un bloque de ${U(m, 'kg')} está quieto sobre una rampa inclinada 37°. ¿Hacia dónde apunta el rozamiento estático y cuánto vale?`, g: 10, fig: { kind: 'plano', ang: 37, m: 'm', fuerzas: [{ l: 'N', dir: 'N' }, { l: 'mg', dir: 'mg', m: 0.7 }, { l: 'f_s', dir: 'arriba', m: 0.45 }] }, ok: `Hacia arriba de la rampa, $${Ui(m * 6, 'N')}$.`, wr: [{ t: `Hacia abajo de la rampa, $${Ui(m * 6, 'N')}$.`, mis: 'signo' }, { t: `Hacia arriba de la rampa, $${Ui(m * 8, 'N')}$.`, mis: 'cos-sen' }, { t: `Hacia arriba de la rampa, $${Ui(m * 10, 'N')}$.`, mis: 'normal-mg' }], s: 'Sin rozamiento, el bloque resbalaría hacia abajo; el rozamiento estático apunta hacia arriba y equilibra a $mg\\sen 37^{\\circ} = ' + n(m * 6) + '\\un{N}$.', k: 'rampa' + m }; }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Aceleración con rozamiento', micro: 'dcl', gen: R => {
@@ -1128,11 +1173,26 @@
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Plano inclinado con rozamiento', micro: 'componentes', gen: R => {
         const [th, mu, a] = R.pick([[37, 0.25, 4], [37, 0.5, 2], [37, 0.125, 5], [53, 0.5, 5], [53, 0.25, 6.5], [53, 0.2, 6.8]]), m = R.pick([2, 4, 5, 10]), [s, c] = TRIG[th];
-        return X(NUM(a, 'm/s^2', [{ v: 10 * s, mis: 'fuerza-mov' }, { v: 10 * (s + mu * c), mis: 'signo' }, { v: 10 * (c - mu * s), mis: 'cos-sen' }, { v: 10 * (s - mu), mis: 'normal-mg' }]), {
+        return X(NUM(a, 'm/s^2', [{ v: 10 * s, mis: 'dcl' }, { v: 10 * (s + mu * c), mis: 'signo' }, { v: 10 * (c - mu * s), mis: 'cos-sen' }, { v: 10 * (s - mu), mis: 'normal-mg' }]), {
           q: `Un bloque de ${U(m, 'kg')} baja deslizándose por un plano inclinado ${th}° con $\\mu_k = ${n(mu)}$. ¿Cuál es su aceleración?`, g: 10,
           fig: { kind: 'plano', ang: th, m: 'm', fuerzas: [{ l: 'N', dir: 'N' }, { l: 'mg', dir: 'mg', m: 0.7 }, { l: 'f_k', dir: 'arriba', m: 0.35 }] },
           sol: { datos: ['m = ' + D(m, 'kg'), '\\theta = ' + th + '^{\\circ}', '\\mu_k = ' + n(mu)], incog: 'a', principio: 'Ejes a lo largo del plano. La normal es $mg\\cos\\theta$ (no mg); el rozamiento apunta hacia arriba del plano porque el bloque baja.', pasos: [['N = m\\,g\\cos\\theta', 'm\\,g\\sen\\theta - \\mu_k\\,m\\,g\\cos\\theta = m\\,a'], ['a = g\\,(\\sen\\theta - \\mu_k\\cos\\theta)'], ['a = ' + D(10, 'm/s^2') + '\\cdot (' + n(s) + ' - ' + n(mu) + '\\cdot ' + n(c) + ')']], res: 'a = ' + D(a, 'm/s^2'), verif: 'Es menor que $g\\sen\\theta = ' + n(10 * s) + '\\uf{m}{s^2}$ (sin rozamiento) ✓. La masa no influye.' }, conv: 'Convención: x positivo hacia abajo a lo largo del plano.', key: 'plr' + th + mu + m, chk: { mu, eq: [10 * (s - mu * c), a] } });
-      } }
+      } },
+      { d: 2, kind: 'problema', tipo: 'Caída con resistencia del aire', micro: 'dcl', gen: R => {
+        const m = R.pick([2, 4, 5, 50, 60, 80]), a = R.pick([2, 3, 4, 6, 7, 8]), F = m * (10 - a);
+        return X(NUM(a, 'm/s^2', [{ v: 10, mis: 'pesado-cae' }, { v: F / m, mis: 'dcl' }, { v: 10 + F / m, mis: 'signo' }]), {
+          q: `Un objeto de ${U(m, 'kg')} cae. En cierto instante, el aire lo frena con una fuerza de ${U(F, 'N')} hacia arriba. ¿Cuál es su aceleración en ese instante?`, g: 10,
+          fig: { kind: 'dcl', m: 'm', fuerzas: [{ a: 90, l: 'F_aire', m: 0.3 + 0.5 * F / (m * 10) }, { a: 270, l: 'mg', m: 0.8 }] },
+          sol: { datos: ['m = ' + D(m, 'kg'), 'F_{aire} = ' + D(F, 'N')], incog: 'a', principio: 'Segunda ley en vertical: el peso jala hacia abajo y el aire empuja hacia arriba.', pasos: [['m\\,g - F_{aire} = m\\,a', 'a = \\dfrac{m\\,g - F_{aire}}{m}'], ['a = \\dfrac{' + D(m * 10, 'N') + ' - ' + D(F, 'N') + '}{' + D(m, 'kg') + '}']], res: 'a = ' + D(a, 'm/s^2') + '\\ \\text{hacia abajo}', verif: 'Es menor que g, porque el aire le quita una parte del peso ✓' }, conv: 'Convención: positivo hacia abajo.', key: 'aire' + m + a });
+      } },
+      { d: 2, kind: 'concepto', tipo: 'Tres momentos de la caída', gen: CV([
+        { q: 'Una persona salta de un avión y todavía no abre el paracaídas. Desde que salta hasta que llega a la velocidad terminal, ¿cómo cambian su aceleración y su rapidez?', ok: 'La aceleración disminuye y la rapidez aumenta.', wr: [{ t: 'La aceleración y la rapidez aumentan.', mis: 'fuerza-prop-v' }, { t: 'La aceleración y la rapidez disminuyen.', mis: 'fuerza-prop-v' }, { t: 'La aceleración aumenta y la rapidez disminuye.', mis: 'terminal-quieto' }], s: 'Al ganar rapidez, el aire empuja más y la fuerza neta baja: la aceleración disminuye. Pero mientras no llegue a cero, la rapidez sigue aumentando.' },
+        R => { const m = R.pick([60, 70, 80]), W1 = m * 10; return { q: `Una paracaidista de ${U(m, 'kg')} pesa ${U(W1, 'N')}. Durante la caída, el aire la frena con $0$, después con ${U(W1 / 2, 'N')} y al final con ${U(W1, 'N')}. ¿En cuál de los tres momentos va más rápido?`, ok: 'En el último: el aire empuja más porque ella va más rápido.', wr: [{ t: 'En el primero: ahí la aceleración es mayor.', mis: 'fuerza-prop-v' }, { t: 'En el segundo: la fuerza neta todavía la impulsa y el aire aún es poco.', mis: 'fuerza-prop-v' }, { t: 'En los dos primeros va igual y en el último ya se detuvo.', mis: 'terminal-quieto' }], s: 'La fuerza del aire crece con la rapidez: donde el aire empuja más, va más rápido. En el último momento la aceleración es cero, pero la rapidez es la mayor de las tres.' }; }
+      ]) },
+      { d: 2, kind: 'concepto', tipo: 'Dos esferas que caen', gen: CV([
+        R => { const [a, b] = R.pick([[1, 4], [2, 10], [1, 5], [2, 8]]); return { q: `Dos esferas del mismo tamaño y la misma superficie, de ${U(a, 'kg')} y ${U(b, 'kg')}, se sueltan a la vez desde muy alto, en el aire. ¿Cuál alcanza mayor velocidad terminal?`, ok: `La de ${U(b, 'kg')}: necesita más rapidez para que el aire iguale su peso.`, wr: [{ t: `La de ${U(a, 'kg')}: al ser más liviana, el aire casi no la frena.`, mis: 'dcl' }, { t: 'Las dos la misma: todos los cuerpos caen igual, también en el aire.', mis: 'dcl' }, { t: 'Ninguna: en el aire los cuerpos ganan rapidez siempre.', mis: 'fuerza-mov' }], s: `La velocidad terminal llega cuando el aire iguala al peso: ${U(a * 10, 'N')} para una y ${U(b * 10, 'N')} para la otra. Con el mismo tamaño, la más pesada necesita ir más rápido para que el aire la equilibre.` }; },
+        R => { const [a, b] = R.pick([[1, 4], [2, 10], [1, 5], [2, 8]]); return { q: `Dos esferas del mismo tamaño, de ${U(a, 'kg')} y ${U(b, 'kg')}, se sueltan a la vez desde la misma altura dentro de un tubo sin aire. ¿Cuál llega primero al fondo?`, ok: 'Llegan juntas.', wr: [{ t: `La de ${U(b, 'kg')}, porque pesa más.`, mis: 'pesado-cae' }, { t: `La de ${U(a, 'kg')}, porque cuesta menos moverla.`, mis: 'pesado-cae' }, { t: 'Ninguna: sin aire no caen, flotan.', mis: 'orbita-sin-g' }], s: 'Sin aire, la única fuerza es el peso. La más pesada recibe más fuerza, pero también cuesta más acelerarla: la masa se cancela y las dos caen con aceleración g.' }; }
+      ]) }
     ]
   };
 
@@ -1151,7 +1211,7 @@
     errores: ['Creer que el cuerpo más grande o más rápido hace más fuerza en un choque.', 'Decir que la normal es la reacción del peso.', 'Pensar que acción y reacción se anulan y por eso nada podría moverse.', 'Creer que un cohete necesita aire para empujar.'],
     preguntas: [
       { d: 1, kind: 'concepto', tipo: 'Fuerzas en un choque', gen: CV([
-        R => { const m1 = R.pick([1000, 1200]), m2 = R.pick([8000, 12000]); return { q: `Un auto de ${U(m1, 'kg')} choca de frente con un camión de ${U(m2, 'kg')}. Durante el choque, ¿cómo es la fuerza que el camión ejerce sobre el auto comparada con la que el auto ejerce sobre el camión?`, ok: 'Son iguales en magnitud.', wr: [{ t: 'La del camión sobre el auto es mayor.', mis: 'choque-grande' }, { t: 'La del auto sobre el camión es mayor, porque el auto se deforma más.', mis: 'choque-grande' }, { t: 'Depende de cuál iba más rápido.', mis: 'choque-grande' }], s: `Tercera ley: las dos fuerzas son iguales y opuestas, siempre. El auto sufre más porque, con la misma fuerza, su aceleración es ${m2 / m1} veces mayor ($a = F/m$).`, k: 'choq' + m1 + m2 }; },
+        R => { const m1 = R.pick([1000, 1200]), m2 = R.pick([8000, 12000]); return { q: `Un auto de ${U(m1, 'kg')} choca de frente con un camión de ${U(m2, 'kg')}. Durante el choque, ¿cómo es la fuerza que el camión ejerce sobre el auto comparada con la que el auto ejerce sobre el camión?`, ok: 'Son iguales en magnitud.', wr: [{ t: 'La del camión sobre el auto es mayor.', mis: 'choque-grande' }, { t: 'La del auto sobre el camión es mayor, porque el auto se deforma más.', mis: 'choque-grande' }, { t: 'Depende de cuál iba más rápido.', mis: 'choque-grande' }], s: `Tercera ley: las dos fuerzas son iguales y opuestas, siempre. El auto sufre más porque, con la misma fuerza, su aceleración es unas ${L.t(L.round(m2 / m1, 1))} veces la del camión ($a = F/m$).`, k: 'choq' + m1 + m2 }; },
         { q: 'Un mosquito choca contra el parabrisas de un bus en movimiento. ¿Qué es cierto durante el impacto?', ok: 'La fuerza sobre el mosquito y la fuerza sobre el parabrisas son iguales en magnitud.', wr: [{ t: 'El bus ejerce más fuerza porque es más grande.', mis: 'choque-grande' }, { t: 'El mosquito no ejerce ninguna fuerza sobre el bus.', mis: 'choque-grande' }, { t: 'El bus ejerce más fuerza porque se mueve más rápido.', mis: 'choque-grande' }], s: 'Las fuerzas son iguales (tercera ley). Las aceleraciones no: la del mosquito es enorme y la del bus, casi nula, porque sus masas son muy distintas.', k: 'mosquito' },
         { q: 'Una persona golpea una pared con el puño. ¿Por qué le duele la mano?', ok: 'Porque la pared le devuelve una fuerza igual a la del golpe.', wr: [{ t: 'Porque la pared es más grande y ejerce más fuerza.', mis: 'choque-grande' }, { t: 'Porque la pared no ejerce fuerza y la mano se frena sola.', mis: 'fuerza-mov' }, { t: 'Porque la fuerza del golpe se devuelve duplicada.', mis: 'choque-grande' }], s: 'La pared empuja la mano con la misma fuerza con la que la mano empuja la pared. Cuanto más fuerte golpeas, más fuerte te empuja de vuelta.', k: 'pared' }
       ]) },
@@ -1173,7 +1233,7 @@
           q: `Dos patinadores en hielo (sin rozamiento) se empujan con las manos. Durante el empujón, el de ${U(m1, 'kg')} acelera a ${U(a1, 'm/s^2')}. ¿Cuál es la aceleración del de ${U(m2, 'kg')}?`,
           sol: { datos: ['m_1 = ' + D(m1, 'kg'), 'a_1 = ' + D(a1, 'm/s^2'), 'm_2 = ' + D(m2, 'kg')], incog: 'a_2', principio: 'Tercera ley: las fuerzas son iguales. Segunda ley para cada uno.', pasos: [['F = m_1\\,a_1 = m_2\\,a_2'], ['a_2 = \\dfrac{m_1\\,a_1}{m_2}'], ['a_2 = \\dfrac{' + D(m1, 'kg') + '\\cdot ' + D(a1, 'm/s^2') + '}{' + D(m2, 'kg') + '} = \\dfrac{' + D(F, 'N') + '}{' + D(m2, 'kg') + '}']], res: 'a_2 = ' + D(a2, 'm/s^2'), verif: 'El de ' + (m2 > m1 ? 'mayor' : 'menor') + ' masa acelera ' + (m2 > m1 ? 'menos' : 'más') + ' ✓' }, conv: 'Convención: cada aceleración positiva hacia donde se aleja cada patinador.', key: 'pat' + m1 + m2 + a1 });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Bloques en contacto', micro: 'masa-total', gen: R => {
+      { d: 3, kind: 'pasos', tipo: 'Bloques en contacto', micro: 'dcl', gen: R => {
         const m1 = R.pick([2, 3, 4, 6]), m2 = R.pick([1, 2, 4, 6]), a = R.pick([1, 2, 3, 4]), F = (m1 + m2) * a, ask = R.pick(['a', 'P']), P = m2 * a;
         return X(NUM(ask === 'a' ? a : P, ask === 'a' ? 'm/s^2' : 'N', ask === 'a' ? [{ v: F / m1, mis: 'masa-total' }, { v: F / m2, mis: 'masa-total' }, { v: F * (m1 + m2) }] : [{ v: F, mis: 'accion-mismo-cuerpo' }, { v: m1 * a, mis: 'accion-mismo-cuerpo' }, { v: F - m2 * a / 2 }]), {
           q: `Dos bloques de ${U(m1, 'kg')} y ${U(m2, 'kg')} están juntos sobre un piso sin rozamiento. Una fuerza horizontal de ${U(F, 'N')} empuja al primero, que a su vez empuja al segundo. ${ask === 'a' ? '¿Cuál es la aceleración de los bloques?' : '¿Con qué fuerza empuja el primer bloque al segundo?'}`,
@@ -1200,15 +1260,15 @@
       { d: 1, kind: 'problema', tipo: 'Período y frecuencia', micro: 'despeje', gen: R => {
         const N = R.pick([10, 20, 30, 40, 60]), t = R.pick([5, 10, 20, 30]), askT = R.int(0, 1) === 1, T = t / N, f = N / t;
         if (!Number.isInteger((askT ? T : f) * 100)) return null;
-        const ctx = R.pick(['Una rueda de bicicleta', 'El ventilador de una computadora', 'Una lavadora en centrifugado', 'Un carrusel']);
+        const ctx = R.pick(['Una rueda de bicicleta', 'El ventilador de una computadora', 'Una lavadora en centrifugado', 'Un taladro a baja velocidad']);
         return X(NUM(askT ? T : f, askT ? 's' : 'Hz', [{ v: askT ? f : T, mis: 'despeje' }, { v: askT ? t * N : N * t, mis: 'despeje' }, { v: askT ? 2 * Math.PI * T : f / (2 * Math.PI), mis: 'despeje' }]), {
           q: `${ctx} da ${N} vueltas completas en ${U(t, 's')}, con rapidez constante. ¿Cuál es su ${askT ? 'período' : 'frecuencia'}?`,
           sol: { datos: ['N = ' + N + '\\ \\text{vueltas}', 't = ' + D(t, 's')], incog: askT ? 'T' : 'f', principio: 'Período: tiempo de UNA vuelta. Frecuencia: vueltas por segundo. $T = 1/f$.', pasos: [[askT ? 'T = \\dfrac{t}{N}' : 'f = \\dfrac{N}{t}'], [askT ? 'T = \\dfrac{' + D(t, 's') + '}{' + N + '}' : 'f = \\dfrac{' + N + '}{' + D(t, 's') + '}']], res: askT ? 'T = ' + D(T, 's') : 'f = ' + D(f, 'Hz'), verif: '$T\\cdot f = ' + n(T) + '\\cdot ' + n(f) + ' = 1$ ✓' }, key: 'Tf' + N + t + askT });
       } },
       { d: 2, kind: 'problema', tipo: 'Aceleración centrípeta', micro: 'cuadrado', gen: R => {
-        const [v, r] = R.pick([[10, 5], [10, 20], [20, 50], [6, 3], [4, 2], [12, 8], [20, 100], [30, 90], [8, 16]]), ac = v * v / r;
-        const ctx = R.pick(['Un auto toma una curva', 'Una ciclista recorre una pista circular', 'Un tren del Metro toma una curva']);
-        return X(NUM(ac, 'm/s^2', [{ v: v / r, mis: 'cuadrado' }, { v: v * v * r, mis: 'despeje' }, { v: 2 * v / r, mis: 'cuadrado' }, { v: 0, mis: 'v0-a0' }]), {
+        const [v, r, w] = R.pick([[10, 20, 0], [10, 25, 0], [20, 50, 0], [20, 100, 0], [30, 180, 0], [8, 16, 1], [6, 12, 1], [10, 40, 1], [20, 400, 2], [10, 200, 2], [20, 250, 2]]), ac = v * v / r;
+        const ctx = ['Un auto toma una curva', 'Una ciclista recorre una pista circular', 'Un tren del Metro toma una curva'][w];
+        return X(NUM(ac, 'm/s^2', [{ v: v / r, mis: 'cuadrado' }, { v: v * v * r, mis: 'despeje' }, { v: 2 * v / r, mis: 'cuadrado' }, { v: 0, mis: 'rapidez-cte-sin-a' }]), {
           q: `${ctx} de ${U(r, 'm')} de radio con una rapidez constante de ${U(v, 'm/s')}. ¿Cuál es su aceleración centrípeta?`,
           fig: { kind: 'mcu', r: 'r' },
           sol: { datos: ['v = ' + D(v, 'm/s'), 'r = ' + D(r, 'm')], incog: 'a_c', principio: 'Aunque la rapidez sea constante, la dirección cambia: $a_c = v^2/r$, hacia el centro.', pasos: [['a_c = \\dfrac{v^2}{r}'], ['a_c = \\dfrac{(' + D(v, 'm/s') + ')^2}{' + D(r, 'm') + '}']], res: 'a_c = ' + D(ac, 'm/s^2') + '\\ \\text{hacia el centro}', verif: '(m/s)²/m = m/s² ✓' }, key: 'ac' + v + r });
@@ -1226,16 +1286,16 @@
           sol: { datos: ['v = ' + D(v, 'm/s'), 'r = ' + D(r, 'm')], incog: '\\mu_s', principio: 'En el límite, el rozamiento máximo $\\mu_s m g$ es justo la fuerza centrípeta necesaria.', pasos: [['\\mu_s\\,m\\,g = m\\,\\dfrac{v^2}{r}'], ['\\mu_s = \\dfrac{v^2}{g\\,r}'], ['\\mu_s = \\dfrac{(' + D(v, 'm/s') + ')^2}{' + D(10, 'm/s^2') + '\\cdot ' + D(r, 'm') + '}']], res: '\\mu_s = ' + n(mu, 2), verif: 'No depende de la masa del auto; es un valor razonable para asfalto ✓' }, key: 'muc' + v + r, chk: { mu } });
       } },
       { d: 2, kind: 'concepto', tipo: 'Qué fuerza es la centrípeta', gen: CV([
-        { q: 'Un auto toma una curva plana con rapidez constante. Visto desde la calle, ¿qué fuerzas horizontales actúan sobre él?', fig: { kind: 'mcu', F: 'f_s' }, ok: 'Solo el rozamiento de las llantas, hacia el centro de la curva.', wr: [{ t: 'El rozamiento hacia el centro y la fuerza centrífuga hacia afuera, que se equilibran.', mis: 'centrifuga' }, { t: 'Ninguna, porque la rapidez es constante.', mis: 'fuerza-mov' }, { t: 'Una fuerza hacia adelante que lo mantiene en movimiento.', mis: 'fuerza-mov' }], s: 'Si las fuerzas se equilibraran, el auto seguiría en línea recta. Para curvar hace falta una fuerza neta hacia el centro: la da el rozamiento. La «fuerza centrífuga» no es una fuerza real desde la calle.', k: 'curva' },
-        { q: 'En un juego mecánico, un cilindro gira rápido y las personas quedan «pegadas» a la pared mientras el piso baja. ¿Qué fuerza las empuja hacia el centro?', ok: 'La normal de la pared, que apunta hacia el centro.', wr: [{ t: 'La fuerza centrífuga, que las aplasta contra la pared.', mis: 'centrifuga' }, { t: 'El rozamiento con la pared.', mis: 'fs-max' }, { t: 'Su peso.', mis: 'normal-mg' }], s: 'La pared empuja a cada persona hacia el centro (normal): esa es la fuerza centrípeta. El rozamiento con la pared es vertical y equilibra su peso. Lo de «aplastarse» es la inercia: cada una tiende a seguir recto y la pared se lo impide.', k: 'rotor' },
-        R => { const v = R.pick([2, 3, 4]); return { q: `Una piedra gira en un círculo horizontal atada a una cuerda, con rapidez constante de ${U(v, 'm/s')}. ¿Cuál de estas afirmaciones es correcta?`, fig: { kind: 'mcu', cuerda: 1, F: 'T' }, ok: 'Su aceleración apunta al centro, aunque la rapidez no cambie.', wr: [{ t: 'Su aceleración es cero porque la rapidez es constante.', mis: 'v0-a0' }, { t: 'La tensión apunta hacia afuera.', mis: 'centrifuga' }, { t: 'Si se corta la cuerda, sale hacia afuera en línea radial.', mis: 'centrifuga' }], s: 'La velocidad cambia de dirección todo el tiempo, así que hay aceleración ($v^2/r$) hacia el centro, producida por la tensión de la cuerda. Si la cuerda se corta, sale por la tangente.', k: 'piedra' + v }; }
+        { q: 'Un auto toma una curva plana con rapidez constante. Visto desde la calle y sin tener en cuenta el aire, ¿qué fuerzas horizontales actúan sobre él?', fig: { kind: 'mcu', F: 'f_s' }, ok: 'Solo el rozamiento de las llantas, hacia el centro de la curva.', wr: [{ t: 'El rozamiento hacia el centro y la fuerza centrífuga hacia afuera, que se equilibran.', mis: 'centrifuga' }, { t: 'Ninguna, porque la rapidez es constante.', mis: 'fuerza-mov' }, { t: 'Una fuerza hacia adelante que lo mantiene en movimiento.', mis: 'fuerza-mov' }], s: 'Si las fuerzas se equilibraran, el auto seguiría en línea recta. Para curvar hace falta una fuerza neta hacia el centro: la da el rozamiento. La «fuerza centrífuga» no es una fuerza real desde la calle.', k: 'curva' },
+        { q: 'En un juego mecánico, un cilindro gira rápido y las personas quedan «pegadas» a la pared mientras el piso baja. ¿Qué fuerza las empuja hacia el centro?', ok: 'La normal de la pared, que apunta hacia el centro.', wr: [{ t: 'La fuerza centrífuga, que las aplasta contra la pared.', mis: 'centrifuga' }, 'El rozamiento con la pared.', { t: 'Su peso.', mis: 'normal-mg' }], s: 'La pared empuja a cada persona hacia el centro (normal): esa es la fuerza centrípeta. El rozamiento con la pared es vertical y equilibra su peso. Lo de «aplastarse» es la inercia: cada una tiende a seguir recto y la pared se lo impide.', k: 'rotor' },
+        R => { const v = R.pick([2, 3, 4]); return { q: `Una piedra gira en un círculo horizontal atada a una cuerda, con rapidez constante de ${U(v, 'm/s')}. ¿Cuál de estas afirmaciones es correcta?`, fig: { kind: 'mcu', cuerda: 1, F: 'T' }, ok: 'Su aceleración apunta al centro, aunque la rapidez no cambie.', wr: [{ t: 'Su aceleración es cero porque la rapidez es constante.', mis: 'rapidez-cte-sin-a' }, { t: 'La tensión apunta hacia afuera.', mis: 'centrifuga' }, { t: 'Si se corta la cuerda, sale hacia afuera en línea radial.', mis: 'centrifuga' }], s: 'La velocidad cambia de dirección todo el tiempo, así que hay aceleración ($v^2/r$) hacia el centro, producida por la tensión de la cuerda. Si la cuerda se corta, sale por la tangente.', k: 'piedra' + v }; }
       ]) },
       { d: 3, kind: 'pasos', tipo: 'Velocidad angular y rapidez', micro: 'despeje', gen: R => {
         const f = R.pick([0.5, 1, 2, 4, 5]), r = R.pick([0.1, 0.2, 0.25, 0.5, 2]), w = 2 * f, v = w * r, ask = R.pick(['w', 'v', 'T']);
         const fmtPi = (x, u) => (x === 1 ? '' : L.n(x)) + '\\pi\\un{' + u + '}';
         const ans = ask === 'w' ? w : ask === 'v' ? v : 1 / f;
         if (ask === 'v' && !Number.isInteger(v * 100)) return null;
-        const ctx = R.pick(['Una rueda de la fortuna en miniatura', 'Un disco de vinilo', 'Una rueda de esmeril', 'El tambor de una lavadora']);
+        const ctx = r >= 2 ? 'Un juego giratorio de feria' : R.pick(['Una rueda de bicicleta', 'Una polea', 'El tambor de una lavadora']);
         return X(NUM(ans, ask === 'T' ? 's' : ask === 'w' ? 'rad/s' : 'm/s', ask === 'w' ? [{ v: f, mis: 'despeje' }, { v: 1 / f, mis: 'despeje' }, { v: 4 * f }] : ask === 'v' ? [{ v: w, mis: 'despeje' }, { v: 2 * f / r, mis: 'despeje' }, { v: f * r }] : [{ v: f, mis: 'despeje' }, { v: 2 / f }, { v: 1 / (2 * f) }], { f: ask === 'T' ? null : x => fmtPi(x, ask === 'w' ? 'rad/s' : 'm/s'), noExtra: ask !== 'T' }), {
           q: `${ctx} de ${U(r, 'm')} de radio gira con una frecuencia de ${U(f, 'Hz')}. ${ask === 'w' ? '¿Cuál es su velocidad angular? (Deja π indicado.)' : ask === 'v' ? '¿Con qué rapidez se mueve un punto del borde? (Deja π indicado.)' : '¿Cuál es su período?'}`,
           fig: { kind: 'mcu', r: 'r' },
@@ -1278,7 +1338,7 @@
         return X(NUM(ans, u, [{ v: m * Math.abs(v1 - v2) / (askF ? dt : 1) || m * v1 / 10, mis: 'signo-v' }, { v: m * v1 / (askF ? dt : 1), mis: 'signo-v' }, { v: askF ? J * dt : J / dt, mis: 'despeje' }]), {
           q: `Una pelota de ${U(m, 'kg')} llega a una pared a ${U(v1, 'm/s')} y rebota en sentido contrario a ${U(v2, 'm/s')}. ${askF ? `El contacto dura ${U(dt, 's')}. ¿Cuál es la fuerza promedio de la pared sobre la pelota?` : '¿Cuál es la magnitud del impulso que la pared le da a la pelota?'}`,
           fig: { kind: 'choque', antes: [{ m: L.t(m) + ' kg', v: v1 }], despues: [{ m: L.t(m) + ' kg', v: -v2 }] },
-          sol: { datos: ['m = ' + D(m, 'kg'), 'v_1 = +' + D(v1, 'm/s'), 'v_2 = -' + D(v2, 'm/s')].concat(askF ? ['\\Delta t = ' + D(dt, 's')] : []), incog: askF ? 'F' : 'J', principio: 'Impulso = cambio de momento. Al rebotar, la velocidad cambia de signo: el cambio es la SUMA de las rapideces.', pasos: [['J = \\Delta p = m\\,(v_2 - v_1)'], ['J = ' + D(m, 'kg') + '\\cdot (-' + D(v2, 'm/s') + ' - ' + D(v1, 'm/s') + ') = -' + D(J, 'N\\cdot s')].concat(askF ? ['F = \\dfrac{J}{\\Delta t} = \\dfrac{' + D(J, 'N\\cdot s') + '}{' + D(dt, 's') + '}'] : [])], res: askF ? '|F| = ' + D(F, 'N') : '|J| = ' + D(J, 'N\\cdot s'), verif: 'El signo negativo dice que el impulso apunta hacia afuera de la pared ✓. Si la pelota se quedara pegada, el impulso sería menor (' + n(m * v1) + ' N·s).' }, conv: 'Convención: positivo hacia la pared.', key: 'reb' + m + v1 + v2 + dt + askF });
+          sol: { datos: ['m = ' + D(m, 'kg'), 'v_1 = +' + D(v1, 'm/s'), 'v_2 = -' + D(v2, 'm/s')].concat(askF ? ['\\Delta t = ' + D(dt, 's')] : []), incog: askF ? 'F' : 'J', principio: 'Impulso = cambio de momento. Al rebotar, la velocidad cambia de signo: el cambio es la SUMA de las rapideces.', pasos: [['J = \\Delta p = m\\,(v_2 - v_1)'], ['J = ' + D(m, 'kg') + '\\cdot (-' + D(v2, 'm/s') + ' - ' + D(v1, 'm/s') + ') = -' + D(J, 'N\\cdot s')].concat(askF ? ['|F| = \\dfrac{|J|}{\\Delta t} = \\dfrac{' + D(J, 'N\\cdot s') + '}{' + D(dt, 's') + '}'] : [])], res: askF ? '|F| = ' + D(F, 'N') : '|J| = ' + D(J, 'N\\cdot s'), verif: 'El signo negativo dice que el impulso apunta hacia afuera de la pared ✓. Si la pelota se quedara pegada, el impulso sería menor (' + n(m * v1) + ' N·s).' }, conv: 'Convención: positivo hacia la pared.', key: 'reb' + m + v1 + v2 + dt + askF });
       } },
       { d: 2, kind: 'grafica', tipo: 'Impulso en la gráfica F–t', micro: 'pendiente-area', gen: R => {
         const Fm = R.pick([100, 200, 400, 500, 1000]), t1 = R.pick([0.02, 0.04, 0.1]), m = R.pick([0.5, 1, 2, 5]), J = Fm * t1 / 2, dv = J / m, ask = R.pick(['J', 'v']);
@@ -1288,7 +1348,7 @@
           fig: { kind: 'graf', pts: [[0, 0], [t1 / 2, Fm], [t1, 0]], xl: 't (s)', yl: 'F (N)', area: [0, t1], tmax: t1 },
           sol: { principio: 'El impulso es el área bajo la gráfica F–t (aquí, un triángulo).', pasos: [['J = \\tfrac{1}{2}\\,\\Delta t\\,F_{máx}'], ['J = \\tfrac{1}{2}\\cdot ' + D(t1, 's') + '\\cdot ' + D(Fm, 'N') + ' = ' + D(J, 'N\\cdot s')].concat(ask === 'v' ? ['v = \\dfrac{J}{m} = \\dfrac{' + D(J, 'N\\cdot s') + '}{' + D(m, 'kg') + '}'] : [])], res: ask === 'J' ? 'J = ' + D(J, 'N\\cdot s') : 'v = ' + D(dv, 'm/s'), verif: 'N·s = kg·m/s ✓' }, key: 'Ft' + Fm + t1 + m + ask });
       } },
-      { d: 2, kind: 'problema', tipo: 'Choque totalmente inelástico', micro: 'masa-total', gen: R => {
+      { d: 2, kind: 'problema', tipo: 'Choque totalmente inelástico', micro: 'momento', gen: R => {
         const m1 = R.pick([1, 2, 3, 1000, 1500]), m2 = m1 >= 1000 ? R.pick([500, 1000, 1500]) : R.pick([1, 2, 3]), v1 = R.pick([4, 6, 8, 10, 12, 15]), vf = m1 * v1 / (m1 + m2);
         if (!Number.isInteger(vf * 10)) return null;
         const big = m1 >= 1000;
@@ -1320,8 +1380,8 @@
         if (Kf > Ki + 1e-9) return null;   // un choque no puede crear energía
         return X(NUM(v2p, 'm/s', [{ v: (m1 * v1 - m2 * v2 - m1 * v1p) / m2, mis: 'signo-v' }, { v: (m1 * v1 + m2 * v2 + m1 * v1p) / m2, mis: 'signo-v' }, { v: -v2p, mis: 'signo' }, { v: v1 + v2 - v1p }]), {
           q: `Un carrito A de ${U(m1, 'kg')} va hacia la derecha a ${U(v1, 'm/s')} y choca de frente con un carrito B de ${U(m2, 'kg')} que va hacia la izquierda a ${U(-v2, 'm/s')}. Después del choque, A ${v1p === 0 ? 'queda detenido' : v1p < 0 ? `se mueve hacia la izquierda a ${U(-v1p, 'm/s')}` : `sigue hacia la derecha a ${U(v1p, 'm/s')}`}. ¿Cuál es la velocidad de B después del choque (con signo)?`,
-          fig: { kind: 'choque', antes: [{ m: 'A', v: v1, l: 'v_A' }, { m: 'B', v: v2, l: 'v_B' }], despues: [{ m: 'A', v: v1p, l: "v_A'" }, { m: 'B', v: '?', dir: 1, l: "v_B'" }] },
-          sol: { datos: ['m_A = ' + D(m1, 'kg'), 'v_A = +' + D(v1, 'm/s'), 'm_B = ' + D(m2, 'kg'), 'v_B = ' + n(v2) + '\\uf{m}{s}', "v_A' = " + n(v1p) + '\\uf{m}{s}'], incog: "v_B'", principio: 'Conservación del momento con signos (derecha positiva).', pasos: [["m_A v_A + m_B v_B = m_A v_A' + m_B v_B'"], ["v_B' = \\dfrac{m_A v_A + m_B v_B - m_A v_A'}{m_B}"], ["v_B' = \\dfrac{" + m1 + '\\cdot ' + v1 + ' + ' + m2 + '\\cdot (' + v2 + ') - ' + m1 + '\\cdot (' + v1p + ')}{' + m2 + '}\\uf{m}{s}']], res: "v_B' = " + (v2p > 0 ? '+' : '') + D(v2p, 'm/s'), verif: `Momento antes: $${m1 * v1 + m2 * v2}$; después: $${m1 * v1p + m2 * v2p}\\un{kg\\cdot m/s}$ ✓. B rebota hacia la ${v2p > 0 ? 'derecha' : 'izquierda'}.` }, conv: 'Convención: positivo hacia la derecha.', key: 'ch' + m1 + m2 + v1 + v2 + v1p, chk: { eq: [m1 * v1 + m2 * v2, m1 * v1p + m2 * v2p] } });
+          fig: { kind: 'choque', antes: [{ m: 'A', v: v1, l: 'v_A' }, { m: 'B', v: v2, l: 'v_B' }], despues: [{ m: 'A', v: v1p, l: "v_A'" }, { m: 'B', v: '?', dir: 0, l: "v_B'" }] },
+          sol: { datos: ['m_A = ' + D(m1, 'kg'), 'v_A = +' + D(v1, 'm/s'), 'm_B = ' + D(m2, 'kg'), 'v_B = ' + n(v2) + '\\uf{m}{s}', "v_A' = " + n(v1p) + '\\uf{m}{s}'], incog: "v_B'", principio: 'Conservación del momento con signos (derecha positiva).', pasos: [["m_A v_A + m_B v_B = m_A v_A' + m_B v_B'"], ["v_B' = \\dfrac{m_A v_A + m_B v_B - m_A v_A'}{m_B}"], ["v_B' = \\dfrac{" + m1 + '\\cdot ' + v1 + ' + ' + m2 + '\\cdot (' + v2 + ') - ' + m1 + '\\cdot (' + v1p + ')}{' + m2 + '}\\uf{m}{s}']], res: "v_B' = " + (v2p > 0 ? '+' : '') + D(v2p, 'm/s'), verif: `Momento antes: $${m1 * v1 + m2 * v2}$; después: $${m1 * v1p + m2 * v2p}\\un{kg\\cdot m/s}$ ✓. B ${v2p > 0 ? 'rebota hacia la derecha' : v2p < 0 ? 'sigue hacia la izquierda' : 'queda detenido'}.` }, conv: 'Convención: positivo hacia la derecha.', key: 'ch' + m1 + m2 + v1 + v2 + v1p, chk: { eq: [m1 * v1 + m2 * v2, m1 * v1p + m2 * v2p] } });
       } }
     ]
   };
@@ -1348,7 +1408,7 @@
       { d: 1, kind: 'problema', tipo: 'Trabajo de una fuerza paralela', micro: 'signos', gen: R => {
         const F = R.pick([20, 25, 40, 50, 80, 100, 150, 200]), d = R.pick([2, 3, 4, 5, 8, 10, 12]), op = R.int(0, 3) === 0, W = op ? -F * d : F * d;
         const ctx = op ? R.pick(['Una caja pesada se desliza', 'Un baúl se arrastra', 'Un saco de papas se desliza']) : R.pick(['Empujas un carrito de supermercado', 'Un remolcador jala una lancha con una cuerda horizontal', 'Un caballo jala una carreta', 'Empujas un mueble']);
-        const q = op ? `${ctx} ${U(d, 'm')} por el piso, y la fuerza de rozamiento sobre él vale ${U(F, 'N')}, opuesta al movimiento. ¿Cuánto trabajo hace el rozamiento sobre él?` : `${ctx} con una fuerza horizontal constante de ${U(F, 'N')}, y avanza ${U(d, 'm')} en la misma dirección de la fuerza. ¿Cuánto trabajo hace esa fuerza?`;
+        const q = op ? `${ctx} ${U(d, 'm')} por el piso, y la fuerza de rozamiento sobre ese objeto vale ${U(F, 'N')}, opuesta al movimiento. ¿Cuánto trabajo hace el rozamiento?` : `${ctx} con una fuerza horizontal constante de ${U(F, 'N')}, y avanza ${U(d, 'm')} en la misma dirección de la fuerza. ¿Cuánto trabajo hace esa fuerza?`;
         return X(NUM(W, 'J', [{ v: -W, mis: 'signo' }, { v: F / d, mis: 'despeje' }, { v: (op ? -1 : 1) * (F + d) }, { v: W / 2, mis: 'mitad' }]), {
           q, fig: { kind: 'dcl', m: 'm', suelo: 1, fuerzas: [{ a: op ? 180 : 0, l: op ? 'f' : 'F', m: 0.7 }, { a: 90, l: 'N', m: 0.45 }, { a: 270, l: 'mg', m: 0.45 }] },
           sol: { datos: ['F = ' + D(F, 'N'), 'd = ' + D(d, 'm'), '\\theta = ' + (op ? 180 : 0) + '^{\\circ}'], incog: 'W', principio: 'Trabajo de una fuerza constante: $W = F\\,d\\cos\\theta$, con θ el ángulo entre la fuerza y el desplazamiento.', pasos: [['W = F\\,d\\cos\\theta'], ['\\cos ' + (op ? 180 : 0) + '^{\\circ} = ' + (op ? '-1' : '1')], ['W = ' + D(F, 'N') + '\\cdot ' + D(d, 'm') + '\\cdot (' + (op ? '-1' : '1') + ')']], res: 'W = ' + D(W, 'J'), verif: op ? 'Negativo: el rozamiento le quita energía al cuerpo ✓' : 'Positivo: la fuerza va a favor del movimiento y le da energía ✓. N·m = J ✓' },
@@ -1377,6 +1437,7 @@
           const m = R.pick([20, 40, 50, 60, 75, 80]), h = R.pick([3, 4, 5, 6, 10, 12, 15]), t = R.pick([2, 4, 5, 6, 8, 10, 12, 15, 20, 30, 60]), W = m * 10 * h, P = W / t;
           if (!Number.isInteger(P) || P < 20 || P > 3000) return null;
           const persona = m >= 50 && R.int(0, 1);
+          if (persona && P > 800) return null;   // más de eso no lo da un estudiante
           return X(NUM(P, 'W', [{ v: m * h / t, mis: 'masa-peso' }, { v: W, mis: 'despeje' }, { v: W * t, mis: 'despeje' }]), {
             q: persona ? `Un estudiante de ${U(m, 'kg')} sube corriendo una escalera de ${U(h, 'm')} de altura en ${U(t, 's')}, con rapidez constante. ¿Qué potencia desarrolla para subir su cuerpo?` : `Un pequeño montacargas sube un saco de ${U(m, 'kg')} a velocidad constante hasta una altura de ${U(h, 'm')} en ${U(t, 's')}. ¿Qué potencia desarrolla?`, g: 10,
             sol: { datos: ['m = ' + D(m, 'kg'), 'h = ' + D(h, 'm'), 't = ' + D(t, 's')], incog: 'P', principio: 'Con velocidad constante, la fuerza que sube el cuerpo es igual a su peso, y el trabajo es $m\\,g\\,h$. Potencia = trabajo / tiempo.', pasos: [['W = m\\,g\\,h', 'P = \\dfrac{W}{t}'], ['P = \\dfrac{m\\,g\\,h}{t}'], ['P = \\dfrac{' + D(m, 'kg') + '\\cdot ' + D(10, 'm/s^2') + '\\cdot ' + D(h, 'm') + '}{' + D(t, 's') + '} = \\dfrac{' + D(W, 'J') + '}{' + D(t, 's') + '}']], res: 'P = ' + D(P, 'W'), verif: 'J/s = W ✓. ' + (persona ? 'Una persona entrenada puede dar unos cientos de watts en un esfuerzo corto ✓' : 'Si lo hiciera en la mitad del tiempo, la potencia se duplicaría ✓') },
@@ -1386,7 +1447,7 @@
         if (!Number.isInteger(P * 10)) return null;
         return X(NUM(P, 'kW', [{ v: F * vk / 1000, mis: 'kmh' }, { v: F / v, mis: 'despeje' }, { v: F * v, mis: 'prefijo' }]), {
           q: `Un auto va por una carretera horizontal a ${U(vk, 'km/h')} constantes. Las fuerzas de resistencia (aire y rozamiento de rodadura) suman ${U(F, 'N')}. ¿Qué potencia entrega el motor a las ruedas?`,
-          sol: { datos: ['F = ' + D(F, 'N'), 'v = ' + D(vk, 'km/h')], incog: 'P', principio: 'Con velocidad constante, la fuerza de empuje es igual a la resistencia. La potencia de una fuerza que empuja a velocidad $v$ es $P = F\\,v$, con $v$ en m/s.', pasos: [['P = F\\,v'], ['v = ' + D(vk, 'km/h') + '\\div 3{,}6 = ' + D(v, 'm/s')], ['P = ' + D(F, 'N') + '\\cdot ' + D(v, 'm/s') + ' = ' + D(F * v, 'W')]], res: 'P = ' + D(P, 'kW'), verif: 'N·m/s = J/s = W ✓. Un auto común entrega decenas de kW ✓' },
+          sol: { datos: ['F = ' + D(F, 'N'), 'v = ' + D(vk, 'km/h')], incog: 'P', principio: 'Con velocidad constante, la fuerza de empuje es igual a la resistencia. La potencia de una fuerza que empuja a velocidad $v$ es $P = F\\,v$, con $v$ en m/s.', pasos: [['P = F\\,v'], ['v = ' + D(vk, 'km/h') + '\\div 3{,}6 = ' + D(v, 'm/s')], ['P = ' + D(F, 'N') + '\\cdot ' + D(v, 'm/s') + ' = ' + D(F * v, 'W')]], res: 'P = ' + D(P, 'kW'), verif: 'N·m/s = J/s = W, y $1000\\un{W} = 1\\un{kW}$ ✓' },
           conv: 'Convención: positivo en el sentido del movimiento.', key: 'potv' + F + vk });
       } },
       { d: 2, kind: 'problema', tipo: 'Eficiencia', micro: 'despeje', gen: R => {
@@ -1456,7 +1517,7 @@
       } },
       { d: 1, kind: 'concepto', tipo: 'Proporciones de la energía cinética', gen: CV([
         R => { const k = R.pick([2, 3]); return { q: `Un ciclista ${k === 2 ? 'duplica' : 'triplica'} su rapidez. ¿Qué pasa con su energía cinética?`, ok: `Se multiplica por ${k * k}.`, wr: [{ t: `Se multiplica por ${k}.`, mis: 'cuadrado' }, `Se multiplica por ${k * k * k}.`, 'No cambia, porque su masa es la misma.'], s: `$E_c = \\tfrac12 m v^2$: si $v$ se multiplica por ${k}, $v^2$ se multiplica por ${k * k}.`, k: 'v' + k }; },
-        R => { const k = R.pick([2, 3]); return { q: `Un camión vacío y el mismo camión cargado, con ${k === 2 ? 'el doble' : 'el triple'} de masa total, van a la misma rapidez. ¿Cómo es la energía cinética del cargado comparada con la del vacío?`, ok: `${k} veces mayor.`, wr: [{ t: `${k * k} veces mayor.`, mis: 'cuadrado' }, 'Igual, porque van a la misma rapidez.', `${k} veces menor.`], s: `$E_c$ es proporcional a la masa: con la misma rapidez, ${k} veces la masa da ${k} veces la energía.`, k: 'm' + k }; },
+        R => { const k = R.pick([2, 3]); return { q: `Un camión vacío y el mismo camión cargado, con ${k === 2 ? 'el doble' : 'el triple'} de masa total, van a la misma rapidez. ¿Cómo es la energía cinética del cargado comparada con la del vacío?`, ok: `Es ${k} veces la del vacío.`, wr: [{ t: `Es ${k * k} veces la del vacío.`, mis: 'cuadrado' }, 'Igual, porque van a la misma rapidez.', `Es la ${k === 2 ? 'mitad' : 'tercera parte'} de la del vacío.`], s: `$E_c$ es proporcional a la masa: con la misma rapidez, ${k} veces la masa da ${k} veces la energía.`, k: 'm' + k }; },
         { q: 'Un auto reduce su rapidez a la mitad. ¿Qué pasa con su energía cinética?', ok: 'Queda en la cuarta parte.', wr: [{ t: 'Queda en la mitad.', mis: 'cuadrado' }, 'Queda en la octava parte.', 'No cambia, porque la masa es la misma.'], s: '$(\\tfrac12)^2 = \\tfrac14$: la energía cinética queda en la cuarta parte. El resto lo convirtieron los frenos en calor.', k: 'vmedio' },
         { q: 'Dos pelotas tienen la misma energía cinética; una tiene el cuádruple de masa que la otra. ¿Cómo es la rapidez de la pelota más pesada?', ok: 'La mitad de la rapidez de la liviana.', wr: [{ t: 'La cuarta parte de la rapidez de la liviana.', mis: 'cuadrado' }, 'Igual a la de la liviana.', 'El doble de la rapidez de la liviana.'], s: 'Si $m$ es 4 veces mayor, $v^2$ debe ser 4 veces menor para que $\\tfrac12 m v^2$ sea igual: $v$ es la mitad.', k: 'misma' }
       ]) },
@@ -1521,7 +1582,7 @@
     ej: [[0, 2], [5, 6], [6, 4]],
     errores: ['Usar el peso en kg en lugar de mg en N.', 'Dejar x en centímetros en $\\tfrac12 k x^2$.', 'Olvidar el ½ de la energía elástica.', 'Medir la altura desde puntos distintos.', 'Usar el largo de la rampa en lugar de la altura en $m\\,g\\,h$.'],
     preguntas: [
-      { d: 1, kind: 'problema', tipo: 'Energía potencial gravitatoria', micro: 'unidad', gen: R => {
+      { d: 1, kind: 'problema', tipo: 'Energía potencial gravitatoria', micro: 'kmh', gen: R => {
         const g = R.pick([10, 10, 9.8]), v = R.pick([
           () => { const m = R.pick([2, 3, 5]), h = R.pick([6, 9, 12, 15]); return [m, h, 0, `Una maceta de ${U(m, 'kg')} está en un balcón a ${U(h, 'm')} sobre la calle. ¿Cuál es su energía potencial gravitatoria respecto a la calle?`]; },
           () => { const m = R.pick([1.5, 2, 2.5]), h = R.pick([1.6, 1.8, 2]); return [m, h, 0, `Un libro de ${U(m, 'kg')} está en una repisa a ${U(h, 'm')} del piso. ¿Cuál es su energía potencial gravitatoria respecto al piso?`]; },
@@ -1535,12 +1596,12 @@
           sol: { datos: ['m = ' + D(m, 'kg'), 'h = ' + (hc ? D(hc, 'cm') + ' = ' : '') + D(h, 'm'), 'g = ' + D(g, 'm/s^2')], incog: hc || m >= 50 ? '\\Delta E_p' : 'E_p', principio: 'Energía potencial gravitatoria: $E_p = m\\,g\\,h$, con $h$ medida desde el nivel de referencia.', pasos: [['E_p = m\\,g\\,h'], [hc ? 'h = ' + D(hc, 'cm') + ' = ' + D(h, 'm') : 'h = ' + D(h, 'm')], ['E_p = ' + D(m, 'kg') + '\\cdot ' + D(g, 'm/s^2') + '\\cdot ' + D(h, 'm')]], res: (hc || m >= 50 ? '\\Delta E_p = ' : 'E_p = ') + D(ans, big ? 'kJ' : 'J'), verif: 'kg·m/s²·m = N·m = J ✓' },
           conv: 'Convención: h positiva hacia arriba desde el nivel de referencia.', key: 'ep' + m + h + g });
       } },
-      { d: 1, kind: 'problema', tipo: 'Energía potencial elástica', micro: 'unidad', gen: R => {
+      { d: 1, kind: 'problema', tipo: 'Energía potencial elástica', micro: 'kmh', gen: R => {
         const [ctx, ks, xs] = R.pick([['el resorte de un juguete', [100, 200, 400, 500], [2, 4, 5, 10]], ['la liga de una resortera, que se comporta como un resorte', [100, 200, 250], [10, 20]], ['un resorte de la suspensión de un auto', [20000, 40000, 50000], [2, 4, 5]], ['el resorte de una engrapadora', [500, 800, 1000], [1, 2]]]);
         const k = R.pick(ks), x = R.pick(xs), xm = x / 100, E = k * xm * xm / 2;
         if (!Number.isInteger(Math.round(E * 10000) / 100) || E < 0.04) return null;
         return X(NUM(E, 'J', [{ v: k * x * x / 2, mis: 'unidad' }, { v: k * xm * xm, mis: 'mitad' }, { v: k * xm / 2, mis: 'cuadrado' }, { v: k * xm, mis: 'cuadrado' }]), {
-          q: `Se comprime ${ctx}, de constante $k = ${Ui(k, 'N/m')}$, una distancia de ${U(x, 'cm')}. ¿Cuánta energía potencial elástica almacena?`,
+          q: `${ctx.startsWith('la liga') ? 'Se estira' : 'Se comprime'} ${ctx}, de constante $k = ${Ui(k, 'N/m')}$, una distancia de ${U(x, 'cm')}. ¿Cuánta energía potencial elástica almacena?`,
           sol: { datos: ['k = ' + D(k, 'N/m'), 'x = ' + D(x, 'cm') + ' = ' + D(xm, 'm')], incog: 'E_e', principio: 'Energía potencial elástica: $E_e = \\tfrac12\\,k\\,x^2$, con x en metros.', pasos: [['E_e = \\tfrac12\\,k\\,x^2'], ['x^2 = (' + D(xm, 'm') + ')^2 = ' + n(xm * xm) + '\\,\\mathrm{m^2}'], ['E_e = \\tfrac12\\cdot ' + D(k, 'N/m') + '\\cdot ' + n(xm * xm) + '\\,\\mathrm{m^2}']], res: 'E_e = ' + D(E, 'J'), verif: 'N/m·m² = N·m = J ✓. Si x se duplicara, la energía se cuadruplicaría ✓' },
           conv: 'Convención: x es la deformación medida desde el largo natural.', key: 'ee' + k + x });
       } },
@@ -1581,7 +1642,7 @@
           sol: { datos: ['m = ' + D(m, 'kg'), 'L = ' + D(Lr, 'm'), '\\theta = ' + th + '^{\\circ}'], incog: ask === 'dEp' ? '\\Delta E_p' : 'W_{\\text{peso}}', principio: 'El peso es conservativo: su trabajo solo depende de la altura que se sube o se baja, $h = L\\sen\\theta$. ' + (ask === 'dEp' ? '$\\Delta E_p = m\\,g\\,h$.' : '$W_{\\text{peso}} = -\\Delta E_p$: positivo si baja, negativo si sube.'), pasos: [[ask === 'dEp' ? '\\Delta E_p = m\\,g\\,h' : 'W_{\\text{peso}} = ' + (sg < 0 ? '-' : '') + 'm\\,g\\,h', 'h = L\\sen\\theta'], ['h = ' + D(Lr, 'm') + '\\cdot ' + n(s) + ' = ' + D(h, 'm')], [(ask === 'dEp' ? '\\Delta E_p = ' : 'W = ') + (sg < 0 ? '-' : '') + D(m, 'kg') + '\\cdot ' + D(10, 'm/s^2') + '\\cdot ' + D(h, 'm')]], res: (ask === 'dEp' ? '\\Delta E_p = ' : 'W_{\\text{peso}} = ') + D(ans, 'J'), verif: 'Por una escalera o en vertical hasta la misma altura daría lo mismo: solo importa $h$ ✓' },
           conv: 'Convención: h positiva hacia arriba; el trabajo del peso es negativo cuando el cuerpo sube.', key: 'wr' + th + Lr + m + ask });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Resorte en equilibrio: energía almacenada', micro: 'unidad', gen: R => {
+      { d: 3, kind: 'pasos', tipo: 'Resorte en equilibrio: energía almacenada', micro: 'kmh', gen: R => {
         const m = R.pick([0.5, 1, 2, 4, 5, 10]), k = R.pick([50, 100, 200, 250, 400, 500, 1000]), x = m * 10 / k, E = k * x * x / 2;
         if (x < 0.01 || x > 0.4 || !Number.isInteger(Math.round(x * 1e6) / 1e3) || !Number.isInteger(Math.round(E * 1e5) / 1e3)) return null;
         return X(NUM(E, 'J', [{ v: m * 10 * x, mis: 'mitad' }, { v: k * Math.pow(x * 100, 2) / 2, mis: 'unidad' }, { v: k * x / 2, mis: 'cuadrado' }, { v: m * 10 * x / 4 }]), {
@@ -1610,9 +1671,9 @@
       { d: 1, kind: 'problema', tipo: 'Caída y altura máxima con energía', micro: 'cuadrado', gen: R => {
         const [h, v] = R.pick([[0.2, 2], [0.45, 3], [0.8, 4], [1.25, 5], [1.8, 6], [3.2, 8], [5, 10], [7.2, 12], [20, 20], [45, 30]]), ask = R.pick(['v', 'v', 'h']);
         if (ask === 'v') {
-          const ctx = h <= 1.8 ? R.pick(['Una manzana se desprende de una rama', 'Un celular se resbala de una mesa alta', 'Una pelota se suelta desde una ventana']) : h <= 7.2 ? R.pick(['Un clavadista se deja caer desde una plataforma', 'Una maceta cae desde un balcón']) : R.pick(['Una piedra se suelta desde lo alto de un edificio', 'Una tuerca cae desde lo alto de una grúa']);
+          const agua = R.int(0, 1) === 1 && h > 1.8 && h <= 7.2, ctx = h <= 1.8 ? R.pick(['Una manzana se desprende de una rama', 'Un celular se resbala de una mesa alta', 'Una pelota se suelta desde una ventana']) : h <= 7.2 ? (agua ? 'Un clavadista se deja caer desde una plataforma' : 'Una maceta cae desde un balcón') : R.pick(['Una piedra se suelta desde lo alto de un edificio', 'Una tuerca cae desde lo alto de una grúa']);
           return X(NUM(v, 'm/s', [{ v: 20 * h, mis: 'cuadrado' }, { v: sq(10 * h), mis: 'mitad' }, { v: 10 * h, mis: 'cuadrado' }, { v: sq(2 * h / 10), mis: 'despeje' }]), {
-            q: `${ctx} a ${U(h, 'm')} del suelo, partiendo del reposo. Ignorando el aire, ¿con qué rapidez llega al suelo?`, g: 10, fig: BAR_CAIDA,
+            q: `${ctx} a ${U(h, 'm')} ${agua ? 'del agua' : 'del suelo'}, partiendo del reposo. Sin tener en cuenta el aire, ¿con qué rapidez llega ${agua ? 'al agua' : 'al suelo'}?`, g: 10, fig: BAR_CAIDA,
             sol: { datos: ['h = ' + D(h, 'm'), 'v_i = 0'], incog: 'v_f', principio: 'Conservación de la energía mecánica (sin aire): toda la energía potencial inicial se vuelve cinética. Nivel de referencia: el suelo.', pasos: [['m\\,g\\,h = \\tfrac12\\,m\\,v_f^2'], ['v_f = \\sqrt{2\\,g\\,h}'], ['v_f = \\sqrt{2\\cdot ' + D(10, 'm/s^2') + '\\cdot ' + D(h, 'm') + '} = \\sqrt{' + n(v * v) + '\\,\\mathrm{m^2/s^2}}']], res: 'v_f = ' + D(v, 'm/s'), verif: 'La masa se canceló: cualquier objeto llega igual (sin aire) ✓. Con cinemática, $v^2 = 2gh$ da lo mismo ✓' },
             conv: 'Convención: h = 0 en el suelo.', key: 'cae' + h + ctx.length, chk: { eq: [v * v, 20 * h] } });
         }
@@ -1637,7 +1698,7 @@
           sol: { datos: ['h_A = ' + D(hA, 'm'), 'v_A = ' + D(vA, 'm/s'), 'h_B = ' + D(hB, 'm')], incog: 'v_B', principio: 'Conservación de la energía mecánica entre A y B. La masa aparece en todos los términos y se cancela.', pasos: [['\\tfrac12\\,m\\,v_A^2 + m\\,g\\,h_A = \\tfrac12\\,m\\,v_B^2 + m\\,g\\,h_B'], ['v_B = \\sqrt{v_A^2 + 2\\,g\\,(h_A - h_B)}'], ['v_B = \\sqrt{' + n(vA * vA) + ' + 2\\cdot ' + n(10) + '\\cdot (' + n(hA) + ' - ' + n(hB) + ')}\\,\\mathrm{m/s} = \\sqrt{' + n(vB * vB) + '}\\,\\mathrm{m/s}']], res: 'v_B = ' + D(vB, 'm/s'), verif: (down ? 'B está más abajo que A: va más rápido ✓' : 'B está más arriba que A: va más lento ✓') + ' La forma de la pista no importa, solo las alturas ✓' },
           conv: 'Convención: alturas medidas desde el suelo.', key: 'mr' + hA + hB + vA + ctx.length, chk: { eq: [vA * vA + 20 * hA, vB * vB + 20 * hB] } });
       } },
-      { d: 2, kind: 'problema', tipo: 'Resorte que lanza un bloque', micro: 'unidad', gen: R => {
+      { d: 2, kind: 'problema', tipo: 'Resorte que lanza un bloque', micro: 'kmh', gen: R => {
         const m = R.pick([0.1, 0.25, 0.5, 1, 2]), w = R.pick([10, 20, 30, 40]), k = m * w * w, x = R.pick([5, 10, 15, 20]), xm = x / 100, v = w * xm;
         if (!Number.isInteger(k) || k < 20) return null;
         return X(NUM(v, 'm/s', [{ v: w * x, mis: 'unidad' }, { v: w * w * xm, mis: 'cuadrado' }, { v: k * xm / m, mis: 'cuadrado' }, { v: v / sq(2), mis: 'mitad' }]), {
@@ -1648,7 +1709,7 @@
       } },
       { d: 2, kind: 'problema', tipo: 'Péndulo', micro: 'trig', gen: R => {
         const th = R.pick([60, 37]), [Lp, v] = R.pick(th === 60 ? [[0.4, 2], [0.9, 3], [1.6, 4], [2.5, 5], [3.6, 6]] : [[1, 2], [2.25, 3], [4, 4], [6.25, 5]]), c = COS[th], h = Lp * (1 - c);
-        const ctx = R.pick(['Un péndulo', 'Un columpio con un niño', 'Una bola de demolición colgada de un cable']);
+        const ctx = Lp < 1.6 ? 'Un péndulo' : Lp <= 3 ? R.pick(['Un péndulo', 'Un columpio con un niño']) : 'Una bola de demolición colgada de un cable';
         return X(NUM(v, 'm/s', [{ v: sq(20 * Lp), mis: 'h-r' }, { v: sq(20 * Lp * c), mis: 'trig-angulo' }, { v: 20 * h, mis: 'cuadrado' }, { v: sq(10 * h), mis: 'mitad' }]), {
           q: `${ctx}, de ${U(Lp, 'm')} de largo, se suelta desde el reposo cuando la cuerda forma ${th}° con la vertical. Ignorando el aire, ¿qué rapidez tiene al pasar por el punto más bajo?`, g: 10,
           fig: { kind: 'pendulo', ang: th },
@@ -1712,7 +1773,7 @@
     objetivo: ['Distinguir fuentes renovables y no renovables (con ejemplos del Ecuador)', 'Describir cadenas de transformación de energía', 'Calcular eficiencias, pérdidas y la potencia de una central hidroeléctrica'],
     teoria: BOARD({
       idea: '<p>Toda la energía que usamos viene de alguna fuente: el Sol, el agua de los ríos, el viento, el calor de la Tierra, los combustibles fósiles. En cada máquina la energía cambia de forma, y siempre una parte termina como calor que ya no se aprovecha. Por eso ninguna máquina tiene eficiencia del 100 %.</p>',
-      ley: '<b>Conservación:</b> energía que entra = energía útil + energía perdida. $$\\eta = \\dfrac{E_{\\text{útil}}}{E_{\\text{entrada}}}\\cdot 100\\,\\% \\qquad P_{\\text{hidro}} = \\eta\\,\\dfrac{m}{t}\\,g\\,h$$ <b>Renovables:</b> hidráulica (Coca Codo Sinclair, Paute), solar, eólica (Villonaco, en Loja), geotérmica, biomasa. <b>No renovables:</b> petróleo y sus derivados (gasolina, diésel), gas natural, carbón, uranio.',
+      ley: '<b>Conservación:</b> energía que entra = energía útil + energía no aprovechada. $$\\eta = \\dfrac{E_{\\text{útil}}}{E_{\\text{entrada}}}\\cdot 100\\,\\% \\qquad P_{\\text{hidro}} = \\eta\\,\\dfrac{m}{t}\\,g\\,h$$ <b>Renovables:</b> hidráulica (Coca Codo Sinclair, Paute), solar, eólica (Villonaco, en Loja), geotérmica, biomasa. <b>No renovables:</b> petróleo y sus derivados (gasolina, diésel), gas natural, carbón, uranio.',
       si: '<p>Para analizar cualquier aparato: ¿qué energía entra?, ¿en qué se convierte?, ¿cuánta se aprovecha? En una central hidroeléctrica, la energía potencial del agua represada se convierte en cinética, luego en rotación de la turbina y al final en electricidad.</p>',
       no: '<p>No digas que la energía «se pierde» o «se gasta» como si desapareciera: se transforma en calor, sonido, etc. Que una fuente sea renovable no significa que no tenga impacto ambiental.</p>',
       unid: '<p>Energía en J (también kW·h en las planillas de luz: $1\\un{kW\\cdot h} = 3{,}6 \\times 10^{6}\\un{J}$). Potencia en W, kW o MW ($1\\un{MW} = 10^{6}\\un{W}$). 1 m³ de agua tiene una masa de 1000 kg.</p>'
@@ -1728,7 +1789,7 @@
       ]) },
       { d: 1, kind: 'concepto', tipo: 'Cadenas de transformación', gen: CV([
         { q: 'En una central hidroeléctrica, ¿cuál es la cadena de transformaciones correcta?', ok: 'Potencial del agua represada → cinética del agua → rotación de la turbina → eléctrica.', wr: ['Química del agua → térmica → eléctrica.', 'Eléctrica → cinética del agua → potencial del agua.', 'Térmica del agua → potencial → eléctrica.'], s: 'El agua baja (pierde energía potencial), gana rapidez, empuja la turbina y el generador convierte la rotación en electricidad.', k: 'hidro' },
-        { q: 'En un auto a gasolina, ¿cuál es la cadena de transformaciones principal?', ok: 'Química del combustible → térmica (explosión) → cinética del auto.', wr: ['Térmica → química → cinética.', 'Cinética → química → térmica.', 'Eléctrica → química → potencial.'], s: 'La combustión libera energía química como calor; el motor convierte parte en movimiento. La mayor parte termina como calor (eficiencia baja, cerca del 25 %).', k: 'auto' },
+        { q: 'En un auto a gasolina, ¿cuál es la cadena de transformaciones principal?', ok: 'Química del combustible → térmica (combustión) → cinética del auto.', wr: ['Térmica → química → cinética.', 'Cinética → química → térmica.', 'Eléctrica → química → potencial.'], s: 'La combustión libera energía química como calor; el motor convierte parte en movimiento. La mayor parte termina como calor (eficiencia baja, cerca del 25 %).', k: 'auto' },
         { q: 'Una casa en Galápagos tiene paneles solares y una batería para la noche. ¿Qué cadena ocurre hasta que se enciende un foco de noche?', ok: 'Luz del Sol → eléctrica → química (batería) → eléctrica → luz.', wr: ['Luz del Sol → química → térmica → luz.', 'Eléctrica → luz del Sol → química → luz.', 'Luz del Sol → luz, sin transformaciones.'], s: 'El panel convierte la luz en electricidad, la batería la guarda como energía química y de noche la devuelve como electricidad.', k: 'solar' },
         { q: 'Una ciclista sube una cuesta pedaleando. ¿Qué cadena describe mejor lo que pasa?', ok: 'Química (de los alimentos) → cinética → potencial gravitatoria, y parte en calor.', wr: ['Potencial → química → cinética.', 'Cinética → química, y nada de calor.', 'Térmica → potencial → química.'], s: 'Los músculos usan la energía química de los alimentos; una parte sube a la ciclista (potencial) y otra se va como calor (por eso suda).', k: 'bici' },
         { q: 'En una central térmica que quema diésel, ¿cuál es la cadena de transformaciones?', ok: 'Química (diésel) → térmica (vapor o gases calientes) → rotación de la turbina → eléctrica.', wr: ['Potencial del diésel → cinética → eléctrica.', 'Eléctrica → térmica → química.', 'Química → eléctrica, directamente y sin pérdidas.'], s: 'Quemar el combustible libera calor, que mueve la turbina. Una gran parte del calor no se aprovecha.', k: 'termica' }
@@ -1747,7 +1808,7 @@
       { d: 2, kind: 'problema', tipo: 'Potencia de una central hidroeléctrica', micro: 'sci', gen: R => {
         const Q = R.pick([2, 4, 5, 10, 20, 40]), h = R.pick([20, 40, 50, 80, 100, 200]), eta = R.pick([0.75, 0.8, 0.9]), P = Q * h * eta / 100;
         if (P < 1 || !Number.isInteger(P * 10)) return null;
-        return X(NUM(P, 'MW', [{ v: Q * h / 100, mis: 'energia' }, { v: P / 1000, mis: 'unidad' }, { v: Q * h * eta / 1000, mis: 'prefijo' }, { v: P / eta / eta }]), {
+        return X(NUM(P, 'MW', [{ v: Q * h / 100, mis: 'energia' }, { v: P * 1000, mis: 'prefijo' }, { v: Q * h * eta / 1000, mis: 'masa-peso' }, { v: P / eta / eta }]), {
           q: `Por las turbinas de una pequeña central hidroeléctrica pasan ${U(Q, 'm^3')} de agua cada segundo, que caen desde una altura de ${U(h, 'm')}. La central convierte en electricidad el ${n(eta * 100)} % de la energía potencial del agua. ¿Qué potencia eléctrica genera? (1 m³ de agua tiene una masa de 1000 kg.)`, g: 10,
           sol: { datos: ['\\dfrac{m}{t} = ' + n(Q) + '\\uf{m^3}{s}\\cdot 1000\\uf{kg}{m^3} = ' + n(Q * 1000, 0) + '\\uf{kg}{s}', 'h = ' + D(h, 'm'), '\\eta = ' + n(eta)], incog: 'P', principio: 'Cada segundo, el agua que cae pierde $\\frac{m}{t}\\,g\\,h$ joules de energía potencial; la central aprovecha la fracción η.', pasos: [['P = \\eta\\,\\dfrac{m}{t}\\,g\\,h'], ['P = ' + n(eta) + '\\cdot ' + n(Q * 1000, 0) + '\\uf{kg}{s}\\cdot ' + D(10, 'm/s^2') + '\\cdot ' + D(h, 'm')], ['P = ' + L.sci(P * 1e6, 2) + '\\un{W}']], res: 'P = ' + D(P, 'MW'), verif: 'Para comparar: Coca Codo Sinclair, la central más grande del país, tiene 1500 MW de potencia instalada ✓' },
           conv: 'Convención: h es la altura de caída del agua.', key: 'hidro' + Q + h + eta });
@@ -1790,7 +1851,7 @@
   const PLR = [[37, 0.25], [37, 0.5], [53, 0.5]];
   C.f40 = {
     pista: 'Divide el problema en etapas y elige el principio de cada una: choques → momento lineal; subir o bajar sin rozamiento → energía; con rozamiento → W_nc = ΔEm o segunda ley; tiempos → cinemática; fuerzas en un instante (lo alto de un rizo) → segunda ley.',
-    objetivo: ['Dividir un problema largo en etapas', 'Elegir el principio correcto en cada etapa', 'Resolver en el tiempo del examen (unos 6 minutos por pregunta) sin calculadora'],
+    objetivo: ['Dividir un problema largo en etapas', 'Elegir el principio correcto en cada etapa', 'Resolver en el tiempo del examen (unos 2 minutos por pregunta) sin calculadora'],
     teoria: BOARD({
       idea: '<p>Las preguntas difíciles del examen mezclan dos o tres temas. El truco no es una fórmula nueva: es separar el problema en etapas y usar en cada una el principio que corresponde. La respuesta de una etapa es el dato de la siguiente.</p>',
       ley: '<b>Qué usar en cada etapa:</b> <ul><li>Choque o explosión (instante corto): $\\sum \\vec{p}_i = \\sum \\vec{p}_f$.</li><li>Cambio de altura o resorte, sin rozamiento: $E_{m,i} = E_{m,f}$.</li><li>Con rozamiento: $W_{nc} = \\Delta E_m$, o $\\sum F = m\\,a$ y MRUV.</li><li>Pregunta por un TIEMPO: cinemática (MRUV o caída libre).</li><li>Fuerza en un punto de una curva: $\\sum F_c = m\\,v^2/r$.</li></ul>',
@@ -1829,7 +1890,7 @@
           conv: 'Convención: positivo en el sentido de la bala.', key: 'bal' + m1 + v1 + M + ask, chk: { eq: [m1 * v1, M * V] } });
       } },
       { d: 3, kind: 'pasos', tipo: 'Rizo y fuerza normal en lo alto', micro: 'dcl', gen: R => {
-        const k = R.pick([3, 3.5, 4, 5]), r = R.pick([0.5, 1, 2, 4]), m = R.pick([0.2, 0.5, 1, 2, 5]), h = k * r, v2 = 20 * r * (k - 2), N = m * 10 * (2 * k - 5);
+        const k = R.pick([2.75, 3.5, 4, 5]), r = R.pick([0.5, 1, 2, 4]), m = R.pick([0.2, 0.5, 1, 2, 5]), h = k * r, v2 = 20 * r * (k - 2), N = m * 10 * (2 * k - 5);
         if (!Number.isInteger(N * 10)) return null;
         return X(NUM(N, 'N', [{ v: m * v2 / r, mis: 'dcl' }, { v: m * v2 / r + m * 10, mis: 'signo' }, { v: m * 10, mis: 'normal-mg' }, { v: m * 10 * (k - 2) }]), {
           q: `Un carrito de ${U(m, 'kg')} parte del reposo a ${U(h, 'm')} de altura en una pista sin rozamiento que termina en un rizo de radio ${U(r, 'm')}. ¿Con qué fuerza empuja la pista al carrito en el punto más alto del rizo?`, g: 10,
@@ -1846,7 +1907,7 @@
           sol: { datos: ['m_1 = ' + D(m1, 'kg'), 'v_1 = ' + D(vk, 'km/h') + ' = ' + D(v1, 'm/s'), 'm_2 = ' + D(m2, 'kg'), '\\mu_k = ' + n(mu)], incog: 'd', principio: 'Etapa 1 (choque instantáneo, quedan unidos): conservación del momento lineal. Etapa 2 (deslizamiento): el rozamiento quita toda la energía cinética (teorema trabajo–energía).', pasos: [['m_1\\,v_1 = (m_1 + m_2)\\,V', '-\\mu_k\\,(m_1 + m_2)\\,g\\,d = 0 - \\tfrac12\\,(m_1 + m_2)\\,V^2'], ['V = \\dfrac{m_1\\,v_1}{m_1 + m_2} = \\dfrac{' + D(m1, 'kg') + '\\cdot ' + D(v1, 'm/s') + '}{' + D(m1 + m2, 'kg') + '} = ' + D(V, 'm/s'), 'd = \\dfrac{V^2}{2\\,\\mu_k\\,g}'], ['d = \\dfrac{(' + D(V, 'm/s') + ')^2}{2\\cdot ' + n(mu) + '\\cdot ' + D(10, 'm/s^2') + '}']], res: 'd = ' + D(d, 'm'), verif: 'Usar la rapidez de ANTES del choque daría ' + L.t(Math.round(v1 * v1 / (20 * mu) * 10) / 10) + ' m: demasiado ✓' },
           conv: 'Convención: positivo en el sentido del auto que choca.', key: 'chr' + m1 + m2 + vk + mu, chk: { mu, eq: [(m1 + m2) * V, m1 * v1] } });
       } },
-      { d: 3, kind: 'pasos', tipo: 'Resorte y altura en una rampa', micro: 'unidad', gen: R => {
+      { d: 3, kind: 'pasos', tipo: 'Resorte y altura en una rampa', micro: 'kmh', gen: R => {
         const k = R.pick([200, 400, 500, 800, 1000, 2000]), x = R.pick([5, 10, 20]), xm = x / 100, m = R.pick([0.1, 0.2, 0.25, 0.5, 1]), h = k * xm * xm / (2 * m * 10), ask = R.pick(['h', 'h', 'x']);
         if (h > 8 || h < 0.1 || !Number.isInteger(Math.round(h * 1000) / 10)) return null;
         const base = ask === 'h' ? NUM(h, 'm', [{ v: k * x * x / (20 * m), mis: 'unidad' }, { v: k * xm / (20 * m), mis: 'cuadrado' }, { v: k * xm * xm / (10 * m), mis: 'mitad' }, { v: k * xm * xm / (2 * m), mis: 'energia' }]) : NUM(x, 'cm', [{ v: sq(20 * m * h / k) * 1000, mis: 'prefijo' }, { v: 2 * m * 10 * h / k * 100, mis: 'cuadrado' }, { v: sq(10 * m * h / k) * 100, mis: 'mitad' }, { v: x * x }]);
@@ -1892,7 +1953,8 @@
   // =====================================================================================
   // Cada plantilla se envuelve para completar lo que falte: pistas progresivas (principio →
   // planteamiento → despeje) a partir de la solución, y la convención de signos en los problemas.
-  function wrap(base, p, pista) {
+  const MOV = new Set(['f11', 'f14', 'f21', 'f23', 'f40']);   // donde el signo de la velocidad o de la aceleración importa
+  function wrap(base, p, pista, id) {
     const gen = p.gen;
     return Object.assign({}, p, { gen: R => {
       const out = gen(R); if (!out) return null;
@@ -1902,10 +1964,12 @@
         out.h = [so.principio || 'Identifica el principio físico que conecta los datos con la incógnita.', P[0] ? 'Planteamiento: $' + j(P[0]) + '$' : 'Escribe la ecuación con letras antes de usar números.', P[1] ? 'Despeje: $' + j(P[1]) + '$' : 'Reemplaza los datos con sus unidades.'];
       }
       if (!out.h) out.h = [pista || 'Vuelve a la idea principal de la clase de este subtema.', 'Descarta las opciones que contradicen esa idea.', 'Si dudas entre dos, prueba cada una con un caso extremo o con un ejemplo de la vida diaria.'];
-      if (!out.conv && !base && out.num) out.conv = 'Convención: positivo en el sentido del movimiento.';
+      if (!out.conv && !base && out.num && MOV.has(id)) out.conv = 'Convención: positivo en el sentido del movimiento.';
       return out;
     } });
   }
+  // Clase: las lecciones de fis-guia-*.js (de lo concreto a lo general) y, plegado, el resumen de la pizarra.
+  const LEC = (id, teo) => (window.RMAT && window.RMAT.claseDe ? window.RMAT.claseDe(id, teo) : teo);
   const topics = [], niveles = [];
   T.niveles.forEach(nv => {
     const ids = [];
@@ -1914,8 +1978,8 @@
       topics.push({
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).slice(), equivMat: tm.equivMat || [],
         base: !!nv.base, nivel: nv.id, tags: nv.base ? ['Nivel 0'] : ['EPN'],
-        objetivo: c ? c.objetivo : [], teoria: c ? c.teoria : '', ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
-        preguntas: c ? c.preguntas.map(p => wrap(!!nv.base, p, c.pista)) : [], pending: !c
+        objetivo: c ? c.objetivo : [], teoria: c ? LEC(tm.id, c.teoria) : '', idea: c ? c.teoria || '' : '', leccion: (window.RUMBO_GUIA && window.RUMBO_GUIA.lecciones[tm.id]) || null, ejemplo: '', ej: c ? c.ej || [] : [], errores: c ? c.errores : [],
+        preguntas: c ? c.preguntas.map(p => wrap(!!nv.base, p, c.pista, tm.id)) : [], pending: !c
       });
       ids.push(tm.id);
     });

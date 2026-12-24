@@ -65,7 +65,7 @@
     'u3-delta-masa': { tipo: 'conceptual', tema: 'qu32', micro: 'mc-en', t: 'Asignar la carga parcial negativa al átomo de mayor masa en lugar del más electronegativo.',
       exp: tx`En un enlace polar los electrones se desplazan hacia el átomo MÁS ELECTRONEGATIVO, que queda con $\delta^{-}$; el otro queda con $\delta^{+}$. La masa no interviene: en $\ce{H}{-}\ce{Cl}$ el cloro ($3{,}0$) lleva $\delta^{-}$; en $\ce{C}{=}\ce{O}$, el oxígeno ($3{,}5$).` },
     'u3-covalencia-valencia': { tipo: 'procedimiento', tema: 'qu32', micro: 'mc-valencia', t: 'Creer que un átomo forma tantos enlaces como electrones de valencia tiene.',
-      exp: tx`Un no metal (sin carga formal) forma tantos enlaces como electrones le faltan para el octeto: $8 - (\text{electrones de valencia})$. El oxígeno tiene 6 y forma 2 enlaces ($\ce{H2O}$); el nitrógeno tiene 5 y forma 3 ($\ce{NH3}$); el carbono, 4 y 4 ($\ce{CH4}$). El hidrógeno forma 1.` },
+      exp: tx`Un no metal (sin carga formal) forma tantos enlaces como electrones le faltan para el octeto: $8 - (\text{electrones de valencia})$. El oxígeno tiene 6 y forma 2 enlaces ($\ce{H2O}$); el nitrógeno tiene 5 y forma 3 ($\ce{NH3}$); el carbono, 4 y 4 ($\ce{CH4}$). El hidrógeno es la excepción: busca 2 electrones, no 8, y forma 1 enlace.` },
     'u3-h-central': { tipo: 'procedimiento', tema: 'qu33', micro: 'mc-lewis', t: 'Poner como átomo central un hidrógeno o el átomo más electronegativo.',
       exp: tx`El hidrógeno solo forma un enlace: siempre va en un extremo. El átomo central suele ser el MENOS electronegativo (sin contar el $\ce{H}$), que es el que forma más enlaces: $\ce{C}$ en $\ce{CO2}$ y en $\ce{HCN}$, $\ce{N}$ en $\ce{NH3}$, $\ce{S}$ en $\ce{SF6}$.` },
     'u3-cf-oxidacion': { tipo: 'conceptual', tema: 'qu33', micro: 'mc-lewis', t: 'Confundir la carga formal con el número de oxidación.',
@@ -83,7 +83,7 @@
     'u3-dipolo-siempre-gana': { tipo: 'conceptual', tema: 'qu35', t: 'Creer que una sustancia polar siempre hierve a mayor temperatura que una no polar, sin importar su tamaño.',
       exp: tx`Las fuerzas de London crecen con el número de electrones (tamaño de la molécula) y pueden superar a las dipolo-dipolo. $\ce{CCl4}$, no polar, hierve a $77\ ^{\circ}\mathrm{C}$; $\ce{CHCl3}$, polar, a $61\ ^{\circ}\mathrm{C}$. $\ce{Cl2}$ ($-34\ ^{\circ}\mathrm{C}$) hierve más alto que $\ce{HCl}$ ($-85\ ^{\circ}\mathrm{C}$).` },
     'u3-fim-por-masa': { tipo: 'procedimiento', tema: 'qu35', t: 'Decidir qué sustancia hierve más alto solo por su masa molar, sin mirar las fuerzas intermoleculares.',
-      exp: tx`Primero se compara el tipo de fuerza intermolecular y solo entre sustancias con fuerzas del mismo tipo se usa el tamaño. $\ce{H2O}$ ($18\ \mathrm{g/mol}$) hierve a $100\ ^{\circ}\mathrm{C}$ y $\ce{H2S}$ ($34\ \mathrm{g/mol}$) a $-60\ ^{\circ}\mathrm{C}$: el agua forma puentes de hidrógeno.` },
+      exp: tx`Primero se compara el tipo de fuerza intermolecular: puente de hidrógeno, dipolo-dipolo y London, de más a menos fuerte. Ese orden vale con masas parecidas; una molécula mucho más grande puede ganar solo con London. $\ce{H2O}$ ($18\ \mathrm{g/mol}$) hierve a $100\ ^{\circ}\mathrm{C}$ y $\ce{H2S}$ ($34\ \mathrm{g/mol}$) a $-60\ ^{\circ}\mathrm{C}$: el agua forma puentes de hidrógeno.` },
     'u3-semejante': { tipo: 'conceptual', tema: 'qu35', t: 'Creer que cualquier sustancia se disuelve en cualquier disolvente, sin mirar la polaridad.',
       exp: tx`Semejante disuelve a semejante: las sustancias iónicas y polares se disuelven en disolventes polares como el agua; las no polares, en disolventes no polares como $\ce{CCl4}$. El $\ce{I2}$ casi no se disuelve en agua y sí en $\ce{CCl4}$; el $\ce{NaCl}$ hace lo contrario.` },
     'u3-ion-orientacion': { tipo: 'conceptual', tema: 'qu35', t: 'Orientar mal las moléculas de agua alrededor de un ion.',
@@ -495,7 +495,7 @@
         const p = R.pick(PARES().filter(x => x.a !== x.b)), ea = ELM(p.a).en, eb = ELM(p.b).en;
         const ans = p.te.dEN, f = R.int(0, 1);
         return numD(R, {
-          q: (f ? 'Calcula la diferencia de electronegatividad del enlace entre ' : '¿Cuánto vale $\\Delta EN$ para el enlace entre ') + nEl(p.a) + ' ($EN = ' + enT(p.a) + '$) y ' + nEl(p.b) + ' ($EN = ' + enT(p.b) + '$)?',
+          q: (f ? 'Calcula la diferencia de electronegatividad del enlace entre ' : '¿Cuánto vale $\\Delta EN$ para el enlace entre ') + nEl(p.a) + ' ($EN = ' + enT(p.a) + '$) y ' + nEl(p.b) + ' ($EN = ' + enT(p.b) + '$)' + (f ? '.' : '?'),
           ans, u: '', dis: [{ v: ea + eb, mis: 'u3-suma-en' }, { v: Math.max(ea, eb), mis: 'u3-criterio-en' }, { v: Math.min(ea, eb), mis: 'u3-criterio-en' }, { v: Math.abs(ea - eb) / 2, mis: 'u3-criterio-en' }],
           sol: S('Resta las electronegatividades y toma el valor absoluto.',
             [[tx`\Delta EN = |${enT(p.a)} - ${enT(p.b)}|`, tx`\Delta EN = ${Q.n(ans, 1)}`], [ans >= 2 ? tx`${Q.n(ans, 1)} \geq 2{,}0:\ \text{iónico}` : tx`0 < ${Q.n(ans, 1)} < 2{,}0:\ \text{covalente polar}`]],
@@ -659,7 +659,7 @@
         { t: '1. Un par de electrones compartido',
           macro: tx`El hidrógeno y el cloro son gases formados por moléculas de dos átomos, $\ce{H2}$ y $\ce{Cl2}$. Para separar esos átomos hace falta mucha energía (por eso las moléculas no se deshacen al calentarlas un poco).`,
           submicro: tx`Cuando dos átomos de hidrógeno se acercan, cada núcleo atrae el electrón del otro. Los dos electrones quedan entre los núcleos, atraídos por ambos a la vez: ese par compartido mantiene unidos a los átomos. Ningún átomo se convierte en ion.`,
-          simbolico: tx`En Lewis, cada par compartido se dibuja como una línea: $\ce{H}{-}\ce{H}$ y $\ce{Cl}{-}\ce{Cl}$ (cada cloro, además, con tres pares libres). Un átomo de no metal suele formar $8 - (\text{electrones de valencia})$ enlaces: $\ce{H}$ 1, $\ce{O}$ 2, $\ce{N}$ 3, $\ce{C}$ 4.`,
+          simbolico: tx`En Lewis, cada par compartido se dibuja como una línea: $\ce{H}{-}\ce{H}$ y $\ce{Cl}{-}\ce{Cl}$ (cada cloro, además, con tres pares libres). Un átomo de no metal suele formar $8 - (\text{electrones de valencia})$ enlaces: $\ce{O}$ 2, $\ce{N}$ 3, $\ce{C}$ 4. El $\ce{H}$ busca 2 electrones, no 8: forma 1.`,
           fig: { kind: 'lewis', id: 'Cl2' } },
         { t: '2. Polar o no polar',
           macro: tx`El cloruro de hidrógeno, $\ce{HCl}$, se orienta en un campo eléctrico; el $\ce{Cl2}$ no. Hay moléculas con un extremo ligeramente negativo y otro ligeramente positivo.`,
@@ -674,10 +674,10 @@
         { t: '4. Enlace coordinado (dativo)',
           macro: tx`El amoníaco, $\ce{NH3}$, reacciona con los ácidos y forma el ion amonio, $\ce{NH4+}$, presente en abonos como el $\ce{NH4NO3}$.`,
           submicro: tx`El nitrógeno del $\ce{NH3}$ tiene un par libre; el $\ce{H+}$ no tiene electrones. El nitrógeno pone LOS DOS electrones del nuevo enlace: es un enlace coordinado o dativo. Una vez formado, es idéntico a los otros tres: los cuatro enlaces $\ce{N}{-}\ce{H}$ del amonio miden lo mismo.`,
-          simbolico: tx`$\ce{NH3 + H+ -> NH4+}$. Algunos libros marcan el enlace dativo con una flecha del donador al aceptor mientras se forma; en la estructura final se dibuja como cualquier enlace. Otros ejemplos: $\ce{H2O + H+ -> H3O+}$ y el monóxido de carbono, $\ce{C}{\equiv}\ce{O}$, donde el oxígeno aporta dos de los seis electrones del triple enlace.`,
+          simbolico: tx`$\ce{NH3 + H+ -> NH4+}$. Algunos libros marcan el enlace dativo con una flecha del donador al aceptor mientras se forma; en la estructura final se dibuja como cualquier enlace. Otros ejemplos: $\ce{H2O + H+ -> H3O+}$ y el monóxido de carbono, $\ce{C}{\equiv}\ce{O}$, donde el oxígeno aporta cuatro de los seis electrones del triple enlace y el carbono, dos.`,
           fig: { kind: 'lewis', id: 'NH4^+', cf: true } },
         { t: '5. Longitud y energía de enlace',
-          macro: tx`Romper el triple enlace del $\ce{N2}$ exige mucha más energía ($941\ \mathrm{kJ/mol}$) que romper el enlace simple del $\ce{F2}$ ($156\ \mathrm{kJ/mol}$).`,
+          macro: tx`Romper el triple enlace del $\ce{N2}$ exige mucha más energía ($941\ \mathrm{kJ/mol}$) que romper el enlace simple del $\ce{F2}$ ($157\ \mathrm{kJ/mol}$).`,
           submicro: tx`La longitud de enlace es la distancia entre los núcleos; la energía de enlace, la que hay que dar para separarlos. Para los mismos dos átomos: triple más corto y más fuerte que doble, y doble más corto y más fuerte que simple. Con el mismo tipo de enlace, átomos más grandes forman enlaces más largos y más débiles: $\ce{H}{-}\ce{F}$, $\ce{H}{-}\ce{Cl}$, $\ce{H}{-}\ce{Br}$.`,
           simbolico: tx`Valores de referencia (pm; kJ/mol): $\ce{C}{-}\ce{C}$ $154$; $347$ · $\ce{C}{=}\ce{C}$ $133$; $620$ · $\ce{C}{\equiv}\ce{C}$ $120$; $812$. $\ce{H}{-}\ce{F}$ $92$; $568$ · $\ce{H}{-}\ce{Cl}$ $127$; $432$ · $\ce{H}{-}\ce{Br}$ $141$; $366$. Regla: más corto $\Rightarrow$ más fuerte.` }
       ],
@@ -1134,7 +1134,7 @@
         const dis = esIon ? [{ v, mis: 'e-electrones-ion' }, { v: v - q, mis: 'u3-transfer-invertida' }, { v: q > 0 ? 8 : 0, mis: 'u3-lewis-cation' }, { v: ELM(el).z - q, mis: 'e-valencia' }]
           : [{ v: ELM(el).z, mis: 'e-valencia' }, { v: 8 - v, mis: 'u3-covalencia-valencia' }, { v: ELM(el).periodo, mis: 'e-grupo-periodo' }, { v: ELM(el).grupo, mis: 'e-grupo-periodo' }];
         return numI(R, {
-          q: (f ? '¿Cuántos puntos (electrones) se dibujan alrededor del símbolo de Lewis ' : 'En el símbolo de Lewis ') + (esIon ? (f ? 'el ion ' : 'del ion ') : (f ? 'un átomo de ' : 'de un átomo de ') + nEl(el) + ', ') + ceT(id) + (f ? '?' : ', ¿cuántos electrones de valencia se representan con puntos?'),
+          q: (f ? '¿Cuántos puntos (electrones) se dibujan alrededor del símbolo de Lewis ' : 'En el símbolo de Lewis ') + (esIon ? 'del ion ' : 'de un átomo de ' + nEl(el) + ', ') + ceT(id) + (f ? '?' : ', ¿cuántos electrones de valencia se representan con puntos?'),
           ans, u: '', dis, min: 0, max: 8,
           fig: undefined,
           sol: S('Los puntos son los electrones de valencia: los del grupo, menos los cedidos o más los ganados si es un ion.',
@@ -1263,7 +1263,7 @@
         const tot = E.lewis(id).electrones, so = sumOrd(id), ans = libresTot(id), q = MOL()[id].carga || 0, f = R.int(0, 1);
         return numI(R, {
           kind: 'pasos',
-          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + '. ' : 'En la estructura de Lewis correcta de ' + ceT(id) + ', ') + '¿cuántos pares libres hay en total (sumando los de todos los átomos)?',
+          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + '. ¿Cuántos' : 'En la estructura de Lewis correcta de ' + ceT(id) + ', ¿cuántos') + ' pares libres hay en total (sumando los de todos los átomos)?',
           ans, u: '', min: 0,
           dis: [{ v: (tot + q - 2 * so) / 2, mis: 'e-lewis-conteo' }, { v: tot - 2 * so, mis: 'u3-pares-vs-electrones' }, { v: (tot - 2 * MOL()[id].enlaces.length) / 2, mis: 'u3-multiple-cuenta-uno' }, { v: MOL()[id].atomos[0].libres, mis: 'e-lewis-conteo' }],
           sol: S('Electrones totales, menos los que están en enlaces; el resto, en pares libres.',
@@ -1549,7 +1549,8 @@
       // 5 · Comparar ángulos de enlace
       { d: 2, kind: 'concepto', tipo: 'Comparar ángulos de enlace', micro: 'mc-rpecv', gen: R => {
         let s = null;
-        for (let k = 0; k < 30 && !s; k++) { const x = K.pickN(R, ANGS(), 3); if (new Set(x.map(i => MOL()[i].anguloNum[0])).size === 3) s = x; }
+        // Diferencias de al menos 5° y sin HCHO (120° es aproximado: H–C–H mide 116,5°) ni XeF2 (180° con cinco regiones).
+        for (let k = 0; k < 60 && !s; k++) { const x = K.pickN(R, ANGS().filter(i => i !== 'HCHO' && i !== 'XeF2'), 3), g = x.map(i => MOL()[i].anguloNum[0]).sort((p, q) => p - q); if (g[1] - g[0] >= 5 && g[2] - g[1] >= 5) s = x; }
         if (!s) return null;
         const mayor = R.int(0, 1) === 1, a = id => MOL()[id].anguloNum[0];
         const ord = s.slice().sort((x, y) => a(y) - a(x)), ok = mayor ? ord[0] : ord[2];
@@ -1696,7 +1697,7 @@
           const op = ['180^{\\circ}', '120^{\\circ}', '109{,}5^{\\circ}', '90^{\\circ}', '60^{\\circ}'];
           const okT = c.angulo.replace('\\approx ', '').replace('< ', '');
           const okS = c.menor ? 'menor que $' + okT + '$' : '$' + c.angulo + '$';
-          return K.rep(R, { q: fr + '¿Qué ángulo aproximado forman los enlaces ' + alr + '?', fig,
+          return K.rep(R, { q: fr + (f === 2 ? '¿qué' : '¿Qué') + ' ángulo aproximado forman los enlaces ' + alr + '?', fig,
             ok: okS, wr: op.filter(x => x !== okT).map(x => ({ t: '$' + x + '$', mis: 'm-geometria-sin-pares' })).concat(c.menor ? [{ t: '$' + okT + '$ exactos', mis: 'm-geometria-sin-pares' }] : []),
             sol: S('Mira solo las regiones alrededor de ese átomo.', [[tx`\ce{${c.el}}: ${axeTex(c.axe)} \Rightarrow \text{${c.gElec}}`, tx`\text{ángulo: } ${c.angulo}`]], c.angulo),
             key: 'mc|' + id + '|' + c.el + '|a|' + f, especies: [id] });
@@ -1705,7 +1706,7 @@
         if (c.gElec !== c.gMol) wr.push({ t: c.gElec, mis: 'u3-gelec-gmol' });
         const sp = GX[nXa(c.axe)]; if (sp !== c.gMol) wr.push({ t: sp, mis: 'm-geometria-sin-pares' });
         ['lineal', 'angular', 'trigonal plana', 'piramidal trigonal', 'tetraédrica', 'plana cuadrada'].forEach(g => { if (g !== c.gMol) wr.push({ t: g, mis: null }); });
-        return K.rep(R, { q: fr + '¿Qué geometría hay ' + alr + '?', fig, ok: c.gMol, wr,
+        return K.rep(R, { q: fr + (f === 2 ? '¿qué' : '¿Qué') + ' geometría hay ' + alr + '?', fig, ok: c.gMol, wr,
           sol: S('En moléculas con varios centros se aplica RPECV a cada átomo central por separado.', [[tx`\ce{${c.el}}: ${axeTex(c.axe)} \Rightarrow \text{${c.gMol}}`]], T(c.gMol)),
           key: 'mc|' + id + '|' + c.el + '|g|' + f, especies: [id] });
       } },
@@ -1801,7 +1802,7 @@
   const polClara = id => !(polF(id) && enlacesDe(id).every(e => E.dEN(e.a, e.b) < 0.5));
   const FIMOK = () => una('fimok', () => NEUTRAS().filter(id => E.preguntable(id, 'fim') && polClara(id)));
   const FN = { london: 'fuerzas de London', dipolo: 'fuerzas dipolo-dipolo', 'puente-h': 'puentes de hidrógeno', 'ion-dipolo': 'atracciones ion-dipolo' };
-  const lista = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]);
+  const lista = a => (a.length < 2 ? a.join('') : (a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]).replace(/ y (?=h?i(?!e))/g, ' e '));
   const may = s => s.charAt(0).toUpperCase() + s.slice(1);
   const fimTxt = arr => may((arr.length === 1 ? 'solo ' : '') + lista(arr.map(f => FN[f])));
   const gC = v => Q.n(v, 0) + '\\ ^{\\circ}\\mathrm{C}';
@@ -1841,7 +1842,7 @@
         { t: '5. Ion-dipolo y solubilidad',
           macro: tx`La sal se disuelve en agua y no en tetracloruro de carbono; el aceite, al revés. «Semejante disuelve a semejante».`,
           submicro: tx`Al disolverse un compuesto iónico, cada ion queda rodeado de moléculas de agua: los cationes atraen el extremo $\delta^{-}$ (el oxígeno) y los aniones el extremo $\delta^{+}$ (los hidrógenos). Estas atracciones ion-dipolo compensan la ruptura de la red. Un disolvente no polar no puede rodear así a los iones.`,
-          simbolico: tx`$\ce{NaCl(s) -> Na+(aq) + Cl-(aq)}$. Iónicas y polares se disuelven en disolventes polares ($\ce{H2O}$); no polares, en no polares ($\ce{CCl4}$, $\ce{CS2}$).`,
+          simbolico: tx`$\ce{NaCl(s) -> Na+(ac) + Cl-(ac)}$. Iónicas y polares se disuelven en disolventes polares ($\ce{H2O}$); no polares, en no polares ($\ce{CCl4}$, $\ce{CS2}$).`,
           fig: { kind: 'fim', id: 'Na^+', n: 4 } },
         { t: '6. Comparar puntos de ebullición',
           macro: tx`A $25\ ^{\circ}\mathrm{C}$ y $1\ \mathrm{atm}$, $\ce{CH4}$ y $\ce{HCl}$ son gases; $\ce{H2O}$, $\ce{CH3OH}$ y $\ce{CCl4}$, líquidos. Cuanto más intensas las fuerzas intermoleculares, mayor el punto de ebullición y menos volátil la sustancia.`,
@@ -2150,7 +2151,7 @@
           fig, ok: 'Recuadro ' + pos(0),
           wr: [1, 2, 3].map(j => ({ t: 'Recuadro ' + pos(j), mis: cajas[j].mis })).concat([{ t: 'Ninguno: al disolverse se forma una sustancia nueva', mis: 'm-disolver-quimico' }]),
           sol: S('Al disolverse, la red iónica se separa en iones sueltos, cada uno rodeado de agua (ion-dipolo).',
-            [[tx`\ce{${c.id}(s) -> ${c.nC > 1 ? c.nC : ''}${c.ic}(aq) + ${c.nA > 1 ? c.nA : ''}${c.ia}(aq)}`],
+            [[tx`\ce{${c.id}(s) -> ${c.nC > 1 ? c.nC : ''}${c.ic}(ac) + ${c.nA > 1 ? c.nA : ''}${c.ia}(ac)}`],
               [tx`\text{Recuadro ${pos(1)}: unidades enteras; ${pos(2)}: átomos neutros; ${pos(3)}: sólido sin disolver}`]], T('Recuadro ' + pos(0))),
           key: 'dis|' + c.id + '|' + orden.join(''), especies: [c.id, c.ic, c.ia, c.m, c.x]
         });

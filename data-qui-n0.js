@@ -503,7 +503,7 @@
           pasos: [['10^{' + e + '} = ' + dec(Math.pow(10, e))], ['' + dec(m) + ' \\times ' + dec(Math.pow(10, e)) + ' = ' + dec(v)]], res: 'm = ' + dec(v) + '\\un{g}', verif: 'Un exponente ' + (e < 0 ? 'negativo' : 'positivo') + ' da un número ' + (e < 0 ? 'pequeño' : 'grande') + ' ✓' } });
     }
     const e = pick(R, [-6, -5, -4, -3, -2]), v = m * Math.pow(10, e);
-    return K.num(R, { q: 'La longitud de un enlace, en metros, es $' + dec(v) + '$. Escríbela en notación científica.', ans: v, u: 'm', d: 12, f: v2 => sci(v2) + '\\un{m}',
+    return K.num(R, { q: 'El espesor de una lámina, en metros, es $' + dec(v) + '$. Escríbela en notación científica.', ans: v, u: 'm', d: 12, f: v2 => sci(v2) + '\\un{m}',
       dis: [D(m * Math.pow(10, e + 1), 'n0-coma-corrida'), D(m * Math.pow(10, e - 1), 'n0-coma-corrida'), D(m * Math.pow(10, -e), 'n0-exponente-signo'), D(m * Math.pow(10, e + 2), 'n0-coma-corrida')], key: key('dec2', m, e),
       sol: { qsol: true, datos: ['x = ' + dec(v)], piden: 'El número como $a \\times 10^{n}$.', idea: 'Se corre la coma a la derecha hasta dejar una cifra entera distinta de cero; el exponente es negativo e igual al número de lugares.',
         pasos: [['x = ' + sciM(m, e)], ['\\text{la coma se corrió } ' + (-e) + ' \\text{ lugares a la derecha}']], res: 'x = ' + sciM(m, e) + '\\un{m}', verif: 'Al revés: $10^{' + e + '} = ' + dec(Math.pow(10, e)) + '$ y $' + dec(m) + ' \\times ' + dec(Math.pow(10, e)) + ' = ' + dec(v) + '$ ✓' } });
@@ -540,10 +540,10 @@
   Q01.push(P(3, 'pasos', 'Notación científica con ajuste del exponente', 'mc-notacion', R => {
     const modo = R.int(0, 1);
     if (modo === 0) {
-      const a = pick(R, [2, 3, 4, 5, 6, 7, 8]), b = pick(R, [2, 3, 4, 5, 6, 7, 8]), m = R.int(-4, 8), n = R.int(-4, 8);
+      const a = pick(R, [2, 3, 4, 5, 6, 7, 8]), b = pick(R, [2, 3, 4, 5, 6, 7, 8]), m = R.int(15, 21), n = R.int(2, 6);
       if (a * b < 10) return null;
       const ans = a * b * Math.pow(10, m + n);
-      return K.num(R, { q: 'Un recuadro tiene $' + sciM(a, m) + '$ moléculas por gota y se usan $' + sciM(b, n) + '$ gotas. ¿Cuántas moléculas hay en total? Escribe el resultado en notación científica.', kind: 'pasos', ans, u: '', d: 9, f: sci,
+      return K.num(R, { q: 'Cada gota de un líquido tiene $' + sciM(a, m) + '$ moléculas y se usan $' + sciM(b, n) + '$ gotas. ¿Cuántas moléculas hay en total? Escribe el resultado en notación científica.', kind: 'pasos', ans, u: '', d: 0, f: sci,
         dis: [D(a * b * Math.pow(10, m + n) / 10, 'n0-notacion-arrastre'), D(a * b * Math.pow(10, m + n) * 10, 'n0-notacion-arrastre'), D(a * b * Math.pow(10, m * n), 'n0-exponentes-producto'), D((a + b) * Math.pow(10, m + n))],
         key: key('sadj', a, m, b, n),
         sol: { qsol: true, datos: ['N_1 = ' + sciM(a, m), 'N_2 = ' + sciM(b, n)], piden: 'El producto en notación científica.', idea: 'Se multiplican mantisas y se suman exponentes; si la mantisa pasa de 10, se corre la coma y se ajusta el exponente.',
@@ -815,14 +815,14 @@
   Q02.push(P(1, 'concepto', 'Qué dice una fórmula', 'mc-subindices', R => {
     const id = pick(R, MOLECULAS.filter(x => Object.keys(comp(x)).length >= 2)), c = comp(id), els = Object.keys(c), estilo = R.int(0, 2);
     const ok = 'Una molécula con ' + descMol(id);
-    const cuenta = (arr) => els.map((el, i) => atomosTxt(arr[i]) + ' de ' + nombre(el)).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const cuenta = (arr) => els.map((el, i) => atomosTxt(arr[i]) + ' de ' + nombre(el)).join(', ').replace(/, ([^,]*)$/, ' y $1').replace(/ y (?=h?i(?!e))/g, ' e ');
     const cs = els.map(el => c[el]);
     const cand = [
       { t: 'Una molécula con ' + cuenta(els.map(() => 1)), mis: 'n0-subindice-omitido' },
       { t: 'Una molécula con ' + cuenta(cs.slice().reverse()), mis: null },
       { t: 'Una molécula con ' + cuenta(cs.map((v, i) => (i === 0 ? v + 1 : v))), mis: null },
-      { t: 'Una mezcla de ' + els.map(nombre).join(' y '), mis: 'n0-compuesto-mezcla' },
-      { t: cs[0] + ' moléculas de ' + nombre(els[0]) + (els.length > 1 ? ' y ' + cs[1] + ' moléculas de ' + nombre(els[1]) : ''), mis: 'm-coef-igual-subindice' }
+      { t: 'Una mezcla de ' + els.map(nombre).join(' y ').replace(/ y (?=h?i(?!e))/g, ' e '), mis: 'n0-compuesto-mezcla' },
+      { t: cs[0] + (cs[0] === 1 ? ' molécula de ' : ' moléculas de ') + nombre(els[0]) + (els.length > 1 ? ' y ' + cs[1] + (cs[1] === 1 ? ' molécula de ' : ' moléculas de ') + nombre(els[1]) : ''), mis: 'm-coef-igual-subindice' }
     ];
     const q = ['¿Qué indica la fórmula ' + ce(id) + '?', 'Una sustancia se escribe ' + ce(id) + '. ¿Qué se puede leer en su fórmula?', 'Sobre ' + ce(id) + ', ¿qué descripción de UNA molécula es correcta?'][estilo];
     return K.tt(R, {
@@ -871,7 +871,7 @@
       why: { ok: 'El coeficiente multiplica la fórmula completa (cuántas moléculas); el subíndice pertenece a la fórmula y define qué sustancia es.',
         wr: [{ t: 'El coeficiente y el subíndice cuentan átomos de la misma manera.', mis: 'm-coef-igual-subindice' }, { t: 'Los subíndices se pueden cambiar sin que cambie la sustancia.', mis: null }, { t: 'Solo cambia el estado físico de la sustancia.', mis: null }, { t: 'El coeficiente es el número de elementos distintos.', mis: 'n0-contar-simbolos' }] },
       key: key('cvs', a, b, n, orient, estilo), especies: [a, b],
-      sol: solC('Un coeficiente delante de la fórmula dice cuántas moléculas hay; un subíndice dentro de la fórmula cuenta átomos y fija qué sustancia es.',
+      sol: solC('El coeficiente dice cuántas moléculas hay. El subíndice cuenta átomos dentro de una molécula y fija qué sustancia es.',
         ['$' + Q.ce(a, { coef: n }) + '$: ' + n + ' moléculas, con ' + n * totAt(a) + ' átomos en total.', '$' + Q.ce(b) + '$: una molécula de otra sustancia, con ' + totAt(b) + ' átomos.'], txt('Son cosas distintas'), 'Cambiar un subíndice cambia la sustancia; cambiar el coeficiente solo cambia la cantidad ✓')
     });
   }));
@@ -902,10 +902,10 @@
       { sp: 'Cu', t: 'e', obs: 'Una muestra pura no se descompone con calor ni con electricidad en ninguna otra sustancia.' },
       { sp: 'S', t: 'e', obs: 'Una muestra pura amarilla se funde al calentarla, pero sigue siendo la misma sustancia y no se obtiene ninguna más simple.' },
       { sp: 'Zn', t: 'e', obs: 'Una muestra pura no se puede descomponer en otras sustancias por ningún método químico.' },
-      { sp: 'Ag', t: 'e', obs: 'Una muestra pura se funde con calor intenso y no produce otras sustancias.' },
+      { sp: 'Ag', t: 'e', obs: 'Una muestra pura se funde con calor intenso, y ningún método químico logra descomponerla en sustancias más simples.' },
       { sp: 'N2', t: 'm', aire: true, obs: 'Un gas incoloro, al enfriarlo mucho y destilarlo, se separa en $\\ce{N2}$, $\\ce{O2}$ y $\\ce{Ar}$, sin que ninguno cambie de fórmula.' },
       { sp: 'NaCl', t: 'm', obs: 'Al evaporar un líquido incoloro queda un sólido blanco, $\\ce{NaCl}$, y el vapor condensado es $\\ce{H2O}$; ninguna de las dos sustancias cambió.' },
-      { sp: 'Hg', t: 'e', obs: 'Una muestra pura de un metal líquido no se descompone al calentarla: solo se vaporiza.' }
+      { sp: 'Hg', t: 'e', obs: 'Una muestra pura de un metal líquido solo se vaporiza al calentarla, y ningún método químico logra descomponerla.' }
     ];
     const cs = pick(R, casos), estilo = R.int(0, 2);
     const idx = { e: 0, c: 1, m: 2 }[cs.t], ok = TIPOS[idx];
@@ -1000,7 +1000,7 @@
   }));
 
   Q02.push(P(3, 'concepto', 'Moléculas de un elemento', 'mc-simbolos', R => {
-    const id = pick(R, ['H2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'O3', 'P4']), el = Object.keys(comp(id))[0], n = comp(id)[el], estilo = R.int(0, 3);
+    const id = pick(R, ['H2', 'N2', 'O2', 'F2', 'Cl2', 'Br2', 'I2', 'P4']), el = Object.keys(comp(id))[0], n = comp(id)[el], estilo = R.int(0, 3);
     const q = ['La fórmula de la sustancia simple del ' + nombre(el) + ' en la naturaleza es ' + ce(id) + '. ¿Qué indica?', '¿Por qué la sustancia simple del ' + nombre(el) + ' se escribe ' + ce(id) + ' y no $\\ce{' + el + '}$?', 'Una muestra de ' + ce(id) + ' está formada por…', 'Sobre ' + ce(id) + ', ¿cuál afirmación es correcta?'][estilo];
     const ok = 'Es un elemento: cada molécula tiene ' + n + ' átomos del mismo elemento.';
     return K.tt(R, {
@@ -1039,7 +1039,7 @@
       ideas: [
         { t: '1. Materia y átomos',
           macro: 'Materia es todo lo que tiene masa y ocupa un lugar en el espacio: un trozo de $\\ce{Fe}$, el agua de un vaso, el aire de un globo (aunque no se vea). La luz, el calor y el sonido no son materia: son formas de energía.',
-          submicro: 'Toda la materia está formada por partículas diminutas. La más pequeña de un elemento que conserva sus propiedades es el átomo. Los átomos se representan con esferas de colores: un color por elemento.',
+          submicro: 'Toda la materia está formada por partículas diminutas. La más pequeña de un elemento que conserva sus propiedades químicas es el átomo. Los átomos se representan con esferas de colores: un color por elemento.',
           simbolico: 'Cada elemento tiene un símbolo de una o dos letras: $\\ce{H}$, $\\ce{O}$, $\\ce{Na}$, $\\ce{Cl}$. La primera letra siempre es mayúscula y la segunda, si existe, minúscula.' },
         { t: '2. Elemento',
           macro: 'Un elemento es una sustancia pura que no se puede descomponer en otras más simples por métodos químicos: hierro, cobre, azufre, oxígeno, helio.',
@@ -1361,7 +1361,7 @@
     const Z = ['A la izquierda y en el centro de la tabla (metales)', 'Arriba a la derecha de la tabla (no metales)', 'En la «escalera» que separa a los metales de los no metales (metaloides)', 'En el grupo 18, el último de la derecha (gases nobles)', 'En las filas de los lantánidos, debajo de la tabla'];
     const iOk = { metal: 0, 'no metal': 1, metaloide: 2 }[cl];
     const wr = Z.map((t, i) => ({ t, mis: (iOk === 0 && i === 1) || (iOk === 1 && i === 0) ? 'n0-zona-invertida' : (iOk === 2 && i === 0) || (iOk === 0 && i === 2) ? 'n0-metaloide-metal' : null })).filter((x, i) => i !== iOk);
-    const q = ['Se estudia el ' + nombre(el) + '. Una muestra ' + desc + '. ¿En qué zona de la tabla periódica se ubica este elemento?', 'Una muestra de ' + nombre(el) + ' ' + desc + '. ¿Qué zona de la tabla ocupa el elemento?', 'Un elemento que ' + desc.replace(/^es /, 'es ') + ' es el ' + nombre(el) + '. ¿En qué zona de la tabla periódica está?'][estilo];
+    const q = ['Se estudia ' + (el === 'Ag' ? 'la ' : 'el ') + nombre(el) + '. Una muestra ' + desc + '. ¿En qué zona de la tabla periódica se ubica este elemento?', 'Una muestra de ' + nombre(el) + ' ' + desc + '. ¿Qué zona de la tabla ocupa el elemento?', 'Un elemento que ' + desc.replace(/^es /, 'es ') + ' es ' + (el === 'Ag' ? 'la ' : 'el ') + nombre(el) + '. ¿En qué zona de la tabla periódica está?'][estilo];
     return K.tt(R, {
       q, ok: Z[iOk], wr,
       why: { ok: { metal: 'Brilla, conduce la electricidad y se deforma sin romperse: son propiedades de los metales.', 'no metal': 'No brilla como un metal ni conduce la electricidad: son propiedades de los no metales.', metaloide: 'Mezcla propiedades de metales y de no metales: es un metaloide, de la escalera.' }[cl],

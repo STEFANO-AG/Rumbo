@@ -457,7 +457,7 @@
           ans: v, u: '', d: 0, dis,
           sol: sol({ idea: 'En los grupos A, el número romano es el número de electrones de valencia; con la numeración de 1 a 18, los grupos 13 a 18 tienen (grupo − 10).',
             pasos: [[txt('Grupo ') + u.grupo + '\\ \\ (' + u.grupoAB + ')'], u.grupo <= 2 ? ['v = ' + u.grupo] : ['v = ' + u.grupo + ' - 10 = ' + v]],
-            res: 'v = ' + v, verif: 'La configuración de valencia del ' + nomce(el) + ' es ' + D(E.configTex(el, { abreviada: true })) + ', con ' + v + ' electrones en el nivel más externo.' }),
+            res: 'v = ' + v, verif: 'La configuración de valencia del ' + nomce(el) + ' es ' + D(E.configTex(el, { abreviada: true })) + ', con ' + v + (v === 1 ? ' electrón' : ' electrones') + ' en el nivel más externo.' }),
           key: 'u2-valgrupo|' + el, especies: [el], verif: { f: 'valencia', args: [el], res: v }
         });
       } },
@@ -573,7 +573,7 @@
         return K.num(R, {
           q: 'Un átomo neutro tiene la configuración electrónica ' + cfg + '. ¿Cuántos electrones de valencia tiene?', ans: v, u: '', d: 0, dis,
           sol: sol({ idea: 'Los electrones de valencia son los del nivel de mayor $n$ ($ns$ y $np$); los subniveles $d$ completos de niveles internos no cuentan.',
-            pasos: [[txt('Mayor ') + 'n = ' + nmax], ['v = ' + cf.filter(o => o.n === nmax).map(o => o.e).join(' + ') + ' = ' + v]],
+            pasos: [[txt('Mayor ') + 'n = ' + nmax], ['v = ' + (cf.filter(o => o.n === nmax).length > 1 ? cf.filter(o => o.n === nmax).map(o => o.e).join(' + ') + ' = ' : '') + v]],
             res: 'v = ' + v, verif: 'Es el ' + nomce(el) + ', del grupo ' + u.grupoAB + ': el número romano coincide con ' + v + '.' }),
           key: 'u2-valcfg|' + el, especies: [el], verif: { f: 'valencia', args: [el], res: v }
         });
@@ -621,7 +621,7 @@
           q: 'En la tabla de la figura hay cinco casillas marcadas con las letras A a E. Dos de ellas son elementos de la misma familia (el mismo grupo). ¿Cuáles?',
           ok, wr, fig: tabMarcas(marcas),
           sol: sol({ idea: 'Los elementos de una familia están en la misma columna: lee el grupo de cada casilla.',
-            pasos: todos.map(s => [txt('Casilla ' + marcas[s] + ': grupo ') + lg(s)]), res: txt(ok), verif: 'Son ' + nomce(par[0]) + ' y ' + nomce(par[1]) + ', del grupo ' + lg(par[0]) + '.' }),
+            pasos: [todos.map(s => txt('Casilla ' + marcas[s] + ': grupo ') + lg(s))], res: txt(ok), verif: 'Son ' + nomce(par[0]) + ' y ' + nomce(par[1]) + ', del grupo ' + lg(par[0]) + '.' }),
           key: 'u2-pares|' + todos.slice().sort().join(','), especies: todos
         });
       } },
@@ -667,7 +667,7 @@
           q: 'Se tienen los átomos neutros de cinco elementos, de números atómicos $' + zs.join(', ') + '$. Dos de ellos pertenecen a la misma familia (el mismo grupo). ¿Cuáles son sus números atómicos?',
           ok, wr,
           sol: sol({ idea: 'Escribe la configuración de cada átomo, cuenta sus electrones de valencia y ubica el grupo.',
-            pasos: zs.map(z => { const s = todos.find(x => zt(x) === z); return ['Z = ' + z + ':\\ ' + cfgAb(s) + '\\ \\Rightarrow\\ ' + txt('grupo ') + ELS()[s].grupo]; }),
+            pasos: [zs.map(z => { const s = todos.find(x => zt(x) === z); return 'Z = ' + z + ':\\ ' + cfgAb(s) + '\\ \\Rightarrow\\ ' + txt('grupo ') + ELS()[s].grupo; })],
             res: 'Z = ' + Math.min(zt(par[0]), zt(par[1])) + ',\\ ' + Math.max(zt(par[0]), zt(par[1])), verif: 'Son ' + nomce(par[0]) + ' y ' + nomce(par[1]) + ', del grupo ' + ELS()[par[0]].grupoAB + '.' }),
           key: 'u2-zfam|' + zs.join(','), especies: todos
         });
@@ -775,14 +775,14 @@
       ideas: [
         {
           t: '1. Carga nuclear efectiva y apantallamiento (idea conceptual)',
-          macro: 'Un imán atrae menos un clavo si hay láminas de papel de por medio. Algo parecido pasa en el átomo: el núcleo atrae a los electrones externos, pero los electrones internos «se interponen» y debilitan esa atracción. No se mide con una balanza: se deduce de las propiedades que se pueden medir, como la facilidad de arrancar un electrón.',
+          macro: 'En un concierto, las filas de adelante te tapan parte del escenario. Algo parecido pasa en el átomo: el núcleo atrae a los electrones externos, pero los electrones internos «se interponen» y debilitan esa atracción. No se mide con una balanza: se deduce de las propiedades que se pueden medir, como la facilidad de arrancar un electrón.',
           submicro: 'El núcleo tiene $Z$ protones. Los electrones de las capas internas apantallan (tapan) parte de esa carga, así que un electrón externo siente una <b>carga nuclear efectiva</b> menor: $Z_{ef} \\approx Z - (\\text{electrones internos})$. <b>En un período</b> ($Z$ aumenta y los electrones nuevos entran en la MISMA capa) casi no hay más apantallamiento: $Z_{ef}$ <b>aumenta</b> hacia la derecha y el núcleo atrae más fuerte. <b>En un grupo</b>, cada fila agrega una capa interna: la distancia aumenta mucho y los electrones externos están más lejos.',
           simbolico: '$\\ce{Na}$: $Z = 11$, 10 electrones internos, $Z_{ef} \\approx 1$. $\\ce{Cl}$: $Z = 17$, 10 electrones internos, $Z_{ef} \\approx 7$. Mismo número de capas, mucha más atracción en el cloro: por eso el $\\ce{Cl}$ es más pequeño que el $\\ce{Na}$.'
         },
         {
           t: '2. Radio atómico',
           macro: 'El tamaño de un átomo se expresa con el <b>radio atómico</b> (en picómetros, $1\\un{pm} = 10^{-12}\\un{m}$): la mitad de la distancia entre los núcleos de dos átomos iguales unidos. Un mol de potasio ocupa más espacio que un mol de sodio y este más que uno de litio: los átomos de los metales alcalinos son cada vez más grandes hacia abajo.',
-          submicro: '<b>Aumenta hacia abajo en un grupo</b> (cada fila agrega un nivel de energía y los electrones externos están más lejos) y <b>disminuye hacia la derecha en un período</b> (aumenta la carga nuclear efectiva, que acerca los electrones al núcleo). El átomo más grande está abajo a la izquierda ($\\ce{Cs}$) y el más pequeño arriba a la derecha (sin contar gases nobles: $\\ce{F}$).',
+          submicro: '<b>Aumenta hacia abajo en un grupo</b> (cada fila agrega un nivel de energía y los electrones externos están más lejos) y <b>disminuye hacia la derecha en un período</b> (aumenta la carga nuclear efectiva, que acerca los electrones al núcleo). El átomo más grande está abajo a la izquierda ($\\ce{Cs}$) y el más pequeño arriba a la derecha (sin contar el $\\ce{H}$ ni los gases nobles: $\\ce{F}$).',
           simbolico: 'Período 3: $r(\\ce{Na}) = 186 > r(\\ce{Mg}) = 160 > r(\\ce{Al}) = 143 > r(\\ce{Si}) = 118 > r(\\ce{P}) = 110 > r(\\ce{S}) = 103 > r(\\ce{Cl}) = 99\\un{pm}$. Grupo 1: $r(\\ce{Li}) = 152 < r(\\ce{Na}) = 186 < r(\\ce{K}) = 227\\un{pm}$.',
           fig: { kind: 'tendenciaGrafica', prop: 'radio', elementos: ['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl'], valores: true }
         },
@@ -795,7 +795,7 @@
         },
         {
           t: '4. Energía de ionización',
-          macro: 'Es la energía que hay que dar para arrancar un electrón a un átomo. Se mide en $\\un{kJ/mol}$. Con una llama o una chispa se arrancan fácilmente electrones al sodio o al potasio (de ahí el color de sus llamas), pero casi nunca a un gas noble, que los retiene con enorme fuerza.',
+          macro: 'Es la energía que hay que dar para arrancar un electrón a un átomo. Se mide en $\\un{kJ/mol}$. Al sodio y al potasio se les arranca un electrón con poca energía: por eso reaccionan con tanta facilidad. A un gas noble cuesta muchísimo más, porque lo retiene con enorme fuerza.',
           submicro: 'La <b>primera energía de ionización</b> ($EI_1$) es la energía necesaria para arrancar el electrón MÁS externo de un átomo neutro en estado gaseoso. <b>Aumenta hacia la derecha</b> en un período (mayor $Z_{ef}$, menor radio) y <b>disminuye hacia abajo</b> en un grupo (electrón más lejano y más apantallado). Los metales tienen $EI$ baja; los gases nobles, la más alta. Cada electrón siguiente cuesta más: $EI_2 > EI_1$, porque queda un ion positivo que retiene más a los electrones.',
           simbolico: '$\\ce{Na(g) -> Na+(g) + e-}$ con $EI_1 = 496\\un{kJ/mol}$. En el grupo 1: $\\ce{Li}$ $520$, $\\ce{Na}$ $496$, $\\ce{K}$ $419$, $\\ce{Rb}$ $403$, $\\ce{Cs}$ $376\\un{kJ/mol}$. Hay irregularidades pequeñas dentro de un período (por ejemplo entre el $\\ce{Be}$ y el $\\ce{B}$, o entre el $\\ce{N}$ y el $\\ce{O}$) que este curso no pregunta; la tendencia general es la que se evalúa.',
           fig: { kind: 'tendenciaGrafica', prop: 'ei1', elementos: ['Li', 'Na', 'K', 'Rb', 'Cs'], valores: true }
@@ -815,7 +815,7 @@
         },
         {
           t: '7. Carácter metálico',
-          macro: 'Un elemento es más metálico cuanto mejor conduce la electricidad, más brillo tiene y más fácilmente forma cationes. Sus óxidos disueltos en agua forman bases; los óxidos de los no metales forman ácidos. El cesio es el más metálico de la tabla; el flúor, el menos.',
+          macro: 'Un elemento es más metálico cuanto más fácilmente pierde electrones y forma cationes. Los metales, además, brillan y conducen la electricidad. Sus óxidos disueltos en agua forman bases; los óxidos de los no metales forman ácidos. El cesio es el más metálico de la tabla; el flúor, el menos.',
           submicro: 'El carácter metálico es la facilidad para <b>perder electrones</b>: va con una energía de ionización y una electronegatividad bajas. <b>Aumenta hacia abajo</b> en un grupo y <b>hacia la izquierda</b> en un período; es decir, se mueve al revés que la electronegatividad. Es la razón por la que en un mismo grupo se pasa de no metal a metal al bajar (del $\\ce{C}$ al $\\ce{Pb}$).',
           simbolico: 'Grupo 14: $\\ce{C}$ (no metal) $<$ $\\ce{Si}$, $\\ce{Ge}$ (metaloides) $<$ $\\ce{Sn}$, $\\ce{Pb}$ (metales). Período 3: $\\ce{Na}$ $>$ $\\ce{Mg}$ $>$ $\\ce{Al}$ $>$ $\\ce{Si}$ $>$ $\\ce{P}$ $>$ $\\ce{S}$ $>$ $\\ce{Cl}$.',
           fig: { kind: 'tablaPeriodica', bloques: false, tendencia: 'metalico' }
@@ -901,7 +901,7 @@
       ok: ce(ok), wr: otros.map(o => ({ t: ce(o), mis: o === misMenor ? 'e-tendencia-invertida' : null })),
       why: { ok: rz.ok, wr: rz.wr },
       sol: sol({ idea: 'Ubica los elementos en la tabla y aplica la flecha de la propiedad: ' + (tl === 'grupo' ? 'en un grupo manda el número de niveles de energía.' : tl === 'periodo' ? 'en un período manda la carga nuclear efectiva.' : 'los dos efectos van en el mismo sentido.'),
-        pasos: todos.map(s => ['\\ce{' + s + '}:\\ ' + txt('período ') + ELS()[s].periodo + ',\\ ' + txt('grupo ') + ELS()[s].grupo]),
+        pasos: [todos.map(s => '\\ce{' + s + '}:\\ ' + txt('período ') + ELS()[s].periodo + ',\\ ' + txt('grupo ') + ELS()[s].grupo)],
         res: '\\ce{' + ok + '}', verif: 'Es el ' + nomce(ok) + (NUMERICAS.indexOf(prop) >= 0 ? ': ' + D(PROPSIMB[prop] + '(\\ce{' + ok + '}) = ' + numProp(prop, ok)) : '') + '.' }),
       key: tipo + '|' + prop + '|' + sentido + '|' + ok + '|' + orden.join(','),
       especies: todos, verif: { f: 'comparar', args: [prop, ok, otros[0]], res: E.comparar(prop, ok, otros[0]) }
@@ -941,7 +941,7 @@
       q: desc1 + ' Ordénalos ' + sentido + ' según su ' + PROPN[prop] + '.',
       ok: okT, wr,
       sol: sol({ idea: 'Primero identifica cada elemento (período y grupo) y después aplica la tendencia de ' + PROPN[prop] + ': ' + (prop === 'radio' ? 'crece hacia abajo y hacia la izquierda.' : prop === 'metalico' ? 'crece hacia abajo y hacia la izquierda.' : 'crece hacia arriba y hacia la derecha.'),
-        pasos: lineas.concat([[txt('Orden: ') + orden.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
+        pasos: [lineas.map(x => x[0])].concat([[txt('Orden: ') + orden.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
         res: orden.map(ls).join(desc ? ' > ' : ' < '), verif: 'Los elementos son ' + bl.map(s => ce(s)).join(', ') + '.' }),
       key: 'u2-trio|' + modo + '|' + prop + '|' + bl.join(',') + '|' + (desc ? 'd' : 'a'), especies: bl,
       verif: { f: 'comparar', args: [prop, tri[0], tri[1]], res: E.comparar(prop, tri[0], tri[1]) }
@@ -1018,7 +1018,7 @@
       q: 'En la tabla de la figura hay cinco casillas marcadas con las letras A a E' + (flechas ? '; las flechas indican hacia dónde aumenta la propiedad' : '') + '. ¿Qué casilla contiene el elemento con ' + SENT[prop][sentido] + '?',
       ok: 'Casilla ' + marcas[sel.ok], wr, fig,
       sol: sol({ idea: 'Lee el período y el grupo de cada casilla y aplica la tendencia de ' + PROPN[prop] + '.',
-        pasos: todos.map(s => [txt('Casilla ' + marcas[s] + ': período ') + ap[s].periodo + ',\\ ' + txt('grupo ') + ap[s].grupo]),
+        pasos: [todos.map(s => txt('Casilla ' + marcas[s] + ': período ') + ap[s].periodo + ',\\ ' + txt('grupo ') + ap[s].grupo)],
         res: txt('Casilla ' + marcas[sel.ok]), verif: rz.ok + ' Es el ' + nomce(sel.ok) + '.' }),
       key: claveTipo + '|' + prop + '|' + sentido + '|' + sel.ok + '|' + sel.otros.slice().sort().join(','), especies: todos
     });
@@ -1044,7 +1044,7 @@
         const may = ea > eb ? a : b, men = ea > eb ? b : a;
         const dis = [{ v: Math.round((ea + eb) * 10) / 10, mis: 'u2-den-suma' }, { v: ELS()[may].en }, { v: ELS()[men].en }, { v: Math.round((d + 1) * 10) / 10 }, { v: Math.round((d + 0.5) * 10) / 10 }, { v: Math.round((d * 2) * 10) / 10 }].filter(x => x.v > 0 && Math.abs(x.v - d) > 1e-9);
         return K.num(R, {
-          q: 'Un enlace une átomos de ' + nomce(a) + ' y de ' + nomce(b) + '. Sus electronegatividades son $EN(\\ce{' + a + '}) = ' + num(ea, 1) + '$ y $EN(\\ce{' + b + '}) = ' + num(eb, 1) + '$. Calcula la diferencia de electronegatividad $\\Delta EN$.',
+          q: 'Compara dos elementos: ' + nomce(a) + ' y ' + nomce(b) + '. Sus electronegatividades son $EN(\\ce{' + a + '}) = ' + num(ea, 1) + '$ y $EN(\\ce{' + b + '}) = ' + num(eb, 1) + '$. Calcula la diferencia de electronegatividad $\\Delta EN$.',
           ans: d, u: '', d: 1, dis, conv: ENCONV,
           sol: sol({ datos: ['EN(\\ce{' + may + '}) = ' + num(val('en', may), 1), 'EN(\\ce{' + men + '}) = ' + num(val('en', men), 1)], piden: 'La diferencia de electronegatividad $\\Delta EN$ (siempre el valor mayor menos el menor).',
             pasos: [['\\Delta EN = EN(\\ce{' + may + '}) - EN(\\ce{' + men + '}) = ' + num(ELS()[may].en, 1) + ' - ' + num(ELS()[men].en, 1) + ' = ' + num(d, 1)]], res: '\\Delta EN = ' + num(d, 1),
@@ -1145,7 +1145,7 @@
           kind: 'problema', q,
           ok: cadenaOrden(ord, desc), wr,
           sol: sol({ idea: 'Ubica cada elemento y aplica la flecha de ' + PROPN[prop] + ' (' + (prop === 'radio' || prop === 'metalico' ? 'crece hacia abajo y hacia la izquierda' : 'crece hacia arriba y hacia la derecha') + ').',
-            pasos: items.map(s => ['\\ce{' + s + '}:\\ ' + txt('período ') + ELS()[s].periodo + ',\\ ' + txt('grupo ') + ELS()[s].grupo]).concat([[txt('Orden: ') + ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
+            pasos: [items.map(s => '\\ce{' + s + '}:\\ ' + txt('período ') + ELS()[s].periodo + ',\\ ' + txt('grupo ') + ELS()[s].grupo)].concat([[txt('Orden: ') + ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
             res: ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < '), verif: 'El primero y el último del orden están en los extremos de la tendencia.' }),
           key: 'u2-ord|' + prop + '|' + items.slice().sort().join(',') + '|' + (desc ? 'd' : 'a'), especies: items,
           verif: { f: 'comparar', args: [prop, items[0], items[1]], res: E.comparar(prop, items[0], items[1]) }
@@ -1180,7 +1180,7 @@
           q: 'Ordena las siguientes especies ' + (desc ? 'de mayor a menor' : 'de menor a mayor') + ' radio: ' + K.shuf(R, items).map(ce).join(', ') + '.',
           ok: cadenaOrden(ord, desc), wr,
           sol: sol({ idea: isoReal ? 'Todas tienen el mismo número de electrones (son isoelectrónicas): el radio es menor cuanto más protones tiene el núcleo.' : 'El catión es menor que su átomo, el anión es mayor, y en un grupo el radio crece hacia abajo.',
-            pasos: lineas.concat([[txt('Orden: ') + ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
+            pasos: [lineas.map(x => x[0])].concat([[txt('Orden: ') + ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < ')]]),
             res: ord.map(s => '\\ce{' + s + '}').join(desc ? ' > ' : ' < '), verif: 'Radios (pm): ' + ord.map(s => D('\\ce{' + s + '}\\ ' + num(E.valor('radioIonico', s), 0))).join('; ') + '.' }),
           key: 'u2-ordion|' + items.slice().sort().join(',') + '|' + (desc ? 'd' : 'a'), especies: items.concat(items.map(i => i.match(/^[A-Z][a-z]?/)[0])),
           verif: { f: 'comparar', args: ['radioIonico', items[0], items[1]], res: E.comparar('radioIonico', items[0], items[1]) }
@@ -1316,7 +1316,7 @@
           ok: ce(sel.ok), wr: sel.otros.map(o => ({ t: ce(o), mis: o === vs[0].o ? 'e-tendencia-invertida' : null })),
           why: { ok: rzOk, wr: rzWr }, conv: 'La afinidad electrónica es positiva cuando el átomo libera energía. Es una tendencia general: se comparan solo elementos del mismo período.',
           sol: sol({ idea: 'En un período la afinidad electrónica crece, en general, hacia la derecha, con los halógenos en el máximo.',
-            pasos: todos.map(x => ['\\ce{' + x + '}:\\ ' + txt('período ') + ELS()[x].periodo + ',\\ ' + txt('grupo ') + ELS()[x].grupo + ',\\ AE = ' + num(ELS()[x].ae, 0) + '\\un{kJ/mol}']), res: '\\ce{' + sel.ok + '}',
+            pasos: [todos.map(x => '\\ce{' + x + '}:\\ ' + txt('período ') + ELS()[x].periodo + ',\\ ' + txt('grupo ') + ELS()[x].grupo + ',\\ AE = ' + num(ELS()[x].ae, 0) + '\\un{kJ/mol}')], res: '\\ce{' + sel.ok + '}',
             verif: 'Es el ' + nomce(sel.ok) + ': ' + D('AE = ' + num(ELS()[sel.ok].ae, 0) + '\\un{kJ/mol}') + '.' }),
           key: 'u2-ae|' + s + '|' + sel.ok + '|' + sel.otros.slice().sort().join(','), especies: todos, verif: { f: 'comparar', args: ['ae', sel.ok, sel.otros[0]], res: E.comparar('ae', sel.ok, sel.otros[0]) }
         });

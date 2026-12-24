@@ -172,3 +172,18 @@ sol: {
 - `--avance` reescribe `AVANCE-EXPLICACIONES.md` (registro por subtema).
 - `--huella` vuelve a guardar la huella: **solo** si Stefano aprobó cambiar ejercicios.
 - Límite conocido: se verifican las igualdades numéricas. Una igualdad con letras (`2x = 10`) se cuenta como «no evaluable»; ahí la comprobación del enunciado es la que protege.
+
+## 15. Física, Química y Lenguaje
+Usan el mismo estándar que Matemática, pero su contenido vive en archivos aparte (`fis-guia-*.js`, `qui-guia-*.js`, `len-guia-*.js`). Cada archivo llama a `RUMBO_GUIA.add(materia, { fichas, lecciones, expl, tipos })` (formato en `guia.js`). Los generadores no se tocan.
+
+- **Qué se escribe por plantilla (`expl`):** `piden`, `f` (la ficha principal), `metodo`, `pasos` con su pregunta, `truco` y `si`. Los números salen de la solución del generador: aquí va el método, no el resultado.
+- **Física y Química:** los pasos acompañan, en orden, a los de la solución del generador. Si un paso no tiene cuenta, se dice qué se decide ahí.
+- **Lenguaje:** hay cientos de preguntas sobre textos, así que se explica por tipo de pregunta. Se busca en este orden:
+  1. `expl[id]`, para una plantilla concreta;
+  2. `tipos['ln27/credibilidad']`, si ese tipo se explica distinto en un subtema;
+  3. `tipos.credibilidad`, para todos los subtemas;
+  4. `tipos.ln27`, para todo el subtema.
+- Una clave de `tipos` no se repite entre archivos: `guia.js` avisa en la consola.
+- En Lenguaje, la opción incorrecta ya trae su motivo en el texto; no hace falta `si`.
+- El punto va después de las comillas de cierre: «Así».
+- **Verificación:** `node pruebas/cursos-verificar.js` (o `--solo len`, `--tema ln31,ln32`). Revisa que no falte ninguna lección, explicación o ficha enlazada, las igualdades, el largo de las frases, las palabras prohibidas y que ningún «¿Por qué?» quede sin una pregunta concreta.

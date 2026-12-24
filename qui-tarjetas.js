@@ -458,7 +458,7 @@
       const [titulo, texto, btn] = r.vencen
         ? [`Tarjetas de memoria: ${plural(r.vencen, 'para repasar', 'para repasar')}`, 'Estados de oxidación, iones, nombres y ubicación. Cinco minutos hoy evitan olvidar mañana.', 'Repasar tarjetas']
         : ['Empieza tus tarjetas de memoria', 'Lo que se memoriza (estados de oxidación, iones, nombres, ubicación de elementos) se aprende mejor en tandas cortas y repetidas.', 'Empezar'];
-      return base.concat([`<div class="card mission"><h3>${titulo}</h3><p class="meta">${sw(S0)}${esc(S0.name)} · Repetición espaciada</p><p class="muted small">${texto}</p><a class="btn ${prim ? 'primary' : ''}" href="${API.ruta(r.vencen ? 'hoy' : '')}">${btn}</a></div>`]);
+      return base.concat([`<div class="card mission" data-k="tarjetas"><h3>${titulo}</h3><p class="meta">${sw(S0)}${esc(S0.name)} · Repetición espaciada</p><p class="muted small">${texto}</p><a class="btn ${prim ? 'primary' : ''}" href="${API.ruta(r.vencen ? 'hoy' : '')}">${btn}</a></div>`]);
     };
 
     const dueOrig = EXT.dueCount;

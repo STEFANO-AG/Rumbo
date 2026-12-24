@@ -21,5 +21,10 @@ window.RUMBO_GLOSARIO_MAT = {
   abs:   { s: '|x|', lee: 'valor absoluto', sig: 'La distancia del número al cero; nunca es negativa.' },
   sen:   { s: 'sen', lee: 'seno', sig: 'En un triángulo rectángulo: cateto opuesto ÷ hipotenusa.' },
   cos:   { s: 'cos', lee: 'coseno', sig: 'En un triángulo rectángulo: cateto adyacente ÷ hipotenusa.' },
-  tan:   { s: 'tan', lee: 'tangente', sig: 'En un triángulo rectángulo: cateto opuesto ÷ cateto adyacente.' }
+  tan:   { s: 'tan', lee: 'tangente', sig: 'En un triángulo rectángulo: cateto opuesto ÷ cateto adyacente.' },
+  // Física
+  vec:   { s: 'F con flecha encima', lee: 'vector', sig: 'Una magnitud con tamaño y dirección, como una fuerza o una velocidad.' },
+  suma:  { s: '∑', lee: 'suma de', sig: 'Suma todas las cantidades de ese tipo, cada una con su signo.' },
+  delta: { s: 'Δ', lee: 'delta, el cambio de', sig: 'Valor final menos valor inicial.' },
+  mu:    { s: 'μ', lee: 'mu', sig: 'Coeficiente de rozamiento: cuánto se agarran dos superficies. No tiene unidades.' }
 };

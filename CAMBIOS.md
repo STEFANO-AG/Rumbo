@@ -1,3 +1,42 @@
+# Todas las materias como Matemática y una guía clara de qué hacer (24-12-2026)
+
+## Física, Química y Lenguaje
+- **Lecciones desde cero en los 69 subtemas** (24 de Física, 20 de Química y 25 de Lenguaje): un caso concreto, el método, otro ejemplo, el error típico, un truco para recordarlo y un ejercicio para ti.
+- **Explicación paso a paso en cada ejercicio**, con una pregunta que puedes abrir en cada paso.
+- **Fichas en el Formulario** para las cuatro materias, enlazadas desde las lecciones y las explicaciones con el mismo estilo de enlace de toda la web. Lenguaje incluye las 21 falacias, cada una con la pregunta que la delata y con cuál se confunde.
+- **La escalera de refuerzo ahora funciona en Química y Lenguaje.** Estaba escrita, pero un error en el orden de carga la dejaba apagada.
+
+## Qué hacer ahora
+- **Hoy muestra una sola cosa.** Lo demás queda plegado en «Después, si te queda tiempo». El orden: repaso que vence, refuerzo, siguiente tema de tu ruta.
+- **Un tema que nunca estudiaste ya no aparece como repaso.** Lo que fallaste en el diagnóstico espera a que abras su clase.
+- **Cada subtema empieza con «Ahora te toca»** y un botón. La lista de pasos y la prueba para saltarlo siguen ahí, sin estorbar.
+- **Al terminar un test** se ve primero si aprobaste y el botón a lo siguiente. La revisión va debajo.
+- **El avance cuenta subtemas listos** y sube cada vez que apruebas uno. Antes contaba solo los de nivel 4 y no incluía las bases.
+- **Primera vez:** un solo botón, «Empezar con Matemática», y la bienvenida pregunta la fecha de tu examen (se puede saltar).
+- **Palabras de colegio:** «idea equivocada» en vez de «concepción errónea», «saltar la unidad» en vez de «exonerar» y «recuperaste el 40 % de lo que te faltaba» en vez de «ganancia normalizada».
+- El diagnóstico de Matemática no cambia.
+
+# Correcciones de contenido en Física, Química y Lenguaje (24-12-2026)
+
+Se revisó cada plantilla contra fuentes (OpenStax, DPD y Ortografía de la RAE, DLE, OPS y datos CIAAW/NIST). Cambia el texto o los números de los ejercicios que tenían un error.
+
+- **Física:** fuera las situaciones imposibles (trineo que se despega, «lanzar hacia abajo con 0 m/s», tren en una curva de 2 m, auto a 144 km/h «razonable»). La comparación de pendientes ya no se acierta mirando la altura. Satélites, choques y cifras significativas con el texto correcto. 12 ideas erróneas nuevas y 3 microlecciones que faltaban (vectores, masa y peso, momento).
+- **Química:** un elemento ya no «se descompone», los ángulos que se comparan difieren al menos 5°, regla completa del hidrógeno (−1 también con Si y B), O₂ es la sustancia simple del oxígeno, el orden de las fuerzas intermoleculares vale con masas parecidas, y los óxidos anfóteros no se preguntan como «óxido básico».
+- **Lenguaje:** excepciones de la coma entre sujeto y verbo, dos puntos antes de una cita, gerundio según el DPD, «afirmación de hecho» en lugar de «hecho falso», inferencia como «la opción mejor apoyada», explicación propia en cada caso de inferencia y textos con datos al día (sarampión, tren, intereses en el Ecuador).
+
+# Formato oficial vigente: EPN 2027-A y PAA (24-12-2026)
+
+Los simulacros usan el formato que publican hoy la EPN y el College Board. Lo que no aparece en un documento oficial se dice como tal en la app (página Universidades, «Cómo es el examen»).
+
+- **EPN 2027-A:** Matemática 30 preguntas en 90 min; Física, Química y Lenguaje 20 en 40 min cada una (los 120 min son de las tres juntas, no de cada una). 4 opciones, sin descuento. Pesos 400, 200, 200 y 200. Administración de Empresas rinde solo Matemática (600) y Lenguaje (400): se elige en Simulacros o en Ajustes. Si tenías guardado el formato de 120 min, se corrige solo y no pierdes nada.
+- **PAA vigente:** Lectura 45 en 50 min, Redacción 25 en 30 min y Matemáticas 55 en 60 min (45 con 4 opciones y 10 en cuadrícula), sin descuento. Se puede hacer completa o por partes.
+- **Lectura:** poemas, textos con gráficos, pares de textos y preguntas de evidencia («¿qué cita apoya mejor la respuesta anterior?»). **Redacción:** ocho borradores con oraciones numeradas para corregir. Temas nuevos de Lenguaje: 2.8, 2.9 y 3.7.
+- **Matemática, lo que pide la guía de la PAA y faltaba:** 4.4 Función exponencial, razón de cambio y operaciones con funciones; 7.4 Dispersión, población y muestra; 7.5 Permutaciones y combinaciones; 7.6 Probabilidad condicional y eventos seguidos; área de superficie en 5.9. Son 26 plantillas, 10 lecciones y 12 fichas. Polinomios (2.2) y Rectas (6.5) ahora también entran en la PAA, salvo residuo, Ruffini y la distancia de un punto a una recta.
+- **Matemática muestra 4 opciones** también en los temas que solo son de la PAA (antes 5). Enunciados, claves y preguntas del diagnóstico no cambian.
+- **Base común** para que Física, Química y Lenguaje tengan lecciones, fichas y explicaciones como Matemática (`guia.js`, `expl-cursos.js`, `formulario.js`). El contenido llega en los próximos cambios.
+- **Fuentes:** Guía de estudio 2027-A, Lineamientos de admisión (Resolución CD-043-2026) y Directrices del 2-12-2026 de la EPN; guía de estudio, prueba de práctica y manual del examinador de la PAA (College Board); página de admisiones de la USFQ.
+- **Prueba nueva:** `node pruebas/formato-navegador.js`.
+
 # Diseño: nada encimado, pegado ni cortado (24-12-2026)
 
 Stefano mandó dos fotos con fracciones que se tocaban. Se revisaron 135 pantallas y 1773 preguntas en celular, tableta y computadora, midiendo la tinta de cada letra. No cambia ningún enunciado, opción ni clave.

@@ -1,4 +1,4 @@
-/* qui-cat-elementos.js · Catálogo curado de Química (Rumbo, EPN 2026-B) · RQUI_CAT.masas y RQUI_CAT.elementos
+/* qui-cat-elementos.js · Catálogo curado de Química (Rumbo, EPN 2027-A) · RQUI_CAT.masas y RQUI_CAT.elementos
  *
  * Una sola tabla de datos para toda la app. Solo contiene los elementos del Anexo A del diseño.
  * Convenciones:

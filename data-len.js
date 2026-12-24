@@ -7,8 +7,9 @@
  *   - window.RLEN (len-motor.js) con el banco de textos (len-textos-*.js): cada pregunta de un texto se vuelve una
  *     plantilla del subtema que indica (sub), con su clave «texto:pregunta» para no repetirla;
  *   - window.RLEN_K (data-len-comun.js): tipos de error (MIS) y microlecciones (MICRO).
- * Opciones: 4 (estilo EPN) por defecto y 5 (A–E) en los formatos propios de la PAA. Cada plantilla tiene además una
- * versión oculta con el otro número de opciones (id + 'p' con 5, id + 'e' con 4) para los simulacros.
+ * Opciones: 4 en los dos exámenes (temario-len.js). La única con 5 es «reconocer errores» (A–D y «No hay error»), que es
+ * práctica de norma y no sale en los simulacros. Las versiones ocultas (id + 'p', id + 'e', id + 'c1'…) son de cuando la
+ * PAA tenía 5 opciones: ya no se eligen, pero hacen falta para abrir los exámenes guardados.
  * Un tema activo sin contenido queda «en preparación». Si falta algo imprescindible, la materia no se registra
  * y la consola lo dice (no rompe el resto de la app).
  */
@@ -26,7 +27,7 @@
   const ENS = W.RLEN_ENS = { avisos, txDe, plantillas: {} };
   const aviso = m => { if (avisos.indexOf(m) < 0) { avisos.push(m); if (W.console && console.warn) console.warn('Rumbo · data-len.js: ' + m); } };
   const C = W.RLEN_C || {};
-  const OE = (T.opcionesPorEstilo || {}).EPN || 4, OP = (T.opcionesPorEstilo || {}).PAA || 5, CLONES = 6;
+  const OE = (T.opcionesPorEstilo || {}).EPN || 4, OP = (T.opcionesPorEstilo || {}).PAA || 4, CLONES = 6;
 
   function wrap(p, id, nopt, extra) {
     const gen = p.gen;
@@ -48,12 +49,10 @@
   // Las dos versiones de una plantilla: la que se practica y la oculta para el simulacro del otro examen.
   function pares(p, id, estilo) {
     const paa = estilo === 'PAA';
-    const main = wrap(p, id, paa ? OP : OE);
-    // Copias ocultas de los generadores de formato PAA (id + 'c1'…): un simulacro PAA pide hasta 12 preguntas de un mismo
-    // formato y cada plantilla sale una sola vez por sección; las copias comparten la lista de datos vistos (of).
+    const nP = p.soloPAA ? 5 : OP, main = wrap(p, id, paa ? nP : OE);
     const clones = [];
-    if (paa && !String(id).includes('-t-')) for (let k = 1; k <= CLONES; k++) clones.push(wrap(p, id + 'c' + k, OP, { hidden: true, of: id, clon: true }));
-    // Formatos que solo existen en la PAA (reconocer errores: siempre A–E con «No hay error») no tienen versión EPN.
+    if (paa && /^ln(33|34|35|36|31)-/.test(id) && !String(id).includes('-t-')) for (let k = 1; k <= CLONES; k++) clones.push(wrap(p, id + 'c' + k, nP, { hidden: true, of: id, clon: true }));
+    // «Reconocer errores» (siempre A–E con «No hay error») no tiene otra versión.
     if (p.soloPAA) return [main].concat(clones);
     const hid = wrap(p, id + (paa ? 'e' : 'p'), paa ? OE : OP, { hidden: true, of: id });
     return [main, hid].concat(clones);
@@ -84,6 +83,8 @@
   const TAGS = { EPN: ['EPN'], PAA: ['PAA'], AMBOS: ['EPN', 'PAA'] };
   const activos = new Set();
   T.niveles.forEach(nv => nv.temas.forEach(tm => { if (tm.activo !== false) activos.add(tm.id); }));
+  // Clase: las lecciones de len-guia-*.js y, plegado, el resumen de siempre.
+  const LEC = (id, teo) => (W.RMAT && W.RMAT.claseDe ? W.RMAT.claseDe(id, teo) : teo);
   const topics = [], niveles = [];
   T.niveles.forEach(nv => {
     const ids = [];
@@ -103,7 +104,7 @@
         id: tm.id, codigo: tm.codigo, title: tm.titulo, minutes: tm.minutos, prereq: (tm.prereq || []).filter(x => activos.has(x)),
         base: !!nv.base, nivel: nv.id, etiqueta: nv.base ? 'AMBOS' : tm.etiqueta, tambien: tm.tambien || null, notaEtiqueta: tm.nota || '', tags,
         escritura: tm.escritura || null,
-        objetivo: c && c.objetivo ? c.objetivo : [], teoria: c && c.teoria ? c.teoria : '', ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
+        objetivo: c && c.objetivo ? c.objetivo : [], teoria: LEC(tm.id, c && c.teoria ? c.teoria : ''), idea: c && c.teoria ? c.teoria : '', leccion: (W.RUMBO_GUIA && W.RUMBO_GUIA.lecciones[tm.id]) || null, ejemplo: '', ej: c && c.ej ? c.ej : [], errores: c && c.errores ? c.errores : [],
         tarjetas: c && c.tarjetas ? c.tarjetas : [], micro: c && c.micro ? c.micro : null,
         preguntas: all, pending: !c || !main.length
       });
@@ -117,8 +118,8 @@
   W.RUMBO_SUBJECTS = W.RUMBO_SUBJECTS || [];
   W.RUMBO_SUBJECTS.push({
     id: 'len', name: 'Lenguaje', short: 'LEN', color: 'len', weight: 0.2, tags: ['EPN', 'USFQ'],
-    desc: 'Comprensión lectora, pensamiento crítico, argumentación y redacción indirecta: Lenguaje de la EPN y la parte verbal de la PAA (USFQ).',
-    why: 'Lenguaje vale 20 % en la EPN y la parte verbal es la mitad de la PAA',
+    desc: 'Comprensión lectora, pensamiento crítico, argumentación y escritura: Lenguaje de la EPN, y Lectura y Redacción de la PAA (USFQ).',
+    why: 'Lenguaje vale 20 % en la EPN (40 % en Administración de Empresas), y Lectura y Redacción son la mitad de tu PAA en la USFQ',
     fisMode: true, niveles, topics, temario: T, MIS: K.MIS || {}, ERR: {}, MICRO: K.MICRO || {},
     // Texto plegable cuando la pregunta se ve sin pantalla dividida (revisión, ejemplos); en la pantalla dividida se oculta.
     lecturaBox: q => RL.plegable(q),

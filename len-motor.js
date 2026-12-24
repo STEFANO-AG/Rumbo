@@ -66,7 +66,11 @@
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   // Corta un cuerpo (párrafos separados por una línea en blanco) en renglones de hasta cpl caracteres.
   // La primera línea de cada párrafo lleva sangría (se dibuja con CSS; aquí cuenta 3 caracteres).
-  function cortar(cuerpo, cpl) {
+  // forma 'verso': cada renglón escrito es un verso y la línea en blanco separa estrofas. forma 'oraciones': el cuerpo es una
+  // lista de oraciones numeradas (segmentos de Redacción de la PAA) y cada «línea» es una oración.
+  function cortar(cuerpo, cpl, forma) {
+    if (forma === 'oraciones') return cuerpo.map(o => ({ t: norm(o), par: 0, ind: false }));
+    if (forma === 'verso') { const v = []; String(cuerpo).trim().split(/\n\s*\n/).forEach((e, k) => e.split('\n').map(norm).filter(Boolean).forEach((t, i) => v.push({ t, par: k, ind: false, sep: k > 0 && i === 0 }))); return v; }
     cpl = cpl || CPL();
     const pars = String(cuerpo).trim().split(/\n\s*\n/).map(norm).filter(Boolean);
     const out = [];
@@ -87,6 +91,7 @@
   function rangoTxt(r, conPalabra) {
     if (!r) return '';
     const n = r.a === r.b ? String(r.a) : r.a + '–' + r.b;
+    if (r.o) return conPalabra ? (r.a === r.b ? 'oración ' + n : 'oraciones ' + n) : n;
     return conPalabra ? (r.a === r.b ? 'línea ' + n : 'líneas ' + n) : n;
   }
   function buscar(tx, cita) {
@@ -98,7 +103,7 @@
     const j = i + c.length - 1;
     const la = tx.L.find(x => x.ini <= i && i <= x.fin), lb = tx.L.find(x => x.ini <= j && j <= x.fin);
     if (!la || !lb) return null;
-    return { a: la.n, b: lb.n, ini: i, fin: j };
+    return { a: la.n, b: lb.n, ini: i, fin: j, o: tx.forma === 'oraciones' };
   }
   // Palabra suelta para «vocabulario en contexto»: busca la palabra completa (no dentro de otra).
   function buscarPalabra(tx, w) {
@@ -109,7 +114,7 @@
     return la ? { a: la.n, b: la.n, ini: i, fin: i + w.length - 1, w } : null;
   }
   function rellenar(tx, s, marcas) {
-    return String(s == null ? '' : s).replace(/\{([lnv]):([^}]+)\}/g, (m, k, cita) => {
+    return String(s == null ? '' : s).replace(/\{([lnvL]):([^}]+)\}/g, (m, k, cita) => {
       if (k === 'v') {
         const r = buscarPalabra(tx, cita);
         if (!r) { aviso(`${tx.id}: no encuentro la palabra «${cita}» en el texto.`); return '«' + cita + '»'; }
@@ -117,8 +122,8 @@
         return `«${cita}» (línea ${r.a})`;
       }
       const r = buscar(tx, cita);
-      if (!r) { aviso(`${tx.id}: no encuentro la cita «${norm(cita)}» en el texto.`); return k === 'l' ? 'el texto' : '?'; }
-      return rangoTxt(r, k === 'l');
+      if (!r) { aviso(`${tx.id}: no encuentro la cita «${norm(cita)}» en el texto.`); return k === 'n' ? '?' : 'el texto'; }
+      return k === 'L' ? `${cap(rangoTxt(r, true))}: «${esc(norm(cita))}»` : rangoTxt(r, k === 'l');
     });
   }
 
@@ -132,14 +137,14 @@
     const partes = tx.par ? [['A', tx.A], ['B', tx.B]] : [[null, tx]];
     const L = []; let plano = '', n = 0;
     partes.forEach(([k, p]) => {
-      cortar(p.cuerpo).forEach(x => {
+      cortar(p.cuerpo, null, tx.forma).forEach(x => {
         n++;
         const ini = plano ? plano.length + 1 : 0;
         plano = plano ? plano + ' ' + x.t : x.t;
-        L.push({ n, t: x.t, ind: x.ind, par: x.par, parte: k, ini, fin: plano.length - 1 });
+        L.push({ n, t: x.t, ind: x.ind, sep: !!x.sep, par: x.par, parte: k, ini, fin: plano.length - 1 });
       });
     });
-    const texto = partes.map(([, p]) => p.cuerpo).join('\n\n');
+    const texto = partes.map(([, p]) => (Array.isArray(p.cuerpo) ? p.cuerpo.join(' ') : p.cuerpo)).join('\n\n');
     const leg = legibilidad(texto);
     const base = leg.inflesz >= 65 ? 1 : leg.inflesz >= 55 ? 2 : 3;
     const largo = leg.palabras >= 600 || tx.par, corto = leg.palabras < 200 && !tx.par;
@@ -151,9 +156,24 @@
     if (TX[tx.id]) { aviso('texto repetido: ' + tx.id); return TX[tx.id]; }
     compilar(tx);
     TX[tx.id] = tx; ORDEN.push(tx.id);
-    // Preguntas: se resuelven las referencias a líneas.
+    preparar(tx);
+    return tx;
+  }
+  // Agrega preguntas a un texto ya registrado (van después de las suyas, para no cambiar los números guardados).
+  function agregar(id, ps) {
+    const tx = TX[id]; if (!tx) { aviso('RLEN.agregar: no existe el texto ' + id); return; }
+    tx.preguntas = (tx.preguntas || []).concat(ps); preparar(tx);
+  }
+  // Pregunta «¿qué línea prueba la respuesta?» (tipo prueba): repite la pregunta n del mismo texto y ofrece citas con su
+  // línea. citas: [la que prueba, [otra, por qué no]…]. Así se entiende sola y, en el simulacro, va justo después de la n.
+  // Si n es un texto, es la pregunta completa (sola, sin otra antes).
+  const prueba = (n, sub, citas, exp) => ({ sub, nivel: 'critico', tipo: 'prueba', d: 2, estilo: 'PAA', [typeof n === 'number' ? 'tras' : 'q']: n, o: citas.map((c, i) => (i ? ['{L:' + c[0] + '}', 'linea', c[1]] : ['{L:' + c + '}'])), ev: [citas[0]], exp });
+  // Preguntas: se resuelven las referencias a líneas.
+  function preparar(tx) {
     (tx.preguntas || []).forEach((p, i) => {
+      if (p.qR) return;
       p.n = i + 1; p.tx = tx.id;
+      if (p.tras) p.q = `Piensa en esta pregunta sobre el texto: «${String(tx.preguntas[p.tras - 1].q).replace(/«/g, '“').replace(/»/g, '”')}». ¿Qué parte del texto prueba mejor su respuesta?`;
       const marcas = [];
       p.qR = rellenar(tx, p.q, marcas);
       p.marcas = marcas;
@@ -161,7 +181,6 @@
       p.expR = rellenar(tx, p.exp || '');
       p.evR = (p.ev ? [].concat(p.ev) : []).map(c => { const r = buscar(tx, c); if (!r) aviso(`${tx.id} · pregunta ${i + 1}: la evidencia «${norm(c)}» no está en el texto.`); return { cita: norm(c), r }; });
     });
-    return tx;
   }
   const lineasDe = (tx, a, b) => tx.L.filter(x => x.n >= a && x.n <= b).map(x => x.t).join(' ');
 
@@ -177,10 +196,18 @@
       return o.herr || voc ? `<span class="w${voc ? ' voc' : ''}" data-w="${i}">${esc(w)}</span>` : esc(w);
     });
     const num = x.n % CADA() === 0 ? String(x.n) : x.n === 1 ? '<span class="lno-l">Línea</span>' : '';
-    return { h: `<div class="ll${x.ind ? ' ind' : ''}" data-l="${x.n}"><span class="lno" aria-hidden="true">${num}</span><span class="lt">${words.join(' ')}</span></div>`, k };
+    return { h: `<div class="ll${x.ind ? ' ind' : ''}${x.sep ? ' sep' : ''}" data-l="${x.n}"><span class="lno" aria-hidden="true">${num}</span><span class="lt">${words.join(' ')}</span></div>`, k };
   }
   function cab(p, etq) {
     return `<div class="ltx-h">${etq ? `<b class="ltx-etq">${esc(etq)}</b>` : ''}<span class="ltx-tit">${esc(p.titulo)}</span><span class="ltx-src">${p.fuenteHTML || esc(p.fuente || 'Texto original')}</span></div>`;
+  }
+  // Gráfico que acompaña a un texto: { tipo: 'barras', titulo, unidad, datos: [[etiqueta, valor]…], nota } o
+  // { tipo: 'tabla', titulo, cab: […], filas: [[…]…], nota }. Las barras llevan su valor escrito (se leen sin el color).
+  function grafico(g) {
+    const nota = g.nota ? `<p class="small muted lgr-n">${esc(g.nota)}</p>` : '';
+    if (g.tipo === 'tabla') return `<figure class="lgr"><figcaption>${esc(g.titulo)}</figcaption><div class="tw"><table><tr>${g.cab.map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr>${g.filas.map(f => `<tr>${f.map((c, i) => (i ? `<td>${esc(String(c))}</td>` : `<th scope="row">${esc(String(c))}</th>`)).join('')}</tr>`).join('')}</table></div>${nota}</figure>`;
+    const mx = Math.max(...g.datos.map(d => d[1]));
+    return `<figure class="lgr"><figcaption>${esc(g.titulo)}</figcaption><div class="lgr-b" role="list">${g.datos.map(([e, v]) => `<div class="lgr-f" role="listitem"><span class="lgr-e">${esc(e)}</span><span class="lgr-z"><span class="lgr-v" style="width:${Math.round(v / mx * 100)}%"></span></span><b class="lgr-x">${esc(String(v).replace('.', ','))}</b></div>`).join('')}</div>${g.unidad ? `<p class="small muted lgr-n">${esc(g.unidad)}</p>` : ''}${nota}</figure>`;
   }
   function html(tx, o) {
     o = o || {};
@@ -191,11 +218,12 @@
     partes.forEach(pk => {
       const p = pk ? tx[pk] : tx;
       let ls = '';
+      if (tx.forma === 'oraciones') { body += `${cab(p, '')}<div class="ltx-or" role="document">${tx.L.map(x => `<span class="lpn">(${x.n})</span>&nbsp;${esc(x.t)}`).join(' ')}</div>`; return; }
       tx.L.filter(x => x.parte === pk).forEach(x => { const r = lineaHTML(x, o, k); ls += r.h; k = r.k; });
-      body += `${cab(p, pk ? 'Texto ' + pk : '')}<div class="ltx-lines" role="document">${ls}</div>`;
+      body += `${cab(p, pk ? 'Texto ' + pk : '')}<div class="ltx-lines" role="document">${ls}</div>${p.grafico ? grafico(p.grafico) : ''}`;
     });
-    const bar = o.compacto ? '' : `<div class="ltx-bar" role="toolbar" aria-label="Herramientas del texto"><button type="button" class="lb" data-lfs="-1" aria-label="Letra más pequeña">A−</button><button type="button" class="lb" data-lfs="1" aria-label="Letra más grande">A+</button>${o.herr ? `<span class="lsep"></span><button type="button" class="lb" data-lmode="u" aria-pressed="false">Subrayar</button><button type="button" class="lb" data-lmode="h" aria-pressed="false">Resaltar</button><button type="button" class="lb" data-lclear="1">Borrar marcas</button>` : ''}</div>`;
-    return `<div class="ltx${o.herr ? ' herr' : ''}" data-tx="${esc(tx.id)}" aria-label="Texto: ${esc(tx.par ? tx.intro : tx.titulo)}">${bar}${tx.par ? `<p class="ltx-intro">${esc(tx.intro)}</p>` : ''}<div class="ltx-scroll">${body}</div><p class="ltx-meta small muted">${tx.palabras} palabras · ${tx.nLineas} líneas</p></div>`;
+    const bar = o.compacto ? '' : `<div class="ltx-bar" role="toolbar" aria-label="Herramientas del texto"><button type="button" class="lb" data-lfs="-1" aria-label="Letra más pequeña">A−</button><button type="button" class="lb" data-lfs="1" aria-label="Letra más grande">A+</button>${o.herr && tx.forma !== 'oraciones' ? `<span class="lsep"></span><button type="button" class="lb" data-lmode="u" aria-pressed="false">Subrayar</button><button type="button" class="lb" data-lmode="h" aria-pressed="false">Resaltar</button><button type="button" class="lb" data-lclear="1">Borrar marcas</button>` : ''}</div>`;
+    return `<div class="ltx${o.herr ? ' herr' : ''}" data-tx="${esc(tx.id)}" aria-label="Texto: ${esc(tx.par ? tx.intro : tx.titulo)}">${bar}${tx.par ? `<p class="ltx-intro">${esc(tx.intro)}</p>` : ''}<div class="ltx-scroll">${body}</div><p class="ltx-meta small muted">${tx.palabras} palabras · ${tx.nLineas} ${tx.forma === 'oraciones' ? 'oraciones' : tx.forma === 'verso' ? 'versos' : 'líneas'}</p></div>`;
   }
 
   // =====================================================================================
@@ -215,7 +243,8 @@
     paralelismo: 'falta de paralelismo', modificador: 'modificador mal ubicado', redundancia: 'redundancia', impropiedad: 'impropiedad léxica',
     conector: 'conector que no corresponde', hacer: '«hacer» impersonal en plural', comaenum: 'falta la coma de la enumeración', comay: 'coma antes de «y»', comacon: 'falta la coma del conector', dospuntos: 'dos puntos mal usados', comillas: 'punto mal ubicado con comillas', apertura: 'falta el signo de apertura', mayus: 'mayúscula mal usada', punto: 'signo de puntuación mal usado',
     sinerror: 'había un error', inventa: 'error inventado', estructura: 'estructura equivocada', orden: 'orden sin lógica', cambia: 'cambia el sentido', ambigua: 'sigue siendo ambigua',
-    sentido: 'no encaja con el sentido', necesario: 'es un dato necesario', tipotexto: 'tipo de texto equivocado', principal: 'es la idea principal, no una secundaria', eshecho: 'es un hecho comprobable', esopinion: 'es una opinión', credib: 'fuente poco confiable para esto', sesgo: 'muestra una postura', premisa: 'es una premisa, no la conclusión', registro: 'registro inadecuado', funcion: 'función equivocada', elemento: 'elemento equivocado', falacia: 'otra falacia'
+    sentido: 'no encaja con el sentido', necesario: 'es un dato necesario', tipotexto: 'tipo de texto equivocado', principal: 'es la idea principal, no una secundaria', eshecho: 'es un hecho comprobable', esopinion: 'es una opinión', credib: 'fuente poco confiable para esto', sesgo: 'muestra una postura', premisa: 'es una premisa, no la conclusión', registro: 'registro inadecuado', funcion: 'función equivocada', elemento: 'elemento equivocado', falacia: 'otra falacia',
+    figura: 'otra figura literaria', directa: 'lo dice de forma directa', sinestilo: 'da un dato, pero no enriquece el estilo', repite: 'repite lo que ya está', falta: 'deja fuera una idea', agrega: 'agrega algo que el texto no dice', haceFalta: 'esa oración hace falta', grafico: 'dato mal leído en el gráfico', linea: 'esa parte no lo prueba'
   };
   const TIPOS = {
     literal: ['concepto', 'Literal', 'Te piden un dato que el texto dice de forma explícita. No hace falta deducir: hay que encontrarlo.'],
@@ -249,6 +278,16 @@
     pareado: ['pasos', 'Textos pareados', 'Te piden relacionar los dos textos: en qué coinciden, en qué discrepan o cómo respondería un autor al otro.'],
     falacia: ['pasos', 'Falacia', 'Te piden el defecto del razonamiento. Mira la estructura del argumento, no palabras sueltas.'],
     logica: ['problema', 'Razonamiento', 'Te piden qué se sigue de las premisas. Solo vale lo que las premisas obligan a aceptar.'],
+    prueba: ['pasos', 'La parte que prueba', 'Te piden la parte del texto que basta para saber que la respuesta es correcta. Primero responde la pregunta citada; después busca dónde lo dice.'],
+    figura: ['concepto', 'Figura literaria', 'Te piden el recurso que usa el autor: comparar, exagerar, dar vida a una cosa… Pregúntate qué se dice y qué se quiere decir.'],
+    verso: ['concepto', 'Forma del poema', 'Te piden cómo está hecho el poema: versos (renglones), estrofas (grupos de versos) y rima (sonidos iguales al final).'],
+    hablante: ['problema', 'Quién habla en el poema', 'Te piden quién dice el poema, a quién le habla o qué siente. No siempre es el autor: es una voz creada por él.'],
+    grafico: ['problema', 'Texto con gráfico', 'Te piden un dato del gráfico o compararlo con lo que dice el texto. Lee primero el título y la unidad.'],
+    omitir: ['problema', 'Quitar lo que sobra', 'Te piden la oración que repite algo ya dicho. Quítala mentalmente: si no se pierde ningún dato, esa sobra.'],
+    general: ['problema', 'Decirlo en general', 'Te piden una oración que abarque todo lo que dicen varias, sin quedarse en una parte ni agregar nada.'],
+    integrar: ['pasos', 'Unir ideas', 'Te piden una sola frase que junte todas las ideas importantes. Haz una lista y revisa que no falte ninguna.'],
+    adicion: ['problema', 'Agregar con estilo', 'Te piden una oración que haga más vivo el texto, casi siempre con una comparación o una metáfora, sin contradecirlo.'],
+    indirecta: ['pasos', 'Decirlo de forma indirecta', 'Te piden una oración que deje ver la idea sin nombrarla: con un gesto, una escena o un detalle.'],
     hecho: ['concepto', 'Hecho u opinión', 'Te piden distinguir lo que se puede comprobar de lo que es una valoración.']
   };
   const tipoDe = t => TIPOS[t] || ['problema', t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Pregunta', 'Lee con cuidado qué te pide la pregunta.'];
@@ -264,7 +303,7 @@
   //         fijo: true para respetar el orden dado (formatos con letras: reconocer errores, mejorar oraciones…),
   //         ev: [{cita, r}] | [[a, b]], exp (HTML), pistas: [p1, p2, p3]? (si faltan se arman), tipo, nivel, d,
   //         key, inst: {…}, extraSol (HTML), titulo (para el renglón de la solución) }
-  //  nopt: 4 (EPN) o 5 (PAA). Si hay más distractores de los que caben, se eligen con R.
+  //  nopt: número de opciones (4 en los dos exámenes). Si hay más distractores de los que caben, se eligen con R.
   function mc(R, nopt, sp) {
     let ops = sp.ops.map(x => (typeof x === 'string' ? { t: x } : Object.assign({}, x)));
     let ci = ops.findIndex(x => x.ok); if (ci < 0) ci = 0;
@@ -331,7 +370,7 @@
     const fijo = p.c != null;
     if (fijo) { const d = ops.slice(1); d.splice(Math.min(p.c, d.length), 0, ops[0]); ops = d; }
     return mc(R, nopt, Object.assign({ fijo,
-      q: p.qR, ops, ev: p.evR.filter(e => e.r), exp: p.expR, tipo: p.tipo, nivel: p.nivel, pistas: p.pistas,
+      q: p.qR, ops, ev: p.evR.filter(e => e.r), exp: p.expR, tipo: p.tipo, tipoTxt: p.tipoTxt, nivel: p.nivel, pistas: p.pistas,
       key: tx.id + ':' + p.n, inst: { tx: tx.id, p: p.n, marcas: p.marcas, nivel: p.nivel, tipo: p.tipo }
     }, extra || {}));
   }
@@ -662,7 +701,7 @@
   const API = {
     esc, mal, cita, LET, avisos, TAGS, TIPOS, KIND, NIVEL_TXT, tipoDe,
     silabas, legibilidad, palabrasDe, oracionesDe, cortar, rangoTxt,
-    texto, TX, ORDEN, buscar, buscarPalabra, rellenar, lineasDe, html, plegable, envolver,
+    texto, agregar, prueba, grafico, TX, ORDEN, buscar, buscarPalabra, rellenar, lineasDe, html, plegable, envolver,
     barajar, mc, deTexto,
     clase, marco, errores, blanco, BL, subrayadas, subrayada, parrafoNum, ordenar, romanos, ROM, caja, estandar, etiquetas, tablaFalacia, condicional, esfero, concordancia, bandas, organizador,
     diagrama, venn3, ST, mejorar, observar, puerta, sinPuerta, ppm, bandaPPM

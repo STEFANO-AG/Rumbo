@@ -192,7 +192,9 @@
       } },
       // 4) ¿Qué conclusión se sigue?
       { d: 3, nivel: 'critico', kind: 'pasos', tipoTxt: 'Lógica · conclusión necesaria', gen: (R, o) => {
-        const ti = R.int(0, TRI.length - 1), fi = R.int(0, FORMAS.length - 1), T = terminos(TRI[ti]), [p1, p2, c] = FORMAS[fi], v = valida([p1, p2], c);
+        // Sin las dos formas en que la lógica tradicional sí saca una conclusión que la moderna no acepta.
+        const FC = FORMAS.filter(f => !['AMP-AMS', 'AMP-ESM'].includes(f[0].join('') + '-' + f[1].join('')));
+        const ti = R.int(0, TRI.length - 1), fi = R.int(0, FC.length - 1), T = terminos(TRI[ti]), [p1, p2, c] = FC[fi], v = valida([p1, p2], c);
         const ningunaT = `Ninguna: de estas premisas no se sigue nada necesario sobre ${T.S.pl} y ${T.P.pl}.`;
         const cands = { A: [['A', 'P', 'S'], ['E', 'S', 'P'], ['O', 'S', 'P']], E: [['A', 'S', 'P'], ['I', 'S', 'P'], ['A', 'P', 'S']], I: [['A', 'S', 'P'], ['E', 'S', 'P'], ['O', 'S', 'P']], O: [['E', 'S', 'P'], ['A', 'S', 'P'], ['I', 'S', 'P']] }[c[0]];
         // Solo distractores que NO se siguen de las premisas (por si acaso, se comprueba con el diagrama).
@@ -236,11 +238,11 @@
     teoria: RL.clase({
       intro: 'Analizar un texto es separar lo que se informa de lo que se valora. Interpretarlo es explicar qué quiere decir. Y juzgarlo es tomar una posición propia con razones.',
       reglas: [
-        { t: '1. Hecho', regla: 'Se puede comprobar con datos, documentos u observación. Puede ser verdadero o falso, pero se puede verificar.', si: ['El Ecuador adoptó el dólar en el año 2000.'] },
+        { t: '1. Hecho', regla: 'Una <b>afirmación de hecho</b> se puede comprobar con datos, documentos u observación. Al comprobarla, puede resultar verdadera o falsa.', si: ['El Ecuador adoptó el dólar en el año 2000.'] },
         { t: '2. Opinión y juicio de valor', regla: 'Expresa una valoración, un gusto o una recomendación de alguien. No se comprueba: se argumenta. Suele llevar adjetivos valorativos (hermoso, injusto, mejor), verbos de opinión (creo, pienso) o de deber (debería, hay que).', si: ['El Cotopaxi es el volcán <b>más hermoso</b> del mundo.', 'Todos <b>deberían</b> visitar Galápagos.'] },
         { t: '3. Juicio propio', regla: 'Un buen juicio de valor dice qué piensas y da razones comprobables: «La biblioteca debería abrir los domingos, porque muchos estudiantes trabajan entre semana».' }
       ],
-      cierre: 'Cuidado: un hecho puede ser falso y seguir siendo un hecho (se puede comprobar que es falso). Lo que decide es si se puede verificar, no si estás de acuerdo.'
+      cierre: 'Cuidado: «El Ecuador tiene 30 provincias» es una afirmación de hecho, y es falsa: tiene 24. Lo que decide es si se puede comprobar, no si es verdadera ni si estás de acuerdo.'
     }),
     ej: [[0, 2], [2, 4]],
     errores: ['Creer que una opinión con la que estás de acuerdo es un hecho.', 'Creer que un dato que no conoces es una opinión.', 'No ver la palabra valorativa («mejor», «debería», «injusto») que convierte la oración en opinión.'],
@@ -253,18 +255,18 @@
       { d: 1, nivel: 'critico', kind: 'concepto', tipoTxt: 'Crítica · hecho u opinión', gen: (R, o) => {
         const quiere = R.int(0, 1) ? 'h' : 'o', base = quiere === 'h' ? HECHOS : OPIN, otros = quiere === 'h' ? OPIN : HECHOS;
         const i = R.int(0, base.length - 1), dis = RL.barajar(R, otros).slice(0, 4);
-        return simple(R, o.nopt, `<p>¿Cuál de estas oraciones expresa ${quiere === 'h' ? 'un <b>hecho</b> (algo que se puede comprobar)' : 'una <b>opinión</b> o un juicio de valor'}?</p>`, base[i][0], dis.map(x => [x[0], 'propio', quiere === 'h' ? `Es una opinión: «${x[2]}» expresa una valoración.` : 'Es un hecho: se puede comprobar.']), { nivel: 'critico', tipo: 'hecho', tipoTxt: 'Crítica · hecho u opinión', exp: quiere === 'h' ? 'Se puede comprobar con datos o documentos: es un hecho.' : `«${esc(base[i][2])}» expresa una valoración: es una opinión.`, extraSol: RL.etiquetas([base[i]].concat(dis).map(x => ({ e: x[1] === 'h' ? 'Hecho' : 'Opinión', t: x[0] }))), pide: quiere === 'h' ? 'busca la oración que se puede verificar.' : 'busca la oración que valora, recomienda o expresa un gusto.', donde: 'busca palabras valorativas (mejor, hermoso, injusto, debería). Si no hay y la oración se puede comprobar, es un hecho.', key: `j13h:${quiere}:${i}:${dis.map(x => HO.indexOf(x)).join('.')}` });
+        return simple(R, o.nopt, `<p>¿Cuál de estas oraciones expresa ${quiere === 'h' ? 'un <b>hecho</b> (algo que se puede comprobar)' : 'una <b>opinión</b> o un juicio de valor'}?</p>`, base[i][0], dis.map(x => [x[0], quiere === 'h' ? 'esopinion' : 'eshecho', quiere === 'h' ? `Es una opinión: «${x[2]}» expresa una valoración.` : 'Es un hecho: se puede comprobar.']), { nivel: 'critico', tipo: 'hecho', tipoTxt: 'Crítica · hecho u opinión', exp: quiere === 'h' ? 'Se puede comprobar con datos o documentos: es un hecho.' : `«${esc(base[i][2])}» expresa una valoración: es una opinión.`, extraSol: RL.etiquetas([base[i]].concat(dis).map(x => ({ e: x[1] === 'h' ? 'Hecho' : 'Opinión', t: x[0] }))), pide: quiere === 'h' ? 'busca la oración que se puede verificar.' : 'busca la oración que valora, recomienda o expresa un gusto.', donde: 'busca palabras valorativas (mejor, hermoso, injusto, debería). Si no hay y la oración se puede comprobar, es un hecho.', key: `j13h:${quiere}:${i}:${dis.map(x => HO.indexOf(x)).join('.')}` });
       } },
       { d: 2, nivel: 'critico', kind: 'problema', tipoTxt: 'Crítica · palabra valorativa', gen: (R, o) => {
         const i = R.int(0, OPIN.length - 1), [t, , w] = OPIN[i];
         const todas = t.replace(/[.,]/g, '').split(' ').filter(x => !w.split(' ').includes(x));
         const pal = todas.filter(x => x.length > 3).concat(todas.filter(x => x.length <= 3 && x.length > 1));
-        const no = RL.barajar(R, pal.slice(0, Math.max(4, todas.filter(x => x.length > 3).length))).slice(0, 4).map(x => [x, 'propio', 'No expresa una valoración.']);
+        const no = RL.barajar(R, pal.slice(0, Math.max(4, todas.filter(x => x.length > 3).length))).slice(0, 4).map(x => [x, 'eshecho', 'No expresa una valoración.']);
         return simple(R, o.nopt, `<p>¿Qué expresión convierte esta oración en una opinión?</p>${caja(esc(t))}`, w, no, { nivel: 'critico', tipo: 'hecho', tipoTxt: 'Crítica · palabra valorativa', exp: `«${esc(w)}» es una valoración: depende del punto de vista de quien habla.`, pide: 'encuentra la palabra o expresión que valora.', donde: 'busca un adjetivo de valoración, un superlativo («el más…») o un verbo de deber («debería»).', key: `j13w:${i}` });
       } },
       { d: 3, nivel: 'critico', kind: 'pasos', tipoTxt: 'Crítica · cuántos hechos', gen: (R, o) => {
         const k = R.int(1, 3), hs = RL.barajar(R, HECHOS).slice(0, k), os = RL.barajar(R, OPIN).slice(0, 4 - k), ors = RL.barajar(R, hs.concat(os));
-        const ops = [0, 1, 2, 3, 4].map(n => ({ t: n === 1 ? 'Una' : ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro'][n], ok: n === k, tag: n === k ? null : 'propio', por: n > k ? 'Cuentas como hecho alguna opinión.' : 'Cuentas como opinión algún hecho.' }));
+        const ops = [0, 1, 2, 3, 4].map(n => ({ t: n === 1 ? 'Una' : ['Ninguna', 'Una', 'Dos', 'Tres', 'Cuatro'][n], ok: n === k, tag: n === k ? null : n > k ? 'esopinion' : 'eshecho', por: n > k ? 'Cuentas como hecho alguna opinión.' : 'Cuentas como opinión algún hecho.' }));
         return RL.mc(R, o.nopt, { q: `<p>¿Cuántas de estas oraciones expresan hechos comprobables?</p>${RL.caja(ors.map((x, i) => `<span class="lpn">(${i + 1})</span>&nbsp;${esc(x[0])}`).join('<br>'), 'lmini')}`, ops, fijo: true, nivel: 'critico', tipo: 'hecho', tipoTxt: 'Crítica · cuántos hechos', exp: `${k === 1 ? 'Solo una' : 'Son ' + ['', '', 'dos', 'tres'][k]}: ${ors.map((x, i) => (x[1] === 'h' ? `(${i + 1})` : '')).filter(Boolean).join(', ')}.`, extraSol: RL.etiquetas(ors.map(x => ({ e: x[1] === 'h' ? 'Hecho' : 'Opinión', t: x[0] }))), pide: 'cuenta las oraciones que se pueden comprobar.', donde: 'marca en cada oración si hay una palabra valorativa. Las que no la tienen y se pueden verificar son hechos.', key: `j13c:${ors.map(x => HO.indexOf(x)).join('.')}` });
       } }
     ]

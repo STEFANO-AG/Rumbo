@@ -21,7 +21,7 @@
  */
 (function () {
   'use strict';
-  const L = window.RFIS, M = window.RMAT, G = window.RUMBO_GLOSARIO_MAT, FI = window.RUMBO_FICHAS_MAT;
+  const L = window.RFIS, M = window.RMAT, G = window.RUMBO_GLOSARIO_MAT, FI = window.RUMBO_GUIA ? window.RUMBO_GUIA.fichas : window.RUMBO_FICHAS_MAT;
   const ORDEN = () => ((window.RUMBO_TEMARIO_MAT || {}).explicaciones || {}).orden === 'concreto' ? 'concreto' : 'general';
   if (!L || !M || !G || !FI) { console.error('Rumbo: mat-expl.js necesita fis-motor.js, mat-motor.js, mat-glosario.js y mat-fichas.js antes en index.html.'); return; }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,6 +33,9 @@
   // Un solo recorrido para que nada se marque dos veces. m∠ antes que ∠.
   const RX = /(m\s*)?\\angle\s*\{?([A-Z]{1,3})\}?|\\triangle\s*\{?([A-Z]{3})\}?|\\overline\{([A-Z]{2})\}|\\overleftrightarrow\{([A-Z]{2})\}|\\(cong|sim|parallel|perp|pi|sen|sin|cos|tan)(?![A-Za-z])|\\operatorname\{sen\}/g;
   const CMD = { cong: 'cong', sim: 'sem', parallel: 'par', perp: 'perp', pi: 'pi', sen: 'sen', sin: 'sen', cos: 'cos', tan: 'tan' };
+  // Símbolos de Física: vector, suma, cambio y coeficiente de rozamiento.
+  const RXF = /\\vec\s*(?:\{[A-Za-z]\}|[A-Za-z])|\\sum(?![A-Za-z])|\\Delta(?=\s*\\?,?\s*(?:[a-zE]|\\vec))|\\mu(?=_)/g;
+  const CMDF = m => (m[1] === 'v' ? 'vec' : m[1] === 's' ? 'suma' : m[1] === 'D' ? 'delta' : 'mu');
   // Lee un grupo {…} (con llaves anidadas) o un solo carácter desde la posición i.
   function group(s, i) {
     if (s[i] !== '{') return i < s.length ? i + 1 : i;
@@ -42,7 +45,7 @@
   }
   function marca(s) {
     s = String(s);
-    if (s.includes('\\htmlData')) return s;
+    if (s.includes('\\htmlData') || s.includes('\\ce{')) return s;   // las fórmulas químicas no llevan burbujas
     s = s.replace(RX, (m, mm, a, t, sg, rc, cmd) => {
       if (a) return W_((mm ? 'mang:' : 'ang:') + a, m);
       if (t) return W_('tri:' + t, m);
@@ -51,6 +54,7 @@
       if (cmd) return W_(CMD[cmd], m);
       return W_('sen', m);
     });
+    s = s.replace(RXF, m => W_(CMDF(m), m));
     // Raíces: \sqrt[n]{…} o \sqrt{…}, con todo su radicando.
     let out = '', i = 0;
     for (;;) {
@@ -131,7 +135,7 @@
     const PS = (e.pasos || []).filter(p => !p.opcion || !o.length || o.includes(p.opcion));
     // La letra es la que se ve en pantalla: las opciones se barajan (ctx.order). Si no están a la vista, no hay letra.
     const L_ = i => { const k = Array.isArray(ctx.order) ? ctx.order.indexOf(i) : -1; return k >= 0 ? String.fromCharCode(65 + k) + ') ' : ''; };
-    const res = e.res != null ? txt('$' + e.res + '$') : o[ctx.c] != null ? L_(ctx.c) + txt(o[ctx.c]) : '';
+    const res = e.resH != null ? e.resH : e.res != null ? txt('$' + e.res + '$') : o[ctx.c] != null ? L_(ctx.c) + txt(o[ctx.c]) : '';
 
     // Botones para ocultar y mostrar la explicación completa. Se recuerda la última elección del estudiante.
     const oculta = xpOculta();
@@ -141,18 +145,20 @@
     h += `<p class="xp-p"><b>Qué piden:</b> ${txt(e.piden)}</p>`;
     const met = e.metodo ? `<p class="xp-p"><b>${e.tipo === 'concepto' ? 'Idea' : 'Método'}:</b> ${e.metodo.f ? flink(e.metodo.f) + '. ' : ''}${txt(e.metodo.t)}</p>` : '';
     const orden = e.orden || ORDEN(), conecta = e.estrategia && (orden === 'concreto' && e.estrategia.conectaConcreto ? e.estrategia.conectaConcreto : e.estrategia.conecta);
-    const estr = e.estrategia ? `<div class="xp-estr"><p class="xp-p"><b>${orden === 'concreto' ? 'Con números concretos' : 'Estrategia de examen'}:</b> ${txt(e.estrategia.t)}</p>${(e.estrategia.pasos || []).length ? `<ul>${e.estrategia.pasos.map(p => `<li>${txt(p)}</li>`).join('')}</ul>` : ''}${conecta ? `<p class="xp-p">${txt(conecta)}</p>` : ''}</div>` : '';
+    const estr = e.estrategia ? `<div class="xp-estr"><p class="xp-p"><b>${e.estrategia.n || (orden === 'concreto' ? 'Con números concretos' : 'Estrategia de examen')}:</b> ${txt(e.estrategia.t)}</p>${(e.estrategia.pasos || []).length ? `<ul>${e.estrategia.pasos.map(p => `<li>${txt(p)}</li>`).join('')}</ul>` : ''}${conecta ? `<p class="xp-p">${txt(conecta)}</p>` : ''}</div>` : '';
     const pasos = PS.length ? `<ol class="xp-pasos">${PS.map((p, i) => {
       const n = i + 1, here = n === marked;
-      return `<li class="xp-paso${here ? ' xp-aqui' : ''}" id="${id}-p${n}"><div class="xp-t">${txt(p.t)}${here ? ' <span class="xp-mark">Aquí estuvo el error</span>' : ''}</div>${p.por ? `<details class="xp-por"><summary>${txt(p.por[0])}</summary><div class="xp-pa">${txt(p.por[1])}</div></details>` : ''}</li>`;
+      return `<li class="xp-paso${here ? ' xp-aqui' : ''}" id="${id}-p${n}"><div class="xp-t">${txt(p.t)}${p.h || ''}${here ? ' <span class="xp-mark">Aquí estuvo el error</span>' : ''}</div>${p.por ? `<details class="xp-por"><summary>${txt(p.por[0])}</summary><div class="xp-pa">${txt(p.por[1])}</div></details>` : ''}</li>`;
     }).join('')}</ol>` : '';
     // La figura va junto a los pasos (al lado en computadora, arriba y fija al bajar en el celular).
     const cuerpo = e.fig && L.fig ? `<div class="xp-dos"><div class="xp-fig">${L.fig(e.fig)}</div><div class="xp-col">${pasos}</div></div>` : pasos;
+    if (e.datosH) h += e.datosH;
     if (orden === 'concreto') h += estr + met + cuerpo; else h += met + cuerpo;
+    if (e.cuerpoH) h += e.cuerpoH;
     if (res) h += `<p class="xp-p xp-res"><b>Respuesta:</b> ${res}</p>`;
     if (orden !== 'concreto') h += estr;
     if (e.comp) h += `<p class="xp-p"><b>Comprobación:</b> ${txt(e.comp)}</p>`;
-    if (miss) h += `<div class="misc xp-si"><b>Si elegiste ${L_(sel)}${txt(o[sel] + ':')}</b> ${txt(miss.t)}${miss.paso ? ` <a href="#${id}-p${miss.paso}" class="xp-ir">Ver el paso ${miss.paso}</a>` : ''}</div>`;
+    if (miss) h += `<div class="misc xp-si"><b>Si elegiste ${L_(sel)}${txt(o[sel] + ':')}</b> ${txt(miss.t)}${miss.paso ? ` <a href="#${id}-p${miss.paso}" class="xp-ir">Ver el paso ${miss.paso}</a>` : ''}${miss.h || ''}</div>`;
     else if (selErr === null && hasSel && !ok && e.siSinError) h += `<div class="misc xp-si">Esta opción no sale de un error común. Revisa el paso ${e.siSinError}.</div>`;
     if (!hasSel || ok) {
       const items = o.map((t, i) => (i !== ctx.c && err[i] && si[err[i]] ? `<li><b>${L_(i)}${txt(t)}:</b> ${txt(si[err[i]].t)}</li>` : '')).filter(Boolean);
@@ -181,13 +187,16 @@
   function ficha(id, hid) {
     const f = FI[id]; if (!f) return '<p>Esta ficha todavía no existe.</p>';
     return `<h2 id="${hid || ''}" tabindex="-1">${txt(f.t)}</h2><p class="small muted">${EXN[f.exam] || ''}</p>
-      <p><b>Qué es:</b> ${txt(f.que)}</p>
+      ${f.formula ? `<div class="fi-formula">${[].concat(f.formula).map(x => txt('$$' + x + '$$')).join('')}</div>` : ''}<p><b>Qué es:</b> ${txt(f.que)}</p>
       <p><b>Cuándo se usa:</b> ${txt(f.cuando)}</p>
       <p><b>Cómo se usa:</b></p><ol>${(f.como || []).map(x => `<li>${txt(x)}</li>`).join('')}</ol>
       ${f.letras ? `<p><b>Qué significa cada letra:</b></p><ul>${f.letras.map(x => `<li>${txt(x)}</li>`).join('')}</ul>` : ''}
+      ${f.tabla ? `<div class="tw"><table class="fi-tabla"><tr>${f.tabla.cab.map(x => `<th>${txt(x)}</th>`).join('')}</tr>${f.tabla.filas.map(r => `<tr>${r.map(x => `<td>${txt(x)}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}
       <details class="xp-por"><summary>¿Por qué funciona?</summary><div class="xp-pa">${txt(f.porque)}</div></details>
       <p><b>Ejemplo resuelto:</b> ${txt(f.ejemplo)}</p>
       <p><b>Error típico:</b> ${txt(f.error)}</p>
+      ${f.truco ? `<p class="fi-truco"><b>Para recordarlo:</b> ${txt(f.truco)}</p>` : ''}
+      ${f.tema ? `<p class="small"><a href="#/tema/${esc(f.tema)}">Ver la lección completa de este tema</a></p>` : ''}
       ${(f.rel || []).filter(r => FI[r]).length ? `<p><b>Fichas relacionadas:</b> ${f.rel.filter(r => FI[r]).map(r => flink(r)).join(' · ')}</p>` : ''}`;
   }
   M.ficha = ficha;
@@ -201,19 +210,30 @@
   const src = s => marcaTex(String(s == null ? '' : s).replace(LINK, (m, id, lab) => `<a href="#" class="flink" data-f="${esc(id)}">${lab || (FI[id] ? FI[id].t : id)}</a>`));
   const lecPasos = ps => (ps || []).length ? `<ol class="xp-pasos">${ps.map(p => `<li class="xp-paso"><div class="xp-t">${src(p.t)}</div>${p.por ? `<details class="xp-por"><summary>${src(p.por[0])}</summary><div class="xp-pa">${src(p.por[1])}</div></details>` : ''}</li>`).join('')}</ol>` : '';
   const lecP = s => (s ? `<p class="xp-p">${src(s)}</p>` : '');
-  function leccionUna(l) {
+  const lecFig = f => (!f ? '' : typeof f === 'string' ? f : L.fig ? L.fig(f) : '');
+  // len: Lenguaje no tiene números ni símbolos, y sus títulos lo dicen.
+  function leccionUna(l, len) {
     let h = `<div class="board lec">${l.t ? `<h4 class="lec-t">${src(l.t)}</h4>` : ''}`;
     h += `<h4>Para qué sirve</h4>${lecP(l.para)}`;
-    if ((l.palabras || []).length) h += `<h4>Palabras y símbolos nuevos</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
-    if (l.concreto) h += `<h4>Un caso con números fáciles</h4>${lecP(l.concreto.t)}${l.concreto.fig || ''}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
-    if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${l.metodo.fig || ''}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
-    if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${l.ejemplo2.fig || ''}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
+    if ((l.palabras || []).length) h += `<h4>${len ? 'Palabras nuevas' : 'Palabras y símbolos nuevos'}</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
+    if (l.concreto) h += `<h4>${len ? 'Un caso concreto' : 'Un caso con números fáciles'}</h4>${lecP(l.concreto.t)}${lecFig(l.concreto.fig)}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
+    if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${lecFig(l.metodo.fig)}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
+    if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${lecFig(l.ejemplo2.fig)}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
     if (l.error) h += `<h4>Error típico</h4>${lecP(l.error)}`;
     if ((l.fichas || []).length) h += `<h4>Fichas del tema</h4><p class="xp-p">${l.fichas.map(id => `<a href="#" class="flink" data-f="${esc(id)}">${FI[id] ? FI[id].t : id}</a>`).join(' · ')}</p>`;
+    if (l.truco) h += `<h4>Para que no se te olvide</h4>${lecP(l.truco)}`;
     if (l.ahora) h += `<h4>Ahora tú</h4>${lecP(l.ahora.q)}<details class="xp-por"><summary>Ver la solución</summary><div class="xp-pa">${(l.ahora.sol || []).map(lecP).join('')}</div></details>`;
     return h + '</div>';
   }
-  M.leccionSrc = ls => (Array.isArray(ls) ? ls : [ls]).map(leccionUna).join('');
+  // Clase de un subtema de Física, Química o Lenguaje: sus lecciones y, plegado, el resumen que ya existía.
+  M.claseDe = (tid, resumen) => {
+    const ls = window.RUMBO_GUIA && window.RUMBO_GUIA.lecciones[tid];
+    if (!ls || !ls.length) return resumen || '';
+    return M.leccionSrc(ls, /^ln/.test(tid)) + (resumen ? `<details class="lec-res"><summary><b>Resumen en la pizarra</b> · para repasar rápido</summary>${resumen}</details>` : '');
+  };
+  // La idea clave de un subtema para volver a mirarla tras un error: el método de cada lección, sin los ejemplos.
+  M.ideaDe = ls => `<div class="board lec">${[].concat(ls).map(l => `<h4>${src(l.t)}</h4>${lecP(l.metodo && l.metodo.t)}${l.metodo && l.metodo.pasos ? `<ol>${l.metodo.pasos.map(p => `<li>${src(p.t)}</li>`).join('')}</ol>` : ''}`).join('')}</div>`;
+  M.leccionSrc = (ls, len) => (Array.isArray(ls) ? ls : [ls]).map(l => leccionUna(l, !!len)).join('');
   // Todos los textos de una lección, con el nombre de la parte (para la verificación).
   M.leccionTextos = l => {
     const out = [], add = (d, s) => { if (s != null && s !== '') out.push([d, s]); }, pasos = (d, ps) => (ps || []).forEach((p, i) => { add(`${d} paso ${i + 1}`, p.t); if (p.por) { add(`${d} paso ${i + 1} (¿Por qué?)`, p.por[0]); add(`${d} paso ${i + 1} (respuesta)`, p.por[1]); } });
@@ -222,7 +242,7 @@
     if (l.concreto) { add('caso concreto', l.concreto.t); pasos('caso concreto', l.concreto.pasos); add('caso concreto (cierre)', l.concreto.cierre); }
     if (l.metodo) { add('método', l.metodo.t); pasos('método', l.metodo.pasos); add('método (conexión)', l.metodo.conecta); }
     if (l.ejemplo2) { add('otro ejemplo (qué cambia)', l.ejemplo2.cambia); add('otro ejemplo', l.ejemplo2.t); pasos('otro ejemplo', l.ejemplo2.pasos); add('otro ejemplo (cierre)', l.ejemplo2.cierre); }
-    add('error típico', l.error);
+    add('error típico', l.error); add('truco', l.truco);
     if (l.ahora) { add('ahora tú', l.ahora.q); (l.ahora.sol || []).forEach((s, i) => add(`ahora tú (solución ${i + 1})`, s)); }
     return out;
   };
@@ -447,30 +467,6 @@
   window.addEventListener('resize', hideBub);
   window.addEventListener('scroll', () => { if (bub && !bub.hidden && lastPtr !== 'mouse') hideBub(); }, { passive: true });
 
-  // ---------- Página Formulario (#/formulario) ----------
-  (window.RUMBO_PLUGINS = window.RUMBO_PLUGINS || []).push(function (A) {
-    APP = A;
-    const TOP = A.TOPIC || {};
-    A.routes.formulario = function () {
-      const ids = Object.keys(FI);
-      const temas = [...new Set(ids.map(i => FI[i].tema))].filter(Boolean);
-      const tname = t => (TOP[t] ? (TOP[t].codigo ? TOP[t].codigo + ' ' : '') + TOP[t].title : t);
-      const fbs = (A.S.explFb || {}), perd = Object.keys(fbs).map(k => ({ k, n: Object.values(fbs[k].pasos).reduce((a, b) => a + b, 0), p: fbs[k].pasos })).filter(x => x.n).sort((a, b) => b.n - a.n);
-      A.setView(`<h1>Formulario</h1><p class="sub">Todas las fichas de Matemática: qué es cada concepto, cuándo se usa y cómo.</p>
-        <div class="card fm-filtros"><label class="fm-l">Buscar <input id="fmq" type="search" placeholder="Por ejemplo: porcentaje" autocomplete="off"></label>
-        <label class="fm-l">Tema <select id="fmt"><option value="">Todos</option>${temas.map(t => `<option value="${esc(t)}">${esc(tname(t))}</option>`).join('')}</select></label>
-        <label class="fm-l">Examen <select id="fme"><option value="">Los dos</option><option value="EPN">EPN</option><option value="PAA">USFQ (PAA)</option></select></label></div>
-        <p class="small muted" id="fmn" role="status"></p><div id="fml"></div>
-        ${perd.length ? `<details class="card"><summary><b>Explicaciones donde te perdiste</b></summary><ul>${perd.map(x => `<li>${esc(x.k)}: ${Object.keys(x.p).map(p => `paso ${esc(p)} (${x.p[p]})`).join(', ')}</li>`).join('')}</ul></details>` : ''}`);
-      const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      const draw = () => {
-        const q = norm(document.getElementById('fmq').value), t = document.getElementById('fmt').value, x = document.getElementById('fme').value;
-        const list = ids.filter(i => { const f = FI[i]; return (!t || f.tema === t) && (!x || f.exam === x || f.exam === 'AMBOS') && (!q || norm([f.t, f.que, f.cuando].join(' ')).includes(q)); });
-        document.getElementById('fmn').textContent = list.length === 1 ? '1 ficha' : list.length + ' fichas';
-        document.getElementById('fml').innerHTML = list.map(i => `<article class="card fm-card">${ficha(i, 'fm-' + i)}</article>`).join('');
-      };
-      ['fmq', 'fmt', 'fme'].forEach(i => document.getElementById(i).addEventListener('input', draw));
-      draw();
-    };
-  });
+  // La página Formulario (#/formulario) está en formulario.js.
+  (window.RUMBO_PLUGINS = window.RUMBO_PLUGINS || []).push(A => { APP = A; });
 })();

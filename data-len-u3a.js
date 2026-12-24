@@ -6,7 +6,7 @@
  * comas optativas (después de un complemento breve al inicio, antes de «pero» en oraciones cortas, enumeraciones
  * complejas con punto y coma), «le» por «les» (solo se enseña como forma recomendada) y relativos que pueden ser
  * especificativos o explicativos (solo se usan con nombres propios, donde el inciso es obligatorio).
- * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo ('PAA' = 5 opciones), soloPAA, gen(R, {nopt}) }.
+ * Formato de cada plantilla: { d, nivel, kind, tipoTxt, estilo, soloPAA (reconocer errores: 5 opciones), gen(R, {nopt}) }.
  */
 (function (root) {
   'use strict';
@@ -71,7 +71,7 @@
     { ok: '¡Qué alegría verte de nuevo!', no: [
       ['Qué alegría verte de nuevo!', 'apertura', 'Falta el signo de apertura «¡».'],
       ['¡Qué alegría verte de nuevo.', 'punto', 'Se abrió una exclamación y falta el signo de cierre «!».'],
-      ['¡Qué alegría, verte de nuevo!', 'punto', 'Sobra la coma.'],
+      ['¡Qué alegría, verte de nuevo!', 'punto', 'La coma separa «qué alegría» de lo que la causa.'],
       ['¡Qué alegría verte de nuevo¡', 'punto', 'El signo de cierre es «!», no «¡».']] },
     { ok: 'Cuenca, conocida por sus cuatro ríos, recibe a miles de turistas cada año.', no: [
       ['Cuenca, conocida por sus cuatro ríos recibe a miles de turistas cada año.', 'comainc', 'Falta la coma que cierra el inciso.'],
@@ -126,18 +126,18 @@
       reglas: [
         { t: '1. La coma: cuatro usos obligatorios', regla: 'Va coma en: <b>enumeraciones</b> (menos antes de la última «y»), <b>vocativos</b>, <b>incisos</b> (las dos comas) y después de <b>conectores</b> como «sin embargo», «es decir», «por ejemplo», «no obstante».',
           si: ['Compré pan, leche y huevos.', 'Ana, ven un momento.', 'Quito, la capital, está en los Andes.', 'Sin embargo, nadie se quejó.'], no: ['Compré pan, leche, y huevos.', 'Ana ven un momento.', 'Quito, la capital está en los Andes.', 'Sin embargo nadie se quejó.'],
-          cuando: 'Un inciso se reconoce porque se puede quitar sin que la oración pierda sentido. Una aclaración sobre un nombre propio siempre va entre comas.' },
+          cuando: 'Un inciso se reconoce porque se puede quitar sin que la oración pierda sentido. Una aclaración sobre un nombre propio casi siempre va entre comas.' },
         { t: '2. Nunca coma entre el sujeto y el verbo', regla: 'Aunque el sujeto sea largo, <b>no</b> se separa de su verbo con una coma. Busca el verbo y pregunta «¿quién?»: todo lo que responde es el sujeto.',
           si: ['Los estudiantes que llegaron tarde no pudieron entrar.'], no: ['Los estudiantes que llegaron tarde, no pudieron entrar.'],
-          cuando: 'La única excepción es un inciso completo entre el sujeto y el verbo: «Los estudiantes, según el director, no pudieron entrar».' },
-        { t: '3. Punto, punto y coma, y dos puntos', regla: 'El <b>punto</b> cierra una oración. El <b>punto y coma</b> separa oraciones muy relacionadas o elementos que ya llevan comas. Los <b>dos puntos</b> anuncian una enumeración, una cita textual o una explicación, pero nunca van entre el verbo y su complemento.',
+          cuando: 'Hay dos excepciones: un inciso completo («Los estudiantes, según el director, no pudieron entrar») y una lista que termina en «etc.» («Los primos, los tíos, etc., llegaron tarde»).' },
+        { t: '3. Punto, punto y coma, y dos puntos', regla: 'El <b>punto</b> cierra una oración. El <b>punto y coma</b> separa oraciones muy relacionadas o elementos que ya llevan comas. Los <b>dos puntos</b> anuncian una enumeración, una cita textual o una explicación. No van entre el verbo y la lista que lo completa («Compramos papas y tomates»); sí van antes de una cita («Dijo: “Ya voy”»).',
           si: ['Llovió toda la noche; no obstante, el partido se jugó.', 'Necesitas tres cosas: pasaporte, boleto y dinero.', 'El profesor dijo: «Mañana hay examen».'], no: ['Compramos: papas, cebollas y tomates.', 'El profesor dijo: «Mañana hay examen.»'],
           cuando: 'Con comillas, el punto va después de las comillas de cierre.' },
         { t: '4. Otros signos', regla: 'Los <b>puntos suspensivos</b> son siempre tres (…). Las <b>comillas</b>: primero las angulares « », luego las inglesas “ ” y después las simples ‘ ’. La <b>raya</b> (—) y el <b>paréntesis</b> encierran aclaraciones más independientes que un inciso con comas. Las preguntas y exclamaciones llevan signo de <b>apertura y cierre</b>: ¿…? ¡…!',
           si: ['Me dijo: «Lee “Cien años de soledad”».', 'El volcán —según los técnicos— sigue activo.', '¿Vienes?'], no: ['Vienes?', 'Esperé, esperé.....'] },
         { t: '5. Mayúsculas', regla: 'Mayúscula al inicio de un texto y después de punto, y en los nombres propios. Con <b>minúscula</b>: los días, los meses y los gentilicios.', si: ['El lunes 3 de marzo llegaron los ecuatorianos.'], no: ['El Lunes 3 de Marzo llegaron los Ecuatorianos.'] }
       ],
-      cierre: 'En la PAA (reconocer errores) revisa siempre en este orden: ¿hay una coma entre el sujeto y el verbo? ¿Un inciso abierto y no cerrado? ¿Falta la coma de un vocativo o de un conector? ¿Faltan los signos de apertura?'
+      cierre: 'En los ejercicios de reconocer errores revisa siempre en este orden: ¿hay una coma entre el sujeto y el verbo? ¿Un inciso abierto y no cerrado? ¿Falta la coma de un vocativo o de un conector? ¿Faltan los signos de apertura?'
     }),
     ej: [[0, 11], [2, 5], [1, 3]],
     errores: ['Poner coma entre un sujeto largo y su verbo: «El informe que presentaron los técnicos, señala…».', 'Abrir un inciso y olvidar la segunda coma: «Quito, la capital está…».', 'Escribir coma antes de la «y» final de una enumeración simple.', 'Omitir los signos de apertura ¿ y ¡.', 'Escribir los días, los meses y los gentilicios con mayúscula.', 'Poner dos puntos entre el verbo y su complemento: «Compré: pan y leche».'],
@@ -192,13 +192,13 @@
     ['El costo de los materiales ', ' mucho este semestre.', 'subió', [['subieron', 'cercano'], ['han subido', 'cercano'], ['subían', 'cercano'], ['suben', 'cercano']]],
     ['En la ceremonia ', ' tres premios a la mejor investigación.', 'se entregaron', [['se entregó', 'pasivarefl'], ['se entregaba', 'pasivarefl'], ['se entrega', 'pasivarefl'], ['se ha entregado', 'pasivarefl']]],
     ['Esta semana ', ' dos estudiantes nuevos al curso.', 'llegaron', [['llegó', 'pospuesto'], ['ha llegado', 'pospuesto'], ['llegaba', 'pospuesto'], ['llega', 'pospuesto']]],
-    ['', ' cinco años desde que se inauguró el museo.', 'Hace', [['Hacen', 'hacer'], ['Hicieron', 'hacer'], ['Harán', 'hacer'], ['Hacían', 'hacer']]],
+    ['', ' cinco años que se inauguró el museo.', 'Hace', [['Hacen', 'hacer'], ['Hicieron', 'hacer'], ['Harán', 'hacer'], ['Hacían', 'hacer']]],
     ['Si ', ' más cuidado, no habrías perdido las llaves.', 'hubieras tenido', [['habrías tenido', 'tiempos'], ['tendrías', 'tiempos'], ['tendrás', 'tiempos'], ['has tenido', 'tiempos']]],
     ['Después de la caminata, todos tenían ', ' hambre.', 'mucha', [['mucho', 'genero'], ['muchos', 'genero'], ['muchas', 'genero'], ['un mucho', 'genero']]],
     ['Desde el puente se veía ', ' agua turbia del río.', 'el', [['la', 'genero'], ['lo', 'genero'], ['las', 'genero'], ['los', 'genero']]],
     ['Ana y su hermano ', ' a las ocho en punto.', 'llegaron', [['llegó', 'cercano'], ['llega', 'cercano'], ['ha llegado', 'cercano'], ['llegaba', 'cercano']]],
     ['La calidad de los productos importados ', ' mucho entre una marca y otra.', 'varía', [['varían', 'cercano'], ['variaron', 'cercano'], ['han variado', 'cercano'], ['variaban', 'cercano']]],
-    ['A mis compañeros ', ' expliqué la tarea por teléfono.', 'les', [['los', 'leles', '«Los» es de complemento directo; aquí se trata del complemento indirecto.'], ['las', 'leles', '«Las» no concuerda: «compañeros» es masculino y es complemento indirecto.'], ['lo', 'leles', '«Lo» es de complemento directo singular.'], ['la', 'leles', '«La» es de complemento directo femenino singular.']]]
+    ['A mis compañeros ', ' expliqué la tarea por teléfono.', 'les', [['los', 'leles', '¿A quiénes les expliqué? A ellos: complemento indirecto, «les». «Los» respondería a «¿qué expliqué?».'], ['las', 'leles', '«Las» no concuerda: «compañeros» es masculino y es complemento indirecto.'], ['lo', 'leles', '«Lo» es de complemento directo singular.'], ['la', 'leles', '«La» es de complemento directo femenino singular.']]]
   ];
   // Núcleo del sujeto: [antes del núcleo, núcleo, resto del sujeto, verbo, resto, [palabras distractoras]]
   const K_NUC = [
@@ -225,7 +225,7 @@
           si: ['Hubo accidentes.', 'Había muchas personas.', 'Habrá elecciones.', 'Puede haber retrasos.', 'Hace tres años.'], no: ['Hubieron accidentes.', 'Habían muchas personas.', 'Habrán elecciones.', 'Pueden haber retrasos.', 'Hacen tres años.'],
           cuando: 'Ojo: como auxiliar, «haber» sí se conjuga: «Ellos habían llegado».' },
         { t: '3. La pasiva refleja concuerda', regla: 'En «se venden casas», «casas» es el sujeto: el verbo va en plural.', si: ['Se venden departamentos.', 'Se reparan computadoras.'], no: ['Se vende departamentos.', 'Se repara computadoras.'] },
-        { t: '4. Artículos, adjetivos y pronombres', regla: 'Los sustantivos femeninos que empiezan con «a» tónica llevan «el» en singular, pero siguen siendo femeninos: «el agua fría», «mucha hambre», «esta área». Los pronombres concuerdan con su referente: la norma recomienda «les» si el referente es plural.',
+        { t: '4. Artículos, adjetivos y pronombres', regla: 'Los sustantivos femeninos que empiezan con «a» tónica llevan «el» en singular, pero siguen siendo femeninos: «el agua fría», «mucha hambre», «esta área». El artículo es «el» solo si va pegado al sustantivo: «la poca agua». Los pronombres concuerdan con su referente: la norma recomienda «les» si el referente es plural.',
           si: ['El agua estaba fría.', 'Tenía mucha hambre.', 'Esta área está cerrada.', 'A mis compañeros les expliqué la tarea.'], no: ['El agua estaba frío.', 'Tenía mucho hambre.', 'Este área está cerrada.'] },
         { t: '5. Tiempos coherentes en las condicionales', regla: 'Con «si» condicional no se usa el condicional (-ría): «Si tuviera tiempo, iría»; «Si hubieras tenido cuidado, no habrías perdido las llaves».', si: ['Si tuviera dinero, compraría una computadora.'], no: ['Si tendría dinero, compraría una computadora.'] }
       ]
@@ -253,14 +253,14 @@
   };
 
   // =====================================================================================
-  // 3.5 Mejorar oraciones (formato PAA: la parte subrayada; A repite el original)
+  // 3.5 Mejorar oraciones (la parte subrayada; A repite el original)
   // =====================================================================================
   // [marco con [parte], índice de la correcta, [[texto, etiqueta, por qué]] (el 0 es el original)]
   const M = [
     ['Pienso [de que la biblioteca debería abrir] los sábados.', 1, [['de que la biblioteca debería abrir', 'dequeismo', '«Pienso de que» es dequeísmo: se dice «pienso eso», no «pienso de eso».'], ['que la biblioteca debería abrir'], ['de que la biblioteca debe de abrir', 'dequeismo', 'Conserva el dequeísmo.'], ['en que la biblioteca debería abrir', 'cambia', '«Pensar en» significa otra cosa (tener en la mente).'], ['que la biblioteca deberían abrir', 'genero', '«La biblioteca» es singular: «debería».']]],
     ['Me acuerdo [que mi abuela cocinaba] fanesca en Semana Santa.', 1, [['que mi abuela cocinaba', 'queismo', '«Acordarse» pide «de»: «me acuerdo de eso».'], ['de que mi abuela cocinaba'], ['de que mi abuela cocinaban', 'genero', '«Mi abuela» es singular: «cocinaba».'], ['a que mi abuela cocinaba', 'impropiedad', '«Acordarse» no se construye con «a».'], ['lo que mi abuela cocinaba', 'queismo', 'Sigue faltando «de» y cambia la construcción.']]],
     ['El club ofrece cursos de [natación, de baile y aprender a tocar guitarra].', 1, [['natación, de baile y aprender a tocar guitarra', 'paralelismo', 'Mezcla sustantivos («natación», «baile») con un verbo («aprender»).'], ['natación, de baile y de guitarra'], ['natación, baile y aprender guitarra', 'paralelismo', 'Sigue mezclando sustantivos con un verbo.'], ['natación, de bailar y de guitarra', 'paralelismo', 'Mezcla un verbo («bailar») con sustantivos.'], ['natación, de baile, y de guitarra', 'comay', 'Sobra la coma antes de la «y».']]],
-    ['Los estudiantes [subieron arriba] al último piso para ver el desfile.', 1, [['subieron arriba', 'redundancia', '«Subir» ya significa ir hacia arriba.'], ['subieron'], ['subieron hacia arriba', 'redundancia', 'Sigue siendo redundante.'], ['subió arriba', 'redundancia', 'Redundante y, además, sin concordancia con «los estudiantes».'], ['bajaron', 'cambia', 'Cambia el sentido de la oración.']]],
+    ['Los estudiantes [volvieron a repetir otra vez] el ensayo antes del desfile.', 1, [['volvieron a repetir otra vez', 'redundancia', '«Repetir» ya significa hacer otra vez: la idea está dicha tres veces.'], ['repitieron'], ['volvieron a repetir', 'redundancia', 'Todavía sobra: «volver a» y «repetir» dicen lo mismo.'], ['repitió otra vez', 'redundancia', 'Redundante y, además, sin concordancia con «los estudiantes».'], ['suspendieron', 'cambia', 'Cambia el sentido de la oración.']]],
     ['El ladrón huyó por la [ventana, siendo detenido] horas después.', 1, [['ventana, siendo detenido', 'gerundio', 'El gerundio no expresa una acción posterior: primero huyó, después lo detuvieron.'], ['ventana y fue detenido'], ['ventana, siendo detenida', 'gerundio', 'Sigue el gerundio de posterioridad y no concuerda con «el ladrón».'], ['ventana, habiendo sido detenido', 'gerundio', 'El gerundio compuesto indica algo anterior: contradice «horas después».'], ['ventana, detenido', 'ambigua', 'Queda incompleta y confusa.']]],
     ['Vendo [bicicleta para niño de aluminio].', 1, [['bicicleta para niño de aluminio', 'modificador', 'Parece que el niño es de aluminio: el complemento está lejos de «bicicleta».'], ['bicicleta de aluminio para niño'], ['bicicleta para niños de aluminio', 'modificador', 'Sigue pareciendo que los niños son de aluminio.'], ['bicicleta para un niño de aluminio', 'modificador', 'Sigue mal ubicado el complemento.'], ['bicicleta aluminio para niño', 'impropiedad', 'Falta la preposición «de».']]],
     ['Para el informe, debemos [prever con antelación] los gastos del viaje.', 1, [['prever con antelación', 'redundancia', '«Prever» ya significa ver o preparar con anticipación.'], ['prever'], ['preveer', 'impropiedad', '«Preveer» no existe: el verbo es «prever».'], ['prever con antelación previa', 'redundancia', 'Aún más redundante.'], ['proveer con antelación', 'impropiedad', '«Proveer» significa abastecer, no anticipar.']]],
@@ -296,15 +296,15 @@
   };
   const PROBS = ['dequeismo', 'queismo', 'redundancia', 'paralelismo', 'gerundio', 'modificador', 'haber', 'pasivarefl', 'tiempos'];
   C.ln35 = {
-    objetivo: ['Corregir el dequeísmo y el queísmo con la prueba de «eso».', 'Escribir enumeraciones con paralelismo y ubicar los modificadores junto a lo que modifican.', 'Eliminar redundancias y usar el gerundio solo para acciones simultáneas o anteriores.', 'Resolver ítems de «mejorar oraciones» de la PAA.'],
+    objetivo: ['Corregir el dequeísmo y el queísmo con la prueba de «eso».', 'Escribir enumeraciones con paralelismo y ubicar los modificadores junto a lo que modifican.', 'Eliminar redundancias y usar el gerundio solo para acciones simultáneas o anteriores.', 'Resolver ejercicios de «mejorar oraciones».'],
     teoria: RL.clase({
-      intro: 'En «mejorar oraciones» la PAA subraya una parte y da cinco versiones: la (A) repite el original. Buscas la versión correcta según la norma, clara y sin palabras de más, que diga lo mismo. Estos son los problemas que más aparecen.',
+      intro: 'En «mejorar oraciones» hay una parte subrayada y varias versiones: la (A) repite el original. Buscas la versión correcta según la norma, clara y sin palabras de más, que diga lo mismo. Estos son los problemas que más aparecen.',
       reglas: [
         { t: '1. Dequeísmo y queísmo: la prueba de «eso»', regla: 'Cambia «que…» por «eso». Si dirías «pienso eso», no lleva «de»; si dirías «me acuerdo de eso», sí lleva «de».', si: ['Pienso que llegará.', 'Me acuerdo de que llovía.', 'Estoy seguro de que aprobaré.', 'Es posible que llueva.'], no: ['Pienso de que llegará.', 'Me acuerdo que llovía.', 'Estoy seguro que aprobaré.', 'Es posible de que llueva.'] },
         { t: '2. Paralelismo', regla: 'Los elementos que se coordinan (con «y», «o», comas) deben tener la misma forma: todos sustantivos, todos infinitivos, todos oraciones.', si: ['Cursos de natación, de baile y de guitarra.'], no: ['Cursos de natación, de baile y aprender guitarra.'] },
         { t: '3. Modificadores en su lugar', regla: 'Un complemento va junto a la palabra que modifica; si queda lejos, la oración dice otra cosa.', si: ['Vendo bicicleta de aluminio para niño.'], no: ['Vendo bicicleta para niño de aluminio.'] },
-        { t: '4. Sin redundancias', regla: 'No repitas una idea que ya está en otra palabra.', si: ['Subieron al último piso.', 'Debemos prever los gastos.'], no: ['Subieron arriba al último piso.', 'Debemos prever con antelación los gastos.'] },
-        { t: '5. El gerundio', regla: 'El gerundio expresa una acción simultánea o anterior a la del verbo principal, nunca posterior ni una simple consecuencia.', si: ['Salió corriendo.', 'Huyó y fue detenido horas después.'], no: ['Huyó, siendo detenido horas después.'] }
+        { t: '4. Sin redundancias', regla: 'No repitas una idea que ya está en otra palabra.', si: ['Repitieron el ensayo.', 'Debemos prever los gastos.'], no: ['Volvieron a repetir otra vez el ensayo.', 'Debemos prever con antelación los gastos.'] },
+        { t: '5. El gerundio', regla: 'El gerundio expresa una acción simultánea o anterior a la del verbo principal, no una que pasa después y no es consecuencia directa. Tampoco se usa para describir una cosa.', si: ['Salió corriendo.', 'Llegó a Loja el lunes y visitó a su abuela el viernes.', 'Una caja que contiene libros.'], no: ['Llegó a Loja el lunes, visitando a su abuela el viernes.', 'Una caja conteniendo libros.'] }
       ],
       cierre: 'Estrategia: 1) identifica qué está mal en el original (si nada, la respuesta es A); 2) descarta las opciones que conservan ese error; 3) descarta las que introducen otro error o cambian el sentido; 4) entre las que quedan, elige la más breve y clara.'
     }),

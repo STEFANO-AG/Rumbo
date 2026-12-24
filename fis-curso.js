@@ -135,7 +135,7 @@
               <li><b>Parte B · Conceptual:</b> una pregunta por subtema, muchas con figuras, para detectar ideas erróneas.</li>
               <li><b>Parte C · Problemas:</b> dos por subtema. En total, al menos 3 preguntas por subtema.</li>
               <li><b>Se adapta:</b> empieza en dificultad media; si aciertas, la siguiente del subtema es más difícil; si fallas, más fácil, y revisa la herramienta que ese subtema necesita.</li>
-              <li>En cada pregunta dices <b>qué tan seguro estás</b> (1 a 5). Acertar sin seguridad es conocimiento frágil; fallar con mucha seguridad es una concepción errónea, que va primero en tu plan.</li>
+              <li>En cada pregunta dices <b>qué tan seguro estás</b> (1 a 5). Acertar sin seguridad es saberlo a medias; fallar con mucha seguridad es una idea equivocada, y conviene corregirla pronto.</li>
               <li>Si no sabes, toca <b>No lo sé</b> en vez de adivinar.</li></ul>
               <p class="small muted">Está inspirado en instrumentos de investigación en enseñanza de la física (FCI, FMCE, TUG-K, TUV, EMCS, MBT y el índice de certeza CRI). Las preguntas son originales.</p>
               <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`);
@@ -222,12 +222,12 @@
             <div class="row"><a class="btn light" href="#/materia/fis">Ver mi ruta</a><a class="btn ghost" href="#/hoy">Mi plan de hoy</a></div></div>
           <div class="grid g3" style="margin-top:16px">
             <div class="card"><h3>Comprensión newtoniana</h3><p class="score">${nw == null ? '—' : nw + '<small> %</small>'}</p><p class="small muted">Preguntas conceptuales de las unidades 1 y 2, al estilo del FCI: 60 % es el umbral newtoniano y 85 %, el dominio. Tú: ${nwTxt}.</p></div>
-            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Acertar sin seguridad es conocimiento frágil; fallar con seguridad, una concepción errónea.</p></div>
+            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Acertar sin seguridad es saberlo a medias; fallar con seguridad, una idea equivocada.</p></div>
             <div class="card"><h3>Ubicación</h3><p class="small muted">Menos de ${UM.teoria} %: empiezas por la teoría. ${UM.teoria}–${UM.dominio - 1} %: práctica guiada. ${UM.dominio} % o más y sin ideas erróneas: dominado (puedes saltarlo con su test).</p></div></div>
           ${misc.length ? `<h2>Concepciones erróneas detectadas</h2><div class="card">${misc.map(([k, m]) => `<div class="misc"><b>${esc(MIS[k].t)}</b>${m.hi ? ' <span class="pill teo">con certeza alta</span>' : ''}<br>${L.tex(MIS[k].exp)}${m.hi ? `<div style="margin-top:8px"><a class="btn small" href="#/idea/fis/${k}">Corregir esta idea</a></div>` : ''}</div>`).join('')}</div>` : ''}
           <h2>Nivel por subtema</h2><div class="card"><div class="tw"><table class="report"><tr><th>Subtema</th><th>Aciertos</th><th>Ubicación</th><th>Respuestas (✓/✗ y certeza)</th></tr>${rows}</table></div></div>
           <h2>Tu plan</h2><div class="card"><ol class="small">${r.slice(0, 10).map(x => `<li><a href="#/tema/${x.tid}">${esc(tname(x.tid))}</a> · ${x.kind === 'base' ? 'herramienta' : x.kind === 'rapida' ? 'hacer el test para saltarlo' : placeP(x.tid) === 'teoria' ? 'desde la clase' : 'desde la práctica guiada'}</li>`).join('')}${r.length > 10 ? `<li class="more">y ${r.length - 10} más</li>` : ''}</ol>
-            <p class="small muted">Al terminar cada unidad harás un examen de unidad que vuelve a medirla y calcula tu ganancia normalizada g = (después − antes) / (100 − antes). Cada dos semanas, o al terminar una unidad, un simulacro EPN de Física.</p></div>
+            <p class="small muted">Al terminar cada unidad harás un examen de unidad que vuelve a medirla y te dice cuánto mejoraste. Cada dos semanas, o al terminar una unidad, un simulacro EPN de Física.</p></div>
           <details class="card"><summary><h3 style="display:inline">Revisión de respuestas</h3></summary>${review(its.map(x => ({ qid: x.q, seed: x.seed, t: x.t, ok: x.ok, conf: x.conf || 1, cri: x.cri || CRI(x.ok, x.conf || 1), idk: x.a == null, sel: x.a, mis: x.mis })))}</details>`);
       };
 

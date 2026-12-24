@@ -1044,7 +1044,7 @@
         const may = ea > eb ? a : b, men = ea > eb ? b : a;
         const dis = [{ v: Math.round((ea + eb) * 10) / 10, mis: 'u2-den-suma' }, { v: ELS()[may].en }, { v: ELS()[men].en }, { v: Math.round((d + 1) * 10) / 10 }, { v: Math.round((d + 0.5) * 10) / 10 }, { v: Math.round((d * 2) * 10) / 10 }].filter(x => x.v > 0 && Math.abs(x.v - d) > 1e-9);
         return K.num(R, {
-          q: 'Un enlace une átomos de ' + nomce(a) + ' y de ' + nomce(b) + '. Sus electronegatividades son $EN(\\ce{' + a + '}) = ' + num(ea, 1) + '$ y $EN(\\ce{' + b + '}) = ' + num(eb, 1) + '$. Calcula la diferencia de electronegatividad $\\Delta EN$.',
+          q: 'Compara dos elementos: ' + nomce(a) + ' y ' + nomce(b) + '. Sus electronegatividades son $EN(\\ce{' + a + '}) = ' + num(ea, 1) + '$ y $EN(\\ce{' + b + '}) = ' + num(eb, 1) + '$. Calcula la diferencia de electronegatividad $\\Delta EN$.',
           ans: d, u: '', d: 1, dis, conv: ENCONV,
           sol: sol({ datos: ['EN(\\ce{' + may + '}) = ' + num(val('en', may), 1), 'EN(\\ce{' + men + '}) = ' + num(val('en', men), 1)], piden: 'La diferencia de electronegatividad $\\Delta EN$ (siempre el valor mayor menos el menor).',
             pasos: [['\\Delta EN = EN(\\ce{' + may + '}) - EN(\\ce{' + men + '}) = ' + num(ELS()[may].en, 1) + ' - ' + num(ELS()[men].en, 1) + ' = ' + num(d, 1)]], res: '\\Delta EN = ' + num(d, 1),

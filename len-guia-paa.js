@@ -134,7 +134,7 @@
         que: 'Saber en qué pregunta deberías ir en cada momento.',
         cuando: 'Practicas con tiempo o estás en el examen.',
         como: ['Divide los minutos para las preguntas.', 'Marca en qué pregunta debes ir a la mitad del tiempo.', 'Si una te toma el doble, márcala, sáltala y vuelve al final.'],
-        tabla: { cab: ['Prueba', 'Preguntas y tiempo', 'Por pregunta'], filas: [['EPN, Lenguaje', '20 en 40 min (estimado)', '2 min'], ['PAA, Lectura', '45 en 50 min', 'poco más de 1 min'], ['PAA, Redacción', '25 en 30 min', '1 min 12 s']] },
+        tabla: { cab: ['Prueba', 'Preguntas y tiempo', 'Por pregunta'], filas: [['EPN, Lenguaje', '20 en 40 min', '2 min'], ['PAA, Lectura', '45 en 50 min', 'poco más de 1 min'], ['PAA, Redacción', '25 en 30 min', '1 min 12 s']] },
         porque: 'Una difícil vale lo mismo que una fácil.',
         ejemplo: 'Con 20 preguntas en 40 minutos, a los 20 minutos deberías ir por la 10.',
         error: 'Pelear cinco minutos con una sola pregunta.',
@@ -406,9 +406,9 @@
           para: 'Muchos puntos se pierden por tiempo y no por no saber.',
           palabras: [['Descuento', 'puntos que se quitan por responder mal.']],
           concreto: {
-            t: 'EPN: unas 20 preguntas de Lenguaje en 40 minutos. ¿Cuánto tienes por pregunta?',
+            t: 'EPN: 20 preguntas de Lenguaje en 40 minutos. ¿Cuánto tienes por pregunta?',
             pasos: [
-              p('$40 \\div 20 = 2$ minutos por pregunta, contando la lectura.', '¿Es oficial que son 20?', 'No. La EPN publica el total del examen; el reparto por materia es un estimado de Rumbo.'),
+              p('$40 \\div 20 = 2$ minutos por pregunta, contando la lectura.', '¿De dónde salen esos números?', 'De los lineamientos de la EPN para el examen 2027-A. Lo que la EPN no publica es cuántas son de lectura y cuántas de gramática.'),
               p('Guarda 4 minutos para revisar: $36 \\div 20 = 1{,}8$ minutos.', '¿Cuánto es 1,8 minutos?', 'Un minuto y 48 segundos. Casi dos.'),
               p('A la mitad del tiempo deberías ir por la 10.', '¿Y si voy por la 6?', 'Salta las difíciles y sigue. Vuelves al final.')
             ],

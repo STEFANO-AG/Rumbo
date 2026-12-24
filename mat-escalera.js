@@ -396,17 +396,21 @@
 
     // ---------- Refuerzo de hoy (Hoy y Repasos) y contador del menú ----------
     const etiqueta = x => { const p = M.paso(x.st); return x.st.pend ? 'Corrección pendiente' : p ? `Paso ${p.n} de 4: ${p.nombre}` : ''; };
+    // Lo que falló en el diagnóstico (o en un simulacro) y nunca estudió no es refuerzo: es un tema nuevo. Espera a que abra
+    // su clase; mientras tanto, la ruta lo trae cuando toca.
+    const estudiado = tid => !!A.S.lessons[tid] || K.empezado(tid);
+    const deHoy = () => M.hoy(E(), now()).filter(x => !x.st.pend || estudiado(x.tid));
     function tarjetaHoy(prim) {
-      const L = M.hoy(E(), now()); if (!L.length) return '';
-      return `<div class="card mission"><h3>Refuerzo de hoy</h3><p class="meta">${A.sw(SUBJ)}${esc(SUBJ.name)} · Escalera de refuerzo</p>
+      const L = deHoy(); if (!L.length) return '';
+      return `<div class="card mission" data-k="refuerzo"><h3>Refuerzo de hoy</h3><p class="meta">${A.sw(SUBJ)}${esc(SUBJ.name)} · Lo que fallaste, paso a paso</p>
         <ul class="esc-lista">${L.slice(0, 4).map(x => `<li><a href="#/escalera/${x.tid}">${esc(tname(x.tid))}</a> <span class="small muted">· ${esc(etiqueta(x))}</span></li>`).join('')}</ul>
         ${L.length > 4 ? `<p class="small muted">Y ${L.length - 4} más en Repasos.</p>` : ''}<a class="btn ${prim ? 'primary' : ''}" href="#/escalera/${L[0].tid}">${TX.prim}</a></div>`;
     }
     const hoyCards0 = X.hoyCards, repasos0 = X.repasosExtra, due0 = X.dueCount;
     X.hoyCards = canPrimary => { if (!A.isUnlocked(SID)) return hoyCards0 ? hoyCards0(canPrimary) : []; const c = tarjetaHoy(canPrimary); return (c ? [c] : []).concat(hoyCards0 ? hoyCards0(canPrimary && !c) : []); };
-    X.dueCount = () => (due0 ? due0() : 0) + (A.isUnlocked(SID) ? M.hoy(E(), now()).length : 0);
+    X.dueCount = () => (due0 ? due0() : 0) + (A.isUnlocked(SID) ? deHoy().length : 0);
     X.repasosExtra = () => {
-      const L = A.isUnlocked(SID) ? M.hoy(E(), now()) : [], P = A.isUnlocked(SID) ? M.proximos(E(), now()) : [];
+      const L = A.isUnlocked(SID) ? deHoy() : [], P = A.isUnlocked(SID) ? M.proximos(E(), now()) : [];
       const own = !L.length && !P.length ? '' : `<h2>${esc(SUBJ.name)}: refuerzo</h2><div class="card"><p class="small muted">Cuando un subtema no sale, la escalera cambia el tipo de ayuda: corrección, lección completa, tema base y repaso días después.</p>
         ${L.length ? `<div class="tw"><table><tr><th>Subtema</th><th>Paso</th><th></th></tr>${L.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${esc(etiqueta(x))}</td><td><a class="btn small" href="#/escalera/${x.tid}">Seguir</a></td></tr>`).join('')}</table></div>` : '<p class="small">Hoy no tienes pasos de refuerzo pendientes.</p>'}
         ${P.length ? `<h3>Próximos</h3><div class="tw"><table><tr><th>Subtema</th><th>Cuándo</th></tr>${P.map(x => `<tr><td>${esc(tname(x.tid))}</td><td>${x.st.hasta != null ? 'Se retoma ' + fecha(x.st.hasta) : 'Repaso ' + fecha(x.st.due)}</td></tr>`).join('')}</table></div>` : ''}</div>`;

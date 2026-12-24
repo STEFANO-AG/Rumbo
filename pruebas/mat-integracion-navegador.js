@@ -112,6 +112,8 @@ const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m); if (!c) fallo
 
   ok(letras >= 5 && !letraMal, `la letra de la respuesta coincide con la pantalla (${letras} ejercicios)`);
 
+  ok((await page.evaluate(() => Object.keys(window.RESC.apps).join())) === 'mat,fis,qui,len', 'la escalera está activa en las cuatro materias');
+
   console.log('Todas las pantallas');
   const temas = await page.evaluate(() => window.RUMBO_SUBJECTS.flatMap(s => s.topics.map(t => t.id)));
   const rutas = ['hoy', 'materias', 'repasos', 'simulacros', 'errores', 'progreso', 'formulario', 'universidades', 'ajustes', 'mezcla/mat', 'materia/mat', 'materia/fis', 'materia/qui', 'materia/len', 'escalera/mt32'].concat(temas.map(t => 'tema/' + t));

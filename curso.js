@@ -102,7 +102,7 @@
     EXT.topicDone = done;
     function howDone(tid) {
       const t = TOPIC[tid], P = A.S.passed[tid], st = ST(tid), ro = F().reopen[tid] || 0;
-      if (P && P.ts > ro) return `Exonerado con el test para saltarlo (${P.score}) el ${fmtDate(P.ts)}`;
+      if (P && P.ts > ro) return `Saltado con su prueba (${P.score}) el ${fmtDate(P.ts)}`;
       if (st.test && st.test.pass && st.test.ts > ro) return `Test del subtema aprobado (${st.test.pct} %) el ${fmtDate(st.test.ts)}`;
       if (mathDone(t)) return 'Aprobado por el tema equivalente de ' + equivBy(t).map(sid => (SUBJ[sid] ? SUBJ[sid].name : sid)).filter((x, i, a) => a.indexOf(x) === i).join(' y ');
       if (t.base) return 'El diagnóstico mostró que ya dominas esta herramienta';
@@ -198,7 +198,7 @@
     const mk = (qid, extra) => Object.assign({ qid, seed: freshSeed(qid) }, extra || {});
     // Piezas para la escalera de refuerzo (mat-escalera.js): el motor de sesiones, la lección del subtema y la
     // elección de ejercicios no vistos. Una materia sin escalera no las usa.
-    EXT.esc = { runSession: c => runSession(c), mk, exhausted: id => exhausted(id), lesson: tid => lessonHTML(tid) };
+    EXT.esc = { empezado: tid => Object.keys(ST(tid)).length > 0 || !!F().prac[tid] || done(tid), runSession: c => runSession(c), mk, exhausted: id => exhausted(id), lesson: tid => lessonHTML(tid) };
     // Juego de preguntas con al menos una conceptual, una de gráfica o diagrama y un problema de varios pasos.
     function mixedSet(tid, n, ds) { return enPrueba(() => mixedSet0(tid, n, ds)); }
     function mixedSet0(tid, n, ds) {
@@ -223,9 +223,9 @@
     const CRI3 = (ansOk, whyOk, conf) => (ansOk && whyOk && conf >= HI ? 'domina' : ansOk ? 'fragil' : conf >= HI ? 'erronea' : 'falta');
     // Una instancia es de tres niveles si trae why = { q, o: [textos], mis: [códigos], c } (ver instObj en app.js).
     const hasWhy = q => !!(q && q.why && Array.isArray(q.why.o) && q.why.o.length > 1);
-    // Nombres de las cuatro clases del CRI (una materia puede cambiarlos: Lenguaje dice «error de razonamiento arraigado»).
-    const CRIT = Object.assign({ domina: ['dom', 'Domina'], fragil: ['gui', 'Conocimiento frágil'], falta: ['', 'Falta conocimiento'], erronea: ['teo', 'Concepción errónea'] }, cfg.crit || {});
-    const ERRN = (cfg.text && cfg.text.erronea) || 'concepción errónea';
+    // Nombres de las cuatro clases del CRI (una materia puede cambiarlos con cfg.crit).
+    const CRIT = Object.assign({ domina: ['dom', 'Domina'], fragil: ['gui', 'Lo sabes, pero dudaste'], falta: ['', 'Todavía no lo sabes'], erronea: ['teo', 'Idea equivocada'] }, cfg.crit || {});
+    const ERRN = (cfg.text && cfg.text.erronea) || 'idea equivocada';
     const criPill = c => `<span class="pill ${CRIT[c][0]}">${CRIT[c][1]}</span>`;
     const misBox = k => (MIS[k] ? `<div class="misc"><b>Idea a corregir: ${esc(MIS[k].t)}.</b> ${L.tex(MIS[k].exp)}</div>` : ERR[k] ? `<div class="misc"><b>Error típico: ${esc(ERR[k].t)}.</b></div>` : '');
     const microBox = key => (MICRO[key] ? `<div class="micro"><b>Microlección: ${esc(MICRO[key].t)}</b><p style="margin:6px 0 0">${L.tex(MICRO[key].html, true)}</p>${TOPIC[MICRO[key].tema] ? `<p class="small" style="margin:6px 0 0">Más en <a href="#/tema/${MICRO[key].tema}">${esc(tname(MICRO[key].tema))}</a>.</p>` : ''}</div>` : '');
@@ -237,7 +237,7 @@
       const results = []; let cur = null, st = null, finished = false, shown = 0;
       function load() {
         const it = cfg.next(results);
-        if (!it) { finished = true; A.setCleanup(null); document.removeEventListener('keydown', key); return cfg.onDone(results); }
+        if (!it) { finished = true; A.setCleanup(null); document.removeEventListener('keydown', key); cfg.onDone(results); A.toQuestion(); return; }
         const q = inst(it.qid, it.seed);
         const w = cfg.why !== false && hasWhy(q);
         cur = { it, q, order: it.order || A.orderFor(q), open: !!(cfg.open && OPEN.can(q)), why: w, wOrder: w ? (it.wOrder || shuffle(q.why.o.map((_, i) => i))) : null };
@@ -278,7 +278,7 @@
             ${!ansOk && cur.open ? `<p class="small" style="margin:6px 0 0">Respuesta: <b>${OPEN.answer ? OPEN.answer(q) : mq(q, q.o[q.c])}</b></p>` : ''}
             ${w3 && !r.idk ? `<p class="small" style="margin:6px 0 0">${criPill(r.cri)}${r.whyOk ? '' : ` Razón correcta: <b>${mq(q, q.why.o[q.why.c])}</b>`}</p>` : ''}
             ${r.cri === 'erronea' && !r.idk ? `<p class="small" style="margin:6px 0 0">Respondiste con mucha seguridad: eso indica ${/^[aeiouáéíóú]/i.test(ERRN) ? 'un' : 'una'} <b>${ERRN}</b>, la prioridad número uno para corregir.</p>` : ''}
-            ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta es un <b>conocimiento frágil</b>: revisa por qué.</p>' : ''}
+            ${w3 && ansOk && !r.whyOk && !r.idk ? '<p class="small" style="margin:6px 0 0">Acertar sin la razón correcta no es seguro: revisa por qué.</p>' : ''}
             ${!r.ok && r.mis && !(window.RMAT && window.RMAT.conExpl && window.RMAT.conExpl(q)) ? misBox(r.mis) : ''}${r.micro ? microBox(r.micro) : ''}${cfg0.fbExtra ? cfg0.fbExtra(r, q, cfg) : window.RESC && window.RESC.fb ? window.RESC.fb(r, q, cfg) : ''}${msol(q, r.sel, cur.open ? null : cur.order)}${cfg.extraFb ? cfg.extraFb(r, q) : ''}</div>`;
         }
         const nxtLabel = cfg.nextLabel ? cfg.nextLabel(results) : 'Siguiente';
@@ -392,10 +392,10 @@
         const ts = nv.topics.map(id => TOPIC[id]).filter(t => !t.pending), ok = ts.filter(t => done(t.id)).length, all = ok === ts.length;
         const ue = (F().unit[nv.id] || []).slice(-1)[0];
         const btns = [];
-        if (!all) btns.push(`<a class="btn small" href="#/exo/${SID}/${nv.id}">Exonerar ${isUnit(nv) ? 'la unidad' : 'el nivel'}</a>`);
+        if (!all) btns.push(`<a class="btn small" href="#/exo/${SID}/${nv.id}">Saltar ${isUnit(nv) ? 'la unidad' : 'el nivel'} con una prueba</a>`);
         if (isUnit(nv)) btns.push(all ? `<a class="btn small ${ue ? '' : 'primary'}" href="#/unidad/${SID}/${nv.id}">${ue ? 'Repetir el examen de la unidad' : 'Examen de la unidad'}</a>` : `<span class="small muted">Examen de la unidad: al completar sus subtemas</span>`);
         return `<h2>${esc(nv.name)} <span class="small muted">· ${ok} de ${ts.length} listos</span></h2><p class="small muted" style="margin-top:-4px">${esc(nv.desc || '')}</p>
-          ${ue ? `<p class="small">Último examen de la unidad: <b>${ue.post} %</b>${ue.g != null ? ` · ganancia normalizada g = <b class="gain">${L.t(Math.round(ue.g * 100) / 100)}</b>` : ''} (${fmtDate(ue.ts)}).</p>` : ''}
+          ${ue ? `<p class="small">Último examen de la unidad: <b>${ue.post} %</b>${ue.g != null ? ` · recuperaste el <b class="gain">${Math.max(0, Math.round(ue.g * 100))} %</b> de lo que te faltaba` : ''} (${fmtDate(ue.ts)}).</p>` : ''}
           <div class="card flush">${ts.map(row).join('')}</div><div class="row" style="margin-top:8px">${btns.join('')}</div>`;
       };
       const nT = next ? TOPIC[next.tid] : null;
@@ -406,9 +406,9 @@
           <ol class="route small">${r.slice(1, 6).map(x => `<li><a href="#/tema/${x.tid}">${esc(tname(x.tid))}</a>${x.kind === 'base' ? ' · herramienta' : x.kind === 'rapida' ? ' · dominado en el diagnóstico' : ''}</li>`).join('')}${r.length > 6 ? `<li class="more">y ${r.length - 6} más</li>` : ''}</ol></div>`
         : `<div class="card hero"><h3>¡Completaste tu ruta de ${esc(NAME)}!</h3><p class="muted">Todos los subtemas están aprobados. Sigue con los repasos y haz simulacros para comprobarlo con tiempo real.</p></div>`;
       setView(`${backLink('#/materias', 'Materias')}<h1>${sw(FS)}${esc(NAME)}</h1><p class="sub">${esc(FS.desc)}</p>
-        ${cfg.materiaTop ? cfg.materiaTop(C) : ''}
-        <div class="row" style="margin-bottom:16px">${SIMS().map((s, k) => `<button class="btn" data-sim="${k}">${esc(s.label)}</button>`).join('')}<button class="btn" id="mini">Mini simulacro</button><button class="btn" data-diag="${SID}">Repetir el diagnóstico</button></div>
-        ${hero}${NIV.map(unitBox).join('')}
+        ${hero}${cfg.materiaTop ? cfg.materiaTop(C) : ''}
+        <div class="row" style="margin:16px 0">${SIMS().map((s, k) => `<button class="btn" data-sim="${k}">${esc(s.label)}</button>`).join('')}<button class="btn" id="mini">Mini simulacro</button><button class="btn" data-diag="${SID}">Repetir el diagnóstico</button></div>
+        ${NIV.map(unitBox).join('')}
         <p class="small muted" style="margin-top:16px">${cfg.pasosTxt ? cfg.pasosTxt(C) : `Cada subtema tiene 8 pasos: clase, ejemplos, preguntas conceptuales, práctica guiada, práctica independiente en 3 niveles, errores frecuentes, test (apruebas con ${UM.pruebaSubtema} %) y repasos a los ${REVD} días.`} El test para saltar un tema pide ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta. ${cfg.footer ? cfg.footer(C) : ''}</p>`);
       A.app().querySelectorAll('[data-t]').forEach(el => { el.onclick = () => go('#/tema/' + el.dataset.t); el.onkeydown = e => { if (e.key === 'Enter') go('#/tema/' + el.dataset.t); }; });
       A.app().querySelectorAll('[data-sim]').forEach(b => b.onclick = () => SIMS()[+b.dataset.sim].start());
@@ -456,13 +456,13 @@
       else if (ro) note = `<div class="notice">Este subtema se reabrió: ${esc(F().why[tid] || 'fallaste en un repaso o simulacro')}. Repasa la clase y vuelve a aprobar el test.</div>`;
       else if (placeP(tid) === 'domina') note = `<div class="notice info">En el diagnóstico dominaste este subtema. Haz el test para saltarlo; la clase queda aquí por si la necesitas.</div>`;
       if (!d && wp.length) note += `<div class="notice">Este subtema usa ${wp.map(p => `<a href="#/tema/${p}">${esc(tname(p))}</a>`).join(', ')}, que todavía no completas. Puedes seguir, pero te conviene hacerlo antes.</div>`;
-      if (t.base && !d && !needTool(tid) && !placeP(tid)) note += `<div class="notice info">Herramienta opcional: el diagnóstico no la pidió. Está aquí por si la quieres repasar.</div>`;
+      if (t.base && !d && !needTool(tid) && !placeP(tid)) note += `<div class="notice info">Tema de apoyo: ábrelo solo si lo necesitas. En el diagnóstico no te hizo falta.</div>`;
       const wait = exoWait(tid, [tid]);
-      const skip = `<div class="card skipcard"><div><h3>¿Ya dominas este subtema?</h3><p class="small muted">Test para saltarlo: 8 preguntas nuevas (${MIXT}), sin pistas y con tu nivel de certeza. Apruebas con ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta.</p>${wait ? `<p class="small">Podrás intentarlo otra vez en ${hrs(wait)} o después de practicar este subtema.</p>` : ''}</div>
+      const skip = `<div class="card skipcard"><div><h3>¿Ya sabes este tema?</h3><p class="small muted">Haz una prueba y sáltalo: 8 preguntas nuevas (${MIXT}), sin pistas y con tu nivel de certeza. Apruebas con ${UM.exoneracion} % y ninguna respuesta incorrecta dada con certeza alta.</p>${wait ? `<p class="small">Podrás intentarlo otra vez en ${hrs(wait)} o después de practicar este subtema.</p>` : ''}</div>
         ${wait ? `<button class="btn" disabled>Hacer test para saltar este tema</button>` : `<a class="btn" href="#/prueba/${tid}">Hacer test para saltar este tema</a>`}</div>`;
       const rv = F().rev[tid];
       const STEPS0 = [
-        [1, 'Clase tipo pizarra', TX.s1, `<button class="btn small" data-open="s1">Ver la clase</button>`],
+        [1, 'Clase', TX.s1, `<button class="btn small" data-open="s1">Ver la clase</button>`],
         [2, 'Ejemplos resueltos', `${t.ej.length} ejemplos paso a paso: ${TX.s2}`, `<button class="btn small" data-open="s2">Ver ejemplos</button>`],
         [3, TX.s3t, TX.s3, `<a class="btn small" href="#/practica/${tid}/concepto">Responder</a>`],
         [4, 'Práctica guiada', `Con pistas en orden (${HN.map(x => x.toLowerCase()).join(' → ')}) y respuesta ${TX.abierta}.`, `<a class="btn small" href="#/practica/${tid}/guiada">Practicar con pistas</a>`],
@@ -475,17 +475,22 @@
       // orden en que se muestran; el número que se ve es la posición en la lista (k sigue siendo el paso interno).
       const STEPS = cfg.steps ? cfg.steps(STEPS0, { tid, t, s, cs, d, C }) : STEPS0;
       const stepsHTML = `<ol class="steps card flush" aria-label="Pasos del subtema">${STEPS.map(([k, ti, de, btn], i) => `<li class="${stepDone(tid, k) ? 'done' : ''}${k === cs && !d ? ' cur' : ''}"><span class="sn">${stepDone(tid, k) ? icon('check') : cfg.steps ? i + 1 : k}</span><div class="st"><b>${ti}</b><span class="small muted">${de}</span></div>${btn}</li>`).join('')}</ol>`;
+      // Lo que toca ahora, con un solo botón lleno. El botón sale de la lista de pasos (los tres niveles se vuelven uno).
+      const domina = placeP(tid) === 'domina' && !d, iC = STEPS.findIndex(x => x[0] === cs), pc = STEPS[iC];
+      const nv5 = [1, 2, 3].find(k => !(s.lv && s.lv[k] > (F().reopen[tid] || 0))) || 3;
+      const pcBtn = !pc ? '' : cs === 5 ? `<a class="btn primary" href="#/practica/${tid}/n${nv5}">Empezar el nivel ${nv5}</a>` : pc[3].replace(/class="btn small[^"]*"/, 'class="btn primary"').replace('>Ver la clase<', '>Empezar la clase<');
+      const ahora = d || !pc ? '' : `<div class="card paso-ahora"><p class="small muted">Ahora te toca · paso ${iC + 1} de ${STEPS.length}</p><h2>${pc[1]}</h2><p class="muted">${cs === 1 ? 'Léela sin apuro. Después vienen los ejemplos.' : pc[2]}</p><div class="row">${pcBtn}</div></div>`;
       const sec = (id, title, html, k, nextTxt) => `<details class="card lesson" id="${id}" ${k === cs && !d ? 'open' : ''}><summary><h3 style="display:inline">${title}</h3></summary>${html}
         <div class="row" style="margin-top:16px"><button class="btn ${stepDone(tid, k) ? '' : 'primary'}" data-mark="${k}">${stepDone(tid, k) ? 'Listo ✓' : nextTxt}</button></div></details>`;
       setView(`${backLink(MAT_URL, NAME)}
         <h1>${esc(t.title)}</h1><p class="meta" style="margin-bottom:16px">${sw(FS)}${esc(NAME)} · ${esc(nv.name)} · subtema ${t.codigo}${cfg.temaMeta ? cfg.temaMeta(t) : ''} · ≈&nbsp;${t.minutes}&nbsp;min · nivel ${m.level}/5 ${pill(tid)}</p>
-        ${note}${skip}
-        <h2>Tus ${STEPS.length} pasos</h2>${stepsHTML}
+        ${note}${domina ? skip : ''}${ahora}
+        <details class="card pasos"${d ? ' open' : ''}><summary><h3>Los ${STEPS.length} pasos de este subtema</h3></summary>${stepsHTML}</details>
         <div class="card lesson"><h3>Al terminar podrás</h3><ul>${t.objetivo.map(o => `<li>${L.tex(o)}</li>`).join('')}</ul></div>
         ${sec('s1', '1 · Clase', L.tex(t.teoria, true), 1, 'Entendí la clase: ver los ejemplos')}
         ${sec('s2', '2 · Ejemplos resueltos', t.ej.map((e, i) => exampleHTML(t, e, i)).join(''), 2, 'Listo: ' + (TX.s2next || TX.s3t.toLowerCase()))}
         ${sec('s6', (TX.s6n || '6') + ' · Errores frecuentes', `<ul>${t.errores.map(o => `<li>${L.tex(o)}</li>`).join('')}</ul>`, 6, 'Entendido')}
-        ${cfg.temaExtra ? cfg.temaExtra(t, { cs, d, sec, C }) : ''}`);
+        ${cfg.temaExtra ? cfg.temaExtra(t, { cs, d, sec, C }) : ''}${domina ? '' : skip}`);
       A.app().querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const el = $('#' + b.dataset.open); el.open = true; el.scrollIntoView({ block: 'start' }); });
       A.app().querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
         const k = +b.dataset.mark; ST(tid)['d' + k] = now(); A.S.lessons[tid] = A.S.lessons[tid] || now(); save();
@@ -497,12 +502,16 @@
     };
 
     // ---------- Práctica: conceptual, guiada, independiente (3 niveles) y test del subtema ----------
-    const after = (tid, title, sub, html, primary) => {
+    // post: lo que va después de los botones (la revisión, que es larga).
+    const after = (tid, title, sub, html, primary, post) => {
       const r = route(), nx = r.find(x => x.tid !== tid);
       setView(`<h1>${title}</h1><p class="sub">${sub}</p>${html}
-        <div class="row" style="margin-top:16px">${primary || `<a class="btn primary" href="#/tema/${tid}">Volver al subtema</a>`}${nx && done(tid) ? `<a class="btn" href="#/tema/${nx.tid}">Seguir con ${esc(TOPIC[nx.tid].title)}</a>` : ''}<a class="btn" href="#/hoy">Hoy</a></div>`);
+        <div class="row" style="margin-top:16px">${primary || `<a class="btn primary" href="#/tema/${tid}">Volver al subtema</a>`}${nx && done(tid) && !post ? `<a class="btn" href="#/tema/${nx.tid}">Seguir con ${esc(TOPIC[nx.tid].title)}</a>` : ''}<a class="btn" href="#/hoy">${post ? 'Terminar por hoy' : 'Hoy'}</a></div>${post || ''}`);
       enterView();
     };
+    // Botón principal al terminar un test: lo siguiente de la ruta si aprobó; lo que falló, si no.
+    const sigue = tid => { const nx = route().find(x => x.tid !== tid); return nx ? `<a class="btn primary" href="#/tema/${nx.tid}">Seguir con: ${esc(TOPIC[nx.tid].title)}</a>` : `<a class="btn primary" href="${MAT_URL}">Ver mi ruta</a>`; };
+    const refuerza = tid => (enEsc(tid) ? `<a class="btn primary" href="#/escalera/${tid}">Practicar lo que fallé</a>` : `<a class="btn primary" href="#/practica/${tid}/n2">Volver a practicar</a>`);
     EXT.practica = (tid, mode) => {
       const t = TOPIC[tid];
       if (t.pending) return go('#/tema/' + tid);
@@ -511,7 +520,7 @@
       if (mode === 'concepto') {
         const used = [], items = [1, 2, 2, 3].map(d => { const id = pickQ(tid, { kinds: ['concepto', 'grafica'], d, avoid: used }); used.push(id); return mk(id); });
         return runSession({ title: TX.s3t + ' · ' + t.title, back, next: listNext(items), immediate: true, conf: true, idk: true, progress: r => [r.length + 1, items.length], nextLabel: r => (r.length < items.length ? 'Siguiente' : 'Ver resumen'),
-          onDone: rs => { s.d3 = now(); markPrac(tid); save(); const sc = scoreOf(rs); after(tid, TX.s3t, `${sc.ok} de ${sc.n} correctas`, sc.hiWrong.length ? `<div class="notice">Respondiste ${plural(sc.hiWrong.length, 'pregunta', 'preguntas')} con mucha seguridad y sin acertar: son ideas a corregir. Las verás como misión en Hoy.</div>` : `<div class="card"><p class="muted">Siguiente paso: la práctica guiada, con pistas y respuesta ${TX.abierta}.</p></div>`, `<a class="btn primary" href="#/practica/${tid}/guiada">Práctica guiada</a>`); } });
+          onDone: rs => { s.d3 = now(); markPrac(tid); save(); const sc = scoreOf(rs); after(tid, TX.s3t, `${sc.ok} de ${sc.n} correctas`, sc.hiWrong.length ? `<div class="notice">Respondiste ${plural(sc.hiWrong.length, 'pregunta', 'preguntas')} con mucha seguridad y sin acertar: son ideas a corregir. Las verás en Hoy.</div>` : `<div class="card"><p class="muted">Siguiente paso: la práctica guiada, con pistas y respuesta ${TX.abierta}.</p></div>`, `<a class="btn primary" href="#/practica/${tid}/guiada">Práctica guiada</a>`); } });
       }
       if (mode === 'guiada') {
         const used = [], items = [1, 2, 2, 3].map(d => { const id = pickQ(tid, { open: true, d, avoid: used }); used.push(id); return mk(id); });
@@ -555,8 +564,8 @@
             if (pass) { if (!F().rev[tid] || (F().reopen[tid] || 0) > 0) schedule(tid); delete F().why[tid]; }
             save();
             after(tid, pass ? '¡Aprobaste el test del subtema!' : 'Todavía no apruebas el test', `${t.title} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %, necesitas ${UM.pruebaSubtema} %)`,
-              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `El subtema queda completo. Volverá en repasos a los ${REVD} días.` : 'Revisa abajo qué fallaste; la práctica independiente te va a ayudar. Puedes repetir el test cuando quieras: las preguntas serán otras.'}</p></div>
-              <h2>Revisión</h2>${review(rs)}`);
+              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `El subtema queda completo. Mañana te toca un repaso corto para que no se te olvide; después vuelve cada vez más espaciado.` : 'Es normal necesitar varios intentos. Practica lo que fallaste y repite el test cuando quieras: las preguntas serán otras. Abajo está la revisión.'}</p></div>`,
+              pass ? sigue(tid) : refuerza(tid), `<h2>Revisión</h2>${review(rs)}`);
           } });
       }
       go('#/tema/' + tid);
@@ -590,8 +599,8 @@
             if (sc.pct < UM.exoneracion) why.push(`acertaste ${sc.pct} % y se necesita ${UM.exoneracion} %`);
             if (sc.hiWrong.length) why.push(`respondiste ${plural(sc.hiWrong.length, 'pregunta', 'preguntas')} con certeza alta y sin acertar`);
             after(tid, pass ? '¡Saltaste este subtema!' : 'Todavía no lo saltas', `${t.title} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %)`,
-              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? `Quedó aprobado y sale de tu ruta. Volverá en repasos a los ${REVD} días; si fallas allí o en un simulacro, se reabre.` : `No apruebas porque ${why.join(' y ')}. Puedes volver a intentarlo en ${UM.reintentoHoras} horas o después de practicar este subtema.`}</p></div>
-              <h2>Revisión</h2>${review(rs)}`);
+              `<div class="card ${pass ? 'unlocked' : ''}"><p class="small muted">${pass ? 'Quedó aprobado y sale de tu ruta. Mañana te toca un repaso corto; si fallas allí o en un simulacro, se reabre.' : `No apruebas porque ${why.join(' y ')}. Puedes volver a intentarlo en ${UM.reintentoHoras} horas o después de practicar este subtema.`}</p></div>`,
+              pass ? sigue(tid) : `<a class="btn primary" href="#/tema/${tid}">Empezar el subtema</a>`, `<h2>Revisión</h2>${review(rs)}`);
           } });
       });
     };
@@ -603,7 +612,7 @@
       if (!pend.length) { setView(`${backLink(MAT_URL, NAME)}<h1>${esc(nv.name)}</h1><div class="card empty">Ya completaste todos los subtemas de esta parte.</div>`); return; }
       // 3 preguntas por subtema; si quedan pocos subtemas, más por cada uno para que sean al menos 8.
       const per = Math.max(3, Math.ceil(8 / pend.length)), unidad = isUnit(nv) ? 'la unidad' : 'el nivel';
-      exoIntro(`Exonerar ${unidad}`, nv.name, `<li>${pend.length * per} preguntas: ${per} por cada subtema pendiente (${pend.map(id => TOPIC[id].codigo).join(', ')}), con ${MIXT}.</li>
+      exoIntro(`Saltar ${unidad} con una prueba`, nv.name, `<li>${pend.length * per} preguntas: ${per} por cada subtema pendiente (${pend.map(id => TOPIC[id].codigo).join(', ')}), con ${MIXT}.</li>
           ${pend.length > 1 ? `<li>Los subtemas que respondas perfecto quedan aprobados aunque ${unidad === 'la unidad' ? 'la unidad' : 'el nivel'} no.</li>` : ''}`, uid, pend, MAT_URL, () => {
         const items = [];
         enPrueba(() => pend.forEach(tid => {
@@ -611,7 +620,7 @@
           const used = []; MIX.slice(0, 3).forEach(([k, d]) => { const id = (k === 'fig' ? pickQ(tid, { fig: true, d, avoid: used, strict: true }) : pickQ(tid, { kinds: [k], d, avoid: used, strict: true })) || pickQ(tid, { d, avoid: used }); used.push(id); items.push(mk(id)); });
         }));
         const its = shuffle(items);
-        runSession({ title: 'Exonerar ' + nv.name, back: MAT_URL, backLabel: 'Salir (no se guarda)', next: listNext(its), immediate: false, conf: true, idk: true, recMode: 'test', progress: r => [r.length + 1, its.length],
+        runSession({ title: 'Prueba para saltar · ' + nv.name, back: MAT_URL, backLabel: 'Salir (no se guarda)', next: listNext(its), immediate: false, conf: true, idk: true, recMode: 'test', progress: r => [r.length + 1, its.length],
           onDone: rs => {
             const sc = scoreOf(rs), all = sc.pct >= UM.exoneracion && !sc.hiWrong.length, f = F(), ok = [], bad = [];
             pend.forEach(tid => { const x = rs.filter(r => r.t === tid); (all || (x.length && x.every(r => r.ok)) ? ok : bad).push(tid); });
@@ -619,7 +628,7 @@
             (f.exo[uid] = f.exo[uid] || []).push({ ts: now(), pct: sc.pct, pass: all, ok, bad });
             if (!all) f.cool[uid] = now();
             save();
-            setView(`<h1>${all ? `¡Exoneraste ${unidad}!` : 'Exoneración parcial'}</h1><p class="sub">${esc(nv.name)} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %)</p>
+            setView(`<h1>${all ? `¡Saltaste ${unidad}!` : 'Saltaste una parte'}</h1><p class="sub">${esc(nv.name)} · ${sc.ok} de ${sc.n} correctas (${sc.pct} %)</p>
               <div class="grid g2"><div class="card ${ok.length ? 'unlocked' : ''}"><h3>Aprobados (${ok.length})</h3><ul class="small">${ok.map(id => `<li>${esc(tname(id))}</li>`).join('') || '<li>Ninguno</li>'}</ul></div>
               <div class="card"><h3>Habilitados para estudiar (${bad.length})</h3><p class="small muted">${bad.length ? 'Solo estos quedan en tu ruta.' : ''}${sc.hiWrong.length ? ' Hubo respuestas incorrectas con certeza alta: revisa las ideas a corregir.' : ''}</p><ul class="small">${bad.map(id => `<li><a href="#/tema/${id}">${esc(tname(id))}</a></li>`).join('') || '<li>Ninguno</li>'}</ul></div></div>
               <h2>Revisión</h2>${review(rs)}<div class="row" style="margin-top:16px"><a class="btn primary" href="${MAT_URL}">Ver mi ruta</a><a class="btn" href="#/hoy">Hoy</a></div>`);
@@ -636,8 +645,8 @@
       const pre = F().pre[uid];
       setView(`${backLink(MAT_URL, NAME)}<h1>Examen de ${esc(nv.name)}</h1><p class="sub">Vuelve a medir la unidad con preguntas nuevas, como un segundo diagnóstico.</p>
         <div class="card"><ul><li>${ts.length * 2} preguntas: 2 por subtema (una conceptual o de gráfica y un problema).</li><li>Sin pistas; con tu nivel de certeza.</li>
-        <li>Al final se calcula tu <b>ganancia normalizada</b> $g = \\dfrac{\\text{después} - \\text{antes}}{100 - \\text{antes}}$, comparando con tu diagnóstico${pre ? ` (${pre.pct} % en esta unidad)` : ''}.</li></ul>
-        <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`.replace(/\$g = [^$]+\$/, m => L.tex(m)));
+        <li>Al final verás <b>cuánto mejoraste</b> desde tu diagnóstico${pre ? ` (${pre.pct} % en esta unidad)` : ''}.</li></ul>
+        <div class="row"><button class="btn primary" id="go">Empezar</button></div></div>`);
       $('#go').onclick = () => {
         const items = [];
         enPrueba(() => ts.forEach(tid => { const a = pickQ(tid, { kinds: ['concepto', 'grafica'], d: 2 }); items.push(mk(a)); items.push(mk(pickQ(tid, { kinds: ['problema', 'pasos'], d: 3, avoid: [a] }))); }));
@@ -650,7 +659,7 @@
             const lvl = g == null ? '' : g >= 0.7 ? 'alta' : g >= 0.3 ? 'media' : 'baja';
             setView(`<h1>Examen de ${esc(nv.name)}</h1><p class="sub">${sc.ok} de ${sc.n} correctas · ${sc.pct} %</p>
               <div class="card hero"><h3>${p0 != null ? `Antes ${p0} % → ahora ${sc.pct} %` : `Resultado: ${sc.pct} %`}</h3>
-              <p class="muted">${g != null ? `Ganancia normalizada g = <b class="gain">${L.t(Math.round(g * 100) / 100)}</b> (${lvl}). Es la fracción de lo que te faltaba que ya aprendiste: 0,3 a 0,7 es una ganancia media y más de 0,7, alta.` : 'No hay un diagnóstico previo de esta unidad para comparar.'}</p></div>
+              <p class="muted">${g != null ? (g < 0 ? 'Esta vez salió más bajo que en el diagnóstico. Repasa abajo lo que falló.' : `Recuperaste el <b class="gain">${Math.round(g * 100)} %</b> de lo que te faltaba (mejora ${lvl}). De 30 % a 70 % es una mejora media; más de 70 %, alta.`) : 'No hay un diagnóstico previo de esta unidad para comparar.'}</p></div>
               ${rs.some(r => !r.ok) ? '<p class="small">Los subtemas con las dos preguntas falladas vuelven hoy a tus repasos.</p>' : ''}
               <h2>Revisión</h2>${review(rs)}<div class="row" style="margin-top:16px"><a class="btn primary" href="${MAT_URL}">Ver mi ruta</a>${SIMS().map((s, k) => `<button class="btn" data-sim="${k}">${esc(s.label)}</button>`).join('')}</div>`);
             enterView(); A.app().querySelectorAll('[data-sim]').forEach(b => b.onclick = () => SIMS()[+b.dataset.sim].start());
@@ -843,7 +852,7 @@
       EXT.mezclaCard = p => {
         const md = mezclaDue(); if (!md) return '';
         const txt = md.motivo === 'examen' ? `Faltan ${plural(md.faltan, 'día', 'días')} para tu examen. Un ejercicio de cada subtema aprobado, mezclados como en el examen.` : 'Un ejercicio de cada subtema aprobado, mezclados: así practicas reconocer qué método usar.';
-        return `<div class="card mission"><h3>Repaso mezclado de ${esc(NAME)}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso acumulativo</p><p class="muted small">${txt}</p><a class="btn ${p}" href="#/mezcla/${SID}">Empezar</a></div>`;
+        return `<div class="card mission" data-k="mezcla"><h3>Repaso mezclado de ${esc(NAME)}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso acumulativo</p><p class="muted small">${txt}</p><a class="btn ${p}" href="#/mezcla/${SID}">Empezar</a></div>`;
       };
     }
 
@@ -859,20 +868,20 @@
     RT.idea = k => {
       if (!MIS[k] || !A.isUnlocked(SID)) return go('#/hoy');
       const m = F().misc[k] || {}, pool = misQids(k), tp = m.topic && TOPIC[m.topic] ? m.topic : null;
-      setView(`${backLink('#/hoy', 'Hoy')}<h1>Misión: corrige una idea</h1><p class="sub">Respondiste con mucha seguridad algo que se basa en esta idea. Es lo primero que conviene corregir: una idea equivocada y segura bloquea todo lo que viene después.</p>
+      setView(`${backLink('#/hoy', 'Hoy')}<h1>Corrige una idea</h1><p class="sub">Respondiste con mucha seguridad algo que se basa en esta idea. Es lo primero que conviene corregir: una idea equivocada y segura bloquea todo lo que viene después.</p>
         <div class="card board"><h4>La idea equivocada</h4><p><b>«${esc(MIS[k].t)}»</b></p><h4>${TX.idea}</h4><p>${L.tex(MIS[k].exp)}</p>${tp ? `<p class="small">Más en <a href="#/tema/${tp}">${esc(tname(tp))}</a>.</p>` : ''}</div>
-        <div class="card"><h3>Comprueba que ya la corregiste</h3><p class="small muted">4 preguntas que suelen engañar con esta idea. Superas la misión con 3 de 4 y sin respuestas incorrectas dadas con certeza alta.</p>
+        <div class="card"><h3>Comprueba que ya la corregiste</h3><p class="small muted">4 preguntas que suelen engañar con esta idea. La superas con 3 de 4 y sin respuestas incorrectas dadas con certeza alta.</p>
         ${pool.length ? '<button class="btn primary" id="go">Empezar</button>' : '<p class="small">No hay preguntas cargadas para esta idea.</p>'}</div>`);
       const g = $('#go'); if (!g) return;
       g.onclick = () => {
         const items = shuffle(pool).slice(0, 4); while (items.length < 4 && pool.length) items.push(shuffle(pool)[0]);
         const its = items.map(id => mk(id));
-        runSession({ title: 'Misión: ' + MIS[k].t, back: '#/hoy', next: listNext(its), immediate: true, conf: true, idk: true, progress: r => [r.length + 1, its.length], nextLabel: r => (r.length < its.length ? 'Siguiente' : 'Ver resultado'),
+        runSession({ title: 'Corrige una idea · ' + MIS[k].t, back: '#/hoy', next: listNext(its), immediate: true, conf: true, idk: true, progress: r => [r.length + 1, its.length], nextLabel: r => (r.length < its.length ? 'Siguiente' : 'Ver resultado'),
           onDone: rs => {
             const sc = scoreOf(rs), pass = sc.ok >= 3 && !sc.hiWrong.length, mm = F().misc[k] || (F().misc[k] = { n: 0, hi: 0 });
             if (pass) mm.resolved = now();
             save();
-            setView(`<h1>${pass ? '¡Idea corregida!' : 'Todavía no'}</h1><p class="sub">${sc.ok} de ${sc.n} correctas</p><div class="card ${pass ? 'unlocked' : ''}"><p class="muted">${pass ? 'La misión sale de tu plan. Si la idea vuelve a aparecer con certeza alta, regresará.' : 'Relee la explicación y vuelve a intentarlo: las preguntas serán otras.'}</p></div>
+            setView(`<h1>${pass ? '¡Idea corregida!' : 'Todavía no'}</h1><p class="sub">${sc.ok} de ${sc.n} correctas</p><div class="card ${pass ? 'unlocked' : ''}"><p class="muted">${pass ? 'Sale de tu plan. Si la idea vuelve a aparecer con certeza alta, regresará.' : 'Relee la explicación y vuelve a intentarlo: las preguntas serán otras.'}</p></div>
               <div class="row" style="margin-top:16px"><a class="btn primary" href="#/hoy">Volver a Hoy</a>${pass ? '' : `<a class="btn" href="#/idea/${SID}/${k}">Intentar otra vez</a>`}</div>`);
             enterView();
           } });
@@ -894,13 +903,13 @@
       const out = [], om = openMis(), dr = dueRev();
       let prim = canPrimary;
       const p = () => { const r = prim; prim = false; return r ? 'primary' : ''; };
-      if (om.length) { const [k] = om[0]; out.push(`<div class="card mission"><h3>Corrige una idea: «${esc(MIS[k].t)}»</h3><p class="meta">${sw(FS)}${esc(NAME)} · Misión prioritaria</p><p class="muted small">Respondiste con mucha seguridad algo que se basa en esta idea. Las concepciones erróneas van primero porque bloquean lo demás.</p><a class="btn ${p()}" href="#/idea/${SID}/${k}">Corregir la idea</a></div>`); }
-      if (dr.length) out.push(`<div class="card mission"><h3>Repaso de ${esc(NAME)}: ${plural(dr.length, 'subtema', 'subtemas')}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso espaciado</p><p class="muted small">${dr.slice(0, 3).map(t => esc(TOPIC[t].title)).join(', ')}${dr.length > 3 ? '…' : ''}. Mezclados, para que el examen no te sorprenda.</p><a class="btn ${p()}" href="#/frepaso/${SID}">Repasar</a></div>`);
+      if (om.length) { const [k] = om[0]; out.push(`<div class="card mission" data-k="idea"><h3>Corrige una idea: «${esc(MIS[k].t)}»</h3><p class="meta">${sw(FS)}${esc(NAME)} · Idea equivocada</p><p class="muted small">Respondiste con mucha seguridad algo que se basa en esta idea. Corregirla pronto ayuda a entender lo que sigue.</p><a class="btn ${p()}" href="#/idea/${SID}/${k}">Corregir la idea</a></div>`); }
+      if (dr.length) out.push(`<div class="card mission" data-k="repaso"><h3>Repaso de ${esc(NAME)}: ${plural(dr.length, 'subtema', 'subtemas')}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Repaso espaciado</p><p class="muted small">${dr.slice(0, 3).map(t => esc(TOPIC[t].title)).join(', ')}${dr.length > 3 ? '…' : ''}. Mezclados, para que el examen no te sorprenda.</p><a class="btn ${p()}" href="#/frepaso/${SID}">Repasar</a></div>`);
       if (EXT.mezclaCard) { const mc = EXT.mezclaCard('__P__'); if (mc) out.push(mc.replace('__P__', p())); }
       const ue = NIV.find(n => !n.base && n.topics.every(id => done(id) || TOPIC[id].pending) && !(F().unit[n.id] || []).length);
-      if (ue) out.push(`<div class="card mission"><h3>Examen de ${esc(ue.name.split(' · ')[0])}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Re-diagnóstico</p><p class="muted small">Completaste la unidad. El examen mide cuánto mejoraste desde el diagnóstico (ganancia normalizada).</p><a class="btn ${p()}" href="#/unidad/${SID}/${ue.id}">Hacer el examen</a></div>`);
+      if (ue) out.push(`<div class="card mission" data-k="unidad"><h3>Examen de ${esc(ue.name.split(' · ')[0])}</h3><p class="meta">${sw(FS)}${esc(NAME)} · Examen de la unidad</p><p class="muted small">Completaste la unidad. Este examen mide cuánto mejoraste desde el diagnóstico.</p><a class="btn ${p()}" href="#/unidad/${SID}/${ue.id}">Hacer el examen</a></div>`);
       const sd = simDue();
-      if (sd) { const sm = cfg.simCard ? cfg.simCard(C) : null; if (sm) out.push(`<div class="card mission"><h3>${esc(sm.title)}</h3><p class="meta">${sw(FS)}${esc(NAME)} · ${esc(sm.meta)}</p><p class="muted small">${sd} ${sm.text}</p><button class="btn ${p()}" data-fsim="${SID}">Empezar el simulacro</button></div>`); }
+      if (sd) { const sm = cfg.simCard ? cfg.simCard(C) : null; if (sm) out.push(`<div class="card mission" data-k="sim"><h3>${esc(sm.title)}</h3><p class="meta">${sw(FS)}${esc(NAME)} · ${esc(sm.meta)}</p><p class="muted small">${sd} ${sm.text}</p><button class="btn ${p()}" data-fsim="${SID}">Empezar el simulacro</button></div>`); }
       return out;
     };
     EXT.hoyBind = () => { A.app().querySelectorAll(`[data-fsim="${SID}"]`).forEach(b => b.onclick = () => { const sm = cfg.simCard && cfg.simCard(C); if (sm) sm.start(); }); };

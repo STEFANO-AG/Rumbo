@@ -3,7 +3,7 @@
  *  - el diagnóstico A–D con el mismo algoritmo adaptativo que Química (qui-diag.js, subj 'len'): bases solo si hacen
  *    falta, comprensión lectora con puerta de lectura (mide palabras por minuto), razonamiento y escritura indirecta;
  *    pausable y con un máximo de minutos del temario;
- *  - el índice de certeza (CRI): respuesta incorrecta dicha con mucha seguridad = «error de razonamiento arraigado»;
+ *  - el índice de certeza (CRI): respuesta incorrecta dicha con mucha seguridad = «idea equivocada»;
  *  - los pasos de cada subtema según la especificación: clase, ejemplos citando líneas, práctica guiada con 3 pistas,
  *    práctica independiente en 3 niveles, errores frecuentes, práctica de escritura con rúbrica (1.3, 3.1 y 3.2),
  *    test (80 %) y repasos a los 1, 3, 7 y 14 días;
@@ -109,7 +109,7 @@
     why: false,
     mix: [['concepto', 2], ['problema', 2], ['pasos', 3]],
     mixText: 'al menos una literal o de identificación, una inferencial o de corrección y una crítica o de aplicación',
-    crit: { erronea: ['teo', 'Error de razonamiento arraigado'] },
+    
     // Pasos (especificación §4–5): sin el paso de preguntas conceptuales de las ciencias (3); con la escritura (9).
     stepOrder: [1, 2, 4, 5, 6, 9, 7, 8],
     stepSkip: (tid, k) => k === 3 || (k === 9 && !(CC[tid] && CC[tid].escritura)),
@@ -202,7 +202,7 @@
       s2: 'qué te piden, dónde está la evidencia (con el número de línea), por qué la correcta lo es y por qué cada distractor falla.',
       s2next: 'práctica guiada',
       s3t: 'Preguntas de comprensión', s3: 'Indicas qué tan seguro estás de cada respuesta.',
-      abierta: 'de opción múltiple', s6n: '5', idea: 'Lo que dice el texto', conc: 'Preguntas de comprensión', erronea: 'error de razonamiento arraigado'
+      abierta: 'de opción múltiple', s6n: '5', idea: 'Lo que dice el texto', conc: 'Preguntas de comprensión'
     },
     extend: C => {
       const { A, L, FS, EXT, UM, MIS, NIV, F, ST, nivelOf, tname, plural, save, now, freshSeed, placeP, PILL, route, CRIT, criPill, runSession, review, mathDone, done, exhausted } = C;
@@ -481,7 +481,7 @@
             ${(A.S.exams || []).some(esViejo) && !A.isUnlocked('len') ? '<div class="notice">Lenguaje cambió por completo. Tu diagnóstico anterior quedó como «versión anterior» y no cuenta: tienes que repetirlo.</div>' : ''}
             <div class="card"><h3>Cómo funciona</h3><ul>
               ${PT.map(x => `<li><b>${esc(x.nombre)}</b>${x.id === 'A' ? ': lectura literal, vocabulario, la oración y los signos básicos. Solo aparece si otra parte muestra que hace falta.' : x.id === 'B' ? ': textos de distinto tipo y longitud con preguntas literales, inferenciales y críticas. Cada texto se lee completo antes de ver las preguntas, y se mide tu velocidad de lectura.' : x.id === 'C' ? ': premisas y conclusiones, deducción, supuestos, argumentos y falacias.' : ': párrafos, puntuación, concordancia, mejorar oraciones y completar oraciones.'}</li>`).join('')}
-              <li><b>Tu certeza:</b> después de cada respuesta dices qué tan seguro estás (1 a 5). Correcta y segura: dominas. Correcta pero insegura: conocimiento frágil. Incorrecta e insegura: te falta conocerlo. <b>Incorrecta y muy segura: un error de razonamiento arraigado</b>, lo primero que vas a corregir.</li>
+              <li><b>Tu certeza:</b> después de cada respuesta dices qué tan seguro estás (1 a 5). Correcta y segura: dominas. Correcta pero insegura: lo sabes a medias. Incorrecta e insegura: te falta conocerlo. <b>Incorrecta y muy segura: una idea equivocada</b>, lo primero que vas a corregir.</li>
               <li><b>Se adapta:</b> empieza en dificultad media; si aciertas, sube; si fallas, baja y revisa lo que ese subtema necesita. Cada subtema que se evalúa lleva al menos ${DGC.itemsPorSubtema || 3} preguntas. En total, como máximo ${maxI}.</li>
               <li>Si no sabes, toca <b>No lo sé</b> en vez de adivinar. Para pausar, toca «Guardar y salir».</li></ul>
               <p class="small muted">Se inspira en la forma de evaluar de ${PT.map(x => x.inspiracion).filter(Boolean).join('; ')}. Esas pruebas están protegidas: ningún texto ni pregunta está copiado; todos son originales.</p>
@@ -543,7 +543,7 @@
           const ts = nv.topics.filter(t => TOPIC[t] && !TOPIC[t].pending); if (!ts.length) return '';
           return `<tr><th colspan="4" style="text-align:left">${esc(nv.name)}</th></tr>` + ts.map(t => {
             const v = P[t] || {}, xs = its.filter(x => x.t === t && !x.sondeo), how = v.how && HOW[v.how] ? HOW[v.how] : '';
-            return `<tr><td><a href="#/tema/${t}">${esc(tname(t))}</a></td><td class="tnum">${xs.length ? `${xs.filter(x => x.ok).length}/${xs.length}${how ? `<br><span class="small muted">${esc(how)}</span>` : ''}` : `<span class="small muted">${esc(how || 'sin evaluar')}</span>`}</td><td>${lvlPill(t)}${v.hiMis ? ' <span class="pill teo">error arraigado</span>' : ''}${v.fragil ? ' <span class="pill gui">frágil</span>' : ''}</td><td>${criCell(t)}</td></tr>`;
+            return `<tr><td><a href="#/tema/${t}">${esc(tname(t))}</a></td><td class="tnum">${xs.length ? `${xs.filter(x => x.ok).length}/${xs.length}${how ? `<br><span class="small muted">${esc(how)}</span>` : ''}` : `<span class="small muted">${esc(how || 'sin evaluar')}</span>`}</td><td>${lvlPill(t)}${v.hiMis ? ' <span class="pill teo">idea equivocada</span>' : ''}${v.fragil ? ' <span class="pill gui">frágil</span>' : ''}</td><td>${criCell(t)}</td></tr>`;
           }).join('');
         }).join('');
         const misAll = Object.entries(ex.misc || {}).filter(([k]) => MIS[k]).sort((a, b) => b[1].hi - a[1].hi || b[1].n - a[1].n);
@@ -554,18 +554,18 @@
         setView(`${backLink('#/simulacros', 'Simulacros')}<h1>Diagnóstico de Lenguaje</h1><p class="sub">${fmtDateTime(ex.finished)} · ${its.length} preguntas · ${ex.minutes || 0} min</p>
           ${first ? `<div class="card unlocked"><span class="lockicon">${icon('unlock')}</span><div><h3>Desbloqueaste Lenguaje</h3><p class="small muted">Ya puedes estudiar sus subtemas, practicar, usar las tarjetas y hacer simulacros.</p></div><a class="btn" href="#/materia/len">Ir a Lenguaje</a></div>` : ''}
           <div class="card hero"><h3>${!nT ? 'Tu ruta de Lenguaje está completa' : allFast ? 'Dominas lo que se evaluó: confírmalo con los tests para saltar' : 'Empiezas en: ' + esc(tname(nT.id))}</h3>
-            <p class="muted">${allFast ? 'Todos los subtemas salieron dominados. Para que queden aprobados, haz el test para saltar cada uno o exonera unidades completas desde la página de Lenguaje. ' : ''}Tu ruta tiene ${plural(r.length, 'subtema', 'subtemas')}${nBase ? `, ${nBase === 1 ? 'incluida 1 base' : `incluidas ${nBase} bases`} del Nivel 0` : ''}: unas <b>${L.t(ex.hours)} horas</b> de estudio. ${ex.n0 ? 'Varias respuestas mostraron que conviene empezar desde las bases: <b>tu ruta incluye todo el Nivel 0</b>. ' : ''}${matFirst() ? 'Como Matemática todavía no es competente (y es habilitante), tu plan diario le da más tiempo a Matemática. ' : ''}El número de aciertos no es una nota: las preguntas se adaptaron a ti.</p>
+            <p class="muted">${allFast ? 'Todos los subtemas salieron dominados. Para que queden aprobados, haz el test para saltar cada uno o salta unidades completas desde la página de Lenguaje. ' : ''}Tu ruta tiene ${plural(r.length, 'subtema', 'subtemas')}${nBase ? `, ${nBase === 1 ? 'incluida 1 base' : `incluidas ${nBase} bases`} del Nivel 0` : ''}: unas <b>${L.t(ex.hours)} horas</b> de estudio. ${ex.n0 ? 'Varias respuestas mostraron que conviene empezar desde las bases: <b>tu ruta incluye todo el Nivel 0</b>. ' : ''}${matFirst() ? 'Como Matemática todavía no es competente (y es habilitante), tu plan diario le da más tiempo a Matemática. ' : ''}El número de aciertos no es una nota: las preguntas se adaptaron a ti.</p>
             <div class="row"><a class="btn light" href="#/materia/len">Ver mi ruta</a><a class="btn ghost" href="#/hoy">Mi plan de hoy</a></div></div>
           ${fin ? `<p class="small muted">${fin}</p>` : ''}
           <div class="grid g3" style="margin-top:16px">
             <div class="card"><h3>Por partes</h3>${pts.length ? pts.map(([, v]) => `<p class="small" style="margin:4px 0">${esc(v.nombre)}: <b>${v.ok}/${v.n}</b></p>`).join('') : '<p class="small muted">Sin preguntas.</p>'}</div>
-            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Incorrecta y dicha con mucha seguridad: error de razonamiento arraigado (va primero).</p></div>
+            <div class="card"><h3>Tu certeza</h3><p class="small" style="margin:4px 0">${criPill('domina')} ${c.domina || 0} · ${criPill('fragil')} ${c.fragil || 0}</p><p class="small" style="margin:4px 0">${criPill('falta')} ${c.falta || 0} · ${criPill('erronea')} ${c.erronea || 0}</p><p class="small muted">Incorrecta y dicha con mucha seguridad: idea equivocada (conviene corregirla pronto).</p></div>
             <div class="card"><h3>Velocidad de lectura</h3>${ex.ppm ? `<p class="score">${ex.ppm}<small> palabras por minuto</small></p><p class="small">${esc(banda)}</p>` : '<p class="small muted">No se midió (no leíste textos completos).</p>'}<p class="small muted">${esc(VEL.referencia || '')}</p></div></div>
           <h2>Errores de razonamiento detectados</h2><div class="card">${misAll.length ? misAll.map(misCard).join('') : '<p class="small muted" style="margin:0">No apareció ningún tipo de error repetido. Igual los verás explicados en cada subtema.</p>'}</div>
           <h2>Nivel por subtema</h2><div class="card"><div class="tw"><table class="report"><tr><th>Subtema</th><th>Aciertos</th><th>Ubicación</th><th>Respuestas (✓/✗ y certeza)</th></tr>${rows}</table></div>
-            <p class="small muted">Menos de ${UM.teoria} %: empiezas por la clase. ${UM.teoria}–${UM.dominio - 1} %: práctica guiada. ${UM.dominio} % o más, con seguridad y sin errores arraigados: dominado (lo saltas con su test).</p></div>
+            <p class="small muted">Menos de ${UM.teoria} %: empiezas por la clase. ${UM.teoria}–${UM.dominio - 1} %: práctica guiada. ${UM.dominio} % o más, con seguridad y sin ideas equivocadas dichas con seguridad: dominado (lo saltas con su test).</p></div>
           <h2>Tu plan</h2><div class="card"><ol class="small">${r.slice(0, 10).map(x => `<li><a href="#/tema/${x.tid}">${esc(tname(x.tid))}</a> · ${x.kind === 'base' ? 'base del Nivel 0' : x.kind === 'rapida' ? 'hacer el test para saltarlo' : placeP(x.tid) === 'guiada' ? 'desde la práctica guiada' : 'desde la clase'}</li>`).join('')}${r.length > 10 ? `<li class="more">y ${r.length - 10} más</li>` : ''}</ol>
-            <p class="small muted">Al terminar cada unidad harás un examen de la unidad con textos nuevos y se calcula tu ganancia normalizada g = (después − antes) / (100 − antes).</p></div>
+            <p class="small muted">Al terminar cada unidad harás un examen de la unidad con textos nuevos, que te dice cuánto mejoraste.</p></div>
           <details class="card"><summary><h3 style="display:inline">Revisión de respuestas</h3></summary>${review(its.filter(x => Q[x.q]).map(x => ({ qid: x.q, seed: x.seed, t: x.t, ok: x.ok, conf: x.conf || 1, cri: criOf(x), idk: !!x.idk, sel: x.a, val: '', unit: '', mis: x.mis })))}</details>`);
       };
 

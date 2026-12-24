@@ -1,3 +1,21 @@
+# Todas las materias como Matemática y una guía clara de qué hacer (24-12-2026)
+
+## Física, Química y Lenguaje
+- **Lecciones desde cero en los 69 subtemas** (24 de Física, 20 de Química y 25 de Lenguaje): un caso concreto, el método, otro ejemplo, el error típico, un truco para recordarlo y un ejercicio para ti.
+- **Explicación paso a paso en cada ejercicio**, con una pregunta que puedes abrir en cada paso.
+- **Fichas en el Formulario** para las cuatro materias, enlazadas desde las lecciones y las explicaciones con el mismo estilo de enlace de toda la web. Lenguaje incluye las 21 falacias, cada una con la pregunta que la delata y con cuál se confunde.
+- **La escalera de refuerzo ahora funciona en Química y Lenguaje.** Estaba escrita, pero un error en el orden de carga la dejaba apagada.
+
+## Qué hacer ahora
+- **Hoy muestra una sola cosa.** Lo demás queda plegado en «Después, si te queda tiempo». El orden: repaso que vence, refuerzo, siguiente tema de tu ruta.
+- **Un tema que nunca estudiaste ya no aparece como repaso.** Lo que fallaste en el diagnóstico espera a que abras su clase.
+- **Cada subtema empieza con «Ahora te toca»** y un botón. La lista de pasos y la prueba para saltarlo siguen ahí, sin estorbar.
+- **Al terminar un test** se ve primero si aprobaste y el botón a lo siguiente. La revisión va debajo.
+- **El avance cuenta subtemas listos** y sube cada vez que apruebas uno. Antes contaba solo los de nivel 4 y no incluía las bases.
+- **Primera vez:** un solo botón, «Empezar con Matemática», y la bienvenida pregunta la fecha de tu examen (se puede saltar).
+- **Palabras de colegio:** «idea equivocada» en vez de «concepción errónea», «saltar la unidad» en vez de «exonerar» y «recuperaste el 40 % de lo que te faltaba» en vez de «ganancia normalizada».
+- El diagnóstico de Matemática no cambia.
+
 # Correcciones de contenido en Física, Química y Lenguaje (24-12-2026)
 
 Se revisó cada plantilla contra fuentes (OpenStax, DPD y Ortografía de la RAE, DLE, OPS y datos CIAAW/NIST). Cambia el texto o los números de los ejercicios que tenían un error.

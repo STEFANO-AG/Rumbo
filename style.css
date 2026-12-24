@@ -111,7 +111,7 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
 .meta .sw{margin-right:8px;vertical-align:.02em}
 
 /* ---------- Botones ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;text-decoration:none;-webkit-user-select:none;user-select:none;
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 16px;border-radius:var(--r-md);border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font-weight:600;text-decoration:none;-webkit-user-select:none;user-select:none;
   transition:transform var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out)}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -191,7 +191,7 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
    sale hacia un lado (--dx-out) y el nuevo entra desde el otro (--dx). */
 body.onboarding .topbar,body.onboarding .sidebar{display:none}
 body.onboarding main{max-width:none;padding:0}
-.intro{position:relative;overflow:hidden;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:24px;padding:max(48px,10vh) 16px 48px;
+.intro{position:relative;overflow:hidden;overflow:clip;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:24px;padding:max(48px,10vh) 16px 48px;
   background:linear-gradient(160deg,var(--intro-a),var(--intro-b));animation:intro-fade 400ms var(--ease-out) both}
 /* Un brillo grande que se mueve muy despacio detrás de la tarjeta (solo transform: barato para la compu). */
 .intro::before{content:"";position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;border-radius:var(--r-pill);pointer-events:none;
@@ -727,3 +727,20 @@ table.demo th{background:var(--surface2);font-size:.85rem}
 .ebar .bar{height:10px;margin:0}
 .ebar .bar i{background:var(--bad)}
 @media (max-width:520px){.ebar{grid-template-columns:100px 1fr 28px}.mchip{font-size:.78rem}}
+
+/* Hoy: una sola cosa a la vista; lo demás, plegado */
+.ahora .card.mission{border-left:4px solid var(--accent);padding:24px}
+.ahora .card.mission h3{font-size:1.3rem;line-height:1.3}
+.ahora .btn.primary{min-height:48px;padding-left:24px;padding-right:24px}
+.despues{margin-top:16px}
+.despues>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:12px 0;min-height:44px}
+.despues>.grid{margin-top:8px}
+/* Subtema: el paso que toca, arriba; la lista de pasos, plegada */
+.paso-ahora{border-left:4px solid var(--accent);margin-bottom:16px}
+.paso-ahora h2{margin:0 0 4px}
+.paso-ahora p{margin:0 0 8px}
+.paso-ahora .btn.primary{min-height:48px;padding-left:24px;padding-right:24px}
+.pasos{margin-bottom:16px}
+.pasos .steps{box-shadow:none;border:0;padding:0}
+/* clip: con hidden, el foco del celular podía correr la bienvenida hacia un lado */
+.card.hero a:not([class]),.card.hero a:not([class]):hover{color:inherit}

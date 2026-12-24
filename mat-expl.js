@@ -211,11 +211,12 @@
   const lecPasos = ps => (ps || []).length ? `<ol class="xp-pasos">${ps.map(p => `<li class="xp-paso"><div class="xp-t">${src(p.t)}</div>${p.por ? `<details class="xp-por"><summary>${src(p.por[0])}</summary><div class="xp-pa">${src(p.por[1])}</div></details>` : ''}</li>`).join('')}</ol>` : '';
   const lecP = s => (s ? `<p class="xp-p">${src(s)}</p>` : '');
   const lecFig = f => (!f ? '' : typeof f === 'string' ? f : L.fig ? L.fig(f) : '');
-  function leccionUna(l) {
+  // len: Lenguaje no tiene números ni símbolos, y sus títulos lo dicen.
+  function leccionUna(l, len) {
     let h = `<div class="board lec">${l.t ? `<h4 class="lec-t">${src(l.t)}</h4>` : ''}`;
     h += `<h4>Para qué sirve</h4>${lecP(l.para)}`;
-    if ((l.palabras || []).length) h += `<h4>Palabras y símbolos nuevos</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
-    if (l.concreto) h += `<h4>Un caso con números fáciles</h4>${lecP(l.concreto.t)}${lecFig(l.concreto.fig)}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
+    if ((l.palabras || []).length) h += `<h4>${len ? 'Palabras nuevas' : 'Palabras y símbolos nuevos'}</h4><ul>${l.palabras.map(([a, b]) => `<li><b>${src(a)}:</b> ${src(b)}</li>`).join('')}</ul>`;
+    if (l.concreto) h += `<h4>${len ? 'Un caso concreto' : 'Un caso con números fáciles'}</h4>${lecP(l.concreto.t)}${lecFig(l.concreto.fig)}${lecPasos(l.concreto.pasos)}${lecP(l.concreto.cierre)}`;
     if (l.metodo) h += `<h4>El método general</h4>${lecP(l.metodo.t)}${lecFig(l.metodo.fig)}${lecPasos(l.metodo.pasos)}${l.metodo.conecta ? `<p class="xp-p"><b>Conexión con el caso:</b> ${src(l.metodo.conecta)}</p>` : ''}`;
     if (l.ejemplo2) h += `<h4>Otro ejemplo: ${src(l.ejemplo2.cambia)}</h4>${lecP(l.ejemplo2.t)}${lecFig(l.ejemplo2.fig)}${lecPasos(l.ejemplo2.pasos)}${lecP(l.ejemplo2.cierre)}`;
     if (l.error) h += `<h4>Error típico</h4>${lecP(l.error)}`;
@@ -228,11 +229,11 @@
   M.claseDe = (tid, resumen) => {
     const ls = window.RUMBO_GUIA && window.RUMBO_GUIA.lecciones[tid];
     if (!ls || !ls.length) return resumen || '';
-    return M.leccionSrc(ls) + (resumen ? `<details class="lec-res"><summary><b>Resumen en la pizarra</b> · para repasar rápido</summary>${resumen}</details>` : '');
+    return M.leccionSrc(ls, /^ln/.test(tid)) + (resumen ? `<details class="lec-res"><summary><b>Resumen en la pizarra</b> · para repasar rápido</summary>${resumen}</details>` : '');
   };
   // La idea clave de un subtema para volver a mirarla tras un error: el método de cada lección, sin los ejemplos.
   M.ideaDe = ls => `<div class="board lec">${[].concat(ls).map(l => `<h4>${src(l.t)}</h4>${lecP(l.metodo && l.metodo.t)}${l.metodo && l.metodo.pasos ? `<ol>${l.metodo.pasos.map(p => `<li>${src(p.t)}</li>`).join('')}</ol>` : ''}`).join('')}</div>`;
-  M.leccionSrc = ls => (Array.isArray(ls) ? ls : [ls]).map(leccionUna).join('');
+  M.leccionSrc = (ls, len) => (Array.isArray(ls) ? ls : [ls]).map(l => leccionUna(l, !!len)).join('');
   // Todos los textos de una lección, con el nombre de la parte (para la verificación).
   M.leccionTextos = l => {
     const out = [], add = (d, s) => { if (s != null && s !== '') out.push([d, s]); }, pasos = (d, ps) => (ps || []).forEach((p, i) => { add(`${d} paso ${i + 1}`, p.t); if (p.por) { add(`${d} paso ${i + 1} (¿Por qué?)`, p.por[0]); add(`${d} paso ${i + 1} (respuesta)`, p.por[1]); } });

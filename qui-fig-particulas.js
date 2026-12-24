@@ -224,7 +224,7 @@
     const q = RQ(), seen = [], ion = ids.some(id => q.parse(id).carga !== 0);
     ids.forEach(id => Object.keys(q.parse(id).comp).forEach(el => { if (!seen.includes(el)) seen.push(el); }));
     let x = 8, yy = y + 8, h = '';
-    const itemW = el => 22 + (el.length + nombreEl(el).length + 1) * 5.4;
+    const itemW = el => 28 + (el.length + nombreEl(el).length + 1) * 6;
     seen.forEach(el => {
       const w = itemW(el);
       if (x + w > Wd - 6) { x = 8; yy += 17; }
@@ -374,8 +374,8 @@
         alts.push('mechero encendido con su llama');
       } else {
         const txt = lec == null ? '0,0' : (typeof lec === 'string' ? lec : num(lec));
-        h += rect(cx - 40, base - 34, 80, 34, 'ql-metal', 4) + rect(cx - 30, base - 28, 60, 18, 'ql-pant', 2);
-        h += `<text class="ql-num" x="${f1(cx)}" y="${base - 15}" text-anchor="middle" style="font-size:13px">${esc(txt)} ${esc(u)}</text>`;
+        h += rect(cx - 40, base - 34, 80, 34, 'ql-metal', 4) + rect(cx - 34, base - 28, 68, 18, 'ql-pant', 2);
+        h += `<text class="ql-num" x="${f1(cx)}" y="${base - 15}" text-anchor="middle" style="font-size:12px">${esc(txt)} ${esc(u)}</text>`;
         h += rect(cx - 30, base - 44, 60, 8, 'ql-metal', 3) + line(cx, base - 36, cx, base - 34, 'ql-marca');
         alts.push(`balanza digital que marca ${txt} ${u}`);
       }
@@ -413,15 +413,15 @@
     metalico: { n: 'Carácter metálico', v: 'abajo', h: 'izquierda' }
   };
   K.tablaPeriodica = s => {
-    const C = 20, ML = 16, MR = 14, X0 = ML, grupos = s.grupos !== false, Y0 = grupos ? 32 : 4, Wd = ML + 18 * C + MR;
+    const C = 20, ML = 16, MR = 14, X0 = ML, grupos = s.grupos !== false, Y0 = grupos ? 38 : 4, Wd = ML + 18 * C + MR;
     const bloques = s.bloques !== false, vacia = !!s.vacia, marcas = s.marcas || {}, res = s.resaltar || [];
     const yF = Y0 + 7 * C + 10;
     const cx = c => X0 + (c - 0.5) * C;
     let h = '', hl = '';
     if (grupos) {
-      for (let g = 1; g <= 18; g++) h += T(cx(g), Y0 - 19, String(g), { sz: 'qf-xs', b: true });
-      ROM.forEach((r, i) => { if (i === 7 || i === 9) return; h += T(i === 8 ? cx(9) : cx(i + 1), Y0 - 6, r, { sz: 'qf-xs', soft: true, tl: r.length > 3 ? C - 1 : null }); });
-      h += `<path class="qt-grp" d="M${f1(X0 + 7 * C + 2)},${Y0 - 14} L${f1(X0 + 7 * C + 2)},${Y0 - 11} L${f1(X0 + 10 * C - 2)},${Y0 - 11} L${f1(X0 + 10 * C - 2)},${Y0 - 14}"/>`;
+      for (let g = 1; g <= 18; g++) h += T(cx(g), Y0 - 25, String(g), { sz: 'qf-xs', b: true });
+      ROM.forEach((r, i) => { if (i === 7 || i === 9) return; h += T(i === 8 ? cx(9) : cx(i + 1), Y0 - 6, r, { sz: 'qf-xs', soft: true, tl: /^V.{3,}/.test(r) ? C - 3 : null }); });
+      h += `<path class="qt-grp" d="M${f1(X0 + 7 * C + 2)},${Y0 - 21} L${f1(X0 + 7 * C + 2)},${Y0 - 17} L${f1(X0 + 10 * C - 2)},${Y0 - 17} L${f1(X0 + 10 * C - 2)},${Y0 - 21}"/>`;
     }
     for (let p = 1; p <= 7; p++) h += T(ML - 8, Y0 + (p - 0.5) * C + 3, String(p), { sz: 'qf-xs', b: true });
     const hay = [];
@@ -461,7 +461,7 @@
     // leyenda
     let H = yF + 2 * C + 10, lx = 8;
     if (bloques) {
-      [['s', 'bloque s'], ['p', 'bloque p'], ['d', 'bloque d'], ['f', 'bloque f']].forEach(([k, t]) => { h += rect(lx, H - 8, 12, 12, 'qt-b qt-' + k) + T(lx + 17, H + 2, t, { anchor: 'start', sz: 'qf-sm' }); lx += 64; });
+      [['s', 'bloque s'], ['p', 'bloque p'], ['d', 'bloque d'], ['f', 'bloque f']].forEach(([k, t]) => { h += rect(lx, H - 8, 12, 12, 'qt-b qt-' + k) + T(lx + 17, H + 2, t, { anchor: 'start', sz: 'qf-sm' }); lx += 70; });
     }
     if (res.length || Object.keys(marcas).length) { h += rect(lx + 2, H - 8, 12, 12, 'qt-hl') + T(lx + 19, H + 2, Object.keys(marcas).length ? 'casilla marcada' : 'resaltado', { anchor: 'start', sz: 'qf-sm' }); }
     H += 12;

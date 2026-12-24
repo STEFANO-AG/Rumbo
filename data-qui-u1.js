@@ -1577,7 +1577,7 @@
         return tt(R, { q, ok: '$' + ok + '$', wr, orden: true,
           why: { ok: 'Los subniveles se llenan en orden creciente de $n + l$; si empatan, va primero el de menor $n$.',
             wr: [{ t: 'Se completa cada nivel $n$, con todos sus subniveles, antes de pasar al siguiente.', mis: 'e-config-3d-antes-4s' }, { t: 'Primero se llenan todos los subniveles $s$, después todos los $p$ y luego los $d$.', mis: 'u1-aufbau' }, { t: 'Se llena primero el subnivel que admite más electrones.', mis: 'u1-aufbau' }, { t: 'Cada elemento tiene su propio orden de llenado.', mis: null }] },
-          sol: 'Orden de las diagonales: $' + A.join(',\\ ') + '$. Respuesta: $' + ok + '$ (la suma $n + l$ decide; a igual suma, primero el de menor $n$).',
+          sol: 'Orden de las diagonales: ' + A.map(x => '$' + x + '$').join(', ') + '. Respuesta: $' + ok + '$ (la suma $n + l$ decide; a igual suma, primero el de menor $n$).',
           fig: null, h: H('la energía de un subnivel crece con $n + l$.', 'calcula $n + l$ de cada subnivel ($s = 0$, $p = 1$, $d = 2$, $f = 3$).', 'a igual $n + l$, va primero el de menor $n$: el $4s$ ($4 + 0$) antes que el $3d$ ($3 + 2$).'),
           key: 'au|' + k });
       } },

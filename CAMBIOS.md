@@ -1,3 +1,15 @@
+# Diseño: nada encimado, pegado ni cortado (24-12-2026)
+
+Stefano mandó dos fotos con fracciones que se tocaban. Se revisaron 135 pantallas y 1773 preguntas en celular, tableta y computadora, midiendo la tinta de cada letra. No cambia ningún enunciado, opción ni clave.
+
+- **Fracciones:** los renglones de un desarrollo, de una tabla o de una lista guardan siempre un espacio mínimo entre sí, según lo que mida cada uno. Los paréntesis que encierran una fracción crecen con ella.
+- **Fórmulas dentro de un texto:** el punto o el paréntesis ya no se separa de su fórmula, una fórmula corta no se parte en dos renglones y una larga se parte después de «=» o de la flecha. Las ecuaciones químicas largas ya no se cortan en el celular.
+- **Química:** las frases de las soluciones y de las pistas estaban escritas como fórmula, así que no pasaban de renglón; ahora son texto normal. La tabla de nombres de un solo compuesto va parada para que quepa.
+- **Celular:** en la lista de pasos el botón va debajo del texto, la marca «Tu respuesta» va debajo de la opción, y una tabla que no cabe se desvanece en el borde para mostrar que se puede deslizar.
+- **Figuras:** las etiquetas buscan un sitio libre (vértices, ejes, puntos, medidas, ángulos); los números de los ejes van encima de las curvas y, si no caben, se muestran de 2 en 2 o más.
+- **Errores que se corrigieron de paso en Física:** el rayado del piso estaba dibujado hacia arriba, el subíndice de $r = R_T + h$ salía mal y las flechas de fuerza empezaban dentro del bloque.
+- **Prueba nueva:** `node pruebas/diseno-choques.js --figuras` avisa si algo queda encimado, pegado, cortado o salido de su sitio. Reglas en `.claude/rules/diseno.md`.
+
 # Matemática: explicaciones, escalera y repasos funcionan juntos (23-12-2026)
 
 Se unieron tres trabajos hechos por separado: la página que sube sola (PR 12), las explicaciones, lecciones y escalera de refuerzo (PR 11) y los repasos espaciados (PR 10). No cambia ningún enunciado, opción ni clave. Para que no se pisen:

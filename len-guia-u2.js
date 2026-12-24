@@ -37,7 +37,7 @@
         cuando: 'Preguntan qué ocurrió primero, después, en tercer lugar o justo antes.',
         como: ['Haz una lista corta de los hechos.', 'Marca «antes de», «después de», «mientras», «ya había».', 'Pon los hechos en una línea de tiempo.', 'Cuenta desde el principio.'],
         porque: 'Quien escribe puede empezar por lo importante o por el final. Los conectores guardan el orden real.',
-        ejemplo: '«Rosa compró el boleto después de hablar con su hermana.» Primero habló; después compró.',
+        ejemplo: '«Rosa compró el boleto después de hablar con su hermana». Primero habló; después compró.',
         error: 'Numerar los hechos en el orden en que los lees.',
         truco: 'Lo que va pegado a «después de» pasó primero.',
         rel: ['pregunta-literal', 'cinco-estructuras']
@@ -59,7 +59,7 @@
         cuando: 'Preguntan «en el texto, ¿qué significa…?».',
         como: ['Tapa la palabra.', 'Di con tus palabras qué iría ahí.', 'Prueba cada opción en ese lugar.', 'Elige la que mantiene el sentido de toda la oración.'],
         porque: 'Una palabra puede tener muchos significados. La oración escoge uno.',
-        ejemplo: '«El informe arroja pérdidas.» Con «lanza» no tiene sentido. Con «muestra», sí.',
+        ejemplo: '«El informe arroja pérdidas». Con «lanza» no tiene sentido. Con «muestra», sí.',
         error: 'Elegir el significado más conocido. Por eso lo ponen de trampa.',
         rel: ['pistas-de-contexto', 'tu-palabra-primero', 'sentido-figurado']
       },
@@ -70,7 +70,7 @@
         como: ['Busca la señal en la misma oración.', 'Decide si la palabra va a favor o en contra de esa señal.', 'Di tu propia palabra y compara.'],
         tabla: { cab: ['Pista', 'Señales', 'Ejemplo'], filas: [['Definición', 'es decir, o sea, dos puntos', 'Es frugal: come poco y sin lujos.'], ['Contraste', 'pero, en cambio, aunque', 'Parecía arduo, pero fue fácil.'], ['Ejemplo', 'como, por ejemplo', 'Cítricos como el limón y la naranja.'], ['Consecuencia', 'por eso, tan… que', 'Era tan angosto que pasaba uno solo.']] },
         porque: 'Quien escribe quiere que lo entiendan. Cuando usa una palabra difícil, suele ayudar cerca.',
-        ejemplo: '«Es muy locuaz: no para de hablar.» Los dos puntos lo explican: habla mucho.',
+        ejemplo: '«Es muy locuaz: no para de hablar». Los dos puntos lo explican: habla mucho.',
         error: 'Mirar solo la palabra y adivinar por cómo suena.',
         rel: ['cambiar-palabra', 'partir-palabra']
       },
@@ -113,7 +113,7 @@
         cuando: 'Dudas entre dos oraciones para la idea principal.',
         como: ['Tapa una oración.', '¿Las demás siguen apuntando a lo mismo? Era secundaria.', '¿Quedaron datos sueltos, sin un para qué? Tapaste la principal.'],
         porque: 'Las ideas secundarias existen para apoyar a la principal. Sin ella pierden su razón de estar.',
-        ejemplo: '«El sol seca el agua. De noche salen hongos. Por eso, lo mejor es regar en la mañana.» Tapa la última: quedan dos datos sin relación.',
+        ejemplo: '«El sol seca el agua. De noche salen hongos. Por eso, lo mejor es regar en la mañana». Tapa la última: quedan dos datos sin relación.',
         error: 'Creer que siempre es la primera oración. Puede ir al final, en medio o no estar escrita.',
         rel: ['tema-e-idea', 'opcion-justa', 'parrafo-una-idea']
       },
@@ -143,7 +143,7 @@
         cuando: 'Lees «se deduce», «sugiere», «se puede inferir», «probablemente».',
         como: ['Señala la palabra del texto que da la pista.', 'Agrega solo algo que todo el mundo sabe.', 'Descarta lo que te obliga a imaginar otro dato.', 'Entre dos opciones, gana la más prudente.'],
         porque: 'Una inferencia es un paso corto. Si necesitas dos o tres suposiciones, ya es un invento.',
-        ejemplo: '«Entró con el paraguas goteando.» Se infiere que llueve o llovió. No se infiere que odie la lluvia.',
+        ejemplo: '«Entró con el paraguas goteando». Se infiere que llueve o llovió. No se infiere que odie la lluvia.',
         error: 'Elegir algo porque podría ser verdad. Podría serlo, pero el texto no lo apoya.',
         truco: '¿Qué palabra me lo dice? Si no la puedo señalar, no la marco.',
         rel: ['linea-que-prueba', 'supuesto-negar', 'causa-y-efecto', 'detectar-sesgo']
@@ -174,7 +174,7 @@
         cuando: 'Lees «da por supuesto», «asume», «el argumento depende de».',
         como: ['Toma una opción y niégala.', 'Vuelve a leer el argumento con esa negación.', '¿Se cae? Era un supuesto.', '¿Sigue en pie? No lo era.'],
         porque: 'El supuesto es una pata escondida. Si la quitas, el argumento no se sostiene.',
-        ejemplo: '«Compra este casco: está certificado.» Supone que la certificación mide la seguridad. Niégalo y ya no hay razón para comprarlo.',
+        ejemplo: '«Compra este casco: está certificado». Supone que la certificación mide la seguridad. Niégalo y ya no hay razón para comprarlo.',
         error: 'Elegir algo que el texto sí dice. Un supuesto nunca está escrito.',
         rel: ['puente-del-argumento', 'inferencia-con-pista']
       },
@@ -184,7 +184,7 @@
         cuando: 'Preguntan «¿por qué…?» o «¿qué provocó…?».',
         como: ['«Porque», «debido a», «ya que»: lo que sigue es la causa.', '«Por eso», «así que», «en consecuencia»: lo que sigue es el efecto.', 'Escribe causa → efecto.', 'Léelo al revés para ver si te confundiste.'],
         porque: 'Las opciones falsas suelen usar los dos hechos correctos en el orden equivocado.',
-        ejemplo: '«El colibrí gasta mucha energía; por eso come muchas veces.» Gasta energía → come seguido.',
+        ejemplo: '«El colibrí gasta mucha energía; por eso come muchas veces». Gasta energía → come seguido.',
         error: 'Invertirlos: «gasta energía porque come mucho».',
         truco: 'La causa siempre pasa antes.',
         rel: ['juntos-no-es-causa', 'cinco-estructuras']
@@ -244,7 +244,7 @@
           para: 'Las preguntas de «¿qué ocurrió primero?» tienen una trampa fija. Aquí la desarmas.',
           palabras: [['Línea de tiempo', 'una raya donde pones los hechos de izquierda a derecha, según ocurrieron.']],
           concreto: {
-            t: '«Rosa compró el boleto después de hablar con su hermana, pero antes de ir al banco.» Ordena los tres hechos.',
+            t: '«Rosa compró el boleto después de hablar con su hermana, pero antes de ir al banco». Ordena los tres hechos.',
             pasos: [
               p('«Después de hablar»: primero habló, luego compró.', '¿Cómo lo sé tan rápido?', 'Lo que va pegado a «después de» ocurrió antes.'),
               p('«Antes de ir al banco»: el banco va al final.', '¿Y lo pegado a «antes de»?', 'Ocurrió después. Las dos reglas son espejo.'),
@@ -262,7 +262,7 @@
           },
           ejemplo2: {
             cambia: 'hay cinco hechos y piden el tercero',
-            t: '«Andrea creó una cuenta. Pagó después de llenar el formulario. Una semana después recibió el correo. Por último, imprimió la confirmación.» ¿Qué pasó en tercer lugar?',
+            t: '«Andrea creó una cuenta. Pagó después de llenar el formulario. Una semana después recibió el correo. Por último, imprimió la confirmación». ¿Qué pasó en tercer lugar?',
             pasos: [
               p('Cuenta, formulario, pago, correo, imprimir.', '¿Por qué el formulario va antes que el pago?', '«Pagó después de llenar»: llenar ocurrió primero, aunque se lee después.'),
               p('El tercero es el pago.', '¿Y si cuento como lo leí?', 'Pones el pago en segundo lugar, y esa opción estará ahí.')
@@ -272,14 +272,14 @@
           error: 'Copiar el orden de la lectura. Con Rosa, «compró» quedaría primero, y la oración dice lo contrario.',
           fichas: ['orden-de-hechos'],
           truco: 'Pegado a «después de»: pasó primero.',
-          ahora: { q: '«Cuando llegamos al estadio, el partido ya había empezado. Antes, buscamos parqueo media hora.» ¿Cuál fue el orden?', sol: ['Buscaron parqueo antes de llegar.', '«Ya había empezado»: el partido empezó antes de que llegaran.', 'Llegar fue lo último. No se sabe si el partido empezó antes o después de que buscaran parqueo.'] }
+          ahora: { q: '«Cuando llegamos al estadio, el partido ya había empezado. Antes, buscamos parqueo media hora». ¿Cuál fue el orden?', sol: ['Buscaron parqueo antes de llegar.', '«Ya había empezado»: el partido empezó antes de que llegaran.', 'Llegar fue lo último. No se sabe si el partido empezó antes o después de que buscaran parqueo.'] }
         },
         {
           t: 'Decir lo mismo con otras palabras',
           para: 'Casi todas las respuestas correctas son paráfrasis del texto. Reconocerlas te sirve en toda la prueba.',
           palabras: [['Paráfrasis', 'decir lo mismo con otras palabras.']],
           concreto: {
-            t: '«Algunos jugadores llegaron tarde.» ¿Cuál dice lo mismo? A) «Los jugadores llegaron tarde». B) «No todos los jugadores llegaron a tiempo».',
+            t: '«Algunos jugadores llegaron tarde». ¿Cuál dice lo mismo? A) «Los jugadores llegaron tarde». B) «No todos los jugadores llegaron a tiempo».',
             pasos: [
               p('A pasó de «algunos» a todos.', '¿Es tan grave?', 'Sí. Si diez llegaron a tiempo, la original es verdadera y la A es falsa.'),
               p('B usa otras palabras, y se cumple en los mismos casos.', '¿Cómo lo compruebo?', 'Imagina un equipo donde dos llegan tarde. Las dos oraciones son ciertas.')
@@ -296,7 +296,7 @@
           },
           ejemplo2: {
             cambia: 'la opción correcta no repite casi ninguna palabra',
-            t: '«Cuanto más se practica, menos errores se cometen.» ¿Dice lo mismo «Los errores disminuyen a medida que aumenta la práctica»?',
+            t: '«Cuanto más se practica, menos errores se cometen». ¿Dice lo mismo «Los errores disminuyen a medida que aumenta la práctica»?',
             pasos: [
               p('¿Quita o agrega? No. ¿Exagera? No.', '¿Y el orden cambiado?', 'Cambió el orden de las palabras, no la relación: más práctica, menos errores.'),
               p('Pasa todos los filtros: dice lo mismo.', '¿No sospecho porque suena distinta?', 'Al contrario. La que copia palabras suele ser la trampa.')
@@ -306,7 +306,7 @@
           error: 'Elegir la opción con más palabras iguales. Copiar palabras no es conservar el sentido.',
           fichas: ['parafrasis-fiel', 'localizar-dato'],
           truco: 'Quita, agrega, exagera, invierte.',
-          ahora: { q: '«Solo los socios pueden entrar los lunes.» ¿Dice lo mismo «Los socios pueden entrar solo los lunes»?', sol: ['En la primera, «solo» limita quién entra: los lunes, nadie más que los socios.', 'En la segunda, limita cuándo: los socios no entran otros días.', 'No dicen lo mismo. Se movió una palabra pequeña.'] }
+          ahora: { q: '«Solo los socios pueden entrar los lunes». ¿Dice lo mismo «Los socios pueden entrar solo los lunes»?', sol: ['En la primera, «solo» limita quién entra: los lunes, nadie más que los socios.', 'En la segunda, limita cuándo: los socios no entran otros días.', 'No dicen lo mismo. Se movió una palabra pequeña.'] }
         }
       ],
       ln22: [
@@ -315,7 +315,7 @@
           para: 'Es la pregunta de vocabulario más frecuente: una palabra conocida con un significado poco usual.',
           palabras: [['Polisemia', 'cuando una palabra tiene varios significados.']],
           concreto: {
-            t: '«El informe arroja pérdidas de 200 dólares.» ¿Qué significa «arroja»?',
+            t: '«El informe arroja pérdidas de 200 dólares». ¿Qué significa «arroja»?',
             pasos: [
               p('Prueba «lanza»: «El informe lanza pérdidas».', '¿Tiene sentido?', 'No. Un informe no lanza nada.'),
               p('Prueba «muestra»: «El informe muestra pérdidas».', '¿Y ahora?', 'Sí. La oración sigue diciendo lo mismo.')
@@ -332,7 +332,7 @@
           },
           ejemplo2: {
             cambia: 'es un sustantivo de todos los días',
-            t: '«Sobre el escritorio había una pila de exámenes.» ¿Qué es «pila»?',
+            t: '«Sobre el escritorio había una pila de exámenes». ¿Qué es «pila»?',
             pasos: [
               p('Tu palabra: «montón».', '¿De dónde sale?', 'De «sobre el escritorio» y «de exámenes». Los exámenes se amontonan.'),
               p('«Batería» o «fuente de agua» no caben ahí.', '¿No son significados de «pila»?', 'Sí, en otras oraciones. En esta, no.')
@@ -342,14 +342,14 @@
           error: 'Marcar el significado que ya sabías sin probarlo. Si alcanzara con ese, no te darían la oración.',
           fichas: ['cambiar-palabra', 'tu-palabra-primero'],
           truco: 'Tapa, di, prueba.',
-          ahora: { q: '«La reunión se prolongó hasta la medianoche y el tema quedó en el aire.» ¿Qué significa «quedó en el aire»?', sol: ['Tu idea: no se resolvió.', '«Quedó sin resolver»: encaja con una reunión larga.', 'Volar por el aire no tiene sentido para un tema.'] }
+          ahora: { q: '«La reunión se prolongó hasta la medianoche y el tema quedó en el aire». ¿Qué significa «quedó en el aire»?', sol: ['Tu idea: no se resolvió.', '«Quedó sin resolver»: encaja con una reunión larga.', 'Volar por el aire no tiene sentido para un tema.'] }
         },
         {
           t: 'Cuatro pistas para una palabra desconocida',
           para: 'No necesitas conocerla. El texto casi siempre te ayuda si sabes dónde mirar.',
           palabras: [['Contraste', 'cuando una parte va en contra de la otra.']],
           concreto: {
-            t: '«Llevaba una vida frugal: comía poco y sin lujos.» ¿Qué es «frugal»?',
+            t: '«Llevaba una vida frugal: comía poco y sin lujos». ¿Qué es «frugal»?',
             pasos: [
               p('La señal son los dos puntos.', '¿Qué anuncian?', 'Una explicación. Lo que sigue dice lo mismo con palabras más fáciles.'),
               p('«Comía poco y sin lujos»: una vida sencilla.', '¿Tengo que dar la definición exacta?', 'No. Con la idea alcanza para reconocer la opción.')
@@ -366,7 +366,7 @@
           },
           ejemplo2: {
             cambia: 'la pista va en contra',
-            t: '«Su hermano es locuaz; ella, en cambio, habla poco.» ¿Qué es «locuaz»?',
+            t: '«Su hermano es locuaz; ella, en cambio, habla poco». ¿Qué es «locuaz»?',
             pasos: [
               p('La señal es «en cambio»: son contrarios.', '¿Qué dice la pista?', 'Ella habla poco.'),
               p('Entonces él habla mucho.', '¿Cuál sería el error?', 'Marcar «callado». Esa es la pista, no el significado.')
@@ -376,14 +376,14 @@
           error: 'Mirar solo la palabra y adivinar por el sonido. «Locuaz» no tiene que ver con «loco».',
           fichas: ['pistas-de-contexto', 'cambiar-palabra'],
           truco: '¿La pista va a favor o en contra? Decídelo antes de elegir.',
-          ahora: { q: '«El camino era sinuoso, con curvas como las de una culebra.» ¿Qué es «sinuoso»?', sol: ['La señal es un ejemplo o comparación: «como las de una culebra».', 'Sinuoso: con muchas curvas.'] }
+          ahora: { q: '«El camino era sinuoso, con curvas como las de una culebra». ¿Qué es «sinuoso»?', sol: ['La señal es un ejemplo o comparación: «como las de una culebra».', 'Sinuoso: con muchas curvas.'] }
         },
         {
           t: 'Cuando no se dice al pie de la letra',
           para: 'En poemas, relatos y conversaciones, muchas frases son absurdas si las lees literalmente.',
           palabras: [['Literal', 'al pie de la letra.'], ['Figurado', 'que se entiende por un parecido.']],
           concreto: {
-            t: '«Con ese comentario echaste leña al fuego.» Nadie está cocinando. ¿Qué quiere decir?',
+            t: '«Con ese comentario echaste leña al fuego». Nadie está cocinando. ¿Qué quiere decir?',
             pasos: [
               p('Al pie de la letra: pusiste madera en una fogata.', '¿Para qué decirlo?', 'Para ver que es absurdo aquí. Esa es la señal del sentido figurado.'),
               p('¿Qué le hace la leña al fuego? Lo agranda.', '¿Eso es el parecido?', 'Sí. Es lo que las dos cosas tienen en común.'),
@@ -401,7 +401,7 @@
           },
           ejemplo2: {
             cambia: 'es una imagen nueva, no un dicho conocido',
-            t: '«Mi abuelo tiene un calendario de arrugas en la cara.»',
+            t: '«Mi abuelo tiene un calendario de arrugas en la cara».',
             pasos: [
               p('Un calendario marca el paso de los días.', '¿Y las arrugas?', 'También: aparecen con los años.'),
               p('Se le notan los años en el rostro.', '¿No dice que recuerda fechas?', 'No. La frase habla de su cara, no de su memoria.')
@@ -411,14 +411,14 @@
           error: 'Escoger la opción literal: «tiene un calendario cerca». Repite una palabra del texto y pierde el sentido.',
           fichas: ['sentido-figurado'],
           truco: 'Si es absurdo, busca el parecido.',
-          ahora: { q: '«Luis tiene la agenda hasta el techo.» ¿Qué quiere decir?', sol: ['Literal: una agenda que toca el techo. Absurdo.', 'Parecido: algo tan lleno que ya no cabe más.', 'Tiene muchísimas cosas que hacer.'] }
+          ahora: { q: '«Luis tiene la agenda hasta el techo». ¿Qué quiere decir?', sol: ['Literal: una agenda que toca el techo. Absurdo.', 'Parecido: algo tan lleno que ya no cabe más.', 'Tiene muchísimas cosas que hacer.'] }
         },
         {
           t: 'Palabras que suenan casi igual',
           para: 'En las opciones ponen pares que se confunden. Con unos pocos evitas la mayoría.',
           palabras: [['Inminente', 'que está por ocurrir.'], ['Eminente', 'que destaca mucho.']],
           concreto: {
-            t: '¿Cuál va? «Los técnicos avisaron que la erupción era ___.» Eminente o inminente.',
+            t: '¿Cuál va? «Los técnicos avisaron que la erupción era ___». Eminente o inminente.',
             pasos: [
               p('Tu palabra: «muy próxima».', '¿Por qué?', 'Avisaron. Se avisa de algo que está por pasar.'),
               p('Eso es «inminente». «Eminente» es una persona destacada.', '¿Cómo lo recuerdo?', 'Inminente empieza como «inmediato».')
@@ -435,7 +435,7 @@
           },
           ejemplo2: {
             cambia: 'el par son dos verbos',
-            t: '«Lo multaron por ___ la ley de tránsito.» Infligir o infringir.',
+            t: '«Lo multaron por ___ la ley de tránsito». Infligir o infringir.',
             pasos: [
               p('Infringir es romper una norma. Infligir es causar un daño.', '¿Cuál se hace con una ley?', 'Se rompe.'),
               p('Va «infringir».', '¿Y «infligir»?', '«Infligir un castigo», «infligir una derrota».')
@@ -445,7 +445,7 @@
           error: 'Elegir la que te suena más. Las dos suenan: por eso las ponen juntas.',
           fichas: ['palabras-parecidas'],
           truco: 'Inminente: casi inmediato. Infringir: romper una regla, las dos con R.',
-          ahora: { q: '«Tiene buena ___ para la música: aprende canciones enteras de oído.» ¿Aptitud o actitud?', sol: ['Aptitud es capacidad. Actitud es disposición, las ganas.', 'Aprender de oído es una capacidad: «aptitud».'] }
+          ahora: { q: '«Tiene buena ___ para la música: aprende canciones enteras de oído». ¿Aptitud o actitud?', sol: ['Aptitud es capacidad. Actitud es disposición, las ganas.', 'Aprender de oído es una capacidad: «aptitud».'] }
         }
       ],
       ln23: [
@@ -454,7 +454,7 @@
           para: 'Es la pregunta más repetida en lectura. Muchos fallan porque responden de qué habla y no qué dice.',
           palabras: [['Tema', 'de qué habla. Una etiqueta corta.'], ['Idea principal', 'qué afirma sobre el tema. Una oración.']],
           concreto: {
-            t: '«Don Luis riega antes de las siete. A mediodía, el sol seca el agua antes de que llegue a la raíz. De noche, la humedad favorece los hongos. Por eso, la mañana es la mejor hora para regar.»',
+            t: '«Don Luis riega antes de las siete. A mediodía, el sol seca el agua antes de que llegue a la raíz. De noche, la humedad favorece los hongos. Por eso, la mañana es la mejor hora para regar».',
             pasos: [
               p('¿De qué habla? De la hora de regar.', '¿Eso es el tema?', 'Sí. Cabe en una etiqueta y no afirma nada.'),
               p('¿Qué dice de eso? Que la mañana es la mejor hora.', '¿Cómo sé que es la principal?', 'Las otras oraciones son razones para creerla.')
@@ -471,7 +471,7 @@
           },
           ejemplo2: {
             cambia: 'la idea está en la primera oración',
-            t: '«Usar casco reduce las lesiones graves en la cabeza. En una caída, absorbe el golpe. Quienes lo usan sufren menos lesiones.»',
+            t: '«Usar casco reduce las lesiones graves en la cabeza. En una caída, absorbe el golpe. Quienes lo usan sufren menos lesiones».',
             pasos: [
               p('Tema: el casco.', '¿No «los accidentes»?', 'Es más grande que el texto. Se habla solo del casco.'),
               p('Idea: usar casco reduce las lesiones graves.', '¿Por qué esta y no «absorbe el golpe»?', 'Absorber el golpe explica por qué las reduce. Está al servicio de la primera.')
@@ -528,7 +528,7 @@
               p('Agrupa: «pan, café y huevos» pasa a «el desayuno».', '¿Por qué no «comida»?', 'Es demasiado grande. «Desayuno» contiene los tres y nada más.'),
               p('Une: «Marta madruga, prepara el desayuno y camina al colegio».', '¿Y las veinte cuadras?', 'Es un detalle. Si importara que es lejos, dirías «camina lejos».')
             ],
-            cierre: '«Marta madruga, prepara el desayuno y camina al colegio.»'
+            cierre: '«Marta madruga, prepara el desayuno y camina al colegio».'
           },
           metodo: {
             t: 'Borra lo repetido y los ejemplos; agrupa las listas; une con un conector.',
@@ -543,7 +543,7 @@
             t: 'Texto: el placebo puede aliviar lo que se siente; no cura la enfermedad; por eso, los medicamentos se comparan con un placebo. ¿Cuál es el mejor resumen?',
             pasos: [
               p('Tiene que estar el alivio y también el límite.', '¿Y si solo pongo una parte?', 'Es una opción chica. «El placebo alivia» suena bien y esconde la mitad.'),
-              p('«Alivia, pero no cura; por eso sirve para comparar medicamentos.»', '¿Qué hace el «pero»?', 'Conserva la oposición que había en el texto.')
+              p('«Alivia, pero no cura; por eso sirve para comparar medicamentos».', '¿Qué hace el «pero»?', 'Conserva la oposición que había en el texto.')
             ],
             cierre: 'Las tres partes, en una oración.'
           },
@@ -559,7 +559,7 @@
           para: 'Las inferencias son de las preguntas que más se fallan. La causa es siempre la misma: ir más lejos que el texto.',
           palabras: [['Inferir', 'concluir algo que no está escrito, a partir de una pista.'], ['Pista', 'la palabra del texto que lo permite.']],
           concreto: {
-            t: '«Mateo entró con el paraguas cerrado y goteando.» ¿Qué se puede inferir? A) Llueve o acaba de llover. B) Mateo odia la lluvia. C) Está lloviendo en toda la ciudad.',
+            t: '«Mateo entró con el paraguas cerrado y goteando». ¿Qué se puede inferir? A) Llueve o acaba de llover. B) Mateo odia la lluvia. C) Está lloviendo en toda la ciudad.',
             pasos: [
               p('A: la pista es «goteando». Todos saben que un paraguas gotea si se mojó.', '¿Es seguro?', 'Es lo más razonable. Para una inferencia es suficiente.'),
               p('B: ¿qué palabra lo dice? Ninguna.', '¿No puede ser verdad?', 'Puede. También puede encantarle. El texto da el mismo apoyo a las dos: ninguno.'),
@@ -577,7 +577,7 @@
           },
           ejemplo2: {
             cambia: 'hay que unir dos partes del texto',
-            t: '«El suelo del páramo suelta agua poco a poco, incluso en los meses secos. Si se quema, pierde esa capacidad.» ¿Qué pasaría en la ciudad si se quemaran los páramos?',
+            t: '«El suelo del páramo suelta agua poco a poco, incluso en los meses secos. Si se quema, pierde esa capacidad». ¿Qué pasaría en la ciudad si se quemaran los páramos?',
             pasos: [
               p('Pista 1: da agua en los meses secos. Pista 2: quemado, ya no puede.', '¿Puedo usar dos pistas?', 'Sí, si las dos están escritas. Lo que no puedes es agregar una tuya.'),
               p('Llegaría menos agua en los meses secos.', '¿Y «no habría agua nunca más»?', 'Es la versión exagerada. El texto solo habla de los meses secos.')
@@ -587,14 +587,14 @@
           error: 'Elegir algo porque sabes que es cierto. La pregunta no es si es verdad: es si el texto lo apoya.',
           fichas: ['inferencia-con-pista', 'linea-que-prueba'],
           truco: '¿Qué palabra me lo dice?',
-          ahora: { q: '«Ana miró el reloj por cuarta vez y volvió a asomarse a la ventana.» ¿Qué se infiere?', sol: ['Pistas: mira el reloj muchas veces y se asoma.', 'Espera a alguien o algo que tarda.', 'No se sabe a quién. Decir «espera a su novio» sería inventar.'] }
+          ahora: { q: '«Ana miró el reloj por cuarta vez y volvió a asomarse a la ventana». ¿Qué se infiere?', sol: ['Pistas: mira el reloj muchas veces y se asoma.', 'Espera a alguien o algo que tarda.', 'No se sabe a quién. Decir «espera a su novio» sería inventar.'] }
         },
         {
           t: 'Para qué lo escribió y con qué actitud',
           para: 'Propósito y tono se preguntan juntos y se confunden con el tema.',
           palabras: [['Propósito', 'lo que el autor quiere que sepas, creas, hagas o sientas.'], ['Tono', 'la actitud con que lo dice.']],
           concreto: {
-            t: '«Por fin arreglaron la calle, después de tres años de promesas.» ¿Qué tono tiene?',
+            t: '«Por fin arreglaron la calle, después de tres años de promesas». ¿Qué tono tiene?',
             pasos: [
               p('Quita lo que valora: «Arreglaron la calle».', '¿Qué se perdió?', 'El dato quedó igual. Se perdió la queja.'),
               p('«Por fin» y «promesas» muestran que está cansado de esperar.', '¿No está contento?', 'También hay alivio. Pero «tres años de promesas» es un reclamo.')
@@ -611,7 +611,7 @@
           },
           ejemplo2: {
             cambia: 'el autor suaviza lo que afirma',
-            t: '«Según las pruebas disponibles, el cultivo pudo empezar en la Amazonía.» ¿Qué actitud muestra?',
+            t: '«Según las pruebas disponibles, el cultivo pudo empezar en la Amazonía». ¿Qué actitud muestra?',
             pasos: [
               p('«Según las pruebas disponibles» y «pudo» bajan la fuerza.', '¿Significa que no lo cree?', 'No. Lo cree con lo que se sabe hoy, y acepta que puede cambiar.'),
               p('La actitud es prudente.', '¿Qué opción sería trampa?', '«Desconfía de los científicos». Va mucho más lejos que las palabras.')
@@ -621,14 +621,14 @@
           error: 'Responder con el tema. «Los incas» no es un propósito. «Informar sobre los caminos incas», sí.',
           fichas: ['proposito-del-autor', 'tono-del-autor'],
           truco: 'El autor quiere que yo… (sepa, crea, haga, sienta).',
-          ahora: { q: '«Excelente idea: poner la única farmacia a diez kilómetros del hospital.» ¿Qué tono tiene?', sol: ['Dice «excelente idea» de algo que es mala idea.', 'Dice lo contrario de lo que piensa: tono irónico.'] }
+          ahora: { q: '«Excelente idea: poner la única farmacia a diez kilómetros del hospital». ¿Qué tono tiene?', sol: ['Dice «excelente idea» de algo que es mala idea.', 'Dice lo contrario de lo que piensa: tono irónico.'] }
         },
         {
           t: 'Causa y efecto, sin invertirlos',
           para: 'Las opciones usan los dos hechos correctos y cambian la flecha. Hay que mirar la dirección.',
           palabras: [['Causa', 'lo que hace que algo ocurra.'], ['Efecto', 'lo que ocurre después, por esa causa.']],
           concreto: {
-            t: '«El colibrí gasta mucha energía al volar. Por eso se alimenta muchas veces al día.» ¿Por qué come tantas veces?',
+            t: '«El colibrí gasta mucha energía al volar. Por eso se alimenta muchas veces al día». ¿Por qué come tantas veces?',
             pasos: [
               p('«Por eso» separa: antes está la causa; después, el efecto.', '¿Y si dijera «porque»?', 'Al revés: después de «porque» va la causa.'),
               p('Gasta energía → come muchas veces.', '¿Cómo reviso la flecha?', 'Léela al revés: «gasta energía porque come mucho». El texto no dice eso.')
@@ -645,7 +645,7 @@
           },
           ejemplo2: {
             cambia: 'dos cosas suben a la vez',
-            t: '«En marzo, la biblioteca abrió más horas y prestó el doble de libros. Marzo es mes de exámenes.» ¿El horario causó el aumento?',
+            t: '«En marzo, la biblioteca abrió más horas y prestó el doble de libros. Marzo es mes de exámenes». ¿El horario causó el aumento?',
             pasos: [
               p('Hay otra explicación: los exámenes.', '¿Entonces el horario no influyó?', 'No se sabe. Pudieron influir los dos.'),
               p('Haría falta comparar con un mes sin exámenes.', '¿Para qué?', 'Para dejar una sola diferencia y ver qué hace.')
@@ -655,14 +655,14 @@
           error: 'Tomar «al mismo tiempo» como «por eso».',
           fichas: ['causa-y-efecto', 'juntos-no-es-causa'],
           truco: 'La causa pasa antes. Y antes no siempre es causa.',
-          ahora: { q: '«Como llovió toda la noche, se inundó la calle y no pasó el bus.» Dibuja las flechas.', sol: ['Llovió → se inundó la calle.', 'Se inundó la calle → no pasó el bus.', 'La inundación es efecto de la lluvia y causa de lo del bus.'] }
+          ahora: { q: '«Como llovió toda la noche, se inundó la calle y no pasó el bus». Dibuja las flechas.', sol: ['Llovió → se inundó la calle.', 'Se inundó la calle → no pasó el bus.', 'La inundación es efecto de la lluvia y causa de lo del bus.'] }
         },
         {
           t: 'Lo que el autor da por hecho',
           para: 'Un supuesto no está escrito, y aun así el argumento depende de él. Hay una prueba para encontrarlo.',
           palabras: [['Supuesto', 'algo que el autor da por cierto y no dice.']],
           concreto: {
-            t: '«Compra este casco: tiene certificado.» ¿Qué da por hecho?',
+            t: '«Compra este casco: tiene certificado». ¿Qué da por hecho?',
             pasos: [
               p('Prueba: «El certificado indica que protege bien».', '¿Cómo la pruebo?', 'Niégala: «El certificado no dice nada de la protección».'),
               p('Con la negación, el consejo se cae.', '¿Qué significa?', 'Que el argumento dependía de eso. Es un supuesto.'),
@@ -680,7 +680,7 @@
           },
           ejemplo2: {
             cambia: 'es un texto de opinión',
-            t: '«Los jóvenes deben aprender a controlar el celular. Por eso, el colegio debe enseñarlo.» ¿Qué supone?',
+            t: '«Los jóvenes deben aprender a controlar el celular. Por eso, el colegio debe enseñarlo». ¿Qué supone?',
             pasos: [
               p('Opción: «Ese control se puede aprender». Niega: «no se puede aprender».', '¿Qué pasa?', 'Ya no tiene sentido pedir que lo enseñen. Se cae.'),
               p('Opción: «El celular es peor que los libros». Niega.', '¿Se cae?', 'No. El argumento no compara el celular con los libros.')
@@ -690,7 +690,7 @@
           error: 'Elegir algo que el texto sí dice. Si está escrito, no es un supuesto: es una razón.',
           fichas: ['supuesto-negar', 'puente-del-argumento'],
           truco: 'Niega y mira si se cae.',
-          ahora: { q: '«Hay que poner más buses: la gente llega tarde al trabajo.» ¿Qué supone?', sol: ['Hueco: de llegar tarde a poner buses.', 'Supone que llegan tarde por falta de buses.', 'Niégalo: si llegan tarde por levantarse tarde, más buses no ayudan. Se cae.'] }
+          ahora: { q: '«Hay que poner más buses: la gente llega tarde al trabajo». ¿Qué supone?', sol: ['Hueco: de llegar tarde a poner buses.', 'Supone que llegan tarde por falta de buses.', 'Niégalo: si llegan tarde por levantarse tarde, más buses no ayudan. Se cae.'] }
         }
       ]
     },

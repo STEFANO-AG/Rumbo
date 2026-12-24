@@ -48,7 +48,7 @@
         cuando: 'Tienes que analizar, reforzar, debilitar o completar un argumento.',
         como: ['Busca «porque», «ya que», «pues»: lo que sigue es una premisa.', 'Busca «entonces», «por lo tanto», «así que»: lo que sigue es la conclusión.', 'Si no hay señal, pregunta: ¿qué quiere que yo crea?'],
         porque: 'Todo argumento va de unas razones a una idea. Si las separas, puedes revisar si el paso es bueno.',
-        ejemplo: '«Lleva paraguas, porque va a llover.» Conclusión: lleva paraguas. Premisa: va a llover.',
+        ejemplo: '«Lleva paraguas, porque va a llover». Conclusión: lleva paraguas. Premisa: va a llover.',
         error: 'Creer que la conclusión siempre va al final. En el ejemplo va primero.',
         truco: 'Pon «porque» en medio: conclusión porque premisa. Si suena bien, acertaste el orden.',
         rel: ['valido-y-verdadero', 'conclusion-que-se-sigue', 'argumento-completo', 'tesis-y-evidencia']
@@ -60,7 +60,7 @@
         como: ['Supón que las premisas son ciertas, aunque no lo creas.', 'Intenta imaginar que la conclusión sea falsa.', '¿Se puede imaginar? Es inválido.', '¿Es imposible? Es válido.'],
         tabla: { cab: ['', 'Paso bueno', 'Paso malo'], filas: [['Premisas ciertas', 'conclusión cierta, siempre', 'puede salir cierta o falsa'], ['Alguna premisa falsa', 'puede salir cierta o falsa', 'puede salir cierta o falsa']] },
         porque: 'El argumento es como una receta. La receta puede estar bien y los ingredientes, dañados.',
-        ejemplo: '«Todos los peces vuelan. La trucha es un pez. Entonces la trucha vuela.» Es válido, y su primera premisa es falsa.',
+        ejemplo: '«Todos los peces vuelan. La trucha es un pez. Entonces la trucha vuela». Es válido, y su primera premisa es falsa.',
         error: 'Decidir según estés de acuerdo con la conclusión.',
         rel: ['premisa-conclusion', 'condicional-cuatro-casos', 'silogismo-circulos']
       },
@@ -71,7 +71,7 @@
         como: ['Escribe A (lo que va tras «si») y B.', 'Mira qué dice la segunda premisa: A, no A, B o no B.', 'Busca ese caso en la tabla.'],
         tabla: { cab: ['Sabes que…', '¿Qué se sigue?', 'Nombre'], filas: [['pasa A', 'pasa B', 'modus ponens (válido)'], ['no pasa B', 'no pasa A', 'modus tollens (válido)'], ['pasa B', 'nada seguro', 'afirmar el consecuente (falacia)'], ['no pasa A', 'nada seguro', 'negar el antecedente (falacia)']] },
         porque: 'B puede ocurrir por otra causa. La cancha se moja con la lluvia, y también con una manguera.',
-        ejemplo: '«Si llueve, la cancha se moja.» Está seca: no llovió. Está mojada: no se sabe.',
+        ejemplo: '«Si llueve, la cancha se moja». Está seca: no llovió. Está mojada: no se sabe.',
         error: 'Leer la regla al revés: «si se mojó, llovió».',
         truco: 'Sí al primero o no al segundo: vale. Al revés, no.',
         rel: ['valido-y-verdadero', 'necesario-suficiente']
@@ -146,7 +146,7 @@
         cuando: 'Escribes tu posición, o comparas qué opinión está mejor sustentada.',
         como: ['Di tu postura en una oración.', 'Di con qué criterio juzgas: justicia, costo, seguridad, utilidad.', 'Da una razón que se pueda comprobar.', 'Reconoce un límite: «excepto cuando…».'],
         porque: 'Una razón que se puede comprobar permite que otros te crean sin conocerte.',
-        ejemplo: '«La cancha debería cerrar a las 21, porque muchos jóvenes salen del colegio a las 19.»',
+        ejemplo: '«La cancha debería cerrar a las 21, porque muchos jóvenes salen del colegio a las 19».',
         error: '«Porque sí», «porque es lo mejor». Repiten la opinión con otras palabras.',
         rel: ['hecho-u-opinion', 'argumento-completo']
       }
@@ -206,7 +206,7 @@
             t: 'Primero: ¿llegó? Después: ¿conocía las palabras? Al final: ¿sabía de qué se hablaba?',
             pasos: [
               p('No llegó: canal. No conocía las palabras: código.', '¿Y las siglas del chat?', 'Son código. Si el otro no las conoce, no le dicen nada.'),
-              p('Conocía las palabras, pero no el tema: contexto.', '¿Un ejemplo?', '«Ya le dije que sí.» Entiendes todo, menos a quién y a qué.')
+              p('Conocía las palabras, pero no el tema: contexto.', '¿Un ejemplo?', '«Ya le dije que sí». Entiendes todo, menos a quién y a qué.')
             ],
             conecta: 'Con la abuela, la primera pregunta ya dio la respuesta.'
           },
@@ -265,7 +265,7 @@
           para: 'Antes de decir si un argumento es bueno, hay que ver sus partes. Esto te sirve en lógica, en lectura y al escribir.',
           palabras: [['Argumento', 'una idea con sus razones. No es una pelea.'], ['Premisa', 'una razón que se da.'], ['Conclusión', 'la idea que se quiere probar.']],
           concreto: {
-            t: '«Deberíamos salir temprano, porque a las siete hay mucho tráfico.» ¿Cuál es la conclusión?',
+            t: '«Deberíamos salir temprano, porque a las siete hay mucho tráfico». ¿Cuál es la conclusión?',
             pasos: [
               p('¿Qué quiere que yo crea o haga? Salir temprano.', '¿Por qué esa pregunta?', 'La conclusión es lo que el otro intenta que aceptes.'),
               p('¿Qué razón me da? El tráfico de las siete.', '¿Qué palabra lo delata?', '«Porque». Lo que va detrás es una premisa.')
@@ -282,7 +282,7 @@
           },
           ejemplo2: {
             cambia: 'la conclusión está en medio',
-            t: '«El río creció. No se debe cruzar el puente. Además, está viejo.» ¿Cuál es la conclusión?',
+            t: '«El río creció. No se debe cruzar el puente. Además, está viejo». ¿Cuál es la conclusión?',
             pasos: [
               p('No hay «porque». Pregunta qué quiere que creas: que no cruces.', '¿Y las otras dos?', 'Son razones para no cruzar: creció el río y el puente está viejo.'),
               p('Prueba: «No se debe cruzar porque el río creció y el puente está viejo».', '¿Suena bien?', 'Sí. Ese es el orden de la idea, aunque no el del texto.')
@@ -292,7 +292,7 @@
           error: 'Buscar la conclusión siempre al final. Puede ir al inicio, en medio o al final.',
           fichas: ['premisa-conclusion'],
           truco: 'Conclusión porque premisa.',
-          ahora: { q: '«Ese celular debe de ser de Ana: tiene su foto en la pantalla.» ¿Cuál es la premisa?', sol: ['Quiere que creas que es de Ana: conclusión.', 'Razón: tiene su foto. Esa es la premisa.'] }
+          ahora: { q: '«Ese celular debe de ser de Ana: tiene su foto en la pantalla». ¿Cuál es la premisa?', sol: ['Quiere que creas que es de Ana: conclusión.', 'Razón: tiene su foto. Esa es la premisa.'] }
         },
         {
           t: '«Si…, entonces…»: dos caminos sirven y dos no',
@@ -317,24 +317,24 @@
           },
           ejemplo2: {
             cambia: 'ahora niegan la segunda parte',
-            t: '«Si el número termina en 0, es divisible para 5. El número no es divisible para 5.» ¿Qué se concluye?',
+            t: '«Si el número termina en 0, es divisible para 5. El número no es divisible para 5». ¿Qué se concluye?',
             pasos: [
               p('A: termina en 0. B: divisible para 5. El dato dice «no B».', '¿En qué caso estoy?', 'No al segundo. Es uno de los que sirven.'),
               p('Entonces no A: no termina en 0.', '¿Cómo lo compruebo?', 'Si terminara en 0, sería divisible para 5, y no lo es.')
             ],
             cierre: 'El número no termina en 0.'
           },
-          error: 'Leer la regla al revés. «Si es perro, tiene cuatro patas. Mi gata tiene cuatro patas.» Con el mismo error, tu gata sería un perro.',
+          error: 'Leer la regla al revés. «Si es perro, tiene cuatro patas. Mi gata tiene cuatro patas». Con el mismo error, tu gata sería un perro.',
           fichas: ['condicional-cuatro-casos', 'necesario-suficiente'],
           truco: 'Guarda la cancha: seca, no llovió; mojada, no sé.',
-          ahora: { q: '«Si estudio, apruebo. No estudié.» ¿Se sigue que no aprobé?', sol: ['Es «no A»: uno de los caminos que no sirven.', 'Pudo aprobar por otra causa: ya sabía el tema.', 'No se sigue nada seguro.'] }
+          ahora: { q: '«Si estudio, apruebo. No estudié». ¿Se sigue que no aprobé?', sol: ['Es «no A»: uno de los caminos que no sirven.', 'Pudo aprobar por otra causa: ya sabía el tema.', 'No se sigue nada seguro.'] }
         },
         {
           t: 'Todos, ningún y algunos, con círculos',
           para: 'Los silogismos parecen un trabalenguas. Con tres círculos se ven.',
           palabras: [['Silogismo', 'dos premisas y una conclusión, con tres grupos.'], ['Válido', 'si las premisas fueran ciertas, la conclusión tendría que serlo.']],
           concreto: {
-            t: '«Todos los madrugadores son deportistas. Ningún estudiante del curso es deportista.» ¿Qué se sigue?',
+            t: '«Todos los madrugadores son deportistas. Ningún estudiante del curso es deportista». ¿Qué se sigue?',
             pasos: [
               p('Dibuja a los madrugadores dentro de los deportistas.', '¿Por qué dentro?', '«Todos» dice que ninguno queda afuera.'),
               p('Dibuja a los del curso separados de los deportistas.', '¿Y con los madrugadores?', 'Están dentro del círculo de los deportistas, así que también quedan separados del curso.'),
@@ -352,7 +352,7 @@
           },
           ejemplo2: {
             cambia: 'el dibujo se puede hacer de dos maneras',
-            t: '«Todos los médicos estudian mucho. Ana estudia mucho.» ¿Ana es médica?',
+            t: '«Todos los médicos estudian mucho. Ana estudia mucho». ¿Ana es médica?',
             pasos: [
               p('Los médicos van dentro de los que estudian mucho. Ana también va dentro de ese círculo grande.', '¿Dónde exactamente?', 'No lo dicen. Puede ir dentro del círculo de los médicos o fuera.'),
               p('Hay un dibujo en que Ana no es médica.', '¿Qué significa?', 'Que la conclusión puede fallar con premisas ciertas. Es inválido.')
@@ -362,7 +362,7 @@
           error: 'Dar la vuelta al «todos». Todos los lojanos son ecuatorianos, pero no todos los ecuatorianos son lojanos.',
           fichas: ['silogismo-circulos', 'negar-todos', 'valido-y-verdadero'],
           truco: 'Busca el dibujo que la haga fallar. Si existe, es inválido.',
-          ahora: { q: '«Algunos músicos son ingenieros. Algunos ingenieros son altos.» ¿Algunos músicos son altos?', sol: ['Dibuja una x en músicos e ingenieros, y otra en ingenieros y altos.', 'Pueden ser personas distintas.', 'No se sigue. Con dos «algunos» nunca se sigue nada seguro.'] }
+          ahora: { q: '«Algunos músicos son ingenieros. Algunos ingenieros son altos». ¿Algunos músicos son altos?', sol: ['Dibuja una x en músicos e ingenieros, y otra en ingenieros y altos.', 'Pueden ser personas distintas.', 'No se sigue. Con dos «algunos» nunca se sigue nada seguro.'] }
         },
         {
           t: 'Seguro o probable',
@@ -386,17 +386,17 @@
           },
           ejemplo2: {
             cambia: 'son muy pocos casos',
-            t: '«Dos buses llegaron tarde esta semana. Entonces, los buses de esta ciudad siempre llegan tarde.»',
+            t: '«Dos buses llegaron tarde esta semana. Entonces, los buses de esta ciudad siempre llegan tarde».',
             pasos: [
               p('Parte de casos: es inductivo.', '¿Es fuerte?', 'No. Son dos buses en una semana.'),
-              p('Además, concluye «siempre».', '¿Qué estaría mejor?', '«Quizás haya problemas de puntualidad; habría que registrar un mes.»')
+              p('Además, concluye «siempre».', '¿Qué estaría mejor?', '«Quizás haya problemas de puntualidad; habría que registrar un mes».')
             ],
             cierre: 'Es inductivo y débil.'
           },
           error: 'Llamar inválido a un inductivo porque «podría fallar». Todos podrían: solo prometen algo probable.',
           fichas: ['seguro-o-probable', 'valido-y-verdadero'],
           truco: '¿Puede fallar con premisas ciertas? Si no puede, es deductivo válido.',
-          ahora: { q: '«En las últimas veinte Navidades hubo colada en casa. Este año también habrá.» ¿Es deductivo o inductivo? ¿Es fuerte?', sol: ['Parte de casos: inductivo.', 'Son veinte de veinte: bastante fuerte, pero no seguro.'] }
+          ahora: { q: '«En las últimas veinte Navidades hubo colada en casa. Este año también habrá». ¿Es deductivo o inductivo? ¿Es fuerte?', sol: ['Parte de casos: inductivo.', 'Son veinte de veinte: bastante fuerte, pero no seguro.'] }
         }
       ],
       ln13: [
@@ -422,7 +422,7 @@
           },
           ejemplo2: {
             cambia: 'la afirmación es falsa',
-            t: '«El Ecuador tiene 30 provincias.» ¿Hecho u opinión?',
+            t: '«El Ecuador tiene 30 provincias». ¿Hecho u opinión?',
             pasos: [
               p('¿Con qué la compruebo? Contando. Son 24.', '¿No es opinión, si está mal?', 'No. Estar equivocado no es opinar.'),
               p('Es una afirmación de hecho, y es falsa.', '¿Qué decide entonces?', 'Que se pueda comprobar. Ser verdadera es otra pregunta.')
@@ -460,14 +460,14 @@
             t: 'Sobre una noticia, alguien escribe: «El autor da tres cifras y ninguna fuente». ¿Analiza, interpreta o juzga?',
             pasos: [
               p('Cuenta lo que hay en el texto: tres cifras, cero fuentes.', '¿No es una crítica?', 'Todavía no. Lo dice sin calificar.'),
-              p('Es análisis.', '¿Cómo sería el juicio?', '«Por eso no es confiable.» Ahí ya valora.')
+              p('Es análisis.', '¿Cómo sería el juicio?', '«Por eso no es confiable». Ahí ya valora.')
             ],
             cierre: 'Es análisis.'
           },
           error: 'Empezar por «me gusta» o «no estoy de acuerdo» sin decir antes qué afirma el texto.',
           fichas: ['analizar-interpretar-juzgar', 'hecho-u-opinion'],
           truco: 'Dice, significa, me parece.',
-          ahora: { q: '«La cancha cierra a las 18.» Escribe una interpretación y un juicio.', sol: ['Interpretación: quizás no hay luces para la noche.', 'Juicio: debería cerrar a las 21, porque muchos salen del colegio a las 19.'] }
+          ahora: { q: '«La cancha cierra a las 18». Escribe una interpretación y un juicio.', sol: ['Interpretación: quizás no hay luces para la noche.', 'Juicio: debería cerrar a las 21, porque muchos salen del colegio a las 19.'] }
         },
         {
           t: 'Un juicio que se defiende',
@@ -480,7 +480,7 @@
               p('Criterio: que la usen más jóvenes.', '¿Para qué decirlo?', 'Otro puede medir con otra vara, por ejemplo el costo de la luz. Así se sabe en qué difieren.'),
               p('Razón con dato: «muchos salen del colegio a las 19».', '¿Y si no es cierto?', 'Se puede averiguar. Por eso vale más que «porque es lo mejor».')
             ],
-            cierre: '«La cancha debería cerrar a las 21, porque muchos jóvenes salen del colegio a las 19.»'
+            cierre: '«La cancha debería cerrar a las 21, porque muchos jóvenes salen del colegio a las 19».'
           },
           metodo: {
             t: 'Postura, criterio, razón con dato y un límite.',

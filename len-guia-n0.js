@@ -16,7 +16,7 @@
         cuando: 'Lees lento, o llegas al final y no sabes qué leíste.',
         como: ['Separa la oración en grupos que se entiendan solos.', 'Haz una pausa corta en las comas y una más larga en los puntos.', 'Al llegar a un punto, di la idea con tus palabras.', 'Si no puedes decirla, vuelve una oración atrás.'],
         porque: 'La memoria guarda pocas piezas a la vez. Un grupo es una sola pieza; cuatro palabras sueltas son cuatro.',
-        ejemplo: '«Desde el lunes / la línea 12 / saldrá a las seis.» Son tres grupos en lugar de diez palabras.',
+        ejemplo: '«Desde el lunes / la línea 12 / saldrá a las seis». Son tres grupos en lugar de diez palabras.',
         error: 'Seguir leyendo aunque ya te perdiste. Lo que sigue tampoco se entenderá.',
         truco: 'Punto: paro y digo la idea.',
         rel: ['pregunta-literal', 'nota-al-margen']
@@ -82,7 +82,7 @@
         como: ['Lee la oración como si fuera ayer.', 'Léela como si fuera mañana.', 'La palabra que cambió es el verbo conjugado.'],
         tabla: { cab: ['', 'Termina en', '¿Es conjugado?'], filas: [['correr', '-ar, -er, -ir', 'no (infinitivo)'], ['corriendo', '-ando, -iendo', 'no (gerundio)'], ['corrido', '-ado, -ido', 'no (participio)'], ['corre, corrió, correrá', 'cambia', 'sí']] },
         porque: 'Solo el verbo conjugado lleva el tiempo dentro.',
-        ejemplo: '«Mi abuela prepara colada.» Ayer: «preparó». Mañana: «preparará». El verbo es «prepara».',
+        ejemplo: '«Mi abuela prepara colada». Ayer: «preparó». Mañana: «preparará». El verbo es «prepara».',
         error: 'Tomar «correr», «corriendo» o «corrido» como verbo conjugado. Solos no dicen quién ni cuándo.',
         truco: 'Ayer, hoy, mañana: la que baila es el verbo.',
         rel: ['hallar-sujeto', 'oracion-sin-sujeto']
@@ -148,7 +148,7 @@
         como: ['Cambia la palabra por otra que signifique lo mismo.', 'Mira en la tabla cuál lleva tilde.'],
         tabla: { cab: ['Sin tilde', 'Con tilde'], filas: [['el libro (artículo)', 'él llegó (persona)'], ['tu casa (de ti)', 'tú sabes (persona)'], ['mi casa (de mí)', 'para mí (persona)'], ['si llueve (condición)', 'sí quiero (afirmar)'], ['mas (pero)', 'más (cantidad)'], ['te llamo', 'el té (bebida)'], ['se fue', 'yo sé (saber)'], ['creo que viene', '¿qué quieres?']] },
         porque: 'Sin la tilde, el lector no sabría cuál de las dos es.',
-        ejemplo: '«Él dijo que el libro era suyo.» El primero es una persona; el segundo acompaña a «libro».',
+        ejemplo: '«Él dijo que el libro era suyo». El primero es una persona; el segundo acompaña a «libro».',
         error: 'Escribir «el dijo» sin tilde, o «tí» y «fué» con ella. «Ti» y «fue» nunca llevan.',
         rel: ['clase-de-palabra']
       },
@@ -158,7 +158,7 @@
         cuando: 'Lo que escribiste ya se entiende solo.',
         como: ['Lee la oración como si fuera la única.', '¿Se entiende? Pon punto.', 'Empieza la siguiente con mayúscula.'],
         porque: 'El lector guarda una idea a la vez. El punto le avisa que ya puede guardarla.',
-        ejemplo: '«Terminé la tarea. Ahora voy a descansar.»',
+        ejemplo: '«Terminé la tarea. Ahora voy a descansar».',
         error: 'Unir dos ideas completas solo con una coma: «Terminé la tarea, ahora voy a descansar».',
         rel: ['punto-y-coma', 'coma-de-lista', 'mayusculas-minusculas']
       },
@@ -168,8 +168,8 @@
         cuando: 'Nombras tres cosas o más, una detrás de otra.',
         como: ['Pon coma entre los elementos.', 'Antes de la «y» final, nada.', 'Entre el verbo y la lista, nada.'],
         porque: 'La «y» ya une el último elemento. La coma repetiría ese trabajo.',
-        ejemplo: '«Compré pan, leche, huevos y frutas.»',
-        error: '«Compré, pan, leche, y huevos.» Sobran la primera coma y la última.',
+        ejemplo: '«Compré pan, leche, huevos y frutas».',
+        error: '«Compré, pan, leche, y huevos». Sobran la primera coma y la última.',
         truco: 'O coma, o «y». Las dos no.',
         rel: ['coma-prohibida', 'dos-puntos', 'punto-cierra-idea']
       },
@@ -190,7 +190,7 @@
         como: ['¿Es la primera palabra o va después de punto? Mayúscula.', '¿Es el nombre de una persona, un lugar o una institución? Mayúscula.', '¿Es un día, un mes o un gentilicio? Minúscula.'],
         tabla: { cab: ['Con mayúscula', 'Con minúscula'], filas: [['Quito, Ana', 'ciudad, prima'], ['Universidad Nacional de Loja', 'una universidad de Loja'], ['Ecuador', 'ecuatoriano'], ['—', 'lunes, marzo']] },
         porque: 'En inglés, los días y los meses sí llevan mayúscula. De ahí viene la confusión.',
-        ejemplo: '«El examen será el lunes 3 de marzo.»',
+        ejemplo: '«El examen será el lunes 3 de marzo».',
         error: '«Lunes 3 de Marzo», «los Ecuatorianos».',
         rel: ['punto-cierra-idea']
       }
@@ -221,7 +221,7 @@
           },
           ejemplo2: {
             cambia: 'la oración es más larga y tiene un «pero»',
-            t: '«Si los libros se devuelven tarde, no se cobra multa, pero no se puede pedir otro libro durante un mes.»',
+            t: '«Si los libros se devuelven tarde, no se cobra multa, pero no se puede pedir otro libro durante un mes».',
             pasos: [
               p('Grupos: «Si se devuelven tarde / no se cobra multa / pero no se puede pedir otro / durante un mes».', '¿Qué hace el «pero»?', 'Avisa que lo que sigue va en contra de lo anterior. Suele traer lo más importante.'),
               p('Idea: «No pagas, pero esperas un mes».', '¿Puedo cambiar las palabras?', 'Sí. Si puedes decirlo de otra manera, lo entendiste.')
@@ -273,7 +273,7 @@
           para: 'A veces la pregunta es «¿qué se hace justo después de…?». El orden de los hechos puede no ser el orden en que están escritos.',
           palabras: [['Secuencia', 'el orden en que ocurren las cosas.'], ['Conector de tiempo', 'una palabra que marca ese orden: primero, luego, antes de, después de.']],
           concreto: {
-            t: '«Primero lava los limones. Luego, exprímelos en una jarra. Después, agrega el agua y el azúcar.» ¿Qué se hace justo antes de agregar el agua?',
+            t: '«Primero lava los limones. Luego, exprímelos en una jarra. Después, agrega el agua y el azúcar». ¿Qué se hace justo antes de agregar el agua?',
             pasos: [
               p('Escribe los pasos: 1) lavar, 2) exprimir, 3) agregar agua y azúcar.', '¿Para qué escribirlos?', 'Con los números a la vista, «justo antes» es restar uno.'),
               p('Agregar agua es el 3. Justo antes está el 2: exprimir.', '¿Lavar no va también antes?', 'Va antes, pero no justo antes. «Justo» pide el paso pegado.')
@@ -290,7 +290,7 @@
           },
           ejemplo2: {
             cambia: 'el texto no cuenta los hechos en orden',
-            t: '«Ana entregó el informe después de corregirlo. Antes de escribirlo, había hecho tres entrevistas.» ¿Qué hizo primero?',
+            t: '«Ana entregó el informe después de corregirlo. Antes de escribirlo, había hecho tres entrevistas». ¿Qué hizo primero?',
             pasos: [
               p('«Después de corregirlo»: corregir va antes que entregar.', '¿Cómo lo leo rápido?', 'Lo que va pegado a «después de» ocurrió primero.'),
               p('«Antes de escribirlo»: las entrevistas van antes que escribir.', '¿Y el orden completo?', 'Entrevistar, escribir, corregir y entregar.')
@@ -300,7 +300,7 @@
           error: 'Numerar en el orden en que se lee. Manda el conector, no el lugar de la oración.',
           fichas: ['orden-de-hechos', 'pregunta-literal'],
           truco: 'Lo que va pegado a «después de» pasó primero.',
-          ahora: { q: '«Antes de salir, Luis cerró las ventanas. Apagó la luz después de cerrarlas.» ¿Cuál fue el orden?', sol: ['Cerrar las ventanas va antes que apagar la luz.', 'Las dos cosas van antes de salir.', 'Orden: ventanas, luz, salir.'] }
+          ahora: { q: '«Antes de salir, Luis cerró las ventanas. Apagó la luz después de cerrarlas». ¿Cuál fue el orden?', sol: ['Cerrar las ventanas va antes que apagar la luz.', 'Las dos cosas van antes de salir.', 'Orden: ventanas, luz, salir.'] }
         }
       ],
       ln02: [
@@ -309,7 +309,7 @@
           para: 'En el examen no hay diccionario. Muchas palabras largas se entienden si las partes.',
           palabras: [['Raíz', 'la parte que lleva el significado principal.'], ['Prefijo', 'lo que se agrega delante.'], ['Sufijo', 'lo que se agrega al final.']],
           concreto: {
-            t: '«Esta chompa es impermeable.» No conoces la palabra. ¿Qué significa?',
+            t: '«Esta chompa es impermeable». No conoces la palabra. ¿Qué significa?',
             pasos: [
               p('Pártela: im- + permeable.', '¿Cómo sé que im- es un prefijo?', 'Porque se repite: imposible, impaciente, imperfecto. En todas significa «no».'),
               p('«Permeable» es lo que deja pasar. Junta: «que no deja pasar».', '¿Y si no conozco «permeable»?', 'Usa la oración. Es una chompa: lo que importa que no pase es el agua.'),
@@ -327,7 +327,7 @@
           },
           ejemplo2: {
             cambia: 'las mismas letras no son el prefijo de «no»',
-            t: '«El Ecuador importa trigo.» ¿Aquí im- significa «no»?',
+            t: '«El Ecuador importa trigo». ¿Aquí im- significa «no»?',
             pasos: [
               p('Prueba: «El Ecuador no porta trigo». No tiene sentido.', '¿Qué hago entonces?', 'Descarta esa idea y mira la oración.'),
               p('Importar es traer algo de otro país. Aquí im- es «hacia dentro».', '¿Cómo lo confirmo?', 'Con su contrario: exportar, llevar hacia afuera.')
@@ -344,7 +344,7 @@
           para: 'Cuando partir la palabra no sirve, el significado está cerca. Quien escribe suele explicarlo sin avisar.',
           palabras: [['Contexto', 'lo que rodea a la palabra: la oración y las vecinas.'], ['Pista', 'la parte del contexto que delata el significado.']],
           concreto: {
-            t: '«El camino era tan angosto que solo cabía una persona.» ¿Qué es «angosto»?',
+            t: '«El camino era tan angosto que solo cabía una persona». ¿Qué es «angosto»?',
             pasos: [
               p('Busca qué pasó por ser angosto: solo cabía una persona.', '¿Por qué ahí?', '«Tan… que» une una cualidad con lo que esa cualidad provoca.'),
               p('¿Qué camino deja pasar a una sola persona? Uno estrecho.', '¿No podría ser «largo»?', 'Un camino largo deja pasar a muchos. Esa opción no explica lo que pasó.')
@@ -361,7 +361,7 @@
           },
           ejemplo2: {
             cambia: 'la pista es un contraste con «pero»',
-            t: '«Pensé que el examen sería arduo, pero lo terminé en diez minutos.» ¿Qué es «arduo»?',
+            t: '«Pensé que el examen sería arduo, pero lo terminé en diez minutos». ¿Qué es «arduo»?',
             pasos: [
               p('«Pero» avisa que lo que pasó fue lo contrario de lo que pensaba.', '¿Qué pasó en realidad?', 'Lo terminó en diez minutos: fue fácil.'),
               p('Lo contrario de fácil es difícil.', '¿Qué error es común aquí?', 'Responder «corto». Esa es la pista, no el significado. El «pero» le da la vuelta.')
@@ -371,7 +371,7 @@
           error: 'Elegir lo contrario por no ver el «pero» o el «en cambio». Antes de elegir, pregunta si la pista va a favor o en contra.',
           fichas: ['pistas-de-contexto', 'tu-palabra-primero'],
           truco: 'Tapa, piensa tu palabra y recién ahí mira.',
-          ahora: { q: '«La comida estaba insípida: le faltaba sal y no sabía a nada.» ¿Qué es «insípida»?', sol: ['Los dos puntos anuncian la explicación.', '«No sabía a nada»: sin sabor.'] }
+          ahora: { q: '«La comida estaba insípida: le faltaba sal y no sabía a nada». ¿Qué es «insípida»?', sol: ['Los dos puntos anuncian la explicación.', '«No sabía a nada»: sin sabor.'] }
         },
         {
           t: 'Familias de palabras',
@@ -391,7 +391,7 @@
               p('Encuentra el pedazo común.', '¿Tiene que ser idéntico?', 'No. Puede cambiar un poco: tierra y terreno, pez y pescado, noche y nocturno.'),
               p('Completa: «tiene que ver con… porque…».', '¿Y si no puedo completar la frase?', 'Entonces esa palabra no es de la familia.')
             ],
-            conecta: '«La empanada tiene que ver con el pan porque es una masa horneada o frita.» Con «pantalón» no puedes completar la frase.'
+            conecta: '«La empanada tiene que ver con el pan porque es una masa horneada o frita». Con «pantalón» no puedes completar la frase.'
           },
           ejemplo2: {
             cambia: 'la raíz cambia de forma',
@@ -431,7 +431,7 @@
           },
           ejemplo2: {
             cambia: 'hay una palabra que parece verbo y no lo es',
-            t: '«Me gusta caminar por la playa.» ¿Cuál es el verbo conjugado?',
+            t: '«Me gusta caminar por la playa». ¿Cuál es el verbo conjugado?',
             pasos: [
               p('Ayer: «Me gustó caminar». Mañana: «Me gustará caminar».', '¿Qué pasó con «caminar»?', 'No cambió. Es un infinitivo: nombra la acción, sin decir quién ni cuándo.'),
               p('La que cambió es «gusta».', '¿Siempre es así con -ar, -er, -ir?', 'Sí. Solas, esas formas no están conjugadas.')
@@ -448,7 +448,7 @@
           para: 'El sujeto decide si va «gusta» o «gustan», y dónde está prohibida la coma. Es de lo más preguntado.',
           palabras: [['Sujeto', 'la parte que cambia de número junto con el verbo.'], ['Predicado', 'todo lo demás, con el verbo incluido.'], ['Número', 'singular (uno) o plural (varios).']],
           concreto: {
-            t: '«Me gustan las empanadas.» ¿Cuál es el sujeto?',
+            t: '«Me gustan las empanadas». ¿Cuál es el sujeto?',
             pasos: [
               p('El verbo es «gustan».', '¿Cómo lo sé?', 'Ayer: gustaron. Mañana: gustarán. Es la que cambia.'),
               p('Pásalo a singular: «Me gusta…».', '¿Para qué?', 'Para ver quién se mueve con él.'),
@@ -466,9 +466,9 @@
           },
           ejemplo2: {
             cambia: 'el sujeto va después del verbo y lejos del inicio',
-            t: '«Ayer llegaron los libros nuevos a la biblioteca.» ¿Cuál es el sujeto?',
+            t: '«Ayer llegaron los libros nuevos a la biblioteca». ¿Cuál es el sujeto?',
             pasos: [
-              p('Verbo: «llegaron». En singular: «llegó».', '¿Qué cambia?', '«Ayer llegó el libro nuevo.» Cambió «los libros nuevos».'),
+              p('Verbo: «llegaron». En singular: «llegó».', '¿Qué cambia?', '«Ayer llegó el libro nuevo». Cambió «los libros nuevos».'),
               p('«Ayer» es la primera palabra y no cambió.', '¿Entonces el sujeto puede ir en cualquier lugar?', 'Sí. Por eso no sirve mirar solo el comienzo.')
             ],
             cierre: 'El sujeto es «los libros nuevos».'
@@ -521,9 +521,9 @@
           concreto: {
             t: '¿Qué clase de palabra es «bajo»?',
             pasos: [
-              p('«Vivo en un piso bajo.» Dice cómo es el piso: adjetivo.', '¿A qué palabra acompaña?', 'A «piso», que es un nombre. Eso hacen los adjetivos.'),
-              p('«Habla bajo.» Dice cómo habla: adverbio.', '¿Qué cambió?', 'Ahora acompaña al verbo, no a un nombre.'),
-              p('«El gato está bajo la mesa.» Une y abre un lugar: preposición. «Yo bajo las gradas.» Es la acción: verbo.', '¿Y cuál es la respuesta?', 'Ninguna, hasta que te den la oración.')
+              p('«Vivo en un piso bajo». Dice cómo es el piso: adjetivo.', '¿A qué palabra acompaña?', 'A «piso», que es un nombre. Eso hacen los adjetivos.'),
+              p('«Habla bajo». Dice cómo habla: adverbio.', '¿Qué cambió?', 'Ahora acompaña al verbo, no a un nombre.'),
+              p('«El gato está bajo la mesa». Une y abre un lugar: preposición. «Yo bajo las gradas». Es la acción: verbo.', '¿Y cuál es la respuesta?', 'Ninguna, hasta que te den la oración.')
             ],
             cierre: 'La misma palabra hizo cuatro trabajos.'
           },
@@ -537,7 +537,7 @@
           },
           ejemplo2: {
             cambia: 'el nombre es de algo que no se puede tocar',
-            t: '«La alegría de los niños se contagió.» ¿Qué es «alegría»?',
+            t: '«La alegría de los niños se contagió». ¿Qué es «alegría»?',
             pasos: [
               p('Lleva «la» delante: se comporta como un nombre.', '¿No es una cualidad?', 'Nombra un sentimiento. El que dice cómo es alguien es «alegre».'),
               p('Nombra, entonces es sustantivo.', '¿Los nombres no son de cosas?', 'También de ideas y sentimientos: miedo, justicia, amistad.')
@@ -554,7 +554,7 @@
           para: 'Resuelve la duda más común en segundos, y evita decir «media cansada».',
           palabras: [['Plural', 'la forma para varios: cansados, cansadas.'], ['Invariable', 'que no cambia nunca.']],
           concreto: {
-            t: '«Ana corre rápido.» ¿«Rápido» es adjetivo o adverbio?',
+            t: '«Ana corre rápido». ¿«Rápido» es adjetivo o adverbio?',
             pasos: [
               p('Ponla en plural: «Ellas corren rápido».', '¿No sería «rápidas»?', 'Nadie dice «corren rápidas» para hablar de la velocidad. La palabra se quedó igual.'),
               p('No cambió: es adverbio.', '¿Por qué no cambia?', 'Habla de correr, no de Ana. Los verbos no le contagian el plural.')
@@ -571,7 +571,7 @@
           },
           ejemplo2: {
             cambia: 'la misma palabra acompaña ahora a un nombre',
-            t: '«Es un tren rápido.» ¿Y aquí?',
+            t: '«Es un tren rápido». ¿Y aquí?',
             pasos: [
               p('Plural: «Son unos trenes rápidos».', '¿Qué pasó?', 'Cambió. Imita a «trenes».'),
               p('Cambió: es adjetivo.', '¿No era adverbio?', 'Eso fue en la otra oración. Cambió de trabajo.')
@@ -588,7 +588,7 @@
           para: 'Son cortas y muy frecuentes. Preposiciones, conjunciones, artículos y pronombres suelen confundirse entre sí.',
           palabras: [['Preposición', 'une y abre un complemento: a, de, en, con, por, para.'], ['Conjunción', 'une dos partes: y, o, pero, porque.'], ['Pronombre', 'ocupa el lugar de un nombre: ella, lo, nosotros.']],
           concreto: {
-            t: '«Él puso el libro en la mesa, pero lo olvidó.» Clasifica «Él», «el», «en», «pero» y «lo».',
+            t: '«Él puso el libro en la mesa, pero lo olvidó». Clasifica «Él», «el», «en», «pero» y «lo».',
             pasos: [
               p('«Él» es una persona: pronombre. «El» presenta a «libro»: artículo.', '¿En qué se distinguen?', 'Cambia por «ella» o por «la». «Ella puso» va bien: es pronombre. «La libro» muestra que ahí hay un nombre detrás.'),
               p('«En» abre un lugar: preposición. «Pero» une dos oraciones: conjunción.', '¿Las dos no unen?', 'La preposición trae un complemento, casi siempre un nombre. La conjunción junta dos partes completas.'),
@@ -606,7 +606,7 @@
           },
           ejemplo2: {
             cambia: 'la palabra es larga y la confunden con preposición',
-            t: '«Estudia porque quiere ingresar.» ¿Qué es «porque»?',
+            t: '«Estudia porque quiere ingresar». ¿Qué es «porque»?',
             pasos: [
               p('Une «estudia» con «quiere ingresar».', '¿No es «por» más «que»?', 'Aquí es una sola palabra y da la causa.'),
               p('Lo que sigue tiene verbo conjugado: conjunción.', '¿Y «para» en «trabaja para su familia»?', 'Le sigue un nombre, «su familia». Es preposición.')
@@ -616,7 +616,7 @@
           error: 'Confundir «el» con «él». «El dijo» está mal: es una persona, y lleva tilde.',
           fichas: ['clase-de-palabra', 'tilde-diacritica'],
           truco: 'Para «él»: si puedes decir «ella», lleva tilde.',
-          ahora: { q: 'Pon las tildes que faltan: «El sabe que tu casa es para mi».', sol: ['«Ella sabe» va bien: «Él sabe».', '«Tu casa» es «de ti»: sin tilde.', '«Para mí» es una persona: con tilde.', '«Él sabe que tu casa es para mí.»'] }
+          ahora: { q: 'Pon las tildes que faltan: «El sabe que tu casa es para mi».', sol: ['«Ella sabe» va bien: «Él sabe».', '«Tu casa» es «de ti»: sin tilde.', '«Para mí» es una persona: con tilde.', '«Él sabe que tu casa es para mí».'] }
         }
       ],
       ln05: [
@@ -652,7 +652,7 @@
           error: 'Escribir todo con comas: «Terminé la tarea, ahora voy a descansar, mañana sigo». Son tres ideas completas: tres puntos.',
           fichas: ['punto-cierra-idea'],
           truco: 'Si se entiende sola, ciérrala.',
-          ahora: { q: 'Pon los puntos: «El bus no llegó caminamos dos horas al fin vimos el pueblo».', sol: ['«El bus no llegó» ya está completo. Punto.', '«Caminamos dos horas.» Punto.', '«Al fin vimos el pueblo.»'] }
+          ahora: { q: 'Pon los puntos: «El bus no llegó caminamos dos horas al fin vimos el pueblo».', sol: ['«El bus no llegó» ya está completo. Punto.', '«Caminamos dos horas». Punto.', '«Al fin vimos el pueblo».'] }
         },
         {
           t: 'La coma de lista',
@@ -664,7 +664,7 @@
               p('Cuenta los elementos: cuadernos, lápices, una regla, una calculadora.', '¿Para qué contarlos?', 'Con cuatro elementos hay tres separaciones: dos comas y una «y».'),
               p('«Cuadernos, lápices, una regla y una calculadora».', '¿Por qué no hay coma antes de la «y»?', 'La «y» ya separa el último. No hacen falta los dos.')
             ],
-            cierre: '«En la mochila llevo cuadernos, lápices, una regla y una calculadora.»'
+            cierre: '«En la mochila llevo cuadernos, lápices, una regla y una calculadora».'
           },
           metodo: {
             t: 'Coma entre los elementos; nada antes de la «y» final ni después del verbo.',
@@ -676,17 +676,17 @@
           },
           ejemplo2: {
             cambia: 'un elemento ya tiene una «y» adentro',
-            t: '¿Dónde van las comas? «Vendían arroz y menestra jugos y ensaladas.»',
+            t: '¿Dónde van las comas? «Vendían arroz y menestra jugos y ensaladas».',
             pasos: [
               p('Los elementos son «arroz y menestra», «jugos» y «ensaladas».', '¿Cómo lo sé?', 'El arroz con menestra es un solo plato.'),
-              p('«Vendían arroz y menestra, jugos y ensaladas.»', '¿Y la primera «y»?', 'Está dentro de un elemento. No es la «y» final de la lista.')
+              p('«Vendían arroz y menestra, jugos y ensaladas».', '¿Y la primera «y»?', 'Está dentro de un elemento. No es la «y» final de la lista.')
             ],
             cierre: 'Una sola coma.'
           },
           error: 'Poner coma donde uno respira. En «Los estudiantes que llegaron tarde no entraron» casi todos respiran antes de «no», y ahí la coma está prohibida.',
           fichas: ['coma-de-lista', 'coma-prohibida'],
           truco: 'O coma, o «y». Las dos no.',
-          ahora: { q: '¿Qué sobra en «Visitamos, Otavalo, Ibarra, y Cotacachi»?', sol: ['La coma después del verbo.', 'La coma antes de la «y».', '«Visitamos Otavalo, Ibarra y Cotacachi.»'] }
+          ahora: { q: '¿Qué sobra en «Visitamos, Otavalo, Ibarra, y Cotacachi»?', sol: ['La coma después del verbo.', 'La coma antes de la «y».', '«Visitamos Otavalo, Ibarra y Cotacachi».'] }
         },
         {
           t: 'Signos en pareja y mayúsculas que no van',
@@ -698,7 +698,7 @@
               p('La pregunta se cierra con «?», pero no se abre. Falta «¿».', '¿Para qué abrirla?', 'En español la pregunta se parece mucho a la afirmación. El signo avisa desde el principio.'),
               p('«Lunes» y «Marzo» van con minúscula.', '¿No son nombres propios?', 'En español, no. Se escriben como «mañana» o «semana».')
             ],
-            cierre: '«¿Cuándo es el examen? El lunes 3 de marzo.»'
+            cierre: '«¿Cuándo es el examen? El lunes 3 de marzo».'
           },
           metodo: {
             t: 'Revisa en orden: inicio, signos en pareja, nombres propios, fechas y final.',
@@ -715,7 +715,7 @@
               p('Es el nombre de una institución: mayúscula en sus palabras importantes.', '¿Y «de»?', 'Las palabras de enlace quedan con minúscula.'),
               p('«Estudio en una universidad de Loja» va con minúscula.', '¿Por qué ahora no?', 'Ahí no es su nombre. Dice qué clase de lugar es.')
             ],
-            cierre: '«La Universidad Nacional de Loja.»'
+            cierre: '«La Universidad Nacional de Loja».'
           },
           error: 'Escribir «los Ecuatorianos». El país lleva mayúscula; su gente, no: «los ecuatorianos del Ecuador».',
           fichas: ['signos-dobles', 'mayusculas-minusculas'],

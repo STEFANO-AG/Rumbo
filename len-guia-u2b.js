@@ -27,7 +27,7 @@
         como: ['Di qué hace la primera parte y qué hace la segunda.', 'Busca la relación en la tabla.', 'Usa las palabras señal para confirmar, no para decidir.'],
         tabla: { cab: ['Estructura', 'Señales', 'Dibujo'], filas: [['Secuencia', 'primero, luego, al final', 'línea de tiempo'], ['Causa y efecto', 'porque, por eso', 'flecha'], ['Problema y solución', 'el problema, para resolverlo', 'candado y llave'], ['Comparación', 'en cambio, igual que', 'dos columnas'], ['Descripción o lista', 'además, por ejemplo', 'ramas de un árbol']] },
         porque: 'Conocer el dibujo te dice dónde buscar cada idea.',
-        ejemplo: '«El bus pasaba lleno. El colegio pidió otro recorrido.» Hay una dificultad y lo que se hizo: problema y solución.',
+        ejemplo: '«El bus pasaba lleno. El colegio pidió otro recorrido». Hay una dificultad y lo que se hizo: problema y solución.',
         error: 'Decidir por el tema, o por un solo conector.',
         truco: 'Dibuja el texto en 20 segundos: línea, flecha, candado, columnas o ramas.',
         rel: ['causa-y-efecto', 'orden-de-hechos', 'funcion-de-parrafo']
@@ -38,7 +38,7 @@
         cuando: 'Preguntan «¿qué función cumple…?» o «¿para qué menciona el autor…?».',
         como: ['Lee la oración de antes.', 'Completa: «esta parte sirve para…», con un verbo.', 'Elige entre presentar, definir, dar un ejemplo, dar una razón, reconocer una objeción, responderla o concluir.'],
         porque: 'Una misma oración puede ser ejemplo en un texto y conclusión en otro. Depende de sus vecinas.',
-        ejemplo: '«Algunos conductores se quejan.» En un texto a favor de las ciclovías, reconoce una objeción.',
+        ejemplo: '«Algunos conductores se quejan». En un texto a favor de las ciclovías, reconoce una objeción.',
         error: 'Responder qué dice, y no para qué está.',
         truco: 'La respuesta empieza con «para».',
         rel: ['cinco-estructuras', 'voz-ajena', 'tesis-y-evidencia']
@@ -49,7 +49,7 @@
         cuando: 'Preguntan por el narrador, el punto de vista o quién habla.',
         como: ['Mira los verbos fuera de los diálogos.', '¿Dice «yo»? Primera persona.', '¿Dice «él» o «ella»? Tercera persona.', 'En tercera, pregunta si sabe lo que piensan todos, uno solo o ninguno.'],
         porque: 'Solo sabemos lo que el narrador sabe o quiere contar.',
-        ejemplo: '«Lucía sintió su mirada.» Tercera persona, y conoce lo que siente Lucía.',
+        ejemplo: '«Lucía sintió su mirada». Tercera persona, y conoce lo que siente Lucía.',
         error: 'Creer que es primera persona porque un personaje dice «yo» en un diálogo.',
         rel: ['genero-literario', 'tipos-de-texto']
       },
@@ -102,7 +102,7 @@
         cuando: 'Preguntan qué opina el autor, o quién sostiene una idea.',
         como: ['Busca «según», «algunos dicen», «se suele creer».', 'Mira si después viene «pero» o «sin embargo».', 'Lo que va detrás del «pero» suele ser del autor.'],
         porque: 'Para discutir una idea, primero hay que contarla. Contarla no es aceptarla.',
-        ejemplo: '«Algunos dirán que el ahorro de uno solo no sirve. No estoy de acuerdo.» La primera idea es de otros.',
+        ejemplo: '«Algunos dirán que el ahorro de uno solo no sirve. No estoy de acuerdo». La primera idea es de otros.',
         error: 'Atribuir al autor la opinión que él está discutiendo.',
         truco: '«Algunos dicen» casi siempre anuncia un «pero».',
         rel: ['tesis-y-evidencia', 'funcion-de-parrafo', 'textos-pareados']
@@ -146,7 +146,7 @@
         cuando: 'Lees «se concluye», «se puede afirmar con seguridad» o «no se puede sostener».',
         como: ['No agregues nada tuyo.', 'Imagina que la opción es falsa: ¿choca con el texto?', 'Si choca, se sigue. Si no choca, no se sigue.', 'Entre dos, elige la más modesta.'],
         porque: 'Mientras más promete una opción, más pruebas necesita.',
-        ejemplo: '«Todos los que aprobaron fueron al curso. Martina no fue.» Se sigue que Martina no aprobó.',
+        ejemplo: '«Todos los que aprobaron fueron al curso. Martina no fue». Se sigue que Martina no aprobó.',
         error: 'Elegir la más interesante.',
         rel: ['premisa-conclusion', 'cuantos-son', 'inferencia-con-pista']
       },
@@ -156,7 +156,7 @@
         cuando: 'El texto habla de un grupo y la opción, de uno de sus miembros.',
         como: ['Encuentra la palabra de cantidad.', 'De «todos» o «ninguno» sí puedes pasar a cada uno.', 'De «la mayoría» o «algunos», no.'],
         porque: 'Con «la mayoría» siempre queda alguien fuera, y puede ser justo esa persona.',
-        ejemplo: '«La mayoría del curso aprobó. Ana es del curso.» No se sabe si Ana aprobó.',
+        ejemplo: '«La mayoría del curso aprobó. Ana es del curso». No se sabe si Ana aprobó.',
         error: 'Leer «muchos» como si dijera «todos».',
         rel: ['silogismo-circulos', 'negar-todos', 'conclusion-que-se-sigue']
       },
@@ -177,7 +177,7 @@
         cuando: 'Una cosa habla, se queja, ríe o decide.',
         como: ['Encuentra quién hace la acción.', '¿Es una cosa o un animal?', '¿La acción es solo de personas? Es personificación.'],
         porque: 'Acerca las cosas al lector: es más fácil sentir algo por quien se queja.',
-        ejemplo: '«La ventana se quejaba del viento.» Las ventanas no se quejan.',
+        ejemplo: '«La ventana se quejaba del viento». Las ventanas no se quejan.',
         error: 'Confundirla con metáfora. Aquí no se cambia el nombre de la cosa: se le da vida.',
         rel: ['simil-o-metafora', 'sentido-figurado']
       },
@@ -187,7 +187,7 @@
         cuando: 'Lo que se dice es imposible de tan grande.',
         como: ['Pregunta si puede ser verdad.', '¿Es imposible porque exagera? Es hipérbole.'],
         porque: 'Exagerar muestra cómo se sintió, no cómo fue.',
-        ejemplo: '«Te esperé mil años en la parada.»',
+        ejemplo: '«Te esperé mil años en la parada».',
         error: 'Confundirla con paradoja. La paradoja une contrarios; la hipérbole solo agranda.',
         rel: ['paradoja', 'simil-o-metafora']
       },
@@ -197,7 +197,7 @@
         cuando: 'Una frase parece contradecirse.',
         como: ['Encuentra las dos ideas contrarias.', 'Pregunta en qué situación serían ciertas las dos.'],
         porque: 'Obliga a detenerse. Lo que parecía un error resulta ser una verdad.',
-        ejemplo: '«En esa casa llena de gente me sentí más solo que nunca.»',
+        ejemplo: '«En esa casa llena de gente me sentí más solo que nunca».',
         error: 'Pensar que está mal escrita.',
         rel: ['hiperbole', 'sentido-figurado']
       },
@@ -208,7 +208,7 @@
         como: ['¿Alguien cuenta hechos? Narrativo.', '¿Alguien expresa lo que siente, casi siempre en verso? Lírico.', '¿Solo hablan los personajes, con indicaciones de escena? Dramático.'],
         tabla: { cab: ['Género', 'Qué hace', 'Ejemplos'], filas: [['Lírico', 'expresa', 'poema, canción'], ['Narrativo', 'cuenta', 'cuento, novela, leyenda'], ['Dramático', 'representa', 'obra de teatro']] },
         porque: 'Lo que decide es quién habla y para qué, no si rima.',
-        ejemplo: '«LUIS (cerrando la puerta): No voy a volver.» Está hecho para actuarse: dramático.',
+        ejemplo: '«LUIS (cerrando la puerta): No voy a volver». Está hecho para actuarse: dramático.',
         error: 'Llamar dramático a un texto triste. Aquí «dramático» quiere decir «de teatro».',
         rel: ['quien-narra', 'verso-estrofa-rima', 'tipos-de-texto']
       },
@@ -245,7 +245,7 @@
           para: 'Saber el tipo de texto te dice qué buscar: hechos, rasgos, causas, razones o pasos.',
           palabras: [['Expositivo', 'que explica un tema, sin tomar partido.'], ['Argumentativo', 'que defiende una postura con razones.']],
           concreto: {
-            t: '«Los eclipses de Sol ocurren cuando la Luna se pone entre el Sol y la Tierra. Por eso solo se ven desde una franja del planeta.» ¿Qué tipo es?',
+            t: '«Los eclipses de Sol ocurren cuando la Luna se pone entre el Sol y la Tierra. Por eso solo se ven desde una franja del planeta». ¿Qué tipo es?',
             pasos: [
               p('¿Cuenta algo que le pasó a alguien? No.', '¿Y «ocurren»?', 'Habla de lo que pasa siempre, no de una historia.'),
               p('¿Quiere convencerme de algo? No. ¿Me hace entender algo? Sí.', '¿Cuál es la señal?', '«Cuando» y «por eso»: da razones de cómo funciona.')
@@ -262,7 +262,7 @@
           },
           ejemplo2: {
             cambia: 'el mismo tema, con otra tarea',
-            t: '«Los colegios deberían suspender clases el día del eclipse: es una oportunidad única para aprender.» ¿Y este?',
+            t: '«Los colegios deberían suspender clases el día del eclipse: es una oportunidad única para aprender». ¿Y este?',
             pasos: [
               p('Dice «deberían» y da una razón.', '¿No explica el eclipse?', 'Lo menciona, pero no te enseña cómo funciona. Te quiere convencer.'),
               p('Es argumentativo.', '¿Qué cambió?', 'El tema es el mismo. Cambió lo que hace.')
@@ -272,14 +272,14 @@
           error: 'Decidir por el tema: «habla de ciencia, entonces es expositivo».',
           fichas: ['tipos-de-texto', 'proposito-del-autor'],
           truco: 'Ponle un verbo: cuenta, muestra, explica, defiende, instruye.',
-          ahora: { q: '«Precaliente el horno. Mezcle la harina con los huevos. Hornee media hora.» ¿Qué tipo es?', sol: ['Da pasos, con verbos que ordenan.', 'Es instructivo.'] }
+          ahora: { q: '«Precaliente el horno. Mezcle la harina con los huevos. Hornee media hora». ¿Qué tipo es?', sol: ['Da pasos, con verbos que ordenan.', 'Es instructivo.'] }
         },
         {
           t: 'Cinco dibujos para organizar un texto',
           para: 'La estructura es el mapa. Si la ves, sabes dónde está cada idea sin releer.',
           palabras: [['Estructura', 'cómo se unen las ideas de un texto.']],
           concreto: {
-            t: 'El mismo tema, tres veces. A) «Hay muchos perros sin dueño. El municipio hará campañas de esterilización.» B) «Pocas mascotas están esterilizadas. Por eso nacen más crías.» C) «El perro con dueño recibe vacunas; el de la calle, en cambio, no.»',
+            t: 'El mismo tema, tres veces. A) «Hay muchos perros sin dueño. El municipio hará campañas de esterilización». B) «Pocas mascotas están esterilizadas. Por eso nacen más crías». C) «El perro con dueño recibe vacunas; el de la calle, en cambio, no».',
             pasos: [
               p('A: una dificultad y lo que se hará. Problema y solución: candado y llave.', '¿Y si no dice «problema»?', 'No hace falta. Pregunta si la segunda parte intenta arreglar la primera.'),
               p('B: una cosa provoca la otra. Causa y efecto: flecha.', '¿No es también un problema?', 'Sí, pero no propone arreglarlo. Solo explica de dónde viene.'),
@@ -297,7 +297,7 @@
           },
           ejemplo2: {
             cambia: 'hay una señal que engaña',
-            t: '«Primero, el bus es más barato que el taxi. Segundo, contamina menos. En cambio, el taxi es más rápido.»',
+            t: '«Primero, el bus es más barato que el taxi. Segundo, contamina menos. En cambio, el taxi es más rápido».',
             pasos: [
               p('«Primero» y «segundo» parecen una secuencia.', '¿Por qué no lo es?', 'No son hechos en el tiempo. Numeran diferencias.'),
               p('Habla del bus y del taxi con los mismos criterios.', '¿Entonces?', 'Es comparación.')
@@ -307,7 +307,7 @@
           error: 'Decidir por un conector suelto. Mira qué relación hay entre las partes grandes.',
           fichas: ['cinco-estructuras'],
           truco: 'Línea, flecha, candado, columnas, ramas. Dibuja uno por cada texto que leas.',
-          ahora: { q: '«El humedal se secaba. Los vecinos cerraron un canal y el agua volvió.» ¿Qué estructura es?', sol: ['Primera parte: una dificultad.', 'Segunda parte: lo que hicieron para resolverla.', 'Problema y solución.'] }
+          ahora: { q: '«El humedal se secaba. Los vecinos cerraron un canal y el agua volvió». ¿Qué estructura es?', sol: ['Primera parte: una dificultad.', 'Segunda parte: lo que hicieron para resolverla.', 'Problema y solución.'] }
         },
         {
           t: '¿Para qué está ahí esta parte?',
@@ -349,7 +349,7 @@
           para: 'En los relatos de la PAA preguntan quién narra. Se resuelve mirando los verbos.',
           palabras: [['Narrador', 'la voz que cuenta la historia.'], ['Tercera persona', 'cuando cuenta lo que hacen «él» o «ella».']],
           concreto: {
-            t: '«Lucía bajó las gradas. Sintió la mirada de su papá. —Yo no voy —dijo.» ¿Quién narra?',
+            t: '«Lucía bajó las gradas. Sintió la mirada de su papá. —Yo no voy —dijo». ¿Quién narra?',
             pasos: [
               p('Aparta el diálogo: «Yo no voy» lo dice Lucía.', '¿Por qué apartarlo?', 'Ese «yo» es del personaje, no de quien cuenta.'),
               p('Lo demás dice «bajó», «sintió»: ella. Tercera persona.', '¿Es la mamá la que cuenta?', 'No hay ninguna señal de eso. Nadie de la familia dice «yo vi a Lucía».'),
@@ -367,7 +367,7 @@
           },
           ejemplo2: {
             cambia: 'quien narra es un personaje',
-            t: '«Mi hermana bajó las gradas. Me miró y no dijo nada.» ¿Quién narra?',
+            t: '«Mi hermana bajó las gradas. Me miró y no dijo nada». ¿Quién narra?',
             pasos: [
               p('«Mi» y «me»: hay un «yo» fuera de los diálogos.', '¿Pero la acción es de ella?', 'Sí. No importa de quién se habla, sino quién habla.'),
               p('Primera persona: un hermano o una hermana.', '¿Sabe lo que ella siente?', 'No. Solo ve que no dijo nada.')
@@ -377,7 +377,7 @@
           error: 'Decir que el narrador es el autor. El autor puede inventar una voz de niña, de perro o de anciano.',
           fichas: ['quien-narra'],
           truco: 'Fuera de los diálogos, busca «yo», «me», «mi».',
-          ahora: { q: '«El perro esperaba en la puerta. Sabía que ella no iba a volver.» ¿Quién narra y qué sabe?', sol: ['Verbos en tercera persona.', 'Conoce lo que sabe el perro. Es un narrador en tercera persona.'] }
+          ahora: { q: '«El perro esperaba en la puerta. Sabía que ella no iba a volver». ¿Quién narra y qué sabe?', sol: ['Verbos en tercera persona.', 'Conoce lo que sabe el perro. Es un narrador en tercera persona.'] }
         }
       ],
       ln26: [
@@ -386,7 +386,7 @@
           para: 'En los textos que defienden una postura, casi todas las preguntas salen de aquí.',
           palabras: [['Tesis', 'la postura que el autor quiere que aceptes.'], ['Evidencia', 'el dato, caso o prueba que la muestra.']],
           concreto: {
-            t: '«Muchos piden prohibir el celular en clase. Pero esconderlo no enseña nada. El colegio debe enseñar a usarlo con reglas. En un colegio de Loja, con dos reglas claras, bajaron las distracciones.» ¿Cuál es la tesis?',
+            t: '«Muchos piden prohibir el celular en clase. Pero esconderlo no enseña nada. El colegio debe enseñar a usarlo con reglas. En un colegio de Loja, con dos reglas claras, bajaron las distracciones». ¿Cuál es la tesis?',
             pasos: [
               p('«Muchos piden prohibir» es de otros.', '¿Cómo lo sé?', 'Dice «muchos piden», y enseguida viene «pero».'),
               p('Lo que él quiere: «El colegio debe enseñar a usarlo con reglas».', '¿Qué señal hay?', '«Debe». Dice qué habría que hacer.'),
@@ -414,7 +414,7 @@
           error: 'Tomar como tesis la idea que el autor menciona para discutirla.',
           fichas: ['tesis-y-evidencia', 'voz-ajena'],
           truco: 'Tesis, ¿por qué?, ¿cómo lo sabe?',
-          ahora: { q: '«Hay que plantar árboles nativos. Resisten mejor la sequía. En Quito, tras el verano, sobrevivieron más que los eucaliptos.» Señala las tres partes. (Los datos son inventados.)', sol: ['Tesis: hay que plantar árboles nativos.', 'Razón: resisten mejor la sequía.', 'Evidencia: lo que pasó en Quito tras el verano.'] }
+          ahora: { q: '«Hay que plantar árboles nativos. Resisten mejor la sequía. En Quito, tras el verano, sobrevivieron más que los eucaliptos». Señala las tres partes. (Los datos son inventados.)', sol: ['Tesis: hay que plantar árboles nativos.', 'Razón: resisten mejor la sequía.', 'Evidencia: lo que pasó en Quito tras el verano.'] }
         },
         {
           t: 'La línea que prueba la respuesta',
@@ -475,7 +475,7 @@
             cambia: 'hay que elegir la versión más neutral',
             t: 'A) «El heroico equipo local cayó con la frente en alto». B) «El equipo local perdió 2 a 1 en el último minuto».',
             pasos: [
-              p('Borra lo que juzga en A: «heroico», «con la frente en alto».', '¿Qué queda?', '«El equipo local cayó.» Todo lo demás era valoración.'),
+              p('Borra lo que juzga en A: «heroico», «con la frente en alto».', '¿Qué queda?', '«El equipo local cayó». Todo lo demás era valoración.'),
               p('En B no hay nada que borrar.', '¿Neutral es lo mismo que completo?', 'No. Puede faltar información. Pero no te empuja.')
             ],
             cierre: 'La B.'
@@ -526,7 +526,7 @@
           para: 'Entre la razón y la conclusión hay un paso. Ahí se ganan las preguntas de razonamiento.',
           palabras: [['Puente', 'la idea que permite pasar de la razón a la conclusión.']],
           concreto: {
-            t: '«En mi curso, quienes desayunan sacan mejores notas. Entonces, dar desayuno subirá las notas.» ¿Cuál es el puente?',
+            t: '«En mi curso, quienes desayunan sacan mejores notas. Entonces, dar desayuno subirá las notas». ¿Cuál es el puente?',
             pasos: [
               p('Razón: quienes desayunan sacan mejores notas.', '¿Es cierta?', 'La aceptamos. La pregunta es si alcanza para la conclusión.'),
               p('Conclusión: dar desayuno las subirá.', '¿Qué saltó?', 'Pasó de «van juntos» a «uno causa el otro».'),
@@ -544,7 +544,7 @@
           },
           ejemplo2: {
             cambia: 'la conclusión compara dos cosas',
-            t: '«La calculadora no acabó con la matemática. Entonces, la inteligencia artificial no acabará con la escritura.»',
+            t: '«La calculadora no acabó con la matemática. Entonces, la inteligencia artificial no acabará con la escritura».',
             pasos: [
               p('Razón: lo que pasó con la calculadora. Conclusión: lo que pasará con otra herramienta.', '¿Qué falta?', 'Que las dos se parezcan en lo que importa.'),
               p('Puente: las dos herramientas hacen un trabajo parecido.', '¿Es cierto?', 'Se puede discutir. La calculadora hace una cuenta; la otra puede hacer la tarea completa.')
@@ -554,7 +554,7 @@
           error: 'Escribir como puente algo que ya está en el texto. El puente falta: por eso hay que buscarlo.',
           fichas: ['puente-del-argumento', 'supuesto-negar'],
           truco: 'La respuesta está en la flecha.',
-          ahora: { q: '«Este arroz es de Daule. Entonces, es bueno.» ¿Cuál es el puente?', sol: ['Razón: es de Daule. Conclusión: es bueno.', 'Puente: el arroz de Daule es bueno.'] }
+          ahora: { q: '«Este arroz es de Daule. Entonces, es bueno». ¿Cuál es el puente?', sol: ['Razón: es de Daule. Conclusión: es bueno.', 'Puente: el arroz de Daule es bueno.'] }
         },
         {
           t: 'Fortalecer y debilitar: toca el puente',
@@ -579,7 +579,7 @@
           },
           ejemplo2: {
             cambia: 'es una deducción de una planta',
-            t: '«Con poca luz, las hojas se ponen amarillas. El helecho está amarillo. Entonces recibe poca luz.» Dos datos: A) está junto a una ventana y lo riegan en exceso; B) tiene tres años. ¿Cuál lo debilita?',
+            t: '«Con poca luz, las hojas se ponen amarillas. El helecho está amarillo. Entonces recibe poca luz». Dos datos: A) está junto a una ventana y lo riegan en exceso; B) tiene tres años. ¿Cuál lo debilita?',
             pasos: [
               p('El puente: solo la falta de luz las pone amarillas.', '¿Es cierto?', 'No lo dice. Puede haber otras causas, como con la cancha mojada.'),
               p('La ventana y el exceso de riego dan otra causa. La edad no dice nada de la luz.', '¿Cuál elijo?', 'La que ofrece otra explicación.')
@@ -589,14 +589,14 @@
           error: 'Elegir una opción en contra del plan, y no de la conclusión.',
           fichas: ['fortalecer-debilitar', 'puente-del-argumento'],
           truco: '¿Más, menos o igual?',
-          ahora: { q: '«Desde que pusieron la cámara, hay menos robos en la cuadra. La cámara funciona.» Da un dato que lo debilite.', sol: ['Hace falta otra causa posible.', 'Por ejemplo: «Ese mismo mes empezó a patrullar la policía».'] }
+          ahora: { q: '«Desde que pusieron la cámara, hay menos robos en la cuadra. La cámara funciona». Da un dato que lo debilite.', sol: ['Hace falta otra causa posible.', 'Por ejemplo: «Ese mismo mes empezó a patrullar la policía».'] }
         },
         {
           t: 'Qué se puede concluir y qué no',
           para: 'Aquí se cae quien elige la opción más interesante. Gana la más modesta.',
           palabras: [['Seguirse', 'que el texto te obliga a aceptarlo.'], ['Modesta', 'la opción que promete poco.']],
           concreto: {
-            t: '«Todos los que aprobaron fueron al curso de nivelación. Martina no fue.» ¿Qué se concluye?',
+            t: '«Todos los que aprobaron fueron al curso de nivelación. Martina no fue». ¿Qué se concluye?',
             pasos: [
               p('Imagina que Martina aprobó.', '¿Para qué imaginar eso?', 'Para ver si choca. Si aprobó, tuvo que ir al curso.'),
               p('Choca: no fue. Entonces no aprobó.', '¿Y «no se presentó al examen»?', 'No choca que se haya presentado. Pudo rendir y no aprobar.')
@@ -613,7 +613,7 @@
           },
           ejemplo2: {
             cambia: 'ahora dice «la mayoría»',
-            t: '«La mayoría de los que aprobaron fue al curso. Martina no fue.» ¿Se concluye que no aprobó?',
+            t: '«La mayoría de los que aprobaron fue al curso. Martina no fue». ¿Se concluye que no aprobó?',
             pasos: [
               p('Imagina que aprobó. ¿Choca?', '¿Qué dice «la mayoría»?', 'Que hubo algunos que aprobaron sin ir.'),
               p('No choca: puede ser una de ellos.', '¿Entonces?', 'No se sabe. Cambió una palabra y cambió todo.')
@@ -623,7 +623,7 @@
           error: 'Leer «la mayoría» como «todos».',
           fichas: ['conclusion-que-se-sigue', 'cuantos-son'],
           truco: 'Encierra la palabra de cantidad antes de mirar las opciones.',
-          ahora: { q: '«Ningún bus de la línea 5 pasa los domingos. Hoy es domingo y pasó un bus.» ¿Qué se concluye?', sol: ['Imagina que era de la línea 5: choca con «ningún».', 'Se concluye que no era de la línea 5.'] }
+          ahora: { q: '«Ningún bus de la línea 5 pasa los domingos. Hoy es domingo y pasó un bus». ¿Qué se concluye?', sol: ['Imagina que era de la línea 5: choca con «ningún».', 'Se concluye que no era de la línea 5.'] }
         }
       ],
       ln28: [
@@ -650,7 +650,7 @@
           },
           ejemplo2: {
             cambia: 'la frase parece contradecirse',
-            t: '«Cuanto más corro, más tarde llego.» ¿Qué figura es?',
+            t: '«Cuanto más corro, más tarde llego». ¿Qué figura es?',
             pasos: [
               p('No hay «como», ni una cosa es otra, ni actúa un objeto.', '¿Exagera?', 'No hay una cantidad enorme.'),
               p('Une correr y llegar tarde, que parecen contrarios: paradoja.', '¿Cómo puede ser cierto?', 'Con la prisa se olvidan cosas y hay que volver. Por eso tiene sentido.')
@@ -660,14 +660,14 @@
           error: 'Llamar metáfora a todo lo que suena poético.',
           fichas: ['simil-o-metafora', 'personificacion', 'hiperbole', 'paradoja'],
           truco: 'Como, es, vive, exagera, choca. Una pregunta por figura.',
-          ahora: { q: '«La luna se peinaba en el lago.» ¿Qué figura es?', sol: ['No hay «como».', 'Peinarse es de personas, y lo hace la luna.', 'Personificación.'] }
+          ahora: { q: '«La luna se peinaba en el lago». ¿Qué figura es?', sol: ['No hay «como».', 'Peinarse es de personas, y lo hace la luna.', 'Personificación.'] }
         },
         {
           t: 'Leer un poema sin asustarse',
           para: 'Un poema se entiende igual que un párrafo: por partes. Solo hay que saber cuáles son.',
           palabras: [['Verso', 'cada renglón.'], ['Estrofa', 'cada grupo de versos.'], ['Hablante', 'la voz del poema. No es el autor.']],
           concreto: {
-            t: '«Mi abuela guarda el verano / en mazorcas amarillas. / Lo desgrana con la mano / y le llueve en las rodillas.» ¿Qué quieren decir los dos primeros versos, y quién habla?',
+            t: '«Mi abuela guarda el verano / en mazorcas amarillas. / Lo desgrana con la mano / y le llueve en las rodillas». ¿Qué quieren decir los dos primeros versos, y quién habla?',
             pasos: [
               p('Al pie de la letra: guardar el verano. Imposible.', '¿Entonces qué guarda?', 'El maíz, que creció con el sol del verano. La mazorca es el verano guardado.'),
               p('«Mi abuela»: habla un nieto o una nieta.', '¿No habla el poeta?', 'Habla una voz inventada. El poeta pudo no tener esa abuela.')
@@ -694,14 +694,14 @@
           error: 'Leer verso por verso como si cada uno fuera una oración.',
           fichas: ['verso-estrofa-rima', 'sentido-figurado', 'genero-literario'],
           truco: 'Verso es renglón. Estrofa es párrafo.',
-          ahora: { q: '«Si un día faltas, agua, / el vaso contará lo que valías.» ¿Qué quiere decir?', sol: ['Un vaso no cuenta nada: es una imagen.', 'Un vaso vacío muestra cuánta falta hace.', 'Solo al perder el agua sabremos cuánto vale.'] }
+          ahora: { q: '«Si un día faltas, agua, / el vaso contará lo que valías». ¿Qué quiere decir?', sol: ['Un vaso no cuenta nada: es una imagen.', 'Un vaso vacío muestra cuánta falta hace.', 'Solo al perder el agua sabremos cuánto vale.'] }
         },
         {
           t: 'Género: quién habla y para qué',
           para: 'Preguntan si un fragmento es lírico, narrativo o dramático. Se decide con una pregunta.',
           palabras: [['Lírico', 'expresa lo que alguien siente o imagina.'], ['Narrativo', 'cuenta lo que pasó.'], ['Dramático', 'está hecho para representarse en un escenario.']],
           concreto: {
-            t: '«Andrés cerró la tienda. Caminó tres cuadras, tocó el timbre de su hermano y esperó a que le abrieran.» ¿Qué género es?',
+            t: '«Andrés cerró la tienda. Caminó tres cuadras, tocó el timbre de su hermano y esperó a que le abrieran». ¿Qué género es?',
             pasos: [
               p('¿Alguien cuenta hechos en orden? Sí.', '¿Quién?', 'Un narrador: dice lo que hizo Andrés.'),
               p('Es narrativo.', '¿Y si fuera muy triste?', 'Seguiría siendo narrativo. El sentimiento no decide.')
@@ -718,7 +718,7 @@
           },
           ejemplo2: {
             cambia: 'la misma escena, de otra manera',
-            t: '«ANDRÉS (tocando la puerta): Soy yo. HERMANO (sin abrir): Ya era hora.»',
+            t: '«ANDRÉS (tocando la puerta): Soy yo. HERMANO (sin abrir): Ya era hora».',
             pasos: [
               p('No hay narrador. Solo nombres, parlamentos e indicaciones.', '¿Cómo sé que tocó la puerta?', 'Lo dice el paréntesis: es una orden para el actor.'),
               p('Es dramático.', '¿Porque es una escena tensa?', 'No. Porque está escrita para actuarse.')
@@ -728,7 +728,7 @@
           error: 'Creer que «dramático» es «triste». En literatura quiere decir «de teatro».',
           fichas: ['genero-literario', 'quien-narra'],
           truco: 'Cuenta, siente o actúa.',
-          ahora: { q: '«Vuelve la lluvia a mi ventana, / y yo, que la esperaba, no sé qué decirle.» ¿Qué género es?', sol: ['Nadie cuenta una historia completa ni hay parlamentos.', 'Alguien expresa lo que siente, en verso.', 'Es lírico.'] }
+          ahora: { q: '«Vuelve la lluvia a mi ventana, / y yo, que la esperaba, no sé qué decirle». ¿Qué género es?', sol: ['Nadie cuenta una historia completa ni hay parlamentos.', 'Alguien expresa lo que siente, en verso.', 'Es lírico.'] }
         }
       ],
       ln29: [
@@ -750,7 +750,7 @@
               p('Di en voz baja: «cada número dice cuántas… de cada…».', '¿Por qué decirlo?', 'Si no puedes completar la frase, todavía no entendiste el gráfico.'),
               p('Marca en la pregunta: más, menos, cuántos más, juntos.', '¿Qué cambia?', '«Cuántos más» pide restar. «Juntos» pide sumar.')
             ],
-            conecta: '«Cada número dice cuántas botellas recicló cada barrio.»'
+            conecta: '«Cada número dice cuántas botellas recicló cada barrio».'
           },
           ejemplo2: {
             cambia: 'ahora hay que restar',
@@ -788,7 +788,7 @@
           },
           ejemplo2: {
             cambia: 'la frase dice «el doble»',
-            t: 'Mismos datos. «En febrero se prestó el doble de libros que en marzo.» ¿Lo apoya?',
+            t: 'Mismos datos. «En febrero se prestó el doble de libros que en marzo». ¿Lo apoya?',
             pasos: [
               p(T`Marzo: $30$. El doble: $30\cdot 2 = 60$.`, '¿Y febrero?', T`También $60$.`),
               p('Coincide: la tabla lo apoya.', '¿Y si fueran 58?', 'Sería «casi el doble». La frase exacta ya no se cumpliría.')
@@ -798,7 +798,7 @@
           error: 'Mirar solo el primer y el segundo dato.',
           fichas: ['leer-tabla-o-grafica', 'linea-que-prueba'],
           truco: 'Encierra la palabra exigente y busca el dato que la tumbe.',
-          ahora: { q: 'Mismos datos. «Febrero fue el mes con más préstamos.» ¿Lo apoya?', sol: ['Exige que febrero sea mayor que todos.', T`$60$ es mayor que $40$ y que $30$. Sí lo apoya.`] }
+          ahora: { q: 'Mismos datos. «Febrero fue el mes con más préstamos». ¿Lo apoya?', sol: ['Exige que febrero sea mayor que todos.', T`$60$ es mayor que $40$ y que $30$. Sí lo apoya.`] }
         },
         {
           t: 'Lo que un gráfico no puede decir',

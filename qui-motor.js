@@ -759,7 +759,7 @@
     const km = (x, d) => L.km(x, d);
     const disp = x => '<div class="tex-d">' + km(x, true) + '</div>';
     let h = '<div class="sol qsol">';
-    if (s.datos && s.datos.length) h += '<div class="sol-row"><b>Datos:</b><span class="sol-datos">' + s.datos.map(d => '<span>' + km(d) + '</span>').join('') + '</span></div>';
+    if (s.datos && s.datos.length) h += '<div class="sol-row"><b>Datos:</b><span class="sol-datos">' + s.datos.map(d => '<span>' + L.tex('$' + d + '$') + '</span>').join('') + '</span></div>';
     if (s.piden) h += '<p class="sol-p"><b>Qué piden:</b> ' + L.tex(s.piden) + '</p>';
     if (s.idea) h += '<p class="sol-p"><b>Idea química:</b> ' + L.tex(s.idea) + '</p>';
     const rxId = typeof s.ecuacion === 'string' && tab('reacciones')[s.ecuacion] ? s.ecuacion : null;
@@ -789,10 +789,10 @@
     h += icfH;
     (s.pasos || []).forEach(b => {
       if (typeof b === 'string') { h += '<p class="sol-p">' + L.tex(b) + '</p>'; return; }
-      h += disp('\\begin{aligned}' + b.flatMap(x => String(x).split('\\\\')).map(L.amp || (x => x)).join('\\\\') + '\\end{aligned}');
+      h += L.pasos(b);
     });
     if (s.fig && L.fig) h += L.fig(s.fig);
-    if (s.res) h += '<div class="tex-d sol-res">' + km('\\boxed{' + s.res + '}', true) + '</div>';
+    if (s.res) h += L.caja(s.res);
     if (s.verif) h += '<p class="sol-p"><b>Verificación:</b> ' + L.tex(s.verif) + '</p>';
     return h + '</div>';
   };

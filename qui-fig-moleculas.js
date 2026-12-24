@@ -70,7 +70,7 @@
     if (m) { w += tw(m[1].replace('-', MENOS), px * 0.7); s = s.slice(0, m.index); }
     for (let i = 0; i < s.length; i++) {
       const c = s[i];
-      if (/\d/.test(c) && i && /[A-Za-z)\]]/.test(s[i - 1])) { let j = i; while (j + 1 < s.length && /\d/.test(s[j + 1])) j++; w += tw(s.slice(i, j + 1), px * 0.7); i = j; }
+      if (/\d/.test(c) && i && /[A-Za-z)\]]/.test(s[i - 1])) { let j = i; while (j + 1 < s.length && /\d/.test(s[j + 1])) j++; w += tw(s.slice(i, j + 1), px * 0.7) + px * 0.08; i = j; }
       else w += tw(c === '*' ? '·' : c, px);
     }
     return w;
@@ -964,7 +964,7 @@
     };
     const xsC = fila(xC, base(cat), parC, sC, 'qm-neg'), xsA = fila(xA, base(an), parA, sA, 'qm-pos');
     const xqC = xC + wC + 1 + tw(chC, 13) / 2, xqA = xA + wA + 1 + tw(chA, 13) / 2;
-    flecha(d, xqC, y1 - 2, xsA, y2 - 9, 'qm-crp', 'qm-crph', 7);
+    flecha(d, xqC, y1 - 2, xsA + (parA ? 4 : 0), y2 - (parA ? 12 : 9), 'qm-crp', 'qm-crph', 7);
     flecha(d, xqA, y1 - 2, xsC, y2 - 9, 'qm-crn', 'qm-crnh', 7);
     // Fila 3: fórmula final (simplificada si hace falta)
     const fF = formulaIonica(cat, sC / gg, an, sA / gg);
@@ -1054,6 +1054,7 @@
     const altoOx = occ.some((o, i) => i && o.x - tw(oxTxt(o.ox), 10.5, 0.95) / 2 < occ[i - 1].x + tw(oxTxt(occ[i - 1].ox), 10.5, 0.95) / 2 + 3) ? 11 : 0;
     // Corchetes: oxidación arriba, reducción abajo
     const W0 = d.bb[0], W1 = d.bb[2];
+    const ocup = [];
     const corchete = (o, k, arriba) => {
       const cls = arriba ? 'qm-ox' : 'qm-red';
       const ya = arriba ? OXY - 13 - altoOx : Y + 9, yl = arriba ? ya - 14 - k * 30 : ya + 14 + k * 30;
@@ -1062,6 +1063,7 @@
       const n = Math.round(o.e / o.ePorAtomo), et = String(o.ePorAtomo).replace('.', ',');
       const lab = (arriba ? 'se oxida: pierde ' : 'se reduce: gana ') + et + ' e⁻' + (n > 1 ? ' × ' + n + ' = ' + String(o.e).replace('.', ',') + ' e⁻' : '');
       const w = tw(lab, 11); let cx = (o.xa + o.xb) / 2; cx = Math.max(W0 + w / 2, Math.min(W1 - w / 2, cx));
+      if (!arriba) ocup.push([Math.min(o.xa, o.xb, cx - w / 2) - 6, Math.max(o.xa, o.xb, cx + w / 2) + 6]);
       d.tx(cx, arriba ? yl - 5 : yl + 13, lab, { sz: 11, cls: cls + ' qm-b6' });
       return arriba ? yl - 5 : yl + 13;
     };
@@ -1079,7 +1081,9 @@
       const w = Math.max(tw(e.l1, 11), tw(e.l2, 11));
       nivel = e.x - w / 2 < ultX + 4 ? nivel + 1 : 0;
       const yy = yA + nivel * 28, x2 = Math.max(W0 + w / 2, Math.min(W1 - w / 2, e.x));
-      d.ln(e.x, yb + 6, e.x, yy - 11, 'qm-lead');
+      // La guía sale de la fórmula, salvo que un corchete de reducción pase por ahí.
+      const libre = !ocup.some(([a, b]) => e.x > a && e.x < b);
+      d.ln(e.x, libre ? Y + 9 : yb + 6, e.x, yy - 11, 'qm-lead');
       d.tx(x2, yy, e.l1, { sz: 11, cls: e.cls + ' qm-b6' }); d.tx(x2, yy + 13, e.l2, { sz: 11, cls: e.cls + ' qm-b6' });
       ultX = x2 + w / 2;
     });

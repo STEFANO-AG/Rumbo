@@ -152,7 +152,7 @@
     if (res) h += `<p class="xp-p xp-res"><b>Respuesta:</b> ${res}</p>`;
     if (orden !== 'concreto') h += estr;
     if (e.comp) h += `<p class="xp-p"><b>Comprobación:</b> ${txt(e.comp)}</p>`;
-    if (miss) h += `<div class="misc xp-si"><b>Si elegiste ${L_(sel)}${txt(o[sel])}:</b> ${txt(miss.t)}${miss.paso ? ` <a href="#${id}-p${miss.paso}" class="xp-ir">Ver el paso ${miss.paso}</a>` : ''}</div>`;
+    if (miss) h += `<div class="misc xp-si"><b>Si elegiste ${L_(sel)}${txt(o[sel] + ':')}</b> ${txt(miss.t)}${miss.paso ? ` <a href="#${id}-p${miss.paso}" class="xp-ir">Ver el paso ${miss.paso}</a>` : ''}</div>`;
     else if (selErr === null && hasSel && !ok && e.siSinError) h += `<div class="misc xp-si">Esta opción no sale de un error común. Revisa el paso ${e.siSinError}.</div>`;
     if (!hasSel || ok) {
       const items = o.map((t, i) => (i !== ctx.c && err[i] && si[err[i]] ? `<li><b>${L_(i)}${txt(t)}:</b> ${txt(si[err[i]].t)}</li>` : '')).filter(Boolean);

@@ -5,6 +5,7 @@
 
 /* ---------- Colores y medidas (tema claro) ---------- */
 :root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
   --bg:#f4f6fb; --surface:#ffffff; --surface2:#edf1f7; --line:#e1e7ef; --line-strong:#c9d3e0; --input:#7b899e;
   --text:#0f172a; --muted:#4a5568;
   /* Menú, barra del celular, tarjeta destacada y bienvenida. */
@@ -38,7 +39,7 @@
 /* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scrollbar-color:var(--line-strong) transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;line-height:1.55;caret-color:var(--accent)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;caret-color:var(--accent)}
 ::selection{background:var(--accent);color:var(--on-accent)}
 a{color:var(--accent);text-underline-offset:.2em;text-decoration-thickness:1px}
 /* Enlaces de texto (los <a> sin clase; botones, tarjetas y menú tienen estilo propio).
@@ -76,8 +77,8 @@ main{flex:1;min-width:0;padding:32px clamp(16px,4vw,48px) 64px;max-width:1100px}
 .topbar{display:none}
 .scrim{display:none}
 
-h1{font-size:1.75rem;margin:0 0 4px;line-height:1.25}
-h2{font-size:1.25rem;margin:32px 0 12px;line-height:1.3}
+h1{font-size:1.75rem;margin:0 0 4px;line-height:1.35}
+h2{font-size:1.25rem;margin:32px 0 12px;line-height:1.35}
 h3{font-size:1.0625rem;margin:0 0 8px;line-height:1.35}
 .sub{color:var(--muted);margin:0 0 24px}
 .muted{color:var(--muted)}
@@ -160,6 +161,8 @@ h1 .sw,h3 .sw{margin-right:12px;vertical-align:.08em}
 .status.dom{color:var(--ok)}
 
 .lesson p,.lesson li{max-width:70ch}
+/* Entre un punto y el siguiente, más aire que entre los renglones de un mismo punto. */
+.lesson li+li,.xp li+li,.feedback li+li{margin-top:6px}
 .lesson .box{background:var(--surface2);border-radius:var(--r-md);padding:16px 16px;margin:12px 0}
 .notice{padding:12px 16px;border-radius:var(--r-md);background:var(--warnbg);color:var(--warn);margin:12px 0}
 .notice.info{background:var(--accent-soft);color:var(--text)}
@@ -474,8 +477,30 @@ sup{font-size:.72em;line-height:0}
 [data-theme="dark"]{--fF:#ff7a7a;--fV:#7fb0ff;--fA:#56d896;--fI:#cbd5e1;--fink:#e2e8f0;--fsoft:#94a3b8;--fboard:#0f1a2b;--fbody:#22324d;--fslope:#1a2740;--fearth:#1d3557;--farea:rgba(127,176,255,.2);--fgrid:#22314a}
 .katex{font-size:1.08em}
 .q .katex,.opt .katex{font-size:1.1em}
+/* Aire arriba y abajo de lo alto (fracciones, raíces, potencias): dos renglones seguidos con fracciones no se tocan.
+   Solo se nota en fórmulas más altas que el renglón; «x = 3» no cambia nada. */
+.katex-html .base{margin-top:.22em;margin-bottom:.22em}
+.kx-u{display:inline-block;max-width:100%}
+.kx-s{font-family:var(--font);font-size:.93em}
+.tex-d .katex-display>.katex{white-space:normal}
 .tex-d{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0;-webkit-overflow-scrolling:touch}
 .tex-d .katex-display{margin:.35em 0}
+/* Una fórmula o tabla que no cabe se desliza con el dedo; el borde se desvanece del lado donde sigue. */
+@property --ini{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fin{syntax:"<length>";inherits:false;initial-value:0px}
+@supports (animation-timeline:scroll(self inline)){
+  .tex-d{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--ini),#000 calc(100% - var(--fin)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--ini),#000 calc(100% - var(--fin)),transparent);animation:desliza linear;animation-timeline:scroll(self inline)}
+  @keyframes desliza{0%{--ini:0px;--fin:28px}10%,90%{--ini:28px;--fin:28px}100%{--ini:28px;--fin:0px}}
+}
+/* Celular: una fórmula en línea más ancha que la pantalla se desliza dentro de su caja, sin mover toda la página. */
+@media (max-width:640px){
+  .lesson ul:not([class]),.lesson ol:not([class]){padding-left:1.4em}
+  /* La marca «Tu respuesta» va debajo, para que la opción no pierda ancho. */
+  .opt:has(>.res){flex-wrap:wrap;gap:4px 12px}
+  .opt:has(>.res)>.l+span{flex:1 1 0;min-width:0}
+  .opt>.res{flex:0 0 100%;margin-left:0;padding-left:42px}
+  .notice:not(.lockline):not(.resume),.feedback,.sol-row,.board p,.lesson p,.xp-t,.xp-p,.xp-pa{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+}
 code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface2);padding:1px 4px;border-radius:var(--r-xs)}
 .qk{margin:-4px 0 12px;color:var(--muted);font-size:.95em}
 .fig{margin:8px 0 16px;padding:10px 10px 6px;background:var(--fboard);border:1px solid var(--line);border-radius:var(--r-md);max-width:440px}
@@ -493,6 +518,10 @@ code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;b
 .fig polygon.head{stroke-width:1;stroke-linejoin:round}
 .fl{font:14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--fink)}
 .fl-F{fill:var(--fF);font-weight:600}.fl-V{fill:var(--fV);font-weight:600}.fl-A{fill:var(--fA);font-weight:600}
+/* Borde claro alrededor de cada rótulo: si una línea pasa por detrás, la letra se lee igual. fl-in: sobre un relleno, sin borde. */
+.fl,.qm-pos,.qm-neg,.lv-l{paint-order:stroke;stroke:var(--fboard);stroke-width:3px;stroke-linejoin:round}
+.fl.fl-in{stroke:none}
+.fl.fl-s{font-size:12px}
 .fsub{font-size:10px}
 .fl-vec{stroke:var(--fink);stroke-width:1.2}.fl-vech{fill:var(--fink)}
 .fl-vec.fl-F{stroke:var(--fF)}.fl-vech.fl-F{fill:var(--fF)}.fl-vec.fl-V{stroke:var(--fV)}.fl-vech.fl-V{fill:var(--fV)}.fl-vec.fl-A{stroke:var(--fA)}.fl-vech.fl-A{fill:var(--fA)}
@@ -525,14 +554,19 @@ code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;b
 /* Solución tipo pizarra */
 .sol{margin-top:6px}
 .sol-row{margin:4px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.sol-datos{display:flex;flex-wrap:wrap;gap:4px 18px}
+.sol-datos{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .sol-p{margin:8px 0}
 .sol-res .katex-display{margin:.5em 0}
+.sol-res:not(.tex-d){margin:10px 0;text-align:center}
+.sol-caja{display:inline-block;max-width:100%;border:1px solid currentColor;padding:6px 12px}
 .sol-res .boxed{border-color:var(--accent)!important;border-width:1.5px!important}
 .feedback .sol,.feedback .fig{color:var(--text)}
 /* Lección de física en pizarra */
 .board{background:var(--fboard);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 18px 10px}
-.board h4{margin:14px 0 4px;font-size:1rem}
+.board h4{margin:20px 0 6px;font-size:1rem}
+.board p{margin:4px 0 12px}
+.niv3 b{display:block;margin-top:12px}
+.card.lesson+.card.lesson,.steps+.card.lesson,.lesson>summary+.card.lesson{margin-top:16px}
 .relearn{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .relearn details>summary{margin-bottom:6px}
 .board .law{border-left:4px solid var(--fis);background:var(--fis-soft);padding:6px 12px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin:10px 0}
@@ -550,7 +584,7 @@ code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;b
 .steps .st{flex:1;min-width:0}
 .steps .st b{display:block}
 .steps .btn{flex-shrink:0}
-@media (max-width:620px){.steps li{flex-wrap:wrap}.steps .btn{margin-left:40px}}
+@media (max-width:620px){.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px 12px;align-items:start}.steps .st{padding-top:2px}.steps li>:nth-child(n+3){grid-column:2;justify-self:start}}
 /* Certeza 1–5 */
 .cri{margin-top:14px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 .cri p{margin:0 0 8px;font-size:.92rem}
@@ -562,8 +596,8 @@ code.tex-raw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;b
 .openans{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 .openans input{font:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid var(--input);border-radius:var(--r-sm);background:var(--surface);color:var(--text);min-width:0;width:min(260px,100%)}
 .openans .unitwant{color:var(--muted);font-size:.9rem}
-.hints{margin-top:12px;display:grid;gap:8px}
-.hints .notice{margin:0}
+.hints{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.hints .notice{margin:0;overflow-x:auto;overflow-y:hidden}
 .misc{border-left:4px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:0 var(--r-sm) var(--r-sm) 0;margin-top:12px}
 .misc b{color:var(--bad)}
 .micro{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--r-md);padding:12px 16px;margin-top:12px}
@@ -616,7 +650,7 @@ details.card[open]>summary{margin-bottom:10px}
 .mg-bar.mg-bar2{fill:var(--mg-bar2)}
 .mg-pie{stroke:var(--fboard);stroke-width:1.5}
 .mg-pie0{fill:var(--mg-pie0)}.mg-pie1{fill:var(--mg-pie1)}.mg-pie2{fill:var(--mg-pie2)}.mg-pie3{fill:var(--mg-pie3)}.mg-pie4{fill:var(--mg-pie4)}.mg-pie5{fill:var(--mg-pie5)}
-.fl.mg-pielab{fill:#0b1220;font-weight:700}
+.fl.mg-pielab{stroke:none;fill:#0b1220;font-weight:700}
 .fl.mg-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px}
 .fl.mg-q{fill:var(--mg-curve);font-weight:700}
 .fl.mg-soft{fill:var(--fsoft)}
@@ -624,8 +658,6 @@ details.card[open]>summary{margin-bottom:10px}
 .fl.mg-red,.mg-arc.mg-red{fill:var(--mg-red)}
 .mg-line.mg-red{stroke:var(--mg-red)}
 .mg-arc.mg-red{stroke:var(--mg-red);fill:none}
-/* Las tablas (array de KaTeX) y las fórmulas largas se desplazan en el celular en vez de salirse */
-.q .katex-display,.msol .katex-display,.opt .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;-webkit-overflow-scrolling:touch;padding:2px 0}
 .msol .sol-p b{color:var(--text)}
 .msol .sol-res{margin:6px 0}
 /* Demostración en dos columnas */
@@ -681,7 +713,7 @@ table.demo th{background:var(--surface2);font-size:.85rem}
 .mlevel{margin:14px 0 0}
 .mlh{margin-bottom:6px}
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
-.mchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:.82rem;line-height:1.3;text-decoration:none;border:1.5px solid var(--line-strong);color:var(--text);background:var(--surface);max-width:100%}
+.mchip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;font-size:.82rem;line-height:1.45;text-decoration:none;border:1.5px solid var(--line-strong);color:var(--text);background:var(--surface);max-width:100%}
 .mchip:hover{text-decoration:none;border-color:var(--accent)}
 .mchip .cd{font-weight:700;font-variant-numeric:tabular-nums}
 .mchip small{color:var(--muted);font-variant-numeric:tabular-nums;margin-left:2px}

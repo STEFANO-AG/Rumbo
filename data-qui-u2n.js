@@ -291,6 +291,8 @@
   const celda = t => (t ? T(t) : T('---'));
   const nomCelda = (id, s) => (s === 'trad' ? nom(id, 'trad') || nom(id, 'ac') : nom(id, s));
   function tabla4Tex(ids, sust) {
+    // Un solo compuesto: la tabla va parada, para que los nombres largos quepan en el celular.
+    if (ids.length === 1 && !sust) return '\\begin{array}{r|l}' + [['Fórmula', ce(ids[0])], ['Sistemática', celda(nomCelda(ids[0], 'sis'))], ['Stock', celda(nomCelda(ids[0], 'stock'))], ['Tradicional', celda(nomCelda(ids[0], 'trad'))]].map(([t, v]) => '\\textbf{' + t + '} & ' + v).join('\\cr ') + '\\end{array}';
     const cab = '\\begin{array}{c|c|c|c}\\textbf{Fórmula} & \\textbf{Sistemática} & \\textbf{Stock} & \\textbf{Tradicional}\\cr\\hline ';
     return cab + ids.map((id, r) => ce(id) + ' & ' + ['sis', 'stock', 'trad'].map(s => celda(sust && sust.r === r && sust.s === s ? sust.t : nomCelda(id, s))).join(' & ')).join('\\cr ') + '\\end{array}';
   }

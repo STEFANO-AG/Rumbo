@@ -147,7 +147,7 @@
     const blocks = pasos.length && Array.isArray(pasos[0]) && Array.isArray(pasos[0][0]) ? pasos : pasos.length && Array.isArray(pasos[0]) && pasos[0].length > 2 ? pasos : pasos.length ? [pasos] : [];
     blocks.forEach(b => { h += Array.isArray(b) ? block(b) : `<p class="sol-p">${L.tex(b)}</p>`; });
     if (s.txt) h += `<p class="sol-p">${L.tex(s.txt)}</p>`;
-    if (s.res) h += `<div class="tex-d sol-res">${L.km('\\boxed{' + s.res + '}', true)}</div>`;
+    if (s.res) h += L.caja(s.res);
     if (s.comp) h += `<p class="sol-p"><b>Comprobación:</b> ${L.tex(s.comp)}</p>`;
     return h + '</div>';
   };
@@ -163,9 +163,24 @@
   const it = (x, y, s, o) => {
     o = o || {};
     const ital = /^[A-Za-zθαβγ](_\w+)?'?$/.test(String(s)) && !o.up;
-    return `<text class="fl${o.c ? ' ' + o.c : ''}" x="${f1(x)}" y="${f1(y)}" text-anchor="${o.anchor || 'middle'}"${o.small ? ' font-size="11"' : ''}${ital ? ' font-style="italic"' : ''}>${esc(String(s)).replace(/_(\w+)/g, '<tspan class="fsub" dy="3">$1</tspan><tspan dy="-3">\u200a</tspan>')}</text>`;
+    return `<text class="fl${o.c ? ' ' + o.c : ''}${o.small ? ' fl-s' : ''}" x="${f1(x)}" y="${f1(y)}" text-anchor="${o.anchor || 'middle'}"${ital ? ' font-style="italic"' : ''}>${esc(String(s)).replace(/_(\w+)/g, '<tspan class="fsub" dy="3">$1</tspan><tspan dy="-3">\u200a</tspan>')}</text>`;
   };
   M.it = it;
+  // Lugar de un rótulo: de varias posiciones posibles (la primera es la preferida) elige la que menos pisa otros rótulos
+  // (cajas) y trazos (puntos). cands: [{x, y, anchor}] con y = línea base; w: ancho del texto; alto: altura de la letra.
+  const lugar = (cands, w, alto, cajas, trazos) => {
+    let mejor = null, min = Infinity;
+    cands.forEach((c, i) => {
+      const x0 = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - w : c.x - w / 2, b = [x0 - 1.5, c.y - alto - 1.5, x0 + w + 1.5, c.y + 1.5];
+      let costo = i * 0.4;
+      cajas.forEach(k => { if (b[0] < k[2] && k[0] < b[2] && b[1] < k[3] && k[1] < b[3]) costo += 40; });
+      trazos.forEach(t => { if (t[0] > b[0] && t[0] < b[2] && t[1] > b[1] && t[1] < b[3]) costo += 1; });
+      if (costo < min) { min = costo; mejor = c; mejor.caja = b; }
+    });
+    return mejor;
+  };
+  const muestras = (x1, y1, x2, y2, out) => { const n = Math.min(400, Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2))); for (let i = 0; i <= n; i++) out.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]); };
+  const muestrasArco = (cx, cy, r, a1, a2, out) => { const n = Math.min(400, Math.max(2, Math.ceil(Math.abs(a2 - a1) * r / 2))); for (let i = 0; i <= n; i++) { const a = a1 + (a2 - a1) * i / n; out.push([cx + r * Math.cos(a), cy - r * Math.sin(a)]); } };
 
   // ---------- Geometría: puntos, segmentos con marcas, ángulos, polígonos, circunferencias ----------
   // spec: { pts: {A:[x,y]}, seg: [[A,B,{d, t, p, l, ray, line, w}]], poly: [{p:[...], fill}], ang: [{v, a, b, n, l, right}],
@@ -184,7 +199,7 @@
     const cx = xs.reduce((a, b) => a + b, 0) / xs.length, cy = ys.reduce((a, b) => a + b, 0) / ys.length;
     // Rótulos: se mide lo que ocupan para que ninguno quede cortado en el borde.
     const ext = [0, 0, W, H];
-    const boxes = [];
+    const boxes = [], trazos = [];   // rótulos ya puestos y puntos de cada trazo: los vértices buscan un lugar libre
     const bx = (x, y, str, o) => { o = o || {}; const w = String(str).replace(/_(\w+)/g, '$1').length * (o.small ? 6.2 : 7.8), an = o.anchor || 'middle', a = an === 'start' ? x : an === 'end' ? x - w : x - w / 2; return [a, y - (o.small ? 10 : 12), a + w, y + 3]; };
     const hits = b => boxes.some(c => b[0] < c[2] && c[0] < b[2] && b[1] < c[3] && c[1] < b[3]);
     const itg = (x, y, str, o) => { const b = bx(x, y, str, o); boxes.push(b); ext[0] = Math.min(ext[0], b[0] - 3); ext[2] = Math.max(ext[2], b[2] + 3); ext[1] = Math.min(ext[1], y - 14); ext[3] = Math.max(ext[3], y + 5); return it(x, y, str, o); };
@@ -194,14 +209,17 @@
       h += `<path class="${c.fill ? 'mg-fill' : 'mg-line'}" d="M${f1(X(p[0]))},${f1(Y(p[1]))} L${f1(X(p[0]) + r * Math.cos(a1))},${f1(Y(p[1]) - r * Math.sin(a1))} A${f1(r)},${f1(r)} 0 ${large} 0 ${f1(X(p[0]) + r * Math.cos(a2))},${f1(Y(p[1]) - r * Math.sin(a2))} Z"/>`;
     });
     (s.poly || []).forEach(pg => { h += `<polygon class="${pg.fill ? (pg.fill === 2 ? 'mg-fill2' : 'mg-fill') + (pg.stroke === false ? '' : ' mg-line') : 'mg-none'}" points="${pg.p.map(k => f1(X(P_(k)[0])) + ',' + f1(Y(P_(k)[1]))).join(' ')}"/>`; });
-    (s.circ || []).forEach(c => { const p = P_(c.c); h += `<circle class="${c.fill === 'w' ? 'mg-white' : c.fill ? (c.fill === 2 ? 'mg-fill2' : 'mg-fill') : 'mg-none'}${c.dash ? ' mg-dash' : ''} mg-line" cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="${f1(c.r * sc)}"/>`; });
+    (s.sector || []).forEach(c => { const p = P_(c.c), q = [X(p[0]), Y(p[1])], r = c.r * sc; muestrasArco(q[0], q[1], r, c.a1 * D2R, c.a2 * D2R, trazos); [c.a1, c.a2].forEach(a => muestras(q[0], q[1], q[0] + r * Math.cos(a * D2R), q[1] - r * Math.sin(a * D2R), trazos)); });
+    (s.poly || []).forEach(pg => pg.p.forEach((k, i) => { const a = P_(k), b = P_(pg.p[(i + 1) % pg.p.length]); muestras(X(a[0]), Y(a[1]), X(b[0]), Y(b[1]), trazos); }));
+    (s.circ || []).forEach(c => { const p = P_(c.c); muestrasArco(X(p[0]), Y(p[1]), c.r * sc, 0, 2 * Math.PI, trazos); h += `<circle class="${c.fill === 'w' ? 'mg-white' : c.fill ? (c.fill === 2 ? 'mg-fill2' : 'mg-fill') : 'mg-none'}${c.dash ? ' mg-dash' : ''} mg-line" cx="${f1(X(p[0]))}" cy="${f1(Y(p[1]))}" r="${f1(c.r * sc)}"/>`; });
     (s.seg || []).forEach(g => {
       const a = P_(g[0]), b = P_(g[1]), o = g[2] || {};
       let x1 = X(a[0]), y1 = Y(a[1]), x2 = X(b[0]), y2 = Y(b[1]);
       const L_ = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / L_, uy = (y2 - y1) / L_;
       if (o.line || o.ray) { const e = o.ext || 22; x2 += ux * e; y2 += uy * e; if (o.line) { x1 -= ux * e; y1 -= uy * e; } }
       h += `<line class="mg-line${o.d ? ' mg-dash' : ''}${o.w ? ' mg-thick' : ''}${o.c ? ' ' + o.c : ''}" x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}"/>`;
-      if (o.ray || o.line) h += head(x2, y2, ux, uy);
+      muestras(x1, y1, x2, y2, trazos);
+      if (o.ray || o.line) { h += head(x2, y2, ux, uy); [-4, 4].forEach(k => muestras(x2, y2, x2 - ux * 8 - uy * k, y2 - uy * 8 + ux * k, trazos)); }
       if (o.line) h += head(x1, y1, -ux, -uy);
       const mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2, nx = -uy, ny = ux;
       if (o.t) for (let i = 0; i < o.t; i++) { const off = (i - (o.t - 1) / 2) * 5; h += `<line class="mg-tick" x1="${f1(mx + ux * off - nx * 6)}" y1="${f1(my + uy * off - ny * 6)}" x2="${f1(mx + ux * off + nx * 6)}" y2="${f1(my + uy * off + ny * 6)}"/>`; }
@@ -226,6 +244,7 @@
       } else {
         for (let i = 0; i < (g.n || 1); i++) {
           const r = r0 + i * 4, a1 = t1, a2 = t1 + dt;
+          muestrasArco(vx, vy, r, a1, a2, trazos);
           h += `<path class="mg-arc${g.c ? ' ' + g.c : ''}" d="M${f1(vx + r * Math.cos(a1))},${f1(vy - r * Math.sin(a1))} A${r},${r} 0 ${Math.abs(dt) > Math.PI ? 1 : 0} ${dt > 0 ? 0 : 1} ${f1(vx + r * Math.cos(a2))},${f1(vy - r * Math.sin(a2))}"/>`;
         }
       }
@@ -249,7 +268,11 @@
       let dx = X(p[0]) - X(cx), dy = Y(p[1]) - Y(cy); const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
       const dirs = { n: [0, -1], s: [0, 1], e: [1, 0], o: [-1, 0], ne: [0.7, -0.7], no: [-0.7, -0.7], se: [0.7, 0.7], so: [-0.7, 0.7] };
       if (o && dirs[o]) [dx, dy] = dirs[o];
-      h += itg(X(p[0]) + dx * 13, Y(p[1]) + dy * 13 + 5, k.replace(/\d+$/, m => '_' + m));
+      // Primero la dirección natural (o la pedida); si ahí pasa una línea u otro rótulo, se gira o se aleja un poco.
+      const a0 = Math.atan2(dy, dx), cands = [];
+      [13, 17, 21].forEach(r => [0, 20, -20, 40, -40, 65, -65, 90, -90, 130, -130, 180].forEach(g => { const a = a0 + g * D2R; cands.push({ x: X(p[0]) + Math.cos(a) * r, y: Y(p[1]) + Math.sin(a) * r + 5, anchor: 'middle' }); }));
+      const c = lugar(cands, k.length * 7.8, 10, boxes, trazos);
+      h += itg(c.x, c.y, k.replace(/\d+$/, m => '_' + m));
     });
     (s.txt || []).forEach(t => { h += itg(X(t[0]), Y(t[1]) + 4, t[2], t[3] || { small: true }); });
     return { svg: h, w: f1(ext[2] - ext[0]), h: f1(ext[3] - ext[1]), vb: [f1(ext[0]), f1(ext[1]), f1(ext[2] - ext[0]), f1(ext[3] - ext[1])], alt: s.alt || 'Figura geométrica' };
@@ -261,13 +284,42 @@
   //         circles:[{c:[h,k], r, d, l}], curves:[{f:'par', a,h,k} | {pts:[[x,y]...]}, d, c, l], slope:{p1,p2,dx,dy}, polys:[{pts, d, fill}], vlines:[x] }
   K.cart = s => {
     const [x0, x1] = s.x, [y0, y1] = s.y, st = s.step || 1;
-    const W0 = s.w || 300, H0 = s.h || 260, pad = 24;
+    const W0 = s.w || 300, H0 = s.h || 260, pad = 24, ex = 12;   // ex: aire extra a la derecha y arriba para «x» e «y»
     const sc = Math.min((W0 - 2 * pad) / (x1 - x0), (H0 - 2 * pad) / (y1 - y0));
     // Si un eje es mucho más largo que el otro (y no hay circunferencias), cada eje lleva su propia escala.
     const ratio = (x1 - x0) / (y1 - y0), free = !(s.circles && s.circles.length) && !s.equal && (ratio > 2.2 || ratio < 0.45);
     const sx = free ? (W0 - 2 * pad) / (x1 - x0) : sc, sy = free ? (H0 - 2 * pad) / (y1 - y0) : sc;
-    const W = Math.round((x1 - x0) * sx + 2 * pad), H = Math.round((y1 - y0) * sy + 2 * pad);
+    const W = Math.round((x1 - x0) * sx + 2 * pad), H = Math.round((y1 - y0) * sy + 2 * pad), cajas = [], trazos = [];
     const X = x => pad + (x - x0) * sx, Y = y => H - pad - (y - y0) * sy;
+    // Dos puntos de cada recta (l.m y l.b, x = l.vx, o por p1 y p2) y puntos de cada curva.
+    const recta = l => {
+      if (l.m != null) return [[x0 - 1, l.m * (x0 - 1) + l.b], [x1 + 1, l.m * (x1 + 1) + l.b]];
+      if (l.vx != null) return [[l.vx, y0 - 1], [l.vx, y1 + 1]];
+      const dx = l.p2[0] - l.p1[0], dy = l.p2[1] - l.p1[1], k = 100; return [[l.p1[0] - dx * k, l.p1[1] - dy * k], [l.p2[0] + dx * k, l.p2[1] + dy * k]];
+    };
+    const curva = c => {
+      let pp = c.pts;
+      if (c.f === 'par') { pp = []; for (let x = x0 - 0.5; x <= x1 + 0.5; x += (x1 - x0) / 120) pp.push([x, c.a * (x - c.h) * (x - c.h) + c.k]); }
+      if (c.fn) { pp = []; for (let x = c.from != null ? c.from : x0 - 0.5; x <= (c.to != null ? c.to : x1 + 0.5) + 1e-9; x += (x1 - x0) / 160) { const y = c.fn(x); if (isFinite(y)) pp.push([x, y]); } }
+      return pp;
+    };
+    // Por dónde pasa cada trazo dentro del plano: los rótulos lo esquivan. Los números de los ejes solo esquivan arcos, catetos y puntos.
+    const tramo = (p, q) => {   // recorta el segmento al rectángulo del plano (Liang–Barsky)
+      let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1];
+      for (const [d, r] of [[-dx, p[0] - x0], [dx, x1 - p[0]], [-dy, p[1] - y0], [dy, y1 - p[1]]]) { if (!d) { if (r < 0) return; } else { const t = r / d; if (d < 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); } }
+      if (t0 < t1) muestras(X(p[0] + dx * t0), Y(p[1] + dy * t0), X(p[0] + dx * t1), Y(p[1] + dy * t1), trazos);
+    };
+    (s.circles || []).forEach(c => muestrasArco(X(c.c[0]), Y(c.c[1]), c.r * sc, 0, 2 * Math.PI, trazos));
+    if (s.slope) { const { p1, p2 } = s.slope; tramo(p1, [p2[0], p1[1]]); tramo([p2[0], p1[1]], p2); }
+    const arcos = trazos.slice();
+    (s.pts || []).forEach(p => [2, 4.5].forEach(r => muestrasArco(X(p.p[0]), Y(p.p[1]), r, 0, 2 * Math.PI, arcos)));
+    (s.lines || []).forEach(l => tramo(...recta(l)));
+    (s.segs || []).forEach(l => tramo(l.p1, l.p2));
+    (s.curves || []).forEach(c => curva(c).forEach((p, i, v) => { if (i) tramo(v[i - 1], p); }));
+    (s.polys || []).forEach(g => g.pts.forEach((p, i) => tramo(p, g.pts[(i + 1) % g.pts.length])));
+    // Número de un eje. Si un trazo pasa justo por ahí, se corre un poco (otras: [[dx, dy], …]). Se dibujan al final, sobre las curvas.
+    let nums = '';
+    const nota = (x, y, t, o, otras) => { const w = String(t).length * 6.6; if (arcos.length && otras) { const c = lugar([[0, 0]].concat(otras).map(d => ({ x: x + d[0], y: y + d[1], anchor: o.anchor || 'middle' })), w, 9, cajas, arcos); x = c.x; y = c.y; } const a = o.anchor === 'end' ? x - w : o.anchor === 'start' ? x : x - w / 2; cajas.push([a, y - 9, a + w, y]); nums += txt(x, y, t, o); return ''; };
     // Paso de rótulos y de cuadrícula según el espacio disponible (sin números encimados).
     const nice = (px, min) => { for (const k of [1, 2, 5, 10, 20, 50, 100]) if (st * k * px >= min) return st * k; return st * 200; };
     const gx = st * sx >= 6 ? st : nice(sx, 6), gy = st * sy >= 6 ? st : nice(sy, 6);
@@ -277,43 +329,55 @@
     const ax = Math.min(Math.max(0, y0), y1), ay = Math.min(Math.max(0, x0), x1);
     h += `<line class="mg-axis" x1="${f1(X(x0))}" y1="${f1(Y(ax))}" x2="${f1(X(x1) + 8)}" y2="${f1(Y(ax))}"/>` + head(X(x1) + 10, Y(ax), 1, 0);
     h += `<line class="mg-axis" x1="${f1(X(ay))}" y1="${f1(Y(y0))}" x2="${f1(X(ay))}" y2="${f1(Y(y1) - 8)}"/>` + head(X(ay), Y(y1) - 10, 0, -1);
-    h += it(X(x1) + 6, Y(ax) + 16, s.xl || 'x') + it(X(ay) - 10, Y(y1) - 6, s.yl || 'y');
-    const labX = s.labStep || nice(sx, 20), labY = s.labStep || nice(sy, 15);
-    for (let x = Math.ceil(x0 / labX) * labX; x <= x1 + 1e-9; x += labX) if (Math.abs(x) > 1e-9) h += `<line class="mg-thin" x1="${f1(X(x))}" y1="${f1(Y(ax) - 3)}" x2="${f1(X(x))}" y2="${f1(Y(ax) + 3)}"/>` + txt(X(x), Y(ax) + 14, M.n(+x.toFixed(6)), { small: true });
-    for (let y = Math.ceil(y0 / labY) * labY; y <= y1 + 1e-9; y += labY) if (Math.abs(y) > 1e-9) h += `<line class="mg-thin" x1="${f1(X(ay) - 3)}" y1="${f1(Y(y))}" x2="${f1(X(ay) + 3)}" y2="${f1(Y(y))}"/>` + txt(X(ay) - 6, Y(y) + 4, M.n(+y.toFixed(6)), { small: true, anchor: 'end' });
-    if (x0 <= 0 && y0 <= 0) h += txt(X(0) - 6, Y(0) + 14, '0', { small: true, anchor: 'end' });
+    h += it(X(x1) + 17, Y(ax) + 4, s.xl || 'x', { anchor: 'start' }) + it(X(ay) - 9, Y(y1) - 13, s.yl || 'y', { anchor: 'end' });
+    // Separación mínima entre números: según lo que ocupa el más largo (en x) y el alto de la letra (en y; deja libre el 0).
+    const largoX = Math.max(M.n(x0).length, M.n(x1).length) * 6.6, cabe = (px, min) => { if (!s.labStep) return nice(px, min); for (const k of [1, 2, 3, 5, 10]) if (s.labStep * k * px >= min) return s.labStep * k; return nice(px, min); };
+    const labX = cabe(sx, Math.max(24, largoX + 8)), labY = cabe(sy, 21), y0n = labY * sy < 25 ? 12 : 13;
+    cajas.push([X(ay) - 18, Y(y1) - 21, X(ay) - 8, Y(y1) - 9]);
+    if (x0 <= 0 && y0 <= 0) nota(X(0) - 6, Y(0) + y0n, '0', { small: true, anchor: 'end' });
+    for (let x = Math.ceil(x0 / labX) * labX; x <= x1 + 1e-9; x += labX) if (Math.abs(x) > 1e-9) h += `<line class="mg-thin" x1="${f1(X(x))}" y1="${f1(Y(ax) - 3)}" x2="${f1(X(x))}" y2="${f1(Y(ax) + 3)}"/>` + nota(X(x), Y(ax) + 14, M.n(+x.toFixed(6)), { small: true }, [[7, 0], [-7, 0], [10, 0], [-10, 0], [0, 6]]);
+    for (let y = Math.ceil(y0 / labY) * labY; y <= y1 + 1e-9; y += labY) if (Math.abs(y) > 1e-9) h += `<line class="mg-thin" x1="${f1(X(ay) - 3)}" y1="${f1(Y(y))}" x2="${f1(X(ay) + 3)}" y2="${f1(Y(y))}"/>` + nota(X(ay) - 6, Y(y) + 4, M.n(+y.toFixed(6)), { small: true, anchor: 'end' }, [[0, -8], [0, 9], [0, -11], [0, 12], [-9, 0], [-14, 0]]);
+    muestras(X(x0), Y(ax), X(x1) + 8, Y(ax), trazos); muestras(X(ay), Y(y0), X(ay), Y(y1) - 8, trazos);
     // Clip para curvas y rectas
     const cid = 'cl' + Math.random().toString(36).slice(2, 8);
     h += `<defs><clipPath id="${cid}"><rect x="${f1(X(x0))}" y="${f1(Y(y1))}" width="${f1(X(x1) - X(x0))}" height="${f1(Y(y0) - Y(y1))}"/></clipPath></defs><g clip-path="url(#${cid})">`;
     (s.polys || []).forEach(pg => { h += `<polygon class="${pg.fill ? 'mg-fill' : 'mg-none'} ${pg.d ? 'mg-orig' : 'mg-curve'}" points="${pg.pts.map(p => f1(X(p[0])) + ',' + f1(Y(p[1]))).join(' ')}"/>`; });
     (s.lines || []).forEach(l => {
-      let p1 = l.p1, p2 = l.p2;
-      if (l.m != null) { p1 = [x0 - 1, l.m * (x0 - 1) + l.b]; p2 = [x1 + 1, l.m * (x1 + 1) + l.b]; }
-      else if (l.vx != null) { p1 = [l.vx, y0 - 1]; p2 = [l.vx, y1 + 1]; }
-      else { const dx = p2[0] - p1[0], dy = p2[1] - p1[1], k = 100; p1 = [p1[0] - dx * k, p1[1] - dy * k]; p2 = [p2[0] + dx * k, p2[1] + dy * k]; }
+      const [p1, p2] = recta(l);
       h += `<line class="${l.d ? 'mg-orig' : l.c || 'mg-curve'}" x1="${f1(X(p1[0]))}" y1="${f1(Y(p1[1]))}" x2="${f1(X(p2[0]))}" y2="${f1(Y(p2[1]))}"/>`;
     });
     (s.segs || []).forEach(l => { h += `<line class="${l.d ? 'mg-orig' : l.c || 'mg-curve'}" x1="${f1(X(l.p1[0]))}" y1="${f1(Y(l.p1[1]))}" x2="${f1(X(l.p2[0]))}" y2="${f1(Y(l.p2[1]))}"/>`; });
     (s.circles || []).forEach(c => { h += `<circle class="${c.d ? 'mg-orig' : c.cls || 'mg-curve'}" fill="none" cx="${f1(X(c.c[0]))}" cy="${f1(Y(c.c[1]))}" r="${f1(c.r * sc)}"/>`; });
     (s.curves || []).forEach(c => {
-      let pp = c.pts;
-      if (c.f === 'par') { pp = []; for (let x = x0 - 0.5; x <= x1 + 0.5; x += (x1 - x0) / 120) pp.push([x, c.a * (x - c.h) * (x - c.h) + c.k]); }
-      if (c.fn) { pp = []; for (let x = c.from != null ? c.from : x0 - 0.5; x <= (c.to != null ? c.to : x1 + 0.5) + 1e-9; x += (x1 - x0) / 160) { const y = c.fn(x); if (isFinite(y)) pp.push([x, y]); } }
+      const pp = curva(c);
       h += `<polyline class="${c.d ? 'mg-orig' : c.c || 'mg-curve'}" fill="none" points="${pp.map(p => f1(X(p[0])) + ',' + f1(Y(Math.max(y0 - 50, Math.min(y1 + 50, p[1]))))).join(' ')}"/>`;
     });
-    h += '</g>';
+    h += '</g>' + nums;
     (s.vlines || []).forEach(x => { h += `<line class="mg-dash mg-line" x1="${f1(X(x))}" y1="${f1(Y(y0))}" x2="${f1(X(x))}" y2="${f1(Y(y1))}"/>`; });
     if (s.slope) {
       const { p1, p2 } = s.slope;
       h += `<polyline class="fslopeline" points="${f1(X(p1[0]))},${f1(Y(p1[1]))} ${f1(X(p2[0]))},${f1(Y(p1[1]))} ${f1(X(p2[0]))},${f1(Y(p2[1]))}"/>`;
-      h += it((X(p1[0]) + X(p2[0])) / 2, Y(p1[1]) + (p2[1] > p1[1] ? 14 : -6), s.slope.dx || 'Δx', { up: true, small: true }) + it(X(p2[0]) + 6, (Y(p1[1]) + Y(p2[1])) / 2 + 4, s.slope.dy || 'Δy', { anchor: 'start', up: true, small: true });
+const ab = p2[1] > p1[1], yh = Y(p1[1]), xv = X(p2[0]), dx = s.slope.dx || 'Δx', dy = s.slope.dy || 'Δy', cx = [], cy = [];
+      [0.5, 0.7, 0.3, 0.9].forEach(k => { const x = X(p1[0]) + (xv - X(p1[0])) * k; cx.push({ x, y: yh + (ab ? 14 : -6), anchor: 'middle' }); });
+      cx.push({ x: xv + 6, y: yh + (ab ? 12 : -4), anchor: 'start' }, { x: (X(p1[0]) + xv) / 2, y: yh + (ab ? 26 : -18), anchor: 'middle' });
+      [0.5, 0.65, 0.35, 0.8, 0.2].forEach(k => { const y = yh + (Y(p2[1]) - yh) * k + 4; cy.push({ x: xv + 6, y, anchor: 'start' }); });
+      const a = lugar(cx, dx.length * 7, 9, cajas, trazos); cajas.push(a.caja);
+      const b = lugar(cy, dy.length * 7, 9, cajas, trazos); cajas.push(b.caja);
+      h += it(a.x, a.y, dx, { up: true, small: true, anchor: a.anchor }) + it(b.x, b.y, dy, { anchor: b.anchor, up: true, small: true });
     }
+    const puntos = (s.pts || []).map(p => [X(p.p[0]) - 4, Y(p.p[1]) - 4, X(p.p[0]) + 4, Y(p.p[1]) + 4, p]);
     (s.pts || []).forEach(p => {
       h += `<circle class="${p.open ? 'mg-open' : 'mg-dot'}" cx="${f1(X(p.p[0]))}" cy="${f1(Y(p.p[1]))}" r="3.5"/>`;
-      if (p.l) { const pos = p.pos || 'ne', dd = { ne: [6, -7, 'start'], no: [-6, -7, 'end'], se: [6, 15, 'start'], so: [-6, 15, 'end'], n: [0, -9, 'middle'], s: [0, 17, 'middle'], e: [8, 4, 'start'], o: [-8, 4, 'end'] }[pos]; h += txt(X(p.p[0]) + dd[0], Y(p.p[1]) + dd[1], p.l, { small: true, anchor: dd[2] }); }
+if (!p.l) return;
+      // Alrededor del punto: primero la posición pedida; si pisa una curva, un eje o un número, la más libre.
+      const D = { ne: [6, -7, 'start'], no: [-6, -7, 'end'], se: [6, 15, 'start'], so: [-6, 15, 'end'], n: [0, -9, 'middle'], s: [0, 17, 'middle'], e: [8, 4, 'start'], o: [-8, 4, 'end'] };
+      const px = X(p.p[0]), py = Y(p.p[1]), pos = p.pos || 'ne', cands = [];
+      [0, 6, 12].forEach(k => [pos, 'ne', 'no', 'se', 'so', 'e', 'o', 'n', 's'].filter((q, i, v) => v.indexOf(q) === i).forEach(q => { const [a, b, an] = D[q]; cands.push({ x: px + a + Math.sign(a) * k, y: py + b + (b > 4 ? k : b < 0 ? -k : 0), anchor: an }); }));
+      const c = lugar(cands.filter(c => c.y > 8 && c.y < H + ex), String(p.l).length * 6.6, 9, cajas.concat(puntos.filter(q => q[4] !== p)), trazos);
+      cajas.push(c.caja); h += txt(c.x, c.y, p.l, { small: true, anchor: c.anchor });
     });
     (s.labels || []).forEach(t => { h += txt(X(t[0]), Y(t[1]), t[2], { small: true, anchor: t[3] || 'middle' }); });
-    return { svg: h, w: W, h: H, alt: s.alt || 'Plano cartesiano' };
+    return { svg: h, w: W + ex, h: H + ex, vb: [0, -ex, W + ex, H + ex], alt: s.alt || 'Plano cartesiano' };
   };
   M.n = x => { const s = String(+(+x).toFixed(6)).replace('.', ','); return s.replace(/^-/, '−'); };
 
@@ -359,7 +423,7 @@
         h += wrap;
       });
     }
-    C.forEach((c, i) => { h += `<circle class="mg-none mg-line" cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>` + it(c[0] + (i === 0 ? -48 : i === 1 ? 48 : 0), c[1] + (i === 2 ? 64 : -48), s.sets[i]); });
+    C.forEach((c, i) => { h += `<circle class="mg-none mg-line" cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>` + it(c[0] + (i === 0 ? -48 : i === 1 ? 48 : 52), c[1] + (i === 2 ? 52 : -48), s.sets[i]); });
     const n = s.n || {}, P2 = { A: [98, 96], AB: [151, 96], B: [205, 96], U: [270, H - 18] }, P3 = { A: [100, 80], B: [200, 80], C: [150, 172], AB: [150, 66], AC: [118, 132], BC: [182, 132], ABC: [150, 112], U: [270, H - 18] };
     const PP = s.sets.length === 3 ? P3 : P2;
     Object.entries(n).forEach(([k, v]) => { if (PP[k] && v != null) h += txt(PP[k][0], PP[k][1] + 4, String(v)); });

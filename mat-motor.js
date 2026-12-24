@@ -368,6 +368,18 @@
 
   // ---------- Diagrama de árbol ----------
   // spec: { levels: [['Camisa roja','Camisa azul'], ['Pantalón negro','Pantalón café','Jean']] , max: 12 }
+  // ---------- Tabla de Ruffini ----------
+  // spec: { a: 2, c: [1, -3, 0, 5] }: número que anula el divisor y coeficientes completos del dividendo.
+  K.ruffini = s => {
+    const c = s.c, a = s.a, n = c.length, cw = 46, x0 = 50, W = x0 + n * cw + 10, H = 114, m = [null], b = [c[0]];
+    for (let i = 1; i < n; i++) { m.push(a * b[i - 1]); b.push(c[i] + a * b[i - 1]); }
+    const X = i => x0 + cw * (i + 0.5), ms = v => String(v).replace('-', '\u2212');
+    let h = txt(26, 34, ms(a));
+    c.forEach((v, i) => { h += txt(X(i), 34, ms(v)); if (m[i] != null) h += txt(X(i), 66, ms(m[i])); h += txt(X(i), 102, ms(b[i])); });
+    h += `<line class="mg-line" x1="${x0}" y1="10" x2="${x0}" y2="80"/><line class="mg-line" x1="${x0 - 10}" y1="80" x2="${W - 6}" y2="80"/>`;
+    h += `<rect class="mg-line" x="${f1(X(n - 1) - 21)}" y="84" width="42" height="26" rx="3"/>`;
+    return { svg: h, w: W, h: H, alt: s.alt || `Tabla de Ruffini: coeficientes ${c.join(', ')}; con ${a} quedan ${b.join(', ')}` };
+  };
   K.arbol = s => {
     const lv = s.levels, leaves = lv.reduce((a, l) => a * l.length, 1), rowH = Math.max(18, Math.min(26, 260 / leaves));
     const W = 120 + lv.length * 110, H = Math.max(80, leaves * rowH + 20);
@@ -397,13 +409,15 @@
 
   // ---------- Gráficos estadísticos ----------
   // barras: { title, cats, vals, yl, step, ymax }  ·  lineas: { title, xs, ys, xl, yl, step }  ·  circular: { title, parts:[{l, v}] }
+  // Un valor que no cae en una línea ni a mitad de dos no se puede leer: se rotula.
+  const offGrid = (v, st) => Math.abs(v / (st / 2) - Math.round(v / (st / 2))) > 1e-9;
   K.barras2 = s => {
     const W = 320, H = 220, ox = 44, oy = 180, ow = 260, oh = 140, n = s.cats.length;
     const ymax = s.ymax || Math.max(...s.vals), st = s.step || Math.max(1, Math.ceil(ymax / 5));
     let h = s.title ? txt(W / 2, 14, s.title, { small: true }) : '';
     for (let y = 0; y <= ymax + 1e-9; y += st) { const Y = oy - y / ymax * oh; h += `<line class="fgrid" x1="${ox}" y1="${f1(Y)}" x2="${ox + ow}" y2="${f1(Y)}"/>` + txt(ox - 5, Y + 4, M.n(y), { small: true, anchor: 'end' }); }
     const bw = ow / n * 0.6;
-    s.vals.forEach((v, i) => { const x = ox + ow / n * (i + 0.5), hh = v / ymax * oh; h += `<rect class="mg-bar${s.hl === i ? ' mg-bar2' : ''}" x="${f1(x - bw / 2)}" y="${f1(oy - hh)}" width="${f1(bw)}" height="${f1(hh)}"/>` + txt(x, oy + 14, s.cats[i], { small: true }); });
+    s.vals.forEach((v, i) => { const x = ox + ow / n * (i + 0.5), hh = v / ymax * oh; h += `<rect class="mg-bar${s.hl === i ? ' mg-bar2' : ''}" x="${f1(x - bw / 2)}" y="${f1(oy - hh)}" width="${f1(bw)}" height="${f1(hh)}"/>` + txt(x, oy + 14, s.cats[i], { small: true }); if (offGrid(v, st)) h += txt(x, oy - hh - 5, M.n(v), { small: true }); });
     h += `<line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox + ow}" y2="${oy}"/><line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - oh - 6}"/>`;
     if (s.yl) h += txt(ox - 36, oy - oh - 12, s.yl, { small: true, anchor: 'start' });
     if (s.xl) h += txt(ox + ow / 2, oy + 32, s.xl, { small: true });
@@ -416,7 +430,7 @@
     for (let y = 0; y <= ymax + 1e-9; y += st) { const Y = oy - y / ymax * oh; h += `<line class="fgrid" x1="${ox}" y1="${f1(Y)}" x2="${ox + ow}" y2="${f1(Y)}"/>` + txt(ox - 5, Y + 4, M.n(y), { small: true, anchor: 'end' }); }
     const X = i => ox + ow * (i + 0.5) / n, Y = v => oy - v / ymax * oh;
     h += `<polyline class="mg-curve" fill="none" points="${s.ys.map((v, i) => f1(X(i)) + ',' + f1(Y(v))).join(' ')}"/>`;
-    s.ys.forEach((v, i) => { h += `<circle class="mg-dot" cx="${f1(X(i))}" cy="${f1(Y(v))}" r="3"/>` + txt(X(i), oy + 14, s.xs[i], { small: true }); });
+    s.ys.forEach((v, i) => { h += `<circle class="mg-dot" cx="${f1(X(i))}" cy="${f1(Y(v))}" r="3"/>` + txt(X(i), oy + 14, s.xs[i], { small: true }); if (offGrid(v, st)) h += txt(X(i), Y(v) - 7, M.n(v), { small: true }); });
     h += `<line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox + ow}" y2="${oy}"/><line class="mg-axis" x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - oh - 6}"/>`;
     if (s.yl) h += txt(ox - 36, oy - oh - 12, s.yl, { small: true, anchor: 'start' });
     if (s.xl) h += txt(ox + ow / 2, oy + 32, s.xl, { small: true });
@@ -659,7 +673,7 @@
   };
   // Respuesta correcta en TeX.
   M.ansTex = ans => {
-    if (ans.t === 'num') return (ans.lhs ? ans.lhs + ' = ' : '') + exTex(ans.v) + (ans.u ? `\\ \\mathrm{${ans.u}}` : '');
+    if (ans.t === 'num') return (ans.lhs ? ans.lhs + ' = ' : '') + (ans.dec && ans.v && ans.v.d != null && M.terminating(ans.v) ? num(val(ans.v)) : exTex(ans.v)) + (ans.u ? `\\ \\mathrm{${ans.u}}` : '');
     if (ans.t === 'deg') return exTex(ans.v) + '^\\circ';
     if (ans.t === 'pair' || ans.t === 'triple') return `\\left(${ans.v.map(exTex).join(';\\ ')}\\right)`;
     if (ans.t === 'set') return 'S = ' + (ans.v.length ? `\\{${ans.v.map(exTex).join(';\\ ')}\\}` : '\\varnothing');

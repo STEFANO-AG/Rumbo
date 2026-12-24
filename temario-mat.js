@@ -61,6 +61,28 @@ window.RUMBO_TEMARIO_MAT = {
   "activar": {
     "identidadesSumaYAnguloDoble": false
   },
+  "explicaciones": {
+    "nota": "Orden de las explicaciones en formato 2: 'general' (método y luego números concretos) o 'concreto' (números concretos y luego el método). Una explicación puede forzar 'concreto' cuando el cálculo con el método no se hace de cabeza.",
+    "orden": "concreto"
+  },
+  "escalera": {
+    "nota": "Escalera de refuerzo (mat-escalera.js). Valores iniciales: se ajustan aquí cuando haya datos reales. Diseño aprobado en la Fase 3 (10-12-2026).",
+    "fallosParaLeccion": [2, 4],
+    "ejerciciosTrasLeccion": 3,
+    "aciertosMinimosTrasLeccion": 2,
+    "temasPreviosMax": 2,
+    "preguntasPorTemaPrevio": 3,
+    "aciertosMinimosTemaPrevio": 2,
+    "repasoSeguidosParaLograr": 2,
+    "repasoMaxEjercicios": 4,
+    "repasosParaDominar": 2,
+    "conFechaExamen": { "fraccion": 0.15, "minDias": 1, "maxDias": 7, "ultimoDiaAntesDelExamen": 1 },
+    "sinFechaExamen": [2, 5],
+    "maxSeguidosMismoSubtema": 8,
+    "temasPreviosNota": "Cambios al mapa de prereq solo para la escalera: 3.6 usa 3.1 y 1.1 (sus ecuaciones no necesitan inecuaciones); 1.5 suma 0.3 (decimales); N2 no baja a temas previos.",
+    "temasPrevios": { "mt36": ["mt31", "mt11"], "mt15": ["mt13", "mt03"] },
+    "sinNivel3": ["mt80"]
+  },
   "compartidoConFisica": {
     "nota": "Si se aprueba uno, queda aprobado el otro. Los de un solo sentido: el subtema de Matemática es más amplio que la herramienta de Física.",
     "ambos": { "mt15": "f02", "mt62": "f05" },

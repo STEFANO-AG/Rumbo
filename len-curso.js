@@ -392,7 +392,7 @@
           A.app().querySelectorAll('[data-nota]').forEach(b => b.onclick = () => {
             const f = FC(); if (cola.indexOf(c.id) === i) { f[c.id] = TJ.calificar(f[c.id], b.dataset.nota, now(), DIAS); n++; }
             if (b.dataset.nota === 'mal' && cola.indexOf(c.id, i + 1) < 0) cola.push(c.id);
-            save(); i++; ver = false; draw();
+            save(); i++; ver = false; draw(); A.toQuestion();
           });
         };
         draw();

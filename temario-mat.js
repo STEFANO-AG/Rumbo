@@ -6,7 +6,7 @@
  *  - Para quitar un subtema: bórralo de "temas". Para agregar uno: agrégalo con un id nuevo; si data-mat.js
  *    todavía no tiene su contenido, la app lo muestra como "contenido en preparación".
  *  - "activar" enciende o apaga partes opcionales (por ejemplo, fórmulas de suma y ángulo doble).
- *  - Formato de los simulacros, umbrales y días de repaso también se cambian aquí.
+ *  - Formato de los simulacros, umbrales, días de repaso y reglas de los repasos (bloque "repaso") también se cambian aquí.
  * Es un objeto JSON dentro de un .js para que funcione abriendo index.html sin internet ni servidor.
  */
 window.RUMBO_TEMARIO_MAT = {
@@ -43,7 +43,18 @@ window.RUMBO_TEMARIO_MAT = {
     "certezaAlta": 4,
     "reintentoHoras": 24
   },
-  "repasoDias": [1, 3, 7, 14],
+  "repasoDias": [1, 3, 7, 14, 30, 60],
+  "repaso": {
+    "_nota": "Repasos versión 2 (repaso.js). Los días de arriba son los pasos; después de 60 días, mantenimiento cada «mantenimientoDias». Con fecha de examen, ningún repaso cae después: los que caerían después se adelantan a «repasoFinal» (entre 7 y 3 días antes).",
+    "mantenimientoDias": 60,
+    "consolidadoEnPaso": 4,
+    "repasoFinal": [3, 7],
+    "subtemasPorSesion": 6,
+    "preguntasPorSubtema": 2,
+    "minSubtemasMezclados": 3,
+    "reaprenderEnSesion": true,
+    "mezcla": { "preguntas": 12, "minSubtemas": 4, "cadaDias": 14, "avisarDiasAntes": 28 }
+  },
   "diagnostico": {
     "minutosMax": 75,
     "itemsMaximos": 35,
@@ -60,6 +71,28 @@ window.RUMBO_TEMARIO_MAT = {
   },
   "activar": {
     "identidadesSumaYAnguloDoble": false
+  },
+  "explicaciones": {
+    "nota": "Orden de las explicaciones en formato 2: 'general' (método y luego números concretos) o 'concreto' (números concretos y luego el método). Una explicación puede forzar 'concreto' cuando el cálculo con el método no se hace de cabeza.",
+    "orden": "concreto"
+  },
+  "escalera": {
+    "nota": "Escalera de refuerzo (mat-escalera.js). Valores iniciales: se ajustan aquí cuando haya datos reales. Diseño aprobado en la Fase 3 (10-12-2026).",
+    "fallosParaLeccion": [2, 4],
+    "ejerciciosTrasLeccion": 3,
+    "aciertosMinimosTrasLeccion": 2,
+    "temasPreviosMax": 2,
+    "preguntasPorTemaPrevio": 3,
+    "aciertosMinimosTemaPrevio": 2,
+    "repasoSeguidosParaLograr": 2,
+    "repasoMaxEjercicios": 4,
+    "repasosParaDominar": 2,
+    "conFechaExamen": { "fraccion": 0.15, "minDias": 1, "maxDias": 7, "ultimoDiaAntesDelExamen": 1 },
+    "sinFechaExamen": [2, 5],
+    "maxSeguidosMismoSubtema": 8,
+    "temasPreviosNota": "Cambios al mapa de prereq solo para la escalera: 3.6 usa 3.1 y 1.1 (sus ecuaciones no necesitan inecuaciones); 1.5 suma 0.3 (decimales); N2 no baja a temas previos.",
+    "temasPrevios": { "mt36": ["mt31", "mt11"], "mt15": ["mt13", "mt03"] },
+    "sinNivel3": ["mt80"]
   },
   "compartidoConFisica": {
     "nota": "Si se aprueba uno, queda aprobado el otro. Los de un solo sentido: el subtema de Matemática es más amplio que la herramienta de Física.",

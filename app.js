@@ -109,7 +109,7 @@
       why = { q: out.why.q || '¿Por qué?', o: wt, mis: wo.map(x => x.mis || null), c: 0 };
     }
     return Object.assign({}, base, {
-      q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), vals: idx.map(i => o[i].v),
+      q: out.q, qk: [g, out.conv].filter(Boolean).join(' '), o: idx.map(i => o[i].t), mis: idx.map(i => o[i].mis || null), err: idx.map(i => o[i].e || null), vals: idx.map(i => o[i].v),
       c: idx.indexOf(0), fixed: !!out.sort, s: out.sol, h: (out.h || [])[0] || '', hints: out.h || [], fig: out.fig || null, num: out.num || null,
       kind: out.kind || base.kind || 'problema', key: out.key != null ? String(out.key) : out.q.length + '|' + texts.join('|').slice(0, 120), tex: true, seed,
       ans: out.ans || null, sy: out.sy || null, grid: base.grid && out.grid ? out.grid : null, inst: out.inst || null, why,
@@ -162,7 +162,16 @@
     S.exams.forEach(e => (e.sections || []).forEach(x => { x.qids = (x.qids || []).filter(id => Q[id]); }));
     if (S.active && (S.active.sections || []).some(x => (x.qids || []).some(id => !Q[id]))) S.active = null;
     if (S.diag && (!SUBJ[S.diag.subj] || (S.diag.items || []).some(x => !Q[x.q]) || (SUBJ[S.diag.subj].fisMode && S.diag.mode !== 'fis'))) S.diag = null;
-    XALL().forEach(x => { if (x.migrate) x.migrate(S); });
+    // Si una materia cambió algo al migrar (devuelve true), se guarda ya: así la migración no se repite con otra fecha.
+    if (XALL().map(x => (x.migrate ? x.migrate(S) : false)).some(Boolean)) save();
+  }
+  // Fecha del examen (AAAA-MM-DD, o vacía para quitarla). Vive en un solo sitio, S.profile.examDate, y se cambia siempre
+  // desde aquí (Ajustes y Repasos): cada materia reacomoda sus repasos con onExamDate.
+  function setExamDate(v) {
+    if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    if (v) S.profile.examDate = v; else delete S.profile.examDate;
+    XALL().forEach(x => { if (x.onExamDate) x.onExamDate(); });
+    save(); return true;
   }
   let storageOk = true;
   function save() {
@@ -276,7 +285,9 @@
   // espacios en blanco, recuadros, figuras). Todo ese HTML sale del banco y de los generadores, nunca del estudiante.
   const mq = (q, s) => (q.lhtml ? String(s == null ? '' : s) : q.tex && window.RFIS ? window.RFIS.tex(s) : MATH_SUBJ.has(q.subj) ? mx(s) : esc(s));
   // Física: solución paso a paso (datos, incógnita, principio, ecuación, despeje, sustitución, resultado) y figura.
-  const msol = q => (q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
+  // Explicación. Formato 2 de Matemática (mat-expl.js): con la opción elegida (sel) muestra «Si elegiste…» y marca el paso.
+  const msol = (q, sel, order) => (window.RMAT && window.RMAT.isExpl && window.RMAT.isExpl(q.s) ? window.RMAT.expl(q.s, { o: q.o, c: q.c, err: q.err, sel: typeof sel === 'number' ? sel : null, qid: q.id, order })
+    : q.lhtml ? String(q.s || '') : q.tex && window.RFIS ? window.RFIS.sol(q.s) : mq(q, q.s));
   const qfig = q => (q.tex && q.fig && window.RFIS ? window.RFIS.fig(q.fig) : '');
   // Enunciado completo en el orden del examen: enunciado con datos → constante y convención → figura.
   // Al final, lo extra de la materia si lo declara (Química: botón "Tabla periódica" cuando el estudiante la activó).
@@ -306,6 +317,7 @@
     simulacros: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2"/><path d="M9.5 2.5h5"/>',
     errores: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
     progreso: '<path d="M3.5 3.5v17h17"/><path d="m7.5 15 4-4 3 3 5.5-5.5"/>',
+    formulario: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 8h3M9 12h6M9 16h6"/>',
     universidades: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3 2.5 8 2.5 11 0v-5"/><path d="M21.5 9v5.5"/>',
     ajustes: '<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>',
     menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
@@ -397,11 +409,16 @@
         S.errors[qid] = { qid, topic: q.topic, subj: q.subj, cat: opts.cat || (mode === 'exam' || mode === 'diag' || mode === 'test' ? 'examen' : ''), box: 0, count: 1, created: Date.now(), last: Date.now(), due: startOfDay(Date.now()) + DAY, status: 'pendiente', reviews: 0, seed: opts.seed };
       }
     }
+    // Avisar a quien escuche los intentos (la escalera de refuerzo de Matemática, mat-escalera.js).
+    (window.RUMBO_ON_RECORD || []).forEach(f => { try { f(qid, ok, opts); } catch (e) { console.error('Rumbo: aviso de intento', e); } });
     save();
   }
+  // Materias con su propio sistema de repaso (Matemática: la escalera de refuerzo). Sus fallos siguen en el
+  // Registro de errores, pero no entran al repaso de problemas equivalentes, para no repasar dos veces lo mismo.
+  const repasoPropio = sid => (window.RUMBO_REPASO_PROPIO || []).includes(sid);
   function dueErrors() {
     const now = Date.now();
-    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now);
+    return Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due != null && e.due <= now && !repasoPropio(e.subj));
   }
   // Problema equivalente: otra pregunta del mismo tema y dificultad; si no hay, la original.
   function equivalentOf(qid) {
@@ -550,9 +567,9 @@
     const items = [
       ['hoy', 'Hoy'], ['materias', 'Materias'], ['repasos', 'Repasos', due],
       ['simulacros', 'Simulacros'], ['errores', 'Registro de errores'], ['progreso', 'Progreso'],
-      ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
+      ['formulario', 'Formulario'], ['universidades', 'Universidades'], ['ajustes', 'Ajustes']
     ];
-    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', unidad: 'materias', exo: 'materias' };
+    const map = { materia: 'materias', tema: 'materias', practica: 'materias', prueba: 'materias', examen: 'simulacros', resultado: 'simulacros', repaso: 'repasos', escalera: 'repasos', diagnostico: 'simulacros', idea: 'hoy', frepaso: 'repasos', mezcla: 'repasos', unidad: 'materias', exo: 'materias' };
     const active = map[cur] || cur;
     $('#nav').innerHTML = items.map(([id, label, n]) =>
       `<li><a href="#/${id}" class="${active === id ? 'active' : ''}"${active === id ? ' aria-current="page"' : ''}>${icon(id)}${label}${n ? `<span class="badge"><span class="vh">, pendientes: </span>${n}</span>` : ''}</a></li>`).join('');
@@ -598,6 +615,12 @@
     app().classList.remove('page-in');
     app().innerHTML = (storageOk ? '' : '<div class="notice">No se pudo guardar el progreso en este navegador. Exporta una copia en Ajustes.</div>') + html;
     if (key) { const el = app().querySelector(key); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+  }
+  // Al pasar a otra pregunta, la página vuelve arriba para que se vea el inicio de la nueva (tema y enunciado):
+  // si no, se quedaba abajo, a la altura del botón que se tocó. Solo se llama al cambiar de pregunta, no al
+  // redibujar la misma (elegir una opción, pedir una pista). Con «reducir movimiento», el salto es directo.
+  function toQuestion() {
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
 
   // ---------- Vistas ----------
@@ -957,7 +980,7 @@
       $('#resp').onclick = () => { if (sel != null) answer(sel); };
       $('#idk').onclick = () => answer(null);
     }
-    function answer(a) { TEST.answers[TEST.i] = a; TEST.i++; sel = null; draw(); }
+    function answer(a) { TEST.answers[TEST.i] = a; TEST.i++; sel = null; draw(); toQuestion(); }
     function finish() {
       finished = true;
       const T0 = TEST; TEST = null;
@@ -1031,7 +1054,7 @@
       let fb = '';
       if (st.checked) {
         const ok = st.sel === q.c;
-        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q)}
+        fb = `<div class="feedback ${ok ? 'ok' : 'bad'}" tabindex="-1"><b>${ok ? '¡Correcto!' : st.sel === -1 ? 'Está bien no saber: así aprendes.' : 'No es correcta.'}</b> ${msol(q, st.sel, order)}
           ${!ok ? `<div style="margin-top:12px" class="small"><b>¿Qué pasó?</b> (opcional, ayuda a tu registro de errores)</div><div class="chips">${['desconocimiento', 'conceptual', 'calculo', 'lectura', 'azar'].map(c => `<button class="chip ${st.cat === c ? 'on' : ''}" data-cat="${c}">${ERROR_CATS[c]}</button>`).join('')}</div>` : ''}</div>`;
       }
       setView(`${backLink(opts.back, 'Salir')}
@@ -1076,6 +1099,7 @@
       i++;
       if (i < qids.length) { setup(); draw(); }
       else { finished = true; document.removeEventListener('keydown', key); opts.onDone(results); }
+      toQuestion();
     }
     draw();
     function key(e) {
@@ -1120,13 +1144,14 @@
 
   routes.repasos = function () {
     const due = dueErrors();
-    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now()).sort((a, b) => a.due - b.due);
+    const upcoming = Object.values(S.errors).filter(e => e.status !== 'resuelto' && e.due > Date.now() && !repasoPropio(e.subj)).sort((a, b) => a.due - b.due);
     setView(`<h1>Repasos</h1><p class="sub">Repetición espaciada: cada error vuelve a los 1, 3, 7, 14 y 30 días si lo vas acertando. Si fallas, vuelve a empezar.</p>
-      <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes repasos pendientes hoy'}</h3>
-      <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente.'}</p>
+      <div class="card hero"><h3>${due.length ? `${due.length} repaso${due.length > 1 ? 's' : ''} para hoy` : 'No tienes errores por repasar hoy'}</h3>
+      <p class="muted">${due.length ? 'Cada repaso es un problema equivalente al que fallaste, no el mismo enunciado.' : upcoming.length ? 'El próximo es ' + relDay(upcoming[0].due) + '.' : 'Cuando falles un ejercicio, aparecerá aquí al día siguiente. Los de Matemática tienen su propio refuerzo, abajo.'}</p>
       ${due.length ? '<a class="btn light" href="#/repaso">Empezar</a>' : ''}</div>
       ${XALL().map(x => (x.repasosExtra ? x.repasosExtra() : '')).join('')}
       ${upcoming.length ? `<h2>Próximos</h2><div class="card"><div class="tw"><table><tr><th>Tema</th><th>Cuándo</th><th>Paso</th></tr>${upcoming.slice(0, 15).map(e => `<tr><td>${esc(TOPIC[e.topic].title)}</td><td>${relDay(e.due)}</td><td>${e.box + 1} de ${REVIEW_DAYS.length}</td></tr>`).join('')}</table></div></div>` : ''}`);
+    XALL().forEach(x => { if (x.repasosBind) x.repasosBind(); });
   };
 
   routes.repaso = function (only) {
@@ -1163,7 +1188,7 @@
         const q = inst(e.qid, e.seed), s = SUBJ[e.subj];
         return `<div class="topic static"><div class="t"><span class="tag ${s.color}">${s.name}</span> <span class="small muted">${esc(TOPIC[e.topic].title)}</span>
           <div style="margin-top:4px">${mq(q, q.q)}</div>
-          <div class="small muted">Respuesta correcta: <b>${mq(q, q.o[q.c])}</b> · ${e.cat ? ERROR_CATS[e.cat] : 'sin clasificar'} · fallada ${e.count} ${e.count > 1 ? 'veces' : 'vez'} · ${e.status}${e.due ? ' · repaso ' + relDay(e.due) : ''}</div></div>
+          <div class="small muted">Respuesta correcta: <b>${mq(q, q.o[q.c])}</b> · ${e.cat ? ERROR_CATS[e.cat] : 'sin clasificar'} · fallada ${e.count} ${e.count > 1 ? 'veces' : 'vez'} · ${e.status}${e.due && !repasoPropio(e.subj) ? ' · repaso ' + relDay(e.due) : ''}</div></div>
           <button class="btn small" data-r="${e.qid}">Practicar</button></div>`;
       }).join('')}</div>` : `<div class="card empty">${all.length ? 'No hay errores en este filtro.' : 'Todavía no hay errores registrados. Aparecerán cuando practiques.'}</div>`}`);
     app().querySelectorAll('[data-r]').forEach(b => b.onclick = () => go('#/repaso/' + b.dataset.r));
@@ -1360,7 +1385,7 @@
     function answer(a) {
       const q = inst(cur.q, cur.seed);
       cur.a = a; cur.ok = a != null && a === q.c; cur.done = true; sel = null;
-      save(); draw();
+      save(); draw(); toQuestion();
     }
     function key(e) {
       if (finished || dg.intro || !cur || e.target.tagName === 'INPUT') return;
@@ -1487,10 +1512,10 @@
         const t = cols.join('').trim(); if (t) s.answers[qid] = t; else delete s.answers[qid];
         save(); draw();
       });
-      app().querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ex.idx = +b.dataset.i; save(); draw(); });
+      app().querySelectorAll('[data-i]').forEach(b => b.onclick = () => { ex.idx = +b.dataset.i; save(); draw(); toQuestion(); });
       const on = (id, f) => { const el = $('#' + id); if (el) el.onclick = f; };
-      on('prev', () => { ex.idx--; save(); draw(); });
-      on('nxt', () => { ex.idx++; save(); draw(); });
+      on('prev', () => { ex.idx--; save(); draw(); toQuestion(); });
+      on('nxt', () => { ex.idx++; save(); draw(); toQuestion(); });
       on('mark', () => { if (s.marked[qid]) delete s.marked[qid]; else s.marked[qid] = 1; save(); draw(); });
       on('clr', () => { delete s.answers[qid]; if (s.gridCols) delete s.gridCols[qid]; save(); draw(); });
       on('sub', () => {
@@ -1516,7 +1541,7 @@
         s.qids.forEach(id => {
           const a = s.answers[id];
           if (a == null && ex.kind === 'diag') return;
-          record(id, okId(id, s.seeds && s.seeds[id], a), { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id] });
+          record(id, okId(id, s.seeds && s.seeds[id], a), { mode: ex.kind === 'diag' ? 'diag' : 'exam', help: false, seed: s.seeds && s.seeds[id], sel: typeof a === 'number' ? a : null });
         });
       });
       const done = ex.sections.filter(s => s.submitted);
@@ -1616,7 +1641,7 @@
         const q = inst(id, s.seeds && s.seeds[id]), a = s.answers[id], ok = okAns(q, a);
         const st = ok ? ['ok', 'check', 'Correcta'] : a == null ? ['blank', 'minus', 'En blanco'] : ['bad', 'x', 'Incorrecta'];
         return `<div class="topic static"><span class="mark ${st[0]}">${icon(st[1])}<span class="vh">${st[2]}</span></span>
-          <div class="t"><div>${mq(q, q.q)}</div>${qfig(q)}<div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + (q.grid ? esc(a) : mq(q, q.o[a])) + ' · ' : ''}Correcta: <b>${q.grid ? esc(q.grid.s) + (q.grid.alt ? ' (también ' + esc(q.grid.alt) + ')' : '') : mq(q, q.o[q.c])}</b></div><div class="small">${msol(q)}</div></div></div>`;
+          <div class="t"><div>${mq(q, q.q)}</div>${qfig(q)}<div class="small muted">${a != null && !ok ? 'Tu respuesta: ' + (q.grid ? esc(a) : mq(q, q.o[a])) + ' · ' : ''}Correcta: <b>${q.grid ? esc(q.grid.s) + (q.grid.alt ? ' (también ' + esc(q.grid.alt) + ')' : '') : mq(q, q.o[q.c])}</b></div><div class="small">${msol(q, q.grid ? null : a)}</div></div></div>`;
       }).join('')).join('')}</div>`);
   };
 
@@ -1668,6 +1693,8 @@
           <p class="small muted" style="margin:8px 0 0">"Según el sistema" cambia solo a oscuro cuando tu computadora o celular está en modo oscuro.</p>
           <p id="gol" style="font-weight:600;margin:24px 0 0">Mi objetivo (Matemática y Lenguaje)</p><div class="row" role="group" aria-labelledby="gol" style="margin-top:8px">${[['EPN', 'EPN'], ['USFQ', 'USFQ (PAA)'], ['AMBOS', 'Ambos']].map(([v, l]) => `<button class="btn small ${goal() === v ? 'primary' : ''}" data-goal="${v}" aria-pressed="${goal() === v}">${l}</button>`).join('')}</div>
           <p class="small muted" style="margin:8px 0 0">Ordena tu ruta de Matemática: primero los temas de tu objetivo.</p>
+          <label for="exd" style="display:block;font-weight:600;margin:24px 0 0">Fecha de tu examen (opcional)</label><div class="row" style="margin:8px 0 0"><input type="date" id="exd" value="${esc(S.profile.examDate || '')}" style="width:auto"><button class="btn" id="svexd">Guardar</button>${S.profile.examDate ? '<button class="btn" id="rmexd">Quitar</button>' : ''}</div>
+          <p class="small muted" style="margin:8px 0 0">Sirve para repartir los repasos de Matemática antes del examen: ninguno cae después. Es la misma fecha que ves en Repasos.</p>
           <p style="font-weight:600;margin:24px 0 0">Curso</p><p class="small" style="margin:4px 0 12px">${esc(courseName(S.profile.course))}</p>
           <a class="btn small" href="#/bienvenida">Ver la bienvenida otra vez</a></div>
         <div class="card"><h3>Copia de seguridad</h3><p class="small muted">Tu progreso vive en este navegador. Descarga una copia cada semana y guárdala en una memoria USB o en tu correo.</p>
@@ -1680,6 +1707,8 @@
         <div class="row" style="margin-top:12px"><label for="hab">Mínimo habilitante de Matemática (aciertos)</label><input type="number" id="hab" min="0" max="60" value="${bp.habilitanteMin == null ? '' : bp.habilitanteMin}" placeholder="—"><span class="small muted">Déjalo vacío si aún no conoces el oficial de tu carrera.</span></div>
         <div class="row" style="margin-top:16px"><button class="btn primary" id="svbp">Guardar formato</button><button class="btn" id="rsbp">Restaurar 2026-B</button><span class="small muted" id="bpmsg" role="status"></span></div></div>
       <h2>Zona de peligro</h2><div class="card"><p class="small muted">Borra todo tu progreso de este navegador. Descarga una copia antes.</p><button class="btn danger" id="wipe">Borrar todo mi progreso</button></div>`);
+    $('#svexd').onclick = () => { const v = $('#exd').value; if (v && setExamDate(v)) routes.ajustes(); };
+    if ($('#rmexd')) $('#rmexd').onclick = () => { setExamDate(''); routes.ajustes(); };
     $('#svn').onclick = () => { const v = $('#nm').value.trim(); if (v) { S.profile.name = v; save(); routes.ajustes(); } };
     app().querySelectorAll('[data-th]').forEach(b => b.onclick = () => { S.profile.theme = b.dataset.th; applyTheme(); save(); routes.ajustes(); });
     app().querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { S.profile.goal = b.dataset.goal; save(); routes.ajustes(); });
@@ -1732,8 +1761,8 @@
   (window.RUMBO_PLUGINS || []).forEach(fn => {
     try {
       fn({
-        EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
-        isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
+        EXT, routes, SUBJECTS, SUBJ, TOPIC, Q, get S() { return S; }, save, setExamDate, inst, okAns, okId, gridVal, goal, pickQuestions, newSeed, makeR, record, mastery, subjectMastery, weakPrereqs, topicDone, courseRoute,
+        isUnlocked, diagGoing, examGoing, resumeNotice, setView, enterView, toQuestion, go, esc, icon, backLink, sw, dots, pct, dec1, fmtDate, fmtDateTime, relDay, startOfDay, DAY,
         shuffle, orderFor, LETTERS, qhead, msol, mq, qfig, passageWrap, lecturaBox, ERROR_CATS, lockedSubject, startExam, makeSection, startEPN, startMini, renderNav, setCleanup: f => { cleanup = f; }, app, $
       });
     } catch (e) { console.error('Rumbo: una extensión no se pudo cargar', e); }

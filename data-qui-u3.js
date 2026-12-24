@@ -495,7 +495,7 @@
         const p = R.pick(PARES().filter(x => x.a !== x.b)), ea = ELM(p.a).en, eb = ELM(p.b).en;
         const ans = p.te.dEN, f = R.int(0, 1);
         return numD(R, {
-          q: (f ? 'Calcula la diferencia de electronegatividad del enlace entre ' : '¿Cuánto vale $\\Delta EN$ para el enlace entre ') + nEl(p.a) + ' ($EN = ' + enT(p.a) + '$) y ' + nEl(p.b) + ' ($EN = ' + enT(p.b) + '$)?',
+          q: (f ? 'Calcula la diferencia de electronegatividad del enlace entre ' : '¿Cuánto vale $\\Delta EN$ para el enlace entre ') + nEl(p.a) + ' ($EN = ' + enT(p.a) + '$) y ' + nEl(p.b) + ' ($EN = ' + enT(p.b) + '$)' + (f ? '.' : '?'),
           ans, u: '', dis: [{ v: ea + eb, mis: 'u3-suma-en' }, { v: Math.max(ea, eb), mis: 'u3-criterio-en' }, { v: Math.min(ea, eb), mis: 'u3-criterio-en' }, { v: Math.abs(ea - eb) / 2, mis: 'u3-criterio-en' }],
           sol: S('Resta las electronegatividades y toma el valor absoluto.',
             [[tx`\Delta EN = |${enT(p.a)} - ${enT(p.b)}|`, tx`\Delta EN = ${Q.n(ans, 1)}`], [ans >= 2 ? tx`${Q.n(ans, 1)} \geq 2{,}0:\ \text{iónico}` : tx`0 < ${Q.n(ans, 1)} < 2{,}0:\ \text{covalente polar}`]],
@@ -1263,7 +1263,7 @@
         const tot = E.lewis(id).electrones, so = sumOrd(id), ans = libresTot(id), q = MOL()[id].carga || 0, f = R.int(0, 1);
         return numI(R, {
           kind: 'pasos',
-          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + '. ' : 'En la estructura de Lewis correcta de ' + ceT(id) + ', ') + '¿cuántos pares libres hay en total (sumando los de todos los átomos)?',
+          q: (f ? 'Dibuja la estructura de Lewis de ' + ceT(id) + '. ¿Cuántos' : 'En la estructura de Lewis correcta de ' + ceT(id) + ', ¿cuántos') + ' pares libres hay en total (sumando los de todos los átomos)?',
           ans, u: '', min: 0,
           dis: [{ v: (tot + q - 2 * so) / 2, mis: 'e-lewis-conteo' }, { v: tot - 2 * so, mis: 'u3-pares-vs-electrones' }, { v: (tot - 2 * MOL()[id].enlaces.length) / 2, mis: 'u3-multiple-cuenta-uno' }, { v: MOL()[id].atomos[0].libres, mis: 'e-lewis-conteo' }],
           sol: S('Electrones totales, menos los que están en enlaces; el resto, en pares libres.',
@@ -1697,7 +1697,7 @@
           const op = ['180^{\\circ}', '120^{\\circ}', '109{,}5^{\\circ}', '90^{\\circ}', '60^{\\circ}'];
           const okT = c.angulo.replace('\\approx ', '').replace('< ', '');
           const okS = c.menor ? 'menor que $' + okT + '$' : '$' + c.angulo + '$';
-          return K.rep(R, { q: fr + '¿Qué ángulo aproximado forman los enlaces ' + alr + '?', fig,
+          return K.rep(R, { q: fr + (f === 2 ? '¿qué' : '¿Qué') + ' ángulo aproximado forman los enlaces ' + alr + '?', fig,
             ok: okS, wr: op.filter(x => x !== okT).map(x => ({ t: '$' + x + '$', mis: 'm-geometria-sin-pares' })).concat(c.menor ? [{ t: '$' + okT + '$ exactos', mis: 'm-geometria-sin-pares' }] : []),
             sol: S('Mira solo las regiones alrededor de ese átomo.', [[tx`\ce{${c.el}}: ${axeTex(c.axe)} \Rightarrow \text{${c.gElec}}`, tx`\text{ángulo: } ${c.angulo}`]], c.angulo),
             key: 'mc|' + id + '|' + c.el + '|a|' + f, especies: [id] });
@@ -1706,7 +1706,7 @@
         if (c.gElec !== c.gMol) wr.push({ t: c.gElec, mis: 'u3-gelec-gmol' });
         const sp = GX[nXa(c.axe)]; if (sp !== c.gMol) wr.push({ t: sp, mis: 'm-geometria-sin-pares' });
         ['lineal', 'angular', 'trigonal plana', 'piramidal trigonal', 'tetraédrica', 'plana cuadrada'].forEach(g => { if (g !== c.gMol) wr.push({ t: g, mis: null }); });
-        return K.rep(R, { q: fr + '¿Qué geometría hay ' + alr + '?', fig, ok: c.gMol, wr,
+        return K.rep(R, { q: fr + (f === 2 ? '¿qué' : '¿Qué') + ' geometría hay ' + alr + '?', fig, ok: c.gMol, wr,
           sol: S('En moléculas con varios centros se aplica RPECV a cada átomo central por separado.', [[tx`\ce{${c.el}}: ${axeTex(c.axe)} \Rightarrow \text{${c.gMol}}`]], T(c.gMol)),
           key: 'mc|' + id + '|' + c.el + '|g|' + f, especies: [id] });
       } },
